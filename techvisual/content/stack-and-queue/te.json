@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Stacks మరియు queues",
+  "metaDescription": "Stacks, queues ని పక్కపక్కనే చూడండి: last in first out వర్సెస్ first in first out, ప్రతి function call వెనుక ఉండే call stack, base case లేకపోతే stack overflow ఎలా వస్తుందో.",
+  "analogy": {
+    "paragraphs": [
+      "Canteen లో శుభ్రమైన plates ఒకదానిపై ఒకటి పేర్చబడి ఉంటాయి. కుప్పపై చివరగా పెట్టిన plate నే ముందుగా తీస్తారు, ఎవరూ కింది నుండి plate లాగరు. అదే stack: last in, first out.",
+      "Railway ticket counter దగ్గర, ప్రజలు line వెనుక చేరి ముందు నుండి సేవ పొందుతారు. ముందుగా వచ్చిన వ్యక్తికి ముందుగా సేవ. అదే queue: first in, first out.",
+      "రెండూ items ని ఒక క్రమంలో ఉంచుతాయి. తేడా ఒక్కటే: ఏ చివర నుండి తీస్తారు. ఆ ఒక్క ఎంపికే ఏది ఎక్కడ ఉపయోగపడుతుందో నిర్ణయిస్తుంది."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Stack లో push (పైన జోడించడం), pop (పై నుండి తీసేయడం), peek (తీయకుండా పైది చూడటం) ఉంటాయి. Queue లో enqueue (వెనుక జోడించడం), dequeue (ముందు నుండి తీసేయడం), peek ఉంటాయి. కింద array లేదా linked list ఉంటే ఇవన్నీ O(1) సమయం తీసుకుంటాయి. ఖాళీదాని నుండి తీయడాన్ని underflow అంటారు; నిండిన fixed-size దానికి జోడించడం overflow.",
+      "మీ program ప్రతి function call లో ఇప్పటికే ఒక stack వాడుతోంది. main(), greet() ని పిలిచినప్పుడు, computer greet() కోసం ఒక frame ని push చేస్తుంది, అందులో దాని parameters, local variables, ఎక్కడికి తిరిగి వెళ్లాలో ఉంటాయి. greet() return అయినప్పుడు దాని frame pop అవుతుంది, main() సరిగ్గా ఆగిన చోటు నుండి కొనసాగుతుంది. Call stack కి స్థిరమైన పరిమాణం ఉంటుంది, కాబట్టి base case లేని recursion వంటి చాలా లోతైన calls కి చోటు అయిపోయి stack overflow తో crash అవుతాయి.",
+      "Undo, browser back button, brackets సమతుల్యత తనిఖీ, expressions లెక్కించడం, depth-first search కూడా stacks తో నడుస్తాయి. వచ్చిన క్రమంలోనే నిర్వహించాల్సిన ప్రతిదానికీ queues సరిపోతాయి: print jobs, server కోసం ఎదురుచూసే requests, services మధ్య messages, breadth-first search.",
+      "సంబంధిత structures ఈ రెండింటిపై ఆధారపడతాయి. Deque రెండు చివరలా జోడించడానికి, తీయడానికి అనుమతిస్తుంది; stack కీ queue కీ Java ArrayDeque సాధారణ ఎంపిక. Priority queue పాతదాన్ని కాకుండా ఎక్కువ priority ఉన్న item ని తీస్తుంది, సాధారణంగా heap వాడుతుంది. Circular buffer తన array slots ని మళ్లీ వాడుకునే fixed-size queue.",
+      "Diagram, panels నిజమైన ప్రవర్తనను సరళీకరిస్తాయి: నిజమైన call stacks వేలాది frames ఉంచుకుంటాయి, వాటి పరిమాణం language, thread, settings పై ఆధారపడి ఉంటుంది."
+    ]
+  },
+  "experiment": {
+    "intro": "ప్రతి button ఒకేసారి ఒక stack పైనా ఒక queue పైనా పనిచేస్తుంది. కొన్ని నంబర్లు జోడించి, ఆపై తీసేసి పోల్చండి: stack కొత్తదాన్ని ముందుగా ఇస్తుంది, queue పాతదాన్ని. ఖాళీ structures నుండి తీయడం, వాటిని నింపడం కూడా ప్రయత్నించండి."
+  },
+  "breakIt": {
+    "intro": "factorial(n), base case చేరే వరకు n - 1 తో తనను తానే పిలుస్తుంది. ప్రతి call కి ఒక stack frame కావాలి, ఈ demo stack లో 10 మాత్రమే పడతాయి. Base case తీసేయండి, లేదా చాలా frames అవసరమయ్యే నంబర్ అడగండి, stack overflow అవ్వడం చూడండి. తర్వాత loop కి మారండి."
+  },
+  "interview": [
+    {
+      "question": "Stack కీ queue కీ తేడా ఏమిటి? ఒక్కోదానికి ఒక నిజమైన ఉపయోగం చెప్పండి.",
+      "answer": "Stack అంటే last in, first out: ఒకే చివర, top వద్ద push, pop చేస్తారు. Queue అంటే first in, first out: వెనుక enqueue, ముందు నుండి dequeue. Undo history, function call stack, brackets సరిపోల్చడం వంటి చోట్ల అత్యంత ఇటీవలి item ని ముందుగా నిర్వహించాలి కాబట్టి stack వాడండి. Print jobs, task queues, breadth-first search వంటి చోట్ల వచ్చిన క్రమంలో నిర్వహించాలి కాబట్టి queue వాడండి. రెండూ add, remove, peek ని O(1) లో ఇస్తాయి."
+    },
+    {
+      "question": "రెండు stacks తో ఒక queue ని ఎలా implement చేస్తారు?",
+      "answer": "ఒక in stack, ఒక out stack ఉంచండి. Enqueue ఎప్పుడూ in పై push చేస్తుంది. Dequeue, out నుండి pop చేస్తుంది; out ఖాళీగా ఉంటే, ముందుగా in నుండి ప్రతి item ని pop చేసి out పై push చేయండి, అది క్రమాన్ని తిరగేస్తుంది కాబట్టి పాత item పైకి వస్తుంది. ప్రతి item stacks మధ్య గరిష్ఠంగా ఒక్కసారే కదులుతుంది, కాబట్టి ఒక dequeue O(n) తీసుకోగలిగినా, ప్రతి operation యొక్క amortised ఖర్చు O(1)."
+    },
+    {
+      "question": "StackOverflowError కి కారణం ఏమిటి, దాన్ని ఎలా సరిచేస్తారు?",
+      "answer": "ప్రతి method call, thread యొక్క call stack పై ఒక frame ని push చేస్తుంది, దానికి స్థిర పరిమాణం ఉంటుంది. అంతులేని recursion, సాధారణంగా లేని లేదా చేరలేని base case, చోటు అయిపోయే వరకు frames ని push చేస్తూనే ఉంటుంది. చాలా లోతైన కానీ సరైన recursion కూడా overflow కావచ్చు. ముందుగా base case సరిచేయండి; లోతు నిజంగా పెద్దదైతే, algorithm ని loop తో, అవసరమైతే heap పై ఒక స్పష్టమైన stack data structure తో తిరిగి రాయండి. Stack పరిమాణం పెంచడం (ఉదాహరణకు Java -Xss) పరిమితిని మాత్రమే జరుపుతుంది."
+    },
+    {
+      "question": "ఒక string లో brackets సమతుల్యంగా ఉన్నాయో ఎలా తనిఖీ చేస్తారు?",
+      "answer": "ఒక stack తో string ని ఎడమ నుండి కుడికి చదవండి. ప్రతి opening bracket ని push చేయండి. Closing bracket వస్తే, stack ఖాళీగా ఉన్నా లేదా దాని top సరిపోయే opening bracket కాకపోయినా, string సమతుల్యం కాదు; లేకపోతే pop చేయండి. చివరకు stack ఖాళీగా ఉంటేనే string సమతుల్యం. ఇది O(n) సమయంలో నడుస్తుంది, ఎందుకంటే చివరగా తెరిచిన bracket నే ముందుగా మూయాలి, అదే last in, first out."
+    },
+    {
+      "question": "Breadth-first search queue ని, depth-first search stack ని ఎందుకు వాడతాయి?",
+      "answer": "BFS దూరం 2 లోని ఏ node కంటే ముందే దూరం 1 లోని అన్ని nodes ని సందర్శించాలి, కాబట్టి nodes ని కనుగొన్న క్రమంలోనే ప్రాసెస్ చేస్తుంది: queue సరిగ్గా అదే చేస్తుంది. DFS వెనక్కి రాకముందు ఒక దారిని వీలైనంత దూరం అనుసరిస్తుంది, కాబట్టి ఎప్పుడూ అత్యంత ఇటీవల కనుగొన్న node నుండి కొనసాగుతుంది: stack అది చేస్తుంది, స్పష్టమైనది అయినా, DFS ని recursive గా రాస్తే call stack అయినా. అందుకే unweighted graph లో BFS అతి చిన్న దారిని కనుగొంటుంది."
+    }
+  ],
+  "strings": {
+    "node.f1": "main()",
+    "node.f2": "greet(\"Asha\")",
+    "node.f3": "format(name)",
+    "packet.call": "call",
+    "packet.jobA": "A",
+    "break.code.recursive": "long factorial(int n) {\n  // base case: ఇక్కడ ఆగుతుంది\n  if (n <= 1) return 1;\n  // తనను తానే పిలుస్తుంది\n  return n * factorial(n - 1);\n}",
+    "break.code.noBase": "long factorial(int n) {\n  // base case లేదు: ఆగదు\n  return n * factorial(n - 1);\n}",
+    "break.code.loop": "long factorial(int n) {\n  long result = 1;\n  for (int i = 2; i <= n; i++)\n    result *= i;\n  // ఏ n కైనా ఒకే frame\n  return result;\n}",
+    "node.printer": "printer",
+    "node.j1": "job A",
+    "node.j2": "job B",
+    "node.j3": "job C",
+    "state.frame": "stack frame",
+    "state.waiting": "వేచి ఉంది",
+    "state.ready": "printer",
+    "note.mainLine": "greet() ని పిలుస్తుంది",
+    "note.greetLine": "format() ని పిలుస్తుంది",
+    "note.top": "stack పైభాగం",
+    "note.gotValue": "\"Hi, Asha!\" వచ్చింది",
+    "note.done": "Hi, Asha! print",
+    "note.front": "ముందు",
+    "note.back": "వెనుక",
+    "note.idle": "ఖాళీగా ఉంది",
+    "note.printingA": "job A print అవుతోంది",
+    "step.main": "Program main() లో మొదలవుతుంది. దాని stack frame లో main local variables ఉంటాయి, call stack పై అదొక్కటే frame.",
+    "step.pushGreet": "main(), greet(\"Asha\") ని పిలుస్తుంది. పైన ఒక కొత్త frame push అవుతుంది. greet() return అయ్యే వరకు main() ఆగి ఉంటుంది.",
+    "step.pushFormat": "greet(), format(name) ని పిలుస్తుంది. ఇంకో frame పైకి వెళ్తుంది. పై frame మాత్రమే నడుస్తోంది; కింది frames వేచి ఉన్నాయి.",
+    "step.popFormat": "format(), \"Hi, Asha!\" ని return చేస్తుంది. దాని frame pop అవుతుంది, greet() ఆ value తో కొనసాగుతుంది. చివరగా చేసిన call ముందుగా ముగుస్తుంది: last in, first out.",
+    "step.popGreet": "greet() return అవుతుంది, దాని frame pop అవుతుంది. main() సరిగ్గా ఆగిన చోటు నుండి కొనసాగుతుంది.",
+    "step.enqueue": "ఇప్పుడు ఒక queue. మూడు print jobs A, B, C క్రమంలో వస్తాయి. ప్రతిదీ line వెనుక చేరుతుంది.",
+    "step.dequeue": "Printer ముందు ఉన్న job ని తీసుకుంటుంది: A, అన్నిటికంటే పాతది. First in, first out.",
+    "step.next": "A queue నుండి వెళ్లిపోయింది, కాబట్టి ఇప్పుడు B ముందు ఉంది, తర్వాత print అవుతుంది. C దాని వెనుక వేచి ఉంది.",
+    "step.compare": "ఒకే ఆలోచన, వ్యతిరేక చివరలు. Stack కొత్త item ని ముందుగా ఇస్తుంది; queue పాతదాన్ని. రెండూ స్థిర సమయంలో జోడిస్తాయి, తీసేస్తాయి.",
+    "exp.add": "రెండింటికీ {value} జోడించు",
+    "exp.remove": "రెండింటి నుండీ తీసేయి",
+    "exp.reset": "మళ్లీ మొదలుపెట్టు",
+    "exp.hint": "ప్రతి button రెండింటిపైనా పనిచేస్తుంది: push, enqueue కలిపి, ఆపై pop, dequeue కలిపి.",
+    "exp.stackHeading": "Stack",
+    "exp.stackRule": "top వద్ద push, pop: last in, first out",
+    "exp.queueHeading": "Queue",
+    "exp.queueRule": "వెనుక enqueue, ముందు dequeue: first in, first out",
+    "exp.top": "top",
+    "exp.front": "ముందు",
+    "exp.empty": "ఖాళీ",
+    "exp.peekStack": "peek(): {value}",
+    "exp.peekQueue": "peek(): {value}",
+    "exp.stackOut": "ఇప్పటి వరకు pop అయినవి: {values}",
+    "exp.queueOut": "ఇప్పటి వరకు dequeue అయినవి: {values}",
+    "exp.event.none": "కొన్ని items జోడించి, ఆపై తీసేయండి.",
+    "exp.event.added": "{value} stack పై push అయింది, queue వెనుక చేరింది.",
+    "exp.event.removed": "Stack కొత్తదైన {fromStack} ని ఇచ్చింది. Queue పాతదైన {fromQueue} ని ఇచ్చింది.",
+    "exp.event.empty": "రెండూ ఖాళీ, కాబట్టి ఇది underflow. నిజమైన code ముందుగా isEmpty() తనిఖీ చేస్తుంది, లేదా exception వస్తుంది.",
+    "exp.event.full": "రెండూ నిండాయి (ఈ demo లో 6 items). Fixed-size stack లేదా queue కి ఇంకా జోడిస్తే overflow.",
+    "break.n": "n",
+    "break.baseCase": "Base case: if (n <= 1) return 1",
+    "break.loop": "Recursion బదులు loop వాడు",
+    "break.codeLabel": "factorial function యొక్క code",
+    "break.call": "factorial({n}) ని పిలువు",
+    "break.stackHeading": "Call stack (ఈ demo లో {limit} frames పడతాయి)",
+    "break.overflowFrame": "StackOverflowError: ఇంకో frame కి చోటు లేదు",
+    "break.loopFrame": "loop తో factorial({n})",
+    "break.notRun": "Function ని పిలవడానికి button నొక్కండి.",
+    "break.status.overflow": "Stack overflow: calls కి {limit} కంటే ఎక్కువ frames కావాలి, కాబట్టి program crash అయింది.",
+    "break.status.returned": "factorial({n}) = {result}, అత్యంత లోతులో {depth} stack frame(s) వాడింది.",
+    "break.logHeading": "ఏమి జరిగింది",
+    "break.logEmpty": "ఇంకా calls లేవు.",
+    "break.event.returned": "{n}. factorial({arg}), {result} ని return చేసింది. అత్యంత లోతైన stack: {depth} frame(s).",
+    "break.event.overflow": "{n}. factorial({arg}) StackOverflowError తో crash అయింది."
+  }
+}

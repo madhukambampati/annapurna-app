@@ -29,7 +29,7 @@ export interface LessonEntry {
 export const LESSONS: readonly LessonEntry[] = [
   { id: 'classes-and-objects', category: 'programming', status: 'published' },
   { id: 'hashing', category: 'programming', status: 'published' },
-  { id: 'stack-and-queue', category: 'programming', status: 'planned' },
+  { id: 'stack-and-queue', category: 'programming', status: 'published' },
   { id: 'linked-list', category: 'programming', status: 'planned' },
   { id: 'load-balancing', category: 'systemDesign', status: 'published' },
   { id: 'open-a-website', category: 'networking', status: 'published' },

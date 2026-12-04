@@ -5,6 +5,7 @@ export type LessonComponent = ComponentType<{ content: LessonContent }>;
 
 /** Code for each published lesson, loaded only when its page is opened. */
 export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>> = {
+  'stack-and-queue': lazy(() => import('./stack-and-queue/Lesson')),
   hashing: lazy(() => import('./hashing/Lesson')),
   'classes-and-objects': lazy(() => import('./classes-and-objects/Lesson')),
   'load-balancing': lazy(() => import('./load-balancing/Lesson')),

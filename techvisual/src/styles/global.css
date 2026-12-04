@@ -375,7 +375,8 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .diagram marker path { fill: var(--text-muted); }
 
 /* Programming basics: code and memory views */
-.code-block { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0.5rem 0; white-space: pre-wrap; }
+.code-block { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', var(--font); background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0.5rem 0; white-space: pre-wrap; }
+.code-block code { font-family: inherit; }
 .code-line { margin: 0 0 0.5rem; }
 .code-line code, .memory code { background: var(--accent-soft); padding: 0.1rem 0.35rem; border-radius: 4px; }
 .code-buttons .action-btn { font-family: inherit; }
@@ -399,3 +400,17 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .chain-bars { display: flex; align-items: flex-end; gap: 2px; height: 6rem; padding: 0.25rem; margin-top: 0.5rem; border-bottom: 2px solid var(--border); overflow: hidden; }
 .chain-bars span { flex: 1; min-width: 3px; max-width: 1.5rem; border-radius: 3px 3px 0 0; background: var(--accent); transition: height 0.3s; }
 .chain-bars span.is-long { background: var(--bad); }
+
+/* Stack and queue */
+.sq-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.sq-columns h3 { margin-bottom: 0.25rem; }
+.stack-view, .queue-view { list-style: none; padding: 0.4rem; margin: 0.5rem 0; display: flex; gap: 0.3rem; border: 2px solid var(--border); min-height: 3rem; }
+.stack-view { flex-direction: column; border-top: 0; border-radius: 0 0 8px 8px; }
+.queue-view { flex-direction: row; flex-wrap: wrap; border-left: 0; border-right: 0; }
+.stack-view li, .queue-view li { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.35rem 0.6rem; border-radius: 6px; background: var(--accent-soft); color: #1e3a8a; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stack-view li.is-top, .queue-view li.is-top { background: var(--accent); color: #fff; }
+.stack-view li.is-empty, .queue-view li.is-empty { background: none; color: var(--text-muted); font-weight: 400; }
+.stack-view li.is-error { background: var(--bad-soft); color: #7a1a12; }
+.stack-view__tag { font-size: 0.75rem; font-weight: 400; }
+.stack-view--calls li { font-weight: 400; }
+.stack-view--calls.is-overflow { border-color: var(--bad); }

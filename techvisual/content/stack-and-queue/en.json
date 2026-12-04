@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Stacks and queues",
+  "metaDescription": "See stacks and queues side by side: last in, first out versus first in, first out, the call stack behind every function call, and how missing a base case causes a stack overflow.",
+  "analogy": {
+    "paragraphs": [
+      "In a canteen, clean plates are stacked one on top of another. The last plate put on the pile is the first one taken off, and nobody pulls a plate from the bottom. That is a stack: last in, first out.",
+      "At a railway ticket counter, people join the line at the back and are served from the front. The person who arrived first is served first. That is a queue: first in, first out.",
+      "Both hold items in order. The only difference is which end you take from, and that one choice decides where each is useful."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A stack supports push (add on top), pop (remove from the top) and peek (look at the top without removing it). A queue supports enqueue (add at the back), dequeue (remove from the front) and peek. With an array or a linked list underneath, all of these take O(1) time. Removing from an empty one is called underflow; adding to a full fixed-size one is overflow.",
+      "Your program already uses a stack on every function call. When main() calls greet(), the computer pushes a frame for greet() holding its parameters, local variables and where to return to. When greet() returns, its frame is popped and main() carries on exactly where it stopped. The call stack has a fixed size, so calls that go too deep, such as recursion without a base case, run out of room and crash with a stack overflow.",
+      "Stacks also power undo, the browser back button, checking balanced brackets, evaluating expressions and depth-first search. Queues fit anything that must be handled in arrival order: print jobs, requests waiting for a server, messages between services and breadth-first search.",
+      "Related structures build on these two. A deque lets you add and remove at both ends; Java's ArrayDeque is the usual choice for both a stack and a queue. A priority queue always removes the highest-priority item instead of the oldest, usually using a heap. A circular buffer is a fixed-size queue that reuses its array slots.",
+      "The diagram and panels simplify real behaviour: real call stacks hold thousands of frames, and their size depends on the language, the thread and the settings."
+    ]
+  },
+  "experiment": {
+    "intro": "Every button works on a stack and a queue at the same time. Add a few numbers, then remove them and compare: the stack gives back the newest item first, the queue the oldest. Try removing from empty structures and filling them up too."
+  },
+  "breakIt": {
+    "intro": "factorial(n) calls itself with n - 1 until it reaches the base case. Each call needs a stack frame, and this demo's stack holds only 10. Remove the base case, or ask for a number that needs too many frames, and watch the stack overflow. Then switch to a loop."
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a stack and a queue? Give a real use of each.",
+      "answer": "A stack is last in, first out: you push and pop at the same end, the top. A queue is first in, first out: you enqueue at the back and dequeue from the front. Use a stack when the most recent item must be handled first, such as undo history, the function call stack or matching brackets. Use a queue when items must be handled in arrival order, such as print jobs, task queues or breadth-first search. Both give O(1) add, remove and peek."
+    },
+    {
+      "question": "How would you implement a queue using two stacks?",
+      "answer": "Keep an in stack and an out stack. Enqueue always pushes onto in. Dequeue pops from out; if out is empty, first pop every item from in and push it onto out, which reverses the order so the oldest item ends up on top. Each item moves between the stacks at most once, so although a single dequeue can take O(n), the amortised cost of each operation is O(1)."
+    },
+    {
+      "question": "What causes a StackOverflowError, and how do you fix it?",
+      "answer": "Every method call pushes a frame onto the thread's call stack, which has a fixed size. Infinite recursion, usually a missing or unreachable base case, keeps pushing frames until there is no room. Very deep but correct recursion can overflow too. Fix the base case first; if the depth is legitimately large, rewrite the algorithm with a loop and, where needed, an explicit stack data structure on the heap. Raising the stack size (for example Java's -Xss) only moves the limit."
+    },
+    {
+      "question": "How do you check whether brackets in a string are balanced?",
+      "answer": "Scan the string from left to right with a stack. Push every opening bracket. For a closing bracket, if the stack is empty or its top is not the matching opening bracket, the string is unbalanced; otherwise pop. At the end the string is balanced only if the stack is empty. This runs in O(n) time and works because the most recently opened bracket must be the first one closed, which is exactly last in, first out."
+    },
+    {
+      "question": "Why does breadth-first search use a queue and depth-first search a stack?",
+      "answer": "BFS must visit all nodes at distance 1 before any at distance 2, so it processes nodes in the order they were discovered: a queue does exactly that. DFS follows one path as far as it can before backtracking, so it always continues from the most recently discovered node: a stack does that, either an explicit one or the call stack when DFS is written recursively. That is also why BFS finds the shortest path in an unweighted graph."
+    }
+  ],
+  "strings": {
+    "node.f1": "main()",
+    "node.f2": "greet(\"Asha\")",
+    "node.f3": "format(name)",
+    "packet.call": "call",
+    "packet.jobA": "A",
+    "break.code.recursive": "long factorial(int n) {\n  // base case: stop here\n  if (n <= 1) return 1;\n  // recursive call\n  return n * factorial(n - 1);\n}",
+    "break.code.noBase": "long factorial(int n) {\n  // no base case: never stops\n  return n * factorial(n - 1);\n}",
+    "break.code.loop": "long factorial(int n) {\n  long result = 1;\n  for (int i = 2; i <= n; i++)\n    result *= i;\n  // one frame for any n\n  return result;\n}",
+    "node.printer": "printer",
+    "node.j1": "job A",
+    "node.j2": "job B",
+    "node.j3": "job C",
+    "state.frame": "stack frame",
+    "state.waiting": "waiting",
+    "state.ready": "printer",
+    "note.mainLine": "calls greet()",
+    "note.greetLine": "calls format()",
+    "note.top": "top of the stack",
+    "note.gotValue": "got \"Hi, Asha!\"",
+    "note.done": "prints Hi, Asha!",
+    "note.front": "front",
+    "note.back": "back",
+    "note.idle": "idle",
+    "note.printingA": "printing job A",
+    "step.main": "The program starts in main(). Its stack frame holds main's local variables and is the only frame on the call stack.",
+    "step.pushGreet": "main() calls greet(\"Asha\"). A new frame is pushed on top. main() is paused, waiting for greet() to return.",
+    "step.pushFormat": "greet() calls format(name). Another frame goes on top. Only the top frame is running; the frames below are waiting.",
+    "step.popFormat": "format() returns \"Hi, Asha!\". Its frame is popped, and greet() continues with that value. The last call made is the first to finish: last in, first out.",
+    "step.popGreet": "greet() returns and its frame is popped. main() continues exactly where it stopped.",
+    "step.enqueue": "Now a queue. Three print jobs arrive in the order A, B, C. Each joins at the back of the line.",
+    "step.dequeue": "The printer takes the job at the front: A, the oldest one. First in, first out.",
+    "step.next": "A has left the queue, so B is now at the front and will be printed next. C waits behind it.",
+    "step.compare": "Same idea, opposite ends. A stack hands back the newest item first; a queue hands back the oldest. Both add and remove in constant time.",
+    "exp.add": "Add {value} to both",
+    "exp.remove": "Remove from both",
+    "exp.reset": "Start again",
+    "exp.hint": "Each button acts on both: push and enqueue together, then pop and dequeue together.",
+    "exp.stackHeading": "Stack",
+    "exp.stackRule": "push and pop at the top: last in, first out",
+    "exp.queueHeading": "Queue",
+    "exp.queueRule": "enqueue at the back, dequeue at the front: first in, first out",
+    "exp.top": "top",
+    "exp.front": "front",
+    "exp.empty": "empty",
+    "exp.peekStack": "peek(): {value}",
+    "exp.peekQueue": "peek(): {value}",
+    "exp.stackOut": "Popped so far: {values}",
+    "exp.queueOut": "Dequeued so far: {values}",
+    "exp.event.none": "Add a few items, then remove them.",
+    "exp.event.added": "{value} was pushed onto the stack and joined the back of the queue.",
+    "exp.event.removed": "The stack gave back {fromStack}, the newest. The queue gave back {fromQueue}, the oldest.",
+    "exp.event.empty": "Both are empty, so this is an underflow. Real code checks isEmpty() first or gets an exception.",
+    "exp.event.full": "Both are full (6 items in this demo). Adding more to a fixed-size stack or queue is an overflow.",
+    "break.n": "n",
+    "break.baseCase": "Base case: if (n <= 1) return 1",
+    "break.loop": "Use a loop instead of recursion",
+    "break.codeLabel": "Code of the factorial function",
+    "break.call": "Call factorial({n})",
+    "break.stackHeading": "Call stack (this demo holds {limit} frames)",
+    "break.overflowFrame": "StackOverflowError: no room for another frame",
+    "break.loopFrame": "factorial({n}) with a loop",
+    "break.notRun": "Press the button to call the function.",
+    "break.status.overflow": "Stack overflow: the calls needed more than {limit} frames, so the program crashed.",
+    "break.status.returned": "factorial({n}) = {result}, using {depth} stack frame(s) at the deepest point.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "No calls yet.",
+    "break.event.returned": "{n}. factorial({arg}) returned {result}. Deepest stack: {depth} frame(s).",
+    "break.event.overflow": "{n}. factorial({arg}) crashed with a StackOverflowError."
+  }
+}
