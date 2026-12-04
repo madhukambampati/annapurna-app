@@ -2,7 +2,7 @@
 
 How to write and add a lesson in **both** English and Telugu.
 
-> Only the five MVP lessons in `src/lessons/registry.ts` may be built. Adding a
+> Only the lessons listed in `REQUIREMENTS.md` and `src/lessons/registry.ts` may be built. Adding a
 > new lesson id requires owner approval.
 
 ## 1. Files for a lesson

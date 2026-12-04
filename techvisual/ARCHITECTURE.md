@@ -25,7 +25,7 @@ techvisual/
 │   ├── lesson-kit/                    # reusable lesson UI: sections, sliders,
 │   │                                  # toggles, action buttons, interview prep,
 │   │                                  # simulation note, last-reviewed date
-│   ├── lessons/registry.ts            # the 5 MVP lessons + coming-soon categories
+│   ├── lessons/registry.ts            # the 9 lessons + coming-soon categories
 │   ├── lessons/modules.ts             # lazy import of each published lesson's code
 │   ├── lessons/<lesson-id>/           # diagram.ts, sim.ts, Experiment.tsx, BreakIt.tsx, Lesson.tsx
 │   ├── content/                       # content schema, validator, lazy loader

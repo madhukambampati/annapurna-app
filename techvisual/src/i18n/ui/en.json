@@ -78,8 +78,8 @@
   "lessons.classes-and-objects.summary": "See how a class works as a blueprint, how objects keep their own data, and why encapsulation protects it.",
   "lessons.hashing.title": "How do hash tables work?",
   "lessons.hashing.summary": "Watch keys turn into bucket numbers, see collisions happen, and learn why a good hash function keeps lookups fast.",
-  "lessons.stack-and-queue.title": "Stack and queue",
+  "lessons.stack-and-queue.title": "Stacks and queues",
   "lessons.stack-and-queue.summary": "Last in, first out versus first in, first out: push, pop, enqueue and dequeue, and what causes a stack overflow.",
-  "lessons.linked-list.title": "Linked list",
+  "lessons.linked-list.title": "Linked lists",
   "lessons.linked-list.summary": "Follow the pointers from node to node, insert and delete without shifting, and see how one wrong pointer loses data."
 }

@@ -414,3 +414,13 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .stack-view__tag { font-size: 0.75rem; font-weight: 400; }
 .stack-view--calls li { font-weight: 400; }
 .stack-view--calls.is-overflow { border-color: var(--bad); }
+
+/* Linked list chain */
+.chain { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0; }
+.chain li { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+.chain li + li::before { content: '→'; margin: 0 0.35rem; color: var(--text-muted); }
+.chain__box { padding: 0.35rem 0.65rem; border-radius: 6px; background: var(--accent-soft); color: #1e3a8a; font-weight: 600; }
+.chain__head .chain__box { background: #eceff4; color: var(--text-muted); }
+.chain .is-new .chain__box { background: var(--ok-soft); color: #0b4d2c; }
+.chain .chain__null { color: var(--text-muted); }
+.chain .chain__loop { color: var(--bad); font-weight: 600; }

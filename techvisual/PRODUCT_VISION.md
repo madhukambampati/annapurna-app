@@ -48,7 +48,7 @@ Plus a visible "Last reviewed" date.
 
 ## Success for the MVP
 
-- All five MVP lessons published in English and Telugu (Telugu clearly marked
+- All nine lessons (five MVP lessons and four programming basics) published in English and Telugu (Telugu clearly marked
   as machine-drafted until the owner approves it).
 - Lighthouse 90+ for Performance, Accessibility and SEO on every lesson page.
 - Every lesson fully usable on a 375px-wide phone.

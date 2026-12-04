@@ -98,6 +98,26 @@ CLS is 0 on every page; LCP 1.7–2.5 s on simulated slow 4G.
 - [ ] Optional cookieless analytics: documented, **not enabled** (needs owner approval).
 - [ ] **No deployment without owner approval.**
 
+## Phase 6 — Programming basics ✅ (owner-requested, 2026-12-04)
+
+The owner asked for the core programming topics. Same acceptance criteria as
+Phase 2 for each lesson, in a new "Programming basics" category.
+
+- [x] **classes-and-objects** — class as blueprint, objects, shared references vs
+      copies; encapsulation protects an invariant; inheritance and polymorphism.
+- [x] **hashing** — hash to bucket, collisions with chaining, load factor and
+      resizing; good vs weak hash functions; a key mutated after insertion is lost.
+- [x] **stack-and-queue** — call stack push/pop, FIFO print queue; same items into a
+      stack and a queue; recursion without a base case overflows the stack.
+- [x] **linked-list** — head, next pointers, insert and delete by relinking; array vs
+      linked list step counts with a tail pointer; wrong insert order, cycles, Floyd.
+- [x] Generic engine additions: directed connectors (arrowheads) and nodes and
+      connectors that start hidden and appear or disappear in a step.
+- [x] Telugu content for every lesson, marked machine-drafted.
+- [x] Lighthouse ≥ 90 on the four new pages in both languages (Performance 93–97,
+      Accessibility / Best practices / SEO 100). Automated axe checks pass.
+- [ ] Owner review of the four lessons and their Telugu drafts.
+
 ## Later (not in MVP, needs owner approval)
 
 Hindi; more lessons and categories; dark theme; offline support.

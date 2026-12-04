@@ -4,7 +4,8 @@ Source of truth for scope. Changes need owner approval.
 
 ## 1. MVP scope (do not expand)
 
-Exactly five lessons:
+Exactly nine lessons: the five MVP lessons, plus four programming basics
+lessons the owner added on 2026-12-04.
 
 | # | Lesson | Category | Route id |
 |---|--------|----------|----------|
@@ -13,6 +14,10 @@ Exactly five lessons:
 | 3 | Docker image vs container | DevOps | `docker-image-vs-container` |
 | 4 | What happens when a Kubernetes node fails? | Kubernetes | `kubernetes-node-failure` |
 | 5 | How does API testing work? | Software Testing | `api-testing` |
+| 6 | Classes, objects and OOP | Programming basics | `classes-and-objects` |
+| 7 | Hashing and hash tables | Programming basics | `hashing` |
+| 8 | Stacks and queues | Programming basics | `stack-and-queue` |
+| 9 | Linked lists | Programming basics | `linked-list` |
 
 Other categories (currently Cloud, Databases, Security) appear on the home page
 as **"Coming soon" only** — no links, no lesson pages. No lesson outside this
@@ -72,5 +77,5 @@ list is built without owner approval.
 
 - Do not purchase domains, subscriptions, APIs or infrastructure.
 - No sponsor logos, ads or affiliate links in the MVP.
-- Do not expand scope beyond the five lessons.
+- Do not expand scope beyond the nine lessons above.
 - Prefer a small, accurate, polished product over a large one.

@@ -78,8 +78,8 @@
   "lessons.classes-and-objects.summary": "Class ఒక blueprint గా ఎలా పని చేస్తుందో, objects తమ data ని ఎలా విడిగా ఉంచుకుంటాయో, encapsulation దాన్ని ఎందుకు కాపాడుతుందో చూడండి.",
   "lessons.hashing.title": "Hash tables ఎలా పనిచేస్తాయి?",
   "lessons.hashing.summary": "Keys bucket numbers గా ఎలా మారుతాయో, collisions ఎలా జరుగుతాయో చూడండి; మంచి hash function lookups ని ఎందుకు వేగంగా ఉంచుతుందో నేర్చుకోండి.",
-  "lessons.stack-and-queue.title": "Stack మరియు queue",
+  "lessons.stack-and-queue.title": "Stacks మరియు queues",
   "lessons.stack-and-queue.summary": "చివర వచ్చింది ముందు బయటకు vs ముందు వచ్చింది ముందు బయటకు: push, pop, enqueue, dequeue, మరియు stack overflow ఎందుకు వస్తుందో.",
-  "lessons.linked-list.title": "Linked list",
+  "lessons.linked-list.title": "Linked lists",
   "lessons.linked-list.summary": "ఒక node నుండి ఇంకో node కి pointers ని అనుసరించండి, shift చేయకుండా insert, delete చేయండి, ఒక తప్పు pointer data ని ఎలా పోగొడుతుందో చూడండి."
 }

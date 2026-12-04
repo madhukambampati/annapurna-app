@@ -25,7 +25,7 @@ npm run og-images      # regenerate public/og/*.jpg after title/summary changes
 All four checks (lint, typecheck, test, test:e2e) must pass before a change is done.
 
 ## Hard rules
-- **Scope:** only the 5 MVP lessons. Do not add lessons, categories with pages,
+- **Scope:** only the 9 lessons in `REQUIREMENTS.md`. Do not add lessons, categories with pages,
   or features outside `REQUIREMENTS.md` without owner approval.
 - **Phases:** finish one phase, summarise (what was built, test results, open
   questions), then wait for owner approval. Never deploy without approval.

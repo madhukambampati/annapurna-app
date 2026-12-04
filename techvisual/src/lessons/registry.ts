@@ -30,7 +30,7 @@ export const LESSONS: readonly LessonEntry[] = [
   { id: 'classes-and-objects', category: 'programming', status: 'published' },
   { id: 'hashing', category: 'programming', status: 'published' },
   { id: 'stack-and-queue', category: 'programming', status: 'published' },
-  { id: 'linked-list', category: 'programming', status: 'planned' },
+  { id: 'linked-list', category: 'programming', status: 'published' },
   { id: 'load-balancing', category: 'systemDesign', status: 'published' },
   { id: 'open-a-website', category: 'networking', status: 'published' },
   { id: 'docker-image-vs-container', category: 'devops', status: 'published' },

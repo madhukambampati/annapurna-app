@@ -1,0 +1,120 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Linked lists",
+  "metaDescription": "Linked list items ని pointers తో కలిపిన nodes గా ఎలా ఉంచుతుందో, ముందు insert ఎందుకు వెంటనే జరుగుతుందో, pointer మార్పుల క్రమం ఎందుకు ముఖ్యమో, cycle ఒక loop ని ఎలా బంధిస్తుందో చూడండి.",
+  "analogy": {
+    "paragraphs": [
+      "ఒక treasure hunt లో, ప్రతి clue తర్వాతి clue ఎక్కడ దాచారో చెబుతుంది. ఐదవ clue కి నేరుగా వెళ్లలేరు: మొదటి దాని నుండి గొలుసును అనుసరించాలి. ఆటకు మొదటి clue ఎక్కడ ఉందో తెలిస్తే చాలు.",
+      "మధ్యలో కొత్త clue జోడించడం సులువు. కొత్త clue పై తర్వాతిది ఎక్కడ ఉందో రాసి, ఆపై దాని ముందున్న clue ని కొత్తదాని వైపు చూపించేలా మార్చండి. వ్యతిరేక క్రమంలో చేస్తే, మిగతా hunt ఎక్కడ ఉందో తెలిసిన ఒక్క note ని మీరే చెరిపేస్తారు.",
+      "Linked list సరిగ్గా ఈ clues గొలుసే. Array వరుసలో నంబర్లు వేసిన lockers లాంటిది: locker 5 ని నేరుగా తెరవవచ్చు, కానీ మధ్యలో కొత్త locker దూర్చాలంటే దాని తర్వాతి ప్రతి locker ని జరపాలి."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Singly linked list అంటే nodes గొలుసు. ప్రతి node ఒక value ని, తర్వాతి node కి ఒక next pointer (reference) ని ఉంచుకుంటుంది; చివరి node next, null. List తనంతట తాను మొదటి node కి ఒక head pointer ని మాత్రమే ఉంచుకుంటుంది. Nodes memory లో ఎక్కడైనా ఉండవచ్చు, కాబట్టి list అన్నిటినీ కాపీ చేయకుండా ఒక్కో node గా పెరుగుతుంది.",
+      "ఆ ఆకారమే ఖర్చులను నిర్ణయిస్తుంది. k-వ item చేరాలంటే head నుండి k pointers అనుసరించాలి, కాబట్టి access, search O(n). ముందు insert లేదా delete ఒకటి రెండు pointers మాత్రమే మారుస్తుంది, కాబట్టి O(1). మీ దగ్గర ఇప్పటికే ఉన్న node తర్వాత insert కూడా O(1), కానీ ముందుగా ఆ node ని కనుగొనడానికి O(n). List ఒక tail pointer కూడా ఉంచుకుంటేనే చివర జోడించడం O(1).",
+      "Array (లేదా ArrayList, Python list) దీనికి వ్యతిరేకం: ఏ index నైనా చదవడం O(1), కానీ ముందు దగ్గర insert లేదా delete చేస్తే తర్వాతి ప్రతి element జరుగుతుంది, O(n). Arrays elements ని memory లో పక్కపక్కనే ఉంచుతాయి, CPU cache కి అది చాలా ఇష్టం, కాబట్టి big-O సమానంగా కనిపించే చోట కూడా ఆచరణలో arrays తరచుగా వేగంగా ఉంటాయి.",
+      "Pointer మార్పులు సరైన క్రమంలో జరగాలి. ఒక node తర్వాత insert చేయాలంటే, ముందుగా కొత్త node ని ఆ node యొక్క ప్రస్తుత next వైపు చూపించి, ఆపై ఆ node ని కొత్తదాని వైపు చూపించండి. క్రమం తిరగేస్తే మిగతా list పోతుంది. తప్పు pointer ఒక cycle ని కూడా సృష్టించగలదు, అప్పుడు traversal ఎప్పటికీ null చేరదు; Floyd tortoise and hare algorithm రెండు pointers తో, అదనపు memory లేకుండా దాన్ని గుర్తిస్తుంది.",
+      "Doubly linked list ప్రతి node కి ఒక prev pointer జోడిస్తుంది, కాబట్టి రెండు దిశల్లోనూ నడవవచ్చు, తెలిసిన node ని O(1) లో తీసేయవచ్చు. Java LinkedList, browser history, LRU cache (hash map తో పాటు doubly linked list) దీన్ని వాడతాయి. Diagram, panels ఒక singly linked list ని, నిజమైన సమయాలు కాకుండా సరళమైన step లెక్కలను వాడతాయి."
+    ]
+  },
+  "experiment": {
+    "intro": "సాధారణ operations కి array కీ linked list కీ ఎన్ని steps కావాలో పోల్చండి. Items సంఖ్య మార్చి, tail pointer ని ఆన్, ఆఫ్ చేయండి. ఏ structure అన్నింటిలో గెలవదని గమనించండి."
+  },
+  "breakIt": {
+    "intro": "10 → 20 → 30 → 40 తో మొదలుపెట్టండి. 20 తర్వాత 25 ని తప్పు క్రమంలో insert చేసి, ఏ nodes చేరలేనివిగా మారతాయో చూడండి. మళ్లీ నిర్మించి, ఒక cycle సృష్టించి list ని print చేయండి. అంతులేని loop ని ఆపడానికి cycle detection ఆన్ చేయండి."
+  },
+  "interview": [
+    {
+      "question": "Array బదులు linked list ని ఎప్పుడు ఎంచుకుంటారు?",
+      "answer": "ఎక్కువగా చివరల్లో లేదా మీ దగ్గర reference ఉన్న స్థానాల్లో insert లేదా delete చేసి, index తో access అరుదుగా అవసరమైనప్పుడు linked list ఎంచుకోండి: ఉదాహరణకు queues, LRU caches, lists ని కలపడం, అన్నీ O(1). Indexing, binary search లేదా వేగవంతమైన iteration అవసరమైతే array ఎంచుకోండి: access O(1), పక్కపక్కనే ఉండే memory cache కి అనుకూలం. ఆచరణలో చాలా languages లో ArrayList లేదా dynamic array నే default, ఎందుకంటే cache లాభం elements జరపడం ఖర్చు కంటే తరచుగా ఎక్కువ."
+    },
+    {
+      "question": "Singly linked list ని ఎలా reverse చేస్తారు?",
+      "answer": "మూడు pointers తో list ని ఒక్కసారి నడవండి: prev (null నుండి), current (head నుండి), next. ప్రతి node వద్ద next = current.next దాచి, current.next ని prev వైపు తిప్పి, ఆపై prev ని current కి, current ని next కి జరపండి. current null అయినప్పుడు prev కొత్త head. ఇది O(n) సమయం, O(1) అదనపు స్థలం తీసుకుంటుంది. Recursive version చిన్నది కానీ O(n) stack స్థలం వాడుతుంది."
+    },
+    {
+      "question": "Linked list లో cycle ని ఎలా గుర్తిస్తారు, అది ఎక్కడ మొదలవుతుందో ఎలా కనుగొంటారు?",
+      "answer": "Floyd tortoise and hare వాడండి. ఒక slow pointer ని ఒక్కో node, ఒక fast pointer ని రెండేసి nodes జరపండి. Fast null చేరితే cycle లేదు; రెండూ కలిస్తే ఉంది. మొదలు కనుగొనడానికి, ఒక pointer ని head కి తిరిగి తెచ్చి, రెండింటినీ ఒక్కో అడుగు జరపండి: అవి మళ్లీ కలిసే node నే cycle మొదలు. ఇది O(n) సమయం, O(1) memory తో నడుస్తుంది; సందర్శించిన nodes ఉన్న hash set కూడా పనిచేస్తుంది కానీ O(n) memory కావాలి."
+    },
+    {
+      "question": "ఒక్క pass లో linked list మధ్యను ఎలా కనుగొంటారు?",
+      "answer": "రెండూ head నుండి మొదలయ్యే slow, fast pointers వాడండి. Fast చివర చేరే వరకు slow ని ఒకటి, fast ని రెండు జరపండి. Fast రెట్టింపు దూరం వెళ్తుంది కాబట్టి, ఆ సమయానికి slow మధ్యలో ఉంటుంది. Nodes సంఖ్య సరి సంఖ్య అయితే, ఆపే నియమం మొదటి లేదా రెండో మధ్య node వస్తుందో నిర్ణయిస్తుంది, కాబట్టి ఏది return చేస్తారో చెప్పండి."
+    },
+    {
+      "question": "Singly కీ doubly linked list కీ తేడా ఏమిటి?",
+      "answer": "Singly linked list లో ప్రతి node తర్వాతి node వైపు మాత్రమే చూపిస్తుంది, కాబట్టి తక్కువ memory వాడుతుంది కానీ ముందుకు మాత్రమే నడవగలం, ఒక node ని తీసేయాలంటే దాని ముందు node కి reference కావాలి. Doubly linked list ఒక prev pointer కూడా ఉంచుతుంది, కాబట్టి రెండు దిశల్లో నడవవచ్చు, reference ఉంటే node తనను తాను O(1) లో తీసేసుకోగలదు. అందుకే LRU caches ఒక hash map ని doubly linked list తో జతచేస్తాయి: map node ని కనుగొంటుంది, list దాన్ని స్థిర సమయంలో ముందుకు జరుపుతుంది."
+    }
+  ],
+  "strings": {
+    "node.head": "head",
+    "packet.visit": "visit",
+    "note.aNext20": "10 · next → 20",
+    "note.bNext30": "20 · next → 30",
+    "note.cNull": "30 · next = null",
+    "note.xNone": "15 · next = ?",
+    "note.xNext20": "15 · next → 20",
+    "note.aNext15": "10 · next → 15",
+    "note.xNext30": "15 · next → 30",
+    "break.output": "Output: {values}",
+    "node.a": "node 10",
+    "node.b": "node 20",
+    "node.c": "node 30",
+    "node.x": "node 15",
+    "state.node": "node",
+    "state.removed": "తీసేశారు",
+    "state.pointer": "pointer",
+    "note.head": "→ node 10",
+    "note.unreachable": "చేరలేనిది",
+    "step.list": "10, 20, 30 ఉన్న ఒక linked list. ప్రతి node ఒక value ని, ఒక next pointer ని ఉంచుకుంటుంది. చివరి next, null, list కి head మాత్రమే గుర్తు.",
+    "step.traverse": "30 చేరాలంటే head నుండి మొదలుపెట్టి next pointers ని ఒక్కొక్కటిగా అనుసరించాలి. Index కి దూకడం లేదు: k-వ node చేరడానికి k steps.",
+    "step.newNode": "10 తర్వాత 15 ని insert చేయడానికి, ముందుగా memory లో ఎక్కడైనా ఒక కొత్త node సృష్టించండి. ఇంకా దాన్ని ఏదీ చూపించడం లేదు.",
+    "step.linkNew": "Step 1: కొత్త node ని 20 వైపు చూపించండి, ప్రస్తుతం 10 తర్వాత ఉన్న node. List ఇంకా మారలేదు.",
+    "step.relink": "Step 2: 10 ని 15 వైపు చూపించండి. ఇప్పుడు 10 → 15 → 20 → 30, ఏదీ జరపలేదు, కాపీ చేయలేదు. Step 2 ముందుగా చేస్తే 20 కి ఉన్న ఒక్క pointer పోతుంది.",
+    "step.delete": "20 ని delete చేయడానికి, 15 ని 20 తర్వాత ఉన్నదాని వైపు చూపించండి. ఇప్పుడు 20 ని ఏదీ చూపించడం లేదు: అది చేరలేనిది.",
+    "step.gone": "చేరలేని node పోయింది. Garbage collection ఉంటే అది ఆటోమేటిక్ గా free అవుతుంది; C లో మీరే free చేయాలి, లేకపోతే memory leak అవుతుంది.",
+    "step.cost": "Insert, delete కేవలం pointers ని మార్చాయి, అది స్థిర సమయం. దాని ధర access: ఒక స్థానం కనుగొనడానికి ఇంకా head నుండి నడవాలి.",
+    "exp.n": "List లో items",
+    "exp.tail": "ఒక tail pointer ఉంచు",
+    "exp.unit": "Steps = ఒక operation కి జరిపిన elements లేదా సందర్శించిన nodes. మధ్య అంటే n / 2 స్థానం.",
+    "exp.col.op": "Operation",
+    "exp.col.array": "Array",
+    "exp.col.list": "Linked list",
+    "exp.col.winner": "వేగవంతమైనది",
+    "exp.op.access": "మధ్య item చదవడం",
+    "exp.op.insertFront": "ముందు insert",
+    "exp.op.insertEnd": "చివర insert",
+    "exp.op.insertMiddle": "మధ్యలో insert",
+    "exp.op.deleteFront": "మొదటి item delete",
+    "exp.op.search": "లేని value కోసం వెతకడం",
+    "exp.winner.array": "array",
+    "exp.winner.list": "linked list",
+    "exp.winner.tie": "సమానం",
+    "exp.summary": "ఈ operations లో {list} లో linked list, {array} లో array వేగంగా ఉన్నాయి. ఏదీ అన్నింటిలో గెలవదు: మీ code ఎక్కువగా ఏమి చేస్తుందో దాన్ని బట్టి ఎంచుకోండి.",
+    "break.detect": "Cycles గుర్తించు (Floyd tortoise and hare)",
+    "break.insertWrong": "20 తర్వాత 25 insert: ముందు 20.next మార్చు",
+    "break.insertRight": "20 తర్వాత 25 insert: ముందు 25.next మార్చు",
+    "break.cycle": "Bug: చివరి node ని list లోకి వెనక్కి చూపించు",
+    "break.traverse": "ప్రతి value print చేయి",
+    "break.reset": "10 → 20 → 30 → 40 మళ్లీ నిర్మించు",
+    "break.listHeading": "Head చేరగలిగేవి",
+    "break.loopsTo": "↺ మళ్లీ {value} కి",
+    "break.lost": "చేరలేని nodes: {values}. ఇక వాటిని ఏదీ చూపించడం లేదు.",
+    "break.noneLost": "ప్రతి node head నుండి చేరగలిగేదే.",
+    "break.status.ok": "List బాగుంది: null తో ముగుస్తుంది, ప్రతి node చేరగలిగేదే.",
+    "break.status.lost": "Nodes పోయాయి: {values} ఇక చేరలేం. C లో ఆ memory leak అవుతుంది; garbage collection ఉంటే data పోతుంది.",
+    "break.status.cycle": "List లో cycle ఉంది: null కోసం ఎదురుచూసే ఏ loop ఎప్పటికీ ముగియదు.",
+    "break.logHeading": "ఏమి జరిగింది",
+    "break.logEmpty": "పైన ఉన్న buttons లో ఒకటి ప్రయత్నించండి.",
+    "break.event.insertRight": "{n}. ముందు 25 ని 30 వైపు, తర్వాత 20 ని 25 వైపు చూపించాం. ఏదీ పోలేదు.",
+    "break.event.insertWrong": "{n}. ముందు 20 ని 25 వైపు చూపించాం. తర్వాత 25.next = 20.next, అది ఇప్పుడు 25 నే. 30, 40 పోయాయి.",
+    "break.event.cycle": "{n}. చివరి node ఇప్పుడు null బదులు list లోకి వెనక్కి చూపిస్తోంది.",
+    "break.event.done": "{n}. {values} print అయ్యాయి, null చేరి ఆగింది.",
+    "break.event.stuck": "{n}. {values} print అయ్యాయి, ఇంకా నడుస్తోంది: cycle ఉంటే loop ఎప్పటికీ null చేరదు.",
+    "break.event.detected": "{n}. Floyd algorithm {start} వద్ద మొదలయ్యే cycle ని రెండు pointers తో, అదనపు memory లేకుండా కనుగొంది."
+  }
+}
