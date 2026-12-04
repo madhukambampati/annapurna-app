@@ -1,11 +1,16 @@
+import { homeTitle } from '../seo/meta';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
+import { completionRatio, isLessonComplete, loadProgress, SECTION_IDS } from '../lib/progress';
 import { useDocumentHead } from '../lib/useDocumentHead';
 
 export default function HomePage() {
   const { lang, t } = useI18n();
-  useDocumentHead({ title: `${t('site.name')} – ${t('site.tagline')}`, description: t('site.metaDescription'), lang, path: '' });
+  // Read once per visit; lessons write progress, the home page only shows it.
+  const [progress] = useState(loadProgress);
+  useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), lang, path: '' });
 
   return (
     <>
@@ -27,6 +32,12 @@ export default function HomePage() {
               </h3>
               <p className="lesson-card__summary">{t(lessonSummaryKey(l.id))}</p>
               {l.status === 'planned' && <p className="badge">{t('status.inProgress')}</p>}
+              {l.status === 'published' && (
+                <LessonProgressInfo
+                  done={Math.round(completionRatio(progress, l.id) * SECTION_IDS.length)}
+                  complete={isLessonComplete(progress, l.id)}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -44,5 +55,21 @@ export default function HomePage() {
         </ul>
       </section>
     </>
+  );
+}
+
+function LessonProgressInfo({ done, complete }: { done: number; complete: boolean }) {
+  const { t } = useI18n();
+  const total = SECTION_IDS.length;
+  const state = complete ? 'complete' : done > 0 ? 'started' : 'notStarted';
+  return (
+    <div className={`lesson-progress lesson-progress--${state}`} data-testid="lesson-progress" data-done={done}>
+      <span className="lesson-progress__bar" aria-hidden="true">
+        <span style={{ width: `${(done / total) * 100}%` }} />
+      </span>
+      <span className="lesson-progress__text">
+        {complete ? t('status.completed') : done > 0 ? t('home.progress', { done, total }) : t('status.notStarted')}
+      </span>
+    </div>
   );
 }

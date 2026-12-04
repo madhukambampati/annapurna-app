@@ -1,5 +1,8 @@
 {
-  "_meta": { "language": "en", "status": "draft" },
+  "_meta": {
+    "language": "en",
+    "status": "draft"
+  },
   "site.name": "TechVisual",
   "site.tagline": "Complex tech, explained visually, in your language.",
   "site.metaDescription": "Free interactive visual lessons that explain how technology works, in English and Telugu. Watch each step, experiment, then break the system and watch it recover.",
@@ -65,5 +68,9 @@
   "footer.privacy": "No accounts, no cookies, no tracking. Your progress is saved only in this browser.",
   "loading": "Loading…",
   "preview.title": "Lesson engine preview",
-  "preview.intro": "An internal page for checking the lesson engine. Not a real lesson."
+  "preview.intro": "An internal page for checking the lesson engine. Not a real lesson.",
+  "noscript.note": "The animations, experiments and \"break the system\" panels need JavaScript. Please turn it on to use the interactive lesson.",
+  "home.progress": "{done} of {total} sections done",
+  "status.notStarted": "Not started",
+  "status.started": "In progress"
 }

@@ -116,8 +116,35 @@ implementation for lessons 2–5.
 - `/:lang/engine-preview` → internal engine QA page (noindex)
 - anything else → not found
 
-Phase 4 adds build-time prerendering so each route ships static HTML with its
-own head tags; until then `public/_redirects` serves `index.html` for all routes.
+## Prerendering, SEO and social previews
+
+`npm run build` = `tsc -b && vite build && node scripts/prerender.mjs`.
+
+- `src/seo/meta.ts` holds the shared head rules (title format, canonical,
+  hreflang, OG/Twitter tags). `useDocumentHead` uses them at runtime and the
+  prerender uses them at build time, so the two cannot drift.
+- `src/seo/pages.ts` lists every indexable page (both home pages and each
+  published lesson in both languages) and renders: head tags, a `<noscript>`
+  fallback with the lesson's title, analogy and explanation, `sitemap.xml`
+  (with hreflang alternates) and `robots.txt`. It is unit-tested.
+- `scripts/prerender.mjs` bundles `src/seo/pages.ts` for Node with Vite, then
+  writes `dist/en.html`, `dist/en/<id>.html`, `dist/te.html`, … It also inlines
+  the (≈20 KB) stylesheet into each page to avoid a render-blocking request.
+  `dist/index.html` stays the SPA fallback and is marked `noindex,follow`.
+- Cloudflare Pages serves `/en/load-balancing` from `en/load-balancing.html`
+  and falls back to `index.html` for unknown paths because there is no top-level
+  `404.html`, so no `_redirects` file is needed. `vite preview` behaves the same
+  way, which the e2e tests rely on.
+- Prerendered tags carry `data-managed`; the client replaces them on navigation
+  instead of duplicating them.
+- **`SITE_URL`** (build-time environment variable, an https origin) is used for
+  canonical, hreflang, `og:url`, `og:image` and the sitemap, both in the
+  prerender and in the client (`__SITE_URL__`, defined in `vite.config.ts` from
+  `scripts/site-url.mjs`). The default `https://techvisual.pages.dev` is a
+  placeholder: set the real origin in the Cloudflare build settings.
+- **OG images** (`public/og/<id|home>-<lang>.jpg`, 1200×630) are generated
+  from lesson and UI text by `npm run og-images` (Playwright Chromium, Noto Sans
+  Telugu) and committed. Re-run after changing a title or summary.
 
 ## Storage & privacy
 

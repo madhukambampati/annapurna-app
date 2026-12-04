@@ -1,3 +1,4 @@
+import { pageTitle } from '../seo/meta';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { loadContent } from '../content/loader';
@@ -33,7 +34,7 @@ function PublishedLesson({ id, Module }: { id: string; Module: (typeof LESSON_MO
   }, [id, lang, key]);
 
   useDocumentHead({
-    title: `${content?.title ?? t(lessonTitleKey(id))} – ${t('site.name')}`,
+    title: pageTitle(content?.title ?? t(lessonTitleKey(id)), t('site.name')),
     description: content?.metaDescription ?? t(lessonSummaryKey(id)),
     lang,
     path: `/${id}`,
@@ -50,7 +51,7 @@ function PlannedLesson({ id }: { id: string }) {
   return (
     <article className="lesson" data-testid="lesson-placeholder">
       <p>
-        <Link to={`/${lang}`}>← {t('lesson.backHome')}</Link>
+        <Link to={`/${lang}`} className="back-link">← {t('lesson.backHome')}</Link>
       </p>
       <h1>{title}</h1>
       <p className="lesson__summary">{t(lessonSummaryKey(id))}</p>

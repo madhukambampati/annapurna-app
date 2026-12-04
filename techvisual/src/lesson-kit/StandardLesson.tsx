@@ -41,7 +41,7 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
   return (
     <article className="lesson" data-lesson-id={lessonId}>
       <p className="lesson__back">
-        <Link to={`/${lang}`}>← {t('lesson.backHome')}</Link>
+        <Link to={`/${lang}`} className="back-link">← {t('lesson.backHome')}</Link>
       </p>
       <h1>{content.title}</h1>
       <LastReviewed date={content._meta.lastReviewed} />

@@ -88,7 +88,7 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .draft-notice { margin: 0; background: var(--warn-soft); color: #5c3c00; font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid #f0d9a6; }
 .draft-notice .container { display: block; }
 
-.site-main { padding-top: 0.5rem; padding-bottom: 3rem; min-height: 60vh; }
+.site-main { padding-top: 0.5rem; padding-bottom: 3rem; min-height: 100vh; min-height: 100dvh; }
 .site-main:focus { outline: none; }
 
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 0.9rem; padding: 1.25rem 0; }
@@ -360,3 +360,14 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 /* API testing */
 .break-it__hint { color: var(--text-muted); font-size: 0.95rem; margin: 0.6rem 0; }
 .experiment__results .break-it__table code { font-size: 0.85rem; white-space: nowrap; }
+
+/* Home: per-lesson progress */
+.lesson-progress { display: flex; align-items: center; gap: 0.6rem; margin-top: auto; font-size: 0.85rem; color: var(--text-muted); }
+.lesson-progress__bar { flex: 1; height: 6px; border-radius: 3px; background: #e5e9f0; overflow: hidden; }
+.lesson-progress__bar > span { display: block; height: 100%; background: var(--accent); }
+.lesson-progress--complete .lesson-progress__bar > span { background: var(--ok); }
+.lesson-progress--complete .lesson-progress__text { color: var(--ok); font-weight: 600; }
+.noscript { max-width: 46rem; margin: 0 auto; padding: 1rem; }
+.back-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.control--toggle input { flex-shrink: 0; margin: 0; }
+.control--toggle label { flex: 1; display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; }

@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { LESSONS } from '../lessons/registry';
+import { headTags } from './meta';
+import { escapeHtml, inlineStylesheets, prerenderPages, renderFallback, renderPage, robotsTxt, sitemapXml } from './pages';
+
+const ORIGIN = 'https://example.test';
+const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
+<meta data-managed name="description" content="old" />
+</head><body><div id="root"></div><!--noscript--></body></html>`;
+
+describe('head tags', () => {
+  it('include canonical, hreflang alternates and an absolute OG image', () => {
+    const tags = headTags({ title: 'T', description: 'D', lang: 'te', slug: 'api-testing' }, ORIGIN);
+    const links = tags.filter((t) => t.tag === 'link');
+    expect(links).toContainEqual({ tag: 'link', rel: 'canonical', href: `${ORIGIN}/te/api-testing` });
+    expect(links.filter((l) => l.tag === 'link' && l.rel === 'alternate').map((l) => l.tag === 'link' && l.hreflang)).toEqual(['en', 'te', 'x-default']);
+    expect(tags).toContainEqual({ tag: 'meta', attr: 'property', key: 'og:image', content: `${ORIGIN}/og/api-testing-te.jpg` });
+  });
+
+  it('noindex pages get no canonical or alternates', () => {
+    const tags = headTags({ title: 'T', description: 'D', lang: 'en', noindex: true }, ORIGIN);
+    expect(tags.some((t) => t.tag === 'link')).toBe(false);
+    expect(tags).toContainEqual({ tag: 'meta', attr: 'name', key: 'robots', content: 'noindex' });
+  });
+});
+
+describe('prerendered pages', () => {
+  const pages = prerenderPages(ORIGIN);
+
+  it('cover both home pages and every published lesson in both languages', () => {
+    const published = LESSONS.filter((l) => l.status === 'published');
+    expect(pages).toHaveLength(2 + published.length * 2);
+    expect(pages.map((p) => p.file)).toContain('te/kubernetes-node-failure.html');
+    expect(pages.map((p) => p.file)).toContain('en.html');
+  });
+
+  it('render title, html lang, one description and noscript content', () => {
+    const page = pages.find((p) => p.path === '/te/load-balancing')!;
+    const html = renderPage(TEMPLATE, page);
+    expect(html).toContain('<html lang="te">');
+    expect(html).not.toContain('<title>Old</title>');
+    expect(html.match(/name="description"/g)).toHaveLength(1);
+    expect(html).toContain('<noscript><main class="noscript">');
+    expect(html).toContain(`href="${ORIGIN}/te/load-balancing"`);
+  });
+
+  it('escape text', () => {
+    expect(escapeHtml('a < b & "c"')).toBe('a &lt; b &amp; &quot;c&quot;');
+    for (const p of pages) expect(p.noscriptHtml).not.toMatch(/<script/i);
+  });
+
+  it('the SPA fallback is not indexed', () => {
+    expect(renderFallback(TEMPLATE)).toContain('name="robots" content="noindex,follow"');
+  });
+});
+
+describe('sitemap and robots', () => {
+  it('list every prerendered page with alternates', () => {
+    const xml = sitemapXml(ORIGIN);
+    expect(xml.match(/<url>/g)).toHaveLength(prerenderPages(ORIGIN).length);
+    expect(xml).toContain(`<loc>${ORIGIN}/te/api-testing</loc>`);
+    expect(xml).toContain(`hreflang="en" href="${ORIGIN}/en/api-testing"`);
+    expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+  });
+});
+
+describe('inlineStylesheets', () => {
+  it('replaces known stylesheet links and leaves others', () => {
+    const html = '<link rel="stylesheet" crossorigin href="/assets/a.css"><link rel="stylesheet" href="/b.css">';
+    expect(inlineStylesheets(html, { '/assets/a.css': 'body{color:red}' })).toBe('<style>body{color:red}</style><link rel="stylesheet" href="/b.css">');
+  });
+});

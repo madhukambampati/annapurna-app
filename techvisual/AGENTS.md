@@ -17,7 +17,8 @@ npm run lint           # ESLint (incl. jsx-a11y, react-hooks)
 npm run typecheck      # tsc
 npm test               # Vitest unit/component tests
 npm run test:e2e       # Playwright E2E + axe (builds and serves on :4173)
-npm run build          # static build into dist/
+npm run build          # static build + prerendered routes into dist/ (set SITE_URL)
+npm run og-images      # regenerate public/og/*.jpg after title/summary changes
 ```
 
 All four checks (lint, typecheck, test, test:e2e) must pass before a change is done.

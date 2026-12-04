@@ -56,17 +56,35 @@ is generic (benefits all lessons), with tests.
 - [x] Generic engine additions: tall nodes with persisting notes, per-node state
       labels, shared `EventLog`/`Pill`, `lessonContentSuite` for content tests.
 - [x] Telugu content for every lesson, marked machine-drafted.
-- [ ] **Owner review** before Phase 4 (including the Telugu drafts).
+- [x] Owner approved continuing to Phase 4 and 5 without waiting (Telugu drafts still need review).
 
-## Phase 4 — Home page, SEO routes, accessibility and performance pass
+## Phase 4 — Home page, SEO routes, accessibility and performance pass ✅
 
-- [ ] Final home page (progress indicators per lesson).
-- [ ] Build-time prerendering: static HTML for every `/en/*` and `/te/*` route
-      with title, description, canonical, hreflang, OG tags and an OG image.
-- [ ] `sitemap.xml` and `robots.txt`.
-- [ ] Lighthouse ≥ 90 Performance, Accessibility, SEO on home + each lesson
-      (both languages), recorded in the phase summary.
-- [ ] Manual keyboard and screen-reader pass.
+- [x] Final home page with progress per lesson (not started / x of 6 / completed),
+      read from `localStorage` defensively.
+- [x] Build-time prerendering: static HTML for all 12 `/en/*` and `/te/*` routes
+      with title, description, canonical, hreflang, OG/Twitter tags, an OG image
+      and a no-JavaScript fallback.
+- [x] `sitemap.xml` (with hreflang alternates) and `robots.txt`.
+- [x] Lighthouse ≥ 90 on home + each lesson in both languages (see below).
+- [x] Keyboard pass: every page tabbed through end to end, no traps, visible
+      focus on every stop; 44px targets for the back link and toggle labels.
+- [ ] Screen-reader pass with a real screen reader (NVDA/VoiceOver/TalkBack):
+      needs a person. Automated axe checks pass on every page.
+
+Lighthouse 12, default mobile emulation, local `vite preview`
+(Performance / Accessibility / Best practices / SEO):
+
+| Page | en | te |
+|---|---|---|
+| Home | 99 / 100 / 100 / 100 | 98 / 100 / 100 / 100 |
+| Load balancing | 98 / 100 / 100 / 100 | 96 / 100 / 100 / 100 |
+| Opening a website | 98 / 100 / 100 / 100 | 96 / 100 / 100 / 100 |
+| Docker image vs container | 97 / 100 / 100 / 100 | 96 / 100 / 100 / 100 |
+| Kubernetes node failure | 98 / 100 / 100 / 100 | 96 / 100 / 100 / 100 |
+| API testing | 97 / 100 / 100 / 100 | 96 / 100 / 100 / 100 |
+
+CLS is 0 on every page; LCP 1.7–2.5 s on simulated slow 4G.
 
 ## Phase 5 — Cloudflare Pages deployment config
 
