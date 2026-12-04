@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { ActionButton, Toggle } from '../../lesson-kit/controls';
+import { EventLog, type Tone } from '../../lesson-kit/EventLog';
+import type { PanelProps } from '../../lesson-kit/StandardLesson';
+import { act, createAccount, invariantHolds, setEncapsulated, type AccountAction, type Outcome } from './sim';
+
+const ACTIONS: AccountAction[] = ['deposit', 'withdraw', 'depositNegative', 'setDirectly'];
+const TONES: Record<Outcome, Tone> = { applied: 'info', rejected: 'ok', compileError: 'ok' };
+
+export function BreakIt({ text, onInteract }: PanelProps) {
+  const [s, setS] = useState(() => createAccount(false));
+  const valid = invariantHolds(s);
+
+  return (
+    <div className="break-it">
+      <Toggle
+        label={text('break.encapsulation')}
+        checked={s.encapsulated}
+        onChange={(on) => setS((x) => setEncapsulated(x, on))}
+        testId="oop-encapsulation"
+      />
+      <pre className="code-block" aria-label={text('break.codeLabel')}>
+        <code>{s.encapsulated ? text('break.code.private') : text('break.code.public')}</code>
+      </pre>
+      <div className="break-it__buttons code-buttons">
+        {ACTIONS.map((a) => (
+          <ActionButton
+            key={a}
+            tone={a === 'deposit' ? 'neutral' : 'danger'}
+            label={text(`break.action.${a}`)}
+            onClick={() => {
+              setS((x) => act(x, a));
+              onInteract();
+            }}
+            testId={`oop-action-${a}`}
+          />
+        ))}
+        <ActionButton label={text('break.reset')} onClick={() => setS((x) => createAccount(x.encapsulated))} testId="oop-account-reset" />
+      </div>
+      <p className="figure-line">
+        {text('break.balance')} <strong data-testid="oop-balance" data-balance={s.balance}>{s.balance}</strong>
+      </p>
+      <p className={`status-line status-line--${valid ? 'ok' : 'overloaded'}`} role="status" data-testid="oop-invariant" data-valid={valid}>
+        {valid ? text('break.valid') : text('break.invalid', { balance: s.balance })}
+      </p>
+      <EventLog
+        heading={text('break.logHeading')}
+        empty={text('break.logEmpty')}
+        testId="oop-log"
+        items={s.events.map((e) => ({
+          key: String(e.n),
+          type: e.outcome,
+          tone: e.outcome === 'applied' && e.balance < 0 ? 'bad' : TONES[e.outcome],
+          text: text(`break.event.${e.outcome}`, {
+            n: e.n,
+            action: text(`break.action.${e.action}`),
+            reason: e.reason ? text(`break.reason.${e.reason}`) : '',
+            balance: e.balance,
+          }),
+        }))}
+      />
+    </div>
+  );
+}

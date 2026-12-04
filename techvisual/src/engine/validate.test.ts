@@ -95,3 +95,58 @@ describe('validateDiagram notes and state labels', () => {
     expect(diagramContentKeys(cfg)).toEqual(expect.arrayContaining(['note.0', 'note.1', 'state.failing']));
   });
 });
+
+describe('validateDiagram connector visibility', () => {
+  const base = {
+    width: 400,
+    height: 200,
+    nodes: [
+      { id: 'a', kind: 'object' as const, x: 50, y: 100, labelKey: 'a' },
+      { id: 'b', kind: 'slot' as const, x: 350, y: 100, labelKey: 'b' },
+    ],
+    connectors: [{ id: 'ab', from: 'a', to: 'b', hidden: true, directed: true }],
+  };
+
+  it('rejects unknown connectors and packets or emphasis on hidden ones', () => {
+    const problems = validateDiagram({
+      scene: base,
+      steps: [
+        { id: 's0', descriptionKey: 'd', packets: [{ id: 'p', connectorId: 'ab', direction: 'forward' }], activeConnectors: ['ab'] },
+        { id: 's1', descriptionKey: 'd', connectorVisibility: { nope: true } },
+      ],
+    });
+    expect(problems).toContain('step 0 ("s0") packet "p" travels on hidden connector "ab"');
+    expect(problems).toContain('step 0 ("s0") activates hidden connector "ab"');
+    expect(problems).toContain('step 1 ("s1") sets visibility of unknown connector "nope"');
+  });
+
+  it('accepts a packet once the connector is shown', () => {
+    expect(
+      validateDiagram({
+        scene: base,
+        steps: [{ id: 's0', descriptionKey: 'd', connectorVisibility: { ab: true }, packets: [{ id: 'p', connectorId: 'ab', direction: 'forward' }] }],
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('validateDiagram node visibility', () => {
+  it('rejects emphasis on a hidden node and packets to it', () => {
+    const problems = validateDiagram({
+      scene: {
+        width: 400, height: 200,
+        nodes: [{ id: 'a', kind: 'class', x: 50, y: 100, labelKey: 'a' }, { id: 'b', kind: 'object', x: 350, y: 100, labelKey: 'b', hidden: true }],
+        connectors: [{ id: 'ab', from: 'a', to: 'b' }],
+      },
+      steps: [
+        { id: 's0', descriptionKey: 'd', activeNodes: ['b'], packets: [{ id: 'p', connectorId: 'ab', direction: 'forward' }] },
+        { id: 's1', descriptionKey: 'd', nodeVisibility: { b: true, zz: true }, packets: [{ id: 'q', connectorId: 'ab', direction: 'forward' }] },
+      ],
+    });
+    expect(problems).toEqual([
+      'step 1 ("s1") sets visibility of unknown node "zz"',
+      'step 0 ("s0") activates hidden node "b"',
+      'step 0 ("s0") packet "p" travels on hidden connector "ab"',
+    ]);
+  });
+});

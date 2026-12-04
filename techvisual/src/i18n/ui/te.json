@@ -72,5 +72,14 @@
   "noscript.note": "Animations, experiments, \"break the system\" భాగాలకు JavaScript అవసరం. Interactive పాఠం వాడటానికి దయచేసి దాన్ని ఆన్ చేయండి.",
   "home.progress": "{total} లో {done} భాగాలు పూర్తయ్యాయి",
   "status.notStarted": "ఇంకా మొదలుపెట్టలేదు",
-  "status.started": "కొనసాగుతోంది"
+  "status.started": "కొనసాగుతోంది",
+  "category.programming": "ప్రోగ్రామింగ్ బేసిక్స్",
+  "lessons.classes-and-objects.title": "Classes, objects మరియు OOP",
+  "lessons.classes-and-objects.summary": "Class ఒక blueprint గా ఎలా పని చేస్తుందో, objects తమ data ని ఎలా విడిగా ఉంచుకుంటాయో, encapsulation దాన్ని ఎందుకు కాపాడుతుందో చూడండి.",
+  "lessons.hashing.title": "Hash tables ఎలా పనిచేస్తాయి?",
+  "lessons.hashing.summary": "Keys bucket numbers గా ఎలా మారుతాయో, collisions ఎలా జరుగుతాయో చూడండి; మంచి hash function lookups ని ఎందుకు వేగంగా ఉంచుతుందో నేర్చుకోండి.",
+  "lessons.stack-and-queue.title": "Stack మరియు queue",
+  "lessons.stack-and-queue.summary": "చివర వచ్చింది ముందు బయటకు vs ముందు వచ్చింది ముందు బయటకు: push, pop, enqueue, dequeue, మరియు stack overflow ఎందుకు వస్తుందో.",
+  "lessons.linked-list.title": "Linked list",
+  "lessons.linked-list.summary": "ఒక node నుండి ఇంకో node కి pointers ని అనుసరించండి, shift చేయకుండా insert, delete చేయండి, ఒక తప్పు pointer data ని ఎలా పోగొడుతుందో చూడండి."
 }

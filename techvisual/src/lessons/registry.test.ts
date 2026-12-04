@@ -3,8 +3,12 @@ import en from '../i18n/ui/en.json';
 import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, findLesson, lessonSummaryKey, lessonTitleKey } from './registry';
 
 describe('lesson registry', () => {
-  it('contains exactly the five MVP lessons', () => {
+  it('contains exactly the approved lessons', () => {
     expect(LESSONS.map((l) => l.id)).toEqual([
+      'classes-and-objects',
+      'hashing',
+      'stack-and-queue',
+      'linked-list',
       'load-balancing',
       'open-a-website',
       'docker-image-vs-container',

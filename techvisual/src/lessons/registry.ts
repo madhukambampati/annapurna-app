@@ -1,6 +1,7 @@
 import type { MessageKey } from '../i18n/messages';
 
 export type CategoryId =
+  | 'programming'
   | 'systemDesign'
   | 'networking'
   | 'devops'
@@ -21,10 +22,15 @@ export interface LessonEntry {
 }
 
 /**
- * The MVP is exactly these five lessons (see REQUIREMENTS.md). Do not add a
+ * The approved lessons (see REQUIREMENTS.md): the five MVP lessons plus four
+ * programming-basics lessons the owner added on 2026-12-04. Do not add a
  * lesson here without owner approval.
  */
 export const LESSONS: readonly LessonEntry[] = [
+  { id: 'classes-and-objects', category: 'programming', status: 'published' },
+  { id: 'hashing', category: 'programming', status: 'planned' },
+  { id: 'stack-and-queue', category: 'programming', status: 'planned' },
+  { id: 'linked-list', category: 'programming', status: 'planned' },
   { id: 'load-balancing', category: 'systemDesign', status: 'published' },
   { id: 'open-a-website', category: 'networking', status: 'published' },
   { id: 'docker-image-vs-container', category: 'devops', status: 'published' },

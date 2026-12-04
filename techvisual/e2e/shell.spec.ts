@@ -1,16 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { LESSONS } from '../src/lessons/registry';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
-const LESSON_IDS = ['load-balancing', 'open-a-website', 'docker-image-vs-container', 'kubernetes-node-failure', 'api-testing'];
+const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
 
 for (const lang of ['en', 'te'] as const) {
   test.describe(`home page (${lang})`, () => {
-    test('lists the five lessons and coming-soon categories', async ({ page }) => {
+    test('lists every lesson and the coming-soon categories', async ({ page }) => {
       await page.goto(`/${lang}`);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const cards = page.getByTestId('lesson-list').locator('[data-lesson]');
-      await expect(cards).toHaveCount(5);
+      await expect(cards).toHaveCount(LESSONS.length);
       for (const id of LESSON_IDS) await expect(page.locator(`[data-lesson="${id}"] a`)).toHaveAttribute('href', `/${lang}/${id}`);
       await expect(page.getByTestId('coming-soon').locator('li')).toHaveCount(3);
       await expectNoHorizontalOverflow(page);
@@ -75,7 +76,7 @@ test('skip link moves focus to the main content', async ({ page, isMobile }) => 
   await expect(page.locator('#main')).toBeFocused();
 });
 
-test('all five MVP lessons are published and indexable', async ({ page }) => {
+test('every published lesson is complete and indexable', async ({ page }) => {
   for (const id of LESSON_IDS) {
     await page.goto(`/en/${id}`);
     await expect(page.getByTestId('lesson-placeholder')).toHaveCount(0);

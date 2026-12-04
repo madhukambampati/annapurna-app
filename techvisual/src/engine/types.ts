@@ -25,6 +25,10 @@ export type NodeKind =
   | 'test'
   | 'file'
   | 'registry'
+  | 'class'
+  | 'object'
+  | 'function'
+  | 'slot'
   | 'generic';
 
 export interface DiagramNode {
@@ -41,6 +45,8 @@ export interface DiagramNode {
   noteKey?: string;
   /** Content keys that replace the generic state names for this node (e.g. "passing"/"failing"). */
   stateLabelKeys?: Partial<Record<NodeState, string>>;
+  /** Start hidden; a step can show it with `nodeVisibility` (e.g. an object being created). */
+  hidden?: boolean;
 }
 
 export interface Connector {
@@ -49,6 +55,10 @@ export interface Connector {
   to: string;
   /** Optional content key for a label drawn at the midpoint. */
   labelKey?: string;
+  /** Draw an arrowhead at the `to` end (a pointer or reference). */
+  directed?: boolean;
+  /** Start hidden; a step can show it with `connectorVisibility`. */
+  hidden?: boolean;
 }
 
 export type PacketDirection = 'forward' | 'reverse';
@@ -102,6 +112,10 @@ export interface TimelineStep {
   nodeStates?: Record<string, NodeState>;
   /** Note changes (content key, or null to clear). Persist like node states. */
   nodeNotes?: Record<string, string | null>;
+  /** Show (true) or hide (false) connectors from this step on. Persists like node states. */
+  connectorVisibility?: Record<string, boolean>;
+  /** Show (true) or hide (false) nodes from this step on. Connectors to a hidden node are hidden too. */
+  nodeVisibility?: Record<string, boolean>;
 }
 
 export interface DiagramConfig {
@@ -118,5 +132,9 @@ export interface ResolvedFrame {
   nodeNotes: Record<string, string>;
   activeNodes: ReadonlySet<string>;
   activeConnectors: ReadonlySet<string>;
+  /** Connectors not drawn at this step (hidden themselves, or touching a hidden node). */
+  hiddenConnectors: ReadonlySet<string>;
+  /** Nodes not drawn at this step. */
+  hiddenNodes: ReadonlySet<string>;
   packets: Packet[];
 }

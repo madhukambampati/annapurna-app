@@ -47,12 +47,12 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       <g className="diagram__connectors">
         {scene.connectors.map((c) => {
           const seg = connectorSegment(c, nodeMap, hh);
-          if (!seg) return null;
+          if (!seg || frame.hiddenConnectors.has(c.id)) return null;
           const active = frame.activeConnectors.has(c.id);
           const mid = pointAlong(seg, 0.5);
           return (
-            <g key={c.id} className={`connector${active ? ' is-active' : ''}`} data-connector={c.id}>
-              <line x1={seg.start.x} y1={seg.start.y} x2={seg.end.x} y2={seg.end.y} />
+            <g key={c.id} className={`connector${active ? ' is-active' : ''}${c.directed ? ' is-directed' : ''}`} data-connector={c.id}>
+              <line x1={seg.start.x} y1={seg.start.y} x2={seg.end.x} y2={seg.end.y} markerEnd={c.directed ? 'url(#tv-arrow)' : undefined} />
               {c.labelKey && (
                 <text x={mid.x} y={mid.y - 8} textAnchor="middle" className="connector__label">
                   {text(c.labelKey)}
@@ -64,7 +64,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       </g>
 
       <g className="diagram__nodes">
-        {scene.nodes.map((n) => (
+        {scene.nodes.filter((n) => !frame.hiddenNodes.has(n.id)).map((n) => (
           <DiagramNodeView
             key={n.id}
             node={n}

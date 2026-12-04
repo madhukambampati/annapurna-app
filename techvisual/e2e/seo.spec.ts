@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { LESSONS } from '../src/lessons/registry';
 
-const LESSON_IDS = ['load-balancing', 'open-a-website', 'docker-image-vs-container', 'kubernetes-node-failure', 'api-testing'];
+const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
 const PAGES = ['en', 'te'].flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]);
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {

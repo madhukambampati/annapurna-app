@@ -72,5 +72,14 @@
   "noscript.note": "The animations, experiments and \"break the system\" panels need JavaScript. Please turn it on to use the interactive lesson.",
   "home.progress": "{done} of {total} sections done",
   "status.notStarted": "Not started",
-  "status.started": "In progress"
+  "status.started": "In progress",
+  "category.programming": "Programming basics",
+  "lessons.classes-and-objects.title": "Classes, objects and OOP",
+  "lessons.classes-and-objects.summary": "See how a class works as a blueprint, how objects keep their own data, and why encapsulation protects it.",
+  "lessons.hashing.title": "How do hash tables work?",
+  "lessons.hashing.summary": "Watch keys turn into bucket numbers, see collisions happen, and learn why a good hash function keeps lookups fast.",
+  "lessons.stack-and-queue.title": "Stack and queue",
+  "lessons.stack-and-queue.summary": "Last in, first out versus first in, first out: push, pop, enqueue and dequeue, and what causes a stack overflow.",
+  "lessons.linked-list.title": "Linked list",
+  "lessons.linked-list.summary": "Follow the pointers from node to node, insert and delete without shifting, and see how one wrong pointer loses data."
 }

@@ -63,8 +63,34 @@ export function validateDiagram(config: DiagramConfig): string[] {
     for (const id of Object.keys(step.nodeNotes ?? {})) {
       if (!nodeIds.has(id)) problems.push(`${where} sets note of unknown node "${id}"`);
     }
+    for (const id of Object.keys(step.nodeVisibility ?? {})) {
+      if (!nodeIds.has(id)) problems.push(`${where} sets visibility of unknown node "${id}"`);
+    }
+    for (const id of Object.keys(step.connectorVisibility ?? {})) {
+      if (!connectorIds.has(id)) problems.push(`${where} sets visibility of unknown connector "${id}"`);
+    }
     if (step.nodeNotes && Object.keys(step.nodeNotes).length && !scene.tallNodes) {
       problems.push(`${where} uses node notes but the scene does not set tallNodes`);
+    }
+  });
+
+  // Packets and emphasis only make sense on a connector that is drawn.
+  const shown = new Map(scene.connectors.map((c) => [c.id, !c.hidden] as const));
+  const nodeShown = new Map(scene.nodes.map((n) => [n.id, !n.hidden] as const));
+  const ends = new Map(scene.connectors.map((c) => [c.id, [c.from, c.to]] as const));
+  steps.forEach((step, i) => {
+    for (const [id, v] of Object.entries(step.connectorVisibility ?? {})) shown.set(id, v);
+    for (const [id, v] of Object.entries(step.nodeVisibility ?? {})) nodeShown.set(id, v);
+    const hidden = (id: string) =>
+      shown.get(id) === false || (ends.get(id) ?? []).some((n) => nodeShown.get(n) === false);
+    for (const id of step.activeNodes ?? []) {
+      if (nodeShown.get(id) === false) problems.push(`step ${i} ("${step.id}") activates hidden node "${id}"`);
+    }
+    for (const p of step.packets ?? []) {
+      if (hidden(p.connectorId)) problems.push(`step ${i} ("${step.id}") packet "${p.id}" travels on hidden connector "${p.connectorId}"`);
+    }
+    for (const id of step.activeConnectors ?? []) {
+      if (hidden(id)) problems.push(`step ${i} ("${step.id}") activates hidden connector "${id}"`);
     }
   });
   return problems;

@@ -1,0 +1,112 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Classes, objects and OOP",
+  "metaDescription": "Learn classes and objects visually: a class is a blueprint, objects keep their own data, references can share one object, and encapsulation, inheritance and polymorphism keep code safe and flexible.",
+  "analogy": {
+    "paragraphs": [
+      "Think of an architect's house plan. The plan says every house has rooms, a door and a paint colour, and how the door opens. The plan itself is not a house: you can't live in it. That plan is a class.",
+      "Builders use the plan to build real houses. Each house is an object. Two houses from the same plan have the same layout, but one can be painted blue and the other yellow. Painting one does not change the other.",
+      "Your home address written on a piece of paper is a reference. If you give a copy of that paper to a friend, you both have the address of the same house. If your friend paints the house, you will see the new colour too, because there is still only one house."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A class describes a kind of thing: the data each one holds (fields, such as balance) and what it can do (methods, such as deposit and withdraw). An object is one concrete instance created from a class, usually with new. Every object has its own copy of the fields, so changing one account's balance does not change another's.",
+      "In languages such as Java, C#, JavaScript and Python, a variable of a class type usually holds a reference to an object, not the object itself. Writing b = a copies the reference, so a and b refer to the same object. To get an independent object you must create a new one or copy it explicitly.",
+      "Object-oriented programming (OOP) rests on four ideas. Encapsulation keeps an object's data private and lets other code change it only through methods that enforce the rules, for example that a balance never goes below zero. Abstraction means users of a class only need to know what its methods do, not how. Inheritance lets a class such as SavingsAccount extend BankAccount, reusing its fields and methods and adding new ones. Polymorphism lets code call the same method on different objects and get behaviour that fits each object's actual class.",
+      "How strictly these rules are enforced depends on the language: Java and C# reject code that touches a private field, while Python relies on a naming convention (_balance). Inheritance is useful but can create tight coupling, so many designs prefer composition (an object holding other objects) when classes are not truly \"a kind of\" each other.",
+      "The diagram and panels use a simplified model with Java-like code; real languages add details such as static members, interfaces and garbage collection."
+    ]
+  },
+  "experiment": {
+    "intro": "Create BankAccount objects, copy a reference, copy an object and deposit money through different variables. Watch which variables see the change: a copied reference shares the same object, a copied object does not."
+  },
+  "breakIt": {
+    "intro": "This account has one rule: the balance must never be negative. With the balance public, try withdrawing too much or setting the balance directly and watch the rule break. Then turn on encapsulation and try again."
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a class and an object? Give an example.",
+      "answer": "A class is a definition: it declares fields and methods, like BankAccount with balance, deposit and withdraw. An object is an instance of that class created at run time, with its own field values, such as Asha's account with a balance of 500 and Ravi's with 0. One class can have many objects; each keeps its own state while sharing the same methods."
+    },
+    {
+      "question": "After writing b = a and calling b.deposit(100), a's balance also changed. Why?",
+      "answer": "For class types, the variable holds a reference to an object. b = a copies the reference, not the object, so both variables refer to the same object; a change through b is visible through a. To get an independent account, create a new object or make an explicit copy (for example a copy constructor or clone method), keeping in mind whether you need a shallow or deep copy."
+    },
+    {
+      "question": "Explain encapsulation and why it matters.",
+      "answer": "Encapsulation means keeping an object's data private and exposing methods that change it safely. The class can then enforce its rules (invariants), such as never allowing a negative balance, in one place. Other code can't put the object into an invalid state by accident, and the internal representation can change later without breaking callers that only use the public methods."
+    },
+    {
+      "question": "What is polymorphism? Show it with an example.",
+      "answer": "Polymorphism lets the same call behave differently depending on the object's actual class. If BankAccount has a monthEnd() method and SavingsAccount overrides it to add interest, a loop that calls monthEnd() on a list of BankAccount references adds interest only to the savings accounts, without if/else checks on the type. This is called run-time (dynamic) polymorphism through method overriding; method overloading is sometimes called compile-time polymorphism."
+    },
+    {
+      "question": "When would you prefer composition over inheritance?",
+      "answer": "Use inheritance when the subclass truly is a kind of the parent and can be used anywhere the parent is expected (the Liskov substitution principle). Prefer composition when you only want to reuse behaviour, when the relationship is \"has a\" rather than \"is a\", or when behaviour should be swapped at run time. Deep inheritance trees couple classes tightly, so a change in a parent can break many subclasses."
+    }
+  ],
+  "strings": {
+    "node.account": "class BankAccount",
+    "node.savings": "class SavingsAccount",
+    "node.a": "object a",
+    "node.b": "object b",
+    "node.s": "object s",
+    "state.class": "class (blueprint)",
+    "state.object": "object (instance)",
+    "note.accountMembers": "balance · deposit() · withdraw()",
+    "note.savingsMembers": "+ addInterest()",
+    "note.private": "private balance · rules in methods",
+    "note.balance0": "balance = 0",
+    "note.balance500": "balance = 500",
+    "note.balance1000": "balance = 1000",
+    "note.balance1010": "balance = 1010",
+    "conn.extends": "extends",
+    "packet.new": "new",
+    "step.class": "The class BankAccount is a blueprint. It declares a balance field and the methods deposit() and withdraw(). No account exists yet.",
+    "step.newA": "a = new BankAccount() creates the first object. It gets its own balance, starting at 0.",
+    "step.newB": "b = new BankAccount() creates a second, separate object from the same class, also with balance 0.",
+    "step.deposit": "a.deposit(500) changes only object a. Object b still has balance 0, because each object has its own fields.",
+    "step.encapsulation": "Encapsulation: balance is private. Code outside the class can't set it directly; it must call deposit() or withdraw(), which check the rules.",
+    "step.inherit": "Inheritance: SavingsAccount extends BankAccount. It reuses balance, deposit() and withdraw(), and adds addInterest().",
+    "step.newS": "s = new SavingsAccount() creates an object of the subclass, here with a balance of 1000.",
+    "step.polymorphism": "Polymorphism: monthEnd() is called on a, b and s. Plain accounts do nothing, but SavingsAccount overrides monthEnd() to add 1% interest, so s becomes 1010.",
+    "exp.selected": "Variable to use",
+    "exp.new": "{name} = new BankAccount()",
+    "exp.copyRef": "{name} = {from}  (copy the reference)",
+    "exp.copyObj": "{name} = {from}.copy()  (copy the object)",
+    "exp.deposit": "{name}.deposit(100)",
+    "exp.reset": "Start again",
+    "exp.full": "This model holds four variables. Start again to try another sequence.",
+    "exp.memoryHeading": "Memory",
+    "exp.variables": "Variables",
+    "exp.objects": "Objects",
+    "exp.referencedBy": "referenced by: {names}",
+    "exp.status.shared": "{name} shares its object with {others}: a change through {name} is visible through them too.",
+    "exp.status.alone": "{name} is the only variable referring to its object.",
+    "break.encapsulation": "Make balance private (encapsulation)",
+    "break.codeLabel": "Code of the BankAccount class",
+    "break.code.public": "class BankAccount {\n  public int balance;      // anyone can change it\n\n  void withdraw(int amount) {\n    balance = balance - amount;   // no checks\n  }\n}",
+    "break.code.private": "class BankAccount {\n  private int balance;     // only this class can change it\n\n  void withdraw(int amount) {\n    if (amount > balance) throw new IllegalArgumentException(\"Not enough money\");\n    balance = balance - amount;\n  }\n}",
+    "break.action.deposit": "deposit(100)",
+    "break.action.withdraw": "withdraw(500)",
+    "break.action.depositNegative": "deposit(-200)",
+    "break.action.setDirectly": "account.balance = -1000",
+    "break.reset": "New account (balance 300)",
+    "break.balance": "Balance:",
+    "break.valid": "Rule holds: the balance is not negative.",
+    "break.invalid": "Rule broken: the balance is {balance}. The object is now in an invalid state.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Try an action above.",
+    "break.event.applied": "{n}. {action}: done. Balance is now {balance}.",
+    "break.event.rejected": "{n}. {action}: refused by the method ({reason}). Balance stays {balance}.",
+    "break.event.compileError": "{n}. {action}: compile error ({reason}). Balance stays {balance}.",
+    "break.reason.notPositive": "amount must be positive",
+    "break.reason.insufficientFunds": "not enough money",
+    "break.reason.privateField": "balance is private"
+  }
+}

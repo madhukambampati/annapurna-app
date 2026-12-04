@@ -1,0 +1,112 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Classes, objects మరియు OOP",
+  "metaDescription": "Classes, objects ని చిత్రాలతో నేర్చుకోండి: class ఒక blueprint, ప్రతి object కి సొంత data, references ఒకే object ని పంచుకుంటాయి, encapsulation నియమాలను కాపాడుతుంది.",
+  "analogy": {
+    "paragraphs": [
+      "ఒక architect గీసిన ఇంటి plan ని ఊహించుకోండి. ప్రతి ఇంటికి గదులు, ఒక తలుపు, ఒక రంగు ఉంటాయని, తలుపు ఎలా తెరుచుకుంటుందో plan చెబుతుంది. Plan ఇల్లు కాదు: దానిలో ఉండలేం. ఆ plan ఒక class.",
+      "Builders ఆ plan తో నిజమైన ఇళ్ళు కడతారు. ప్రతి ఇల్లు ఒక object. ఒకే plan నుండి కట్టిన రెండు ఇళ్ళకు ఒకే layout ఉంటుంది, కానీ ఒకదానికి నీలం, ఇంకోదానికి పసుపు రంగు వేయవచ్చు. ఒకదానికి రంగు వేస్తే ఇంకోటి మారదు.",
+      "ఒక కాగితంపై రాసిన మీ ఇంటి అడ్రస్ ఒక reference. ఆ కాగితం కాపీని స్నేహితుడికి ఇస్తే, ఇద్దరి దగ్గరా ఒకే ఇంటి అడ్రస్ ఉంటుంది. స్నేహితుడు ఇంటికి రంగు వేస్తే, మీకూ కొత్త రంగు కనిపిస్తుంది, ఎందుకంటే ఇల్లు ఇంకా ఒక్కటే."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "ఒక class ఒక రకమైన వస్తువును వివరిస్తుంది: ప్రతి దానిలో ఉండే data (fields, ఉదాహరణకు balance), అది చేయగలిగే పనులు (methods, ఉదాహరణకు deposit, withdraw). Object అంటే class నుండి సృష్టించబడిన ఒక నిజమైన instance, సాధారణంగా new తో. ప్రతి object కి fields యొక్క సొంత కాపీ ఉంటుంది, కాబట్టి ఒక account balance మారిస్తే ఇంకో account మారదు.",
+      "Java, C#, JavaScript, Python వంటి languages లో, class type variable సాధారణంగా object ని కాదు, object కి ఒక reference ని ఉంచుకుంటుంది. b = a అని రాస్తే reference కాపీ అవుతుంది, కాబట్టి a, b రెండూ ఒకే object ని సూచిస్తాయి. స్వతంత్ర object కావాలంటే కొత్తది సృష్టించాలి లేదా స్పష్టంగా కాపీ చేయాలి.",
+      "Object-oriented programming (OOP) నాలుగు ఆలోచనలపై ఆధారపడుతుంది. Encapsulation ఒక object data ని private గా ఉంచి, నియమాలను అమలు చేసే methods ద్వారా మాత్రమే మార్చనిస్తుంది, ఉదాహరణకు balance ఎప్పుడూ సున్నా కంటే తగ్గకూడదు. Abstraction అంటే class వాడేవారికి methods ఏమి చేస్తాయో తెలిస్తే చాలు, ఎలా చేస్తాయో కాదు. Inheritance తో SavingsAccount వంటి class BankAccount ని extend చేసి, దాని fields, methods ని వాడుకుని కొత్తవి జోడించగలదు. Polymorphism తో వేర్వేరు objects పై ఒకే method ని పిలిస్తే, ప్రతి object యొక్క నిజమైన class కి తగ్గ ప్రవర్తన వస్తుంది.",
+      "ఈ నియమాలు ఎంత కఠినంగా అమలవుతాయో language పై ఆధారపడి ఉంటుంది: private field ని తాకే code ని Java, C# తిరస్కరిస్తాయి, Python మాత్రం పేరు పెట్టే పద్ధతిపై (_balance) ఆధారపడుతుంది. Inheritance ఉపయోగకరమే కానీ classes ని గట్టిగా కట్టేస్తుంది, కాబట్టి classes నిజంగా \"ఒక రకం\" కానప్పుడు చాలా designs composition (ఒక object లో ఇతర objects ఉంచడం) ని ఇష్టపడతాయి.",
+      "Diagram, panels Java లాంటి code తో ఒక సరళీకృత మోడల్‌ను వాడుతాయి; నిజమైన languages లో static members, interfaces, garbage collection వంటి వివరాలు ఉంటాయి."
+    ]
+  },
+  "experiment": {
+    "intro": "BankAccount objects సృష్టించండి, ఒక reference ని కాపీ చేయండి, ఒక object ని కాపీ చేయండి, వేర్వేరు variables ద్వారా డబ్బు deposit చేయండి. మార్పు ఏ variables కి కనిపిస్తుందో చూడండి: కాపీ చేసిన reference ఒకే object ని పంచుకుంటుంది, కాపీ చేసిన object పంచుకోదు."
+  },
+  "breakIt": {
+    "intro": "ఈ account కి ఒకే నియమం ఉంది: balance ఎప్పుడూ negative కాకూడదు. Balance public గా ఉన్నప్పుడు ఎక్కువ డబ్బు withdraw చేయడం లేదా balance ని నేరుగా set చేయడం ప్రయత్నించి, నియమం ఎలా విరుగుతుందో చూడండి. తర్వాత encapsulation ఆన్ చేసి మళ్లీ ప్రయత్నించండి."
+  },
+  "interview": [
+    {
+      "question": "Class కీ object కీ తేడా ఏమిటి? ఒక ఉదాహరణ ఇవ్వండి.",
+      "answer": "Class ఒక నిర్వచనం: అది fields, methods ని ప్రకటిస్తుంది, balance, deposit, withdraw ఉన్న BankAccount లాగా. Object అంటే run time లో సృష్టించబడిన ఆ class యొక్క ఒక instance, సొంత field values తో, ఉదాహరణకు 500 balance ఉన్న Asha account, 0 ఉన్న Ravi account. ఒక class కి చాలా objects ఉండవచ్చు; ప్రతిదీ ఒకే methods ని పంచుకుంటూ తన state ని విడిగా ఉంచుకుంటుంది."
+    },
+    {
+      "question": "b = a అని రాసి b.deposit(100) పిలిచాక, a balance కూడా మారింది. ఎందుకు?",
+      "answer": "Class types కి variable ఒక object కి reference ని ఉంచుకుంటుంది. b = a object ని కాదు, reference ని కాపీ చేస్తుంది, కాబట్టి రెండు variables ఒకే object ని సూచిస్తాయి; b ద్వారా చేసిన మార్పు a ద్వారా కూడా కనిపిస్తుంది. స్వతంత్ర account కావాలంటే కొత్త object సృష్టించండి లేదా స్పష్టమైన కాపీ చేయండి (ఉదాహరణకు copy constructor లేదా clone method), shallow copy కావాలా deep copy కావాలా అని గుర్తుంచుకుని."
+    },
+    {
+      "question": "Encapsulation ని వివరించండి, అది ఎందుకు ముఖ్యం?",
+      "answer": "Encapsulation అంటే object data ని private గా ఉంచి, దాన్ని సురక్షితంగా మార్చే methods ని మాత్రమే బయటకు చూపించడం. అప్పుడు class తన నియమాలను (invariants), ఉదాహరణకు negative balance ఎప్పుడూ రాకూడదని, ఒకే చోట అమలు చేయగలదు. ఇతర code పొరపాటున object ని తప్పు స్థితిలోకి తీసుకెళ్ళలేదు, public methods మాత్రమే వాడే callers ని విరగ్గొట్టకుండా లోపలి నిర్మాణాన్ని తర్వాత మార్చవచ్చు."
+    },
+    {
+      "question": "Polymorphism అంటే ఏమిటి? ఒక ఉదాహరణతో చూపించండి.",
+      "answer": "Polymorphism వల్ల ఒకే call, object యొక్క నిజమైన class ని బట్టి వేర్వేరుగా ప్రవర్తిస్తుంది. BankAccount లో monthEnd() method ఉండి, SavingsAccount దాన్ని override చేసి interest జోడిస్తే, BankAccount references ఉన్న list పై monthEnd() పిలిచే loop, type కోసం if/else లేకుండానే savings accounts కి మాత్రమే interest జోడిస్తుంది. దీన్ని method overriding ద్వారా run-time (dynamic) polymorphism అంటారు; method overloading ని కొన్నిసార్లు compile-time polymorphism అంటారు."
+    },
+    {
+      "question": "Inheritance కంటే composition ని ఎప్పుడు ఇష్టపడతారు?",
+      "answer": "Subclass నిజంగా parent యొక్క ఒక రకం అయి, parent అవసరమైన ప్రతి చోటా వాడగలిగితే (Liskov substitution principle) inheritance వాడండి. కేవలం ప్రవర్తనను తిరిగి వాడుకోవాలనుకున్నప్పుడు, సంబంధం \"is a\" కాకుండా \"has a\" అయినప్పుడు, లేదా run time లో ప్రవర్తనను మార్చాల్సినప్పుడు composition ని ఇష్టపడండి. లోతైన inheritance trees classes ని గట్టిగా కట్టేస్తాయి, కాబట్టి parent లో ఒక మార్పు చాలా subclasses ని విరగ్గొట్టగలదు."
+    }
+  ],
+  "strings": {
+    "node.account": "class BankAccount",
+    "node.savings": "class SavingsAccount",
+    "node.a": "object a",
+    "node.b": "object b",
+    "node.s": "object s",
+    "state.class": "class (blueprint)",
+    "state.object": "object (instance)",
+    "note.accountMembers": "balance · deposit() · withdraw()",
+    "note.savingsMembers": "+ addInterest()",
+    "note.private": "private balance · నియమాలు methods లో",
+    "note.balance0": "balance = 0",
+    "note.balance500": "balance = 500",
+    "note.balance1000": "balance = 1000",
+    "note.balance1010": "balance = 1010",
+    "conn.extends": "extends",
+    "packet.new": "new",
+    "step.class": "BankAccount class ఒక blueprint. అది ఒక balance field ని, deposit(), withdraw() methods ని ప్రకటిస్తుంది. ఇంకా ఏ account లేదు.",
+    "step.newA": "a = new BankAccount() మొదటి object ని సృష్టిస్తుంది. దానికి 0 నుండి మొదలయ్యే సొంత balance ఉంటుంది.",
+    "step.newB": "b = new BankAccount() అదే class నుండి రెండో, వేరే object ని సృష్టిస్తుంది, దానికీ balance 0.",
+    "step.deposit": "a.deposit(500) object a ని మాత్రమే మారుస్తుంది. Object b కి ఇంకా balance 0, ఎందుకంటే ప్రతి object కి సొంత fields ఉంటాయి.",
+    "step.encapsulation": "Encapsulation: balance private. Class బయటి code దాన్ని నేరుగా set చేయలేదు; నియమాలు తనిఖీ చేసే deposit() లేదా withdraw() ని పిలవాలి.",
+    "step.inherit": "Inheritance: SavingsAccount, BankAccount ని extend చేస్తుంది. అది balance, deposit(), withdraw() ని వాడుకుని, addInterest() ని జోడిస్తుంది.",
+    "step.newS": "s = new SavingsAccount() subclass యొక్క ఒక object ని సృష్టిస్తుంది, ఇక్కడ balance 1000.",
+    "step.polymorphism": "Polymorphism: a, b, s పై monthEnd() పిలవబడుతుంది. మామూలు accounts ఏమీ చేయవు, కానీ SavingsAccount, monthEnd() ని override చేసి 1% interest జోడిస్తుంది, కాబట్టి s 1010 అవుతుంది.",
+    "exp.selected": "వాడాల్సిన variable",
+    "exp.new": "{name} = new BankAccount()",
+    "exp.copyRef": "{name} = {from}  (reference కాపీ)",
+    "exp.copyObj": "{name} = {from}.copy()  (object కాపీ)",
+    "exp.deposit": "{name}.deposit(100)",
+    "exp.reset": "మళ్లీ మొదలుపెట్టు",
+    "exp.full": "ఈ మోడల్ లో నాలుగు variables మాత్రమే. ఇంకో క్రమం ప్రయత్నించడానికి మళ్లీ మొదలుపెట్టండి.",
+    "exp.memoryHeading": "Memory",
+    "exp.variables": "Variables",
+    "exp.objects": "Objects",
+    "exp.referencedBy": "సూచిస్తున్నవి: {names}",
+    "exp.status.shared": "{name} తన object ని {others} తో పంచుకుంటుంది: {name} ద్వారా చేసిన మార్పు వాటికీ కనిపిస్తుంది.",
+    "exp.status.alone": "{name} మాత్రమే తన object ని సూచిస్తోంది.",
+    "break.encapsulation": "balance ని private చేయి (encapsulation)",
+    "break.codeLabel": "BankAccount class యొక్క code",
+    "break.code.public": "class BankAccount {\n  public int balance;      // ఎవరైనా మార్చవచ్చు\n\n  void withdraw(int amount) {\n    balance = balance - amount;   // ఏ తనిఖీ లేదు\n  }\n}",
+    "break.code.private": "class BankAccount {\n  private int balance;     // ఈ class మాత్రమే మార్చగలదు\n\n  void withdraw(int amount) {\n    if (amount > balance) throw new IllegalArgumentException(\"Not enough money\");\n    balance = balance - amount;\n  }\n}",
+    "break.action.deposit": "deposit(100)",
+    "break.action.withdraw": "withdraw(500)",
+    "break.action.depositNegative": "deposit(-200)",
+    "break.action.setDirectly": "account.balance = -1000",
+    "break.reset": "కొత్త account (balance 300)",
+    "break.balance": "Balance:",
+    "break.valid": "నియమం నిలిచింది: balance negative కాదు.",
+    "break.invalid": "నియమం విరిగింది: balance {balance}. Object ఇప్పుడు తప్పు స్థితిలో ఉంది.",
+    "break.logHeading": "ఏమి జరిగింది",
+    "break.logEmpty": "పైన ఒక action ప్రయత్నించండి.",
+    "break.event.applied": "{n}. {action}: జరిగింది. Balance ఇప్పుడు {balance}.",
+    "break.event.rejected": "{n}. {action}: method తిరస్కరించింది ({reason}). Balance {balance} గానే ఉంది.",
+    "break.event.compileError": "{n}. {action}: compile error ({reason}). Balance {balance} గానే ఉంది.",
+    "break.reason.notPositive": "amount positive గా ఉండాలి",
+    "break.reason.insufficientFunds": "తగినంత డబ్బు లేదు",
+    "break.reason.privateField": "balance private"
+  }
+}

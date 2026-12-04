@@ -103,6 +103,34 @@ export function NodeIcon({ kind }: { kind: NodeKind }) {
           <path d="M4 12l8 4 8-4M4 16l8 4 8-4" />
         </g>
       );
+    case 'class':
+      return (
+        <g {...common}>
+          <rect x="3" y="4" width="18" height="16" rx="1.5" />
+          <path d="M3 9h18M3 14h18" />
+        </g>
+      );
+    case 'object':
+      return (
+        <g {...common}>
+          <circle cx="12" cy="12" r="8" />
+          <path d="M8.5 10h7M8.5 14h5" />
+        </g>
+      );
+    case 'function':
+      return (
+        <g {...common}>
+          <path d="M14 4h-1.5A2.5 2.5 0 0 0 10 6.5V18a2 2 0 0 1-2 2H7M7 11h7" />
+          <path d="M15 13l4 5M19 13l-4 5" />
+        </g>
+      );
+    case 'slot':
+      return (
+        <g {...common}>
+          <rect x="4" y="6" width="16" height="12" rx="2" />
+          <path d="M9 6v12" />
+        </g>
+      );
     default:
       return (
         <g {...common}>
