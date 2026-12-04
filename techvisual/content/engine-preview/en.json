@@ -1,0 +1,21 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-04" },
+  "title": "Request to a server and a database",
+  "strings": {
+    "node.browser": "Browser",
+    "node.server": "Web server",
+    "node.database": "Database",
+    "packet.request": "request",
+    "packet.query": "query",
+    "packet.error": "error",
+    "packet.data": "data",
+    "step.idle": "The browser is idle. Press Play or Next step to begin.",
+    "step.request": "The browser sends a request to the web server.",
+    "step.query": "The web server asks the database for the data it needs.",
+    "step.dbDown": "The database stops responding, so the server's query fails.",
+    "step.error": "The web server sends an error response back to the browser.",
+    "step.recover": "The database is restarted and is healthy again.",
+    "step.retry": "The browser tries again. The server queries the database successfully.",
+    "step.success": "The data comes back to the browser. The request succeeds."
+  }
+}

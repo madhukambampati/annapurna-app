@@ -1,0 +1,34 @@
+import { storage, STORAGE_KEYS, type SafeStorage } from '../lib/storage';
+import { DEFAULT_LANG, isLang, type Lang } from './languages';
+
+export function getStoredLang(store: SafeStorage = storage): Lang | null {
+  const v = store.get(STORAGE_KEYS.language);
+  return isLang(v) ? v : null;
+}
+
+export function storeLang(lang: Lang, store: SafeStorage = storage): void {
+  store.set(STORAGE_KEYS.language, lang);
+}
+
+/**
+ * Language for a visitor who arrives at "/": remembered choice first, then a
+ * Telugu browser preference, otherwise English.
+ */
+export function pickInitialLang(stored: Lang | null, browserLanguages: readonly string[]): Lang {
+  if (stored) return stored;
+  for (const tag of browserLanguages) {
+    const base = tag.toLowerCase().split('-')[0];
+    if (isLang(base)) return base;
+  }
+  return DEFAULT_LANG;
+}
+
+/** Swap the language segment of a path: /en/load-balancing -> /te/load-balancing. */
+export function switchLangInPath(pathname: string, to: Lang): string {
+  const parts = pathname.split('/');
+  if (isLang(parts[1])) {
+    parts[1] = to;
+    return parts.join('/') || `/${to}`;
+  }
+  return `/${to}`;
+}

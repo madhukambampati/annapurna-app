@@ -1,0 +1,44 @@
+import type { MessageKey } from '../i18n/messages';
+
+export type CategoryId =
+  | 'systemDesign'
+  | 'networking'
+  | 'devops'
+  | 'kubernetes'
+  | 'testing'
+  | 'cloud'
+  | 'databases'
+  | 'security';
+
+/** "planned" lessons are listed but not yet published. */
+export type LessonStatus = 'planned' | 'published';
+
+export interface LessonEntry {
+  /** Stable id; also the URL slug and the content folder name. */
+  id: string;
+  category: CategoryId;
+  status: LessonStatus;
+}
+
+/**
+ * The MVP is exactly these five lessons (see REQUIREMENTS.md). Do not add a
+ * lesson here without owner approval.
+ */
+export const LESSONS: readonly LessonEntry[] = [
+  { id: 'load-balancing', category: 'systemDesign', status: 'planned' },
+  { id: 'open-a-website', category: 'networking', status: 'planned' },
+  { id: 'docker-image-vs-container', category: 'devops', status: 'planned' },
+  { id: 'kubernetes-node-failure', category: 'kubernetes', status: 'planned' },
+  { id: 'api-testing', category: 'testing', status: 'planned' },
+];
+
+/** Categories shown on the home page as "Coming soon" only. */
+export const COMING_SOON_CATEGORIES: readonly CategoryId[] = ['cloud', 'databases', 'security'];
+
+export const categoryKey = (c: CategoryId) => `category.${c}` as MessageKey;
+export const lessonTitleKey = (id: string) => `lessons.${id}.title` as MessageKey;
+export const lessonSummaryKey = (id: string) => `lessons.${id}.summary` as MessageKey;
+
+export function findLesson(slug: string | undefined): LessonEntry | undefined {
+  return LESSONS.find((l) => l.id === slug);
+}

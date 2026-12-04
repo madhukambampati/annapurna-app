@@ -1,0 +1,99 @@
+import type { NodeKind } from '../types';
+
+/** Simple line icons drawn in a 24x24 box. Decorative: labels carry meaning. */
+export function NodeIcon({ kind }: { kind: NodeKind }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  switch (kind) {
+    case 'client':
+      return (
+        <g {...common}>
+          <rect x="3" y="4" width="18" height="12" rx="1.5" />
+          <path d="M8 20h8M12 16v4" />
+        </g>
+      );
+    case 'server':
+      return (
+        <g {...common}>
+          <rect x="4" y="3" width="16" height="7" rx="1.5" />
+          <rect x="4" y="14" width="16" height="7" rx="1.5" />
+          <path d="M8 6.5h.01M8 17.5h.01" />
+        </g>
+      );
+    case 'database':
+      return (
+        <g {...common}>
+          <ellipse cx="12" cy="5.5" rx="7" ry="2.5" />
+          <path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />
+        </g>
+      );
+    case 'loadBalancer':
+      return (
+        <g {...common}>
+          <circle cx="12" cy="5" r="2.5" />
+          <path d="M12 7.5V12M12 12l-6 6M12 12l6 6M12 12v7" />
+        </g>
+      );
+    case 'dns':
+      return (
+        <g {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" />
+        </g>
+      );
+    case 'cache':
+      return (
+        <g {...common}>
+          <path d="M13 2 5 13h6l-1 9 8-11h-6z" />
+        </g>
+      );
+    case 'image':
+      return (
+        <g {...common}>
+          <path d="M6 3h9l4 4v14H6z" />
+          <path d="M15 3v4h4M9 12h7M9 16h7" />
+        </g>
+      );
+    case 'container':
+      return (
+        <g {...common}>
+          <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" />
+          <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+        </g>
+      );
+    case 'cluster':
+      return (
+        <g {...common}>
+          <rect x="3" y="3" width="8" height="8" rx="1.5" />
+          <rect x="13" y="3" width="8" height="8" rx="1.5" />
+          <rect x="3" y="13" width="8" height="8" rx="1.5" />
+          <rect x="13" y="13" width="8" height="8" rx="1.5" />
+        </g>
+      );
+    case 'pod':
+      return (
+        <g {...common}>
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3" />
+        </g>
+      );
+    case 'api':
+      return (
+        <g {...common}>
+          <path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16" />
+        </g>
+      );
+    case 'test':
+      return (
+        <g {...common}>
+          <path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V3" />
+          <path d="M7.5 15h9" />
+        </g>
+      );
+    default:
+      return (
+        <g {...common}>
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+        </g>
+      );
+  }
+}

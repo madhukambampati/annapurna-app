@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import en from './ui/en.json';
+import te from './ui/te.json';
+import { interpolate, messageKeys, placeholders } from './format';
+import { isLang } from './languages';
+import { DRAFT_STATUS } from './messages';
+import { getStoredLang, pickInitialLang, storeLang, switchLangInPath } from './preference';
+import { createSafeStorage } from '../lib/storage';
+
+describe('interpolate', () => {
+  it('replaces known placeholders and keeps unknown ones visible', () => {
+    expect(interpolate('Step {current} of {total}', { current: 2, total: 5 })).toBe('Step 2 of 5');
+    expect(interpolate('Hi {name}', {})).toBe('Hi {name}');
+    expect(interpolate('plain')).toBe('plain');
+  });
+});
+
+describe('UI message files', () => {
+  it('Telugu has exactly the same keys as English', () => {
+    expect(messageKeys(te).sort()).toEqual(messageKeys(en).sort());
+  });
+
+  it('placeholders match between languages', () => {
+    for (const key of messageKeys(en)) {
+      const e = (en as Record<string, unknown>)[key] as string;
+      const t = (te as Record<string, unknown>)[key] as string;
+      expect(placeholders(t), key).toEqual(placeholders(e));
+    }
+  });
+
+  it('no message is empty', () => {
+    for (const file of [en, te]) {
+      for (const key of messageKeys(file)) {
+        expect(((file as Record<string, unknown>)[key] as string).trim(), key).not.toBe('');
+      }
+    }
+  });
+
+  it('Telugu UI strings are marked as machine-drafted until the owner approves', () => {
+    expect(['approved', DRAFT_STATUS]).toContain(te._meta.status);
+  });
+});
+
+describe('language preference', () => {
+  it('validates language codes', () => {
+    expect(isLang('te')).toBe(true);
+    expect(isLang('hi')).toBe(false);
+    expect(isLang(undefined)).toBe(false);
+  });
+
+  it('prefers the stored choice, then the browser, then English', () => {
+    expect(pickInitialLang('te', ['en-US'])).toBe('te');
+    expect(pickInitialLang(null, ['fr', 'te-IN'])).toBe('te');
+    expect(pickInitialLang(null, ['fr'])).toBe('en');
+    expect(pickInitialLang(null, [])).toBe('en');
+  });
+
+  it('stores and reads the choice, ignoring junk', () => {
+    const store = createSafeStorage(() => window.localStorage);
+    storeLang('te', store);
+    expect(getStoredLang(store)).toBe('te');
+    window.localStorage.setItem('techvisual.lang', 'xx');
+    expect(getStoredLang(store)).toBeNull();
+  });
+
+  it('swaps the language segment of a path', () => {
+    expect(switchLangInPath('/en/load-balancing', 'te')).toBe('/te/load-balancing');
+    expect(switchLangInPath('/te', 'en')).toBe('/en');
+    expect(switchLangInPath('/', 'te')).toBe('/te');
+    expect(switchLangInPath('/unknown/x', 'te')).toBe('/te');
+  });
+});
