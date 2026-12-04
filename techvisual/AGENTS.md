@@ -7,6 +7,7 @@ Instructions for AI agents and human contributors.
 - `ARCHITECTURE.md` — code layout and layering rules
 - `CONTENT_GUIDE.md` — how to write lessons in English and Telugu
 - `ROADMAP.md` — phases and acceptance criteria
+- `DEPLOYMENT.md` — Cloudflare Pages settings and go-live checklist (never deploy without owner approval)
 
 ## Commands (run from `techvisual/`)
 

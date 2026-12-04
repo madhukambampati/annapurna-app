@@ -86,10 +86,16 @@ Lighthouse 12, default mobile emulation, local `vite preview`
 
 CLS is 0 on every page; LCP 1.7–2.5 s on simulated slow 4G.
 
-## Phase 5 — Cloudflare Pages deployment config
+## Phase 5 — Cloudflare Pages deployment config ✅ (not deployed)
 
-- [ ] Build settings, headers (security headers, caching), redirects documented.
-- [ ] Optional cookieless analytics snippet behind owner approval.
+- [x] Build settings documented in `DEPLOYMENT.md` (root `techvisual`,
+      `npm ci && npm run build`, output `dist`, `SITE_URL`, Node 22 / `.nvmrc`).
+- [x] `_headers` generated at build time: strict CSP (hash-allowed inline CSS,
+      no inline scripts), framing, referrer, permissions, COOP, HSTS; one-year
+      immutable caching for hashed assets. Verified by an e2e test.
+- [x] Routing: prerendered `.html` files plus Cloudflare's SPA fallback; no
+      `_redirects` needed.
+- [ ] Optional cookieless analytics: documented, **not enabled** (needs owner approval).
 - [ ] **No deployment without owner approval.**
 
 ## Later (not in MVP, needs owner approval)

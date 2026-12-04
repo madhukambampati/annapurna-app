@@ -161,3 +161,39 @@ export function ogCards(): OgCard[] {
     })),
   ]);
 }
+
+/** Content-Security-Policy for the whole site. `styleHashes` allow the inlined stylesheet. */
+export function contentSecurityPolicy(styleHashes: readonly string[]): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    `style-src 'self'${styleHashes.map((h) => ` '${h}'`).join('')}`,
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
+/**
+ * Cloudflare Pages `_headers` file: security headers for every path and
+ * long-lived caching for content-hashed build assets.
+ */
+export function headersFile(styleHashes: readonly string[]): string {
+  return [
+    '/*',
+    `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes)}`,
+    '  X-Frame-Options: DENY',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    '  Cross-Origin-Opener-Policy: same-origin',
+    '  Strict-Transport-Security: max-age=31536000',
+    '',
+    '/assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '',
+  ].join('\n');
+}

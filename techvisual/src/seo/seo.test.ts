@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../lessons/registry';
 import { headTags } from './meta';
-import { escapeHtml, inlineStylesheets, prerenderPages, renderFallback, renderPage, robotsTxt, sitemapXml } from './pages';
+import { escapeHtml, headersFile, inlineStylesheets, prerenderPages, renderFallback, renderPage, robotsTxt, sitemapXml } from './pages';
 
 const ORIGIN = 'https://example.test';
 const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
@@ -68,5 +68,24 @@ describe('inlineStylesheets', () => {
   it('replaces known stylesheet links and leaves others', () => {
     const html = '<link rel="stylesheet" crossorigin href="/assets/a.css"><link rel="stylesheet" href="/b.css">';
     expect(inlineStylesheets(html, { '/assets/a.css': 'body{color:red}' })).toBe('<style>body{color:red}</style><link rel="stylesheet" href="/b.css">');
+  });
+});
+
+describe('Cloudflare _headers', () => {
+  it('sets a strict CSP that allows only the given inline style hashes', () => {
+    const file = headersFile(['sha256-abc=']);
+    expect(file.startsWith('/*\n')).toBe(true);
+    expect(file).toContain("script-src 'self';");
+    expect(file).toContain("style-src 'self' 'sha256-abc=';");
+    expect(file).not.toContain('unsafe-inline');
+    expect(file).toContain("frame-ancestors 'none'");
+    expect(file).toMatch(/\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  });
+
+  it('every header line is indented under a path and short enough', () => {
+    for (const line of headersFile(['sha256-abc=']).split('\n').filter(Boolean)) {
+      expect(line.startsWith('/') || line.startsWith('  ')).toBe(true);
+      expect(line.length).toBeLessThan(2000);
+    }
   });
 });

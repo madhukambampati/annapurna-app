@@ -1,5 +1,6 @@
 // Build step: write static HTML for every indexable route, plus sitemap.xml
 // and robots.txt. Runs after `vite build`. See ARCHITECTURE.md → "Prerendering".
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadSeo, root } from './load-seo.mjs';
@@ -26,4 +27,7 @@ for (const page of pages) {
 await writeFile(join(dist, 'index.html'), seo.renderFallback(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));
 await writeFile(join(dist, 'robots.txt'), seo.robotsTxt(origin));
-console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml and robots.txt for ${origin}`);
+// CSP allows exactly the inline <style> blocks we wrote, by hash.
+const styleHashes = [...new Set([...template.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => `sha256-${createHash('sha256').update(text).digest('base64')}`))];
+await writeFile(join(dist, '_headers'), seo.headersFile(styleHashes));
+console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml, robots.txt and _headers for ${origin}`);
