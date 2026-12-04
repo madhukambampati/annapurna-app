@@ -1,0 +1,124 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-04" },
+  "title": "How does load balancing work?",
+  "metaDescription": "Learn load balancing visually: how one entry point spreads requests across servers, how health checks detect failures, and how traffic recovers.",
+  "analogy": {
+    "paragraphs": [
+      "Think of a busy bank with one queue and several counters. Customers don't pick a counter themselves. A staff member at the front of the queue sends each person to the next free counter.",
+      "If one counter closes for lunch, the staff member simply stops sending people there. Customers don't need to know which counters are open. When the counter reopens, people are sent there again.",
+      "In this picture, customers are requests, counters are servers, and the person directing the queue is the load balancer."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A load balancer sits between users and a group of servers that all run the same application. Users connect to one address, the load balancer's. For each request (or each new connection), the load balancer chooses one healthy server and forwards the request to it. The server's response comes back to the user.",
+      "This lets you handle more traffic by adding servers (horizontal scaling), and it keeps the service running when a single server fails, because traffic can be sent to the others.",
+      "To know which servers are healthy, the load balancer runs health checks: it regularly sends a small request (for example to a /health URL) to each server. If a server fails several checks in a row, it is taken out of rotation. When it passes several checks again, it is put back."
+    ],
+    "points": [
+      "Round robin: send requests to each server in turn. Simple, and works well when requests cost about the same.",
+      "Least connections: send the next request to the server with the fewest open connections. Helps when some requests take much longer than others.",
+      "Weighted variants: give a bigger share of traffic to servers with more capacity.",
+      "Layer 4 load balancers route by IP address and port. Layer 7 load balancers understand HTTP, so they can route by URL path, host name or headers.",
+      "Sticky sessions send the same user to the same server. They can be useful, but they make balancing less even; keeping servers stateless is usually simpler.",
+      "The load balancer itself must not become a single point of failure, so production setups run more than one."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the number of servers, the traffic and the algorithm, and watch how busy each server gets during one second of traffic. Then turn on slow requests and compare round robin with least connections."
+  },
+  "breakIt": {
+    "intro": "Crash a server and step through time. With health checks on, the load balancer notices after a couple of failed checks and stops sending traffic to it. Turn health checks off to see what happens without them."
+  },
+  "interview": [
+    {
+      "question": "You use round robin, but one server is consistently much busier than the others. What could cause this, and what would you change?",
+      "answer": "Round robin spreads the number of requests evenly, not the amount of work. If some requests are much heavier (reports, uploads, long-lived connections such as WebSockets), one server can end up with more work. Sticky sessions or servers with different capacity can also skew load. Options: switch to least connections or a weighted algorithm, move heavy work to a background queue, and check per-server metrics such as CPU and open connections to confirm the cause."
+    },
+    {
+      "question": "After you add a second server behind the load balancer, users are randomly logged out. Why might this happen?",
+      "answer": "Login sessions are probably stored in each server's memory. A user who logs in on server A may have their next request sent to server B, which doesn't know the session. The usual fix is to make servers stateless: keep sessions in a shared store (such as a database or cache) or use signed tokens. Sticky sessions can be a short-term workaround, but they make balancing uneven and sessions are lost when that server goes down."
+    },
+    {
+      "question": "A server crashed, and users saw errors for several seconds before traffic moved away. Why wasn't it instant, and how can you reduce the impact?",
+      "answer": "The load balancer only learns about the failure through health checks. It waits for a number of failed checks, each separated by the check interval, before removing the server, so detection takes roughly interval × threshold. Requests already sent to the server may also fail. You can shorten the interval or threshold (at the risk of removing servers on brief hiccups), use passive checks that react to real request failures, and let clients retry safe (idempotent) requests."
+    },
+    {
+      "question": "Your load balancer is a single machine. What's the risk, and how do teams usually address it?",
+      "answer": "If that one load balancer fails, every server behind it becomes unreachable, so it is a single point of failure. Common approaches are running two or more load balancers in an active-passive pair that shares a floating IP address, running several active ones behind DNS, or using a managed cloud load balancer that is built to be redundant. It also needs its own monitoring and health checks."
+    },
+    {
+      "question": "You need to deploy a new version to each server one at a time without dropping user requests. How does the load balancer help?",
+      "answer": "Take one server out of rotation first, for example by marking it as draining or making its health or readiness check fail. Connection draining lets in-flight requests finish while no new ones are sent. Then update the server, wait until it passes health checks, put it back, and move to the next one. This is a rolling deployment; the remaining servers need enough capacity to carry the traffic while one is out."
+    }
+  ],
+  "strings": {
+    "node.users": "Users",
+    "node.lb": "Load balancer",
+    "node.s1": "Server 1",
+    "node.s2": "Server 2",
+    "node.s3": "Server 3",
+    "packet.request": "request",
+    "packet.response": "response",
+    "packet.healthCheck": "health check",
+    "packet.noReply": "no reply",
+    "step.intro": "Users send their requests to one address: the load balancer. Three identical servers wait behind it.",
+    "step.arrive": "A request arrives at the load balancer.",
+    "step.toS1": "The load balancer picks Server 1 and forwards the request to it.",
+    "step.reply": "Server 1 handles the request. The response travels back through the load balancer to the user.",
+    "step.toS2": "With round robin, the next request goes to Server 2.",
+    "step.toS3": "The request after that goes to Server 3. Then the cycle starts again with Server 1.",
+    "step.checks": "Every few seconds, the load balancer sends a health check to each server. All three answer, so all three stay in rotation.",
+    "step.crash": "Server 2 crashes and stops responding.",
+    "step.detect": "Server 2 does not answer its health checks. After several failed checks in a row, the load balancer removes it from rotation.",
+    "step.reroute": "New requests now go only to Server 1 and Server 3. Users keep getting answers, although the remaining servers are busier.",
+    "step.recover": "Server 2 is restarted. It passes its health checks again, so the load balancer adds it back.",
+    "step.balanced": "Traffic is shared across all three servers again.",
+    "exp.servers": "Servers",
+    "exp.serversValue": "{count} servers",
+    "exp.serversValueOne": "1 server",
+    "exp.traffic": "Traffic",
+    "exp.trafficValue": "{count} requests per second",
+    "exp.algorithm": "Algorithm",
+    "exp.roundRobin": "Round robin",
+    "exp.leastConnections": "Least connections",
+    "exp.slow": "Some requests are slow (about 1 in 5 takes 10 times longer)",
+    "exp.resultsHeading": "How busy each server is",
+    "exp.capacityNote": "Each server can do 100 units of work per second. A normal request is 1 unit; a slow request is 10.",
+    "exp.serverName": "Server {n}",
+    "exp.serverLoad": "{percent}% busy, {requests} requests",
+    "exp.status.ok": "All servers have spare capacity.",
+    "exp.status.busy": "At least one server is running hot (70% or more). There is little room for a traffic spike.",
+    "exp.status.overloaded": "At least one server is overloaded (over 100%). Its requests would queue up and slow down or fail.",
+    "break.healthChecks": "Health checks",
+    "break.serversHeading": "Servers",
+    "break.colServer": "Server",
+    "break.colStatus": "Status",
+    "break.colRotation": "Load balancer sends traffic?",
+    "break.colServed": "Requests last second",
+    "break.colAction": "Action",
+    "break.running": "Running",
+    "break.crashed": "Crashed",
+    "break.yes": "Yes",
+    "break.no": "No",
+    "break.crash": "Crash {server}",
+    "break.restart": "Restart {server}",
+    "break.nextSecond": "Next second",
+    "break.play": "Run",
+    "break.pause": "Pause",
+    "break.reset": "Reset",
+    "break.time": "Time: {second} s",
+    "break.lastSecond": "Last second: {ok} succeeded, {failed} failed",
+    "break.totals": "Total: {ok} succeeded, {failed} failed",
+    "break.logHeading": "What the load balancer saw",
+    "break.logEmpty": "Nothing has happened yet. Crash a server, then press Next second or Run.",
+    "break.event.crashed": "{second} s: {server} crashed.",
+    "break.event.restarted": "{second} s: {server} was restarted.",
+    "break.event.checkFailed": "{second} s: health check failed for {server} ({count} of {threshold}).",
+    "break.event.checkPassed": "{second} s: health check passed for {server} ({count} of {threshold}).",
+    "break.event.removed": "{second} s: {server} removed from rotation. No more traffic is sent to it.",
+    "break.event.added": "{second} s: {server} added back to rotation.",
+    "break.event.noServers": "{second} s: no healthy servers left. Every request fails.",
+    "break.noChecksWarning": "Health checks are off: the load balancer cannot tell that a server is down, so it keeps sending it traffic."
+  }
+}

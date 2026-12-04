@@ -26,7 +26,8 @@ techvisual/
 │   │                                  # toggles, action buttons, interview prep,
 │   │                                  # simulation note, last-reviewed date
 │   ├── lessons/registry.ts            # the 5 MVP lessons + coming-soon categories
-│   ├── lessons/<lesson-id>/           # (Phase 2+) diagram config, sim.ts, Lesson.tsx
+│   ├── lessons/modules.ts             # lazy import of each published lesson's code
+│   ├── lessons/<lesson-id>/           # diagram.ts, sim.ts, Experiment.tsx, BreakIt.tsx, Lesson.tsx
 │   ├── content/                       # content schema, validator, lazy loader
 │   ├── i18n/                          # languages, UI strings, provider, preference
 │   ├── lib/                           # safe storage, progress, head tags, media queries
@@ -83,6 +84,16 @@ const diagram: DiagramConfig = {
 - **Phones**: below 600px the compact layout is used so text stays readable.
 - **Validation**: `validateDiagram` + `diagramContentKeys` are run in unit tests
   for every lesson, so a broken reference or missing translation fails CI.
+
+## Lesson composition
+
+`lesson-kit/StandardLesson.tsx` renders the fixed six-part structure (analogy,
+explanation, animated diagram, experiment, break it, interview prep), the
+"Last reviewed" date, a section menu, simulation notes and progress tracking.
+A lesson supplies only its content file, `diagram.ts`, and two panels
+(`Experiment`, `BreakIt`) that receive `{ text, onInteract }`. Panels render the
+output of pure functions in `sim.ts`. `lessons/load-balancing` is the reference
+implementation for lessons 2–5.
 
 ## i18n
 

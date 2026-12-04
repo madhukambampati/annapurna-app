@@ -78,3 +78,33 @@ export function ActionButton({ label, onClick, tone = 'neutral', disabled, testI
     </button>
   );
 }
+
+export interface RadioOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export function RadioGroup<T extends string>({
+  legend, name, value, options, onChange,
+}: { legend: string; name: string; value: T; options: RadioOption<T>[]; onChange: (value: T) => void }) {
+  return (
+    <fieldset className="control control--radio">
+      <legend>{legend}</legend>
+      <div className="control__options">
+        {options.map((o) => (
+          <label key={o.value} className="control__option">
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              data-testid={`${name}-${o.value}`}
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

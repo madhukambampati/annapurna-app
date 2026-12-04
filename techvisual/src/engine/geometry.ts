@@ -6,7 +6,7 @@ export interface Point {
 }
 
 /** Half-size of a node box in scene units (nodes are drawn as rounded boxes). */
-export const NODE_HALF_WIDTH = 64;
+export const NODE_HALF_WIDTH = 72;
 export const NODE_HALF_HEIGHT = 30;
 
 /**
@@ -59,5 +59,5 @@ export function labelOffset(seg: Segment, distance = 18): { dx: number; dy: numb
 }
 
 /** Packets travel between these fractions so they never sit on top of a node box. */
-export const PACKET_START = 0.06;
-export const PACKET_END = 0.94;
+export const PACKET_START = 0.1;
+export const PACKET_END = 0.9;

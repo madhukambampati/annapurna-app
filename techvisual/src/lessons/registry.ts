@@ -25,7 +25,7 @@ export interface LessonEntry {
  * lesson here without owner approval.
  */
 export const LESSONS: readonly LessonEntry[] = [
-  { id: 'load-balancing', category: 'systemDesign', status: 'planned' },
+  { id: 'load-balancing', category: 'systemDesign', status: 'published' },
   { id: 'open-a-website', category: 'networking', status: 'planned' },
   { id: 'docker-image-vs-container', category: 'devops', status: 'planned' },
   { id: 'kubernetes-node-failure', category: 'kubernetes', status: 'planned' },

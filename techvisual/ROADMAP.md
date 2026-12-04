@@ -3,7 +3,7 @@
 After each phase: summarise what was built, test results and open questions,
 then **wait for owner approval** before starting the next phase.
 
-## Phase 1 — Foundations ✅ (awaiting owner review)
+## Phase 1 — Foundations ✅ (approved)
 
 Repo setup, docs, lesson engine, i18n, layout, CI.
 
@@ -22,20 +22,23 @@ Acceptance criteria:
 - [x] CI workflow: lint, type check, unit tests, Playwright E2E + axe.
 - [x] Engine preview page (`/en/engine-preview`, noindex) passes E2E + axe at desktop and 375px.
 
-## Phase 2 — Lesson 1: Load Balancing (reference implementation)
+## Phase 2 — Lesson 1: Load Balancing (reference implementation) ✅ (awaiting owner review)
 
 Acceptance criteria:
-- [ ] `content/load-balancing/en.json` and `te.json` complete and valid
+- [x] `content/load-balancing/en.json` and `te.json` complete and valid
       (Telugu marked machine-drafted).
-- [ ] All six sections + "Last reviewed" date render in both languages.
-- [ ] Animated diagram: client → load balancer → servers, with step descriptions.
-- [ ] Experiment: e.g. number of servers, algorithm (round robin / least
-      connections), request rate; live per-server load output.
-- [ ] Break it: take a server down; health checks remove it; traffic shifts; recovery.
-- [ ] Simulation in `src/lessons/load-balancing/sim.ts`, deterministic, unit-tested.
-- [ ] E2E: both languages, controls, experiment output changes, failure and
-      recovery, 375px, axe clean.
-- [ ] **Stop and ask the owner to review** before Phase 3.
+- [x] All six sections + "Last reviewed" date render in both languages.
+- [x] Animated diagram: users → load balancer → 3 servers, 12 described steps
+      including crash, detection by health checks, rerouting and recovery.
+- [x] Experiment: servers (1–6), traffic (20–400 req/s), algorithm (round robin /
+      least connections), slow-requests toggle; live per-server load and status.
+- [x] Break it: crash/restart any server, health checks on/off, step or run
+      second by second; failed requests, rotation changes and an event log.
+- [x] Simulation in `src/lessons/load-balancing/sim.ts`, deterministic, unit-tested.
+- [x] E2E: both languages, controls, experiment output changes, failure and
+      recovery (with and without health checks), 375px, axe clean.
+- [x] Progress recorded per section in localStorage.
+- [ ] **Owner review** before Phase 3.
 
 ## Phase 3 — Lessons 2–5 on the same engine
 
