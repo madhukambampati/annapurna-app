@@ -1,0 +1,126 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Kubernetes node failure",
+  "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
+  "analogy": {
+    "paragraphs": [
+      "Think of a restaurant manager with three kitchens. The manager's plan says: there must always be three cooks working. Every few seconds each kitchen calls in to say \"we are fine\".",
+      "One kitchen suddenly goes silent. The manager doesn't panic at the first missed call, because a phone line can drop for a moment. After several missed calls the manager marks the kitchen as not ready and stops sending it new orders.",
+      "If the kitchen stays silent for long enough, the manager assumes its cook is gone and hires a replacement in a kitchen that has room. When the silent kitchen comes back, it is empty: the replacement cook stays where they are."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Kubernetes cluster has a control plane and worker nodes. You don't usually start pods by hand; you create a Deployment that says how many replicas of a pod you want. A ReplicaSet created by the Deployment keeps that number of pods, and the scheduler decides which node each new pod runs on.",
+      "The kubelet on every node regularly reports to the control plane. If a node stops reporting for longer than a configurable grace period (tens of seconds by default), the node controller marks it NotReady. Pods on that node are then not counted as ready, and Services stop sending them traffic.",
+      "Kubernetes doesn't delete those pods immediately, because the node might only be briefly unreachable. By default pods tolerate an unreachable or not-ready node for 300 seconds (tolerationSeconds). After that they are evicted, the ReplicaSet sees fewer pods than wanted and creates replacements, and the scheduler places them on healthy nodes that have enough room.",
+      "When the failed node comes back it becomes Ready again, but Kubernetes doesn't move pods back automatically. Spreading replicas across nodes (for example with topology spread constraints or pod anti-affinity) limits how many pods a single node failure can take down, and enough spare capacity is needed for replacements to be scheduled at all.",
+      "This lesson uses a simplified model: real clusters have more timers, pod states and scheduling rules, and some workloads (such as StatefulSets) behave differently."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose how many nodes you have, how many replicas you want and how many pods fit on one node. The default scheduler usually tries to spread pods, but without a rule it doesn't guarantee it, so with spreading off this model shows a worst case where pods are packed onto as few nodes as possible. Turn on the spread rule to see the difference one node failure makes."
+  },
+  "breakIt": {
+    "intro": "Fail a node and step through time. Watch the gap between pods Kubernetes still counts as ready and pods that are actually working, then try the shorter eviction wait and failing a second node."
+  },
+  "interview": [
+    {
+      "question": "A worker node loses power. Walk through what Kubernetes does, step by step.",
+      "answer": "The kubelet stops sending heartbeats. After the node monitor grace period the node controller marks the node NotReady (or Unknown), and its pods stop being counted as ready, so Services stop routing to them. Pods tolerate the not-ready or unreachable taint for tolerationSeconds, 300 seconds by default. After that they are evicted; the ReplicaSet notices it has fewer pods than desired and creates replacements, and the scheduler places them on healthy nodes with enough resources."
+    },
+    {
+      "question": "Users saw errors for a few minutes after a node crashed, even though the Deployment had 3 replicas. Why could that happen and how would you reduce it?",
+      "answer": "Requests may still reach the failed pods until the node is detected as NotReady and endpoints are updated, and replacements only start after the eviction wait. If several replicas were on the same node, capacity dropped even more. Reduce the impact by spreading replicas across nodes and zones, using readiness probes and retries in clients, keeping spare capacity, and, if appropriate, lowering tolerationSeconds for that workload. A PodDisruptionBudget helps with planned maintenance, not with crashes."
+    },
+    {
+      "question": "After a node failure, the replacement pods stay Pending. What would you check?",
+      "answer": "Check the pod events with kubectl describe pod. Common causes are not enough CPU or memory on the remaining nodes, node selectors, affinity or anti-affinity rules that no remaining node satisfies, taints without matching tolerations, or volumes that can only attach in another zone. Fixes include adding nodes (or letting a cluster autoscaler do it), adjusting requests or rules, or freeing capacity."
+    },
+    {
+      "question": "Why doesn't Kubernetes replace pods the moment a node stops responding?",
+      "answer": "A missed heartbeat might be a short network problem, not a dead machine. Replacing pods immediately could start duplicate copies while the originals are still running, which is risky for workloads that must not run twice, and it would cause churn during brief blips. The grace period and the eviction wait trade faster recovery for fewer false alarms, and both can be tuned."
+    },
+    {
+      "question": "The failed node is fixed and rejoins the cluster. Will the pods move back to it?",
+      "answer": "No. The node becomes Ready and can receive new pods, but running pods aren't moved back automatically; the scheduler only places pods when they are created. The cluster can stay unbalanced until pods are recreated, for example by a rollout, or until a tool such as the descheduler evicts pods so they can be rescheduled."
+    }
+  ],
+  "strings": {
+    "node.controlPlane": "Control plane",
+    "node.n1": "Node 1",
+    "node.n2": "Node 2",
+    "node.n3": "Node 3",
+    "state.ready": "Ready",
+    "state.noHeartbeat": "no heartbeat",
+    "state.notReady": "NotReady",
+    "packet.heartbeat": "heartbeat",
+    "packet.web4": "web-4",
+    "note.wants3": "wants 3 pods",
+    "note.creates4": "creates web-4",
+    "note.web1": "pod web-1",
+    "note.web2": "pod web-2",
+    "note.web3": "pod web-3",
+    "note.web2Lost": "web-2 unreachable",
+    "note.noPods": "no pods",
+    "note.web3and4": "web-3, web-4",
+    "step.intro": "A Deployment asks for 3 replicas of the web pod. The scheduler has placed one pod on each of the three worker nodes.",
+    "step.heartbeats": "The kubelet on each node regularly reports to the control plane that the node is healthy.",
+    "step.crash": "Node 2 loses power. Pod web-2 stops working, but the control plane doesn't know yet.",
+    "step.missed": "Heartbeats keep arriving from nodes 1 and 3. Nothing arrives from node 2.",
+    "step.notReady": "After the grace period (tens of seconds by default) node 2 is marked NotReady. web-2 is no longer counted as ready and Services stop sending it traffic.",
+    "step.wait": "Kubernetes waits in case node 2 comes back. By default pods tolerate an unreachable node for 300 seconds before being evicted.",
+    "step.evict": "The wait is over. web-2 is evicted, and the ReplicaSet sees only 2 of 3 pods, so it creates a replacement pod, web-4.",
+    "step.schedule": "The scheduler places web-4 on a healthy node with room: node 3.",
+    "step.running": "Three pods are running again, on nodes 1 and 3.",
+    "step.recover": "Node 2 is repaired and becomes Ready again, but it stays empty: Kubernetes doesn't move pods back automatically.",
+    "exp.nodes": "Worker nodes",
+    "exp.replicas": "Replicas wanted",
+    "exp.capacity": "Pods that fit on one node",
+    "exp.spread": "Require an even spread across nodes (topology spread constraint)",
+    "exp.resultsHeading": "Pod placement",
+    "exp.nodeName": "Node {n}",
+    "exp.podCount": "Pods: {count}",
+    "exp.pending": "Pending pods (no node has room): {count}",
+    "exp.lost": "Pods lost if node {n} fails",
+    "exp.during": "Pods working until replaced",
+    "exp.after": "Pods working after rescheduling",
+    "exp.status.ok": "A single node failure leaves most of your pods working.",
+    "exp.status.busy": "A single node failure takes out a large share of your pods.",
+    "exp.status.overloaded": "A single node failure takes out most or all of your pods.",
+    "exp.status.noRoom": "After a node failure, the remaining nodes don't have room for every replica. Some pods would stay Pending.",
+    "break.evictionWait": "Eviction wait",
+    "break.eviction.default": "300 seconds (default)",
+    "break.eviction.fast": "30 seconds (tuned)",
+    "break.next": "Next 10 seconds",
+    "break.run": "Run",
+    "break.pause": "Pause",
+    "break.reset": "Reset",
+    "break.machineUp": "machine up",
+    "break.machineDown": "machine down",
+    "break.ready": "Ready",
+    "break.notReady": "NotReady",
+    "break.noPods": "No pods",
+    "break.unknown": "status unknown",
+    "break.fail": "Fail {node}",
+    "break.restart": "Repair {node}",
+    "break.time": "Time since start: {seconds} s",
+    "break.working": "Pods actually working: {count} of {total}",
+    "break.readyCount": "Pods Kubernetes counts as ready: {count} of {total}",
+    "break.pendingWarning": "Some pods are Pending: no healthy node has room for them.",
+    "break.logHeading": "Cluster events",
+    "break.logEmpty": "Nothing has happened yet. Fail a node, then move time forward.",
+    "break.event.nodeFailed": "{time} s: {node} lost power.",
+    "break.event.nodeRestarted": "{time} s: {node} was repaired and is starting up.",
+    "break.event.nodeNotReady": "{time} s: no heartbeat from {node}; it is marked NotReady.",
+    "break.event.nodeReady": "{time} s: {node} is Ready again.",
+    "break.event.podsEvicted": "{time} s: eviction wait over; pods evicted from {node}: {count}.",
+    "break.event.podCreated": "{time} s: the ReplicaSet created replacement pod {pod}.",
+    "break.event.podScheduled": "{time} s: {pod} was scheduled on {node}.",
+    "break.event.podPending": "{time} s: {pod} is Pending; no Ready node has room."
+  }
+}

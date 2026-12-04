@@ -10,10 +10,18 @@ export function resolveFrame(config: DiagramConfig, stepIndex: number): Resolved
   const index = Math.min(Math.max(Math.trunc(stepIndex), 0), steps.length - 1);
 
   const nodeStates: Record<string, NodeState> = {};
-  for (const node of scene.nodes) nodeStates[node.id] = node.state ?? 'healthy';
+  const nodeNotes: Record<string, string> = {};
+  for (const node of scene.nodes) {
+    nodeStates[node.id] = node.state ?? 'healthy';
+    if (node.noteKey) nodeNotes[node.id] = node.noteKey;
+  }
   for (let i = 0; i <= index; i++) {
-    const changes = steps[i]!.nodeStates;
-    if (changes) Object.assign(nodeStates, changes);
+    const { nodeStates: states, nodeNotes: notes } = steps[i]!;
+    if (states) Object.assign(nodeStates, states);
+    for (const [id, key] of Object.entries(notes ?? {})) {
+      if (key === null) delete nodeNotes[id];
+      else nodeNotes[id] = key;
+    }
   }
 
   const step = steps[index]!;
@@ -21,6 +29,7 @@ export function resolveFrame(config: DiagramConfig, stepIndex: number): Resolved
     stepIndex: index,
     step,
     nodeStates,
+    nodeNotes,
     activeNodes: new Set(step.activeNodes ?? []),
     activeConnectors: new Set(step.activeConnectors ?? []),
     packets: step.packets ?? [],

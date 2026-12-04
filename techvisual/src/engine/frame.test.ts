@@ -54,3 +54,21 @@ describe('resolveFrame', () => {
     expect(config.scene.nodes[1]!.state).toBe('degraded');
   });
 });
+
+describe('resolveFrame notes', () => {
+  const withNotes: DiagramConfig = {
+    scene: { ...config.scene, tallNodes: true, nodes: [{ ...config.scene.nodes[0]!, noteKey: 'n0' }, config.scene.nodes[1]!] },
+    steps: [
+      { id: 'a', descriptionKey: 'd' },
+      { id: 'b', descriptionKey: 'd', nodeNotes: { b: 'n1', a: null } },
+      { id: 'c', descriptionKey: 'd', nodeNotes: { b: 'n2' } },
+    ],
+  };
+
+  it('starts with initial notes, applies changes and clears with null', () => {
+    expect(resolveFrame(withNotes, 0).nodeNotes).toEqual({ a: 'n0' });
+    expect(resolveFrame(withNotes, 1).nodeNotes).toEqual({ b: 'n1' });
+    expect(resolveFrame(withNotes, 2).nodeNotes).toEqual({ b: 'n2' });
+    expect(resolveFrame(withNotes, 0).nodeNotes).toEqual({ a: 'n0' });
+  });
+});

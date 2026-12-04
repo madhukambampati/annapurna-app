@@ -1,0 +1,133 @@
+{
+  "_meta": { "language": "te", "status": "machine-drafted, needs owner review", "lastReviewed": "2026-12-04" },
+  "title": "మీరు ఒక website తెరిచినప్పుడు ఏమి జరుగుతుంది?",
+  "metaDescription": "ఒక web address ని దశలవారీగా అనుసరించండి: DNS lookup, TCP connection, TLS handshake, HTTP request. తర్వాత DNS, server లేదా certificate ని break చేసి ఏది ఫెయిల్ అవుతుందో చూడండి.",
+  "analogy": {
+    "paragraphs": [
+      "మీరు ఒక స్నేహితుడి ఇంటికి వెళ్ళాలనుకుంటున్నారు, కానీ మీకు వారి పేరు మాత్రమే తెలుసు, అడ్రస్ తెలియదు. ముందు మీ సొంత నోట్‌బుక్‌లో చూస్తారు. అక్కడ లేకపోతే, ఒక directory సర్వీస్‌ని అడుగుతారు. అది అడ్రస్ ఇవ్వడానికి ముందు వేరే ఆఫీసులను కూడా అడగాల్సి రావచ్చు.",
+      "అడ్రస్ దొరికాక మీరు అక్కడికి వెళ్ళి తలుపు తడతారు. మాట్లాడే ముందు, అది నిజంగా మీ స్నేహితుడేనా అని వారి ID చూస్తారు, రహస్యంగా మాట్లాడుకునే పద్ధతిని ఒప్పుకుంటారు. తర్వాత మీకు కావలసింది అడుగుతారు, వారు అది ఇస్తారు.",
+      "ఇక్కడ పేరు అంటే domain name, directory అంటే DNS, అడ్రస్ అంటే IP address, తలుపు తట్టడం అంటే TCP connection, ID చెక్ అంటే TLS, సంభాషణ అంటే HTTP."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Internet లో computers ఒకదాన్ని ఒకటి IP address తో కనుక్కుంటాయి, కానీ మనుషులు www.example.com లాంటి పేర్లు వాడతారు. మీరు ఒక పేరు type చేసినప్పుడు, browser కి ముందు IP address కావాలి. అది తన cache ని, operating system cache ని చెక్ చేస్తుంది. అక్కడ లేకపోతే, ఒక DNS resolver ని అడుగుతుంది. ఇది సాధారణంగా మీ internet provider, మీ సంస్థ లేదా ఒక public DNS సర్వీస్ నడుపుతుంది.",
+      "Resolver దగ్గర జవాబు cache లో లేకపోతే, అది వేరే DNS servers ని అడిగి కనుక్కుంటుంది: root servers, top-level domain (.com లాంటి) servers ని చూపిస్తాయి, అవి domain యొక్క authoritative name servers ని చూపిస్తాయి, అసలు record వాటి దగ్గరే ఉంటుంది. ప్రతి జవాబుతో పాటు TTL (time to live) వస్తుంది, దాన్ని ఎంతసేపు cache చేయవచ్చో అది చెబుతుంది.",
+      "IP address దొరికాక, browser server తో ఒక TCP connection తెరుస్తుంది (చిన్న handshake). HTTPS అయితే తర్వాత TLS handshake జరుగుతుంది: server ఒక certificate తో తన గుర్తింపు నిరూపిస్తుంది, రెండు వైపులా encryption keys ఒప్పుకుంటాయి. అప్పుడే browser, GET / లాంటి HTTP request పంపుతుంది, server ఒక status code మరియు HTML తో జవాబిస్తుంది.",
+      "Browser HTML ని చూపించడం మొదలుపెడుతుంది, పేజీకి కావలసిన CSS, JavaScript, images లాంటి ఇతర files ని అడుగుతుంది, తరచుగా అదే connection ని మళ్ళీ వాడుతుంది."
+    ],
+    "points": [
+      "DNS పేర్లను IP addresses గా మారుస్తుంది. ప్రతి స్థాయిలో caching వల్ల చాలా lookups వేగంగా జరుగుతాయి.",
+      "TCP నమ్మకమైన connection ఇస్తుంది; data పంపే ముందు handshake కి ఒక round trip పడుతుంది.",
+      "కొత్త connection కి TLS 1.3 కి ఒక అదనపు round trip, TLS 1.2 కి రెండు కావాలి.",
+      "పేజీ ఎంత త్వరగా load అవడం మొదలవుతుందో అనేదానికి bandwidth కంటే round-trip time (latency) తరచుగా ఎక్కువ ముఖ్యం.",
+      "కొత్త HTTP versions (HTTP/2, HTTP/3) మరియు connection reuse handshakes సంఖ్యను తగ్గిస్తాయి; ఈ పాఠం ప్రాథమిక ప్రవాహాన్ని చూపిస్తుంది."
+    ]
+  },
+  "experiment": {
+    "intro": "Network latency, server సమయం, DNS జవాబు ఎక్కడి నుండి వస్తుంది, TLS version మార్చండి. పేజీ యొక్క మొదటి byte వచ్చే ముందు ప్రతి దశ ఎంత సమయం జోడిస్తుందో చూడండి."
+  },
+  "breakIt": {
+    "intro": "ఫెయిల్యూర్లను ఆన్ చేసి, పేజీని load చేయండి నొక్కండి. ఏ దశ ఫెయిల్ అవుతుందో, user కి ఏమి కనిపిస్తుందో చూడండి. కొన్ని ఫెయిల్యూర్ల నుండి system తనంతట తానే కోలుకుంటుంది, ఉదాహరణకు backup DNS resolver లేదా cache లో ఉన్న address ద్వారా; మిగతావాటిని ఎవరైనా సరిచేయాలి."
+  },
+  "interview": [
+    {
+      "question": "మీరు DNS records మార్చిన వెంటనే, కొందరికి site పనిచేస్తోంది కానీ మరికొందరికి 'address not found' చూపిస్తోంది అని users చెబుతున్నారు. ఏమి జరుగుతూ ఉండవచ్చు?",
+      "answer": "DNS జవాబులు వాటి TTL వరకు resolvers మరియు devices లో cache అవుతాయి. కొందరు users కి ఇంకా పాత జవాబు cache నుండి వస్తుంది, మరికొందరికి కొత్తది వస్తుంది. ఒక record తొలగించబడినా లేదా తప్పుగా type చేసినా, cache expire అయిన users కి errors వస్తాయి. Authoritative name servers లో record చెక్ చేయండి, పోల్చడానికి చాలా public resolvers ని query చేయండి, record ని సరిచేయండి. ముందే ప్లాన్ చేసిన మార్పులకు, caches త్వరగా expire అయ్యేలా మార్పుకు చాలా ముందే TTL తగ్గించండి."
+    },
+    {
+      "question": "ఒక పేజీ మీ ఆఫీసు నుండి వేగంగా load అవుతుంది కానీ వేరే ఖండం నుండి నెమ్మదిగా load అవుతుంది, server బిజీగా లేకపోయినా. మీరు ముందు ఎక్కడ చూస్తారు?",
+      "answer": "Latency. User server కి దూరంగా ఉంటే ప్రతి round trip (DNS, TCP handshake, TLS handshake, HTTP request) ఎక్కువ సమయం తీసుకుంటుంది, మొదటి byte వచ్చే ముందు ఇవన్నీ కలుస్తాయి. Browser network panel లేదా DNS, connect, TLS, time-to-first-byte ని వేరువేరుగా చూపించే tool తో కొలవండి. సాధారణ పరిష్కారాలు: users కి దగ్గరగా ఉన్న చోట్ల నుండి content ఇవ్వడం (CDN), connections మళ్ళీ వాడటం, TLS 1.3 వాడటం, వేరువేరు requests సంఖ్య తగ్గించడం."
+    },
+    {
+      "question": "ఒక deployment తర్వాత, browsers మీ site బదులు security warning చూపిస్తున్నాయి. Server నడుస్తోంది. మీరు ఏమి చెక్ చేస్తారు?",
+      "answer": "ఇది TLS దశను సూచిస్తుంది. Certificate expire కాలేదని, users వాడే ఖచ్చితమైన host name ని (www లేదా subdomains తో సహా) అది కవర్ చేస్తోందని, పూర్తి certificate chain పంపబడుతోందని, server మరియు clients ఒకే TLS version ని support చేస్తున్నాయని చెక్ చేయండి. Load balancer వెనుక ఉన్న చాలా servers లో ఒకదానిలో certificate తప్పుగా ఉంటే, warning అప్పుడప్పుడు మాత్రమే కనిపించవచ్చు."
+    },
+    {
+      "question": "'site can't be reached' సమస్య DNS వల్లనా, లేక server వల్లనా అని ఎలా తెలుసుకుంటారు?",
+      "answer": "ముందు పేరు resolve అవుతోందో లేదో చూడండి: మీ సాధారణ resolver మరియు ఒక public resolver తో nslookup లేదా dig లాంటి tool వాడండి. పేరు resolve కాకపోతే, అది DNS సమస్య (record, name servers లేదా resolver). Resolve అయితే, ఆ IP address మరియు port కి connect అవ్వడానికి ప్రయత్నించండి; timeout లేదా 'connection refused' వస్తే server, network లేదా firewall సమస్య. Connection పనిచేస్తే, తర్వాత TLS మరియు HTTP status code చూడండి."
+    },
+    {
+      "question": "అదే network లో కూడా, ఒక site కి మొదటిసారి వెళ్ళడం రెండోసారి కంటే ఎందుకు నెమ్మదిగా ఉండవచ్చు?",
+      "answer": "మొదటిసారి ఏదీ cache లో ఉండదు: DNS జవాబు కోసం పూర్తి lookup అవసరం కావచ్చు, browser కొత్త TCP మరియు TLS connections తెరవాలి, ప్రతి file download చేయాలి. తర్వాతి visits లో DNS జవాబు TTL వరకు cache లో ఉంటుంది, connections మళ్ళీ వాడవచ్చు, TLS sessions resume చేయవచ్చు, caching headers అనుమతిస్తే static files browser cache నుండి వస్తాయి."
+    }
+  ],
+  "strings": {
+    "node.browser": "Browser",
+    "node.resolver": "DNS resolver",
+    "node.nameServers": "Name servers",
+    "node.webServer": "Web server",
+    "packet.dnsQuery": "DNS query",
+    "packet.ip": "IP address",
+    "packet.tcp": "TCP handshake",
+    "packet.certificate": "certificate",
+    "packet.get": "GET /",
+    "packet.html": "200 OK + HTML",
+    "packet.more": "CSS, JS, images",
+    "step.intro": "మీరు browser లో www.example.com అని type చేసి Enter నొక్కుతారు.",
+    "step.cache": "Browser కి server యొక్క IP address కావాలి. అది తన cache ని, operating system cache ని చెక్ చేస్తుంది, ఏమీ దొరకదు.",
+    "step.ask": "Browser ఒక DNS resolver ని అడుగుతుంది: www.example.com యొక్క IP address ఏమిటి?",
+    "step.lookup": "Resolver దగ్గర అది cache లో లేదు, కాబట్టి అది వేరే DNS servers ని అడుగుతుంది: root, తర్వాత .com, తర్వాత domain యొక్క authoritative name servers.",
+    "step.answer": "Authoritative name server, IP address మరియు జవాబుని ఎంతసేపు cache చేయవచ్చో చెప్పే TTL తో జవాబిస్తుంది.",
+    "step.toBrowser": "Resolver జవాబుని cache చేసి, IP address ని browser కి ఇస్తుంది.",
+    "step.tcp": "Browser, web server యొక్క IP address కి చిన్న handshake తో TCP connection తెరుస్తుంది.",
+    "step.tls": "HTTPS కోసం తర్వాత TLS handshake జరుగుతుంది: server తానెవరో నిరూపించడానికి certificate పంపుతుంది, రెండు వైపులా encryption keys ఒప్పుకుంటాయి.",
+    "step.http": "సురక్షితమైన connection మీద, browser HTTP request పంపుతుంది: GET /.",
+    "step.response": "Server, status 200 OK మరియు పేజీ యొక్క HTML తో జవాబిస్తుంది.",
+    "step.render": "Browser పేజీని చూపించడం మొదలుపెట్టి, CSS, JavaScript, images లాంటి ఇతర files ని అడుగుతుంది.",
+    "exp.rtt": "Network latency (round trip)",
+    "exp.server": "Server processing సమయం",
+    "exp.ms": "{ms} ms",
+    "exp.dns": "IP address ఎక్కడి నుండి వస్తుంది?",
+    "exp.dns.none": "పూర్తి DNS lookup",
+    "exp.dns.resolver": "Resolver cache",
+    "exp.dns.browser": "Browser cache",
+    "exp.tls": "Connection భద్రత",
+    "exp.tls.tls13": "TLS 1.3 తో HTTPS",
+    "exp.tls.tls12": "TLS 1.2 తో HTTPS",
+    "exp.tls.none": "సాధారణ HTTP (సురక్షితం కాదు)",
+    "exp.resultsHeading": "పేజీ యొక్క మొదటి byte వచ్చే ముందు సమయం",
+    "exp.phase.dns": "DNS lookup",
+    "exp.phase.tcp": "TCP handshake",
+    "exp.phase.tls": "TLS handshake",
+    "exp.phase.http": "HTTP request మరియు response",
+    "exp.phaseValue": "{ms} ms ({trips} round trips)",
+    "exp.total": "మొత్తం: {trips} round trips లో {ms} ms. ఈ నమూనాలో పూర్తి DNS lookup కి 2 round trips; నిజమైన lookups మారుతూ ఉంటాయి.",
+    "break.faultsHeading": "ఫెయిల్యూర్లు మరియు రక్షణలు",
+    "break.fault.primaryResolverDown": "ప్రధాన DNS resolver down అయింది",
+    "break.fault.backupResolver": "ఒక backup DNS resolver సెట్ చేయబడింది",
+    "break.fault.dnsRecordMissing": "DNS record పొరపాటున తొలగించబడింది",
+    "break.fault.cachedAddress": "గత visit నుండి browser దగ్గర address ఇంకా cache లో ఉంది",
+    "break.fault.serverDown": "Web server down అయింది",
+    "break.fault.certificateExpired": "Site certificate expire అయింది",
+    "break.load": "పేజీని load చేయండి",
+    "break.fixAll": "అన్నీ సరిచేయండి",
+    "break.stage.dns": "1. DNS lookup",
+    "break.stage.tcp": "2. TCP connection",
+    "break.stage.tls": "3. TLS handshake",
+    "break.stage.http": "4. HTTP request",
+    "break.status.ok": "OK",
+    "break.status.recovered": "కోలుకుంది",
+    "break.status.failed": "ఫెయిల్",
+    "break.status.skipped": "చేరలేదు",
+    "break.reason.fromCache": "Browser cache లో ఉన్న IP address వాడింది, కాబట్టి DNS అవసరం లేకపోయింది.",
+    "break.reason.backupResolver": "ప్రధాన resolver జవాబివ్వలేదు; timeout తర్వాత device backup resolver ని అడిగింది.",
+    "break.reason.noResolver": "ఏ DNS resolver జవాబివ్వలేదు, కాబట్టి పేరుని address గా మార్చలేకపోయింది.",
+    "break.reason.noRecord": "ఆ పేరు లేదని name servers జవాబిచ్చాయి.",
+    "break.reason.serverDown": "ఆ IP address మరియు port లో ఏదీ connection ని స్వీకరించలేదు.",
+    "break.reason.badCertificate": "Certificate ఇక valid కాదు, కాబట్టి అది నిజమైన site తోనే మాట్లాడుతోందని browser నిర్ధారించలేదు.",
+    "break.outcome.loaded.title": "పేజీ load అయింది",
+    "break.outcome.loaded.body": "అన్నీ పనిచేశాయి.",
+    "break.outcome.loadedSlowly.title": "పేజీ load అయింది, కానీ నెమ్మదిగా",
+    "break.outcome.loadedSlowly.body": "Backup జవాబిచ్చే ముందు ప్రధాన resolver timeout కోసం ఎదురుచూడటం వల్ల ఆలస్యం అయింది.",
+    "break.outcome.dnsError.title": "ఈ site ని చేరుకోలేము",
+    "break.outcome.dnsError.body": "Browser కి server address దొరకలేదు.",
+    "break.outcome.connectionError.title": "ఈ site ని చేరుకోలేము",
+    "break.outcome.connectionError.body": "Server, connection ని స్వీకరించలేదు.",
+    "break.outcome.certificateError.title": "మీ connection private కాదు",
+    "break.outcome.certificateError.body": "Certificate check ఫెయిల్ అవడంతో browser ఏ data పంపకముందే ఆగిపోయింది.",
+    "break.logHeading": "ప్రయత్నాలు",
+    "break.logEmpty": "ఇంకా ప్రయత్నాలు లేవు. పేజీని load చేయండి నొక్కండి.",
+    "break.logItem": "ప్రయత్నం {n}: {outcome}"
+  }
+}

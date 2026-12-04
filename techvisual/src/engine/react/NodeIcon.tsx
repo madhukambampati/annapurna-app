@@ -89,6 +89,20 @@ export function NodeIcon({ kind }: { kind: NodeKind }) {
           <path d="M7.5 15h9" />
         </g>
       );
+    case 'file':
+      return (
+        <g {...common}>
+          <path d="M6 3h8l4 4v14H6z" />
+          <path d="M14 3v4h4M9 11h6M9 14h6M9 17h4" />
+        </g>
+      );
+    case 'registry':
+      return (
+        <g {...common}>
+          <path d="M4 8l8-4 8 4-8 4z" />
+          <path d="M4 12l8 4 8-4M4 16l8 4 8-4" />
+        </g>
+      );
     default:
       return (
         <g {...common}>

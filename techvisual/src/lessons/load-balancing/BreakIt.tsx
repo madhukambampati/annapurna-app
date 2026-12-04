@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
+import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
   crashServer, createBreakState, FAIL_THRESHOLD, PASS_THRESHOLD, restartServer, setHealthChecks, tick, type BreakEvent,
 } from './sim';
 
 const SERVER_IDS = ['s1', 's2', 's3'];
+const TONES: Record<BreakEvent['type'], Tone> = {
+  crashed: 'bad', checkFailed: 'bad', noServers: 'bad', removed: 'warn', restarted: 'ok', checkPassed: 'ok', added: 'ok',
+};
 const RUN_INTERVAL_MS = 1200;
 
 export function BreakIt({ text, onInteract }: PanelProps) {
@@ -118,18 +122,12 @@ export function BreakIt({ text, onInteract }: PanelProps) {
         <p data-testid="break-totals">{text('break.totals', state.totals)}</p>
       </div>
 
-      <h3>{text('break.logHeading')}</h3>
-      <ol className="event-log" aria-live="polite" data-testid="break-log">
-        {state.events.length === 0 ? (
-          <li className="event-log__empty">{text('break.logEmpty')}</li>
-        ) : (
-          state.events.map((e, i) => (
-            <li key={`${e.second}-${i}-${e.type}`} className={`event event--${e.type}`} data-type={e.type}>
-              {describe(e)}
-            </li>
-          ))
-        )}
-      </ol>
+      <EventLog
+        heading={text('break.logHeading')}
+        empty={text('break.logEmpty')}
+        testId="break-log"
+        items={state.events.map((e, i) => ({ key: `${e.second}-${i}-${e.type}`, type: e.type, tone: TONES[e.type], text: describe(e) }))}
+      />
     </div>
   );
 }

@@ -26,10 +26,10 @@ export interface LessonEntry {
  */
 export const LESSONS: readonly LessonEntry[] = [
   { id: 'load-balancing', category: 'systemDesign', status: 'published' },
-  { id: 'open-a-website', category: 'networking', status: 'planned' },
-  { id: 'docker-image-vs-container', category: 'devops', status: 'planned' },
-  { id: 'kubernetes-node-failure', category: 'kubernetes', status: 'planned' },
-  { id: 'api-testing', category: 'testing', status: 'planned' },
+  { id: 'open-a-website', category: 'networking', status: 'published' },
+  { id: 'docker-image-vs-container', category: 'devops', status: 'published' },
+  { id: 'kubernetes-node-failure', category: 'kubernetes', status: 'published' },
+  { id: 'api-testing', category: 'testing', status: 'published' },
 ];
 
 /** Categories shown on the home page as "Coming soon" only. */

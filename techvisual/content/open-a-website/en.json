@@ -1,0 +1,133 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-04" },
+  "title": "What happens when you open a website?",
+  "metaDescription": "Follow a web address step by step: DNS lookup, TCP connection, TLS handshake and HTTP request. Then break DNS, the server or the certificate and see what fails.",
+  "analogy": {
+    "paragraphs": [
+      "Imagine you want to visit a friend, but you only know their name, not their address. First you look it up in your own notebook. If it isn't there, you ask a directory service, which may have to check with other offices before it can give you the address.",
+      "With the address in hand you travel there and knock. Before you talk, you check their ID to be sure it is really your friend, and you agree on a private way to talk. Then you ask for what you came for, and they hand it to you.",
+      "The name is the domain name, the directory is DNS, the address is the IP address, the knock is the TCP connection, the ID check is TLS, and the conversation is HTTP."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Computers on the internet find each other by IP address, but people use names like www.example.com. When you type a name, the browser first needs the IP address. It checks its own cache and the operating system's cache. If the address isn't there, it asks a DNS resolver, usually run by your internet provider, your organisation or a public DNS service.",
+      "If the resolver doesn't have the answer cached, it finds it by asking other DNS servers: the root servers point to the servers for the top-level domain (such as .com), and those point to the domain's authoritative name servers, which hold the actual record. Each answer comes with a TTL (time to live) that says how long it may be cached.",
+      "With the IP address, the browser opens a TCP connection to the server (a short handshake). For HTTPS it then performs a TLS handshake: the server proves its identity with a certificate, and both sides agree on encryption keys. Only then does the browser send the HTTP request, for example GET /, and the server replies with a status code and the HTML.",
+      "The browser starts rendering the HTML and requests the other resources the page needs, such as CSS, JavaScript and images, often reusing the same connection."
+    ],
+    "points": [
+      "DNS turns names into IP addresses. Caching at every level makes most lookups fast.",
+      "TCP provides a reliable connection; the handshake costs one round trip before data can flow.",
+      "TLS 1.3 needs one extra round trip for a new connection; TLS 1.2 needs two.",
+      "Round-trip time (latency) often matters more than bandwidth for how fast a page starts to load.",
+      "Newer HTTP versions (HTTP/2, HTTP/3) and connection reuse reduce the number of handshakes; this lesson shows the basic flow."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the network latency, the server time, where the DNS answer comes from and the TLS version. See how each step adds to the time before the first byte of the page arrives."
+  },
+  "breakIt": {
+    "intro": "Turn on failures, then press Load the page. See which step fails and what the user would see. Some failures recover automatically, for example through a backup DNS resolver or a cached address; others need someone to fix them."
+  },
+  "interview": [
+    {
+      "question": "Users say your site works for some people but shows 'address not found' for others, right after you changed DNS records. What is likely happening?",
+      "answer": "DNS answers are cached for their TTL by resolvers and devices. Some users still get the old answer from a cache while others get the new one, and if a record was removed or mistyped, users whose cache expired get errors. Check the record at the authoritative name servers, query several public resolvers to compare, and fix the record. For planned changes, lower the TTL well before the change so caches expire quickly."
+    },
+    {
+      "question": "A page loads quickly from your office but slowly from another continent, even though the server is not busy. Where would you look first?",
+      "answer": "Latency. Every round trip (DNS, TCP handshake, TLS handshake, HTTP request) takes longer when the user is far from the server, and these add up before the first byte arrives. Measure with the browser's network panel or a tool that shows DNS, connect, TLS and time-to-first-byte separately. Common fixes are serving content from locations closer to users (a CDN), reusing connections, using TLS 1.3, and reducing the number of separate requests."
+    },
+    {
+      "question": "After a deployment, browsers show a security warning instead of your site. The server is running. What would you check?",
+      "answer": "This points to the TLS step. Check that the certificate has not expired, that it covers the exact host name users visit (including www or subdomains), that the full certificate chain is served, and that the server and clients support a common TLS version. A wrong or missing certificate on one of several servers behind a load balancer can make the warning appear only sometimes."
+    },
+    {
+      "question": "How would you tell whether a 'site can't be reached' problem is DNS or the server itself?",
+      "answer": "First check whether the name resolves: use a tool such as nslookup or dig against your usual resolver and a public one. If the name doesn't resolve, it's a DNS problem (record, name servers or resolver). If it resolves, try connecting to that IP address and port; a timeout or 'connection refused' points to the server, network or firewall. If the connection works, look at TLS and the HTTP status code next."
+    },
+    {
+      "question": "Why might the first visit to a site be slower than the second, even with the same network?",
+      "answer": "On the first visit nothing is cached: the DNS answer may need a full lookup, and the browser must open new TCP and TLS connections and download every resource. On later visits the DNS answer is cached for its TTL, connections may be reused, TLS sessions can be resumed, and static files can be served from the browser cache if their caching headers allow it."
+    }
+  ],
+  "strings": {
+    "node.browser": "Browser",
+    "node.resolver": "DNS resolver",
+    "node.nameServers": "Name servers",
+    "node.webServer": "Web server",
+    "packet.dnsQuery": "DNS query",
+    "packet.ip": "IP address",
+    "packet.tcp": "TCP handshake",
+    "packet.certificate": "certificate",
+    "packet.get": "GET /",
+    "packet.html": "200 OK + HTML",
+    "packet.more": "CSS, JS, images",
+    "step.intro": "You type www.example.com into the browser and press Enter.",
+    "step.cache": "The browser needs the server's IP address. It checks its own cache and the operating system's cache, and finds nothing.",
+    "step.ask": "The browser asks a DNS resolver: what is the IP address of www.example.com?",
+    "step.lookup": "The resolver doesn't have it cached, so it asks other DNS servers: root, then .com, then the domain's authoritative name servers.",
+    "step.answer": "The authoritative name server replies with the IP address and a TTL that says how long the answer may be cached.",
+    "step.toBrowser": "The resolver caches the answer and passes the IP address to the browser.",
+    "step.tcp": "The browser opens a TCP connection to the web server's IP address with a short handshake.",
+    "step.tls": "For HTTPS, the TLS handshake follows: the server sends its certificate to prove who it is, and both sides agree on encryption keys.",
+    "step.http": "Over the secure connection, the browser sends the HTTP request: GET /.",
+    "step.response": "The server replies with status 200 OK and the HTML of the page.",
+    "step.render": "The browser starts showing the page and requests the other files it needs, such as CSS, JavaScript and images.",
+    "exp.rtt": "Network latency (round trip)",
+    "exp.server": "Server processing time",
+    "exp.ms": "{ms} ms",
+    "exp.dns": "Where does the IP address come from?",
+    "exp.dns.none": "Full DNS lookup",
+    "exp.dns.resolver": "Resolver's cache",
+    "exp.dns.browser": "Browser's cache",
+    "exp.tls": "Connection security",
+    "exp.tls.tls13": "HTTPS with TLS 1.3",
+    "exp.tls.tls12": "HTTPS with TLS 1.2",
+    "exp.tls.none": "Plain HTTP (not secure)",
+    "exp.resultsHeading": "Time before the first byte of the page",
+    "exp.phase.dns": "DNS lookup",
+    "exp.phase.tcp": "TCP handshake",
+    "exp.phase.tls": "TLS handshake",
+    "exp.phase.http": "HTTP request and response",
+    "exp.phaseValue": "{ms} ms ({trips} round trips)",
+    "exp.total": "Total: {ms} ms in {trips} round trips. In this model a full DNS lookup costs 2 round trips; real lookups vary.",
+    "break.faultsHeading": "Failures and safety nets",
+    "break.fault.primaryResolverDown": "Main DNS resolver is down",
+    "break.fault.backupResolver": "A backup DNS resolver is configured",
+    "break.fault.dnsRecordMissing": "The DNS record was deleted by mistake",
+    "break.fault.cachedAddress": "Browser still has the address cached from an earlier visit",
+    "break.fault.serverDown": "Web server is down",
+    "break.fault.certificateExpired": "The site's certificate has expired",
+    "break.load": "Load the page",
+    "break.fixAll": "Fix everything",
+    "break.stage.dns": "1. DNS lookup",
+    "break.stage.tcp": "2. TCP connection",
+    "break.stage.tls": "3. TLS handshake",
+    "break.stage.http": "4. HTTP request",
+    "break.status.ok": "OK",
+    "break.status.recovered": "Recovered",
+    "break.status.failed": "Failed",
+    "break.status.skipped": "Not reached",
+    "break.reason.fromCache": "The browser used the cached IP address, so DNS wasn't needed.",
+    "break.reason.backupResolver": "The main resolver didn't answer; after a timeout, the device asked the backup resolver.",
+    "break.reason.noResolver": "No DNS resolver answered, so the name could not be turned into an address.",
+    "break.reason.noRecord": "The name servers answered that the name does not exist.",
+    "break.reason.serverDown": "Nothing accepted the connection at that IP address and port.",
+    "break.reason.badCertificate": "The certificate is no longer valid, so the browser cannot confirm it is talking to the real site.",
+    "break.outcome.loaded.title": "Page loaded",
+    "break.outcome.loaded.body": "Everything worked.",
+    "break.outcome.loadedSlowly.title": "Page loaded, but slowly",
+    "break.outcome.loadedSlowly.body": "Waiting for the main resolver to time out added a delay before the backup answered.",
+    "break.outcome.dnsError.title": "This site can't be reached",
+    "break.outcome.dnsError.body": "The browser couldn't find the server's address.",
+    "break.outcome.connectionError.title": "This site can't be reached",
+    "break.outcome.connectionError.body": "The server didn't accept the connection.",
+    "break.outcome.certificateError.title": "Your connection is not private",
+    "break.outcome.certificateError.body": "The browser stopped before sending any data because the certificate check failed.",
+    "break.logHeading": "Attempts",
+    "break.logEmpty": "No attempts yet. Press Load the page.",
+    "break.logItem": "Attempt {n}: {outcome}"
+  }
+}

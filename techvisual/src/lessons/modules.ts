@@ -6,4 +6,8 @@ export type LessonComponent = ComponentType<{ content: LessonContent }>;
 /** Code for each published lesson, loaded only when its page is opened. */
 export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>> = {
   'load-balancing': lazy(() => import('./load-balancing/Lesson')),
+  'open-a-website': lazy(() => import('./open-a-website/Lesson')),
+  'docker-image-vs-container': lazy(() => import('./docker-image-vs-container/Lesson')),
+  'kubernetes-node-failure': lazy(() => import('./kubernetes-node-failure/Lesson')),
+  'api-testing': lazy(() => import('./api-testing/Lesson')),
 };

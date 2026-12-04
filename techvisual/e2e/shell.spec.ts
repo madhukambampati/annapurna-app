@@ -75,8 +75,11 @@ test('skip link moves focus to the main content', async ({ page, isMobile }) => 
   await expect(page.locator('#main')).toBeFocused();
 });
 
-test('lesson pages are lazy-loaded placeholders until published', async ({ page }) => {
-  await page.goto('/en/api-testing');
-  await expect(page.getByTestId('lesson-placeholder')).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+test('all five MVP lessons are published and indexable', async ({ page }) => {
+  for (const id of LESSON_IDS) {
+    await page.goto(`/en/${id}`);
+    await expect(page.getByTestId('lesson-placeholder')).toHaveCount(0);
+    await expect(page.locator('#experiment')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', 'noindex');
+  }
 });

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { connectorSegment, labelOffset, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_END, PACKET_START, pointAlong } from '../geometry';
+import {
+  connectorSegment, labelOffset, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_END, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT,
+} from '../geometry';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
 import { NodeIcon } from './NodeIcon';
 
@@ -8,7 +10,7 @@ export interface DiagramCanvasProps {
   frame: ResolvedFrame;
   /** Resolve a content key to text in the active language. */
   text: (key: string) => string;
-  /** Localised state name, e.g. "down". */
+  /** Localised generic state name, e.g. "down". */
   stateLabel: (state: NodeState) => string;
   /** Accessible name for the whole figure. */
   title: string;
@@ -21,6 +23,11 @@ export interface DiagramCanvasProps {
  */
 export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMotion }: DiagramCanvasProps) {
   const nodeMap = useMemo(() => new Map(scene.nodes.map((n) => [n.id, n] as const)), [scene.nodes]);
+  const hh = scene.tallNodes ? TALL_NODE_HALF_HEIGHT : NODE_HALF_HEIGHT;
+  const nodeStateText = (n: DiagramNode, state: NodeState) => {
+    const key = n.stateLabelKeys?.[state];
+    return key ? text(key) : stateLabel(state);
+  };
 
   return (
     <svg
@@ -39,7 +46,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
 
       <g className="diagram__connectors">
         {scene.connectors.map((c) => {
-          const seg = connectorSegment(c, nodeMap);
+          const seg = connectorSegment(c, nodeMap, hh);
           if (!seg) return null;
           const active = frame.activeConnectors.has(c.id);
           const mid = pointAlong(seg, 0.5);
@@ -63,7 +70,9 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
             node={n}
             label={text(n.labelKey)}
             state={frame.nodeStates[n.id] ?? 'healthy'}
-            stateText={stateLabel(frame.nodeStates[n.id] ?? 'healthy')}
+            stateText={nodeStateText(n, frame.nodeStates[n.id] ?? 'healthy')}
+            note={frame.nodeNotes[n.id] ? text(frame.nodeNotes[n.id]!) : undefined}
+            halfHeight={hh}
             active={frame.activeNodes.has(n.id)}
           />
         ))}
@@ -72,7 +81,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       <g className="diagram__packets">
         {frame.packets.map((p) => {
           const c = scene.connectors.find((x) => x.id === p.connectorId);
-          const seg = c && connectorSegment(c, nodeMap);
+          const seg = c && connectorSegment(c, nodeMap, hh);
           if (!seg) return null;
           const from = pointAlong(seg, PACKET_START, p.direction);
           const to = pointAlong(seg, PACKET_END, p.direction);
@@ -108,27 +117,36 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
 }
 
 function DiagramNodeView({
-  node, label, state, stateText, active,
-}: { node: DiagramNode; label: string; state: NodeState; stateText: string; active: boolean }) {
+  node, label, state, stateText, active, note, halfHeight,
+}: {
+  node: DiagramNode; label: string; state: NodeState; stateText: string; active: boolean; note?: string; halfHeight: number;
+}) {
   const w = NODE_HALF_WIDTH * 2;
-  const h = NODE_HALF_HEIGHT * 2;
+  const h = halfHeight * 2;
+  const tall = halfHeight > NODE_HALF_HEIGHT;
+  const labelY = tall ? h / 2 - 11 : h / 2 - 3;
   return (
     <g
       className={`node node--${state}${active ? ' is-active' : ''}`}
-      transform={`translate(${node.x - NODE_HALF_WIDTH} ${node.y - NODE_HALF_HEIGHT})`}
+      transform={`translate(${node.x - NODE_HALF_WIDTH} ${node.y - halfHeight})`}
       data-node={node.id}
       data-state={state}
     >
       <rect className="node__box" width={w} height={h} rx="10" />
-      <svg x="8" y={(h - 24) / 2} width="24" height="24" viewBox="0 0 24 24" className="node__icon" aria-hidden="true">
+      <svg x="8" y={tall ? 10 : (h - 24) / 2} width="24" height="24" viewBox="0 0 24 24" className="node__icon" aria-hidden="true">
         <NodeIcon kind={node.kind} />
       </svg>
-      <text x="38" y={h / 2 - 3} className="node__label">
+      <text x="38" y={labelY} className="node__label">
         {label}
       </text>
-      <text x="38" y={h / 2 + 13} className="node__state">
+      <text x="38" y={labelY + 16} className="node__state">
         {stateText}
       </text>
+      {note && (
+        <text x="10" y={h - 9} className="node__note" data-note>
+          {note}
+        </text>
+      )}
       {state === 'down' && <path className="node__cross" d={`M${w - 18} 6l12 12M${w - 6} 6l-12 12`} />}
     </g>
   );

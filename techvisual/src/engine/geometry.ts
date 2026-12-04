@@ -8,6 +8,8 @@ export interface Point {
 /** Half-size of a node box in scene units (nodes are drawn as rounded boxes). */
 export const NODE_HALF_WIDTH = 72;
 export const NODE_HALF_HEIGHT = 30;
+/** Half-height of nodes in scenes with tallNodes (room for a note line). */
+export const TALL_NODE_HALF_HEIGHT = 40;
 
 /**
  * Where a line from the centre of `from` towards `to` leaves the node box.
@@ -26,11 +28,15 @@ export interface Segment {
   end: Point;
 }
 
-export function connectorSegment(connector: Connector, nodes: Map<string, DiagramNode>): Segment | null {
+export function connectorSegment(
+  connector: Connector,
+  nodes: Map<string, DiagramNode>,
+  halfHeight = NODE_HALF_HEIGHT,
+): Segment | null {
   const a = nodes.get(connector.from);
   const b = nodes.get(connector.to);
   if (!a || !b) return null;
-  return { start: boxEdgePoint(a, b), end: boxEdgePoint(b, a) };
+  return { start: boxEdgePoint(a, b, NODE_HALF_WIDTH, halfHeight), end: boxEdgePoint(b, a, NODE_HALF_WIDTH, halfHeight) };
 }
 
 /** Point at fraction t (0..1) along a segment, honouring packet direction. */

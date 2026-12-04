@@ -22,7 +22,7 @@ Acceptance criteria:
 - [x] CI workflow: lint, type check, unit tests, Playwright E2E + axe.
 - [x] Engine preview page (`/en/engine-preview`, noindex) passes E2E + axe at desktop and 375px.
 
-## Phase 2 — Lesson 1: Load Balancing (reference implementation) ✅ (awaiting owner review)
+## Phase 2 — Lesson 1: Load Balancing (reference implementation) ✅ approved
 
 Acceptance criteria:
 - [x] `content/load-balancing/en.json` and `te.json` complete and valid
@@ -38,13 +38,25 @@ Acceptance criteria:
 - [x] E2E: both languages, controls, experiment output changes, failure and
       recovery (with and without health checks), 375px, axe clean.
 - [x] Progress recorded per section in localStorage.
-- [ ] **Owner review** before Phase 3.
+- [x] **Owner review** before Phase 3.
 
-## Phase 3 — Lessons 2–5 on the same engine
+## Phase 3 — Lessons 2–5 on the same engine ✅ (awaiting owner review)
 
-Same acceptance criteria as Phase 2 for each of: open-a-website (incl. DNS),
-docker-image-vs-container, kubernetes-node-failure, api-testing. Any engine
-change needed is generic (benefits all lessons), with tests.
+Same acceptance criteria as Phase 2 for each lesson. Any engine change needed
+is generic (benefits all lessons), with tests.
+
+- [x] **open-a-website** — DNS lookup (cached / resolver / full), TCP, TLS 1.2 vs 1.3,
+      HTTP; experiment on round trips; break DNS, resolver, certificate, server.
+- [x] **docker-image-vs-container** — build/push/pull/run; disk sharing and layer
+      cache experiment; crash, remove, volume and restart-policy break panel.
+- [x] **kubernetes-node-failure** — heartbeats, NotReady, eviction wait, rescheduling;
+      pod placement / spread experiment; fail and repair nodes, tuned eviction wait.
+- [x] **api-testing** — arrange/act/assert; assertion-vs-bug matrix with false
+      alarms; orders test suite with faults and a deploy gate.
+- [x] Generic engine additions: tall nodes with persisting notes, per-node state
+      labels, shared `EventLog`/`Pill`, `lessonContentSuite` for content tests.
+- [x] Telugu content for every lesson, marked machine-drafted.
+- [ ] **Owner review** before Phase 4 (including the Telugu drafts).
 
 ## Phase 4 — Home page, SEO routes, accessibility and performance pass
 

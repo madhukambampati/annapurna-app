@@ -60,6 +60,12 @@ export function validateDiagram(config: DiagramConfig): string[] {
     for (const id of Object.keys(step.nodeStates ?? {})) {
       if (!nodeIds.has(id)) problems.push(`${where} sets state of unknown node "${id}"`);
     }
+    for (const id of Object.keys(step.nodeNotes ?? {})) {
+      if (!nodeIds.has(id)) problems.push(`${where} sets note of unknown node "${id}"`);
+    }
+    if (step.nodeNotes && Object.keys(step.nodeNotes).length && !scene.tallNodes) {
+      problems.push(`${where} uses node notes but the scene does not set tallNodes`);
+    }
   });
   return problems;
 }
@@ -67,10 +73,15 @@ export function validateDiagram(config: DiagramConfig): string[] {
 /** Every content key referenced by a diagram, for checking content files. */
 export function diagramContentKeys(config: DiagramConfig): string[] {
   const keys = new Set<string>();
-  for (const n of config.scene.nodes) keys.add(n.labelKey);
+  for (const n of config.scene.nodes) {
+    keys.add(n.labelKey);
+    if (n.noteKey) keys.add(n.noteKey);
+    for (const k of Object.values(n.stateLabelKeys ?? {})) if (k) keys.add(k);
+  }
   for (const c of config.scene.connectors) if (c.labelKey) keys.add(c.labelKey);
   for (const s of config.steps) {
     keys.add(s.descriptionKey);
+    for (const k of Object.values(s.nodeNotes ?? {})) if (k) keys.add(k);
     for (const p of s.packets ?? []) if (p.labelKey) keys.add(p.labelKey);
   }
   return [...keys];

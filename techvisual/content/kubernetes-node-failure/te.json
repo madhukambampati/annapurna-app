@@ -1,0 +1,126 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Kubernetes node failure",
+  "metaDescription": "ఒక worker node పడిపోతే Kubernetes ఏం చేస్తుందో చూడండి: heartbeats ఆగిపోవడం, NotReady, eviction కోసం వేచి ఉండటం, పోయిన pods ని Deployment ఆరోగ్యంగా ఉన్న nodes పై ఎలా మళ్లీ సృష్టిస్తుందో.",
+  "analogy": {
+    "paragraphs": [
+      "మూడు వంటగదులు ఉన్న ఒక రెస్టారెంట్ మేనేజర్‌ని ఊహించుకోండి. మేనేజర్ ప్లాన్ ఏమిటంటే: ఎప్పుడూ ముగ్గురు వంటవాళ్ళు పని చేస్తూ ఉండాలి. ప్రతి కొన్ని సెకన్లకు ప్రతి వంటగది \"మేము బాగున్నాం\" అని ఫోన్ చేస్తుంది.",
+      "ఒక వంటగది హఠాత్తుగా మౌనంగా అయిపోతుంది. మొదటి కాల్ రాకపోగానే మేనేజర్ కంగారు పడరు, ఎందుకంటే ఫోన్ లైన్ కాసేపు కట్ అవ్వచ్చు. చాలా కాల్స్ రాకపోయాక, మేనేజర్ ఆ వంటగదిని \"సిద్ధంగా లేదు\" అని గుర్తించి, కొత్త ఆర్డర్లు పంపడం ఆపేస్తారు.",
+      "ఆ వంటగది ఎక్కువ సేపు మౌనంగానే ఉంటే, అక్కడి వంటవాడు లేడని అనుకుని, ఖాళీ ఉన్న వేరే వంటగదిలో కొత్త వంటవాడిని పెడతారు. మౌనంగా ఉన్న వంటగది తిరిగి వచ్చినప్పుడు అది ఖాళీగా ఉంటుంది: కొత్త వంటవాడు ఉన్నచోటే ఉంటాడు."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "ఒక Kubernetes cluster లో control plane మరియు worker nodes ఉంటాయి. సాధారణంగా మీరు pods ని చేతితో ప్రారంభించరు; మీకు ఎన్ని replicas కావాలో చెప్పే Deployment ని సృష్టిస్తారు. Deployment సృష్టించే ReplicaSet అన్ని pods ఉండేలా చూస్తుంది, ప్రతి కొత్త pod ఏ node పై నడవాలో scheduler నిర్ణయిస్తుంది.",
+      "ప్రతి node పై ఉండే kubelet క్రమం తప్పకుండా control plane కి రిపోర్ట్ చేస్తుంది. ఒక node మార్చగలిగే grace period (default గా కొన్ని పదుల సెకన్లు) కంటే ఎక్కువ సేపు రిపోర్ట్ చేయకపోతే, node controller దాన్ని NotReady గా గుర్తిస్తుంది. అప్పుడు ఆ node పై ఉన్న pods ready గా లెక్కించబడవు, Services వాటికి traffic పంపడం ఆపేస్తాయి.",
+      "Kubernetes ఆ pods ని వెంటనే తొలగించదు, ఎందుకంటే node కాసేపు మాత్రమే అందుబాటులో లేకపోవచ్చు. Default గా pods, అందుబాటులో లేని లేదా not-ready node ని 300 సెకన్లు (tolerationSeconds) సహిస్తాయి. ఆ తర్వాత అవి evict అవుతాయి, కావాల్సిన దానికంటే తక్కువ pods ఉన్నాయని ReplicaSet చూసి కొత్తవి సృష్టిస్తుంది, scheduler వాటిని చోటు ఉన్న ఆరోగ్యకరమైన nodes పై పెడుతుంది.",
+      "పడిపోయిన node తిరిగి వచ్చినప్పుడు అది మళ్లీ Ready అవుతుంది, కానీ Kubernetes pods ని ఆటోమేటిక్‌గా వెనక్కి తరలించదు. Replicas ని nodes అంతటా పంచడం (ఉదాహరణకు topology spread constraints లేదా pod anti-affinity తో) ఒక్క node పడిపోతే ఎన్ని pods పోతాయో పరిమితం చేస్తుంది. కొత్త pods schedule అవ్వాలంటే తగినంత ఖాళీ సామర్థ్యం కూడా ఉండాలి.",
+      "ఈ పాఠం ఒక సరళీకృత మోడల్‌ను వాడుతుంది: నిజమైన clusters లో ఇంకా ఎక్కువ timers, pod స్థితులు, scheduling నియమాలు ఉంటాయి, కొన్ని workloads (StatefulSets వంటివి) వేరేగా ప్రవర్తిస్తాయి."
+    ]
+  },
+  "experiment": {
+    "intro": "మీకు ఎన్ని nodes ఉన్నాయో, ఎన్ని replicas కావాలో, ఒక node పై ఎన్ని pods పడతాయో ఎంచుకోండి. Default scheduler సాధారణంగా pods ని పంచడానికి ప్రయత్నిస్తుంది, కానీ నియమం లేకుండా దానికి హామీ లేదు. అందుకే spreading ఆఫ్‌లో ఉన్నప్పుడు ఈ మోడల్, pods వీలైనన్ని తక్కువ nodes పై కుక్కబడిన చెత్త సందర్భాన్ని చూపిస్తుంది. ఒక node పడిపోతే ఎంత తేడా వస్తుందో చూడటానికి spread నియమాన్ని ఆన్ చేయండి."
+  },
+  "breakIt": {
+    "intro": "ఒక node ని పడగొట్టి సమయాన్ని ముందుకు జరపండి. Kubernetes ఇంకా ready అని లెక్కించే pods కీ, నిజంగా పని చేస్తున్న pods కీ మధ్య తేడాను చూడండి. తర్వాత తక్కువ eviction wait ని, రెండో node ని పడగొట్టడాన్ని ప్రయత్నించండి."
+  },
+  "interview": [
+    {
+      "question": "ఒక worker node కి పవర్ పోయింది. Kubernetes దశలవారీగా ఏం చేస్తుందో వివరించండి.",
+      "answer": "kubelet heartbeats పంపడం ఆపేస్తుంది. Node monitor grace period తర్వాత node controller ఆ node ని NotReady (లేదా Unknown) గా గుర్తిస్తుంది, దాని pods ready గా లెక్కించబడవు, కాబట్టి Services వాటికి traffic పంపడం ఆపేస్తాయి. Pods not-ready లేదా unreachable taint ని tolerationSeconds వరకు (default గా 300 సెకన్లు) సహిస్తాయి. ఆ తర్వాత అవి evict అవుతాయి; కావాల్సిన దానికంటే తక్కువ pods ఉన్నాయని ReplicaSet గమనించి కొత్తవి సృష్టిస్తుంది, scheduler వాటిని తగినంత resources ఉన్న ఆరోగ్యకరమైన nodes పై పెడుతుంది."
+    },
+    {
+      "question": "Deployment లో 3 replicas ఉన్నా, ఒక node crash అయ్యాక వినియోగదారులకు కొన్ని నిమిషాలు errors వచ్చాయి. ఎందుకు జరగవచ్చు, దాన్ని ఎలా తగ్గిస్తారు?",
+      "answer": "Node NotReady గా గుర్తించబడి endpoints అప్‌డేట్ అయ్యే వరకు requests పడిపోయిన pods కి వెళ్ళవచ్చు, eviction wait తర్వాతే కొత్త pods మొదలవుతాయి. చాలా replicas ఒకే node పై ఉంటే సామర్థ్యం ఇంకా ఎక్కువ తగ్గుతుంది. Replicas ని nodes, zones అంతటా పంచడం, readiness probes మరియు clients లో retries వాడటం, ఖాళీ సామర్థ్యం ఉంచడం, సరైతే ఆ workload కి tolerationSeconds తగ్గించడం ద్వారా ప్రభావాన్ని తగ్గించవచ్చు. PodDisruptionBudget ప్లాన్ చేసిన maintenance కి ఉపయోగపడుతుంది, crashes కి కాదు."
+    },
+    {
+      "question": "Node పడిపోయాక కొత్త pods Pending లోనే ఉండిపోయాయి. మీరు ఏమి తనిఖీ చేస్తారు?",
+      "answer": "kubectl describe pod తో pod events చూడండి. సాధారణ కారణాలు: మిగిలిన nodes పై తగినంత CPU లేదా memory లేకపోవడం, మిగిలిన ఏ node సరిపోని node selectors, affinity లేదా anti-affinity నియమాలు, సరిపోయే tolerations లేని taints, లేదా వేరే zone లో మాత్రమే attach అయ్యే volumes. పరిష్కారాలు: nodes జోడించడం (లేదా cluster autoscaler చేయనివ్వడం), requests లేదా నియమాలు మార్చడం, సామర్థ్యం ఖాళీ చేయడం."
+    },
+    {
+      "question": "ఒక node స్పందించడం ఆపగానే Kubernetes pods ని ఎందుకు వెంటనే మార్చదు?",
+      "answer": "ఒక heartbeat రాకపోవడం కొద్దిసేపటి network సమస్య కావచ్చు, machine పాడైపోయిందని కాదు. వెంటనే మార్చేస్తే, అసలు pods ఇంకా నడుస్తుండగానే డూప్లికేట్ కాపీలు మొదలవ్వచ్చు. రెండుసార్లు నడవకూడని workloads కి ఇది ప్రమాదకరం, చిన్న అంతరాయాలకు కూడా అనవసరమైన మార్పులు జరుగుతాయి. Grace period, eviction wait రెండూ వేగంగా కోలుకోవడానికీ, తప్పుడు అలారాలు తగ్గించడానికీ మధ్య సమతుల్యం; రెండిటినీ మార్చవచ్చు."
+    },
+    {
+      "question": "పడిపోయిన node బాగుచేయబడి cluster లో మళ్లీ చేరింది. Pods దాని పైకి తిరిగి వెళ్తాయా?",
+      "answer": "లేదు. Node Ready అయ్యి కొత్త pods ని తీసుకోగలదు, కానీ నడుస్తున్న pods ఆటోమేటిక్‌గా వెనక్కి వెళ్ళవు; scheduler pods సృష్టించబడినప్పుడు మాత్రమే వాటిని పెడుతుంది. Pods మళ్లీ సృష్టించబడే వరకు (ఉదాహరణకు rollout ద్వారా), లేదా descheduler వంటి tool pods ని evict చేసి మళ్లీ schedule అయ్యేలా చేసే వరకు cluster అసమతుల్యంగానే ఉండవచ్చు."
+    }
+  ],
+  "strings": {
+    "node.controlPlane": "Control plane",
+    "node.n1": "Node 1",
+    "node.n2": "Node 2",
+    "node.n3": "Node 3",
+    "state.ready": "Ready",
+    "state.noHeartbeat": "heartbeat లేదు",
+    "state.notReady": "NotReady",
+    "packet.heartbeat": "heartbeat",
+    "packet.web4": "web-4",
+    "note.wants3": "3 pods కావాలి",
+    "note.creates4": "web-4 సృష్టిస్తుంది",
+    "note.web1": "pod web-1",
+    "note.web2": "pod web-2",
+    "note.web3": "pod web-3",
+    "note.web2Lost": "web-2 అందుబాటులో లేదు",
+    "note.noPods": "pods లేవు",
+    "note.web3and4": "web-3, web-4",
+    "step.intro": "ఒక Deployment web pod యొక్క 3 replicas అడుగుతుంది. Scheduler మూడు worker nodes లో ఒక్కోదానిపై ఒక్కో pod పెట్టింది.",
+    "step.heartbeats": "ప్రతి node పై ఉన్న kubelet, node బాగుందని control plane కి క్రమం తప్పకుండా రిపోర్ట్ చేస్తుంది.",
+    "step.crash": "Node 2 కి పవర్ పోతుంది. Pod web-2 పని చేయడం ఆగిపోతుంది, కానీ control plane కి ఇంకా తెలియదు.",
+    "step.missed": "Nodes 1, 3 నుండి heartbeats వస్తూనే ఉన్నాయి. Node 2 నుండి ఏమీ రావడం లేదు.",
+    "step.notReady": "Grace period (default గా కొన్ని పదుల సెకన్లు) తర్వాత node 2 NotReady గా గుర్తించబడుతుంది. web-2 ఇక ready గా లెక్కించబడదు, Services దానికి traffic పంపడం ఆపేస్తాయి.",
+    "step.wait": "Node 2 తిరిగి వస్తుందేమో అని Kubernetes వేచి ఉంటుంది. Default గా pods evict అయ్యే ముందు అందుబాటులో లేని node ని 300 సెకన్లు సహిస్తాయి.",
+    "step.evict": "వేచి ఉండే సమయం అయిపోయింది. web-2 evict అవుతుంది; ReplicaSet కి 3 లో 2 pods మాత్రమే కనిపిస్తాయి, కాబట్టి అది web-4 అనే కొత్త pod సృష్టిస్తుంది.",
+    "step.schedule": "Scheduler web-4 ని చోటు ఉన్న ఆరోగ్యకరమైన node పై పెడుతుంది: node 3.",
+    "step.running": "Nodes 1, 3 పై మళ్లీ మూడు pods నడుస్తున్నాయి.",
+    "step.recover": "Node 2 బాగుచేయబడి మళ్లీ Ready అవుతుంది, కానీ ఖాళీగానే ఉంటుంది: Kubernetes pods ని ఆటోమేటిక్‌గా వెనక్కి తరలించదు.",
+    "exp.nodes": "Worker nodes",
+    "exp.replicas": "కావాల్సిన replicas",
+    "exp.capacity": "ఒక node పై పట్టే pods",
+    "exp.spread": "Nodes అంతటా సమానంగా పంచడం తప్పనిసరి (topology spread constraint)",
+    "exp.resultsHeading": "Pods ఎక్కడ ఉన్నాయి",
+    "exp.nodeName": "Node {n}",
+    "exp.podCount": "Pods: {count}",
+    "exp.pending": "Pending pods (ఏ node లోనూ చోటు లేదు): {count}",
+    "exp.lost": "Node {n} పడిపోతే పోయే pods",
+    "exp.during": "మార్చే వరకు పని చేసే pods",
+    "exp.after": "మళ్లీ schedule అయ్యాక పని చేసే pods",
+    "exp.status.ok": "ఒక node పడిపోయినా మీ pods లో చాలా వరకు పని చేస్తూనే ఉంటాయి.",
+    "exp.status.busy": "ఒక node పడిపోతే మీ pods లో పెద్ద భాగం పోతుంది.",
+    "exp.status.overloaded": "ఒక node పడిపోతే మీ pods లో చాలా వరకు లేదా అన్నీ పోతాయి.",
+    "exp.status.noRoom": "ఒక node పడిపోయాక, మిగిలిన nodes లో అన్ని replicas కి చోటు ఉండదు. కొన్ని pods Pending లోనే ఉండిపోతాయి.",
+    "break.evictionWait": "Eviction wait",
+    "break.eviction.default": "300 సెకన్లు (default)",
+    "break.eviction.fast": "30 సెకన్లు (మార్చినది)",
+    "break.next": "తర్వాతి 10 సెకన్లు",
+    "break.run": "నడుపు",
+    "break.pause": "ఆపు",
+    "break.reset": "రీసెట్",
+    "break.machineUp": "machine పని చేస్తోంది",
+    "break.machineDown": "machine ఆగిపోయింది",
+    "break.ready": "Ready",
+    "break.notReady": "NotReady",
+    "break.noPods": "Pods లేవు",
+    "break.unknown": "స్థితి తెలియదు",
+    "break.fail": "{node} ని పడగొట్టు",
+    "break.restart": "{node} ని బాగుచేయి",
+    "break.time": "మొదలైనప్పటి నుండి సమయం: {seconds} సె",
+    "break.working": "నిజంగా పని చేస్తున్న pods: {total} లో {count}",
+    "break.readyCount": "Kubernetes ready గా లెక్కించే pods: {total} లో {count}",
+    "break.pendingWarning": "కొన్ని pods Pending లో ఉన్నాయి: ఏ ఆరోగ్యకరమైన node లోనూ వాటికి చోటు లేదు.",
+    "break.logHeading": "Cluster events",
+    "break.logEmpty": "ఇంకా ఏమీ జరగలేదు. ఒక node ని పడగొట్టి, సమయాన్ని ముందుకు జరపండి.",
+    "break.event.nodeFailed": "{time} సె: {node} కి పవర్ పోయింది.",
+    "break.event.nodeRestarted": "{time} సె: {node} బాగుచేయబడింది, మొదలవుతోంది.",
+    "break.event.nodeNotReady": "{time} సె: {node} నుండి heartbeat లేదు; అది NotReady గా గుర్తించబడింది.",
+    "break.event.nodeReady": "{time} సె: {node} మళ్లీ Ready అయింది.",
+    "break.event.podsEvicted": "{time} సె: eviction wait అయిపోయింది; {node} నుండి evict అయిన pods: {count}.",
+    "break.event.podCreated": "{time} సె: ReplicaSet కొత్త pod {pod} ని సృష్టించింది.",
+    "break.event.podScheduled": "{time} సె: {pod} ని {node} పై schedule చేశారు.",
+    "break.event.podPending": "{time} సె: {pod} Pending లో ఉంది; ఏ Ready node లోనూ చోటు లేదు."
+  }
+}

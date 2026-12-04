@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "API testing",
+  "metaDescription": "API testing ని చిత్రాలతో నేర్చుకోండి: arrange, act, assert; ఏ assertions ఏ bugs ని పట్టుకుంటాయి; విఫలమైన test suite సరిచేసే వరకు చెడు deploy ని ఎలా ఆపుతుంది.",
+  "analogy": {
+    "paragraphs": [
+      "హోటల్ కౌంటర్‌లో ఆర్డర్ ఇచ్చి, బయలుదేరే ముందు దాన్ని తనిఖీ చేయడం ఊహించుకోండి. మీరు ఒక మసాలా దోశ, రెండు కాఫీలు అడిగారు. ట్రే రాగానే చూస్తారు: సరైన వంటకమేనా, కాఫీలు రెండేనా, బిల్లు సరైనదేనా, సరైన సమయంలో వచ్చిందా?",
+      "ట్రే వచ్చిందా లేదా అని మాత్రమే చూస్తే, తప్పు వంటకం లేదా తప్పు బిల్లు గమనించరు. మీ తనిఖీలు ఎంత స్పష్టంగా ఉంటే, అన్ని ఎక్కువ తప్పులు పట్టుకుంటారు. కానీ పది సెకన్లలో ఆహారం రావాలని పట్టుబడితే, వంటగది ఏ తప్పూ చేయకపోయినా ఫిర్యాదు చేస్తారు.",
+      "API test అంటే అదే తనిఖీ, ప్రతి మార్పుకీ కంప్యూటర్ మళ్లీ చేసేలా రాసి పెట్టినది: ఒక request పంపండి, తర్వాత వచ్చిన response ని మీరు ఊహించిన దానితో పోల్చండి."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "API (application programming interface) ఒక program ఇంకో program ని data లేదా పనులు అడగడానికి వీలు కల్పిస్తుంది, సాధారణంగా HTTP ద్వారా. ఒక request లో GET లేదా POST వంటి method, /users/42 వంటి path, headers (ఉదాహరణకు login token), కొన్నిసార్లు body ఉంటాయి. Response లో 200, 201, 401 లేదా 500 వంటి status code, headers, సాధారణంగా JSON body ఉంటాయి.",
+      "చాలా API tests మూడు దశలు పాటిస్తాయి: arrange (test data, credentials సిద్ధం చేయడం), act (request పంపడం), assert (response ని తనిఖీ చేయడం). ఉపయోగకరమైన assertions status code, తప్పనిసరి fields మరియు వాటి types, నిర్దిష్ట values, order total వంటి business నియమాలు, కొన్నిసార్లు response time ని తనిఖీ చేస్తాయి.",
+      "బలహీనమైన assertions తప్పుడు నమ్మకాన్ని ఇస్తాయి: status 200 మాత్రమే చూసే test, body లో ఒక field లేకపోయినా లేదా type తప్పుగా ఉన్నా pass అవుతుంది. మరీ కఠినమైన లేదా timing మీద ఆధారపడే assertions తప్పుడు అలారాలు, flaky tests కి దారితీస్తాయి; వాటిని ప్రజలు పట్టించుకోవడం మానేస్తారు.",
+      "CI pipeline లో API tests ప్రతి మార్పుకీ ఆటోమేటిక్‌గా నడుస్తాయి. ఏ test fail అయినా, deploy gate ఆ మార్పు వినియోగదారులకు చేరకుండా ఆపగలదు. ప్రతి failure product bug కాదు: గడువు ముగిసిన credentials, లేని test data, లేదా ఆగిపోయిన dependency కూడా tests ని fail చేయగలవు. కాబట్టి ఏమి సరిచేయాలో నిర్ణయించే ముందు failure వివరాలు చదవండి.",
+      "ఈ పాఠం సరళీకృత, కల్పిత APIs మరియు స్థిరమైన response times వాడుతుంది; నిజమైన network requests ఏవీ పంపబడవు."
+    ]
+  },
+  "experiment": {
+    "intro": "GET /users/42 గురించి మీ test ఏ assertions చేయాలో ఎంచుకోండి. పట్టికలో API యొక్క ఐదు versions నుండి వచ్చిన responses ఉన్నాయి: ఒకటి సరైనది, నాలుగింటిలో ఒక్కో bug. మీ test ఏ bugs ని పట్టుకుంటుందో, సరైన version పై తప్పుడు అలారం ఇస్తుందో లేదో చూడండి."
+  },
+  "breakIt": {
+    "intro": "ఒక చిన్న orders API కి ఐదు tests ఉన్న test suite, ఒక deploy gate ఉన్నాయి. Faults ఆన్ చేసి, tests నడిపి, ఏమి తప్పు జరిగిందో results చదివి కనుక్కోండి. Faults సరిచేసి మళ్లీ నడిపి deploy ని అన్‌బ్లాక్ చేయండి."
+  },
+  "interview": [
+    {
+      "question": "GET /users/42 కోసం ఒక test status 200 అని మాత్రమే తనిఖీ చేస్తుంది. అది ఏమి మిస్ అవ్వచ్చు, మీరు ఏమి జోడిస్తారు?",
+      "answer": "లేని లేదా పేరు మారిన fields, తప్పు types (id string గా ఉండటం), తప్పు values, తప్పు user, status 200 తోనే వచ్చిన error message, నెమ్మదైన responses ని అది మిస్ అవుతుంది. తప్పనిసరి fields మరియు వాటి types (వీలైతే JSON schema లేదా contract check తో), test data నియంత్రించే ముఖ్యమైన values, content type వంటి ముఖ్యమైన headers, అవసరమైన చోట సరైన time limit కోసం assertions జోడించండి."
+    },
+    {
+      "question": "API tests local గా pass అవుతాయి కానీ CI లో 401 Unauthorized తో fail అవుతాయి. ఎలా పరిశోధిస్తారు?",
+      "answer": "401 అంటే request authenticate కాలేదు, కాబట్టి product code కాకుండా credentials తో మొదలుపెట్టండి. CI token లేదా secret set చేయబడిందా, గడువు ముగిసిందా, తప్పు environment కి చెందినదా; test దాన్ని సరైన variable నుండి చదువుతుందా; base URL సరైన environment ని చూపిస్తుందా తనిఖీ చేయండి. Assertions ని బలహీనపరచకుండా setup ని సరిచేయండి, ఉదాహరణకు test యొక్క arrange దశలో కొత్త token సృష్టించడం ద్వారా."
+    },
+    {
+      "question": "Response time తనిఖీ చేసే ఒక test పది సార్లలో ఒకసారి fail అవుతుంది. మీరు ఏమి చేస్తారు?",
+      "answer": "దాన్ని flaky test గా చూడండి. Test environment కి limit వాస్తవికంగా ఉందా, shared లేదా cold environments వల్ల spikes వస్తున్నాయా, test సరైనదాన్ని కొలుస్తోందా తనిఖీ చేయండి. మరింత వాస్తవిక limit పెట్టడం, సరైన load tests మరియు percentiles తో performance checks ని వేరుగా నడపడం, లేదా environment ని స్థిరంగా చేయడం ఎంపికలు. Pass అయ్యే వరకు మళ్లీ మళ్లీ నడపడం మానండి; అది నిజమైన నెమ్మదితనాన్ని దాచి, failures ని పట్టించుకోకూడదని నేర్పుతుంది."
+    },
+    {
+      "question": "API tests ని స్వతంత్రంగా, మళ్లీ మళ్లీ ఒకే ఫలితం ఇచ్చేలా ఎలా ఉంచుతారు?",
+      "answer": "ప్రతి test తనకు కావాల్సిన data ని arrange దశలో సృష్టించాలి లేదా రీసెట్ చేయాలి, ప్రత్యేకమైన identifiers వాడాలి, శుభ్రం చేయాలి లేదా వేరుగా ఉన్న environment లో నడవాలి. అప్పుడు tests నడిచే క్రమం మీద గానీ, ఇతర tests వదిలిన data మీద గానీ ఆధారపడవు. నియంత్రించలేని ప్రస్తుత తేదీ లేదా random values మీద ఆధారపడకండి; contract అనుమతించిన చోట third-party services ని mock లేదా stub చేయండి."
+    },
+    {
+      "question": "Status code check కీ contract (schema) test కీ తేడా ఏమిటి?",
+      "answer": "Status code check, 200 లేదా 404 వంటి ఫలితం రకాన్ని మాత్రమే నిర్ధారిస్తుంది. Contract లేదా schema test, request మరియు response ఆకారాన్ని తనిఖీ చేస్తుంది: ఏ fields ఉన్నాయి, వాటి types, తప్పనిసరి మరియు ఐచ్ఛిక fields, అనుమతించిన values. Status code ఇంకా 200 గానే ఉన్నా, పేరు మారిన field వంటి provider మరియు దాని consumers మధ్య breaking changes ని పట్టుకోవడానికి contract tests సహాయపడతాయి."
+    }
+  ],
+  "strings": {
+    "node.test": "Test runner",
+    "node.api": "Users API",
+    "node.db": "Database",
+    "state.ready": "pass అవుతోంది",
+    "state.failing": "fail అవుతోంది",
+    "state.running": "నడుస్తోంది",
+    "state.buggy": "bug ఉంది",
+    "packet.get": "GET /users/42",
+    "packet.query": "user 42 ని వెతుకు",
+    "packet.row": "user row",
+    "packet.ok": "200 + JSON",
+    "packet.noEmail": "email లేదు",
+    "note.arrange": "test user 42 సిద్ధం",
+    "note.v1": "version 1",
+    "note.v2": "version 2",
+    "note.v3": "version 3 (సరిచేసినది)",
+    "note.user42": "user 42: Asha",
+    "note.passed": "4 లో 4 checks pass",
+    "note.failed": "email check fail",
+    "step.arrange": "Arrange: test తన data ని సిద్ధం చేస్తుంది. User 42, Asha, test database లో ఉంది, test కి ఏమి రావాలో ఖచ్చితంగా తెలుసు.",
+    "step.act": "Act: test runner API కి GET /users/42 పంపుతుంది.",
+    "step.query": "API database లో user 42 ని వెతుకుతుంది.",
+    "step.row": "Database user row ని తిరిగి ఇస్తుంది.",
+    "step.response": "API status 200 మరియు id, name, email ఉన్న JSON body తో స్పందిస్తుంది.",
+    "step.assert": "Assert: test status code ని, email ఉందని, id ఒక number అని, name \"Asha\" అని తనిఖీ చేస్తుంది. అన్ని checks pass అవుతాయి.",
+    "step.bug": "కొత్త API version deploy అవుతుంది. ఒక refactor పొరపాటున response నుండి email field ని తీసేస్తుంది.",
+    "step.fail": "అదే test మళ్లీ నడుస్తుంది. Status ఇంకా 200 గానే ఉంది, కానీ email check fail అవుతుంది, కాబట్టి test fail అయి, ఏమి ఊహించిందో, ఏమి వచ్చిందో చెబుతుంది.",
+    "step.fixed": "Developer bug ని సరిచేసి version 3 deploy చేస్తారు. Test మళ్లీ pass అవుతుంది. Status code మాత్రమే చూసే test దీన్ని ఎప్పటికీ గమనించేది కాదు.",
+    "exp.assertHeading": "మీ test లోని assertions",
+    "exp.assert.status": "Status code 200",
+    "exp.assert.email": "email field ఉంది",
+    "exp.assert.idType": "id ఒక number",
+    "exp.assert.name": "name \"Asha\" కి సమానం",
+    "exp.assert.time": "{ms} ms లోపు స్పందిస్తుంది",
+    "exp.limit": "Time limit",
+    "exp.ms": "{ms} ms",
+    "exp.resultsHeading": "ఐదు API versions పై ఫలితాలు",
+    "exp.colVersion": "API version",
+    "exp.colResponse": "Response",
+    "exp.colResult": "మీ test",
+    "exp.response": "{status}, {ms} ms",
+    "exp.version.correct": "సరైనది",
+    "exp.version.missingEmail": "Bug: email లేదు",
+    "exp.version.serverError": "Bug: server error",
+    "exp.version.slow": "Bug: చాలా నెమ్మది",
+    "exp.version.idAsString": "Bug: id text \"42\"",
+    "exp.result.passes": "pass ✓",
+    "exp.result.caught": "fail: bug దొరికింది",
+    "exp.result.missed": "pass: bug తప్పిపోయింది",
+    "exp.result.falseAlarm": "fail: తప్పుడు అలారం",
+    "exp.summary": "దొరికిన bugs: {total} లో {caught}.",
+    "exp.status.all": "తప్పుడు అలారాలు లేకుండా మీ test ఇక్కడి అన్ని bugs ని పట్టుకుంటుంది.",
+    "exp.status.some": "మీ test మిస్ అవుతున్న bugs ని పట్టుకోవడానికి assertions జోడించండి.",
+    "exp.status.falseAlarm": "కానీ మీ test సరైన API పై కూడా fail అవుతుంది: time limit సాధారణ response కంటే కఠినంగా ఉంది.",
+    "break.faultsHeading": "Faults",
+    "break.fault.dbDown": "Database ఆగిపోయింది",
+    "break.fault.totalBug": "Bug: order total quantity ని పట్టించుకోదు",
+    "break.fault.slow": "API responses నెమ్మదిగా ఉన్నాయి",
+    "break.fault.tokenExpired": "Test login token గడువు ముగిసింది",
+    "break.run": "Tests నడుపు",
+    "break.fixAll": "అన్ని faults సరిచేయి",
+    "break.colTest": "Test",
+    "break.colResult": "ఫలితం",
+    "break.colDetail": "వివరాలు",
+    "break.test.health": "GET /health 200 ఇస్తుంది",
+    "break.test.create": "POST /orders 201 ఇస్తుంది",
+    "break.test.get": "GET /orders/:id order ని ఇస్తుంది",
+    "break.test.total": "Total = price × quantity",
+    "break.test.speed": "GET /orders/:id 500 ms లోపు",
+    "break.pass": "pass",
+    "break.fail": "fail",
+    "break.reason.unauthorized": "{expected} ఊహించాం, {actual} Unauthorized వచ్చింది: test credentials తనిఖీ చేయండి.",
+    "break.reason.unavailable": "{expected} ఊహించాం, {actual} Service Unavailable వచ్చింది: ఒక dependency ఆగిపోయింది.",
+    "break.reason.wrongStatus": "Status {expected} ఊహించాం, {actual} వచ్చింది.",
+    "break.reason.wrongTotal": "Total {expected} ఊహించాం, {actual} వచ్చింది.",
+    "break.reason.tooSlow": "{expected} ఊహించాం, {actual} పట్టింది.",
+    "break.reason.noOrder": "తనిఖీ చేయలేకపోయాం: ఏ order సృష్టించబడలేదు.",
+    "break.gate.allowed": "అన్ని tests pass అయ్యాయి. Deploy gate ఈ మార్పును అనుమతిస్తుంది.",
+    "break.gate.blocked": "Deploy ఆపబడింది: {total} లో {passed} tests pass అయ్యాయి.",
+    "break.stale": "చివరి run తర్వాత మీరు faults మార్చారు. ప్రభావం చూడటానికి tests మళ్లీ నడపండి.",
+    "break.notRun": "Tests ఇంకా నడవలేదు. \"Tests నడుపు\" నొక్కండి.",
+    "break.logHeading": "Test runs",
+    "break.logEmpty": "ఇంకా runs లేవు.",
+    "break.event.allowed": "Run {n}: {total} లో {passed} pass. Deploy అనుమతించబడింది.",
+    "break.event.blocked": "Run {n}: {total} లో {passed} pass. Deploy ఆపబడింది."
+  }
+}

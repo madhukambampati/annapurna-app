@@ -70,3 +70,28 @@ describe('diagramContentKeys', () => {
     expect(diagramContentKeys(valid).sort()).toEqual(['conn.ab', 'node.a', 'node.b', 'pkt', 'step.0']);
   });
 });
+
+describe('validateDiagram notes and state labels', () => {
+  it('requires tallNodes for notes and known nodes', () => {
+    const cfg: DiagramConfig = {
+      ...valid,
+      steps: [{ id: 'x', descriptionKey: 'd', nodeNotes: { a: 'note', ghost: 'n' } }],
+    };
+    const problems = validateDiagram(cfg).join('\n');
+    expect(problems).toMatch(/does not set tallNodes/);
+    expect(problems).toMatch(/note of unknown node "ghost"/);
+  });
+
+  it('lists note and state-label keys', () => {
+    const cfg: DiagramConfig = {
+      scene: {
+        ...valid.scene,
+        tallNodes: true,
+        nodes: [{ ...valid.scene.nodes[0]!, noteKey: 'note.0', stateLabelKeys: { down: 'state.failing' } }, valid.scene.nodes[1]!],
+      },
+      steps: [{ id: 's', descriptionKey: 'd', nodeNotes: { b: 'note.1', a: null } }],
+    };
+    expect(validateDiagram(cfg)).toEqual([]);
+    expect(diagramContentKeys(cfg)).toEqual(expect.arrayContaining(['note.0', 'note.1', 'state.failing']));
+  });
+});

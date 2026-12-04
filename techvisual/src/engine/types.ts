@@ -23,6 +23,8 @@ export type NodeKind =
   | 'pod'
   | 'api'
   | 'test'
+  | 'file'
+  | 'registry'
   | 'generic';
 
 export interface DiagramNode {
@@ -35,6 +37,10 @@ export interface DiagramNode {
   labelKey: string;
   /** Optional initial state; defaults to healthy. */
   state?: NodeState;
+  /** Optional content key for a small note line (needs scene.tallNodes). */
+  noteKey?: string;
+  /** Content keys that replace the generic state names for this node (e.g. "passing"/"failing"). */
+  stateLabelKeys?: Partial<Record<NodeState, string>>;
 }
 
 export interface Connector {
@@ -75,6 +81,8 @@ export interface Scene {
    * be too small once scaled down to 375px, so lessons can rearrange nodes.
    */
   compact?: CompactLayout;
+  /** Draw taller node boxes with room for a note line. */
+  tallNodes?: boolean;
 }
 
 export interface TimelineStep {
@@ -92,6 +100,8 @@ export interface TimelineStep {
    * until changed again (so stepping back correctly restores earlier states).
    */
   nodeStates?: Record<string, NodeState>;
+  /** Note changes (content key, or null to clear). Persist like node states. */
+  nodeNotes?: Record<string, string | null>;
 }
 
 export interface DiagramConfig {
@@ -104,6 +114,8 @@ export interface ResolvedFrame {
   stepIndex: number;
   step: TimelineStep;
   nodeStates: Record<string, NodeState>;
+  /** Current note content key per node (absent = no note). */
+  nodeNotes: Record<string, string>;
   activeNodes: ReadonlySet<string>;
   activeConnectors: ReadonlySet<string>;
   packets: Packet[];
