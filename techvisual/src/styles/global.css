@@ -388,3 +388,14 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .memory__field { font-variant-numeric: tabular-nums; }
 .memory__refs { color: var(--text-muted); font-size: 0.85rem; flex-basis: 100%; }
 .figure-line { margin: 0.6rem 0; font-size: 1.05rem; }
+
+/* Hash table buckets */
+.buckets { list-style: none; padding: 0; margin: 0 0 0.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.35rem; }
+.buckets li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; min-height: 2.1rem; padding: 0.25rem 0.4rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem; }
+.buckets li.is-empty { background: #f6f8fb; }
+.buckets li.is-crowded { border-color: var(--bad); background: var(--bad-soft); }
+.buckets__index { min-width: 1.4rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.buckets__key { padding: 0 0.3rem; border-radius: 4px; background: var(--accent-soft); color: #1e3a8a; }
+.chain-bars { display: flex; align-items: flex-end; gap: 2px; height: 6rem; padding: 0.25rem; margin-top: 0.5rem; border-bottom: 2px solid var(--border); overflow: hidden; }
+.chain-bars span { flex: 1; min-width: 3px; max-width: 1.5rem; border-radius: 3px 3px 0 0; background: var(--accent); transition: height 0.3s; }
+.chain-bars span.is-long { background: var(--bad); }

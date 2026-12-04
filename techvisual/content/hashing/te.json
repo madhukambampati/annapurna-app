@@ -1,0 +1,125 @@
+{
+  "_meta": {
+    "language": "te",
+    "status": "machine-drafted, needs owner review",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Hashing మరియు hash tables",
+  "metaDescription": "Hash table ఒక్క అడుగులో value ని ఎలా కనుగొంటుందో చూడండి: hash function key ని bucket నంబర్‌గా మారుస్తుంది, collisions ఒకే bucket ని పంచుకుంటాయి, load factor table పెరగాలో చెబుతుంది.",
+  "analogy": {
+    "paragraphs": [
+      "ఒక apartment building లో ప్రతి flat కి ఒక mailbox ఉంటుంది. Postman, Asha కోసం building మొత్తం వెతకడు: ఉత్తరంపై ఉన్న flat నంబర్ ఏ box లో వేయాలో ఖచ్చితంగా చెబుతుంది, Asha కూడా తీసుకోవడానికి నేరుగా అదే box కి వెళ్తుంది.",
+      "ఇప్పుడు boxes ని ఇంటి పేరు మొదటి అక్షరంతో గుర్తించారని ఊహించుకోండి. చాలా boxes ఖాళీగా ఉంటాయి, \"S\" box మాత్రం నిండిపోయి, S పేరు ఉన్న అందరూ ఆ కుప్పలో వెతకాలి. Box ని ఎంచుకునే నియమం, boxes అంత ముఖ్యం.",
+      "Hash table కూడా ఇలాగే పనిచేస్తుంది. Hash function అనేది key ని box (bucket) నంబర్‌గా మార్చే నియమం. మంచి నియమం keys ని సమానంగా పంచుతుంది, కాబట్టి ప్రతి lookup దాదాపు నేరుగా సమాధానానికి వెళ్తుంది."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Hash table (Java లో HashMap, Python లో dict, JavaScript లో Map లేదా object) key, value జంటలను buckets ఉన్న ఒక array లో ఉంచుతుంది. ఒక key ని put లేదా get చేయడానికి, key పై hash function నడిపి ఒక నంబర్ పొందుతుంది, ఆపై buckets సంఖ్యతో భాగించగా వచ్చే శేషంతో ఒక bucket ని ఎంచుకుంటుంది. అది ఆ bucket లో మాత్రమే చూస్తుంది, కాబట్టి తన దగ్గర ఉన్న ప్రతి key తో పోల్చదు.",
+      "Hash function deterministic గా ఉండాలి: ఒకే key కి ఎప్పుడూ ఒకే hash రావాలి. మంచి function వేర్వేరు keys ని buckets అంతటా సమానంగా పంచుతుంది. అక్షరాల విలువలు కలపడం చేతితో లెక్కించడం సులువు కానీ బలహీనం: \"Mira\", \"Rima\" వంటి anagrams ఎప్పుడూ collide అవుతాయి, చిన్న పేర్లు చిన్న నంబర్లలో గుమిగూడతాయి. నిజమైన string hashes ప్రతి అక్షరాన్ని గుణకారంతో కలుపుతాయి, కాబట్టి key లో చిన్న మార్పు చాలా వేరే ఫలితాన్ని ఇస్తుంది.",
+      "ఒకే bucket లో పడే రెండు keys ని collision అంటారు. Collisions సహజం, ఎందుకంటే buckets కంటే సాధ్యమయ్యే keys చాలా ఎక్కువ. Separate chaining లో ప్రతి bucket ఒక చిన్న list ని ఉంచుకుంటుంది, table ఆ list లోని keys ని పోలుస్తుంది. Open addressing లో table ఖాళీ bucket దొరికే వరకు ఒక నిర్ణీత క్రమంలో ఇతర buckets ని probe చేస్తుంది.",
+      "Load factor అంటే keys సంఖ్యను buckets సంఖ్యతో భాగించగా వచ్చేది. అది పెరిగే కొద్దీ chains పొడవవుతాయి, lookups నెమ్మదిస్తాయి. Load factor 0.75 దాటినప్పుడు Java HashMap తన buckets ని రెట్టింపు చేసి, ప్రతి key ని దాని కొత్త bucket కి మారుస్తుంది (rehashing). ఒక resize ఖరీదైనది, కానీ అరుదుగా జరుగుతుంది, కాబట్టి ఒక put యొక్క సగటు ఖర్చు స్థిరంగా ఉంటుంది.",
+      "మంచి hash function, resizing ఉంటే put, get, remove సగటున O(1) సమయం తీసుకుంటాయి. అన్ని keys collide అయ్యే చెత్త సందర్భంలో, lookup ఒక list లో వెతకడం అవుతుంది, O(n). Store అయి ఉన్నప్పుడు keys మారకూడదు, ఎందుకంటే bucket పాత hash తో ఎంచుకోబడింది. ప్రతి నంబర్ ని మీరు తనిఖీ చేయగలిగేలా diagram separate chaining ని, ఉద్దేశపూర్వకంగా సరళమైన hash ని వాడుతుంది."
+    ]
+  },
+  "experiment": {
+    "intro": "Buckets సంఖ్య, store చేసిన keys సంఖ్య, వాడే hash function ని మార్చండి. Keys ఎలా పంచబడతాయో, పొడవైన chain ఎంత పొడవవుతుందో, ఒక unsorted list లో వెతకడంతో పోలిస్తే సగటు lookup కి ఎన్ని పోలికలు కావాలో చూడండి."
+  },
+  "breakIt": {
+    "intro": "Resizing ఆఫ్ చేసి ఒక చిన్న table ని నింపి, chains పెరగడం చూడండి. తర్వాత \"Asha\" ని store చేసి, table లో ఉండగానే ఆమె key ని మార్చి, మళ్లీ కనుగొనడానికి ప్రయత్నించండి. నిజమైన hash table ని ఏది కాపాడుతుందో చూడటానికి resizing, immutable keys ఆన్ చేయండి."
+  },
+  "interview": [
+    {
+      "question": "Hash map సగటున O(1) సమయంలో value ని ఎలా కనుగొంటుంది?",
+      "answer": "అది key ని hash చేసి ఒక నంబర్ పొంది, buckets సంఖ్యతో శేషం తీసుకుంటుంది, అది array లో ఒక bucket ని సూచిస్తుంది. Index తో array access స్థిర సమయం, మంచి hash function ఉండి load factor ఒక పరిమితి కంటే తక్కువగా ఉంటే, ప్రతి bucket లో కొన్ని entries మాత్రమే ఉంటాయి, కాబట్టి కొన్ని key పోలికలు చాలు. O(1) ఒక సగటు: చాలా keys collide అయితే, lookup O(n) వైపు దిగజారుతుంది."
+    },
+    {
+      "question": "Hash collision అంటే ఏమిటి, hash tables దాన్ని ఎలా నిర్వహిస్తాయి?",
+      "answer": "రెండు వేర్వేరు keys ఒకే bucket కి map అయితే అది collision. సాధారణంగా దాన్ని నివారించలేం, ఎందుకంటే buckets కంటే సాధ్యమయ్యే keys ఎక్కువ. Separate chaining ప్రతి bucket లో ఒక list ని (Java 8 నుండి పొడవైన chains కి balanced tree ని) ఉంచి, అందులో keys ని పోలుస్తుంది. Open addressing entries ని array లోనే ఉంచి, key లేదా ఖాళీ slot దొరికే వరకు ఇతర slots ని probe చేస్తుంది, ఉదాహరణకు linear probing లో తర్వాతి slot కి."
+    },
+    {
+      "question": "Load factor అంటే ఏమిటి, hash table ఎందుకు resize అవుతుంది?",
+      "answer": "Load factor అంటే entries ని buckets తో భాగించగా వచ్చేది. ఎక్కువ load factor అంటే పొడవైన chains లేదా పొడవైన probe sequences, కాబట్టి lookups నెమ్మదిస్తాయి. అది ఒక పరిమితి దాటినప్పుడు (Java HashMap లో default 0.75), table దాదాపు రెట్టింపు buckets తీసుకుని ప్రతి entry ని వాటిలోకి rehash చేస్తుంది. ఆ ఒక్క పని O(n) ఖర్చు, కానీ ప్రతిసారీ size రెట్టింపు అవుతుంది కాబట్టి ఒక్కో insertion కి amortised O(1)."
+    },
+    {
+      "question": "Java లో equals, hashCode ని ఎందుకు కలిపి override చేయాలి, keys ఎందుకు immutable గా ఉండాలి?",
+      "answer": "HashMap ముందు bucket ఎంచుకోవడానికి hashCode ని, ఆపై అందులో సరిపోయే key ని కనుగొనడానికి equals ని వాడుతుంది. రెండు objects equal అయినా hash codes వేర్వేరు అయితే, అవి వేర్వేరు buckets లో పడి, map వాటిని వేర్వేరు keys గా చూస్తుంది. Insert చేశాక ఒక key fields మారితే దాని hash కూడా మారుతుంది, కానీ entry పాత hash తో ఎంచుకున్న bucket లోనే ఉంటుంది, కాబట్టి పాత లేదా కొత్త value తో get దాన్ని కనుగొనలేదు. String లేదా records వంటి immutable keys వాడితే ఇది తప్పుతుంది."
+    },
+    {
+      "question": "Hash table లో hashing కీ password ని hash చేయడానికీ తేడా ఏమిటి?",
+      "answer": "Hash table కి keys ని సమానంగా పంచే వేగవంతమైన function కావాలి; దాన్ని reverse చేయడం కష్టంగా ఉండాల్సిన అవసరం లేదు. Password storage కి bcrypt, scrypt లేదా Argon2 వంటి ఉద్దేశపూర్వకంగా నెమ్మదైన, salt వాడే cryptographic algorithm కావాలి, తద్వారా hashes దొంగిలించిన attacker కోట్ల అంచనాలను త్వరగా పరీక్షించలేడు. ఆచరణలో రెండూ one-way functions, కానీ ఏదీ encryption కాదు: encryption ని key తో వెనక్కి మార్చవచ్చు, hash ని వెనక్కి మార్చడానికి ఉద్దేశించలేదు."
+    }
+  ],
+  "strings": {
+    "node.key": "key",
+    "node.hash": "hash(key) % 4",
+    "node.slot0": "bucket 0",
+    "node.slot1": "bucket 1",
+    "node.slot2": "bucket 2",
+    "node.slot3": "bucket 3",
+    "note.keyAsha": "\"Asha\"",
+    "note.keyMira": "\"Mira\"",
+    "note.hashRule": "a=1 … z=26, sum % 4",
+    "note.hashAsha": "1+19+8+1=29, 29%4=1",
+    "note.hashMira": "13+9+18+1=41, 41%4=1",
+    "note.slotAsha": "Asha → 98",
+    "note.slotAshaMira": "Asha → 98 · Mira → 75",
+    "note.slotArjun": "Arjun → 81",
+    "note.slotRavi": "Ravi → 64",
+    "note.slotUma": "Uma → 90",
+    "note.load": "5 ÷ 4 = 1.25",
+    "packet.asha": "Asha",
+    "packet.mira": "Mira",
+    "packet.value": "98",
+    "note.empty": "ఖాళీ",
+    "state.bucket": "bucket",
+    "state.collision": "collision",
+    "state.function": "hash function",
+    "step.table": "Hash table అంటే buckets ఉన్న ఒక array, ఇక్కడ నాలుగు, 0 నుండి 3 వరకు నంబర్లు. ప్రతి key ఖచ్చితంగా ఒక bucket లో store అవుతుంది.",
+    "step.hashAsha": "\"Asha\" ని store చేయడానికి, hash function key ని ఒక నంబర్‌గా మారుస్తుంది. ఈ సరళమైనది అక్షరాల విలువలను కలుపుతుంది: 1 + 19 + 8 + 1 = 29. 29 ÷ 4 శేషం 1.",
+    "step.storeAsha": "Asha → 98 జంట bucket 1 లోకి వెళ్తుంది. ఇంకేమీ వెతకలేదు, కదిలించలేదు.",
+    "step.lookup": "తర్వాత \"Asha\" ని get చేయడానికి, table అదే hash నడిపి, మళ్లీ bucket 1 పొంది, ఒక్క పోలికతో value ని కనుగొంటుంది. అందుకే lookups వేగంగా ఉంటాయి.",
+    "step.collision": "\"Mira\" కి 13 + 9 + 18 + 1 = 41, 41 ÷ 4 కూడా శేషం 1. ఒకే bucket లో రెండు keys అంటే collision: bucket ఇప్పుడు ఒక చిన్న chain ఉంచుకుని, అందులో keys ని పోలుస్తుంది.",
+    "step.loadFactor": "ఇంకో మూడు keys మిగతా buckets ని నింపుతాయి. నాలుగు buckets లో ఐదు keys అంటే load factor 1.25. Load factor దాదాపు 0.75 దాటాక నిజమైన tables buckets ని రెట్టింపు చేసి ప్రతి key ని rehash చేస్తాయి.",
+    "step.cost": "Keys ని పంచే hash, resize అయ్యే table ఉంటే, put, get సగటున స్థిర సమయం తీసుకుంటాయి. అన్ని keys ఒకే bucket లో పడితే, lookup ఒక list లో వెతకడం అవుతుంది.",
+    "exp.size": "Buckets సంఖ్య",
+    "exp.keys": "Store చేసిన keys",
+    "exp.fn": "Hash function",
+    "exp.fn.good": "ప్రతి అక్షరాన్ని కలపడం (Java String.hashCode లాగా)",
+    "exp.fn.length": "Key పొడవు",
+    "exp.fn.firstLetter": "మొదటి అక్షరం మాత్రమే",
+    "exp.bucketsHeading": "Buckets",
+    "exp.load": "Load factor: {value}",
+    "exp.longest": "పొడవైన chain: {value}",
+    "exp.empty": "ఖాళీ buckets: {value}",
+    "exp.avg": "ఒక్కో lookup కి సగటు పోలికలు: {value}",
+    "exp.linear": "Unsorted list: {value}",
+    "exp.status.spread": "Keys పంచబడ్డాయి: ఒక lookup కి సగటున దాదాపు {avg} పోలికలు చాలు.",
+    "exp.status.full": "Load factor {load}, 0.75 కంటే ఎక్కువ. నిజమైన table ఇప్పుడు buckets ని రెట్టింపు చేసి rehash చేస్తుంది.",
+    "exp.status.clustered": "Keys గుమిగూడాయి: ఒక bucket లో {longest} ఉన్నాయి. అక్కడ lookups ఒక list లో వెతికినంత నెమ్మదిగా ఉంటాయి.",
+    "break.resize": "Load factor 0.75 దాటితే resize చేయి",
+    "break.immutable": "Store చేశాక keys మారవు (immutable)",
+    "break.insert": "ఇంకో 4 keys put చేయి",
+    "break.mutate": "\"Asha\" key ని \"Asha K\" గా మార్చు",
+    "break.lookup": "get(\"Asha\")",
+    "break.reset": "Table ఖాళీ చేయి",
+    "break.size": "Buckets: {size}",
+    "break.count": "Keys: {count}",
+    "break.load": "Load factor: {load}",
+    "break.longest": "పొడవైన chain: {longest}",
+    "break.chainsLabel": "ప్రతి bucket లో chain పొడవు: {lengths}",
+    "break.status.ok": "Table బాగుంది: chains చిన్నవి, ప్రతి key ని కనుగొనవచ్చు.",
+    "break.status.slow": "Chains పొడవవుతున్నాయి ({longest} వరకు): lookups list లో వెతకడంలా మారుతున్నాయి.",
+    "break.status.lost": "ఒక entry పోయింది: అది ఇంకా table లోనే ఉంది, కానీ ఏ lookup దాన్ని కనుగొనలేదు.",
+    "break.logHeading": "ఏమి జరిగింది",
+    "break.logEmpty": "మొదలుపెట్టడానికి table లో కొన్ని keys put చేయండి.",
+    "break.event.inserted": "{n}. Keys జోడించబడ్డాయి: table లో {size} buckets లో {count} keys ఉన్నాయి.",
+    "break.event.resized": "{n}. Load factor 0.75 దాటింది: buckets {size} కి రెట్టింపు అయ్యాయి, ప్రతి key rehash అయింది.",
+    "break.event.found": "{n}. get(\"{key}\") {comparisons} పోలిక(ల) తర్వాత కనుగొంది.",
+    "break.event.lost": "{n}. get(\"{key}\") {comparisons} పోలిక(ల) తర్వాత ఏమీ కనుగొనలేదు, అయినా entry ఇంకా store అయి ఉంది.",
+    "break.event.mutated": "{n}. Store అయిన key \"{key}\" గా మారింది. దాని bucket పాత hash తో ఎంచుకోబడింది, table కి ఎవరూ చెప్పలేదు.",
+    "break.event.blocked": "{n}. Keys immutable, కాబట్టి \"{key}\" మారదు. పేరు మార్చాలంటే entry ని remove చేసి కొత్తది put చేయండి.",
+    "break.event.full": "{n}. 24 sample keys అన్నీ ఇప్పటికే store అయ్యాయి.",
+    "state.key": "input"
+  }
+}
