@@ -2,7 +2,8 @@
 
 **Complex tech, explained visually, in your language.**
 
-A free, browser-only site with interactive visual lessons in English and Telugu.
+A free, browser-only site with interactive visual lessons, with optional voice narration.
+Served in English for now; Telugu content is kept in the repository for later.
 Every lesson lets you break the system and watch it recover.
 
 ```bash

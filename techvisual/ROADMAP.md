@@ -118,6 +118,22 @@ Phase 2 for each lesson, in a new "Programming basics" category.
       Accessibility / Best practices / SEO 100). Automated axe checks pass.
 - [ ] Owner review of the four lessons and their Telugu drafts.
 
+## Phase 7 — AI lessons, voice narration, English-only ✅ (owner-requested, 2026-12-05)
+
+- [x] Site served in English only; Telugu kept in the repository behind
+      `PUBLISHED_LANGUAGES`, old `/te` links redirect to English.
+- [x] Voice narration with the browser's built-in voices: diagram steps read
+      aloud (autoplay waits for each step), Listen buttons on text sections.
+- [x] New "AI & Agentic AI" category and node icons (model, tool).
+- [x] **how-llms-work**: tokens, next-token probabilities, sampling loop;
+      temperature experiment; context-window overflow and summarising.
+- [x] **rag**: index, embed, retrieve, generate with citations; top-k
+      experiment; no retrieval, stale index, missing document, strict mode.
+- [x] **ai-agent-loop**: think, tool call, observe; tools and step budget
+      experiment; runaway loop and prompt injection with their guardrails.
+- [ ] Owner review of the three AI lessons.
+- [ ] Telugu drafts for the AI lessons (only if Telugu is published again).
+
 ## Later (not in MVP, needs owner approval)
 
 Hindi; more lessons and categories; dark theme; offline support.

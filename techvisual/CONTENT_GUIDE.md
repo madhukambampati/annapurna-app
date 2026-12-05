@@ -1,6 +1,9 @@
 # TechVisual — Content Guide
 
-How to write and add a lesson in **both** English and Telugu.
+How to write and add a lesson in English and (when Telugu is published) Telugu.
+
+> Telugu is paused for now (owner decision, 2026-12-05). New lessons need only
+> `en.json`; `lessonContentSuite` checks Telugu parity whenever a `te.json` exists.
 
 > Only the lessons listed in `REQUIREMENTS.md` and `src/lessons/registry.ts` may be built. Adding a
 > new lesson id requires owner approval.

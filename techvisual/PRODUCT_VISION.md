@@ -17,8 +17,9 @@ backend and no paid services.
 
 ## What makes it different
 
-1. **English + Telugu from day one.** Every lesson and every UI string ships in
-   both languages. Technical terms may stay in English inside Telugu text.
+1. **Built for more than one language.** Every UI string and lesson text lives in
+   per-language files. English is served now; Telugu is drafted and paused until
+   it is reviewed. Optional voice narration reads lessons aloud.
 2. **"Break the system."** Every lesson lets the learner trigger failures and
    watch the system recover (or not). Understanding failure is how engineers
    really learn a system.
@@ -48,8 +49,8 @@ Plus a visible "Last reviewed" date.
 
 ## Success for the MVP
 
-- All nine lessons (five MVP lessons and four programming basics) published in English and Telugu (Telugu clearly marked
-  as machine-drafted until the owner approves it).
+- All twelve lessons (five MVP, four programming basics, three AI) published in English. Telugu is paused (owner decision, 2026-12-05); when it returns it ships clearly marked
+  as machine-drafted until the owner approves it.
 - Lighthouse 90+ for Performance, Accessibility and SEO on every lesson page.
 - Every lesson fully usable on a 375px-wide phone.
 - Hosted on Cloudflare Pages free tier at zero running cost.

@@ -4,7 +4,7 @@
  * A lesson diagram is pure configuration: a scene (nodes + connectors) and a
  * list of timeline steps. Every visible label is a content key resolved
  * against the lesson's content file for the active language, so the same
- * configuration serves English and Telugu.
+ * configuration serves every language.
  */
 
 export type NodeState = 'healthy' | 'degraded' | 'down';
@@ -29,6 +29,8 @@ export type NodeKind =
   | 'object'
   | 'function'
   | 'slot'
+  | 'model'
+  | 'tool'
   | 'generic';
 
 export interface DiagramNode {

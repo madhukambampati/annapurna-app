@@ -25,7 +25,7 @@ techvisual/
 │   ├── lesson-kit/                    # reusable lesson UI: sections, sliders,
 │   │                                  # toggles, action buttons, interview prep,
 │   │                                  # simulation note, last-reviewed date
-│   ├── lessons/registry.ts            # the 9 lessons + coming-soon categories
+│   ├── lessons/registry.ts            # the 12 lessons + coming-soon categories
 │   ├── lessons/modules.ts             # lazy import of each published lesson's code
 │   ├── lessons/<lesson-id>/           # diagram.ts, sim.ts, Experiment.tsx, BreakIt.tsx, Lesson.tsx
 │   ├── content/                       # content schema, validator, lazy loader
@@ -103,8 +103,28 @@ implementation for lessons 2–5.
   language via `import.meta.glob`.
 - The URL is the source of truth for language (`/en/...`, `/te/...`); the last
   choice is stored in `localStorage` (`techvisual.lang`) and used for `/`.
+- `PUBLISHED_LANGUAGES` (in `src/i18n/languages.ts`) decides which languages are
+  served. It is `['en']` for now: the prerender, sitemap, OG images, hreflang and
+  language switcher only cover published languages, `LangLayout` redirects a
+  known but unpublished language to the English page, and `public/_redirects`
+  does the same at the Cloudflare edge for old `/te/...` links.
 - Telugu font: Noto Sans Telugu, self-hosted via `@fontsource` (no third-party
   font CDN). `unicode-range` means it is only downloaded when Telugu text is shown.
+
+## Voice narration
+
+`src/lib/narration.ts` wraps the Web Speech API (`speechSynthesis`):
+
+- `useVoice(lang)` picks a voice for the page language (on-device voices first)
+  and re-reads the list on `voiceschanged`; `null` means narration is hidden.
+- One speaker at a time across the page (`speak`, `stopSpeaking`, `useSpeaker`).
+- `AnimatedDiagram` speaks the current step's description once the learner has
+  used the diagram, and passes the index of the last finished step to
+  `useTimeline`, which holds autoplay until the current step has been read
+  (with a time-based fallback if a browser never reports the end).
+- `ListenButton` reads the analogy and explanation sections.
+- E2E tests replace `speechSynthesis` with a fake (`e2e/narration.spec.ts`), so
+  they do not depend on the voices installed on a machine.
 
 ## Routing
 
@@ -133,7 +153,8 @@ implementation for lessons 2–5.
   `dist/index.html` stays the SPA fallback and is marked `noindex,follow`.
 - Cloudflare Pages serves `/en/load-balancing` from `en/load-balancing.html`
   and falls back to `index.html` for unknown paths because there is no top-level
-  `404.html`, so no `_redirects` file is needed. `vite preview` behaves the same
+  `404.html`. `public/_redirects` only sends unpublished-language paths
+  (`/te/...`) to English. `vite preview` behaves the same
   way, which the e2e tests rely on.
 - Prerendered tags carry `data-managed`; the client replaces them on navigation
   instead of duplicating them.
@@ -148,8 +169,8 @@ implementation for lessons 2–5.
 
 ## Storage & privacy
 
-Only two `localStorage` keys (see `src/lib/storage.ts`): `techvisual.lang` and
-`techvisual.progress.v1`. All access goes through `SafeStorage`, which never
+Only three `localStorage` keys (see `src/lib/storage.ts`): `techvisual.lang`,
+`techvisual.progress.v1` and `techvisual.narration` (on/off). All access goes through `SafeStorage`, which never
 throws. No cookies are set.
 
 ## Testing

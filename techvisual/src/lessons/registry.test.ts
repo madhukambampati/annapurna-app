@@ -5,6 +5,9 @@ import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, findLesson, lessonSummary
 describe('lesson registry', () => {
   it('contains exactly the approved lessons', () => {
     expect(LESSONS.map((l) => l.id)).toEqual([
+      'how-llms-work',
+      'rag',
+      'ai-agent-loop',
       'classes-and-objects',
       'hashing',
       'stack-and-queue',

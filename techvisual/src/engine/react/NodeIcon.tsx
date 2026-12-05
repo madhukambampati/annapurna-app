@@ -131,6 +131,21 @@ export function NodeIcon({ kind }: { kind: NodeKind }) {
           <path d="M9 6v12" />
         </g>
       );
+    case 'model':
+      // A chip with a spark: a trained model.
+      return (
+        <g {...common}>
+          <rect x="5" y="5" width="14" height="14" rx="2.5" />
+          <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+          <path d="M12 8.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" />
+        </g>
+      );
+    case 'tool':
+      return (
+        <g {...common}>
+          <path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5a1.4 1.4 0 0 0 0 2l1 1a1.4 1.4 0 0 0 2 0l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.3-.5-.5-2.3z" />
+        </g>
+      );
     default:
       return (
         <g {...common}>

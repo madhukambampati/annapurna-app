@@ -1,6 +1,7 @@
 import type { MessageKey } from '../i18n/messages';
 
 export type CategoryId =
+  | 'ai'
   | 'programming'
   | 'systemDesign'
   | 'networking'
@@ -22,11 +23,14 @@ export interface LessonEntry {
 }
 
 /**
- * The approved lessons (see REQUIREMENTS.md): the five MVP lessons plus four
- * programming-basics lessons the owner added on 2026-12-04. Do not add a
- * lesson here without owner approval.
+ * The approved lessons (see REQUIREMENTS.md): the five MVP lessons, four
+ * programming-basics lessons (owner, 2026-12-04) and three AI lessons
+ * (owner, 2026-12-05). Do not add a lesson here without owner approval.
  */
 export const LESSONS: readonly LessonEntry[] = [
+  { id: 'how-llms-work', category: 'ai', status: 'published' },
+  { id: 'rag', category: 'ai', status: 'published' },
+  { id: 'ai-agent-loop', category: 'ai', status: 'published' },
   { id: 'classes-and-objects', category: 'programming', status: 'published' },
   { id: 'hashing', category: 'programming', status: 'published' },
   { id: 'stack-and-queue', category: 'programming', status: 'published' },

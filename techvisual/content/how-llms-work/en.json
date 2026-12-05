@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-05"
+  },
+  "title": "How an LLM writes a reply",
+  "metaDescription": "See how a large language model writes: text becomes tokens, the model scores every possible next token, and temperature decides how adventurous the pick is.",
+  "analogy": {
+    "paragraphs": [
+      "Think of the autocomplete on your phone keyboard. You type \"The sky is\" and it offers \"blue\", \"clear\" and \"dark\". Tap one, and it immediately suggests the next word based on everything you have typed so far.",
+      "A large language model (LLM) is that same idea, trained on a huge amount of text so that its suggestions are good enough to write whole answers, code and essays. It still writes one small piece at a time, always choosing the next piece from what came before.",
+      "There is one more dial. A careful writer always picks the most likely word. A playful one sometimes picks a surprising word. That dial is called temperature."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An LLM does not read letters or whole words. A tokenizer first splits the text into tokens: common words are one token, rarer words are split into pieces, and each token becomes a number. In English, one token is roughly three quarters of a word.",
+      "The model is a neural network (a transformer) that takes the whole sequence of tokens and produces a score, called a logit, for every token in its vocabulary, often more than 100,000 of them. Softmax turns those scores into probabilities that add up to 100%.",
+      "A sampler then picks one token. With temperature 0 it always takes the most likely token (greedy decoding), so the same prompt gives the same answer. Higher temperatures flatten the probabilities so less likely tokens get picked more often: more variety, but also more nonsense. Settings such as top-p and top-k cut off the long tail of unlikely tokens.",
+      "The chosen token is appended to the text and the whole sequence goes through the model again to choose the next token. This loop repeats until the model produces a special end token or hits a length limit. That is why answers appear word by word: they really are produced one token at a time.",
+      "The model can only see a fixed number of tokens at once: its context window. Everything in a conversation, including your messages, its replies and any documents, must fit. When a chat grows past the window, the application has to drop or summarise the oldest messages, and the model genuinely no longer knows what was in them.",
+      "The model has no memory between requests and no live access to facts. It predicts likely text from patterns it learned in training, which is why it can sound confident while being wrong."
+    ]
+  },
+  "experiment": {
+    "intro": "Move the temperature and watch the probabilities for the next word after \"The sky is\" change. Then ask the model ten times and count how many different words you get. Press \"Ask again\" to roll new random picks at the same temperature."
+  },
+  "breakIt": {
+    "intro": "Chat with a model that has a tiny 32-token context window. It knows your name at the start. Send a few more messages, then ask \"What is my name?\". Try a larger window, or let the app keep a short summary of older messages."
+  },
+  "interview": [
+    {
+      "question": "What is a token, and why do LLMs use tokens instead of words or characters?",
+      "answer": "A token is a piece of text from a fixed vocabulary, produced by a tokenizer such as byte-pair encoding. Common words are a single token and rare words are split into several pieces. Tokens are a compromise: characters make sequences very long, and whole words cannot handle new or misspelt words. Context limits, pricing and speed are all measured in tokens, roughly 0.75 English words per token."
+    },
+    {
+      "question": "How does an LLM generate text?",
+      "answer": "It is autoregressive. The model reads the whole token sequence and outputs a probability for every possible next token. A decoding strategy (greedy, or sampling with temperature, top-k and top-p) picks one token, it is appended, and the model runs again on the longer sequence. This repeats until an end-of-sequence token or a maximum length. Each new token needs another pass, which is why output is streamed token by token."
+    },
+    {
+      "question": "What does temperature do? When would you use 0 and when something higher?",
+      "answer": "Temperature divides the logits before softmax. Below 1 it sharpens the distribution towards the most likely tokens; above 1 it flattens it so unlikely tokens are picked more often. Temperature 0 means greedy decoding: the most deterministic output, good for extraction, classification, code and tests that compare outputs. Higher values such as 0.7 to 1.0 give more varied wording for brainstorming or creative writing, at the cost of more mistakes. Even at 0, some providers do not guarantee identical output across runs."
+    },
+    {
+      "question": "What is a context window, and what happens when a conversation exceeds it?",
+      "answer": "It is the maximum number of tokens the model can attend to in one request, covering the system prompt, the conversation, any retrieved documents and the reply. The model keeps no memory between requests, so the application resends the history each time. When the history no longer fits, it must truncate (usually the oldest messages), summarise older turns or retrieve only relevant parts. Anything removed is simply unknown to the model, which is why long chats can forget early details."
+    },
+    {
+      "question": "Why do LLMs hallucinate, and how can you reduce it?",
+      "answer": "The model is trained to produce plausible next tokens, not to check facts, and it has no built-in signal for \"I don't know\". When the answer is not well represented in its training data or context, it still produces fluent text. You reduce hallucinations by grounding answers in supplied sources (RAG) and asking for citations, lowering temperature for factual tasks, letting the model say it does not know, using tools for calculations and live data, and verifying outputs with tests or human review."
+    }
+  ],
+  "strings": {
+    "node.prompt": "your prompt",
+    "node.tokenizer": "tokenizer",
+    "node.model": "LLM",
+    "node.probs": "next-token odds",
+    "node.sampler": "sampler",
+    "node.output": "reply so far",
+    "note.promptText": "\"The sky is\"",
+    "note.waiting": "waiting",
+    "note.temp": "temperature 1.0",
+    "note.tokens3": "The | sky | is",
+    "note.tokens4": "The | sky | is | blue",
+    "note.reads": "reads every token",
+    "note.odds": "blue 60% · clear 18%",
+    "note.picked": "picked \"blue\"",
+    "note.blue": "\"The sky is blue\"",
+    "note.again": "scores the next token",
+    "note.final": "\"The sky is blue.\"",
+    "note.end": "end token: stop",
+    "note.endOdds": "\".\" then <end>",
+    "state.text": "text",
+    "state.step": "working",
+    "state.done": "finished",
+    "state.scores": "scores",
+    "packet.text": "text",
+    "packet.ids": "token ids",
+    "packet.scores": "scores",
+    "packet.odds": "odds",
+    "packet.blue": "\"blue\"",
+    "conn.loop": "append and repeat",
+    "step.prompt": "You type a prompt: \"The sky is\". The model will continue it one token at a time.",
+    "step.tokenize": "The tokenizer splits the text into tokens and turns each into a number. Here it is three tokens: \"The\", \"sky\", \"is\".",
+    "step.model": "The model reads all the tokens together. It does not look anything up; it uses patterns it learned during training.",
+    "step.scores": "It outputs a score for every token in its vocabulary. Softmax turns the scores into probabilities: \"blue\" 60%, \"clear\" 18% and a long tail of others.",
+    "step.sample": "The sampler picks one token. At temperature 1.0 it picks in proportion to the probabilities, so \"blue\" is likely but not certain. This time it picks \"blue\".",
+    "step.append": "The chosen token is added to the reply. That is one token produced.",
+    "step.loop": "The whole text, now four tokens, goes round the loop again so the model can score the next token.",
+    "step.stop": "After \".\" the most likely next token is a special end token, so the loop stops. The reply is \"The sky is blue.\"",
+    "exp.temperature": "Temperature",
+    "exp.again": "Ask again",
+    "exp.oddsHeading": "Probability of the next word after \"{prompt}\"",
+    "exp.repliesHeading": "{count} answers from the model",
+    "exp.status.greedy": "Temperature 0 is greedy: the model always takes the top word, so all ten answers are the same.",
+    "exp.status.focused": "Focused: the top word has {top} and the answers repeat a lot ({distinct} different words). Good for facts and code.",
+    "exp.status.creative": "Creative: the top word has only {top}, so you get {distinct} different words. Good for ideas and wording.",
+    "exp.status.chaotic": "Chaotic: probabilities are almost flat ({top} for the top word), so odd words like \"pizza\" appear. Mostly noise.",
+    "break.window": "Context window",
+    "break.window.small": "Tiny ({tokens} tokens)",
+    "break.window.large": "Bigger ({tokens} tokens)",
+    "break.summarise": "Keep a short summary of older messages",
+    "break.send": "Send another message",
+    "break.ask": "Ask: \"What is my name?\"",
+    "break.reset": "Start a new chat",
+    "break.meter": "Model sees {used} of {limit} tokens (4 kept free for your next question). Messages dropped: {dropped}.",
+    "break.chatLabel": "Conversation; dropped messages are crossed out",
+    "break.droppedLabel": "Dropped:",
+    "break.tokens": "({n} tokens)",
+    "break.status.ready": "The model can see your whole chat. Send a few messages, then ask for your name.",
+    "break.status.remembered": "The model answers \"Your name is Asha.\" Your name is still in what it can see.",
+    "break.status.forgot": "The model answers \"Sorry, I don't know your name.\" The message with your name fell out of the context window.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Nothing yet. Send a message or ask the question.",
+    "break.event.sent": "{n}. Sent a message and got a reply ({tokens} tokens).",
+    "break.event.dropped": "{n}. The chat no longer fits. Oldest messages dropped from the context: {count}.",
+    "break.event.summarised": "{n}. Older messages replaced by a one-line summary that keeps your name.",
+    "break.event.remembered": "{n}. Asked for your name: the model knows it.",
+    "break.event.forgot": "{n}. Asked for your name: the model has forgotten it.",
+    "break.event.full": "{n}. No more sample messages in this demo. Start a new chat to try again."
+  }
+}
