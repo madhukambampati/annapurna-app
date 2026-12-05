@@ -1,4 +1,4 @@
-import { LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
+import { PUBLISHED_LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
 import { UI_MESSAGES, type MessageKey } from '../i18n/messages';
 import type { LessonContent } from '../content/schema';
 import { categoryKey, LESSONS, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
@@ -76,9 +76,9 @@ function lessonPage(id: string, category: Parameters<typeof categoryKey>[0], lan
   };
 }
 
-/** All indexable pages: both home pages and every published lesson in both languages. */
+/** All indexable pages: the home page and every published lesson, in each published language. */
 export function prerenderPages(origin: string): PrerenderPage[] {
-  return LANGUAGES.flatMap((lang) => [
+  return PUBLISHED_LANGUAGES.flatMap((lang) => [
     homePage(lang, origin),
     ...published().map((l) => lessonPage(l.id, l.category, lang, origin)),
   ]);
@@ -87,9 +87,12 @@ export function prerenderPages(origin: string): PrerenderPage[] {
 export function sitemapXml(origin: string): string {
   const urls = prerenderPages(origin)
     .map((p) => {
-      const alternates = LANGUAGES.map(
-        (l) => `<xhtml:link rel="alternate" hreflang="${LANGUAGE_TAGS[l]}" href="${origin}${p.path.replace(/^\/(en|te)/, `/${l}`)}"/>`,
-      ).join('');
+      const alternates =
+        PUBLISHED_LANGUAGES.length < 2
+          ? ''
+          : PUBLISHED_LANGUAGES.map(
+              (l) => `<xhtml:link rel="alternate" hreflang="${LANGUAGE_TAGS[l]}" href="${origin}${p.path.replace(/^\/(en|te)/, `/${l}`)}"/>`,
+            ).join('');
       return `<url><loc>${origin}${p.path}</loc>${alternates}</url>`;
     })
     .join('\n');
@@ -142,7 +145,7 @@ export interface OgCard {
 }
 
 export function ogCards(): OgCard[] {
-  return LANGUAGES.flatMap((lang) => [
+  return PUBLISHED_LANGUAGES.flatMap((lang) => [
     {
       file: ogImagePath(lang).slice(1),
       lang,

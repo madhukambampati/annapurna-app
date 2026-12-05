@@ -1,9 +1,9 @@
 import { storage, STORAGE_KEYS, type SafeStorage } from '../lib/storage';
-import { DEFAULT_LANG, isLang, type Lang } from './languages';
+import { DEFAULT_LANG, isLang, isPublishedLang, type Lang } from './languages';
 
 export function getStoredLang(store: SafeStorage = storage): Lang | null {
   const v = store.get(STORAGE_KEYS.language);
-  return isLang(v) ? v : null;
+  return isPublishedLang(v) ? v : null;
 }
 
 export function storeLang(lang: Lang, store: SafeStorage = storage): void {
@@ -12,13 +12,13 @@ export function storeLang(lang: Lang, store: SafeStorage = storage): void {
 
 /**
  * Language for a visitor who arrives at "/": remembered choice first, then a
- * Telugu browser preference, otherwise English.
+ * browser preference for a published language, otherwise English.
  */
 export function pickInitialLang(stored: Lang | null, browserLanguages: readonly string[]): Lang {
-  if (stored) return stored;
+  if (stored && isPublishedLang(stored)) return stored;
   for (const tag of browserLanguages) {
     const base = tag.toLowerCase().split('-')[0];
-    if (isLang(base)) return base;
+    if (isPublishedLang(base)) return base;
   }
   return DEFAULT_LANG;
 }

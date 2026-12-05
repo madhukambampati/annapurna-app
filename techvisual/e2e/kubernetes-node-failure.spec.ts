@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/kubernetes-node-failure/en.json' with { type: 'json' };
 import te from '../content/kubernetes-node-failure/te.json' with { type: 'json' };
 import { diagram } from '../src/lessons/kubernetes-node-failure/diagram';
@@ -7,7 +8,7 @@ import { standardLessonTests } from './lesson-helpers';
 const CONTENT = { en, te } as const;
 const ID = 'kubernetes-node-failure';
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   standardLessonTests({
     id: ID,
     lang,

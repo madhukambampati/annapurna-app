@@ -9,12 +9,11 @@ const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
 </head><body><div id="root"></div><!--noscript--></body></html>`;
 
 describe('head tags', () => {
-  it('include canonical, hreflang alternates and an absolute OG image', () => {
-    const tags = headTags({ title: 'T', description: 'D', lang: 'te', slug: 'api-testing' }, ORIGIN);
+  it('include canonical and an absolute OG image; no hreflang while only English is published', () => {
+    const tags = headTags({ title: 'T', description: 'D', lang: 'en', slug: 'api-testing' }, ORIGIN);
     const links = tags.filter((t) => t.tag === 'link');
-    expect(links).toContainEqual({ tag: 'link', rel: 'canonical', href: `${ORIGIN}/te/api-testing` });
-    expect(links.filter((l) => l.tag === 'link' && l.rel === 'alternate').map((l) => l.tag === 'link' && l.hreflang)).toEqual(['en', 'te', 'x-default']);
-    expect(tags).toContainEqual({ tag: 'meta', attr: 'property', key: 'og:image', content: `${ORIGIN}/og/api-testing-te.jpg` });
+    expect(links).toEqual([{ tag: 'link', rel: 'canonical', href: `${ORIGIN}/en/api-testing` }]);
+    expect(tags).toContainEqual({ tag: 'meta', attr: 'property', key: 'og:image', content: `${ORIGIN}/og/api-testing-en.jpg` });
   });
 
   it('noindex pages get no canonical or alternates', () => {
@@ -27,21 +26,22 @@ describe('head tags', () => {
 describe('prerendered pages', () => {
   const pages = prerenderPages(ORIGIN);
 
-  it('cover both home pages and every published lesson in both languages', () => {
+  it('cover the home page and every published lesson, in English only', () => {
     const published = LESSONS.filter((l) => l.status === 'published');
-    expect(pages).toHaveLength(2 + published.length * 2);
-    expect(pages.map((p) => p.file)).toContain('te/kubernetes-node-failure.html');
+    expect(pages).toHaveLength(1 + published.length);
+    expect(pages.map((p) => p.file)).toContain('en/kubernetes-node-failure.html');
     expect(pages.map((p) => p.file)).toContain('en.html');
+    expect(pages.some((p) => p.lang === 'te')).toBe(false);
   });
 
   it('render title, html lang, one description and noscript content', () => {
-    const page = pages.find((p) => p.path === '/te/load-balancing')!;
+    const page = pages.find((p) => p.path === '/en/load-balancing')!;
     const html = renderPage(TEMPLATE, page);
-    expect(html).toContain('<html lang="te">');
+    expect(html).toContain('<html lang="en">');
     expect(html).not.toContain('<title>Old</title>');
     expect(html.match(/name="description"/g)).toHaveLength(1);
     expect(html).toContain('<noscript><main class="noscript">');
-    expect(html).toContain(`href="${ORIGIN}/te/load-balancing"`);
+    expect(html).toContain(`href="${ORIGIN}/en/load-balancing"`);
   });
 
   it('escape text', () => {
@@ -55,11 +55,11 @@ describe('prerendered pages', () => {
 });
 
 describe('sitemap and robots', () => {
-  it('list every prerendered page with alternates', () => {
+  it('list every prerendered page', () => {
     const xml = sitemapXml(ORIGIN);
     expect(xml.match(/<url>/g)).toHaveLength(prerenderPages(ORIGIN).length);
-    expect(xml).toContain(`<loc>${ORIGIN}/te/api-testing</loc>`);
-    expect(xml).toContain(`hreflang="en" href="${ORIGIN}/en/api-testing"`);
+    expect(xml).toContain(`<loc>${ORIGIN}/en/api-testing</loc>`);
+    expect(xml).not.toContain('/te/');
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
   });
 });

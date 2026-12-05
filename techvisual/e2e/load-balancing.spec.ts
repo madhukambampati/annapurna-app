@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/load-balancing/en.json' with { type: 'json' };
 import te from '../content/load-balancing/te.json' with { type: 'json' };
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
@@ -9,7 +10,7 @@ const SECTIONS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 
 const next = (page: Page) => page.getByTestId('ctrl-next').click();
 const breakNext = (page: Page) => page.getByTestId('break-next').click();
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   const c = CONTENT[lang];
 
   test.describe(`load balancing lesson (${lang})`, () => {
@@ -25,7 +26,7 @@ for (const lang of ['en', 'te'] as const) {
       await expect(page).toHaveTitle(new RegExp(c.title.replace(/[?]/g, '\\?')));
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', c.metaDescription);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
-      await expect(page.locator('link[rel="alternate"][hreflang="te"]')).toHaveAttribute('href', /\/te\/load-balancing$/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/${lang}/load-balancing$`));
       await expect(page.locator('.simulation-note')).toHaveCount(3);
     });
 
@@ -136,11 +137,4 @@ test('home page links to the published lesson without the "being built" badge', 
   await expect(card.locator('.badge')).toHaveCount(0);
   await card.getByRole('link').click();
   await expect(page).toHaveURL(/\/en\/load-balancing$/);
-});
-
-test('switching language keeps the lesson open', async ({ page }) => {
-  await page.goto('/en/load-balancing');
-  await page.getByTestId('lang-te').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(te.title);
-  await expect(page.getByTestId('draft-notice')).toBeVisible();
 });

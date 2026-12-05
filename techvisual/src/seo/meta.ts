@@ -1,4 +1,4 @@
-import { LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
+import { PUBLISHED_LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
 
 /**
  * Shared page-metadata rules, used both by the app at runtime
@@ -51,7 +51,12 @@ export function headTags({ title, description, lang, slug, noindex }: HeadData, 
   return [
     ...tags,
     { tag: 'link', rel: 'canonical', href: url(lang) },
-    ...LANGUAGES.map((l): HeadTag => ({ tag: 'link', rel: 'alternate', href: url(l), hreflang: LANGUAGE_TAGS[l] })),
-    { tag: 'link', rel: 'alternate', href: url('en'), hreflang: 'x-default' },
+    // hreflang alternates only make sense when more than one language is published.
+    ...(PUBLISHED_LANGUAGES.length < 2
+      ? []
+      : [
+          ...PUBLISHED_LANGUAGES.map((l): HeadTag => ({ tag: 'link', rel: 'alternate', href: url(l), hreflang: LANGUAGE_TAGS[l] })),
+          { tag: 'link', rel: 'alternate', href: url('en'), hreflang: 'x-default' } as HeadTag,
+        ]),
   ];
 }

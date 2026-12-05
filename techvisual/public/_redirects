@@ -1,0 +1,3 @@
+# Telugu is unpublished for now (see src/i18n/languages.ts): send old links to English.
+/te /en 302
+/te/* /en/:splat 302

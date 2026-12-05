@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from './ui/en.json';
 import te from './ui/te.json';
 import { interpolate, messageKeys, placeholders } from './format';
-import { isLang } from './languages';
+import { isLang, isPublishedLang } from './languages';
 import { DRAFT_STATUS } from './messages';
 import { getStoredLang, pickInitialLang, storeLang, switchLangInPath } from './preference';
 import { createSafeStorage } from '../lib/storage';
@@ -48,17 +48,21 @@ describe('language preference', () => {
     expect(isLang(undefined)).toBe(false);
   });
 
-  it('prefers the stored choice, then the browser, then English', () => {
-    expect(pickInitialLang('te', ['en-US'])).toBe('te');
-    expect(pickInitialLang(null, ['fr', 'te-IN'])).toBe('te');
+  it('only published languages are picked (Telugu is unpublished for now)', () => {
+    expect(isPublishedLang('en')).toBe(true);
+    expect(isPublishedLang('te')).toBe(false);
+    expect(pickInitialLang('te', ['te-IN'])).toBe('en');
+    expect(pickInitialLang('en', ['te-IN'])).toBe('en');
     expect(pickInitialLang(null, ['fr'])).toBe('en');
     expect(pickInitialLang(null, [])).toBe('en');
   });
 
   it('stores and reads the choice, ignoring junk', () => {
     const store = createSafeStorage(() => window.localStorage);
+    storeLang('en', store);
+    expect(getStoredLang(store)).toBe('en');
     storeLang('te', store);
-    expect(getStoredLang(store)).toBe('te');
+    expect(getStoredLang(store)).toBeNull();
     window.localStorage.setItem('techvisual.lang', 'xx');
     expect(getStoredLang(store)).toBeNull();
   });

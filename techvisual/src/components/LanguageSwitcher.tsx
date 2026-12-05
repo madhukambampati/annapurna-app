@@ -1,16 +1,17 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
-import { LANGUAGES, LANGUAGE_NAMES, LANGUAGE_TAGS } from '../i18n/languages';
+import { PUBLISHED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_TAGS } from '../i18n/languages';
 import { storeLang, switchLangInPath } from '../i18n/preference';
 
 /** Plain links (crawlable, keyboard-friendly); the choice is remembered in localStorage. */
 export function LanguageSwitcher() {
   const { lang, t } = useI18n();
   const { pathname, hash } = useLocation();
+  if (PUBLISHED_LANGUAGES.length < 2) return null;
   return (
     <nav className="lang-switcher" aria-label={t('lang.label')}>
       <ul>
-        {LANGUAGES.map((l) => (
+        {PUBLISHED_LANGUAGES.map((l) => (
           <li key={l}>
             {l === lang ? (
               <span className="lang-switcher__current" aria-current="true" lang={LANGUAGE_TAGS[l]}>

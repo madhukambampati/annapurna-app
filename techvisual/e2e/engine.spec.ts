@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   test.describe(`lesson engine preview (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(`/${lang}/engine-preview`);

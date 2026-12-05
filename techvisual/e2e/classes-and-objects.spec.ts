@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/classes-and-objects/en.json' with { type: 'json' };
 import te from '../content/classes-and-objects/te.json' with { type: 'json' };
 import { diagram } from '../src/lessons/classes-and-objects/diagram';
@@ -7,7 +8,7 @@ import { standardLessonTests } from './lesson-helpers';
 const CONTENT = { en, te } as const;
 const ID = 'classes-and-objects';
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   standardLessonTests({
     id: ID,
     lang,

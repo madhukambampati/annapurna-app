@@ -4,8 +4,8 @@
     "status": "draft"
   },
   "site.name": "TechVisual",
-  "site.tagline": "Complex tech, explained visually, in your language.",
-  "site.metaDescription": "Free interactive visual lessons that explain how technology works, in English and Telugu. Watch each step, experiment, then break the system and watch it recover.",
+  "site.tagline": "See it. Interact with it. Understand it.",
+  "site.metaDescription": "Free interactive visual lessons that explain how technology works. Watch each step, experiment, then break the system and watch it recover.",
   "a11y.skipLink": "Skip to main content",
   "nav.primary": "Main navigation",
   "nav.home": "Home",

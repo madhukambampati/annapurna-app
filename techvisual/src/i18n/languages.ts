@@ -2,6 +2,17 @@ export const LANGUAGES = ['en', 'te'] as const;
 export type Lang = (typeof LANGUAGES)[number];
 export const DEFAULT_LANG: Lang = 'en';
 
+/**
+ * Languages the site actually serves. Telugu content stays in the repository
+ * (and keeps its parity tests) but is switched off on the owner's request
+ * (2026-12-05) until it is reviewed. Add 'te' back here to publish it again.
+ */
+export const PUBLISHED_LANGUAGES: readonly Lang[] = ['en'];
+
+export function isPublishedLang(value: unknown): value is Lang {
+  return isLang(value) && PUBLISHED_LANGUAGES.includes(value);
+}
+
 /** Native names, shown in the switcher regardless of the active language. */
 export const LANGUAGE_NAMES: Record<Lang, string> = {
   en: 'English',

@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import { LESSONS } from '../src/lessons/registry';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   test.describe(`home page (${lang})`, () => {
     test('lists every lesson and the coming-soon categories', async ({ page }) => {
       await page.goto(`/${lang}`);
@@ -25,22 +26,18 @@ for (const lang of ['en', 'te'] as const) {
   });
 }
 
-test('Telugu pages show the machine-drafted notice; English pages do not', async ({ page }) => {
-  await page.goto('/te');
-  await expect(page.getByTestId('draft-notice')).toBeVisible();
-  await page.goto('/en');
+test('Telugu is unpublished: old links go to the English page, no switcher or draft notice', async ({ page }) => {
+  await page.goto('/te/load-balancing');
+  await expect(page).toHaveURL(/\/en\/load-balancing$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByTestId('draft-notice')).toHaveCount(0);
+  await expect(page.getByTestId('lang-te')).toHaveCount(0);
+  await page.goto('/te');
+  await expect(page).toHaveURL(/\/en$/);
 });
 
-test('language switch keeps the page and is remembered', async ({ page }) => {
-  await page.goto('/en/load-balancing');
-  await page.getByTestId('lang-te').click();
-  await expect(page).toHaveURL(/\/te\/load-balancing$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'te');
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/te$/);
-  await page.getByTestId('lang-en').click();
-  await expect(page).toHaveURL(/\/en$/);
+test('a stored or browser Telugu preference still lands on English', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('techvisual.lang', 'te'));
   await page.goto('/');
   await expect(page).toHaveURL(/\/en$/);
 });
@@ -55,7 +52,6 @@ test('site still works when localStorage is blocked', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page).toHaveURL(/\/en$/);
-  await page.getByTestId('lang-te').click();
   await expect(page.getByTestId('lesson-list')).toBeVisible();
 });
 

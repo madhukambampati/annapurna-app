@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 const headers = readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
 const csp = headers.match(/Content-Security-Policy: (.+)/)?.[1];
 
-const PAGES = ['/en', '/te', '/en/load-balancing', '/te/open-a-website', '/en/docker-image-vs-container', '/te/kubernetes-node-failure', '/en/api-testing'];
+const PAGES = ['/en', '/en/load-balancing', '/en/open-a-website', '/en/docker-image-vs-container', '/en/kubernetes-node-failure', '/en/api-testing', '/en/hashing'];
 
 test.describe('Content-Security-Policy from _headers', () => {
   test.skip(({ isMobile }) => isMobile, 'runs once');

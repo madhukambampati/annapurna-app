@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/docker-image-vs-container/en.json' with { type: 'json' };
 import te from '../content/docker-image-vs-container/te.json' with { type: 'json' };
 import { diagram } from '../src/lessons/docker-image-vs-container/diagram';
@@ -7,7 +8,7 @@ import { standardLessonTests } from './lesson-helpers';
 const CONTENT = { en, te } as const;
 const ID = 'docker-image-vs-container';
 
-for (const lang of ['en', 'te'] as const) {
+for (const lang of PUBLISHED_LANGUAGES) {
   standardLessonTests({
     id: ID,
     lang,

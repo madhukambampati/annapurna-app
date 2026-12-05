@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import { LESSONS } from '../src/lessons/registry';
 
 const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
-const PAGES = ['en', 'te'].flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]);
+const PAGES = PUBLISHED_LANGUAGES.flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]);
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-level checks run once');
@@ -18,7 +19,9 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
       expect(html.match(/name="description"/g)).toHaveLength(1);
       expect(html).toContain('name="robots" content="index,follow"');
       expect(html).toMatch(new RegExp(`rel="canonical" href="https://[^"]+${path}"`));
-      expect(html).toContain('hreflang="x-default"');
+      // One language: no hreflang alternates. Two or more: an x-default as well.
+      if (PUBLISHED_LANGUAGES.length > 1) expect(html).toContain('hreflang="x-default"');
+      else expect(html).not.toContain('hreflang=');
       const og = html.match(/property="og:image" content="https:\/\/[^/"]+(\/og\/[^"]+\.jpg)"/);
       expect(og).not.toBeNull();
       const img = await request.get(og![1]!);
@@ -50,24 +53,25 @@ test.describe('without JavaScript', () => {
   });
 
   test('the home page links to every lesson', async ({ page }) => {
-    await page.goto('/te');
-    for (const id of LESSON_IDS) await expect(page.locator(`a[href="/te/${id}"]`)).toBeVisible();
+    await page.goto('/en');
+    for (const id of LESSON_IDS) await expect(page.locator(`a[href="/en/${id}"]`)).toBeVisible();
   });
 });
 
 test('after the app starts, head tags are replaced, not duplicated', async ({ page }) => {
   await page.goto('/en/load-balancing');
   await expect(page.getByTestId('experiment')).toBeVisible();
-  await page.getByTestId('lang-te').click();
-  await expect(page).toHaveURL(/\/te\/load-balancing$/);
+  await page.getByRole('link', { name: /All lessons/ }).click();
+  await page.locator('[data-lesson="api-testing"] a').click();
+  await expect(page).toHaveURL(/\/en\/api-testing$/);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/te\/load-balancing$/);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/load-balancing-te\.jpg$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/api-testing$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/api-testing-en\.jpg$/);
   await page.getByRole('link', { name: /TechVisual/ }).first().click();
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/te$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en$/);
 });
 
 test('home page shows saved progress per lesson', async ({ page }) => {
