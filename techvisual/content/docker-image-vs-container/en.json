@@ -1,0 +1,144 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Docker image vs container",
+  "metaDescription": "See the difference between a Docker image and a container: build, push, pull and run, how layers are shared, and why data disappears when a container is removed.",
+  "analogy": {
+    "paragraphs": [
+      "Think of a recipe card, a sealed meal kit and a meal cooked from it. The recipe card is the Dockerfile: written instructions. The sealed meal kit is the image: everything packed and ready, and nobody changes what is inside the box.",
+      "Cooking a meal from the kit is like running a container. You can cook several meals from identical kits, and each meal is separate. If you add extra salt to one plate, the other plates and the kit don't change. When you throw a plate away, whatever you added to it is gone, but you can always cook a fresh one from the kit.",
+      "If you want to keep something between meals, such as notes about what guests liked, you write it in a notebook kept outside the kitchen. In Docker that notebook is a volume."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Docker image is a read-only package that contains everything an application needs to run: a minimal operating system file system, runtime, libraries, application code and settings such as the start command. You create it with docker build from a Dockerfile. Each instruction that changes files adds a layer, and the image is the stack of those layers.",
+      "A container is a running instance of an image. When you run an image, Docker adds a thin writable layer on top of the image's read-only layers and starts the main process in an isolated environment. Many containers can run from the same image at the same time; they share the image layers on disk, and each has its own writable layer.",
+      "Changes a container makes to its file system go into its own writable layer. They survive a stop and restart of that container, but they are deleted when the container is removed. Data that must outlive a container belongs in a volume (or an external database or storage service).",
+      "Images are shared through registries. docker push uploads an image; docker pull downloads it on another machine. An image is identified by a name and tag (such as web:1.0) and, more precisely, by a content digest."
+    ],
+    "points": [
+      "Image: read-only template, built once, stored and shared. Container: a running (or stopped) instance with its own writable layer.",
+      "Layers are cached: when you rebuild, Docker reuses unchanged layers up to the first instruction whose inputs changed.",
+      "Put rarely changing steps (base image, dependencies) before often changing ones (application code) so rebuilds are fast.",
+      "Containers should be disposable: you replace them rather than patching them in place, and keep state in volumes or external services.",
+      "A tag like latest can point to different images over time; a digest always identifies exactly one image."
+    ]
+  },
+  "experiment": {
+    "intro": "On the left, change how many containers run from one image and how much each writes, and compare the disk space with giving every container its own full copy. On the right, choose what changed in your project and see which image layers Docker can reuse when rebuilding."
+  },
+  "breakIt": {
+    "intro": "Run containers, write files, crash them and remove them. Watch which data survives a crash, which disappears when a container is removed, and how a restart policy and a volume help."
+  },
+  "interview": [
+    {
+      "question": "A teammate saved important files inside a running container. After a redeploy the files are gone. Explain why and what they should do instead.",
+      "answer": "A redeploy usually removes the old container and creates a new one from the image. Files written inside a container live in its writable layer, which is deleted with the container; the new container starts from the unchanged image. Persistent data should go to a volume mounted into the container, or to an external database or storage service. Configuration belongs in environment variables, mounted files or the image itself."
+    },
+    {
+      "question": "Every small code change makes your docker build take several minutes because dependencies are reinstalled. How would you fix the Dockerfile?",
+      "answer": "Docker reuses cached layers only until the first instruction whose inputs changed. If the whole project is copied before installing dependencies, any code change invalidates the install step. Copy only the dependency manifest files first, install dependencies, then copy the rest of the code. Code changes then rebuild only the final layers. A .dockerignore file also keeps unrelated files from invalidating the cache."
+    },
+    {
+      "question": "You run ten containers from the same 500 MB image. Do they use 5 GB of disk for the image? Why or why not?",
+      "answer": "No. Image layers are read-only and stored once; all ten containers share them. Each container adds only its own writable layer, which contains whatever that container changes or writes. So disk use is roughly one copy of the image plus the sum of the writable layers (plus logs and volumes). Memory use is a separate question and depends on the processes each container runs."
+    },
+    {
+      "question": "A container keeps exiting a few seconds after it starts. How would you investigate?",
+      "answer": "A container runs as long as its main process runs. Check the exit code and logs with docker ps -a and docker logs. Common causes are an error in the start command, missing configuration or environment variables, a dependency that isn't reachable, or a process that runs in the background so the main process ends. A restart policy can bring it back automatically, but it doesn't fix the cause and can hide a crash loop."
+    },
+    {
+      "question": "Production and staging both run web:latest, but they behave differently. What might be wrong, and how do you prevent it?",
+      "answer": "The latest tag is just a label that can be moved; each environment may have pulled it at a different time and so be running a different image. Check the image digest each environment is running. To prevent it, deploy with explicit version tags or digests, build an image once and promote that same image through environments, and avoid relying on latest for deployments."
+    }
+  ],
+  "strings": {
+    "node.dockerfile": "Dockerfile",
+    "node.image": "Image web:1.0",
+    "node.registry": "Registry",
+    "node.c1": "Container 1",
+    "node.c2": "Container 2",
+    "state.textFile": "text file",
+    "state.readOnly": "read-only",
+    "state.storage": "image storage",
+    "state.running": "running",
+    "state.notCreated": "not created",
+    "state.removed": "removed",
+    "note.recipe": "build instructions",
+    "note.layers": "3 layers",
+    "note.stored": "web:1.0 stored",
+    "note.writable": "+ writable layer",
+    "note.oneFile": "1 new file",
+    "note.fileLost": "file lost",
+    "note.clean": "fresh, no file",
+    "packet.build": "docker build",
+    "packet.push": "docker push",
+    "packet.pull": "docker pull",
+    "packet.run": "docker run",
+    "step.intro": "A Dockerfile is a text file of build instructions: start from a base image, install dependencies, copy the application code, and set the start command.",
+    "step.build": "docker build follows the instructions and produces an image. Each instruction that changes files adds a layer.",
+    "step.readonly": "The image is a read-only template. Nothing is running yet, and the image itself never changes.",
+    "step.push": "docker push uploads the image to a registry so other machines can use it.",
+    "step.pull": "On a server, docker pull downloads the exact same image from the registry.",
+    "step.run1": "docker run creates Container 1 from the image: the image's read-only layers plus a thin writable layer, and the application process starts.",
+    "step.run2": "docker run again creates Container 2 from the same image. Both containers share the image layers; each has its own writable layer.",
+    "step.write": "Container 1 writes a file. It goes into Container 1's writable layer only. The image and Container 2 are not affected.",
+    "step.remove": "Container 1 is removed. Its writable layer is deleted, so the file is gone. The image is unchanged.",
+    "step.fresh": "A new container from the image starts clean, without the file. Data that must survive belongs in a volume or an external service.",
+    "exp.diskHeading": "Disk space: shared image layers",
+    "exp.containers": "Containers from this image",
+    "exp.imageSize": "Image size",
+    "exp.writeSize": "Data each container writes",
+    "exp.mb": "{mb} MB",
+    "exp.shared": "Image layers (stored once, shared)",
+    "exp.writable": "Writable layers (one per container)",
+    "exp.total": "Total disk used",
+    "exp.fullCopies": "If each container had its own full copy",
+    "exp.saved": "Sharing image layers saves {mb} MB in this example.",
+    "exp.cacheHeading": "Rebuilding: which layers are reused?",
+    "exp.change": "What changed in your project?",
+    "exp.change.none": "Nothing",
+    "exp.change.code": "Application code",
+    "exp.change.deps": "Dependency list",
+    "exp.change.base": "Base image version",
+    "exp.layer.base": "FROM node:22-slim",
+    "exp.layer.deps": "COPY package*.json + RUN npm ci",
+    "exp.layer.code": "COPY . .",
+    "exp.layerStatus.cached": "Reused from cache",
+    "exp.layerStatus.rebuilt": "Rebuilt",
+    "exp.cacheNote": "Layers are listed with the newest on top. When a layer changes, it and every layer above it are rebuilt.",
+    "break.restartPolicy": "Restart policy: restart containers that crash",
+    "break.mountVolume": "Mount a data volume in new containers",
+    "break.run": "docker run (new container)",
+    "break.wait": "Wait a moment",
+    "break.reset": "Reset",
+    "break.image": "Image web:1.0",
+    "break.imageUnchanged": "read-only, never changes",
+    "break.volume": "Volume app-data:",
+    "break.files": "{count} files",
+    "break.noContainers": "No containers. The image is still there: press docker run to start one.",
+    "break.status.running": "Running",
+    "break.status.exited": "Exited",
+    "break.usesVolume": "Writes go to the volume",
+    "break.layerFiles": "{count} files in its writable layer",
+    "break.restarts": "restarted {count} times",
+    "break.write": "Write a file",
+    "break.crash": "Crash",
+    "break.start": "docker start",
+    "break.remove": "docker rm",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Nothing yet.",
+    "break.event.created": "{container} created from the image, with an empty writable layer.",
+    "break.event.createdVolume": "{container} created from the image, with the volume mounted ({count} files already on it).",
+    "break.event.wroteLayer": "{container} wrote a file into its own writable layer.",
+    "break.event.wroteVolume": "{container} wrote a file to the volume.",
+    "break.event.crashed": "{container}'s main process crashed. The container stopped, but it still exists with its files.",
+    "break.event.started": "{container} started again. Its writable layer and files are still there.",
+    "break.event.autoRestarted": "The restart policy started {container} again automatically.",
+    "break.event.removed": "{container} removed. {count} files in its writable layer were deleted for good."
+  }
+}

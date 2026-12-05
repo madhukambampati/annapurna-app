@@ -1,0 +1,132 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-05"
+  },
+  "title": "RAG: answers from your own documents",
+  "metaDescription": "See how retrieval-augmented generation works: chunks are embedded, the closest ones are retrieved and the model answers from them. Then break it with a stale index.",
+  "analogy": {
+    "paragraphs": [
+      "Imagine an open-book exam. A clever student who has not read your company's handbook will still write a confident answer from general knowledge, and it may be wrong. Give the same student the right pages of the handbook first, and they copy the exact number and say which page it came from.",
+      "Retrieval-augmented generation (RAG) is the open-book version of a language model. Before the model answers, a search step finds the most relevant passages from your own documents and puts them in front of it.",
+      "The answer is only as good as the pages it was given. Hand over an old edition of the handbook, or the wrong pages, and the student copies the wrong answer just as confidently."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A language model only knows what was in its training data, which is months old and does not include your private documents. RAG fixes this without retraining: it retrieves relevant text at question time and adds it to the prompt.",
+      "Indexing happens ahead of time. Documents are split into chunks of a few hundred tokens, and an embedding model turns each chunk into a vector: a list of numbers that captures its meaning, so similar texts get similar vectors. The vectors are stored in a vector database (or a vector index in an ordinary database).",
+      "At question time the question is embedded with the same model and the database returns the k chunks whose vectors are closest, usually by cosine similarity. Many systems also add keyword search (hybrid search) and a re-ranker that re-scores the top results more carefully.",
+      "The retrieved chunks are pasted into the prompt with an instruction such as \"Answer only from the sources below and cite them\". The model then writes an answer grounded in that text, and the application can show the sources so a person can check them.",
+      "Most RAG failures are retrieval failures, not model failures. If the right chunk is not retrieved (k too small, poor chunking, weak embeddings), the model has nothing to ground on. If the index is stale, it faithfully repeats outdated facts. Retrieving too much adds cost and distracting text. Evaluate retrieval separately (did the right chunk come back?) from generation (was the answer faithful to it?).",
+      "The demo on this page uses simple word-overlap \"embeddings\" so every score can be checked. Real embedding models also match synonyms and paraphrases, but the pipeline and the failure modes are the same."
+    ],
+    "points": [
+      "Index: chunk, embed, store.",
+      "Query: embed the question, find the nearest chunks.",
+      "Generate: answer from the chunks and cite them."
+    ]
+  },
+  "experiment": {
+    "intro": "Pick a question and choose how many chunks (top-k) to retrieve. Watch the similarity scores, which chunks come back, and whether they contain the whole answer. One question needs two chunks."
+  },
+  "breakIt": {
+    "intro": "A company assistant answers \"How many days of leave do new employees get?\" from the HR handbook. Switch retrieval off, change the policy without re-indexing, or delete it from the index, and watch the answer go wrong. Then see how \"answer only from sources\" turns a made-up answer into an honest \"I don't know\"."
+  },
+  "interview": [
+    {
+      "question": "What is RAG, and why use it instead of fine-tuning?",
+      "answer": "Retrieval-augmented generation retrieves relevant passages from an external knowledge source at query time and adds them to the prompt, so the model answers from them. Compared with fine-tuning, it keeps knowledge up to date by re-indexing instead of retraining, works with private data without putting it into model weights, lets you cite sources and respect per-user access rights, and is cheaper to change. Fine-tuning is better for teaching a style, format or skill; RAG is better for supplying facts. They can be combined."
+    },
+    {
+      "question": "What are embeddings and a vector database?",
+      "answer": "An embedding model maps text to a fixed-length vector so that texts with similar meaning are close together in that space. A vector database stores these vectors with their chunks and metadata and answers nearest-neighbour queries quickly, usually with an approximate index such as HNSW, by cosine similarity or dot product. The question must be embedded with the same model as the documents, and changing the model means re-embedding everything."
+    },
+    {
+      "question": "How do you choose chunk size and top-k?",
+      "answer": "Chunks should be large enough to hold a complete idea and small enough to be specific, often a few hundred tokens with some overlap, split on natural boundaries such as headings and paragraphs. Too small loses context; too large dilutes the match and wastes tokens. Top-k trades recall against noise and cost: too few can miss part of the answer, too many add irrelevant text that can distract the model. Tune both by measuring retrieval recall on real questions; a re-ranker lets you retrieve broadly and keep only the best few."
+    },
+    {
+      "question": "A RAG chatbot gives a wrong answer. How do you debug it?",
+      "answer": "Split the pipeline. First check retrieval: log the retrieved chunks and see whether the correct one was there and how it ranked. If it was missing, look at the index (is the document there and current?), chunking, the embedding model, top-k, filters, or add hybrid keyword search and re-ranking. If the right chunk was retrieved but the answer was still wrong, it is a generation problem: improve the prompt (answer only from sources, cite, say I don't know), reduce noise, or use a stronger model. Build an evaluation set of questions with expected sources to catch regressions."
+    },
+    {
+      "question": "How do you test or evaluate a RAG system?",
+      "answer": "Create a test set of realistic questions with known answers and the chunks that contain them. Measure retrieval with recall@k or hit rate (did the right chunk appear?), and measure generation for faithfulness (is every claim supported by the retrieved text?), answer correctness and citation accuracy. Include questions that the documents cannot answer and check the system declines. Automate this in CI with deterministic checks where possible, sample outputs for human review, and re-run after any change to documents, chunking, embeddings, prompts or models."
+    }
+  ],
+  "strings": {
+    "node.user": "question",
+    "node.embed": "embedding model",
+    "node.db": "vector database",
+    "node.chunks": "top 3 chunks",
+    "node.llm": "LLM",
+    "node.answer": "answer",
+    "note.idle": "waiting",
+    "note.dbCount": "8 chunks",
+    "note.dbIndexed": "8 chunks embedded",
+    "note.question": "leave days?",
+    "note.vector": "[0.12, -0.40, …]",
+    "note.searching": "nearest vectors",
+    "note.top": "Leave policy 0.75",
+    "note.prompt": "question + 3 chunks",
+    "note.grounded": "18 days [Leave policy]",
+    "note.memory": "only training data",
+    "note.guess": "\"20 days\" made up",
+    "note.unused": "skipped",
+    "state.ready": "ready",
+    "state.guessing": "guessing",
+    "state.grounded": "grounded",
+    "state.madeUp": "made up",
+    "packet.question": "question",
+    "packet.vector": "vector",
+    "packet.top3": "top 3",
+    "packet.chunks": "chunks",
+    "packet.answer": "answer",
+    "packet.guess": "guess",
+    "step.index": "Ahead of time, the HR handbook is split into 8 chunks. Each chunk is turned into a vector by an embedding model and stored in a vector database.",
+    "step.ask": "An employee asks: \"How many days of leave do new employees get?\"",
+    "step.embed": "The question goes through the same embedding model and becomes a vector too.",
+    "step.search": "The vector database finds the chunks whose vectors are closest to the question's vector.",
+    "step.retrieve": "It returns the top 3 chunks. The leave policy chunk is the best match with a similarity of 0.75.",
+    "step.augment": "The chunks and the question are put together into one prompt: \"Answer only from these sources and cite them.\"",
+    "step.answer": "The model answers from the chunk: \"New employees get 18 days of paid leave [Leave policy].\" Anyone can check the source.",
+    "step.noRag": "Without retrieval, the model has never seen this company's handbook. It still answers fluently, with a plausible number it made up: 20 days.",
+    "exp.question": "Question",
+    "exp.k": "Chunks to retrieve (top-k)",
+    "exp.rankHeading": "Handbook chunks ranked by similarity",
+    "exp.retrieved": "retrieved",
+    "exp.hasAnswer": "has the answer",
+    "exp.status.grounded": "Grounded: the top {k} chunks contain everything needed to answer.",
+    "exp.status.partial": "Partial: with only {k} chunk, part of the answer is missing, so the model would have to guess the rest.",
+    "exp.noise": "But {irrelevant} retrieved chunks are irrelevant: extra tokens to pay for and text that can distract the model.",
+    "break.rag": "Use retrieval (RAG)",
+    "break.strict": "Answer only from retrieved sources",
+    "break.ask": "Ask: \"{question}\"",
+    "break.update": "HR changes the policy to 24 days",
+    "break.remove": "Leave policy goes missing from the index",
+    "break.reindex": "Re-index the handbook",
+    "break.reset": "Reset",
+    "break.docDays": "Current HR policy: {days} days",
+    "break.indexDays": "Search index says: {days} days",
+    "break.indexMissing": "Search index: leave policy missing",
+    "break.answer.cited": "\"New employees get {days} days of paid leave.\" [Source: {source}]",
+    "break.answer.guess": "\"New employees typically get {days} days of paid leave.\" (no source)",
+    "break.answer.none": "\"I couldn't find this in the company documents, so I can't answer reliably. Please check with HR.\"",
+    "break.status.ready": "Ask the question to see what the assistant says.",
+    "break.status.correct": "Correct and cited: the answer matches the current policy of {days} days.",
+    "break.status.stale": "Stale: the index still has the old policy, so the assistant confidently gives the old number. The policy is now {days} days.",
+    "break.status.hallucinated": "Made up: no source was used, so the model filled the gap with a plausible but wrong number. The policy is {days} days.",
+    "break.status.refused": "Safe refusal: with no source to ground on, the assistant says it does not know instead of inventing an answer.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Nothing yet. Ask the question.",
+    "break.event.correct": "{n}. Answered from the leave policy, with a citation. Correct.",
+    "break.event.stale": "{n}. Answered from an outdated chunk. Wrong, but with a citation that looks trustworthy.",
+    "break.event.hallucinated": "{n}. Answered without any source. The number was invented.",
+    "break.event.refused": "{n}. No source found: the assistant declined to answer.",
+    "break.event.updated": "{n}. HR published a new policy: 24 days. The search index was not updated.",
+    "break.event.reindexed": "{n}. Handbook re-indexed: the index now matches the current documents.",
+    "break.event.removed": "{n}. The leave policy is no longer in the index (for example a failed ingestion job)."
+  }
+}

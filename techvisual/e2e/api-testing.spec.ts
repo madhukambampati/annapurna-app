@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
+import en from '../content/api-testing/en.json' with { type: 'json' };
+import te from '../content/api-testing/te.json' with { type: 'json' };
+import { diagram } from '../src/lessons/api-testing/diagram';
+import { standardLessonTests } from './lesson-helpers';
+
+const CONTENT = { en, te } as const;
+const ID = 'api-testing';
+
+for (const lang of PUBLISHED_LANGUAGES) {
+  standardLessonTests({
+    id: ID,
+    lang,
+    content: CONTENT[lang],
+    diagram,
+    interact: async (page) => {
+      await page.getByTestId('assert-email').click();
+      await page.getByTestId('fault-totalBug').click();
+    },
+  });
+
+  test.describe(`${ID} panels (${lang})`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`/${lang}/${ID}`);
+    });
+
+    test('diagram shows a bug being caught and fixed', async ({ page }) => {
+      const t = page.locator('[data-node="test"]');
+      const api = page.locator('[data-node="api"]');
+      for (let i = 0; i < 6; i++) await page.getByTestId('ctrl-next').click();
+      await expect(api).toHaveAttribute('data-state', 'degraded');
+      await page.getByTestId('ctrl-next').click();
+      await expect(t).toHaveAttribute('data-state', 'down');
+      await expect(t.locator('[data-note]')).toHaveText(CONTENT[lang].strings['note.failed']);
+      await page.getByTestId('ctrl-next').click();
+      await expect(t).toHaveAttribute('data-state', 'healthy');
+      await expect(api).toHaveAttribute('data-state', 'healthy');
+    });
+
+    test('experiment: more assertions catch more bugs; a strict time limit is a false alarm', async ({ page }) => {
+      const summary = page.getByTestId('exp-summary');
+      await expect(summary).toHaveAttribute('data-caught', '1');
+      for (const a of ['email', 'idType', 'time']) await page.getByTestId(`assert-${a}`).click();
+      await expect(summary).toHaveAttribute('data-caught', '4');
+      await expect(page.locator('[data-version="correct"]')).toHaveAttribute('data-passes', 'true');
+      await page.getByTestId('exp-limit').fill('100');
+      await expect(page.locator('[data-version="correct"]')).toHaveAttribute('data-passes', 'false');
+      await page.getByTestId('assert-status').click();
+      await expect(page.locator('[data-version="serverError"]')).toHaveAttribute('data-passes', 'false');
+    });
+
+    test('break: faults fail tests and block the deploy; fixing them unblocks it', async ({ page }) => {
+      await page.getByTestId('break-run').click();
+      await expect(page.getByTestId('break-gate')).toHaveAttribute('data-allowed', 'true');
+      await page.getByTestId('fault-totalBug').click();
+      await expect(page.getByTestId('break-stale')).toBeVisible();
+      await page.getByTestId('break-run').click();
+      await expect(page.getByTestId('break-gate')).toHaveAttribute('data-allowed', 'false');
+      await expect(page.locator('[data-test="total"]')).toHaveAttribute('data-passed', 'false');
+      await expect(page.locator('[data-test="total"]')).toContainText('500');
+      await expect(page.locator('[data-test="health"]')).toHaveAttribute('data-passed', 'true');
+
+      await page.getByTestId('fault-tokenExpired').click();
+      await page.getByTestId('break-run').click();
+      await expect(page.locator('[data-test="create"]')).toContainText('401');
+      await expect(page.locator('[data-test="health"]')).toHaveAttribute('data-passed', 'true');
+
+      await page.getByTestId('break-fix').click();
+      await page.getByTestId('break-run').click();
+      await expect(page.getByTestId('break-gate')).toHaveAttribute('data-allowed', 'true');
+      await expect(page.getByTestId('break-log').locator('[data-type="blocked"]')).toHaveCount(2);
+      await expect(page.getByTestId('break-log').locator('[data-type="allowed"]')).toHaveCount(2);
+    });
+  });
+}

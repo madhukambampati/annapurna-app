@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { DiagramConfig } from '../src/engine/types';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+interface Content {
+  title: string;
+  metaDescription: string;
+  _meta: { lastReviewed: string };
+  interview: { question: string; answer: string }[];
+  strings: Record<string, string>;
+}
+
+const SECTIONS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview'];
+
+/**
+ * Checks every lesson must pass in one language: structure, SEO tags, the
+ * full animation timeline, interview prep, layout and accessibility.
+ * `interact` runs before the accessibility scan so panels are checked in a
+ * changed state too.
+ */
+export function standardLessonTests(opts: {
+  id: string;
+  lang: 'en' | 'te';
+  content: Content;
+  diagram: DiagramConfig;
+  interact?: (page: Page) => Promise<void>;
+}) {
+  const { id, lang, content: c, diagram } = opts;
+
+  test.describe(`${id} standard checks (${lang})`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`/${lang}/${id}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.title);
+    });
+
+    test('has all sections, last-reviewed date and SEO tags', async ({ page }) => {
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      for (const s of SECTIONS) await expect(page.locator(`section#${s}`)).toBeVisible();
+      await expect(page.locator('.last-reviewed')).toHaveAttribute('data-reviewed', c._meta.lastReviewed);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', c.metaDescription);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+      await expect(page.locator('.simulation-note')).toHaveCount(3);
+    });
+
+    test('animation steps forward through every step, back and restart', async ({ page }) => {
+      const desc = page.getByTestId('step-description');
+      const steps = diagram.steps;
+      await expect(desc).toHaveText(c.strings[steps[0]!.descriptionKey]!);
+      for (let i = 1; i < steps.length; i++) {
+        await page.getByTestId('ctrl-next').click();
+        await expect(desc).toHaveText(c.strings[steps[i]!.descriptionKey]!);
+      }
+      await expect(page.getByTestId('ctrl-next')).toBeDisabled();
+      await page.getByTestId('ctrl-prev').click();
+      await expect(desc).toHaveText(c.strings[steps[steps.length - 2]!.descriptionKey]!);
+      await page.getByTestId('ctrl-restart').click();
+      await expect(desc).toHaveText(c.strings[steps[0]!.descriptionKey]!);
+      await page.getByTestId('ctrl-play').click();
+      await expect(desc).toHaveText(c.strings[steps[1]!.descriptionKey]!, { timeout: 5000 });
+      await page.getByTestId('ctrl-play').click();
+      await expect(page.getByTestId('ctrl-play')).toHaveAttribute('data-playing', 'false');
+    });
+
+    test('interview prep has five expandable answers', async ({ page }) => {
+      const items = page.getByTestId('interview-item');
+      await expect(items).toHaveCount(5);
+      const last = items.last();
+      await expect(last.locator('.interview__answer')).toBeHidden();
+      await last.locator('summary').click();
+      await expect(last.locator('.interview__answer')).toHaveText(c.interview[4]!.answer);
+    });
+
+    test('fits the screen and has no accessibility violations', async ({ page }) => {
+      await expectNoHorizontalOverflow(page);
+      await opts.interact?.(page);
+      await page.getByTestId('interview-item').first().locator('summary').click();
+      await expectNoHorizontalOverflow(page);
+      await expectNoA11yViolations(page);
+    });
+  });
+}

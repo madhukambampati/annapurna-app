@@ -1,0 +1,21 @@
+{
+  "_meta": { "language": "te", "status": "machine-drafted, needs owner review", "lastReviewed": "2026-12-04" },
+  "title": "Server మరియు database కి request",
+  "strings": {
+    "node.browser": "Browser",
+    "node.server": "Web server",
+    "node.database": "Database",
+    "packet.request": "request",
+    "packet.query": "query",
+    "packet.error": "error",
+    "packet.data": "data",
+    "step.idle": "Browser ఖాళీగా ఉంది. మొదలుపెట్టడానికి ప్లే లేదా తర్వాతి దశ నొక్కండి.",
+    "step.request": "Browser, web server కి ఒక request పంపుతుంది.",
+    "step.query": "Web server తనకు కావలసిన data కోసం database ని అడుగుతుంది.",
+    "step.dbDown": "Database స్పందించడం ఆగిపోతుంది, అందుకే server query ఫెయిల్ అవుతుంది.",
+    "step.error": "Web server, browser కి error response తిరిగి పంపుతుంది.",
+    "step.recover": "Database ని మళ్ళీ start చేశారు, ఇప్పుడు అది సరిగ్గా పనిచేస్తోంది.",
+    "step.retry": "Browser మళ్ళీ ప్రయత్నిస్తుంది. ఈసారి server, database నుండి data విజయవంతంగా తీసుకుంటుంది.",
+    "step.success": "Data తిరిగి browser కి చేరుతుంది. Request విజయవంతమైంది."
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Hashing and hash tables",
+  "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
+  "analogy": {
+    "paragraphs": [
+      "An apartment building has a wall of mailboxes, one per flat. The postman does not search the whole building for Asha: the flat number on the letter tells him exactly which box to use, and Asha goes straight to the same box to collect it.",
+      "Now imagine the boxes are labelled by the first letter of the family name instead. Most boxes stay empty, while the box for \"S\" overflows and everyone with an S name has to dig through a pile. The rule that picks the box matters as much as the boxes themselves.",
+      "A hash table works the same way. A hash function is the rule that turns a key into a box (bucket) number. A good rule spreads keys evenly, so each lookup goes almost straight to the answer."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A hash table (HashMap in Java, dict in Python, Map or object in JavaScript) stores key and value pairs in an array of buckets. To put or get a key, it runs a hash function on the key to get a number, then takes the remainder by the number of buckets to pick one bucket. It only looks inside that bucket, so it does not compare against every key it holds.",
+      "A hash function must be deterministic: the same key always gives the same hash. A good one also spreads different keys evenly across buckets. Adding up letter values is easy to compute by hand but weak: anagrams such as \"Mira\" and \"Rima\" always collide, and short names crowd into small numbers. Real string hashes mix every character with multiplication so that small changes in the key give very different results.",
+      "Two keys that land in the same bucket are a collision. Collisions are normal, because there are far more possible keys than buckets. With separate chaining, each bucket holds a small list and the table compares keys in that list. With open addressing, the table probes other buckets in a fixed order until it finds a free one.",
+      "The load factor is the number of keys divided by the number of buckets. As it rises, chains get longer and lookups slow down. Java's HashMap doubles its buckets when the load factor passes 0.75 and moves every key to its new bucket (rehashing). One resize is expensive, but it happens rarely, so the average cost of a put stays constant.",
+      "With a good hash function and resizing, put, get and remove take O(1) time on average. In the worst case, when every key collides, a lookup becomes a search through a list, O(n). Keys must not change while they are stored, because the bucket was chosen with the old hash. The diagram uses separate chaining and a deliberately simple hash so you can check every number."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the number of buckets, how many keys are stored and which hash function is used. Watch how the keys spread out, how long the longest chain gets and how many comparisons an average lookup needs compared with searching an unsorted list."
+  },
+  "breakIt": {
+    "intro": "Fill a small table with resizing switched off and watch the chains grow. Then store \"Asha\", change her key while it is in the table and try to find her again. Switch on resizing and immutable keys to see what protects a real hash table."
+  },
+  "interview": [
+    {
+      "question": "How does a hash map find a value in O(1) time on average?",
+      "answer": "It hashes the key to a number and takes the remainder by the number of buckets, which points to one bucket in an array. Array access by index is constant time, and with a good hash function and a load factor kept below a limit, each bucket holds only a few entries, so only a few key comparisons are needed. The O(1) is an average: if many keys collide, a lookup degrades towards O(n)."
+    },
+    {
+      "question": "What is a hash collision, and how do hash tables handle it?",
+      "answer": "A collision is when two different keys map to the same bucket. It cannot be avoided in general, because there are more possible keys than buckets. Separate chaining keeps a list (or, in Java 8 and later, a balanced tree for long chains) in each bucket and compares keys in it. Open addressing stores entries in the array itself and probes other slots, for example linear probing to the next slot, until it finds the key or an empty slot."
+    },
+    {
+      "question": "What is the load factor, and why does a hash table resize?",
+      "answer": "The load factor is entries divided by buckets. A higher load factor means longer chains or longer probe sequences, so lookups slow down. When it passes a threshold (0.75 by default in Java's HashMap), the table allocates about twice as many buckets and rehashes every entry into them. That single operation costs O(n), but because the size doubles each time it is amortised to O(1) per insertion."
+    },
+    {
+      "question": "Why must you override equals and hashCode together in Java, and why should keys be immutable?",
+      "answer": "HashMap first uses hashCode to choose a bucket, then equals to find the matching key in it. If two objects are equal but have different hash codes, they land in different buckets and the map treats them as different keys. If a key's fields change after it was inserted, its hash changes too, but the entry stays in the bucket chosen with the old hash, so get with either the old or the new value fails to find it. Using immutable keys such as String or records avoids this."
+    },
+    {
+      "question": "What is the difference between hashing in a hash table and hashing a password?",
+      "answer": "A hash table needs a fast function that spreads keys evenly; it does not need to be hard to reverse. Password storage needs a deliberately slow, salted cryptographic algorithm such as bcrypt, scrypt or Argon2, so that an attacker who steals the hashes cannot test billions of guesses quickly. Both are one-way functions in practice, but neither is encryption: encryption can be reversed with the key, while a hash is not meant to be reversed."
+    }
+  ],
+  "strings": {
+    "node.key": "key",
+    "node.hash": "hash(key) % 4",
+    "node.slot0": "bucket 0",
+    "node.slot1": "bucket 1",
+    "node.slot2": "bucket 2",
+    "node.slot3": "bucket 3",
+    "note.keyAsha": "\"Asha\"",
+    "note.keyMira": "\"Mira\"",
+    "note.hashRule": "a=1 … z=26, sum % 4",
+    "note.hashAsha": "1+19+8+1=29, 29%4=1",
+    "note.hashMira": "13+9+18+1=41, 41%4=1",
+    "note.slotAsha": "Asha → 98",
+    "note.slotAshaMira": "Asha → 98 · Mira → 75",
+    "note.slotArjun": "Arjun → 81",
+    "note.slotRavi": "Ravi → 64",
+    "note.slotUma": "Uma → 90",
+    "note.load": "5 ÷ 4 = 1.25",
+    "packet.asha": "Asha",
+    "packet.mira": "Mira",
+    "packet.value": "98",
+    "note.empty": "empty",
+    "state.bucket": "bucket",
+    "state.collision": "collision",
+    "state.function": "hash function",
+    "step.table": "A hash table is an array of buckets, here four of them, numbered 0 to 3. Every key will be stored in exactly one bucket.",
+    "step.hashAsha": "To store \"Asha\", the hash function turns the key into a number. This simple one adds letter values: 1 + 19 + 8 + 1 = 29. The remainder of 29 ÷ 4 is 1.",
+    "step.storeAsha": "The pair Asha → 98 goes into bucket 1. Nothing else was searched or moved.",
+    "step.lookup": "To get \"Asha\" later, the table runs the same hash, gets bucket 1 again, and finds the value after one comparison. That is why lookups are fast.",
+    "step.collision": "\"Mira\" gives 13 + 9 + 18 + 1 = 41, and 41 ÷ 4 also leaves 1. Two keys in one bucket is a collision: the bucket now keeps a short chain and compares keys inside it.",
+    "step.loadFactor": "Three more keys fill the other buckets. Five keys in four buckets is a load factor of 1.25. Real tables double their buckets and rehash every key once the load factor passes about 0.75.",
+    "step.cost": "With a hash that spreads keys and a table that resizes, put and get take constant time on average. If every key landed in one bucket, a lookup would become a search through a list.",
+    "exp.size": "Number of buckets",
+    "exp.keys": "Keys stored",
+    "exp.fn": "Hash function",
+    "exp.fn.good": "Mix every character (like Java's String.hashCode)",
+    "exp.fn.length": "Length of the key",
+    "exp.fn.firstLetter": "First letter only",
+    "exp.bucketsHeading": "Buckets",
+    "exp.load": "Load factor: {value}",
+    "exp.longest": "Longest chain: {value}",
+    "exp.empty": "Empty buckets: {value}",
+    "exp.avg": "Average comparisons per lookup: {value}",
+    "exp.linear": "Unsorted list: {value}",
+    "exp.status.spread": "Keys are spread out: a lookup needs about {avg} comparisons on average.",
+    "exp.status.full": "The load factor is {load}, above 0.75. A real table would now double its buckets and rehash.",
+    "exp.status.clustered": "Keys pile up: one bucket holds {longest} of them. Lookups there are as slow as searching a list.",
+    "break.resize": "Resize when the load factor passes 0.75",
+    "break.immutable": "Keys cannot change once stored (immutable)",
+    "break.insert": "put 4 more keys",
+    "break.mutate": "Change key \"Asha\" to \"Asha K\"",
+    "break.lookup": "get(\"Asha\")",
+    "break.reset": "Empty the table",
+    "break.size": "Buckets: {size}",
+    "break.count": "Keys: {count}",
+    "break.load": "Load factor: {load}",
+    "break.longest": "Longest chain: {longest}",
+    "break.chainsLabel": "Chain length in each bucket: {lengths}",
+    "break.status.ok": "The table is healthy: chains are short and every key can be found.",
+    "break.status.slow": "Chains are getting long (up to {longest}): lookups are turning into list searches.",
+    "break.status.lost": "An entry is lost: it is still in the table, but no lookup can find it.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Put some keys into the table to start.",
+    "break.event.inserted": "{n}. Keys added: the table holds {count} keys in {size} buckets.",
+    "break.event.resized": "{n}. Load factor passed 0.75: buckets doubled to {size} and every key was rehashed.",
+    "break.event.found": "{n}. get(\"{key}\") found it after {comparisons} comparison(s).",
+    "break.event.lost": "{n}. get(\"{key}\") found nothing after {comparisons} comparison(s), yet the entry is still stored.",
+    "break.event.mutated": "{n}. The stored key changed to \"{key}\". Its bucket was chosen with the old hash, and nothing told the table.",
+    "break.event.blocked": "{n}. Keys are immutable, so \"{key}\" cannot change. To rename it, remove the entry and put a new one.",
+    "break.event.full": "{n}. All 24 sample keys are already stored.",
+    "state.key": "input"
+  }
+}

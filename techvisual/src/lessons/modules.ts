@@ -1,0 +1,20 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type { LessonContent } from '../content/schema';
+
+export type LessonComponent = ComponentType<{ content: LessonContent }>;
+
+/** Code for each published lesson, loaded only when its page is opened. */
+export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>> = {
+  'how-llms-work': lazy(() => import('./how-llms-work/Lesson')),
+  rag: lazy(() => import('./rag/Lesson')),
+  'ai-agent-loop': lazy(() => import('./ai-agent-loop/Lesson')),
+  'linked-list': lazy(() => import('./linked-list/Lesson')),
+  'stack-and-queue': lazy(() => import('./stack-and-queue/Lesson')),
+  hashing: lazy(() => import('./hashing/Lesson')),
+  'classes-and-objects': lazy(() => import('./classes-and-objects/Lesson')),
+  'load-balancing': lazy(() => import('./load-balancing/Lesson')),
+  'open-a-website': lazy(() => import('./open-a-website/Lesson')),
+  'docker-image-vs-container': lazy(() => import('./docker-image-vs-container/Lesson')),
+  'kubernetes-node-failure': lazy(() => import('./kubernetes-node-failure/Lesson')),
+  'api-testing': lazy(() => import('./api-testing/Lesson')),
+};

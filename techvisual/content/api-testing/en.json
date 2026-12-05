@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "API testing",
+  "metaDescription": "Learn API testing visually: arrange, act and assert, which assertions catch which bugs, and how a failing test suite blocks a bad deploy until it is fixed.",
+  "analogy": {
+    "paragraphs": [
+      "Think of ordering at a restaurant counter and checking your order before you leave. You ask for one masala dosa and two coffees. When the tray arrives you check: is it the right dish, the right number of coffees, the right bill, and did it come in reasonable time?",
+      "If you only check that a tray arrived, you would miss a wrong dish or a wrong bill. The more specific your checks, the more mistakes you catch. But if you insist the food must arrive in ten seconds, you would complain even when the kitchen did nothing wrong.",
+      "An API test is that check, written down so a computer can repeat it on every change: send a request, then compare the response with what you expected."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An API (application programming interface) lets one program ask another for data or actions, usually over HTTP. A request has a method such as GET or POST, a path such as /users/42, headers (for example a login token) and sometimes a body. The response has a status code such as 200, 201, 401 or 500, headers and usually a JSON body.",
+      "Most API tests follow three steps: arrange (prepare test data and credentials), act (send the request) and assert (check the response). Useful assertions check the status code, required fields and their types, specific values, business rules such as an order total, and sometimes response time.",
+      "Weak assertions give false confidence: a test that only checks for status 200 passes even when the body is missing a field or has the wrong type. Assertions that are too strict, or depend on timing, cause false alarms and flaky tests that people learn to ignore.",
+      "In a CI pipeline, API tests run automatically on every change. If any test fails, a deploy gate can stop the change from reaching users. A failure is not always a product bug: expired credentials, missing test data or a down dependency can fail tests too, so read the failure details before deciding what to fix.",
+      "This lesson uses simplified, made-up APIs and fixed response times; no real network requests are sent."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose which assertions your test makes about GET /users/42. The table shows the response from five versions of the API: one correct and four with a bug. See which bugs your test catches and whether it raises a false alarm on the correct version."
+  },
+  "breakIt": {
+    "intro": "A small orders API has a test suite of five tests and a deploy gate. Turn on faults, run the tests, and read the results to find what went wrong. Fix the faults and run again to unblock the deploy."
+  },
+  "interview": [
+    {
+      "question": "A test for GET /users/42 only checks that the status is 200. What could it miss, and what would you add?",
+      "answer": "It would miss a response with missing or renamed fields, wrong types (an id as a string), wrong values, a wrong user, an error message returned with status 200, and slow responses. Add assertions for required fields and their types (ideally with a JSON schema or contract check), key values that the test data controls, important headers such as content type, and, where it matters, a reasonable time limit."
+    },
+    {
+      "question": "The API tests pass locally but fail in CI with 401 Unauthorized. How would you investigate?",
+      "answer": "401 means the request was not authenticated, so start with credentials rather than the product code. Check whether the CI token or secret is set, has expired or belongs to the wrong environment, whether the test reads it from the right variable, and whether the base URL points to the right environment. Fix the setup, for example by generating a fresh token in the test's arrange step, rather than weakening the assertions."
+    },
+    {
+      "question": "A test that checks response time fails about one run in ten. What would you do?",
+      "answer": "Treat it as a flaky test. Check whether the limit is realistic for the test environment, whether shared or cold environments cause spikes, and whether the test measures the right thing. Options include a more realistic limit, running performance checks separately with proper load tests and percentiles, or making the environment more stable. Avoid simply retrying until it passes, because that hides real slowdowns and teaches people to ignore failures."
+    },
+    {
+      "question": "How do you keep API tests independent and repeatable?",
+      "answer": "Each test should create or reset the data it needs in its arrange step, use unique identifiers, and clean up or run against an isolated environment, so tests don't depend on execution order or on each other's leftovers. Avoid depending on the current date or random values you can't control, and mock or stub third-party services where a contract allows it."
+    },
+    {
+      "question": "What is the difference between a status code check and a contract (schema) test?",
+      "answer": "A status code check only confirms the kind of outcome, such as 200 or 404. A contract or schema test checks the shape of the request and response: which fields exist, their types, required and optional fields, and allowed values. Contract tests help catch breaking changes between a provider and its consumers, for example a renamed field, even when the status code is still 200."
+    }
+  ],
+  "strings": {
+    "node.test": "Test runner",
+    "node.api": "Users API",
+    "node.db": "Database",
+    "state.ready": "passing",
+    "state.failing": "failing",
+    "state.running": "running",
+    "state.buggy": "has a bug",
+    "packet.get": "GET /users/42",
+    "packet.query": "find user 42",
+    "packet.row": "user row",
+    "packet.ok": "200 + JSON",
+    "packet.noEmail": "no email",
+    "note.arrange": "test user 42 ready",
+    "note.v1": "version 1",
+    "note.v2": "version 2",
+    "note.v3": "version 3 (fixed)",
+    "note.user42": "user 42: Asha",
+    "note.passed": "4 of 4 checks pass",
+    "note.failed": "email check fails",
+    "step.arrange": "Arrange: the test prepares its data. User 42, Asha, exists in the test database, and the test knows exactly what to expect.",
+    "step.act": "Act: the test runner sends GET /users/42 to the API.",
+    "step.query": "The API looks up user 42 in the database.",
+    "step.row": "The database returns the user's row.",
+    "step.response": "The API responds with status 200 and a JSON body containing id, name and email.",
+    "step.assert": "Assert: the test checks the status code, that email is present, that id is a number and that name is \"Asha\". All checks pass.",
+    "step.bug": "A new API version is deployed. A refactor accidentally drops the email field from the response.",
+    "step.fail": "The same test runs again. The status is still 200, but the email check fails, so the test fails and reports what it expected and what it got.",
+    "step.fixed": "The developer fixes the bug and deploys version 3. The test passes again. A test that checks only the status code would never have noticed.",
+    "exp.assertHeading": "Assertions in your test",
+    "exp.assert.status": "Status code is 200",
+    "exp.assert.email": "email field is present",
+    "exp.assert.idType": "id is a number",
+    "exp.assert.name": "name equals \"Asha\"",
+    "exp.assert.time": "Responds in under {ms} ms",
+    "exp.limit": "Time limit",
+    "exp.ms": "{ms} ms",
+    "exp.resultsHeading": "Results against five API versions",
+    "exp.colVersion": "API version",
+    "exp.colResponse": "Response",
+    "exp.colResult": "Your test",
+    "exp.response": "{status}, {ms} ms",
+    "exp.version.correct": "Correct",
+    "exp.version.missingEmail": "Bug: email missing",
+    "exp.version.serverError": "Bug: server error",
+    "exp.version.slow": "Bug: very slow",
+    "exp.version.idAsString": "Bug: id is text \"42\"",
+    "exp.result.passes": "passes ✓",
+    "exp.result.caught": "fails: bug caught",
+    "exp.result.missed": "passes: bug missed",
+    "exp.result.falseAlarm": "fails: false alarm",
+    "exp.summary": "Bugs caught: {caught} of {total}.",
+    "exp.status.all": "Your test catches every bug here without false alarms.",
+    "exp.status.some": "Add assertions to catch the bugs your test misses.",
+    "exp.status.falseAlarm": "But your test also fails on the correct API: the time limit is stricter than a normal response.",
+    "break.faultsHeading": "Faults",
+    "break.fault.dbDown": "Database is down",
+    "break.fault.totalBug": "Bug: order total ignores quantity",
+    "break.fault.slow": "API responses are slow",
+    "break.fault.tokenExpired": "Test login token has expired",
+    "break.run": "Run tests",
+    "break.fixAll": "Fix all faults",
+    "break.colTest": "Test",
+    "break.colResult": "Result",
+    "break.colDetail": "Details",
+    "break.test.health": "GET /health returns 200",
+    "break.test.create": "POST /orders returns 201",
+    "break.test.get": "GET /orders/:id returns the order",
+    "break.test.total": "Total = price × quantity",
+    "break.test.speed": "GET /orders/:id in under 500 ms",
+    "break.pass": "pass",
+    "break.fail": "fail",
+    "break.reason.unauthorized": "Expected {expected}, got {actual} Unauthorized: check the test's credentials.",
+    "break.reason.unavailable": "Expected {expected}, got {actual} Service Unavailable: a dependency is down.",
+    "break.reason.wrongStatus": "Expected status {expected}, got {actual}.",
+    "break.reason.wrongTotal": "Expected total {expected}, got {actual}.",
+    "break.reason.tooSlow": "Expected {expected}, took {actual}.",
+    "break.reason.noOrder": "Couldn't check: no order was created.",
+    "break.gate.allowed": "All tests pass. The deploy gate lets this change through.",
+    "break.gate.blocked": "Deploy blocked: {passed} of {total} tests pass.",
+    "break.stale": "You changed the faults since the last run. Run the tests again to see the effect.",
+    "break.notRun": "The tests haven't run yet. Press \"Run tests\".",
+    "break.logHeading": "Test runs",
+    "break.logEmpty": "No runs yet.",
+    "break.event.allowed": "Run {n}: {passed} of {total} passed. Deploy allowed.",
+    "break.event.blocked": "Run {n}: {passed} of {total} passed. Deploy blocked."
+  }
+}

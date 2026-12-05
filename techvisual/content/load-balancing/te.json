@@ -1,0 +1,124 @@
+{
+  "_meta": { "language": "te", "status": "machine-drafted, needs owner review", "lastReviewed": "2026-12-04" },
+  "title": "Load balancing ఎలా పనిచేస్తుంది?",
+  "metaDescription": "Load balancing ని బొమ్మలతో నేర్చుకోండి: ఒకే entry point requests ని servers కి ఎలా పంచుతుంది, health checks ఫెయిల్యూర్‌ని ఎలా గుర్తిస్తాయి, ట్రాఫిక్ ఎలా కోలుకుంటుంది.",
+  "analogy": {
+    "paragraphs": [
+      "రద్దీగా ఉన్న ఒక బ్యాంక్‌ని ఊహించుకోండి. అక్కడ ఒకే queue, చాలా counters ఉన్నాయి. కస్టమర్లు తామే counter ఎంచుకోరు. Queue ముందు ఉన్న ఒక ఉద్యోగి ప్రతి వ్యక్తిని తర్వాత ఖాళీగా ఉన్న counter కి పంపిస్తారు.",
+      "ఒక counter భోజనం కోసం మూసేస్తే, ఆ ఉద్యోగి అక్కడికి ఎవరినీ పంపడం ఆపేస్తారు. ఏ counters తెరిచి ఉన్నాయో కస్టమర్లకు తెలియాల్సిన అవసరం లేదు. Counter మళ్ళీ తెరిచాక, మళ్ళీ అక్కడికి మనుషులను పంపిస్తారు.",
+      "ఈ ఉదాహరణలో కస్టమర్లు requests, counters servers, queue ని నడిపించే వ్యక్తి load balancer."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Load balancer, users కి మరియు ఒకే application నడుపుతున్న servers గుంపుకి మధ్యలో ఉంటుంది. Users ఒకే address కి, అంటే load balancer కి, connect అవుతారు. ప్రతి request (లేదా ప్రతి కొత్త connection) కోసం load balancer ఒక healthy server ని ఎంచుకుని, request ని దానికి పంపుతుంది. Server ఇచ్చిన response తిరిగి user కి చేరుతుంది.",
+      "దీని వల్ల servers ని పెంచుకుంటూ ఎక్కువ ట్రాఫిక్‌ని handle చేయవచ్చు (horizontal scaling). ఒక server ఫెయిల్ అయినా service ఆగదు, ఎందుకంటే ట్రాఫిక్‌ని మిగతా servers కి పంపవచ్చు.",
+      "ఏ servers healthy గా ఉన్నాయో తెలుసుకోవడానికి load balancer health checks నడుపుతుంది: ప్రతి server కి తరచుగా ఒక చిన్న request (ఉదాహరణకు /health URL కి) పంపుతుంది. ఒక server వరుసగా కొన్ని checks ఫెయిల్ అయితే, దాన్ని rotation నుండి తీసేస్తుంది. మళ్ళీ వరుసగా కొన్ని checks పాస్ అయితే, తిరిగి చేర్చుకుంటుంది."
+    ],
+    "points": [
+      "Round robin: requests ని ఒకదాని తర్వాత ఒకటిగా వంతుల వారీగా ప్రతి server కి పంపుతుంది. సరళమైనది, requests అన్నీ దాదాపు ఒకే పని తీసుకుంటే బాగా పనిచేస్తుంది.",
+      "Least connections: తక్కువ open connections ఉన్న server కి తర్వాతి request పంపుతుంది. కొన్ని requests మిగతావాటి కంటే చాలా ఎక్కువ సమయం తీసుకుంటే ఇది ఉపయోగపడుతుంది.",
+      "Weighted పద్ధతులు: ఎక్కువ సామర్థ్యం ఉన్న servers కి ట్రాఫిక్‌లో ఎక్కువ భాగం ఇస్తాయి.",
+      "Layer 4 load balancers, IP address మరియు port ఆధారంగా route చేస్తాయి. Layer 7 load balancers కి HTTP అర్థమవుతుంది, కాబట్టి URL path, host name లేదా headers ఆధారంగా route చేయగలవు.",
+      "Sticky sessions ఒకే user ని ఎప్పుడూ ఒకే server కి పంపుతాయి. ఇవి కొన్నిసార్లు ఉపయోగపడతాయి కానీ balancing సమానంగా ఉండదు; సాధారణంగా servers ని stateless గా ఉంచడం సులభం.",
+      "Load balancer తానే single point of failure కాకూడదు, అందుకే production లో ఒకటి కంటే ఎక్కువ load balancers నడుపుతారు."
+    ]
+  },
+  "experiment": {
+    "intro": "Servers సంఖ్య, ట్రాఫిక్, algorithm మార్చి, ఒక సెకను ట్రాఫిక్‌లో ప్రతి server ఎంత బిజీగా ఉందో చూడండి. తర్వాత slow requests ఆన్ చేసి round robin ని least connections తో పోల్చండి."
+  },
+  "breakIt": {
+    "intro": "ఒక server ని crash చేసి, సమయాన్ని ఒక్కో సెకను ముందుకు జరపండి. Health checks ఆన్‌లో ఉంటే, రెండు checks ఫెయిల్ అయ్యాక load balancer గమనించి ఆ server కి ట్రాఫిక్ పంపడం ఆపేస్తుంది. Health checks లేకపోతే ఏమవుతుందో చూడటానికి వాటిని ఆఫ్ చేయండి."
+  },
+  "interview": [
+    {
+      "question": "మీరు round robin వాడుతున్నారు, కానీ ఒక server ఎప్పుడూ మిగతావాటి కంటే చాలా బిజీగా ఉంటోంది. దీనికి కారణం ఏమై ఉండవచ్చు, మీరు ఏమి మారుస్తారు?",
+      "answer": "Round robin requests సంఖ్యని సమానంగా పంచుతుంది, పనిని కాదు. కొన్ని requests చాలా బరువైనవి అయితే (reports, uploads, WebSockets లాంటి ఎక్కువసేపు ఉండే connections), ఒక server కి ఎక్కువ పని పడవచ్చు. Sticky sessions లేదా వేర్వేరు సామర్థ్యం ఉన్న servers వల్ల కూడా load అసమానంగా ఉండవచ్చు. పరిష్కారాలు: least connections లేదా weighted algorithm కి మారడం, బరువైన పనిని background queue కి పంపడం, కారణం నిర్ధారించడానికి ప్రతి server యొక్క CPU, open connections లాంటి metrics చూడటం."
+    },
+    {
+      "question": "Load balancer వెనుక రెండో server జోడించాక, users అప్పుడప్పుడు logout అయిపోతున్నారు. ఇది ఎందుకు జరగవచ్చు?",
+      "answer": "బహుశా login sessions ప్రతి server memory లో నిల్వ అవుతున్నాయి. Server A లో login అయిన user యొక్క తర్వాతి request server B కి వెళ్ళవచ్చు, దానికి ఆ session తెలియదు. సాధారణ పరిష్కారం servers ని stateless గా చేయడం: sessions ని ఒక shared store (database లేదా cache) లో ఉంచడం, లేదా signed tokens వాడటం. Sticky sessions తాత్కాలిక పరిష్కారం కావచ్చు, కానీ balancing అసమానంగా అవుతుంది, ఆ server down అయితే sessions పోతాయి."
+    },
+    {
+      "question": "ఒక server crash అయింది, ట్రాఫిక్ దాని నుండి మళ్ళే ముందు users కొన్ని సెకన్ల పాటు errors చూశారు. ఇది వెంటనే ఎందుకు జరగలేదు, ప్రభావాన్ని ఎలా తగ్గించవచ్చు?",
+      "answer": "Load balancer కి ఫెయిల్యూర్ health checks ద్వారా మాత్రమే తెలుస్తుంది. Server ని తీసేసే ముందు అది కొన్ని checks ఫెయిల్ అయ్యేవరకు ఆగుతుంది, ప్రతి check మధ్య interval ఉంటుంది, కాబట్టి గుర్తించడానికి దాదాపు interval × threshold సమయం పడుతుంది. అప్పటికే ఆ server కి పంపిన requests కూడా ఫెయిల్ కావచ్చు. Interval లేదా threshold తగ్గించవచ్చు (కానీ చిన్న అంతరాయాలకే servers తొలగిపోయే ప్రమాదం ఉంది), నిజమైన request failures కి స్పందించే passive checks వాడవచ్చు, సురక్షితమైన (idempotent) requests ని clients మళ్ళీ ప్రయత్నించేలా చేయవచ్చు."
+    },
+    {
+      "question": "మీ load balancer ఒకే ఒక machine. దీనిలో ప్రమాదం ఏమిటి, teams సాధారణంగా దీన్ని ఎలా పరిష్కరిస్తాయి?",
+      "answer": "ఆ ఒక్క load balancer ఫెయిల్ అయితే, దాని వెనుక ఉన్న servers అన్నీ అందుబాటులో లేకుండా పోతాయి, కాబట్టి అది single point of failure. సాధారణ పద్ధతులు: floating IP address పంచుకునే active-passive జంటగా రెండు లేదా ఎక్కువ load balancers నడపడం, DNS వెనుక చాలా active load balancers నడపడం, లేదా redundancy తో నిర్మించిన managed cloud load balancer వాడటం. దానికి కూడా సొంత monitoring మరియు health checks అవసరం."
+    },
+    {
+      "question": "User requests ఏవీ పోకుండా, ప్రతి server కి ఒక్కొక్కటిగా కొత్త version deploy చేయాలి. Load balancer ఎలా సహాయపడుతుంది?",
+      "answer": "ముందు ఒక server ని rotation నుండి తీయండి, ఉదాహరణకు దాన్ని draining గా గుర్తించడం లేదా దాని health/readiness check ఫెయిల్ అయ్యేలా చేయడం ద్వారా. Connection draining వల్ల కొత్త requests రాకుండా, ఇప్పటికే నడుస్తున్న requests పూర్తవుతాయి. తర్వాత server ని update చేసి, health checks పాస్ అయ్యేవరకు ఆగి, మళ్ళీ rotation లో చేర్చి, తర్వాతి server కి వెళ్ళండి. దీన్ని rolling deployment అంటారు; ఒక server బయట ఉన్నప్పుడు మిగతా servers కి ట్రాఫిక్ మోయడానికి సరిపడా సామర్థ్యం ఉండాలి."
+    }
+  ],
+  "strings": {
+    "node.users": "Users",
+    "node.lb": "Load balancer",
+    "node.s1": "Server 1",
+    "node.s2": "Server 2",
+    "node.s3": "Server 3",
+    "packet.request": "request",
+    "packet.response": "response",
+    "packet.healthCheck": "health check",
+    "packet.noReply": "జవాబు లేదు",
+    "step.intro": "Users తమ requests ని ఒకే address కి పంపుతారు: load balancer. దాని వెనుక ఒకేలాంటి మూడు servers ఎదురుచూస్తున్నాయి.",
+    "step.arrive": "ఒక request load balancer కి చేరుతుంది.",
+    "step.toS1": "Load balancer, Server 1 ని ఎంచుకుని request ని దానికి పంపుతుంది.",
+    "step.reply": "Server 1 request ని handle చేస్తుంది. Response, load balancer ద్వారా తిరిగి user కి చేరుతుంది.",
+    "step.toS2": "Round robin లో, తర్వాతి request Server 2 కి వెళ్తుంది.",
+    "step.toS3": "దాని తర్వాతి request Server 3 కి వెళ్తుంది. తర్వాత మళ్ళీ Server 1 తో చక్రం మొదలవుతుంది.",
+    "step.checks": "కొన్ని సెకన్లకు ఒకసారి, load balancer ప్రతి server కి health check పంపుతుంది. మూడూ జవాబిస్తాయి, కాబట్టి మూడూ rotation లో ఉంటాయి.",
+    "step.crash": "Server 2 crash అయి, స్పందించడం ఆపేస్తుంది.",
+    "step.detect": "Server 2 తన health checks కి జవాబివ్వదు. వరుసగా కొన్ని checks ఫెయిల్ అయ్యాక, load balancer దాన్ని rotation నుండి తీసేస్తుంది.",
+    "step.reroute": "కొత్త requests ఇప్పుడు Server 1 మరియు Server 3 కి మాత్రమే వెళ్తాయి. Users కి జవాబులు అందుతూనే ఉంటాయి, కానీ మిగిలిన servers ఎక్కువ బిజీగా ఉంటాయి.",
+    "step.recover": "Server 2 ని restart చేశారు. అది మళ్ళీ health checks పాస్ అవుతుంది, కాబట్టి load balancer దాన్ని తిరిగి చేర్చుకుంటుంది.",
+    "step.balanced": "ట్రాఫిక్ మళ్ళీ మూడు servers మధ్య పంచబడుతుంది.",
+    "exp.servers": "Servers",
+    "exp.serversValue": "{count} servers",
+    "exp.serversValueOne": "1 server",
+    "exp.traffic": "ట్రాఫిక్",
+    "exp.trafficValue": "సెకనుకు {count} requests",
+    "exp.algorithm": "Algorithm",
+    "exp.roundRobin": "Round robin",
+    "exp.leastConnections": "Least connections",
+    "exp.slow": "కొన్ని requests నెమ్మదిగా ఉంటాయి (దాదాపు 5 లో 1, పది రెట్లు ఎక్కువ సమయం తీసుకుంటుంది)",
+    "exp.resultsHeading": "ప్రతి server ఎంత బిజీగా ఉంది",
+    "exp.capacityNote": "ప్రతి server సెకనుకు 100 units పని చేయగలదు. సాధారణ request కి 1 unit; slow request కి 10 units.",
+    "exp.serverName": "Server {n}",
+    "exp.serverLoad": "{percent}% బిజీ, {requests} requests",
+    "exp.status.ok": "అన్ని servers కి ఇంకా ఖాళీ సామర్థ్యం ఉంది.",
+    "exp.status.busy": "కనీసం ఒక server చాలా బిజీగా ఉంది (70% లేదా ఎక్కువ). ట్రాఫిక్ హఠాత్తుగా పెరిగితే తట్టుకునే స్థలం తక్కువ.",
+    "exp.status.overloaded": "కనీసం ఒక server overload అయింది (100% కంటే ఎక్కువ). దాని requests queue లో పేరుకుపోయి నెమ్మదిస్తాయి లేదా ఫెయిల్ అవుతాయి.",
+    "break.healthChecks": "Health checks",
+    "break.serversHeading": "Servers",
+    "break.colServer": "Server",
+    "break.colStatus": "స్థితి",
+    "break.colRotation": "Load balancer ట్రాఫిక్ పంపుతోందా?",
+    "break.colServed": "గత సెకనులో requests",
+    "break.colAction": "చర్య",
+    "break.running": "నడుస్తోంది",
+    "break.crashed": "Crash అయింది",
+    "break.yes": "అవును",
+    "break.no": "లేదు",
+    "break.crash": "{server} ని crash చేయండి",
+    "break.restart": "{server} ని restart చేయండి",
+    "break.nextSecond": "తర్వాతి సెకను",
+    "break.play": "నడపండి",
+    "break.pause": "పాజ్",
+    "break.reset": "రీసెట్",
+    "break.time": "సమయం: {second} సె",
+    "break.lastSecond": "గత సెకను: {ok} విజయవంతం, {failed} ఫెయిల్",
+    "break.totals": "మొత్తం: {ok} విజయవంతం, {failed} ఫెయిల్",
+    "break.logHeading": "Load balancer ఏమి గమనించింది",
+    "break.logEmpty": "ఇంకా ఏమీ జరగలేదు. ఒక server ని crash చేసి, తర్వాతి సెకను లేదా నడపండి నొక్కండి.",
+    "break.event.crashed": "{second} సె: {server} crash అయింది.",
+    "break.event.restarted": "{second} సె: {server} ని restart చేశారు.",
+    "break.event.checkFailed": "{second} సె: {server} కి health check ఫెయిల్ అయింది ({threshold} లో {count}).",
+    "break.event.checkPassed": "{second} సె: {server} కి health check పాస్ అయింది ({threshold} లో {count}).",
+    "break.event.removed": "{second} సె: {server} ని rotation నుండి తీసేశారు. ఇక దానికి ట్రాఫిక్ పంపరు.",
+    "break.event.added": "{second} సె: {server} ని మళ్ళీ rotation లో చేర్చారు.",
+    "break.event.noServers": "{second} సె: healthy servers ఏవీ లేవు. ప్రతి request ఫెయిల్ అవుతుంది.",
+    "break.noChecksWarning": "Health checks ఆఫ్‌లో ఉన్నాయి: ఒక server down అయిందని load balancer కి తెలియదు, కాబట్టి దానికి ట్రాఫిక్ పంపుతూనే ఉంటుంది."
+  }
+}

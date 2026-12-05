@@ -1,0 +1,120 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-04"
+  },
+  "title": "Linked lists",
+  "metaDescription": "See how a linked list stores items as nodes joined by pointers, why inserting at the front is instant, why the order of pointer updates matters, and how a cycle traps a loop forever.",
+  "analogy": {
+    "paragraphs": [
+      "In a treasure hunt, each clue tells you where the next clue is hidden. You cannot jump to the fifth clue: you have to follow the chain from the first one. The game only needs to know where the first clue is.",
+      "Adding a new clue in the middle is easy. Write on the new clue where the next one is, then change the clue before it to point to the new one. Do it in the other order and you overwrite the only note that knew where the rest of the hunt was.",
+      "A linked list is exactly this chain of clues. An array is more like numbered lockers in a row: you can open locker 5 directly, but squeezing a new locker into the middle means moving every locker after it."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A singly linked list is a chain of nodes. Each node holds a value and a next pointer (a reference) to the following node; the last node's next is null. The list itself only stores a head pointer to the first node. Nodes can sit anywhere in memory, so the list grows one node at a time without ever copying everything.",
+      "That shape decides the costs. Reaching the k-th item means following k pointers from the head, so access and search are O(n). Inserting or deleting at the front only changes a pointer or two, so it is O(1). Inserting after a node you already hold is O(1) too, but finding that node first costs O(n). Appending at the end is O(1) only if the list also keeps a tail pointer.",
+      "An array (or ArrayList, or a Python list) is the opposite: reading any index is O(1), but inserting or deleting near the front shifts every later element, O(n). Arrays also keep elements next to each other in memory, which the CPU cache loves, so in practice arrays are often faster even where the big-O looks equal.",
+      "Pointer updates must happen in the right order. To insert after a node, first point the new node at the node's current next, then point the node at the new one. Reversing the order loses the rest of the list. A wrong pointer can also create a cycle, where traversal never reaches null; Floyd's tortoise and hare algorithm detects it with two pointers and no extra memory.",
+      "A doubly linked list adds a prev pointer to each node, so it can be walked both ways and a known node can be removed in O(1). Java's LinkedList, browser history and the LRU cache (a hash map plus a doubly linked list) use this. The diagram and panels use a singly linked list and simple step counts rather than real timings."
+    ]
+  },
+  "experiment": {
+    "intro": "Compare how many steps an array and a linked list need for common operations. Change the number of items and turn the tail pointer on and off. Notice that neither structure wins everything."
+  },
+  "breakIt": {
+    "intro": "Start with 10 → 20 → 30 → 40. Insert 25 after 20 in the wrong order and see which nodes become unreachable. Rebuild, then create a cycle and print the list. Turn on cycle detection to stop the endless loop."
+  },
+  "interview": [
+    {
+      "question": "When would you choose a linked list over an array?",
+      "answer": "Choose a linked list when you mostly insert or delete at the ends or at positions you already hold a reference to, and rarely need access by index: for example queues, LRU caches or splicing lists together, all O(1). Choose an array when you need indexing, binary search or fast iteration: access is O(1) and contiguous memory is cache-friendly. In practice ArrayList or a dynamic array is the default in most languages, because the cache benefit often outweighs the cost of shifting elements."
+    },
+    {
+      "question": "How do you reverse a singly linked list?",
+      "answer": "Walk the list once with three pointers: prev (starting at null), current (starting at head) and next. At each node, save next = current.next, point current.next back to prev, then move prev to current and current to next. When current becomes null, prev is the new head. This takes O(n) time and O(1) extra space. A recursive version is shorter but uses O(n) stack space."
+    },
+    {
+      "question": "How do you detect a cycle in a linked list, and find where it starts?",
+      "answer": "Use Floyd's tortoise and hare. Move a slow pointer one node at a time and a fast pointer two nodes at a time. If fast reaches null, there is no cycle; if they meet, there is one. To find the start, move one pointer back to head and advance both one step at a time: the node where they meet again is the start of the cycle. It runs in O(n) time with O(1) memory; a hash set of visited nodes also works but needs O(n) memory."
+    },
+    {
+      "question": "How do you find the middle of a linked list in one pass?",
+      "answer": "Use a slow and a fast pointer, both starting at the head. Advance slow by one and fast by two until fast reaches the end. Because fast covers twice the distance, slow is at the middle at that point. For an even number of nodes, the exact stopping condition decides whether you get the first or the second middle node, so state which one you return."
+    },
+    {
+      "question": "What is the difference between a singly and a doubly linked list?",
+      "answer": "Each node in a singly linked list points only to the next node, so it uses less memory but can only be walked forwards, and removing a node needs a reference to the node before it. A doubly linked list also stores a prev pointer, so it can be walked both ways and a node can remove itself in O(1) given a reference to it. That is why LRU caches pair a hash map with a doubly linked list: the map finds the node and the list moves it to the front in constant time."
+    }
+  ],
+  "strings": {
+    "node.head": "head",
+    "packet.visit": "visit",
+    "note.aNext20": "10 · next → 20",
+    "note.bNext30": "20 · next → 30",
+    "note.cNull": "30 · next = null",
+    "note.xNone": "15 · next = ?",
+    "note.xNext20": "15 · next → 20",
+    "note.aNext15": "10 · next → 15",
+    "note.xNext30": "15 · next → 30",
+    "break.output": "Output: {values}",
+    "node.a": "node 10",
+    "node.b": "node 20",
+    "node.c": "node 30",
+    "node.x": "node 15",
+    "state.node": "node",
+    "state.removed": "removed",
+    "state.pointer": "pointer",
+    "note.head": "→ node 10",
+    "note.unreachable": "unreachable",
+    "step.list": "A linked list of 10, 20 and 30. Each node holds a value and a next pointer. The last next is null, and the list only remembers head.",
+    "step.traverse": "To reach 30, start at head and follow next pointers one by one. There is no jumping to an index: reaching the k-th node takes k steps.",
+    "step.newNode": "To insert 15 after 10, first create a new node anywhere in memory. Nothing points to it yet.",
+    "step.linkNew": "Step 1: point the new node at 20, the node that currently follows 10. The list itself has not changed yet.",
+    "step.relink": "Step 2: point 10 at 15. Now 10 → 15 → 20 → 30, and nothing was moved or copied. Doing step 2 first would lose the only pointer to 20.",
+    "step.delete": "To delete 20, point 15 at whatever follows 20. Now nothing points to 20: it is unreachable.",
+    "step.gone": "The unreachable node is gone. With garbage collection it is freed automatically; in C you must free it yourself or the memory leaks.",
+    "step.cost": "Inserting and deleting only changed pointers, which takes constant time. The price is access: finding a position still means walking from head.",
+    "exp.n": "Items in the list",
+    "exp.tail": "Keep a tail pointer",
+    "exp.unit": "Steps = elements shifted or nodes visited for one operation. The middle is position n / 2.",
+    "exp.col.op": "Operation",
+    "exp.col.array": "Array",
+    "exp.col.list": "Linked list",
+    "exp.col.winner": "Faster",
+    "exp.op.access": "Read the middle item",
+    "exp.op.insertFront": "Insert at the front",
+    "exp.op.insertEnd": "Insert at the end",
+    "exp.op.insertMiddle": "Insert in the middle",
+    "exp.op.deleteFront": "Delete the first item",
+    "exp.op.search": "Look for a value that is not there",
+    "exp.winner.array": "array",
+    "exp.winner.list": "linked list",
+    "exp.winner.tie": "same",
+    "exp.summary": "The linked list is faster at {list} of these operations and the array at {array}. Neither wins everything: choose by what your code does most.",
+    "break.detect": "Detect cycles (Floyd's tortoise and hare)",
+    "break.insertWrong": "Insert 25 after 20: set 20.next first",
+    "break.insertRight": "Insert 25 after 20: set 25.next first",
+    "break.cycle": "Bug: point the last node back into the list",
+    "break.traverse": "Print every value",
+    "break.reset": "Rebuild 10 → 20 → 30 → 40",
+    "break.listHeading": "What head can reach",
+    "break.loopsTo": "↺ back to {value}",
+    "break.lost": "Unreachable nodes: {values}. Nothing points to them any more.",
+    "break.noneLost": "Every node is reachable from head.",
+    "break.status.ok": "The list is healthy: it ends in null and every node is reachable.",
+    "break.status.lost": "Nodes are lost: {values} can no longer be reached. In C that memory leaks; with garbage collection the data is simply gone.",
+    "break.status.cycle": "The list has a cycle: any loop that waits for null will never end.",
+    "break.logHeading": "What happened",
+    "break.logEmpty": "Try one of the buttons above.",
+    "break.event.insertRight": "{n}. Pointed 25 at 30 first, then 20 at 25. Nothing was lost.",
+    "break.event.insertWrong": "{n}. Pointed 20 at 25 first. Then 25.next = 20.next, which is now 25 itself. 30 and 40 are lost.",
+    "break.event.cycle": "{n}. The last node now points back into the list instead of to null.",
+    "break.event.done": "{n}. Printed {values}, reached null and stopped.",
+    "break.event.stuck": "{n}. Printed {values} and still going: with a cycle the loop never reaches null.",
+    "break.event.detected": "{n}. Floyd's algorithm found a cycle starting at {start}, using two pointers and no extra memory."
+  }
+}

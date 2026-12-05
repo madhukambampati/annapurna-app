@@ -1,0 +1,140 @@
+{
+  "_meta": { "language": "te", "status": "machine-drafted, needs owner review", "lastReviewed": "2026-12-04" },
+  "title": "Docker image మరియు container మధ్య తేడా",
+  "metaDescription": "Docker image కి, container కి తేడా చూడండి: build, push, pull, run; layers ఎలా పంచుకోబడతాయి; container తొలగించినప్పుడు data ఎందుకు పోతుంది.",
+  "analogy": {
+    "paragraphs": [
+      "ఒక వంటకం recipe కార్డ్, సీల్ చేసిన meal kit, దానితో వండిన భోజనం గురించి ఆలోచించండి. Recipe కార్డ్ అంటే Dockerfile: రాసిన సూచనలు. సీల్ చేసిన meal kit అంటే image: అన్నీ ప్యాక్ చేసి సిద్ధంగా ఉంటాయి, box లోపల ఉన్నదాన్ని ఎవరూ మార్చరు.",
+      "Kit నుండి భోజనం వండటం అంటే container నడపడం లాంటిది. ఒకేలాంటి kits నుండి చాలా భోజనాలు వండవచ్చు, ప్రతి భోజనం వేరుగా ఉంటుంది. ఒక plate లో ఎక్కువ ఉప్పు వేస్తే, మిగతా plates మరియు kit మారవు. ఒక plate పారేస్తే, దానికి మీరు కలిపినది పోతుంది, కానీ kit నుండి ఎప్పుడైనా కొత్తది వండవచ్చు.",
+      "భోజనాల మధ్య ఏదైనా గుర్తుంచుకోవాలంటే, ఉదాహరణకు అతిథులకు ఏమి నచ్చిందో, దాన్ని వంటగది బయట ఉంచే ఒక notebook లో రాస్తారు. Docker లో ఆ notebook అంటే volume."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Docker image అనేది ఒక application నడవడానికి కావలసినవన్నీ ఉన్న read-only package: చిన్న operating system file system, runtime, libraries, application code, start command లాంటి settings. దీన్ని Dockerfile నుండి docker build తో తయారు చేస్తారు. Files ని మార్చే ప్రతి instruction ఒక layer జోడిస్తుంది, image అంటే ఆ layers యొక్క stack.",
+      "Container అంటే ఒక image యొక్క నడుస్తున్న instance. మీరు ఒక image ని run చేసినప్పుడు, Docker image యొక్క read-only layers పైన ఒక పలుచని writable layer జోడించి, ప్రధాన process ని ఒక వేరుచేసిన వాతావరణంలో start చేస్తుంది. ఒకే image నుండి ఒకేసారి చాలా containers నడపవచ్చు; అవి disk మీద image layers ని పంచుకుంటాయి, ప్రతి దానికీ సొంత writable layer ఉంటుంది.",
+      "Container తన file system లో చేసే మార్పులు దాని సొంత writable layer లోకి వెళ్తాయి. ఆ container ని stop చేసి మళ్ళీ start చేసినా అవి ఉంటాయి, కానీ container ని remove చేస్తే అవి తొలగించబడతాయి. Container కంటే ఎక్కువ కాలం ఉండాల్సిన data ని volume లో (లేదా బయటి database లేదా storage సర్వీస్‌లో) ఉంచాలి.",
+      "Images ని registries ద్వారా పంచుకుంటారు. docker push ఒక image ని upload చేస్తుంది; docker pull దాన్ని వేరే machine లో download చేస్తుంది. Image ని ఒక పేరు మరియు tag (web:1.0 లాంటి) తో, ఇంకా ఖచ్చితంగా ఒక content digest తో గుర్తిస్తారు."
+    ],
+    "points": [
+      "Image: read-only template, ఒకసారి build చేసి, నిల్వ చేసి పంచుకుంటారు. Container: సొంత writable layer ఉన్న నడుస్తున్న (లేదా ఆగిపోయిన) instance.",
+      "Layers cache అవుతాయి: మళ్ళీ build చేసినప్పుడు, inputs మారిన మొదటి instruction వరకు మారని layers ని Docker మళ్ళీ వాడుతుంది.",
+      "Rebuilds వేగంగా ఉండాలంటే, అరుదుగా మారే దశలను (base image, dependencies) తరచుగా మారేవాటి (application code) కంటే ముందు ఉంచండి.",
+      "Containers ని పారేయదగినవిగా ఉంచాలి: వాటిని అక్కడే patch చేయడం కంటే కొత్తవాటితో మార్చండి, state ని volumes లేదా బయటి services లో ఉంచండి.",
+      "latest లాంటి tag కాలక్రమంలో వేర్వేరు images ని సూచించవచ్చు; digest ఎప్పుడూ ఖచ్చితంగా ఒకే image ని గుర్తిస్తుంది."
+    ]
+  },
+  "experiment": {
+    "intro": "ఎడమ వైపు, ఒక image నుండి ఎన్ని containers నడుస్తాయో, ప్రతిది ఎంత రాస్తుందో మార్చి, ప్రతి container కి సొంత పూర్తి copy ఇస్తే అయ్యే disk space తో పోల్చండి. కుడి వైపు, మీ project లో ఏమి మారిందో ఎంచుకుని, rebuild చేసేటప్పుడు Docker ఏ image layers ని మళ్ళీ వాడగలదో చూడండి."
+  },
+  "breakIt": {
+    "intro": "Containers నడపండి, files రాయండి, వాటిని crash చేయండి, remove చేయండి. Crash తర్వాత ఏ data నిలుస్తుంది, container remove చేసినప్పుడు ఏది పోతుంది, restart policy మరియు volume ఎలా సహాయపడతాయో చూడండి."
+  },
+  "interview": [
+    {
+      "question": "ఒక సహోద్యోగి నడుస్తున్న container లోపల ముఖ్యమైన files సేవ్ చేశారు. Redeploy తర్వాత files పోయాయి. ఎందుకో వివరించండి, వారు బదులుగా ఏమి చేయాలి?",
+      "answer": "Redeploy సాధారణంగా పాత container ని remove చేసి, image నుండి కొత్తది సృష్టిస్తుంది. Container లోపల రాసిన files దాని writable layer లో ఉంటాయి, అది container తో పాటు తొలగించబడుతుంది; కొత్త container మారని image నుండి మొదలవుతుంది. శాశ్వత data ని container లో mount చేసిన volume కి, లేదా బయటి database లేదా storage సర్వీస్‌కి పంపాలి. Configuration ని environment variables, mount చేసిన files లేదా image లోనే ఉంచాలి."
+    },
+    {
+      "question": "చిన్న code మార్పుకు కూడా dependencies మళ్ళీ install అవడం వల్ల మీ docker build కి చాలా నిమిషాలు పడుతోంది. Dockerfile ని ఎలా సరిచేస్తారు?",
+      "answer": "Inputs మారిన మొదటి instruction వరకు మాత్రమే Docker cache లో ఉన్న layers ని మళ్ళీ వాడుతుంది. Dependencies install చేసే ముందే మొత్తం project ని copy చేస్తే, ఏ code మార్పైనా install దశను invalidate చేస్తుంది. ముందు dependency manifest files ని మాత్రమే copy చేసి, dependencies install చేసి, తర్వాత మిగతా code ని copy చేయండి. అప్పుడు code మార్పులు చివరి layers ని మాత్రమే rebuild చేస్తాయి. .dockerignore file కూడా సంబంధం లేని files cache ని invalidate చేయకుండా ఆపుతుంది."
+    },
+    {
+      "question": "మీరు ఒకే 500 MB image నుండి పది containers నడుపుతున్నారు. Image కోసం అవి 5 GB disk వాడతాయా? ఎందుకు లేదా ఎందుకు కాదు?",
+      "answer": "లేదు. Image layers read-only, ఒకసారి మాత్రమే నిల్వ అవుతాయి; పది containers వాటిని పంచుకుంటాయి. ప్రతి container తన సొంత writable layer ని మాత్రమే జోడిస్తుంది, అందులో ఆ container మార్చినవి లేదా రాసినవి ఉంటాయి. కాబట్టి disk వినియోగం దాదాపు image యొక్క ఒక copy మరియు writable layers మొత్తం (దానితో పాటు logs మరియు volumes). Memory వినియోగం వేరే ప్రశ్న, అది ప్రతి container నడిపే processes మీద ఆధారపడి ఉంటుంది."
+    },
+    {
+      "question": "ఒక container start అయిన కొన్ని సెకన్లకే ఆగిపోతూ ఉంది. మీరు ఎలా పరిశీలిస్తారు?",
+      "answer": "ప్రధాన process నడుస్తున్నంత వరకే container నడుస్తుంది. docker ps -a మరియు docker logs తో exit code మరియు logs చూడండి. సాధారణ కారణాలు: start command లో పొరపాటు, configuration లేదా environment variables లేకపోవడం, చేరుకోలేని dependency, లేదా process background లో నడవడం వల్ల ప్రధాన process ముగిసిపోవడం. Restart policy దాన్ని ఆటోమేటిక్‌గా మళ్ళీ start చేయగలదు, కానీ అది కారణాన్ని సరిచేయదు, crash loop ని దాచవచ్చు."
+    },
+    {
+      "question": "Production మరియు staging రెండూ web:latest నడుపుతున్నాయి, కానీ వేరువేరుగా ప్రవర్తిస్తున్నాయి. ఏమి తప్పు కావచ్చు, దీన్ని ఎలా నివారిస్తారు?",
+      "answer": "latest tag కేవలం మార్చగలిగే ఒక label; ప్రతి environment దాన్ని వేర్వేరు సమయాల్లో pull చేసి ఉండవచ్చు, కాబట్టి వేర్వేరు images నడుపుతూ ఉండవచ్చు. ప్రతి environment నడుపుతున్న image digest చెక్ చేయండి. నివారించడానికి, స్పష్టమైన version tags లేదా digests తో deploy చేయండి, ఒక image ని ఒకసారి build చేసి అదే image ని environments గుండా ముందుకు తీసుకెళ్ళండి, deployments కోసం latest మీద ఆధారపడకండి."
+    }
+  ],
+  "strings": {
+    "node.dockerfile": "Dockerfile",
+    "node.image": "Image web:1.0",
+    "node.registry": "Registry",
+    "node.c1": "Container 1",
+    "node.c2": "Container 2",
+    "state.textFile": "text file",
+    "state.readOnly": "read-only",
+    "state.storage": "image నిల్వ",
+    "state.running": "నడుస్తోంది",
+    "state.notCreated": "ఇంకా లేదు",
+    "state.removed": "తొలగించారు",
+    "note.recipe": "build సూచనలు",
+    "note.layers": "3 layers",
+    "note.stored": "web:1.0 నిల్వ ఉంది",
+    "note.writable": "+ writable layer",
+    "note.oneFile": "1 కొత్త file",
+    "note.fileLost": "file పోయింది",
+    "note.clean": "కొత్తది, file లేదు",
+    "packet.build": "docker build",
+    "packet.push": "docker push",
+    "packet.pull": "docker pull",
+    "packet.run": "docker run",
+    "step.intro": "Dockerfile అనేది build సూచనల text file: ఒక base image నుండి మొదలుపెట్టు, dependencies install చేయి, application code copy చేయి, start command సెట్ చేయి.",
+    "step.build": "docker build సూచనలను పాటించి ఒక image తయారు చేస్తుంది. Files ని మార్చే ప్రతి instruction ఒక layer జోడిస్తుంది.",
+    "step.readonly": "Image ఒక read-only template. ఇంకా ఏదీ నడవడం లేదు, image ఎప్పుడూ మారదు.",
+    "step.push": "వేరే machines వాడుకోవడానికి docker push image ని ఒక registry కి upload చేస్తుంది.",
+    "step.pull": "ఒక server లో, docker pull అదే image ని registry నుండి download చేస్తుంది.",
+    "step.run1": "docker run image నుండి Container 1 ని సృష్టిస్తుంది: image యొక్క read-only layers మరియు పైన ఒక పలుచని writable layer, application process start అవుతుంది.",
+    "step.run2": "మళ్ళీ docker run అదే image నుండి Container 2 ని సృష్టిస్తుంది. రెండు containers image layers ని పంచుకుంటాయి; ప్రతి దానికీ సొంత writable layer ఉంటుంది.",
+    "step.write": "Container 1 ఒక file రాస్తుంది. అది Container 1 యొక్క writable layer లోకి మాత్రమే వెళ్తుంది. Image కి, Container 2 కి ఏమీ కాదు.",
+    "step.remove": "Container 1 ని remove చేశారు. దాని writable layer తొలగించబడింది, కాబట్టి file పోయింది. Image మారలేదు.",
+    "step.fresh": "Image నుండి వచ్చిన కొత్త container file లేకుండా శుభ్రంగా మొదలవుతుంది. నిలవాల్సిన data ని volume లో లేదా బయటి సర్వీస్‌లో ఉంచాలి.",
+    "exp.diskHeading": "Disk space: పంచుకునే image layers",
+    "exp.containers": "ఈ image నుండి containers",
+    "exp.imageSize": "Image పరిమాణం",
+    "exp.writeSize": "ప్రతి container రాసే data",
+    "exp.mb": "{mb} MB",
+    "exp.shared": "Image layers (ఒకసారి నిల్వ, పంచుకుంటాయి)",
+    "exp.writable": "Writable layers (ఒక్కో container కి ఒకటి)",
+    "exp.total": "మొత్తం disk వినియోగం",
+    "exp.fullCopies": "ప్రతి container కి సొంత పూర్తి copy ఉంటే",
+    "exp.saved": "ఈ ఉదాహరణలో image layers పంచుకోవడం వల్ల {mb} MB ఆదా అవుతుంది.",
+    "exp.cacheHeading": "Rebuild: ఏ layers మళ్ళీ వాడబడతాయి?",
+    "exp.change": "మీ project లో ఏమి మారింది?",
+    "exp.change.none": "ఏమీ మారలేదు",
+    "exp.change.code": "Application code",
+    "exp.change.deps": "Dependency list",
+    "exp.change.base": "Base image version",
+    "exp.layer.base": "FROM node:22-slim",
+    "exp.layer.deps": "COPY package*.json + RUN npm ci",
+    "exp.layer.code": "COPY . .",
+    "exp.layerStatus.cached": "Cache నుండి మళ్ళీ వాడింది",
+    "exp.layerStatus.rebuilt": "మళ్ళీ build అయింది",
+    "exp.cacheNote": "కొత్త layer పైన ఉండేలా layers చూపించబడ్డాయి. ఒక layer మారితే, అది మరియు దాని పైన ఉన్న ప్రతి layer మళ్ళీ build అవుతాయి.",
+    "break.restartPolicy": "Restart policy: crash అయిన containers ని మళ్ళీ start చేయి",
+    "break.mountVolume": "కొత్త containers లో data volume mount చేయి",
+    "break.run": "docker run (కొత్త container)",
+    "break.wait": "కొంచెం ఆగండి",
+    "break.reset": "రీసెట్",
+    "break.image": "Image web:1.0",
+    "break.imageUnchanged": "read-only, ఎప్పుడూ మారదు",
+    "break.volume": "Volume app-data:",
+    "break.files": "{count} files",
+    "break.noContainers": "Containers లేవు. Image ఇంకా ఉంది: ఒకటి start చేయడానికి docker run నొక్కండి.",
+    "break.status.running": "నడుస్తోంది",
+    "break.status.exited": "ఆగిపోయింది",
+    "break.usesVolume": "రాసినవి volume కి వెళ్తాయి",
+    "break.layerFiles": "దాని writable layer లో {count} files",
+    "break.restarts": "{count} సార్లు restart అయింది",
+    "break.write": "ఒక file రాయండి",
+    "break.crash": "Crash",
+    "break.start": "docker start",
+    "break.remove": "docker rm",
+    "break.logHeading": "ఏమి జరిగింది",
+    "break.logEmpty": "ఇంకా ఏమీ లేదు.",
+    "break.event.created": "{container} image నుండి ఖాళీ writable layer తో సృష్టించబడింది.",
+    "break.event.createdVolume": "{container} image నుండి volume mount చేసి సృష్టించబడింది (దానిలో ఇప్పటికే {count} files ఉన్నాయి).",
+    "break.event.wroteLayer": "{container} తన సొంత writable layer లో ఒక file రాసింది.",
+    "break.event.wroteVolume": "{container} volume కి ఒక file రాసింది.",
+    "break.event.crashed": "{container} ప్రధాన process crash అయింది. Container ఆగిపోయింది, కానీ files తో సహా ఇంకా ఉంది.",
+    "break.event.started": "{container} మళ్ళీ start అయింది. దాని writable layer మరియు files ఇంకా ఉన్నాయి.",
+    "break.event.autoRestarted": "Restart policy, {container} ని ఆటోమేటిక్‌గా మళ్ళీ start చేసింది.",
+    "break.event.removed": "{container} ని remove చేశారు. దాని writable layer లోని {count} files శాశ్వతంగా తొలగించబడ్డాయి."
+  }
+}
