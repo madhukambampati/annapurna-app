@@ -46,4 +46,5 @@ export const storage: SafeStorage = createSafeStorage(() =>
 export const STORAGE_KEYS = {
   language: 'techvisual.lang',
   progress: 'techvisual.progress.v1',
+  narration: 'techvisual.narration',
 } as const;

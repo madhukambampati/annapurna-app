@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/useI18n';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
 import { LessonSection } from './LessonSection';
+import { ListenButton } from './ListenButton';
 import { SimulationNote } from './SimulationNote';
 import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
@@ -55,11 +56,26 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
         </ol>
       </nav>
 
-      <LessonSection id="analogy" heading={t('section.analogy')} ref={analogyRef}>
+      <LessonSection
+        id="analogy"
+        heading={t('section.analogy')}
+        ref={analogyRef}
+        actions={<ListenButton text={content.analogy.paragraphs.join(' ')} testId="listen-analogy" />}
+      >
         {content.analogy.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
       </LessonSection>
 
-      <LessonSection id="explanation" heading={t('section.explanation')} ref={explanationRef}>
+      <LessonSection
+        id="explanation"
+        heading={t('section.explanation')}
+        ref={explanationRef}
+        actions={
+          <ListenButton
+            text={[...content.explanation.paragraphs, ...(content.explanation.points ?? [])].join(' ')}
+            testId="listen-explanation"
+          />
+        }
+      >
         {content.explanation.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
         {content.explanation.points && (
           <ul className="lesson__points">
