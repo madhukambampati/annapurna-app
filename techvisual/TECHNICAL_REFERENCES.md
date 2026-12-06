@@ -82,6 +82,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 - [Model Context Protocol specification](https://modelcontextprotocol.io/)
 
+### Terraform plan and apply (reviewed 2026-12-06)
+
+- [Terraform documentation: the core workflow](https://developer.hashicorp.com/terraform/intro/core-workflow)
+- [Terraform documentation: state](https://developer.hashicorp.com/terraform/language/state)
+- [Terraform documentation: refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+- [OpenTofu documentation](https://opentofu.org/docs/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

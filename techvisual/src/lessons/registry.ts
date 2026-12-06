@@ -155,6 +155,17 @@ export const LESSONS: readonly LessonEntry[] = [
     prerequisites: ['how-llms-work'],
     tags: ['agents', 'tool calling', 'function calling', 'react', 'prompt injection', 'guardrails', 'agentic ai'],
   },
+  {
+    id: 'terraform-plan-apply',
+    topic: 'iac',
+    slug: 'terraform-plan-apply',
+    title: 'Terraform plan and apply',
+    summary: 'Read a plan like a reviewer: creates, in-place updates, replacements and destroys. Then lose the state and race two applies.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['terraform', 'infrastructure as code', 'state', 'plan', 'apply', 'drift', 'moved block', 'opentofu'],
+  },
 ];
 
 export function findLesson(id: string | undefined): LessonEntry | undefined {

@@ -7,6 +7,7 @@ export type LessonComponent = ComponentType<{ content: LessonContent }>;
 export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>> = {
   'how-llms-work': lazy(() => import('./how-llms-work/Lesson')),
   rag: lazy(() => import('./rag/Lesson')),
+  'terraform-plan-apply': lazy(() => import('./terraform-plan-apply/Lesson')),
   'ai-agent-loop': lazy(() => import('./ai-agent-loop/Lesson')),
   'linked-list': lazy(() => import('./linked-list/Lesson')),
   'stack-and-queue': lazy(() => import('./stack-and-queue/Lesson')),

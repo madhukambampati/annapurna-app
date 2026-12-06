@@ -14,6 +14,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'load-balancing',
   'docker-image-vs-container',
   'kubernetes-node-failure',
+  'terraform-plan-apply',
   'how-llms-work',
   'rag',
   'ai-agent-loop',

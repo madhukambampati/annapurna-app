@@ -83,7 +83,9 @@ describe('sitemap and robots', () => {
 
 describe('legacy redirects', () => {
   it('every old /en/<lesson> URL redirects permanently to the new lesson URL', () => {
-    for (const l of LESSONS) expect(redirects).toMatch(new RegExp(`^/en/${l.id}\\s+${lessonPath(l)}\\s+301$`, 'm'));
+    // Only lessons published before the move to language-free URLs had /en/ addresses.
+    const legacy = ['load-balancing', 'open-a-website', 'docker-image-vs-container', 'kubernetes-node-failure', 'api-testing', 'classes-and-objects', 'hashing', 'stack-and-queue', 'linked-list', 'how-llms-work', 'rag', 'ai-agent-loop'];
+    for (const l of LESSONS.filter((x) => legacy.includes(x.id))) expect(redirects).toMatch(new RegExp(`^/en/${l.id}\\s+${lessonPath(l)}\\s+301$`, 'm'));
   });
 });
 

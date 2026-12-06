@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **12**. Planned lessons (not built, shown as "Planned" on the site): **84**. Labs: **6** published, **0** planned.
+Published lessons: **13**. Planned lessons (not built, shown as "Planned" on the site): **83**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -101,7 +101,11 @@ Planned: Regions and availability zones (beginner); Virtual networks, subnets an
 
 Describe infrastructure in files, review it like code, and let tools like Terraform create it.
 
-Planned: Terraform plan and apply (beginner); Terraform state and locking (intermediate); Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
+Published:
+
+- [Terraform plan and apply](/learn/iac/terraform-plan-apply) — beginner, 25 min
+
+Planned: Terraform state and locking (intermediate); Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
 
 ### CI/CD & DevOps (`/learn/cicd`)
 

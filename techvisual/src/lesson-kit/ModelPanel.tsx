@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { RadioGroup, Slider, Toggle } from './controls';
+import { EventLog } from './EventLog';
+import { initialInputs, type Inputs, type PanelModel } from './model';
+import type { PanelProps } from './StandardLesson';
+import type { TextFn } from './text';
+
+const cell = (text: TextFn, c: string | number) => (typeof c === 'string' && c.startsWith('@') ? text(c.slice(1)) : String(c));
+
+/** Renders any PanelModel: controls, metrics, optional table, status line and events. */
+export function ModelPanel({ model, text, onInteract }: PanelProps & { model: PanelModel }) {
+  const [inputs, setInputs] = useState<Inputs>(() => initialInputs(model));
+  const set = (id: string, v: Inputs[string]) => {
+    setInputs((x) => ({ ...x, [id]: v }));
+    onInteract();
+  };
+  const o = model.evaluate(inputs);
+  const t = model.testId;
+
+  return (
+    <div className="experiment model-panel" data-testid={t}>
+      <div className="experiment__controls">
+        {model.controls.map((c) => {
+          if (c.kind === 'slider') {
+            return (
+              <Slider
+                key={c.id}
+                label={text(c.labelKey)}
+                value={inputs[c.id] as number}
+                min={c.min}
+                max={c.max}
+                step={c.step ?? 1}
+                {...(c.unitKey ? { valueText: text(c.unitKey, { value: inputs[c.id] as number }) } : {})}
+                onChange={(v) => set(c.id, v)}
+                testId={`${t}-${c.id}`}
+              />
+            );
+          }
+          if (c.kind === 'choice') {
+            return (
+              <RadioGroup
+                key={c.id}
+                legend={text(c.labelKey)}
+                name={`${t}-${c.id}`}
+                value={inputs[c.id] as string}
+                options={c.options.map((op) => ({ value: op.value, label: text(op.labelKey) }))}
+                onChange={(v) => set(c.id, v)}
+              />
+            );
+          }
+          return <Toggle key={c.id} label={text(c.labelKey)} checked={inputs[c.id] as boolean} onChange={(v) => set(c.id, v)} testId={`${t}-${c.id}`} />;
+        })}
+      </div>
+      <div className="experiment__results">
+        <dl className="model-metrics" data-testid={`${t}-metrics`}>
+          {o.metrics.map((m) => (
+            <div key={m.labelKey} className={`model-metric${m.tone ? ` model-metric--${m.tone}` : ''}`}>
+              <dt>{text(m.labelKey)}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {o.table && (
+          <div className="table-scroll">
+            <table className="model-table" data-testid={`${t}-table`}>
+              <thead>
+                <tr>
+                  {o.table.headKeys.map((k) => (
+                    <th key={k} scope="col">
+                      {text(k)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {o.table.rows.map((r, i) => (
+                  <tr key={i} className={r.tone ? `is-${r.tone}` : undefined}>
+                    {r.cells.map((c, j) => (j === 0 ? <th key={j} scope="row">{cell(text, c)}</th> : <td key={j}>{cell(text, c)}</td>))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className={`status-line status-line--${o.status}`} role="status" data-testid={`${t}-status`} data-status={o.statusKey}>
+          {text(o.statusKey, o.vars)}
+        </p>
+        {o.events && (
+          <EventLog
+            heading={text('model.events')}
+            empty={text('model.noEvents')}
+            testId={`${t}-events`}
+            items={o.events.map((e, i) => ({ key: String(i), type: e.key, tone: e.tone, text: text(e.key, e.vars) }))}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

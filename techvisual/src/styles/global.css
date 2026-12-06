@@ -526,3 +526,19 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .animated-diagram__zoom { width: 100%; }
 .animated-diagram:fullscreen { overflow: auto; padding: 1.5rem; background: var(--surface); }
 .animated-diagram:fullscreen .animated-diagram__canvas { max-height: 75vh; }
+
+/* Declarative model panels */
+.model-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; }
+.model-metric { background: var(--muted-bg); border-radius: 8px; padding: 0.5rem 0.65rem; border-left: 4px solid var(--border); }
+.model-metric dt { font-size: 0.82rem; color: var(--text-muted); }
+.model-metric dd { margin: 0.15rem 0 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.model-metric--ok { border-left-color: var(--ok-strong); }
+.model-metric--warn { border-left-color: var(--warn-strong); }
+.model-metric--bad { border-left-color: var(--bad-strong); }
+.model-metric--info { border-left-color: var(--accent); }
+.table-scroll { overflow-x: auto; }
+.model-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.model-table th, .model-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); }
+.model-table tr.is-bad { background: var(--bad-soft); }
+.model-table tr.is-warn { background: var(--warn-soft); }
+.model-table tr.is-ok { background: var(--ok-soft); }

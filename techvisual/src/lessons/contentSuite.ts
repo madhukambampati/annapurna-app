@@ -3,6 +3,7 @@ import { diagramContentKeys, validateDiagram, type DiagramConfig } from '../engi
 import { stringKeyDiff, validateLessonContent } from '../content/validate';
 import type { LessonContent } from '../content/schema';
 import { placeholders } from '../i18n/format';
+import { modelKeys, modelProblems, type PanelModel } from '../lesson-kit/model';
 
 /**
  * Standard content checks for a lesson (used from each lesson's content.test.ts):
@@ -18,15 +19,23 @@ export function lessonContentSuite(opts: {
   te?: unknown;
   /** Keys the panels build dynamically (e.g. `exp.status.${status}`) and so must exist. */
   requiredKeys?: string[];
+  /** Declarative panels: their keys are required and their structure is checked. */
+  models?: PanelModel[];
 }) {
   const en = opts.en as LessonContent;
   const te = opts.te as LessonContent | undefined;
-  const panelKeys = Object.keys(en.strings).filter((k) => k.startsWith('exp.') || k.startsWith('break.'));
+  const panelKeys = [...Object.keys(en.strings).filter((k) => k.startsWith('exp.') || k.startsWith('break.')), ...(opts.models ?? []).flatMap(modelKeys)];
 
   describe(`${opts.id} content`, () => {
     it('diagram is valid', () => {
       expect(validateDiagram(opts.diagram)).toEqual([]);
     });
+
+    for (const m of opts.models ?? []) {
+      it(`panel ${m.testId} is well formed and deterministic`, () => {
+        expect(modelProblems(m)).toEqual([]);
+      });
+    }
 
     for (const [lang, content] of te ? ([['en', en], ['te', te]] as const) : ([['en', en]] as const)) {
       it(`${lang} content is complete`, () => {
