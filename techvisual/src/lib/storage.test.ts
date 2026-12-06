@@ -12,7 +12,7 @@ describe('createSafeStorage', () => {
     const s = createSafeStorage(() => window.localStorage);
     expect(s.set('k', 'v')).toBe(true);
     expect(s.get('k')).toBe('v');
-    s.remove('k');
+    expect(s.remove('k')).toBe(true);
     expect(s.get('k')).toBeNull();
   });
 
@@ -20,7 +20,7 @@ describe('createSafeStorage', () => {
     const s = createSafeStorage(() => throwing);
     expect(s.get('k')).toBeNull();
     expect(s.set('k', 'v')).toBe(false);
-    expect(() => s.remove('k')).not.toThrow();
+    expect(s.remove('k')).toBe(false);
   });
 
   it('copes with storage being absent', () => {

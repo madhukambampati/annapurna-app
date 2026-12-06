@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
+import { LEARNING_PAGES } from '../src/learning/catalogue';
 import { LESSONS } from '../src/lessons/registry';
 
 const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
-const PAGES = PUBLISHED_LANGUAGES.flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]);
+const PAGES = [
+  ...PUBLISHED_LANGUAGES.flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]),
+  LEARNING_PAGES.careers.path, LEARNING_PAGES.qa.path, LEARNING_PAGES.incident.path, LEARNING_PAGES.project.path,
+];
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-level checks run once');
@@ -13,7 +17,7 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
       const res = await request.get(path);
       expect(res.status()).toBe(200);
       const html = await res.text();
-      const lang = path.split('/')[1];
+      const lang = path.startsWith('/te') ? 'te' : 'en';
       expect(html).toContain(`<html lang="${lang}">`);
       expect(html).toMatch(/<title>[^<]*TechVisual[^<]*<\/title>/);
       expect(html.match(/name="description"/g)).toHaveLength(1);

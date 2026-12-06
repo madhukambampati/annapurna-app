@@ -5,9 +5,10 @@ import { I18nProvider } from '../i18n/I18nProvider';
 import { DEFAULT_LANG, isLang, isPublishedLang } from '../i18n/languages';
 import { storeLang, switchLangInPath } from '../i18n/preference';
 
-export default function LangLayout() {
-  const { lang } = useParams();
-  const { pathname } = useLocation();
+export default function LangLayout({ english = false }: { english?: boolean }) {
+  const params = useParams();
+  const lang = english ? DEFAULT_LANG : params.lang;
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     if (isPublishedLang(lang)) storeLang(lang);
@@ -15,8 +16,15 @@ export default function LangLayout() {
 
   // Move focus to the top on navigation so keyboard and screen-reader users start at the new page.
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, hash]);
 
   // A known but unpublished language (Telugu, for now) goes to the same page in English.
   if (isLang(lang) && !isPublishedLang(lang)) return <Navigate to={switchLangInPath(pathname, DEFAULT_LANG)} replace />;

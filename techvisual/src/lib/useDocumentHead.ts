@@ -9,6 +9,7 @@ export interface HeadOptions {
   /** Path without the language prefix, e.g. "/load-balancing" or "" for home. */
   path: string;
   noindex?: boolean;
+  canonicalPath?: string;
 }
 
 /**
@@ -16,12 +17,12 @@ export interface HeadOptions {
  * static HTML for every route (scripts/prerender.mjs), marked data-managed so
  * they are replaced here rather than duplicated.
  */
-export function useDocumentHead({ title, description, lang, path, noindex }: HeadOptions) {
+export function useDocumentHead({ title, description, lang, path, noindex, canonicalPath }: HeadOptions) {
   useEffect(() => {
     document.title = title;
     document.documentElement.lang = LANGUAGE_TAGS[lang];
     const slug = path.replace(/^\//, '') || undefined;
-    const tags = headTags({ title, description, lang, slug, noindex }, __SITE_URL__);
+    const tags = headTags({ title, description, lang, slug: canonicalPath ? undefined : slug, noindex, canonicalPath }, __SITE_URL__);
     document.head.querySelectorAll('[data-managed]').forEach((el) => el.remove());
     for (const tag of tags) {
       const el = document.createElement(tag.tag);
@@ -36,5 +37,5 @@ export function useDocumentHead({ title, description, lang, path, noindex }: Hea
       el.dataset.managed = '';
       document.head.appendChild(el);
     }
-  }, [title, description, lang, path, noindex]);
+  }, [title, description, lang, path, noindex, canonicalPath]);
 }

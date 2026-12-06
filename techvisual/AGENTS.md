@@ -5,7 +5,7 @@ Instructions for AI agents and human contributors.
 ## Read first
 - `REQUIREMENTS.md` — scope and rules (source of truth)
 - `ARCHITECTURE.md` — code layout and layering rules
-- `CONTENT_GUIDE.md` — how to write lessons in English and Telugu
+- `CONTENT_STANDARDS.md` and `CONTENT_GUIDE.md` — content quality, publication, and localization
 - `ROADMAP.md` — phases and acceptance criteria
 - `DEPLOYMENT.md` — Cloudflare Pages settings and go-live checklist (never deploy without owner approval)
 
@@ -25,12 +25,21 @@ npm run og-images      # regenerate public/og/*.jpg after title/summary changes
 All four checks (lint, typecheck, test, test:e2e) must pass before a change is done.
 
 ## Hard rules
-- **Scope:** only the 12 lessons in `REQUIREMENTS.md`. Do not add lessons, categories with pages,
-  or features outside `REQUIREMENTS.md` without owner approval.
-- **Phases:** finish one phase, summarise (what was built, test results, open
-  questions), then wait for owner approval. Never deploy without approval.
-- **No spending:** no domains, subscriptions, paid APIs or infrastructure.
-- **No ads, sponsor logos, affiliate links, cookies or third-party scripts.**
+- **Free core:** free browser-only learning, no required account, lesson paywall,
+  credits, paid inference, application backend, or cloud database. Prefer existing
+  engines and local compute. Never initiate spending or upgrade a service automatically.
+- **Phases:** complete and verify usable learning workflows before expanding the
+  catalogue. Continue routine phases autonomously. Obtain owner approval for
+  public deployment, spending, major architecture changes, destructive Git
+  operations, and external account changes. Keep work inside `techvisual/`.
+- **Privacy:** keep private learning data on-device. No custom telemetry, ad
+  tracking, session recording, or model download without explicit consent.
+  The approved traffic analytics design uses only Cloudflare Web Analytics.
+  Sponsor placements require explicit owner activation.
+- **Release quality:** original, sourced content, truthful coverage, deterministic
+  results where appropriate, and fresh validation evidence in `PROGRESS.md`.
+  Keep incomplete features labelled as planned and require release gates in
+  `RELEASE_CHECKLIST.md`.
 - **No hard-coded user-facing text** in components: use `t('key')` (UI) or the
   lesson's content file. Add keys to both `en.json` and `te.json`.
 - **Telugu files** stay `"machine-drafted, needs owner review"` until the owner

@@ -6,7 +6,7 @@
 export interface SafeStorage {
   get(key: string): string | null;
   set(key: string, value: string): boolean;
-  remove(key: string): void;
+  remove(key: string): boolean;
 }
 
 export function createSafeStorage(getStore: () => Storage | undefined): SafeStorage {
@@ -30,9 +30,12 @@ export function createSafeStorage(getStore: () => Storage | undefined): SafeStor
     },
     remove(key) {
       try {
-        getStore()?.removeItem(key);
+        const store = getStore();
+        if (!store) return false;
+        store.removeItem(key);
+        return true;
       } catch {
-        /* ignore */
+        return false;
       }
     },
   };
@@ -46,5 +49,6 @@ export const storage: SafeStorage = createSafeStorage(() =>
 export const STORAGE_KEYS = {
   language: 'techvisual.lang',
   progress: 'techvisual.progress.v1',
+  learning: 'techvisual.learning.v1',
   narration: 'techvisual.narration',
 } as const;

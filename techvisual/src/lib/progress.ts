@@ -27,6 +27,7 @@ export function parseProgress(raw: string | null): ProgressData {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
   const out: ProgressData = {};
   for (const [lessonId, value] of Object.entries(data as Record<string, unknown>)) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lessonId)) continue;
     if (!value || typeof value !== 'object') continue;
     const v = value as Record<string, unknown>;
     const sections = Array.isArray(v.sections) ? [...new Set(v.sections.filter(isSection))] : [];

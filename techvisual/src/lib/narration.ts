@@ -16,12 +16,12 @@ export interface VoiceLike {
 
 /**
  * Best voice for a language: an exact base-language match is required.
- * Prefer voices on the device (they work offline), then the browser default,
+ * Use only on-device voices (they work offline), then prefer the browser default,
  * then common English accents in a stable order.
  */
 export function pickVoice<V extends VoiceLike>(voices: readonly V[], lang: string): V | null {
   const base = lang.toLowerCase().split('-')[0];
-  const matching = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').split('-')[0] === base);
+  const matching = voices.filter((v) => v.localService && v.lang.toLowerCase().replace('_', '-').split('-')[0] === base);
   if (matching.length === 0) return null;
   const accent = (v: V) => {
     const order = ['en-us', 'en-gb', 'en-in', 'en-au'];
@@ -29,7 +29,7 @@ export function pickVoice<V extends VoiceLike>(voices: readonly V[], lang: strin
     return i === -1 ? order.length : i;
   };
   return [...matching].sort(
-    (a, b) => Number(b.localService) - Number(a.localService) || Number(b.default) - Number(a.default) || accent(a) - accent(b),
+    (a, b) => Number(b.default) - Number(a.default) || accent(a) - accent(b),
   )[0]!;
 }
 
@@ -52,7 +52,7 @@ function voicesSnapshot(): SpeechSynthesisVoice[] {
   const next = synth()?.getVoices() ?? [];
   // Some browsers return fresh objects on every call; compare by identity fields
   // so React sees a stable snapshot until the voice list really changes.
-  const same = (a: SpeechSynthesisVoice, b: SpeechSynthesisVoice | undefined) => !!b && a.name === b.name && a.lang === b.lang;
+  const same = (a: SpeechSynthesisVoice, b: SpeechSynthesisVoice | undefined) => !!b && a.name === b.name && a.lang === b.lang && a.localService === b.localService && a.default === b.default;
   if (next.length !== cachedVoices.length || next.some((v, i) => !same(v, cachedVoices[i]))) cachedVoices = next;
   return cachedVoices;
 }
@@ -83,7 +83,7 @@ export function stopSpeaking() {
  */
 export function speak(id: symbol, text: string, voice: SpeechSynthesisVoice, onDone?: () => void) {
   const s = synth();
-  if (!s) return;
+  if (!s || !voice.localService) return;
   s.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;

@@ -23,6 +23,7 @@ export interface HeadData {
   lang: Lang;
   slug?: string;
   noindex?: boolean;
+  canonicalPath?: string;
 }
 
 export type HeadTag =
@@ -30,8 +31,8 @@ export type HeadTag =
   | { tag: 'link'; rel: string; href: string; hreflang?: string };
 
 /** Every meta and link tag a page needs, with absolute URLs on `origin`. */
-export function headTags({ title, description, lang, slug, noindex }: HeadData, origin: string): HeadTag[] {
-  const url = (l: Lang) => `${origin}${pagePath(l, slug)}`;
+export function headTags({ title, description, lang, slug, noindex, canonicalPath }: HeadData, origin: string): HeadTag[] {
+  const url = (l: Lang) => `${origin}${canonicalPath ?? pagePath(l, slug)}`;
   const meta = (attr: 'name' | 'property', key: string, content: string): HeadTag => ({ tag: 'meta', attr, key, content });
   const tags: HeadTag[] = [
     meta('name', 'description', description),
@@ -52,7 +53,7 @@ export function headTags({ title, description, lang, slug, noindex }: HeadData, 
     ...tags,
     { tag: 'link', rel: 'canonical', href: url(lang) },
     // hreflang alternates only make sense when more than one language is published.
-    ...(PUBLISHED_LANGUAGES.length < 2
+    ...(canonicalPath || PUBLISHED_LANGUAGES.length < 2
       ? []
       : [
           ...PUBLISHED_LANGUAGES.map((l): HeadTag => ({ tag: 'link', rel: 'alternate', href: url(l), hreflang: LANGUAGE_TAGS[l] })),

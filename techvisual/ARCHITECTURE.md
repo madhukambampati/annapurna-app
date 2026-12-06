@@ -3,7 +3,7 @@
 ## Overview
 
 A static single-page app (React 19 + TypeScript + Vite), deployable to
-Cloudflare Pages. No backend, no cookies, no third-party scripts.
+Cloudflare Pages. The application requires no backend or cookies. Cloudflare Pages analytics is an owner-configured deployment option.
 
 ```
 techvisual/
@@ -115,7 +115,7 @@ implementation for lessons 2–5.
 
 `src/lib/narration.ts` wraps the Web Speech API (`speechSynthesis`):
 
-- `useVoice(lang)` picks a voice for the page language (on-device voices first)
+- `useVoice(lang)` picks a voice for the page language (on-device voices only)
   and re-reads the list on `voiceschanged`; `null` means narration is hidden.
 - One speaker at a time across the page (`speak`, `stopSpeaking`, `useSpeaker`).
 - `AnimatedDiagram` speaks the current step's description once the learner has
@@ -184,3 +184,22 @@ throws. No cookies are set.
 
 CI: `.github/workflows/techvisual-ci.yml` (repo root) runs lint, type check,
 unit and E2E tests on every push/PR touching `techvisual/`.
+
+## Career learning
+
+`src/learning/catalogue.ts` defines the public career and scenario paths and the
+QA lesson sequence. The language-prefixed lesson URLs remain canonical.
+Career, incident, and dashboard code is lazy-loaded. Public career, incident and project
+pages use the same static metadata and sitemap pipeline as the lesson library.
+The dashboard is excluded from the sitemap and marked noindex.
+
+`qaRelease.ts` reuses the API lesson's deterministic test suite for diagnosis,
+candidate changes and release validation. `learningProgress.ts` uses the shared
+safe-storage wrapper with key `techvisual.learning.v1`; the existing lesson progress
+key keeps its schema. A bounded versioned backup covers both records. No account,
+network requests or simulation infrastructure are required by these features.
+
+The checkout project applies the same pricing model to bounded learner-authored
+fixtures and checks that the control passes and the regression is detected.
+The downloadable starter is an optional standalone Node.js test file.
+Private test case inputs remain in page memory.

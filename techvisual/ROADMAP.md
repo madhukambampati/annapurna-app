@@ -1,7 +1,23 @@
-# TechVisual — Roadmap
+# TechVisual roadmap
 
-After each phase: summarise what was built, test results and open questions,
-then **wait for owner approval** before starting the next phase.
+The phases below carry forward the published visual-learning platform. Run the
+relevant tests in each phase and update PROGRESS.md before moving on. Public
+deployment and expenditure require owner approval.
+
+| Phase | Scope and acceptance |
+| --- | --- |
+| 0–1 | Audit branch and deployment, reproduce baseline, preserve existing routes, add career navigation and local progress compatibility. |
+| 2–4 | Finish a QA module from prerequisite to incident and validation. Extend to original Playwright projects, test data, CI, workplace and assessment rubrics before opening more incomplete paths. |
+| 5–6 | Build DevOps, Cloud, AI and Agentic AI tracks with prerequisite foundations, deterministic labs and technically accurate behavior. |
+| 7–9 | Publish production incidents, simulated workplace roles and state-aware command sets, then portfolio projects with measurable verification. |
+| 10–12 | Publish interview banks, assessments, comparisons and local dashboard and completion features. |
+| 13–14 | Expand remaining tracks after initial-track QA. Benchmark optional local models with device and privacy gates. |
+| 15–16 | Validate deployment-specific analytics, SEO, sponsor and companion links. Add offline functionality and verify mobile resource budgets. |
+| 17–18 | Perform release QA and prepare the existing static deployment for owner approval. |
+
+## Historical visual lesson phases
+
+The phase numbers below refer to the original visual lessons programme.
 
 ## Phase 1 — Foundations ✅ (approved)
 

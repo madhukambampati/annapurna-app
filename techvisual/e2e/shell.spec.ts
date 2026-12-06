@@ -65,8 +65,9 @@ test('unknown pages show a not-found page', async ({ page }) => {
 test('skip link moves focus to the main content', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard check runs on desktop');
   await page.goto('/en');
-  await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skip).toBeAttached();
+  await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();

@@ -26,11 +26,14 @@ describe('head tags', () => {
 describe('prerendered pages', () => {
   const pages = prerenderPages(ORIGIN);
 
-  it('cover the home page and every published lesson, in English only', () => {
+  it('cover the home, published lessons and public learning pages in English only', () => {
     const published = LESSONS.filter((l) => l.status === 'published');
-    expect(pages).toHaveLength(1 + published.length);
+    expect(pages).toHaveLength(5 + published.length);
     expect(pages.map((p) => p.file)).toContain('en/kubernetes-node-failure.html');
     expect(pages.map((p) => p.file)).toContain('en.html');
+    expect(pages.map((p) => p.file)).toContain('career-paths/qa-automation.html');
+    expect(pages.map((p) => p.file)).toContain('troubleshooting/checkout-total-regression.html');
+    expect(pages.map((p) => p.file)).not.toContain('my-learning.html');
     expect(pages.some((p) => p.lang === 'te')).toBe(false);
   });
 
@@ -80,6 +83,12 @@ describe('Cloudflare _headers', () => {
     expect(file).not.toContain('unsafe-inline');
     expect(file).toContain("frame-ancestors 'none'");
     expect(file).toMatch(/\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  });
+
+  it('allows only the official script and same-origin reports for Pages analytics', () => {
+    const file = headersFile([], true);
+    expect(file).toContain("script-src 'self' https://static.cloudflareinsights.com/beacon.min.js;");
+    expect(file).toContain("connect-src 'self';");
   });
 
   it('every header line is indented under a path and short enough', () => {

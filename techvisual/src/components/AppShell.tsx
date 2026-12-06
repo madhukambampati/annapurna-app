@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
+import { LEARNING_PAGES } from '../learning/catalogue';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -22,6 +23,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </svg>
             <span className="brand__name">{t('site.name')}</span>
           </Link>
+          <nav className="platform-nav" aria-label={t('nav.primary')}>
+            <Link to={LEARNING_PAGES.careers.path}>{t('nav.careers')}</Link>
+            <Link to={`/${lang}#lessons-heading`}>{t('nav.technologies')}</Link>
+            <Link to={LEARNING_PAGES.dashboard.path}>{t('nav.myLearning')}</Link>
+          </nav>
           <LanguageSwitcher />
         </div>
       </header>

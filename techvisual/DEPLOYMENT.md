@@ -10,7 +10,7 @@
 
 | File | Purpose |
 |---|---|
-| `en.html`, `te.html`, `en/<lesson>.html`, `te/<lesson>.html` | Prerendered pages (12) with their own title, description, canonical, hreflang, OG tags and a no-JavaScript fallback |
+| `en.html`, `en/<lesson>.html`, career and scenario HTML | Prerendered pages with their own title, description, canonical, hreflang, OG tags and a no-JavaScript fallback |
 | `index.html` | SPA fallback for any other path (`noindex,follow`) |
 | `assets/*` | Content-hashed JS, CSS, fonts and lesson content chunks |
 | `og/*.jpg` | Social preview images |
@@ -65,23 +65,18 @@ search results.
 
 ## Before going live: checklist
 
-- [ ] Owner has reviewed and approved the Telugu text (change each file's
-      `_meta.status` only after approval).
 - [ ] `SITE_URL` is set to the real origin.
 - [ ] CI is green on the commit being deployed.
-- [ ] After the first deploy: open `/`, `/en`, `/te`, a lesson in each language,
+- [ ] After the first deploy: open `/`, `/en`, `/te`, a lesson and career path,
       `/sitemap.xml`, `/robots.txt`; check the response headers in the browser's
       developer tools; share one lesson link in a chat app to see its preview.
 - [ ] Optionally submit `sitemap.xml` in Google Search Console (free).
 
-## Optional: cookieless analytics (needs owner approval)
+## Required production analytics
 
-Not enabled. If the owner approves, Cloudflare Web Analytics is free and
-cookieless. Enabling it adds a Cloudflare script, so the CSP in
-`src/seo/pages.ts` (`contentSecurityPolicy`) must be extended to allow that
-script and its reporting endpoint. Check the exact hosts in Cloudflare's
-documentation at that time, update the privacy line in the footer and
-`REQUIREMENTS.md`, and keep the security-headers e2e test passing.
+The static build supports Cloudflare Pages automatic analytics injection.
+Follow [ANALYTICS_SETUP.md](ANALYTICS_SETUP.md) to configure and validate
+production. Default builds have no analytics CSP exception or beacon.
 
 ## Custom domain (later, optional)
 

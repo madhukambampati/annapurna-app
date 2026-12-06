@@ -1,3 +1,4 @@
+import { LEARNING_PAGES } from '../learning/catalogue';
 import { PUBLISHED_LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
 import { UI_MESSAGES, type MessageKey } from '../i18n/messages';
 import type { LessonContent } from '../content/schema';
@@ -78,10 +79,28 @@ function lessonPage(id: string, category: Parameters<typeof categoryKey>[0], lan
 
 /** All indexable pages: the home page and every published lesson, in each published language. */
 export function prerenderPages(origin: string): PrerenderPage[] {
-  return PUBLISHED_LANGUAGES.flatMap((lang) => [
+  const lessons = PUBLISHED_LANGUAGES.flatMap((lang) => [
     homePage(lang, origin),
     ...published().map((l) => lessonPage(l.id, l.category, lang, origin)),
   ]);
+  const publicLearning = [LEARNING_PAGES.careers, LEARNING_PAGES.qa, LEARNING_PAGES.incident, LEARNING_PAGES.project];
+  return [...lessons, ...publicLearning.map((page): PrerenderPage => {
+    const heading = tx('en', page.title);
+    const title = pageTitle(heading, tx('en', 'site.name'));
+    const description = tx('en', page.description);
+    return {
+      path: page.path,
+      file: `${page.path.slice(1)}.html`,
+      lang: 'en',
+      htmlLang: 'en',
+      title,
+      tags: headTags({ title, description, lang: 'en', canonicalPath: page.path }, origin),
+      noscriptHtml: `<main class="noscript"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>` +
+        `<ul>${publicLearning.filter((link) => link !== page).map((link) =>
+          `<li><a href="${link.path}">${escapeHtml(tx('en', link.title))}</a></li>`).join('')}</ul>` +
+        `<p>${escapeHtml(tx('en', 'noscript.note'))}</p></main>`,
+    };
+  })];
 }
 
 export function sitemapXml(origin: string): string {
@@ -166,10 +185,10 @@ export function ogCards(): OgCard[] {
 }
 
 /** Content-Security-Policy for the whole site. `styleHashes` allow the inlined stylesheet. */
-export function contentSecurityPolicy(styleHashes: readonly string[]): string {
+export function contentSecurityPolicy(styleHashes: readonly string[], pagesAnalytics = false): string {
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self'${pagesAnalytics ? ' https://static.cloudflareinsights.com/beacon.min.js' : ''}`,
     `style-src 'self'${styleHashes.map((h) => ` '${h}'`).join('')}`,
     "img-src 'self' data:",
     "font-src 'self'",
@@ -185,10 +204,10 @@ export function contentSecurityPolicy(styleHashes: readonly string[]): string {
  * Cloudflare Pages `_headers` file: security headers for every path and
  * long-lived caching for content-hashed build assets.
  */
-export function headersFile(styleHashes: readonly string[]): string {
+export function headersFile(styleHashes: readonly string[], pagesAnalytics = false): string {
   return [
     '/*',
-    `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes)}`,
+    `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes, pagesAnalytics)}`,
     '  X-Frame-Options: DENY',
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',

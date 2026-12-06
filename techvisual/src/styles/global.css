@@ -485,3 +485,38 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .agent-trace__step--missing { border-color: var(--warn); background: var(--warn-soft); }
 .agent-trace__step--limit { border-color: var(--bad); background: var(--bad-soft); }
 .agent-trace__step--limit .agent-trace__label::before { content: ''; }
+
+/* Career navigation, catalogue filters, assessments and local learning data. */
+.platform-nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.platform-nav a, .platform-button {
+  display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600;
+}
+.platform-button {
+  border: 1px solid var(--accent); border-radius: 0.5rem; padding: 0.45rem 0.85rem;
+  color: var(--accent-text); background: var(--accent); font-family: inherit;
+  font-size: 1rem; text-decoration: none; cursor: pointer;
+}
+.platform-button:disabled { color: var(--text-muted); background: var(--surface); border-color: var(--border); cursor: default; }
+.platform-search { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1rem; }
+.platform-search label, .platform-backup label { display: grid; gap: 0.25rem; font-weight: 600; }
+.platform-search input, .platform-search select, .platform-backup input {
+  min-height: 2.75rem; max-width: 100%; font: inherit;
+}
+.platform-search input, .platform-search select {
+  border: 1px solid var(--text-muted); border-radius: 0.4rem; padding: 0.35rem 0.6rem;
+  background: var(--surface); color: var(--text);
+}
+.platform-options { margin: 0 0 1rem; padding: 0.5rem; min-width: 0; border: 1px solid var(--border); }
+.platform-options label { display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; }
+.platform-options input { flex: none; }
+.roadmap-list li { padding: 0.5rem 0; }
+.roadmap-list li p { margin: 0.25rem 0; }
+.roadmap-list .badge { margin-inline-start: 0.5rem; }
+.platform-backup > * { margin-block: 0.75rem; }
+.lesson details > summary { cursor: pointer; min-height: 2.75rem; padding-block: 0.5rem; }
+.project-cases li { padding-block: 0.2rem; }
+.project-cases button {
+  min-height: 2.75rem; min-width: 2.75rem; margin-inline-start: 0.5rem;
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 0.4rem; cursor: pointer;
+}

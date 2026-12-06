@@ -1,8 +1,8 @@
 # TechVisual — Requirements
 
-Source of truth for scope. Changes need owner approval.
+The owner-approved scope is the phased career-learning platform. The table below records the published baseline. [ROADMAP.md](ROADMAP.md) sequences the implementation and [PROGRESS.md](PROGRESS.md) records actual coverage.
 
-## 1. MVP scope (do not expand)
+## 1. Published lesson baseline
 
 Exactly twelve lessons: the five MVP lessons, four programming basics lessons
 the owner added on 2026-12-04, and three AI lessons the owner added on
@@ -24,12 +24,14 @@ the owner added on 2026-12-04, and three AI lessons the owner added on
 | 12 | The AI agent loop | AI & Agentic AI | `ai-agent-loop` |
 
 Other categories (currently Cloud, Databases, Security) appear on the home page
-as **"Coming soon" only** — no links, no lesson pages. No lesson outside this
-list is built without owner approval.
+as **"Coming soon"** until substantive lessons are available. The owner-approved
+roadmap governs expansion.
 
 ## 2. Functional requirements
 
-### FR-1 Lesson structure (every lesson, every published language)
+### FR-1 Retained six-part lesson structure
+
+The expanded lesson standard is in [CONTENT_STANDARDS.md](CONTENT_STANDARDS.md).
 1. Real-life analogy
 2. Technical explanation
 3. Animated diagram with **play, pause, step forward, step back, restart**, and a
@@ -67,7 +69,8 @@ list is built without owner approval.
   has no voice for the page language, the controls are hidden.
 
 ### FR-5 Progress
-- Section completion and last visit per lesson, stored in `localStorage` only.
+- Store section completion, last visits, selected path and scenario completion locally.
+- Provide bounded JSON backup, restore and reset without an account.
 - All storage access wrapped in try/catch; the site works when storage is blocked.
 
 ## 3. Non-functional requirements
@@ -76,7 +79,7 @@ list is built without owner approval.
 |------|-------------|
 | Platform | React + TypeScript + Vite, static build only; no backend; no paid APIs |
 | Hosting | Cloudflare Pages free tier (deploy only with owner approval) |
-| Privacy | No accounts, no cookies, no third-party scripts. Cookieless aggregate analytics (e.g. Cloudflare Web Analytics) only after owner approval |
+| Privacy | No mandatory accounts, cookies or custom telemetry. Production aggregate traffic measurement uses the approved Cloudflare Web Analytics integration. |
 | Mobile | Every lesson fully usable at 375px width; touch targets ≥ 44px |
 | Accessibility | WCAG 2.1 AA: keyboard navigation, ARIA labels on interactive controls, sufficient contrast, `prefers-reduced-motion`, text description of each animation step |
 | Performance | Each lesson lazy-loaded; Lighthouse ≥ 90 Performance, Accessibility, SEO |
@@ -94,6 +97,23 @@ list is built without owner approval.
 ## 5. Hard rules
 
 - Do not purchase domains, subscriptions, APIs or infrastructure.
-- No sponsor logos, ads or affiliate links in the MVP.
-- Do not expand scope beyond the twelve lessons above.
+- Keep sponsorship disabled until the owner approves actual placements.
+- Complete and validate the first track before expanding parallel partial tracks.
 - Prefer a small, accurate, polished product over a large one.
+
+## 6. Career learning acceptance
+
+Use the existing framework and shared diagram and simulation engine. Make
+roadmaps explicit about prerequisites, working and planned content, deliverables,
+and completion criteria. Prioritize QA Automation / SDET, DevOps, Cloud,
+AI and Agentic AI. Finish the first track before broad catalogue expansion.
+
+Provide stateful local labs, incident diagnosis and recovery, role-based
+workplace assignments, curated interviews, rubric-based assessments and
+portfolio-ready projects. Publish stable URLs only when the linked learning
+experience is substantive. Use evidence-based completion and keep private
+inputs out of URLs, metadata and analytics.
+
+Maintain local progress, preferences and backup workflows without learner
+registration. Evaluate optional on-device AI against device compatibility,
+model size, commercial licensing, local-only inference and download consent.
