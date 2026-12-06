@@ -13,6 +13,12 @@ const CareerPage = lazy(() => import('./learning/CareerPage'));
 const CareerCatalogue = lazy(() => import('./learning/CareerPage').then(({ CareerCatalogue }) => ({ default: CareerCatalogue })));
 const ReleasePage = lazy(() => import('./learning/ReleasePage'));
 const ProjectPage = lazy(() => import('./learning/ProjectPage'));
+const BrowserCheckoutPage = lazy(() => import('./learning/BrowserCheckoutPage'));
+const QaAssessmentPage = lazy(() => import('./learning/QaAssessmentPage'));
+const TrackPage = lazy(() => import('./learning/TrackPage'));
+const ClusterTerminalPage = lazy(() => import('./learning/ClusterTerminalPage'));
+const ComparisonPage = lazy(() => import('./learning/ComparisonPage'));
+const ComparisonCatalogue = lazy(() => import('./learning/ComparisonPage').then(({ ComparisonCatalogue }) => ({ default: ComparisonCatalogue })));
 const DashboardPage = lazy(() => import('./learning/DashboardPage'));
 
 export default function App() {
@@ -23,8 +29,14 @@ export default function App() {
         <Route element={<LangLayout english />}>
           <Route path={LEARNING_PAGES.careers.path} element={<CareerCatalogue />} />
           <Route path={LEARNING_PAGES.qa.path} element={<CareerPage />} />
+          <Route path="/career-paths/:track" element={<TrackPage />} />
           <Route path={LEARNING_PAGES.incident.path} element={<ReleasePage />} />
           <Route path={LEARNING_PAGES.project.path} element={<ProjectPage />} />
+          <Route path={LEARNING_PAGES.browser.path} element={<BrowserCheckoutPage />} />
+          <Route path={LEARNING_PAGES.qaAssessment.path} element={<QaAssessmentPage />} />
+          <Route path={LEARNING_PAGES.terminal.path} element={<ClusterTerminalPage />} />
+          <Route path={LEARNING_PAGES.comparisons.path} element={<ComparisonCatalogue />} />
+          <Route path="/compare/:comparison" element={<ComparisonPage />} />
           <Route path={LEARNING_PAGES.dashboard.path} element={<DashboardPage />} />
         </Route>
         <Route path="/:lang" element={<LangLayout />}>

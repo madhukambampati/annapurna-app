@@ -68,3 +68,25 @@ describe('checkout contract project', () => {
     expect(isCheckoutCase({ ...control, expected: Infinity })).toBe(false);
   });
 });
+
+it('keeps candidate results distinct and scores only completed assessment responses', async () => {
+  const { checkoutCases } = await import('./browserCheckout');
+  const { gradeQa } = await import('./qaAssessment');
+  expect(checkoutCases(['quantity', 'isolation'])).toEqual([
+    { id: 'quantity', expected: 300, fixed: 300, seeded: 150 },
+    { id: 'isolation', expected: 150, fixed: 150, seeded: 150 },
+  ]);
+  expect(gradeQa({ reproduction: 1 }).submitted).toBe(false);
+  expect(gradeQa({ reproduction: 1, isolation: 2, release: 0 }).correct).toHaveLength(3);
+});
+
+it('distinguishes blocked releases, capacity failures, partial retrieval and missing tools', async () => {
+  const { runTrack } = await import('./trackSim');
+  expect(runTrack('devops', true, false)).toMatchObject({ outcome: 'allow', complete: false });
+  expect(runTrack('devops', true, true)).toMatchObject({ outcome: 'hold', complete: true });
+  expect(runTrack('cloud', true, false).values.dropped).toBe(40);
+  expect(runTrack('cloud', true, true).values.dropped).toBe(0);
+  expect(runTrack('ai', true, true)).toMatchObject({ outcome: 'abstain', complete: true });
+  expect(runTrack('agentic', true, false)).toMatchObject({ outcome: 'stepLimit', complete: false });
+  expect(runTrack('agentic', true, true)).toMatchObject({ outcome: 'missingTool', complete: true });
+});

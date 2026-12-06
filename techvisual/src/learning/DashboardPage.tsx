@@ -5,6 +5,7 @@ import { LESSONS, lessonTitleKey } from '../lessons/registry';
 import { isLessonComplete, loadProgress } from '../lib/progress';
 import { LEARNING_PAGES, QA_LESSONS } from './catalogue';
 import { exportLearning, importLearning, loadLearning, MAX_BACKUP_BYTES, resetLearning } from './learningProgress';
+import { OfflinePanel } from './OfflinePanel';
 import { useLearningHead } from './useLearningHead';
 
 export default function DashboardPage() {
@@ -58,17 +59,28 @@ export default function DashboardPage() {
       <p>{t('dashboard.privacy')}</p>
       <section aria-labelledby="dashboard-path">
         <h2 id="dashboard-path">{t('dashboard.path')}</h2>
-        <p><Link to={LEARNING_PAGES.qa.path}>{t(learning.selected ? 'qa.title' : 'dashboard.choose')}</Link></p>
+        {learning.track && <p><Link to={LEARNING_PAGES[learning.track].path}>{t(LEARNING_PAGES[learning.track].title)}</Link></p>}
+        {!learning.track && <p><Link to={LEARNING_PAGES.qa.path}>{t(learning.selected ? 'qa.title' : 'dashboard.choose')}</Link></p>}
         {learning.selected && next && <p>{t('dashboard.next')} <Link to={lessonUrl(next)}>{t(lessonTitleKey(next))}</Link></p>}
         {learning.selected && !next && !learning.incident && <p>{t('dashboard.next')} <Link to={LEARNING_PAGES.incident.path}>{t('release.title')}</Link></p>}
         {learning.selected && !next && learning.incident && !learning.project && <p>{t('dashboard.next')} <Link to={LEARNING_PAGES.project.path}>{t('project.title')}</Link></p>}
-        {learning.selected && !next && learning.incident && learning.project && <p>{t('dashboard.moduleComplete')}</p>}
+        {learning.selected && !next && learning.incident && learning.project && !learning.browser && <p>{t('dashboard.next')} <Link to={LEARNING_PAGES.browser.path}>{t('browser.title')}</Link></p>}
+        {learning.selected && !next && learning.incident && learning.project && learning.browser && !learning.assessment && <p>{t('dashboard.next')} <Link to={LEARNING_PAGES.qaAssessment.path}>{t('assessment.title')}</Link></p>}
+        {learning.selected && !next && learning.incident && learning.project && learning.browser && learning.assessment && <p>{t('dashboard.moduleComplete')}</p>}
       </section>
       <section aria-labelledby="dashboard-completed">
         <h2 id="dashboard-completed">{t('dashboard.completed', { count: completed.length, total: LESSONS.length })}</h2>
         {completed.length > 0 && <ul>{completed.map(({ id }) => <li key={id}><Link to={lessonUrl(id)}>{t(lessonTitleKey(id))}</Link></li>)}</ul>}
+        {learning.trackLabs?.map((id) => <p key={id}>{t('track.labComplete')} <Link to={LEARNING_PAGES[id].path}>{t(LEARNING_PAGES[id].title)}</Link></p>)}
+        {learning.assessment && <p>{t('assessment.saved')} <Link to={LEARNING_PAGES.qaAssessment.path}>{t('assessment.title')}</Link></p>}
+        {learning.browser && <p>{t('project.completed')} <Link to={LEARNING_PAGES.browser.path}>{t('browser.title')}</Link></p>}
         {learning.project && <p>{t('project.completed')} <Link to={LEARNING_PAGES.project.path}>{t('project.title')}</Link></p>}
         {learning.incident && <p>{t('dashboard.incident')} <Link to={LEARNING_PAGES.incident.path}>{t('release.title')}</Link></p>}
+      </section>
+      <section aria-labelledby="dashboard-bookmarks">
+        <h2 id="dashboard-bookmarks">{t('bookmark.heading')}</h2>
+        {learning.bookmarks?.length ? <ul>{learning.bookmarks.map((id) =>
+          <li key={id}><Link to={lessonUrl(id)}>{t(lessonTitleKey(id))}</Link></li>)}</ul> : <p>{t('bookmark.empty')}</p>}
       </section>
       <section aria-labelledby="dashboard-recent">
         <h2 id="dashboard-recent">{t('dashboard.recent')}</h2>
@@ -90,6 +102,7 @@ export default function DashboardPage() {
         }}>{t('dashboard.resetProgress')}</button>
         {notice && <p role="status">{t(`dashboard.${notice}`)}</p>}
       </section>
+      <OfflinePanel />
     </article>
   );
 }

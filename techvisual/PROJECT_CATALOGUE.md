@@ -20,3 +20,11 @@ API automation frameworks and Playwright come next. Follow with Selenium,
 Docker/Kubernetes delivery, CI and IaC, data engineering and databases, AI
 retrieval and evaluation, observability and system design. Include starter
 code, expected outputs and verification checklists where appropriate.
+
+## Checkout browser automation
+
+Available at `/projects/checkout-browser-automation`. Inspect the synthetic
+checkout, compare the seeded and fixed candidates, and run the quantity and
+fresh-cart assertions in the simulation. Download the actual Playwright
+specification to automate the visible browser fixture. The QA workplace
+assessment also offers an optional starter GitHub Actions configuration.

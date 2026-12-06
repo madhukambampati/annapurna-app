@@ -14,3 +14,8 @@
   existing lesson progress or backups.
 - Support automatic Cloudflare injection with a production build flag for
   the exact script path. Confirm behavior on the owner-controlled deployment.
+- Keep optional inference outside the release build until a pinned model can
+  pass download, capability, licensing and offline privacy checks. See
+  LOCAL_AI_EVALUATION.md.
+- Ship the offline snapshot as a build artifact with an explicit download
+  control. Serve only allowlisted public paths from Cache Storage.

@@ -16,3 +16,14 @@ testing → Checkout total regression → Checkout API contract project. A full 
 for test design and Git, browser automation, test data, CI and project work.
 Next migrations add lesson objectives, prerequisites, time, source citations,
 quiz, practice assignment and next-lesson metadata to the existing schema.
+
+## Expanded practical modules
+
+The QA path now adds browser fixture testing, a real Playwright starter and
+workplace release assessment after the checkout API project. The starter CI
+configuration is downloadable and is not a workflow in the production repository.
+
+DevOps, Cloud, AI and Agentic AI now each have an introductory module with
+existing prerequisite lessons, one practical lab, a decision comparison, a
+worked interview prompt and a portfolio assignment. These modules do not
+represent complete multi-level tracks.

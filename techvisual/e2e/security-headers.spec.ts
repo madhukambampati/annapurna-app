@@ -9,7 +9,9 @@ import { expect, test } from '@playwright/test';
 const headers = readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
 const csp = headers.match(/Content-Security-Policy: (.+)/)?.[1];
 
-const PAGES = ['/en', '/en/load-balancing', '/en/open-a-website', '/en/docker-image-vs-container', '/en/kubernetes-node-failure', '/en/api-testing', '/en/hashing'];
+const PAGES = ['/en', '/en/load-balancing', '/en/open-a-website', '/en/docker-image-vs-container', '/en/kubernetes-node-failure', '/en/api-testing', '/en/hashing',
+  '/projects/checkout-browser-automation', '/assessments/checkout-release', '/career-paths/cloud',
+  '/troubleshooting/kubernetes-node-outage', '/compare/terraform-vs-ansible', '/my-learning'];
 
 test.describe('Content-Security-Policy from _headers', () => {
   test.skip(({ isMobile }) => isMobile, 'runs once');
@@ -36,7 +38,7 @@ test.describe('Content-Security-Policy from _headers', () => {
       // The inlined stylesheet applied (the page is not unstyled).
       await expect(page.locator('.site-header')).toHaveCSS('display', /flex|grid|block/);
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 248, 251)');
-      if (path.split('/').length > 2) {
+      if (path.startsWith('/en/')) {
         await page.getByTestId('ctrl-next').click();
         await page.getByTestId('ctrl-play').click();
         await expect(page.getByTestId('experiment')).toBeVisible();

@@ -71,3 +71,19 @@ test('controls are keyboard operable', async ({ page, isMobile }) => {
   await page.keyboard.press('Space');
   await expect(page.getByTestId('step-progress')).toContainText('3');
 });
+
+test('diagram view supports zoom, pan and faster playback', async ({ page }) => {
+  await page.goto('/en/engine-preview');
+  const diagram = page.locator('svg.diagram');
+  const fullView = await diagram.getAttribute('viewBox');
+  await page.getByText('Diagram view and playback settings').click();
+  await page.getByRole('combobox', { name: 'Diagram zoom' }).selectOption('2');
+  await expect(diagram).not.toHaveAttribute('viewBox', fullView!);
+  const centered = await diagram.getAttribute('viewBox');
+  await page.getByRole('button', { name: 'Pan right' }).click();
+  await expect(diagram).not.toHaveAttribute('viewBox', centered!);
+  await page.getByRole('combobox', { name: 'Animation speed' }).selectOption('2');
+  await expect(page.locator('.animated-diagram')).toHaveAttribute('data-speed', '2');
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});

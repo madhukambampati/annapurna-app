@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  connectorSegment, labelOffset, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_END, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT,
+  connectorSegment, labelOffset, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_END, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT, type DiagramView,
 } from '../geometry';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
 import { NodeIcon } from './NodeIcon';
@@ -15,14 +15,17 @@ export interface DiagramCanvasProps {
   /** Accessible name for the whole figure. */
   title: string;
   reducedMotion: boolean;
+  view: DiagramView;
 }
 
 /**
  * Renders one frame of a diagram as SVG. The SVG is a labelled image; the
  * step description next to it is the text alternative for what changes.
  */
-export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMotion }: DiagramCanvasProps) {
+export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMotion, view }: DiagramCanvasProps) {
   const nodeMap = useMemo(() => new Map(scene.nodes.map((n) => [n.id, n] as const)), [scene.nodes]);
+  const width = scene.width / view.zoom;
+  const height = scene.height / view.zoom;
   const hh = scene.tallNodes ? TALL_NODE_HALF_HEIGHT : NODE_HALF_HEIGHT;
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
     const key = n.stateLabelKeys?.[state];
@@ -32,7 +35,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   return (
     <svg
       className="diagram"
-      viewBox={`0 0 ${scene.width} ${scene.height}`}
+      viewBox={`${(scene.width - width) * view.x} ${(scene.height - height) * view.y} ${width} ${height}`}
       role="img"
       aria-label={title}
       data-step={frame.step.id}

@@ -8,3 +8,10 @@ incident state machine can drive tickets and a bounded virtual terminal.
 
 Workplace assignments are educational simulations. Learners can use their
 own write-ups for portfolios with that context clearly stated.
+
+The QA workplace assessment is live. Learners inspect a synthetic release
+ticket and two build outputs, select a reproducible defect report, choose
+isolated test state and make a bounded release recommendation. Deterministic
+feedback explains each decision. Four additional introductory workplace
+drills model a release gate, zone capacity, evidence coverage and tool
+reliability.

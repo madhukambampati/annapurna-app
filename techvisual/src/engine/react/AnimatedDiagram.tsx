@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
@@ -10,7 +10,9 @@ import { useReducedMotion } from '../../lib/useReducedMotion';
 import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
 import { TimelineControls } from './TimelineControls';
-import { useTimeline } from './useTimeline';
+import { DiagramViewControls } from './DiagramViewControls';
+import { FIT_VIEW } from '../geometry';
+import { DEFAULT_STEP_MS, useTimeline } from './useTimeline';
 
 /** Pause after a narrated step finishes before autoplay moves on. */
 const AFTER_SPEECH_MS = 600;
@@ -32,6 +34,9 @@ export interface AnimatedDiagramProps {
 export function AnimatedDiagram({ config, strings, title, onFinished }: AnimatedDiagramProps) {
   const { t, lang } = useI18n();
   const reducedMotion = useReducedMotion();
+  const figure = useRef<HTMLElement>(null);
+  const [view, setView] = useState(FIT_VIEW);
+  const [speed, setSpeed] = useState(1);
   const compact = useMediaQuery(COMPACT_QUERY);
   const scene = useMemo(() => sceneForLayout(config.scene, compact), [config.scene, compact]);
   const voice = useVoice(LANGUAGE_TAGS[lang]);
@@ -45,7 +50,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
 
   const [state, rawDispatch] = useTimeline(
     config.steps.length,
-    narrating ? AFTER_SPEECH_MS : undefined,
+    narrating ? AFTER_SPEECH_MS : DEFAULT_STEP_MS / speed,
     narrating ? spokenIndex : undefined,
   );
   const dispatch = useCallback((a: TimelineAction) => {
@@ -81,7 +86,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   }, [atEnd, onFinished]);
 
   return (
-    <figure className="animated-diagram" aria-describedby={descriptionId}>
+    <figure ref={figure} className="animated-diagram" data-speed={narrating ? 1 : speed} aria-describedby={descriptionId}>
       <div className="animated-diagram__canvas">
         <DiagramCanvas
           scene={scene}
@@ -90,6 +95,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           stateLabel={(s) => t(`nodeState.${s}`)}
           title={t('diagram.label', { title })}
           reducedMotion={reducedMotion}
+          view={view}
         />
       </div>
       <TimelineControls
@@ -108,6 +114,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         }}
         narration={voice ? { on: narrationOn, speaking, toggle: toggleNarration } : undefined}
       />
+      <DiagramViewControls view={view} setView={setView} speed={speed} setSpeed={setSpeed} figure={figure} />
       <figcaption className="animated-diagram__caption">
         <span className="visually-hidden">{t('diagram.stepsHeading')}: </span>
         <p id={descriptionId} aria-live="polite" aria-atomic="true" data-testid="step-description">

@@ -15,3 +15,16 @@ Completion requires all three linked lessons the incident and the checkout contr
 
 Track completion will require verified projects, assessments and scenario
 outcomes across beginner, intermediate and advanced stages.
+
+## Available introductory modules
+
+| Path | Evidence of completion |
+| --- | --- |
+| QA Automation / SDET | Troubleshoot checkout, run contract cases and browser assertions, make a validated release decision |
+| DevOps | Prevent a faulty checkout artifact from being promoted by a test gate |
+| Cloud | Keep 100 requests per second within surviving capacity when a zone fails |
+| AI Engineering | Withhold an answer when retrieval yields only partial evidence |
+| Agentic AI Engineering | Identify a missing tool with enough budget to observe it |
+
+Additional foundation, intermediate and advanced material is still required
+for each career. Completion labels refer to the listed activity.

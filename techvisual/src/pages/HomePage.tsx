@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
 import { completionRatio, isLessonComplete, loadProgress, SECTION_IDS } from '../lib/progress';
-import { LEARNING_PAGES } from '../learning/catalogue';
+import { LEARNING_PAGES, PUBLIC_LEARNING_PAGES } from '../learning/catalogue';
 import { useDocumentHead } from '../lib/useDocumentHead';
 
 export default function HomePage() {
@@ -19,7 +19,7 @@ export default function HomePage() {
     const haystack = [t(lessonTitleKey(lesson.id)), t(lessonSummaryKey(lesson.id)), t(categoryKey(lesson.category))].join(' ').toLowerCase();
     return (!category || category === lesson.category) && words.every((word) => haystack.includes(word));
   });
-  const activities = query.trim() && !category ? [LEARNING_PAGES.qa, LEARNING_PAGES.incident, LEARNING_PAGES.project].filter((page) =>
+  const activities = query.trim() && !category ? PUBLIC_LEARNING_PAGES.filter((page) =>
     words.every((word) => `${t(page.title)} ${t(page.description)}`.toLowerCase().includes(word)),
   ) : [];
   useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), lang, path: '' });

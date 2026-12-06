@@ -67,3 +67,6 @@ export function labelOffset(seg: Segment, distance = 18): { dx: number; dy: numb
 /** Packets travel between these fractions so they never sit on top of a node box. */
 export const PACKET_START = 0.1;
 export const PACKET_END = 0.9;
+
+export const FIT_VIEW = { zoom: 1, x: 0.5, y: 0.5 };
+export type DiagramView = typeof FIT_VIEW;

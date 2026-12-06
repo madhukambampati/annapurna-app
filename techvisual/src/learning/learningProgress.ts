@@ -1,3 +1,5 @@
+import { LESSONS } from '../lessons/registry';
+import { isTrack, type TrackId } from './tracks';
 import { loadProgress, parseProgress, saveProgress, SECTION_IDS } from '../lib/progress';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 
@@ -5,20 +7,45 @@ interface LearningProgress {
   selected: boolean;
   incident: boolean;
   project?: boolean;
+  browser?: boolean;
+  assessment?: boolean;
+  track?: TrackId;
+  trackLabs?: TrackId[];
+  bookmarks?: string[];
 }
 
 const empty = (): LearningProgress => ({ selected: false, incident: false });
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
+const lessonIds = new Set(LESSONS.filter((lesson) => lesson.status === 'published').map(({ id }) => id));
+
 function isLearning(value: unknown): value is LearningProgress {
-  return isRecord(value) && typeof value.selected === 'boolean' && typeof value.incident === 'boolean' && (value.project === undefined || typeof value.project === 'boolean');
+  return isRecord(value) && typeof value.selected === 'boolean' && typeof value.incident === 'boolean' &&
+    (['project', 'browser', 'assessment'] as const).every((key) => value[key] === undefined || typeof value[key] === 'boolean') &&
+    (value.track === undefined || isTrack(value.track)) &&
+    (value.trackLabs === undefined || (Array.isArray(value.trackLabs) && value.trackLabs.length <= 4 && value.trackLabs.every(isTrack))) &&
+    (value.bookmarks === undefined || (Array.isArray(value.bookmarks) && value.bookmarks.length <= lessonIds.size &&
+      value.bookmarks.every((id) => typeof id === 'string' && lessonIds.has(id))));
+}
+
+function normalizeLearning(data: LearningProgress): LearningProgress {
+  return {
+    selected: data.selected,
+    incident: data.incident,
+    ...(data.project && { project: true }),
+    ...(data.browser && { browser: true }),
+    ...(data.assessment && { assessment: true }),
+    ...(!data.selected && data.track && { track: data.track }),
+    ...(data.trackLabs && { trackLabs: [...new Set(data.trackLabs)] }),
+    ...(data.bookmarks && { bookmarks: [...new Set(data.bookmarks)] }),
+  };
 }
 
 export function loadLearning(): LearningProgress {
   try {
     const data: unknown = JSON.parse(storage.get(STORAGE_KEYS.learning) ?? 'null');
-    return isLearning(data) ? { selected: data.selected, incident: data.incident, ...(data.project === true && { project: true }) } : empty();
+    return isLearning(data) ? normalizeLearning(data) : empty();
   } catch {
     return empty();
   }
@@ -51,7 +78,7 @@ export function importLearning(raw: string): 'invalid' | 'saved' | 'unavailable'
   }
   const previous = storage.get(STORAGE_KEYS.progress);
   if (!saveProgress(parseProgress(JSON.stringify(data.sections)))) return 'unavailable';
-  if (saveLearning({ selected: data.learning.selected, incident: data.learning.incident, ...(data.learning.project === true && { project: true }) })) return 'saved';
+  if (saveLearning(normalizeLearning(data.learning))) return 'saved';
   if (previous === null) storage.remove(STORAGE_KEYS.progress);
   else storage.set(STORAGE_KEYS.progress, previous);
   return 'unavailable';

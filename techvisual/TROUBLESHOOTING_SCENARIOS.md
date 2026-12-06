@@ -10,3 +10,9 @@ Next, use the existing Kubernetes model to teach node failure investigation,
 then introduce CrashLoopBackOff with events, previous container logs,
 configuration, mitigation and permanent recovery. The remaining requested
 incident catalogue is planned.
+
+**Kubernetes node outage** is available at
+`/troubleshooting/kubernetes-node-outage`. The browser-only mock terminal
+supports three read commands over the existing state machine. Learners can
+observe capacity loss, advance the heartbeat window, inspect the NotReady
+event, and restore the node. The model shortens eviction for learning.

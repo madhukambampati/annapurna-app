@@ -26,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="platform-nav" aria-label={t('nav.primary')}>
             <Link to={LEARNING_PAGES.careers.path}>{t('nav.careers')}</Link>
             <Link to={`/${lang}#lessons-heading`}>{t('nav.technologies')}</Link>
+            <Link to={LEARNING_PAGES.comparisons.path}>{t('nav.comparisons')}</Link>
             <Link to={LEARNING_PAGES.dashboard.path}>{t('nav.myLearning')}</Link>
           </nav>
           <LanguageSwitcher />

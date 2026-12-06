@@ -81,3 +81,17 @@ describe('AnimatedDiagram', () => {
     expect(description()).toBe(en.strings['step.request']);
   });
 });
+
+it('zooms and pans without changing timeline state', () => {
+  setup();
+  const settings = screen.getByText('Diagram view and playback settings').closest('details');
+  if (settings) settings.open = true;
+  const diagram = screen.getByRole('img');
+  const initial = diagram.getAttribute('viewBox');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Diagram zoom' }), { target: { value: '2' } });
+  const zoomed = diagram.getAttribute('viewBox');
+  expect(zoomed).not.toEqual(initial);
+  fireEvent.click(screen.getByRole('button', { name: 'Pan right' }));
+  expect(diagram.getAttribute('viewBox')).not.toEqual(zoomed);
+  expect(description()).toBe(en.strings['step.idle']);
+});

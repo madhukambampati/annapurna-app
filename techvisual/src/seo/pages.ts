@@ -1,4 +1,4 @@
-import { LEARNING_PAGES } from '../learning/catalogue';
+import { PUBLIC_LEARNING_PAGES } from '../learning/catalogue';
 import { PUBLISHED_LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
 import { UI_MESSAGES, type MessageKey } from '../i18n/messages';
 import type { LessonContent } from '../content/schema';
@@ -83,7 +83,7 @@ export function prerenderPages(origin: string): PrerenderPage[] {
     homePage(lang, origin),
     ...published().map((l) => lessonPage(l.id, l.category, lang, origin)),
   ]);
-  const publicLearning = [LEARNING_PAGES.careers, LEARNING_PAGES.qa, LEARNING_PAGES.incident, LEARNING_PAGES.project];
+  const publicLearning = PUBLIC_LEARNING_PAGES;
   return [...lessons, ...publicLearning.map((page): PrerenderPage => {
     const heading = tx('en', page.title);
     const title = pageTitle(heading, tx('en', 'site.name'));

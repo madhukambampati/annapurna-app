@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
-import { LEARNING_PAGES } from '../src/learning/catalogue';
+import { PUBLIC_LEARNING_PAGES } from '../src/learning/catalogue';
 import { LESSONS } from '../src/lessons/registry';
 
 const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
 const PAGES = [
   ...PUBLISHED_LANGUAGES.flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]),
-  LEARNING_PAGES.careers.path, LEARNING_PAGES.qa.path, LEARNING_PAGES.incident.path, LEARNING_PAGES.project.path,
+  ...PUBLIC_LEARNING_PAGES.map(({ path }) => path),
 ];
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {

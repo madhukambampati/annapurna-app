@@ -5,6 +5,7 @@ import { lessonTitleKey } from '../lessons/registry';
 import { isLessonComplete, loadProgress } from '../lib/progress';
 import { loadLearning, saveLearning } from './learningProgress';
 import { LEARNING_PAGES, QA_LESSONS } from './catalogue';
+import { TRACK_IDS } from './tracks';
 import { useLearningHead } from './useLearningHead';
 
 export function CareerCatalogue() {
@@ -18,6 +19,12 @@ export function CareerCatalogue() {
         <h2><Link to={LEARNING_PAGES.qa.path}>{t('qa.title')}</Link></h2>
         <p>{t('qa.description')}</p>
       </div>
+      <ul className="lesson-grid">
+        {TRACK_IDS.map((id) => <li className="lesson-card" key={id}>
+          <h2><Link to={LEARNING_PAGES[id].path}>{t(LEARNING_PAGES[id].title)}</Link></h2>
+          <p>{t(LEARNING_PAGES[id].description)}</p>
+        </li>)}
+      </ul>
       <h2>{t('career.planned')}</h2>
       <p>{t('career.upcoming')}</p>
     </section>
@@ -60,6 +67,16 @@ export default function CareerPage() {
           <Link to={LEARNING_PAGES.project.path}>{t('project.title')}</Link>
           {learning.project && <span className="badge">{t('status.completed')}</span>}
           <p>{t('project.description')}</p>
+        </li>
+        <li>
+          <Link to={LEARNING_PAGES.browser.path}>{t('browser.title')}</Link>
+          {learning.browser && <span className="badge">{t('status.completed')}</span>}
+          <p>{t('browser.description')}</p>
+        </li>
+        <li>
+          <Link to={LEARNING_PAGES.qaAssessment.path}>{t('assessment.title')}</Link>
+          {learning.assessment && <span className="badge">{t('status.completed')}</span>}
+          <p>{t('assessment.description')}</p>
         </li>
       </ol>
       <h2>{t('qa.portfolioTitle')}</h2>

@@ -520,3 +520,19 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
   font: inherit; color: var(--text); background: var(--surface);
   border: 1px solid var(--border); border-radius: 0.4rem; cursor: pointer;
 }
+.terminal-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.diagram-view-controls { padding: 0.25rem 0; }
+.diagram-view-controls .platform-nav { align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.diagram-view-controls select { min-height: 2.75rem; font: inherit; }
+.animated-diagram:fullscreen { margin: 0; overflow: auto; }
+.animated-diagram[data-speed='0.5'] .packet { animation-duration: 2.8s; }
+.animated-diagram[data-speed='2'] .packet { animation-duration: 0.7s; }
+.lesson-actions { display: flex; justify-content: flex-end; margin-block-start: 1rem; }
+.lesson-actions + .lesson { margin-block-start: 0; }

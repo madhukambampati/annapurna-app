@@ -55,16 +55,48 @@ contract project ship. The guided module links the existing API lab.
   gzipped. No beacon or beacon CSP origin was present in the default build.
 - The npm advisory report returned zero advisories for the current lockfile.
 
+## Latest implementation increment
+
+This increment advances phases 2–12 and 14–17. The catalogue now includes
+four additional introductory career modules, the checkout Playwright project
+and assessment, four comparisons, and the Kubernetes node incident. It also
+adds a read-only simulator terminal, bookmarks, bounded diagram controls,
+and the opt-in offline snapshot. No new full-schema lessons were added.
+
+The first QA extension passed 264 unit tests and 247 desktop/mobile Chromium
+checks with 29 skips. The intermediate expanded build passed 254 browser
+checks with 34 skips and two terminal-test selector failures. The command
+input now uses its exact textbox role rather than matching both the input
+label and the output's accessible name. Subsequent verification passed 266
+unit tests, 265 Chromium browser checks (39 skips), and 26 focused diagram
+and CSP checks (14 skips). Firefox 155 and WebKit 26.6 smoke tests passed
+for browser checkout, agentic tools and a comparison at 375 px. WebKit
+ran with scratch-only Debian dependencies. These are engine tests, not
+physical iOS or Safari product tests.
+
+The expanded build produced 29 indexable pages and 124 files, about 3.0 MB
+in total, with a largest file of about 337 KiB. A single cold-load sample
+using 4× CPU slowdown, a 375 px viewport and 150 ms simulated latency reached
+visible headings in 1.78 seconds at the home page, 2.38 seconds at Cloud,
+and 1.84 seconds at the checkout browser project. These timing samples are
+local browser checks, not production measurements or Lighthouse results.
+
+The optional AI evaluation compared runtime documentation and the upstream
+MiniLM model card. It does not claim model downloads, performance or device
+measurements.
+
 ## Pending work and blockers
 
-The SDET track remains introductory. Its next implementation task is a
-Playwright browser automation module with a controlled checkout fixture,
-role-based selectors, assertions and test isolation. Continue with a
-local workplace assignment before expanding other career paths.
-
-Offline installation, a virtual terminal, 3D visualization, broader
-assessments, full course schema migration, companion links and optional
-local AI are pending. Cloudflare production access, actual domain and owner
-deployment approval are needed for live analytics verification. Physical
-Android/iOS, Safari, Firefox, Edge and real screen readers have not been
-verified in this increment.
+- Continue the initial QA track with flaky-test diagnosis and a larger release
+  project before broad catalogue expansion. The available introductory
+  modules are the current verified depth for the other four priority tracks.
+- Phase 13 breadth is pending. Full lesson schema migration, 3D, more
+  troubleshooting, non-Kubernetes terminals, deeper workplace scenarios,
+  interview and assessment banks, certificates and other tracks remain open.
+- Phase 14 local runtime benchmarking awaits a pinned model and device
+  measurements. The core release does not depend on it.
+- Cloudflare account access, owner-approved public origin and deployment
+  approval are required for phase 18 and live analytics validation.
+  Companion and sponsor placements require verified owner inputs.
+- Native mobile, Microsoft Edge and assistive technology verification are
+  additional release gates. Chromium device emulation is not real-device QA.

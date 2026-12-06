@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/useI18n';
 import { LESSON_MODULES } from '../lessons/modules';
 import { findLesson, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
 import { useDocumentHead } from '../lib/useDocumentHead';
+import { loadLearning, saveLearning } from '../learning/learningProgress';
 import NotFoundPage from './NotFoundPage';
 
 /** Lesson route: published lessons load their code and content lazily; planned ones show a placeholder. */
@@ -16,11 +17,13 @@ export default function LessonPage() {
   if (!lesson) return <NotFoundPage />;
   const Module = LESSON_MODULES[lesson.id];
   if (lesson.status !== 'published' || !Module) return <PlannedLesson id={lesson.id} />;
-  return <PublishedLesson id={lesson.id} Module={Module} />;
+  return <PublishedLesson key={lesson.id} id={lesson.id} Module={Module} />;
 }
 
 function PublishedLesson({ id, Module }: { id: string; Module: (typeof LESSON_MODULES)[string] }) {
   const { lang, t } = useI18n();
+  const [bookmarked, setBookmarked] = useState(() => loadLearning().bookmarks?.includes(id) ?? false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [loaded, setLoaded] = useState<{ key: string; content: LessonContent } | null>(null);
   const key = `${id}/${lang}`;
   const content = loaded?.key === key ? loaded.content : null;
@@ -41,7 +44,20 @@ function PublishedLesson({ id, Module }: { id: string; Module: (typeof LESSON_MO
   });
 
   if (!content) return <p className="loading">{t('loading')}</p>;
-  return <Module content={content} />;
+  return <>
+    <div className="lesson lesson-actions">
+      <button className="platform-button" type="button" aria-pressed={bookmarked} onClick={() => {
+        const learning = loadLearning();
+        const bookmarks = learning.bookmarks ?? [];
+        const isSaved = bookmarks.includes(id);
+        const written = saveLearning({ ...learning, bookmarks: isSaved ? bookmarks.filter((slug) => slug !== id) : [...bookmarks, id] });
+        setSaveFailed(!written);
+        if (written) setBookmarked(!isSaved);
+      }}>{t('bookmark.toggle')}</button>
+      {saveFailed && <p role="status">{t('dashboard.saveFailed')}</p>}
+    </div>
+    <Module content={content} />
+  </>;
 }
 
 function PlannedLesson({ id }: { id: string }) {

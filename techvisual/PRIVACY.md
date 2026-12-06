@@ -14,3 +14,9 @@ On a configured production deployment, hosting processes web requests and
 Cloudflare Web Analytics collects aggregate traffic and performance data.
 The dashboard and simulation inputs do not feed custom analytics. See
 [ANALYTICS_SETUP.md](ANALYTICS_SETUP.md) for reporting and verification.
+
+Bookmarks and scenario completion are included in the local progress backup.
+Offline learning is opt-in. Its service worker caches a public snapshot of
+lessons, activities, application assets and downloadable starters. It never
+caches private session state or user input. Offline removal and progress
+reset are separate controls.

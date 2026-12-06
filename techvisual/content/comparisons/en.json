@@ -1,0 +1,56 @@
+{
+  "docker-vs-kubernetes": {
+    "options": [
+      { "name": "Docker Engine", "flow": ["Image", "Container runtime", "Running container"], "purpose": "Build and run containers with local image, network and volume tooling.", "strength": "Fast local feedback and reproducible packaging with a small operational surface.", "limit": "An individual host does not supply fleet scheduling, reconciliation or multi-host failover." },
+      { "name": "Kubernetes", "flow": ["Deployment specification", "Controllers and scheduler", "Pods across nodes"], "purpose": "Declare and reconcile workloads across a cluster.", "strength": "Coordinates placement, rollouts and service discovery across nodes.", "limit": "Adds cluster operations and troubleshooting. Kubernetes requires a CRI-compatible runtime on its nodes. Docker Engine is not a required runtime." }
+    ],
+    "decision": "For a developer workstation, run the container locally. If a team needs repeatable multi-node deployment and can operate a cluster, use Kubernetes with the existing container image.",
+    "question": "Can you run a Docker-built image in Kubernetes?",
+    "answer": "Common OCI-compatible images built with Docker run on Kubernetes nodes with compatible runtimes. Building the image and orchestrating it are separate steps.",
+    "references": [
+      { "label": "Docker overview", "url": "https://docs.docker.com/get-started/docker-overview/" },
+      { "label": "Kubernetes components", "url": "https://kubernetes.io/docs/concepts/overview/components/" }
+    ]
+  },
+  "selenium-vs-playwright": {
+    "options": [
+      { "name": "Selenium", "flow": ["Test code", "WebDriver session", "Browser"], "purpose": "Drive browsers through the WebDriver standard, including remote execution through Grid.", "strength": "Broad language ecosystem and compatibility with existing WebDriver infrastructure.", "limit": "Teams need to choose test runner, assertion and waiting strategies and maintain their Grid if they self-host it." },
+      { "name": "Playwright", "flow": ["Test runner", "Isolated browser context", "Page"], "purpose": "Run end-to-end tests with a bundled runner and browser automation API in the JavaScript and TypeScript ecosystem.", "strength": "Browser-context isolation, role locators, retrying assertions and traces support repeatable tests.", "limit": "Browser engines covered by the tool do not replace testing on every version of shipped browsers and mobile devices." },
+      { "name": "Cypress", "flow": ["Test runner", "Browser-hosted test", "Application"], "purpose": "Run browser-facing tests with an interactive debugging workflow.", "strength": "Command log and retry behavior can clarify how an application changes while a test runs.", "limit": "Its command model differs from independent WebDriver sessions. Check current support for the browser and same-origin or multi-window flows you require." }
+    ],
+    "decision": "Start with the team's browser support and existing maintenance costs. A new checkout suite may value Playwright context isolation, while an established multilingual Grid suite may favor Selenium. Try a difficult real flow before standardizing.",
+    "question": "Which tool guarantees a flaky test will become stable?",
+    "answer": "None. Waits can reduce races in observation. Good locators, controlled state, correct fixtures and independent tests still matter.",
+    "references": [
+      { "label": "Selenium WebDriver", "url": "https://www.selenium.dev/documentation/webdriver/" },
+      { "label": "Playwright isolation", "url": "https://playwright.dev/docs/browser-contexts" },
+      { "label": "Cypress core concepts", "url": "https://docs.cypress.io/app/core-concepts/introduction-to-cypress" }
+    ]
+  },
+  "terraform-vs-ansible": {
+    "options": [
+      { "name": "Terraform", "flow": ["Resource declarations", "Plan and state", "Provider API"], "purpose": "Manage infrastructure resources through provider APIs and track their identity in state.", "strength": "Diff-style planning helps review expected infrastructure changes before applying.", "limit": "State can contain sensitive information. Access, locking, provider behavior and drift need explicit management." },
+      { "name": "Ansible", "flow": ["Inventory and playbook", "Module execution", "Configured service"], "purpose": "Apply ordered automation tasks to hosts or API endpoints.", "strength": "Useful for configuring software services and coordinating operational tasks across an inventory.", "limit": "Idempotence depends on the selected module and playbook. Some changes cannot be predicted accurately by check mode." }
+    ],
+    "decision": "Use Terraform to manage the lifecycle of a network and host resources when you need state-aware planning. Use Ansible to configure software on those hosts when ordered, repeatable operations fit the task.",
+    "question": "Can the tools be used together?",
+    "answer": "Yes. Establish a clear ownership boundary so both tools do not change the same setting. Pass a controlled inventory from provisioning to configuration.",
+    "references": [
+      { "label": "Terraform language overview", "url": "https://developer.hashicorp.com/terraform/language" },
+      { "label": "Ansible playbooks", "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html" }
+    ]
+  },
+  "rag-vs-fine-tuning": {
+    "options": [
+      { "name": "Retrieval-augmented generation", "flow": ["Query", "Retrieve sources", "Prompt with evidence"], "purpose": "Supply external context at answer time.", "strength": "Documents can be updated independently and inspected as answer evidence.", "limit": "Retrieval can miss essential sources, return stale material or add irrelevant context. Citations still need verification." },
+      { "name": "Fine-tuning", "flow": ["Training examples", "Update model parameters", "Adapted model"], "purpose": "Adapt a model toward a task or output behavior using training examples.", "strength": "Can improve behavior for a repeated task with suitable data and evaluation.", "limit": "Requires governed examples and compute. Updated facts are hard to audit or remove from learned parameters." }
+    ],
+    "decision": "For a rapidly changing policy handbook, start with retrieval and evaluate evidence coverage. Consider fine-tuning for stable task behavior when prompts and retrieved context are insufficient and you have measured examples.",
+    "question": "Why might an application use both?",
+    "answer": "Retrieval can supply current facts while a fine-tuned model follows a stable response format. Evaluate retrieval and generation independently.",
+    "references": [
+      { "label": "Original retrieval-augmented generation paper", "url": "https://arxiv.org/abs/2005.11401" },
+      { "label": "Hugging Face Transformers training guide", "url": "https://huggingface.co/docs/transformers/training" }
+    ]
+  }
+}

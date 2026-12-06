@@ -203,3 +203,23 @@ The checkout project applies the same pricing model to bounded learner-authored
 fixtures and checks that the control passes and the regression is detected.
 The downloadable starter is an optional standalone Node.js test file.
 Private test case inputs remain in page memory.
+
+## Workforce modules and offline snapshots
+
+The public catalogue now includes the QA browser automation lab and workplace
+assessment, four introductory career modules, a simulated Kubernetes incident,
+and sourced comparisons. Track outcomes are deterministic functions of
+bounded inputs and reuse the existing fixture engines. The mock terminal maps
+three read-only strings to simulated Kubernetes state. The browser can never
+invoke a real shell, cluster, service or external tool through it.
+
+Local backup schema version 1 accepts the original properties as well as
+allowlisted selected track, scenario completion, QA activity flags and
+bookmarked lesson slugs. It validates and normalizes values before writing.
+
+The offline build emits a content-addressed precache list of same-origin
+public routes and bundled assets under a 5 MiB cap. The dashboard registers
+the worker only when asked. Navigations prefer the network and fall back to
+the public snapshot. The worker ignores non-GET and cross-origin requests,
+and does not store learner inputs. Removing the offline snapshot leaves
+progress available locally.
