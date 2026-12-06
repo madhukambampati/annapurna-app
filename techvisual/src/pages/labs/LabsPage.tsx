@@ -38,15 +38,19 @@ export default function LabsPage() {
           );
         })}
       </ul>
-      <h2>Planned labs</h2>
-      <p className="muted">These labs are designed but not built yet.</p>
-      <ul className="planned-list">
-        {PLANNED_LABS.map((l) => (
-          <li key={l.title}>
-            <strong>{l.title}</strong> ({findTopic(l.topic)?.name}): {l.summary}
-          </li>
-        ))}
-      </ul>
+      {PLANNED_LABS.length > 0 && (
+        <>
+          <h2>Planned labs</h2>
+          <p className="muted">These labs are designed but not built yet.</p>
+          <ul className="planned-list">
+            {PLANNED_LABS.map((l) => (
+              <li key={l.title}>
+                <strong>{l.title}</strong> ({findTopic(l.topic)?.name}): {l.summary}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

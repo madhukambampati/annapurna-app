@@ -25,7 +25,7 @@ function labPages(): SitePage[] {
       noscript: wrap(
         crumbs,
         h.h1(LABS_PAGE.title) + h.p(LABS_PAGE.intro) + h.links(LABS.map((l) => ({ href: labPath(l.id), text: l.title, note: l.summary }))) +
-          h.h2('Planned labs') + h.ul(PLANNED_LABS.map((l) => `${l.title}: ${l.summary}`)),
+          (PLANNED_LABS.length ? h.h2('Planned labs') + h.ul(PLANNED_LABS.map((l) => `${l.title}: ${l.summary}`)) : ''),
       ),
     },
     ...LABS.map((l) => {

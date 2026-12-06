@@ -27,12 +27,12 @@ export const SKILLS: readonly Skill[] = [
   s('data-structures', 'Core data structures', 'programming', 'beginner', 'Arrays, stacks, queues, linked lists and hash tables, and their trade-offs.', ['programming-basics'], ['lesson:stack-and-queue', 'lesson:linked-list', 'lesson:hashing']),
   s('linux-basics', 'Linux command line', 'linux', 'beginner', 'Files, permissions, processes, services and logs on the command line.', ['computer-basics'], ['scenario:disk-full', 'scenario:permission-denied-script', 'scenario:high-cpu-runaway-process']),
   s('git-basics', 'Git and pull requests', 'git', 'beginner', 'Commit, branch, merge, resolve conflicts and review changes in pull requests.', ['programming-basics'], ['scenario:git-detached-head']),
-  s('networking-core', 'Networking for engineers', 'networking', 'intermediate', 'TCP/UDP, ports, subnets, TLS, proxies and how to debug a connection that fails.', ['computer-basics'], ['lesson:open-a-website', 'scenario:dns-nxdomain', 'scenario:connection-refused-wrong-port', 'scenario:tls-certificate-expired', 'scenario:firewall-blocked-port']),
-  s('sql-basics', 'SQL and relational databases', 'databases', 'beginner', 'Tables, keys, joins, indexes and transactions.', ['programming-basics']),
+  s('networking-core', 'Networking for engineers', 'networking', 'intermediate', 'TCP/UDP, ports, subnets, TLS, proxies and how to debug a connection that fails.', ['computer-basics'], ['lesson:open-a-website', 'lab:networking', 'scenario:dns-nxdomain', 'scenario:connection-refused-wrong-port', 'scenario:tls-certificate-expired', 'scenario:firewall-blocked-port']),
+  s('sql-basics', 'SQL and relational databases', 'databases', 'beginner', 'Tables, keys, joins, indexes and transactions.', ['programming-basics'], ['lab:database']),
   // Software & testing
   s('http-apis', 'HTTP APIs', 'apis', 'beginner', 'Requests, responses, methods, status codes, headers and JSON.', ['computer-basics'], ['lesson:api-testing', 'scenario:cors-error']),
   s('testing-fundamentals', 'Testing fundamentals', 'testing', 'beginner', 'SDLC/STLC, test design techniques, defect lifecycle and the test pyramid.', ['computer-basics']),
-  s('api-testing', 'API testing', 'testing', 'beginner', 'Check status, body, headers and contracts; positive and negative cases.', ['http-apis', 'testing-fundamentals'], ['lesson:api-testing', 'scenario:api-401-expired-token']),
+  s('api-testing', 'API testing', 'testing', 'beginner', 'Check status, body, headers and contracts; positive and negative cases.', ['http-apis', 'testing-fundamentals'], ['lesson:api-testing', 'lab:api-testing', 'scenario:api-401-expired-token']),
   s('ui-automation', 'UI test automation', 'testing', 'intermediate', 'Playwright or Selenium, stable locators, waits and the Page Object Model.', ['testing-fundamentals', 'programming-basics']),
   s('automation-frameworks', 'Automation frameworks', 'testing', 'intermediate', 'Structure, test data, reporting, parallel runs and CI integration for a test suite.', ['ui-automation', 'api-testing', 'git-basics']),
   s('flaky-tests', 'Debugging flaky tests', 'testing', 'advanced', 'Find timing, data and environment causes of intermittent failures.', ['automation-frameworks'], ['scenario:flaky-test-timing', 'scenario:test-env-data-collision']),
@@ -51,13 +51,13 @@ export const SKILLS: readonly Skill[] = [
   s('observability', 'Observability', 'cicd', 'intermediate', 'Logs, metrics, traces, alerts and dashboards for running systems.', ['linux-basics']),
   s('incident-response', 'Incident response', 'cicd', 'advanced', 'Triage, mitigate, find root cause and write a blameless postmortem.', ['observability'], ['scenario:crashloopbackoff', 'scenario:bad-gateway-502', 'scenario:database-deadlock']),
   // Data
-  s('kafka-streaming', 'Event streaming with Kafka', 'kafka', 'intermediate', 'Topics, partitions, consumer groups, offsets and lag.', ['programming-basics', 'networking-core'], ['scenario:kafka-consumer-lag', 'scenario:kafka-rebalance-loop']),
+  s('kafka-streaming', 'Event streaming with Kafka', 'kafka', 'intermediate', 'Topics, partitions, consumer groups, offsets and lag.', ['programming-basics', 'networking-core'], ['lab:kafka', 'scenario:kafka-consumer-lag', 'scenario:kafka-rebalance-loop']),
   // AI
   s('llm-fundamentals', 'How LLMs work', 'ai', 'beginner', 'Tokens, next-token probabilities, temperature, context windows and hallucinations.', ['programming-basics'], ['lesson:how-llms-work']),
   s('prompting', 'Prompting and structured output', 'ai', 'intermediate', 'System prompts, examples, JSON output and function calling.', ['llm-fundamentals'], ['scenario:llm-truncated-output']),
   s('rag', 'Retrieval-augmented generation', 'ai', 'intermediate', 'Chunking, embeddings, vector search, top-k and grounded answers.', ['llm-fundamentals', 'http-apis'], ['lesson:rag', 'scenario:rag-wrong-answers']),
   s('ai-agents', 'AI agents and tool calling', 'ai', 'intermediate', 'The agent loop, tool definitions, guards, step limits and human approval.', ['llm-fundamentals', 'http-apis'], ['lesson:ai-agent-loop', 'scenario:agent-infinite-loop']),
-  s('ai-evaluation', 'Evaluating AI systems', 'ai', 'advanced', 'Test sets, faithfulness, retrieval recall, LLM-as-judge and regression tracking.', ['rag', 'testing-fundamentals']),
+  s('ai-evaluation', 'Evaluating AI systems', 'ai', 'advanced', 'Test sets, faithfulness, retrieval recall, LLM-as-judge and regression tracking.', ['rag', 'testing-fundamentals'], ['lab:ai-evaluation']),
   s('ai-security', 'AI security and guardrails', 'ai', 'advanced', 'Prompt injection, data leakage, least privilege and approval for risky actions.', ['ai-agents'], ['lesson:ai-agent-loop']),
   s('ai-production', 'Production AI engineering', 'ai', 'advanced', 'Latency, cost, caching, monitoring, fallbacks and versioning of prompts and models.', ['ai-evaluation', 'observability']),
   // Other tracks (planned skills until lessons exist)

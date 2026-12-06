@@ -95,13 +95,21 @@ export interface TerminalState {
 
 export const emptyTerminal = (banner: readonly string[] = []): TerminalState => ({ lines: banner.map((text) => ({ kind: 'output', text })), history: [] });
 
-/** Run one line: parse it, call the handler, append input and output. `clear` empties the screen. */
-export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$'): TerminalState {
+/**
+ * Run one line: parse it, call the handler, append input and output. `clear` empties the screen.
+ * With `raw`, the handler receives the whole trimmed line as a single argument instead of shell
+ * words (used by the SQL console, where quotes, `;`, `<` and `>` are part of the language).
+ */
+export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$', raw = false): TerminalState {
   const trimmed = line.trim();
   const history = trimmed && state.history[state.history.length - 1] !== trimmed ? [...state.history, trimmed].slice(-MAX_HISTORY) : state.history;
   if (!trimmed) return { ...state, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ` }]) };
   if (trimmed === 'clear') return { lines: [], history };
-  const parsed = parseCommandLine(trimmed);
+  const parsed: ParseResult = raw
+    ? trimmed.length > MAX_LINE_LENGTH
+      ? { ok: false, error: `line too long (max ${MAX_LINE_LENGTH} characters)` }
+      : { ok: true, argv: [trimmed] }
+    : parseCommandLine(trimmed);
   const out: CommandOutput = parsed.ok ? safeRun(handler, parsed.argv) : { lines: [parsed.error], error: true };
   const kind = out.error ? 'error' : 'output';
   return { history, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ${trimmed}` }, ...out.lines.map((text) => ({ kind, text }) as TerminalLine)]) };

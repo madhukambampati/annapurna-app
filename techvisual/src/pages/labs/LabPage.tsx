@@ -14,6 +14,11 @@ import NotFoundPage from '../NotFoundPage';
 
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
   'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
+  networking: lazy(() => import('../../sims/networking/NetworkingLab')),
+  kafka: lazy(() => import('../../sims/kafka/KafkaLab')),
+  database: lazy(() => import('../../sims/database/DatabaseLab')),
+  'api-testing': lazy(() => import('../../sims/api/ApiLab')),
+  'ai-evaluation': lazy(() => import('../../sims/ai-eval/EvalLab')),
 };
 
 export default function LabPage() {

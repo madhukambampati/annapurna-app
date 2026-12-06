@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **12**. Planned lessons (not built, shown as "Planned" on the site): **84**. Labs: **1** published, **5** planned.
+Published lessons: **12**. Planned lessons (not built, shown as "Planned" on the site): **84**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -154,8 +154,8 @@ Planned: Hashing vs encryption (beginner); Certificates and TLS (intermediate); 
 ## Labs
 
 - **Kubernetes cluster lab** (`/labs/kubernetes-cluster`, Kubernetes): 6 tasks.
-- Planned: **Networking lab** (Networking) — Trace DNS, TCP and HTTP with simulated dig, curl and traceroute, and find a blocked port.
-- Planned: **Kafka lab** (Apache Kafka & streaming) — Produce and consume across partitions, add consumers to a group and watch rebalancing and lag.
-- Planned: **Database lab** (Databases) — Run SQL in the browser, read query plans, add an index and see a slow query get fast.
-- Planned: **API testing lab** (Software testing & QA) — Send requests to a simulated shop API and write assertions that catch seeded bugs.
-- Planned: **AI evaluation lab** (AI & Agentic AI) — Score assistant answers against a rubric and find where retrieval, not the model, failed.
+- **Networking lab: the unreachable API** (`/labs/networking`, Networking): 5 tasks.
+- **Kafka lab: lag on sale day** (`/labs/kafka`, Apache Kafka & streaming): 5 tasks.
+- **Database lab: the slow orders page** (`/labs/database`, Databases): 5 tasks.
+- **API testing lab: find the four bugs** (`/labs/api-testing`, Software testing & QA): 5 tasks.
+- **AI evaluation lab: grade a RAG assistant** (`/labs/ai-evaluation`, AI & Agentic AI): 5 tasks.
