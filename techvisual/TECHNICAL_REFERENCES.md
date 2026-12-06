@@ -89,6 +89,26 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Terraform documentation: refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
 - [OpenTofu documentation](https://opentofu.org/docs/)
 
+### Kubernetes probes, requests and limits (reviewed 2026-12-06)
+
+- [Kubernetes documentation: Resource management for pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
+- [Kubernetes documentation: Configure liveness, readiness and startup probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
+- [Kubernetes documentation: Pod quality of service classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
+- [Kubernetes documentation: Node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+
+### Rolling updates and rollbacks (reviewed 2026-12-06)
+
+- [Kubernetes documentation: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Kubernetes documentation: Performing a rolling update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/)
+- [kubectl rollout reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/)
+
+### Blue-green and canary releases (reviewed 2026-12-06)
+
+- [Martin Fowler: BlueGreenDeployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)
+- [Martin Fowler: CanaryRelease](https://martinfowler.com/bliki/CanaryRelease.html)
+- [Argo Rollouts documentation: Canary](https://argo-rollouts.readthedocs.io/en/stable/features/canary/)
+- [Google SRE workbook: Canarying releases](https://sre.google/workbook/canarying-releases/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

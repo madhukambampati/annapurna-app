@@ -1,0 +1,200 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Blue-green and canary releases",
+  "metaDescription": "Compare big-bang, blue-green and canary releases on the same bad deploy: how many users see the bug, how fast you roll back and what it costs.",
+  "objectives": [
+    "Describe big-bang, rolling, blue-green and canary releases and their trade-offs.",
+    "Estimate the impact of a bad release under each strategy.",
+    "Explain automated canary analysis and why the metric and sample size matter.",
+    "Plan database changes so that a rollback is still possible."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Every release can contain a bug that tests missed. If the new version goes to every user at once, a bug that breaks checkout breaks it for everyone until someone notices and redeploys the old version.",
+      "Release strategies limit the blast radius. Blue-green keeps the old environment ready for an instant switch back. Canary releases send a small share of real traffic to the new version first and promote it only if its metrics look healthy."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A restaurant changes a recipe. Big bang: every table gets the new dish tonight. Blue-green: a second kitchen cooks the new recipe, and the waiters can switch back to the old kitchen in seconds if diners complain.",
+      "Canary: one table in twenty gets the new dish, and the chef watches their plates come back. Only if those diners are happy does the new recipe go to every table."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "In a big-bang or plain rolling release, all users move to the new version within minutes. Rolling back means another full deployment, which takes as long as the first.",
+      "Blue-green runs two complete environments. Blue serves users while green gets the new version and is tested. A router or load balancer then switches all traffic to green. Rolling back is switching back, which takes seconds, but you pay for double capacity during the release and every user still sees a bug until the switch back.",
+      "A canary release runs the new version beside the stable one and shifts a small percentage of traffic (1%, 5%, 25%…) to it in steps. Between steps an analysis compares the canary's error rate and latency with the stable version's. If they are worse, the controller sets the weight back to zero automatically.",
+      "Analysis only works with the right metrics and enough traffic: five failed requests out of twenty proves little. Database migrations are the other trap. Both versions, and the version you might roll back to, must work with the schema, so migrations are split into backward-compatible steps."
+    ],
+    "points": [
+      "Blue-green: instant switch and rollback, double capacity, everyone exposed.",
+      "Canary: few users exposed, automated decisions, needs good metrics and traffic.",
+      "Analyse user-facing signals: error rate, latency, business events.",
+      "Expand, migrate, contract: keep schemas compatible with old and new code."
+    ]
+  },
+  "experiment": {
+    "intro": "Traffic is 1,000 requests per minute and the new version has a bug that fails 20% of its requests. Pick a release strategy, the canary's traffic share and whether automated analysis is on. Compare failed requests, extra capacity and rollback time. Turn the bug off to see the cost of each strategy on a good release."
+  },
+  "breakIt": {
+    "intro": "A canary has a bug that fails 5% of checkout requests; total traffic is 200 requests per minute and the analysis window is 5 minutes. It needs at least 50 canary requests to decide. Change the metric the analysis checks, the canary's share, and add a migration that drops an old column."
+  },
+  "config": {
+    "intro": "A canary rollout with Argo Rollouts, and the analysis that decides it. Names and thresholds are examples.",
+    "examples": [
+      {
+        "title": "Canary steps",
+        "language": "yaml",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: Rollout\nmetadata:\n  name: checkout\nspec:\n  replicas: 10\n  strategy:\n    canary:\n      steps:\n        - setWeight: 5\n        - analysis: { templates: [{ templateName: error-rate }] }\n        - setWeight: 25\n        - pause: { duration: 10m }\n        - setWeight: 50\n        - analysis: { templates: [{ templateName: error-rate }] }",
+        "explanation": "Traffic moves to the canary in steps. If an analysis fails, the rollout aborts and the weight returns to 0, with no human action needed."
+      },
+      {
+        "title": "Analysis on the error rate",
+        "language": "yaml",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: AnalysisTemplate\nmetadata:\n  name: error-rate\nspec:\n  metrics:\n    - name: error-rate\n      interval: 1m\n      count: 5\n      failureLimit: 1\n      successCondition: result[0] < 0.01\n      provider:\n        prometheus:\n          address: http://prometheus.monitoring:9090\n          query: |\n            sum(rate(http_requests_total{app=\"checkout\",track=\"canary\",code=~\"5..\"}[1m]))\n            / sum(rate(http_requests_total{app=\"checkout\",track=\"canary\"}[1m]))",
+        "explanation": "Every minute for five minutes, the canary's 5xx rate must stay under 1%. Choose metrics users feel: errors, latency and business events such as completed orders."
+      },
+      {
+        "title": "Blue-green with a Service switch",
+        "language": "bash",
+        "code": "kubectl apply -f checkout-green.yaml              # new version, no traffic yet\n./smoke-tests.sh https://green.internal.example\nkubectl patch service checkout -p '{\"spec\":{\"selector\":{\"app\":\"checkout\",\"color\":\"green\"}}}'\n# rollback: point the selector back to color: blue",
+        "explanation": "The Service's selector decides which environment receives traffic. Switching it is fast, and the blue pods stay running until you are confident."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Canary analysis on CPU or memory only.", "fix": "Analyse what users experience: error rate, latency percentiles and business metrics, compared with the stable version at the same time." },
+    { "mistake": "Canary weight too small for the traffic.", "fix": "Make sure each analysis window sees enough requests to be significant, or run longer windows at low traffic." },
+    { "mistake": "Dropping or renaming a column in the same release as the code change.", "fix": "Expand and contract: add the new column, deploy code that writes both, migrate data, and remove the old column only in a later release." },
+    { "mistake": "Shutting down blue straight after switching to green.", "fix": "Keep blue running until green has served real traffic long enough; otherwise there is nothing to switch back to." }
+  ],
+  "troubleshooting": [
+    { "symptom": "The canary analysis passes but users report errors after promotion.", "cause": "The analysis measured the wrong metric, too little traffic, or a code path the canary's users did not hit.", "check": "Compare the analysis queries with the error that users saw, and the number of canary requests per window.", "fix": "Add the missing signal, raise the canary weight or window, and add business metrics." },
+    { "symptom": "The rollback did not fix the errors.", "cause": "A database migration changed the schema and the old version cannot work with it.", "check": "List migrations that ran with the release.", "fix": "Roll forward with a fix; in future make migrations backward compatible and separate from code changes." },
+    { "symptom": "Some users flip between old and new behaviour.", "cause": "Requests from the same user are routed to different versions.", "check": "Check router configuration for session affinity or header-based routing.", "fix": "Route by user id or cookie so each user stays on one version during the canary." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and platform engineers set up release tooling (Argo Rollouts, Flagger, service-mesh traffic splitting or cloud load balancer weights) and define the analysis templates with service teams.",
+      "QA engineers run smoke tests against green or canary environments before traffic moves, and help choose the metrics that decide promotion. Release managers track the rollout and own the decision to pause or roll back."
+    ]
+  },
+  "interview": [
+    { "question": "What is the difference between blue-green and canary releases?", "answer": "Blue-green runs two full environments and switches all traffic at once, so rollback is instant but everyone is exposed and capacity doubles. A canary shifts a small, growing share of traffic to the new version and promotes it only if its metrics are healthy, so fewer users are exposed." },
+    { "question": "How do you decide whether a canary is healthy?", "answer": "Compare the canary with the stable version over the same period on user-facing metrics: error rate, latency percentiles and business events. Use enough requests for a significant result, and automate the decision so a bad canary is rolled back without waiting for a human." },
+    { "question": "Why are database migrations a problem for these strategies?", "answer": "During a canary or blue-green switch, old and new code run at once, and a rollback runs old code again. A breaking schema change makes one of them fail. Use expand-and-contract migrations that keep the schema compatible across versions." },
+    { "question": "When would you choose blue-green over a canary?", "answer": "When the change must switch atomically, such as a protocol change between client and server, when traffic is too low for meaningful canary analysis, or when you need an instant, simple rollback and can afford the double capacity." },
+    { "question": "What is a feature flag and how does it relate to canary releases?", "answer": "A feature flag turns code paths on or off at run time without a deploy. It can roll a feature out to a percentage of users like a canary, but at the feature level; teams often combine both." }
+  ],
+  "quiz": [
+    { "id": "can-bg", "prompt": "What is the main advantage of blue-green deployments?", "options": ["Lower cost", "Instant switch and rollback", "Fewer users ever see the new version", "No need for tests"], "correct": [1], "explanation": "Both environments stay running, so switching back is just a routing change." },
+    { "id": "can-why", "prompt": "Why does a canary limit the impact of a bad release?", "options": ["It runs faster", "Only a small share of traffic reaches the new version until it is proven", "It skips the database", "It uses fewer servers"], "correct": [1], "explanation": "A bug in the canary affects only its share of traffic, and analysis rolls it back early." },
+    { "id": "can-metric", "prompt": "Which metric is best for canary analysis of a checkout service?", "options": ["CPU usage", "Error rate and completed orders compared with stable", "Disk size", "Number of pods"], "correct": [1], "explanation": "User-facing and business signals reveal bugs that resource metrics hide." },
+    { "id": "can-sample", "prompt": "A 1% canary on a low-traffic service gets 8 requests per window. What is the risk?", "options": ["Too much cost", "The analysis cannot reach a reliable decision", "It promotes too slowly", "None"], "correct": [1], "explanation": "Too few samples make the comparison meaningless; raise the weight or the window." },
+    { "id": "can-migrate", "prompt": "Which practice keeps a rollback safe when the schema changes?", "options": ["Drop old columns in the same release", "Expand and contract migrations", "Skip migrations", "Use blue-green only"], "correct": [1], "explanation": "Old and new code both keep working while the schema changes in compatible steps." }
+  ],
+  "assignment": {
+    "task": "Design the release plan for a checkout service.",
+    "steps": [
+      "Write down traffic per minute, peak hours and which errors users would notice.",
+      "Choose a strategy and justify it against blast radius, rollback speed and cost.",
+      "Define canary steps (weights and durations) and the analysis queries and thresholds.",
+      "Check each analysis window gets at least 50 to 100 requests at your chosen weight.",
+      "Write the expand-and-contract plan for renaming a column used by the service."
+    ],
+    "doneWhen": [
+      "The plan names its metrics, thresholds and sample sizes.",
+      "Rollback is automatic for a failed analysis.",
+      "The migration plan keeps old and new versions working at every step."
+    ]
+  },
+  "summary": [
+    "Release strategies trade exposure, rollback speed and cost.",
+    "Blue-green switches everything at once but rolls back in seconds.",
+    "Canaries expose few users and roll back automatically when analysis fails.",
+    "Analyse user-facing metrics with enough traffic, and keep migrations compatible."
+  ],
+  "simplifications": [
+    { "simplified": "Fixed detection and rollback times, and a bug that fails a fixed share of requests.", "reality": "Detection depends on alert thresholds and traffic patterns; bugs often affect only some users, regions or code paths." },
+    { "simplified": "A fixed minimum of 50 requests decides the analysis.", "reality": "Analysis tools use statistical tests or thresholds over intervals, and the required sample depends on the baseline error rate and the size of the change." }
+  ],
+  "references": [
+    { "title": "Martin Fowler: BlueGreenDeployment", "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html" },
+    { "title": "Martin Fowler: CanaryRelease", "url": "https://martinfowler.com/bliki/CanaryRelease.html" },
+    { "title": "Argo Rollouts documentation: Canary", "url": "https://argo-rollouts.readthedocs.io/en/stable/features/canary/" },
+    { "title": "Google SRE workbook: Canarying releases", "url": "https://sre.google/workbook/canarying-releases/" }
+  ],
+  "strings": {
+    "node.users": "users",
+    "node.router": "router",
+    "node.stable": "stable v1",
+    "node.canary": "canary",
+    "node.metrics": "metrics",
+    "node.ctrl": "rollout controller",
+    "note.w0": "canary 0%",
+    "note.w5": "canary 5%",
+    "note.w50": "canary 50%",
+    "note.w100": "new 100%",
+    "note.v2": "v2",
+    "note.v3": "v3",
+    "note.pass": "analysis passed",
+    "note.fail": "analysis failed",
+    "note.idle": "scaled down",
+    "note.aborted": "aborted",
+    "packet.req": "request",
+    "packet.metrics": "metrics",
+    "packet.pass": "pass",
+    "packet.fail": "fail",
+    "packet.errors": "5xx",
+    "packet.weight5": "5%",
+    "packet.weight50": "50%",
+    "packet.weight0": "0%",
+    "step.stable": "All users reach the stable version, v1, through the router.",
+    "step.deploy": "The rollout controller starts the new version, v2, beside it. It receives no traffic yet.",
+    "step.shift5": "The controller sets the router's weight: 5% of requests go to the canary, 95% to stable.",
+    "step.analyse": "After a few minutes it compares the canary's error rate and latency with stable's. They match, so the analysis passes.",
+    "step.shift50": "The controller moves to the next step: 50% of traffic to the canary, followed by another analysis.",
+    "step.promote": "Every step passed. v2 becomes the new stable version and gets all traffic; the old pods are scaled down.",
+    "step.next": "The next release, v3, starts as a canary with 5% of traffic.",
+    "step.bad": "v3 returns errors for some requests. Its error rate is clearly higher than stable's and the analysis fails.",
+    "step.abort": "The controller aborts automatically: the canary's weight returns to 0%. Only 5% of users saw the bug, for a few minutes.",
+    "exp.strategy": "Release strategy",
+    "exp.strategy.bigBang": "Big bang (everyone at once)",
+    "exp.strategy.blueGreen": "Blue-green switch",
+    "exp.strategy.canary": "Canary",
+    "exp.weight": "Canary traffic share",
+    "exp.pct": "{value}%",
+    "exp.analysis": "Automated canary analysis",
+    "exp.bad": "The new version has a bug",
+    "exp.m.exposure": "Most traffic on the bad version",
+    "exp.m.failed": "Failed requests",
+    "exp.m.capacity": "Extra capacity during release",
+    "exp.m.rollback": "Rollback time",
+    "exp.status.good.bigBang": "Good release, shipped quickly at little extra cost, but there was no safety net.",
+    "exp.status.good.blueGreen": "Good release. You paid for double capacity during the switch, as insurance.",
+    "exp.status.good.canary": "Good release, promoted step by step after each analysis passed.",
+    "exp.status.contained": "Contained: {failed} failed requests. The bug reached at most {exposure}% of traffic and was rolled back automatically.",
+    "exp.status.limited": "Limited: {failed} failed requests before the rollback.",
+    "exp.status.widespread": "Widespread: {failed} failed requests. Everyone saw the bug before it was rolled back.",
+    "break.metric": "What the analysis checks",
+    "break.metric.errors": "Error rate (5xx) vs stable",
+    "break.metric.cpu": "CPU usage only",
+    "break.weight": "Canary traffic share",
+    "break.migration": "The release also drops an old database column",
+    "break.m.samples": "Canary requests per window",
+    "break.m.needed": "Needed to decide",
+    "break.status.caught": "Caught: the analysis failed and the canary was rolled back automatically.",
+    "break.status.inconclusive": "Inconclusive: too few canary requests to decide. The rollout pauses and waits for a human.",
+    "break.status.promotedBad": "Bug promoted: CPU looked normal, so the analysis passed and every user now gets the bug.",
+    "break.status.rollbackBroken": "Rollback unsafe: the old version still needs the dropped column, so rolling back breaks it too.",
+    "break.event.cpuFine": "The bug fails requests quickly, so the canary's CPU looks just like stable's.",
+    "break.event.promoted": "Every step passes and the canary becomes the stable version.",
+    "break.event.tooFew": "Only {n} canary requests in the window; a few errors among them could be noise.",
+    "break.event.caught": "{n} canary requests: the 5% error rate is clearly above stable's.",
+    "break.event.aborted": "The rollout aborts and the canary's weight returns to 0%.",
+    "break.event.migration": "The migration already dropped the column. The previous version queries it and fails, so there is no clean rollback.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

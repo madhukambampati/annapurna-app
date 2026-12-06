@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **13**. Planned lessons (not built, shown as "Planned" on the site): **83**. Labs: **6** published, **0** planned.
+Published lessons: **16**. Planned lessons (not built, shown as "Planned" on the site): **80**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -88,8 +88,10 @@ Run containers across many machines with automatic scheduling, scaling, healing 
 Published:
 
 - [What happens when a Kubernetes node fails?](/learn/kubernetes/self-healing) — intermediate, 30 min
+- [Kubernetes probes, requests and limits](/learn/kubernetes/probes-requests-and-limits) — intermediate, 30 min
+- [Rolling updates and rollbacks](/learn/kubernetes/rolling-updates-and-rollbacks) — intermediate, 25 min
 
-Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); Probes, requests and limits (intermediate); Rolling updates and rollbacks (intermediate); Horizontal Pod Autoscaler (advanced); RBAC and network policies (advanced).
+Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); Horizontal Pod Autoscaler (advanced); RBAC and network policies (advanced).
 
 ### Cloud computing (`/learn/cloud`)
 
@@ -111,7 +113,11 @@ Planned: Terraform state and locking (intermediate); Modules and variables (inte
 
 Build, test and release software automatically and safely, many times a day.
 
-Planned: Continuous integration pipelines (beginner); Artifacts and container registries (intermediate); Blue-green and canary releases (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
+Published:
+
+- [Blue-green and canary releases](/learn/cicd/blue-green-and-canary-releases) — intermediate, 25 min
+
+Planned: Continuous integration pipelines (beginner); Artifacts and container registries (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
 
 ## Data
 

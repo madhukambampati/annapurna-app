@@ -18,4 +18,7 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'docker-image-vs-container': lazy(() => import('./docker-image-vs-container/Lesson')),
   'kubernetes-node-failure': lazy(() => import('./kubernetes-node-failure/Lesson')),
   'api-testing': lazy(() => import('./api-testing/Lesson')),
+  'probes-requests-limits': lazy(() => import('./probes-requests-limits/Lesson')),
+  'rolling-updates': lazy(() => import('./rolling-updates/Lesson')),
+  'canary-releases': lazy(() => import('./canary-releases/Lesson')),
 };

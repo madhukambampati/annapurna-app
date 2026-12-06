@@ -94,7 +94,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Kubernetes',
     domain: 'infrastructure',
     summary: 'Run containers across many machines with automatic scheduling, scaling, healing and rollouts.',
-    planned: [p('Pods, Deployments and ReplicaSets'), p('Services and Ingress', 'intermediate'), p('Probes, requests and limits', 'intermediate'), p('Rolling updates and rollbacks', 'intermediate'), p('Horizontal Pod Autoscaler', 'advanced'), p('RBAC and network policies', 'advanced')],
+    planned: [p('Pods, Deployments and ReplicaSets'), p('Services and Ingress', 'intermediate'), p('Horizontal Pod Autoscaler', 'advanced'), p('RBAC and network policies', 'advanced')],
   },
   {
     id: 'cloud',
@@ -115,7 +115,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'CI/CD & DevOps',
     domain: 'infrastructure',
     summary: 'Build, test and release software automatically and safely, many times a day.',
-    planned: [p('Continuous integration pipelines'), p('Artifacts and container registries', 'intermediate'), p('Blue-green and canary releases', 'intermediate'), p('GitOps with Argo CD', 'advanced'), p('Pipeline security', 'advanced')],
+    planned: [p('Continuous integration pipelines'), p('Artifacts and container registries', 'intermediate'), p('GitOps with Argo CD', 'advanced'), p('Pipeline security', 'advanced')],
   },
   {
     id: 'databases',

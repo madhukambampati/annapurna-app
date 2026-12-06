@@ -1,0 +1,186 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Rolling updates and rollbacks",
+  "metaDescription": "Watch a Kubernetes Deployment replace pods wave by wave, tune maxSurge and maxUnavailable, and roll back a bad release before users notice.",
+  "objectives": [
+    "Explain how a Deployment uses two ReplicaSets to roll out a new version.",
+    "Choose maxSurge and maxUnavailable for speed, capacity and cost.",
+    "Explain why readiness probes protect a rollout and where they cannot help.",
+    "Roll back a bad release and check rollout status."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team ships several times a day. Stopping every server, installing the new version and starting them again means minutes of downtime per release, so releases get rarer, bigger and riskier.",
+      "A rolling update replaces instances a few at a time while the rest keep serving. Kubernetes Deployments do this by default, and keep the old version around so a bad release can be undone with one command."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of replacing the tyres on a bus fleet without cancelling the service. You bring one spare bus into the depot, swap it in, and take one old bus out; repeat until the whole fleet is new. Passengers always find enough buses.",
+      "If the new tyres turn out to be faulty, you stop swapping, and the buses still in the depot with old tyres go back on the road."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Deployment manages ReplicaSets, and each ReplicaSet manages pods from one pod template. When you change the template (usually the image tag), the Deployment creates a new ReplicaSet and gradually scales it up while scaling the old one down.",
+      "Two settings control the pace. maxSurge is how many extra pods may exist above the desired count during the rollout. maxUnavailable is how many pods below the desired count may be unavailable. Surge costs temporary capacity; unavailability costs serving capacity. Both cannot be zero.",
+      "A new pod counts as available only once its readiness probe passes (plus minReadySeconds if set). If new pods never become ready, the rollout stops and the old pods keep serving; after progressDeadlineSeconds the Deployment reports ProgressDeadlineExceeded.",
+      "Kubernetes keeps old ReplicaSets (revisionHistoryLimit). kubectl rollout undo scales the previous one back up. Probes cannot catch a version that starts fine but returns wrong answers; that needs monitoring, canary analysis and a fast rollback."
+    ],
+    "points": [
+      "New template, new ReplicaSet; the old one is scaled down, not deleted.",
+      "maxSurge: extra pods allowed. maxUnavailable: missing pods allowed.",
+      "Readiness gates each step; a crashing release stalls instead of replacing everything.",
+      "kubectl rollout undo returns to the previous ReplicaSet."
+    ]
+  },
+  "experiment": {
+    "intro": "A Deployment with 4 replicas rolls out a new version. Set maxSurge and maxUnavailable and read the waves: how many old and new pods exist, and how many are available to serve, at each step."
+  },
+  "breakIt": {
+    "intro": "Release a new version that is good, that crashes on start, or that starts fine but returns errors. Turn the readiness probe off, and run kubectl rollout undo, to see what protects users."
+  },
+  "config": {
+    "intro": "A Deployment's rollout settings and the commands used during a release.",
+    "examples": [
+      {
+        "title": "Rollout strategy",
+        "language": "yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 4\n  revisionHistoryLimit: 5\n  progressDeadlineSeconds: 300\n  minReadySeconds: 10\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  template:\n    spec:\n      containers:\n        - name: api\n          image: ghcr.io/acme/api:1.5.0\n          readinessProbe:\n            httpGet: { path: /ready, port: 8080 }",
+        "explanation": "With surge 1 and unavailable 0, capacity never drops below 4 and at most 5 pods run. minReadySeconds makes a pod stay ready for 10 seconds before it counts. After 300 seconds without progress the rollout is marked failed."
+      },
+      {
+        "title": "During a release",
+        "language": "bash",
+        "code": "kubectl set image deployment/api api=ghcr.io/acme/api:1.5.0\nkubectl rollout status deployment/api --timeout=5m\nkubectl get rs -l app=api                 # old and new ReplicaSets\nkubectl rollout history deployment/api\nkubectl rollout undo deployment/api        # back to the previous revision\nkubectl rollout pause deployment/api       # stop mid-rollout to investigate",
+        "explanation": "rollout status waits and fails the CI job if the rollout does not finish. undo scales the previous ReplicaSet back up using the same rolling strategy."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Deploying the :latest tag.", "fix": "Use immutable tags or digests. With :latest the template may not change, so no rollout happens, and you cannot tell which version runs." },
+    { "mistake": "No readiness probe.", "fix": "Without it, pods count as ready as soon as they start, so a broken version replaces the working one." },
+    { "mistake": "maxUnavailable too high for the traffic.", "fix": "Check that the remaining pods can carry peak load; prefer surge when capacity matters." },
+    { "mistake": "Database changes that the old version cannot handle.", "fix": "During a rollout both versions run at once. Make schema changes backward compatible (expand, migrate, then contract)." }
+  ],
+  "troubleshooting": [
+    { "symptom": "kubectl rollout status hangs and then reports ProgressDeadlineExceeded.", "cause": "New pods never become ready: crash, failing readiness probe, or image pull error.", "check": "kubectl get pods for the new ReplicaSet; describe one and read its events and logs.", "fix": "Roll back with kubectl rollout undo, then fix the image or probe." },
+    { "symptom": "Error rate rises during every rollout, then recovers.", "cause": "Pods receive traffic before they are warm, or old pods are killed while handling requests.", "check": "Compare readiness timing with start-up time; check terminationGracePeriodSeconds and preStop behaviour.", "fix": "Make readiness reflect real readiness, add minReadySeconds, and handle SIGTERM gracefully." },
+    { "symptom": "Changing a ConfigMap did not roll out new pods.", "cause": "Only a change to the pod template triggers a rollout.", "check": "kubectl rollout history shows no new revision.", "fix": "Reference the ConfigMap by a versioned name or a checksum annotation in the template, or run kubectl rollout restart." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps engineers tune rollout settings per service, wire kubectl rollout status into the deployment pipeline, and keep a documented rollback command in every runbook.",
+      "QA engineers run smoke tests against the new version as soon as it is ready and watch error rates during the rollout; their signal is often what triggers the rollback."
+    ]
+  },
+  "interview": [
+    { "question": "How does a Kubernetes rolling update work?", "answer": "Changing the pod template creates a new ReplicaSet. The Deployment scales it up and the old ReplicaSet down step by step, within maxSurge and maxUnavailable, counting new pods only when they are ready." },
+    { "question": "What do maxSurge and maxUnavailable mean?", "answer": "maxSurge is how many pods above the desired count may exist during the rollout; maxUnavailable is how many below it may be unavailable. Surge 1 / unavailable 0 keeps full capacity at the cost of one extra pod." },
+    { "question": "What happens if the new version crashes on start?", "answer": "Its pods never pass readiness, so the rollout stops after the first new pods while old pods keep serving. After progressDeadlineSeconds the Deployment reports failure; you roll back or fix forward." },
+    { "question": "How do you roll back a Deployment?", "answer": "kubectl rollout undo deployment/name, optionally with --to-revision. It scales the previous ReplicaSet back up using the same strategy. In GitOps setups you revert the commit instead." },
+    { "question": "Which problems can a rolling update not catch on its own?", "answer": "A version that starts and passes probes but returns wrong results or errors. Catching it needs monitoring, automated canary analysis or smoke tests, and a fast rollback." }
+  ],
+  "quiz": [
+    { "id": "roll-rs", "prompt": "What does a Deployment create when you change its image?", "options": ["A new Service", "A new ReplicaSet", "A new namespace", "A new node"], "correct": [1], "explanation": "Each template version has its own ReplicaSet; the Deployment shifts replicas between them." },
+    { "id": "roll-safe", "prompt": "Which setting keeps full serving capacity throughout the rollout?", "options": ["maxUnavailable: 0 with maxSurge: 1", "maxUnavailable: 4", "maxSurge: 0 with maxUnavailable: 2", "Both zero"], "correct": [0], "explanation": "No pod is removed until a new one is ready, so available pods never drop below the desired count." },
+    { "id": "roll-zero", "prompt": "Why can maxSurge and maxUnavailable not both be zero?", "options": ["It is too fast", "The rollout could never add or remove a pod", "It costs more", "It disables probes"], "correct": [1], "explanation": "With no extra pods and no missing pods allowed, nothing can change." },
+    { "id": "roll-ready", "prompt": "What makes a crashing release stop instead of replacing every pod?", "options": ["The Service", "The readiness probe", "The image tag", "The namespace"], "correct": [1], "explanation": "New pods must be ready to count as available; crashing pods never are, so old pods are not removed." },
+    { "id": "roll-undo", "prompt": "Which command returns to the previous version?", "options": ["kubectl delete deployment", "kubectl rollout undo deployment/api", "kubectl scale --replicas=0", "kubectl apply --force"], "correct": [1], "explanation": "rollout undo scales the previous ReplicaSet back up." }
+  ],
+  "assignment": {
+    "task": "Roll out, break and roll back a Deployment on a local cluster.",
+    "steps": [
+      "Create a Deployment of nginx:1.27 with 4 replicas, a readiness probe and maxSurge 1 / maxUnavailable 0.",
+      "Run kubectl get pods -w in one terminal and kubectl set image to nginx:1.28 in another; count the waves.",
+      "Set the image to a tag that does not exist and watch the rollout stall; confirm the old pods still serve.",
+      "Run kubectl rollout undo and kubectl rollout history.",
+      "Repeat with maxUnavailable 2 and compare."
+    ],
+    "doneWhen": [
+      "You observed the old and new ReplicaSets during the rollout.",
+      "You saw a stalled rollout leave the old version serving.",
+      "You rolled back and can explain what changed in kubectl get rs."
+    ]
+  },
+  "summary": [
+    "A Deployment rolls out by shifting replicas from the old ReplicaSet to a new one.",
+    "maxSurge trades extra pods for speed; maxUnavailable trades capacity for speed.",
+    "Readiness probes stop a crashing release from replacing healthy pods.",
+    "Errors that pass probes need monitoring and kubectl rollout undo."
+  ],
+  "simplifications": [
+    { "simplified": "Pods start and become ready in one wave each.", "reality": "Pods become ready at different times, and the controller reacts continuously; minReadySeconds, start-up time and percentages for maxSurge and maxUnavailable all change the pace." },
+    { "simplified": "Three kinds of release: good, crashing or erroring.", "reality": "Real regressions are often partial, such as slower responses or errors for some users, which is why teams use canaries with metrics analysis." }
+  ],
+  "references": [
+    { "title": "Kubernetes documentation: Deployments", "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" },
+    { "title": "Kubernetes documentation: Performing a rolling update", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/" },
+    { "title": "kubectl rollout reference", "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/" }
+  ],
+  "strings": {
+    "node.dep": "Deployment",
+    "node.rsOld": "ReplicaSet v1",
+    "node.rsNew": "ReplicaSet v2",
+    "node.svc": "Service",
+    "node.users": "users",
+    "note.v1": "image: v1",
+    "note.v2": "image: v2",
+    "note.full": "4 pods",
+    "note.less": "3 pods",
+    "note.zero": "0 pods",
+    "note.oneStarting": "1 pod starting",
+    "note.oneReady": "1 pod ready",
+    "note.errors": "returning 500s",
+    "packet.req": "request",
+    "packet.err": "500",
+    "packet.scaleUp": "scale up",
+    "packet.scaleDown": "scale down",
+    "step.steady": "Four v1 pods, managed by the v1 ReplicaSet, serve users through the Service.",
+    "step.change": "An engineer changes the Deployment's image to v2. The Deployment creates a new ReplicaSet for the new template.",
+    "step.surge": "With maxSurge 1, one extra v2 pod is created first. It is starting and not ready yet.",
+    "step.ready1": "The v2 pod's readiness probe passes. The Service starts sending it traffic.",
+    "step.down1": "Now one v1 pod can be removed without dropping below four available pods.",
+    "step.repeat": "The pattern repeats, one pod at a time. Both versions serve users during the rollout.",
+    "step.done": "All four pods run v2. The v1 ReplicaSet is kept with zero pods, ready for a rollback.",
+    "step.bad": "Monitoring shows v2 returns errors for some requests: its probes pass, but the code is wrong.",
+    "step.undo": "kubectl rollout undo scales the v1 ReplicaSet back up, again a few pods at a time.",
+    "step.restored": "v1 serves all traffic again. The bad version is scaled to zero while the team fixes it.",
+    "exp.surge": "maxSurge (extra pods allowed)",
+    "exp.unavailable": "maxUnavailable (missing pods allowed)",
+    "exp.m.waves": "Waves",
+    "exp.m.minAvail": "Lowest available",
+    "exp.m.peak": "Most pods at once",
+    "exp.col.wave": "Wave",
+    "exp.col.old": "v1 pods",
+    "exp.col.new": "v2 pods",
+    "exp.col.available": "Available",
+    "exp.status.invalid": "Invalid: with maxSurge and maxUnavailable both 0 the rollout cannot add or remove any pod. Kubernetes rejects this.",
+    "exp.status.safe": "Full capacity throughout: {waves} waves, up to {peak} pods running at once.",
+    "exp.status.reduced": "Faster, but capacity drops to {min} of 4 available pods during the rollout ({waves} waves).",
+    "exp.status.outage": "Outage: at one point no pod is available. Every old pod is removed before new ones are ready.",
+    "break.release": "The new version",
+    "break.release.good": "Works",
+    "break.release.crash": "Crashes on start",
+    "break.release.errors": "Starts, but returns errors",
+    "break.readiness": "Readiness probe",
+    "break.undo": "Run kubectl rollout undo",
+    "break.m.newReady": "New pods ready",
+    "break.m.oldServing": "Old pods serving",
+    "break.m.errors": "Error rate",
+    "break.status.ok": "Rolled out: all pods run the new version.",
+    "break.status.stalled": "Rollout stalled, users unaffected: the old pods keep serving. Roll back or fix forward.",
+    "break.status.outage": "Outage: without readiness, crashing pods counted as available and replaced the old ones.",
+    "break.status.badRelease": "Bad release live: probes pass, so the rollout finished and every request fails.",
+    "break.status.rolledBack": "Rolled back: the previous version serves again. Investigate before the next attempt.",
+    "break.event.rolled": "Each new pod became ready and replaced an old one.",
+    "break.event.firstCrash": "The first new pod crashes on start and restarts in a loop.",
+    "break.event.stalled": "It never becomes ready, so no old pod is removed. After the progress deadline the rollout is marked failed.",
+    "break.event.noReadiness": "With no readiness probe, each new pod counts as ready the moment it starts, so old pods are removed one by one.",
+    "break.event.passesProbes": "The new pods start and their probes pass, so the rollout completes normally.",
+    "break.event.errors": "Users get errors: the problem is in the logic, which probes do not test.",
+    "break.event.undo": "kubectl rollout undo scales the previous ReplicaSet back up and the new one down.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}
