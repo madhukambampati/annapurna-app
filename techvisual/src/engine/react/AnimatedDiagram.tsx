@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
@@ -10,7 +10,8 @@ import { useReducedMotion } from '../../lib/useReducedMotion';
 import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
 import { TimelineControls } from './TimelineControls';
-import { useTimeline } from './useTimeline';
+import { DEFAULT_STEP_MS, useTimeline } from './useTimeline';
+import { ViewControls, ZOOM_LEVELS } from './ViewControls';
 
 /** Pause after a narrated step finishes before autoplay moves on. */
 const AFTER_SPEECH_MS = 600;
@@ -43,9 +44,12 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   // Index of the last step whose narration finished; autoplay waits until it is the current one.
   const [spokenIndex, setSpokenIndex] = useState(-1);
 
+  const [speed, setSpeed] = useState(1);
+  const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
+  const figureRef = useRef<HTMLElement>(null);
   const [state, rawDispatch] = useTimeline(
     config.steps.length,
-    narrating ? AFTER_SPEECH_MS : undefined,
+    narrating ? AFTER_SPEECH_MS : Math.round(DEFAULT_STEP_MS / speed),
     narrating ? spokenIndex : undefined,
   );
   const dispatch = useCallback((a: TimelineAction) => {
@@ -81,8 +85,9 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   }, [atEnd, onFinished]);
 
   return (
-    <figure className="animated-diagram" aria-describedby={descriptionId}>
-      <div className="animated-diagram__canvas">
+    <figure className="animated-diagram" aria-describedby={descriptionId} ref={figureRef}>
+      <div className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}`} data-testid="diagram-viewport" data-zoom={zoom}>
+        <div className="animated-diagram__zoom" style={zoom > 1 ? { width: `${zoom * 100}%` } : undefined}>
         <DiagramCanvas
           scene={scene}
           frame={frame}
@@ -91,6 +96,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           title={t('diagram.label', { title })}
           reducedMotion={reducedMotion}
         />
+        </div>
       </div>
       <TimelineControls
         state={state}
@@ -107,6 +113,25 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           progress: t('controls.stepOf', { current: state.index + 1, total: state.total }),
         }}
         narration={voice ? { on: narrationOn, speaking, toggle: toggleNarration } : undefined}
+      />
+      <ViewControls
+        speed={speed}
+        onSpeed={setSpeed}
+        zoom={zoom}
+        onZoom={setZoom}
+        target={figureRef}
+        speedDisabled={narrating}
+        labels={{
+          group: t('controls.view'),
+          speed: t('controls.speed'),
+          zoomIn: t('controls.zoomIn'),
+          zoomOut: t('controls.zoomOut'),
+          zoomReset: t('controls.zoomReset'),
+          zoomLevel: t('controls.zoomLevel', { level: Math.round(zoom * 100) }),
+          fullscreen: t('controls.fullscreen'),
+          exitFullscreen: t('controls.exitFullscreen'),
+          panHint: t('controls.panHint'),
+        }}
       />
       <figcaption className="animated-diagram__caption">
         <span className="visually-hidden">{t('diagram.stepsHeading')}: </span>

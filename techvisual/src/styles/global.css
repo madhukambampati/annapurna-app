@@ -514,3 +514,15 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .agent-trace__step--missing { border-color: var(--warn); background: var(--warn-soft); }
 .agent-trace__step--limit { border-color: var(--bad); background: var(--bad-soft); }
 .agent-trace__step--limit .agent-trace__label::before { content: ''; }
+
+/* Diagram view controls: speed, zoom (scroll to pan) and full screen */
+.view-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.5rem; }
+.view-controls__speed { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; }
+.view-controls__speed select { min-height: 44px; padding: 0 0.4rem; border-radius: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.view-controls__zoom { display: inline-flex; align-items: center; gap: 0.25rem; }
+.view-controls__zoom .btn { min-width: 3.5rem; min-height: 44px; font-variant-numeric: tabular-nums; }
+.view-controls__hint { flex-basis: 100%; }
+.animated-diagram__canvas--zoomed { overflow: auto; overscroll-behavior: contain; max-height: 70vh; }
+.animated-diagram__zoom { width: 100%; }
+.animated-diagram:fullscreen { overflow: auto; padding: 1.5rem; background: var(--surface); }
+.animated-diagram:fullscreen .animated-diagram__canvas { max-height: 75vh; }
