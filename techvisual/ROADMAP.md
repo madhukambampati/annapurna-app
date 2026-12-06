@@ -150,12 +150,13 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 - [ ] Remaining 17 paths: move from draft to focus as their lessons ship.
 
 ### P3 — Lesson upgrade ✅
-- [x] All 12 lessons follow the 20-part structure (LESSON_SCHEMA.md), enforced by tests.
-- [ ] More lessons: 84 planned (CURRICULUM.md), prioritised by the focus paths.
+- [x] All lessons follow the 20-part structure (LESSON_SCHEMA.md), enforced by tests.
+- [x] ModelLesson kit; 15 focus-path lessons built on it (27 published).
+- [ ] More lessons: 69 planned (CURRICULUM.md), prioritised by the focus paths.
 
-### P4 — Terminal and labs (partly done)
+### P4 — Terminal and labs ✅
 - [x] Terminal engine; Kubernetes cluster lab.
-- [ ] Networking, Kafka, database, API testing and AI evaluation labs.
+- [x] Networking, Kafka, database, API testing and AI evaluation labs.
 
 ### P5 — Troubleshooting ✅
 - [x] Scenario engine and 32 incidents across Kubernetes, Docker, Linux,
@@ -174,8 +175,9 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 - [ ] Lighthouse pass on the new page types; manual screen-reader pass.
 
 ### Next
-- [ ] Planned labs (networking first), then lessons for focus-path skills.
-- [ ] Diagram speed control, zoom and fullscreen.
+- [x] Planned labs.
+- [x] Diagram speed control, zoom and fullscreen.
+- [ ] Remaining focus-path lessons, then the other 17 paths' lessons.
 - [ ] Verify AppDoctor and CareerKit URLs with the owner before linking them.
 
 ## Later (not in MVP, needs owner approval)

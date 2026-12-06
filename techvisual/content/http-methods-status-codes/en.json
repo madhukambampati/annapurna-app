@@ -1,0 +1,213 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "HTTP methods, status codes and headers",
+  "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
+  "objectives": [
+    "Choose the right HTTP method and explain safe and idempotent methods.",
+    "Interpret 2xx, 4xx and 5xx status codes, including 401 versus 403 and 400 versus 422.",
+    "Read and test important headers: Content-Type, Location, Cache-Control, Retry-After.",
+    "Write API test assertions on status, headers and body."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Every web and mobile app talks to servers over HTTP. When something goes wrong, the first clue is in the response: a status code and a few headers. Testers and developers who cannot read them guess at causes and write bug reports that say only 'it does not work'.",
+      "HTTP gives every request a method that states the intent, and every response a status code and headers that state the outcome. Knowing them lets you test an API precisely and tell a client bug from a server bug at a glance."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a library desk. Asking 'may I see book 42?' (GET) changes nothing. Handing in a new book for the catalogue (POST) adds something each time you do it. 'Replace the record for book 42 with this one' (PUT) gives the same result however many times you say it.",
+      "The librarian's replies are short codes: here it is (200), I added it, shelf 1043 (201 with a location), we do not have that (404), show me your card first (401), your card does not allow that section (403), come back in ten minutes (503 with Retry-After)."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Methods state intent. GET reads, POST creates or triggers an action, PUT replaces a resource, PATCH changes part of it, DELETE removes it. GET is safe (it must not change anything). GET, PUT and DELETE are idempotent: repeating them has the same effect as doing them once. POST and PATCH usually are not, which matters for retries.",
+      "Status codes come in classes. 2xx means success: 200 OK, 201 Created (with a Location header pointing to the new resource), 204 No Content. 4xx means the client must change the request: 400 Bad Request, 401 Unauthorized (not authenticated: no or invalid credentials), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict, 422 Unprocessable Content (well-formed but invalid data), 429 Too Many Requests. 5xx means the server failed: 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout.",
+      "Headers carry metadata. Content-Type says how to read the body. Authorization carries credentials. Cache-Control says who may cache a response and for how long. Retry-After says when to try again after 429 or 503. CORS headers (Access-Control-Allow-Origin) tell browsers whether a page from another origin may read the response.",
+      "API tests should assert all three parts: the exact status code, the important headers, and the body's shape and values. A 200 response with an error message in the body, or a 500 for invalid input, are bugs even if the client 'works'."
+    ],
+    "points": [
+      "Safe: GET. Idempotent: GET, PUT, DELETE. Not idempotent: POST, usually PATCH.",
+      "2xx success, 4xx client must fix the request, 5xx server problem.",
+      "401: who are you? 403: I know who you are, and no.",
+      "Retry only idempotent requests on 429, 503 and network errors, honouring Retry-After.",
+      "Test status, headers and body together."
+    ]
+  },
+  "experiment": {
+    "intro": "An orders API at /orders. Choose a method and what goes wrong (or nothing), and read the status code, the response headers, and whether the client may retry automatically."
+  },
+  "breakIt": {
+    "intro": "The API returns the right status codes now. But some bugs live only in headers, and some appear only in a browser, not in curl or Postman. Add them one by one."
+  },
+  "config": {
+    "intro": "Requests with curl and the same checks as automated API tests. The API and token are examples.",
+    "examples": [
+      {
+        "title": "Seeing status and headers with curl",
+        "language": "bash",
+        "code": "curl -i https://api.example.com/orders/1042 -H 'Authorization: Bearer $TOKEN'\n# HTTP/2 200\n# content-type: application/json\n# cache-control: private, max-age=60\n# etag: \"a1b2c3\"\n# {\"id\":1042,\"status\":\"paid\",\"total\":49.9}\n\ncurl -i -X POST https://api.example.com/orders -H 'Authorization: Bearer $TOKEN' \\\n  -H 'Content-Type: application/json' -d '{\"items\":[{\"sku\":\"A1\",\"qty\":2}]}'\n# HTTP/2 201\n# location: /orders/1043",
+        "explanation": "-i prints the status line and headers before the body. The POST returns 201 and a Location header with the new order's URL."
+      },
+      {
+        "title": "API tests that assert status, headers and body (Playwright)",
+        "language": "typescript",
+        "code": "test('creating an order returns 201 and a Location', async ({ request }) => {\n  const res = await request.post('/orders', { data: { items: [{ sku: 'A1', qty: 2 }] } });\n  expect(res.status()).toBe(201);\n  expect(res.headers()['location']).toMatch(/^\\/orders\\/\\d+$/);\n  expect(await res.json()).toMatchObject({ status: 'pending' });\n});\n\ntest('a negative quantity is rejected with 422, not 500', async ({ request }) => {\n  const res = await request.post('/orders', { data: { items: [{ sku: 'A1', qty: -1 }] } });\n  expect(res.status()).toBe(422);\n  expect((await res.json()).errors[0].field).toBe('items[0].qty');\n});\n\ntest('another user\\'s order is forbidden', async ({ request }) => {\n  const res = await request.get('/orders/9001');   // belongs to someone else\n  expect([403, 404]).toContain(res.status());     // never 200\n});",
+        "explanation": "Each test checks the exact status, the relevant header and the body. Some APIs return 404 instead of 403 for other users' resources so they do not reveal that the resource exists; either is acceptable if documented, 200 never is."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Returning 200 with { \"error\": \"…\" } in the body.", "fix": "Use the status code that describes the outcome; clients, monitoring and caches rely on it." },
+    { "mistake": "Returning 500 for invalid input.", "fix": "Validate input and return 400 or 422 with a clear message; 5xx means the server is broken." },
+    { "mistake": "Confusing 401 and 403.", "fix": "401 when credentials are missing or invalid; 403 when the user is known but not allowed." },
+    { "mistake": "Tests that only check the body.", "fix": "Assert status and key headers too; many bugs are visible only there." },
+    { "mistake": "Retrying POST requests automatically.", "fix": "Retry only idempotent requests, or use idempotency keys (see the retries lesson)." }
+  ],
+  "troubleshooting": [
+    { "symptom": "The API works in Postman but the web page gets a CORS error.", "cause": "The response lacks Access-Control-Allow-Origin for the page's origin, so the browser blocks it.", "check": "Browser dev tools, Network tab: the response headers and any preflight OPTIONS request.", "fix": "Configure the API to allow the front-end's origin and the needed methods and headers." },
+    { "symptom": "Users sometimes see someone else's data.", "cause": "A shared cache or CDN stored a personal response because of Cache-Control: public or missing headers.", "check": "Inspect Cache-Control, Vary and any cache status headers on personal endpoints.", "fix": "Send Cache-Control: private or no-store for personal data and purge the cache." },
+    { "symptom": "The client fails to parse a successful response.", "cause": "Wrong Content-Type, or an HTML error page from a proxy instead of JSON.", "check": "curl -i the same request and look at Content-Type and the first bytes of the body.", "fix": "Return the correct Content-Type; make proxies return JSON errors for API paths." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA engineers write API tests that assert status, headers and body for positive and negative cases, and attach the exact request and response to bug reports. Being able to say 'POST /orders returns 500 instead of 422 for qty -1' makes a bug fixable in minutes.",
+      "Developers choose methods and codes when designing APIs, often documented in OpenAPI, and support engineers read them in logs and HAR files to tell client problems from server problems."
+    ]
+  },
+  "interview": [
+    { "question": "What is the difference between PUT and PATCH?", "answer": "PUT replaces the whole resource with the representation sent, and is idempotent. PATCH applies a partial change; it is not guaranteed to be idempotent, for example an 'increment by one' patch." },
+    { "question": "What is the difference between 401 and 403?", "answer": "401 means the request is not authenticated: credentials are missing, expired or invalid. 403 means the server knows who you are but you are not allowed to do this." },
+    { "question": "Which methods are safe and which are idempotent?", "answer": "Safe methods do not change state: GET, HEAD, OPTIONS. Idempotent methods have the same effect however many times they are repeated: the safe ones plus PUT and DELETE. POST is neither, and PATCH is usually not idempotent." },
+    { "question": "What would you check in an API response besides the body?", "answer": "The exact status code, Content-Type, caching headers on personal data, Location after a create, Retry-After on 429 or 503, CORS headers for browser clients, and security headers. Also response time." },
+    { "question": "An API returns 500 when a field is missing. Is that a bug?", "answer": "Yes. Missing or invalid input is a client error and should return 400 or 422 with a helpful message. 500 means unhandled server failure, and it hides the real problem from the client." }
+  ],
+  "quiz": [
+    { "id": "http-201", "prompt": "Which status should a successful POST that creates an order return?", "options": ["200 OK", "201 Created with a Location header", "204 No Content", "302 Found"], "correct": [1], "explanation": "201 says a resource was created, and Location says where." },
+    { "id": "http-idem", "prompt": "Which method is idempotent?", "options": ["POST", "PUT", "Both", "Neither"], "correct": [1], "explanation": "Repeating a PUT leaves the resource in the same state; repeating a POST can create duplicates." },
+    { "id": "http-401", "prompt": "A request has no Authorization header for a protected endpoint. Which status fits?", "options": ["403", "401", "404", "500"], "correct": [1], "explanation": "401: the request is not authenticated." },
+    { "id": "http-5xx", "prompt": "What does a 5xx status mean?", "options": ["The client sent a bad request", "The server failed to handle a valid request", "Success", "Redirect"], "correct": [1], "explanation": "5xx codes are server-side failures." },
+    { "id": "http-retry", "prompt": "A GET returns 503 with Retry-After: 10. What should the client do?", "options": ["Give up", "Retry after about 10 seconds", "Retry immediately in a loop", "Switch to POST"], "correct": [1], "explanation": "GET is idempotent and the server said when to come back." },
+    { "id": "http-cors", "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?", "options": ["The browser is broken", "The server's response is missing CORS headers for that origin", "The status code", "The request body"], "correct": [1], "explanation": "CORS is enforced by browsers based on response headers." }
+  ],
+  "assignment": {
+    "task": "Explore and test a public API's status codes.",
+    "steps": [
+      "Pick a free public test API (for example one that offers a sandbox) and read its documentation.",
+      "With curl -i, send a valid GET, a GET for a missing id, a POST with valid and invalid data, and a request without credentials if it uses them.",
+      "Record each status code and the important headers in a table.",
+      "Write automated tests for three of them that assert status, one header and the body.",
+      "Find one response you think uses the wrong code and explain why."
+    ],
+    "doneWhen": [
+      "Your table has at least six requests with status and headers.",
+      "Your tests assert status, a header and the body.",
+      "You can justify the code each response should have."
+    ]
+  },
+  "summary": [
+    "Methods state intent; GET is safe and GET, PUT and DELETE are idempotent.",
+    "2xx success, 4xx fix the request, 5xx server failure.",
+    "Headers carry content type, caching, location, retry timing and CORS.",
+    "Good API tests assert status, headers and body."
+  ],
+  "simplifications": [
+    { "simplified": "One API with one correct code per situation.", "reality": "APIs make reasonable but different choices (for example 404 instead of 403 to hide existence, or 400 instead of 422); what matters is consistency and documentation." },
+    { "simplified": "A handful of headers.", "reality": "Real responses carry many more: security headers, tracing ids, rate-limit counters, compression and conditional-request headers." }
+  ],
+  "references": [
+    { "title": "MDN: HTTP request methods", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods" },
+    { "title": "MDN: HTTP response status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" },
+    { "title": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/rfc9110" },
+    { "title": "MDN: Cross-Origin Resource Sharing (CORS)", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" }
+  ],
+  "strings": {
+    "node.client": "client",
+    "node.server": "orders API",
+    "node.db": "database",
+    "note.accept": "Accept: application/json",
+    "note.cache": "Cache-Control: private",
+    "note.notFound": "no order 99",
+    "note.noToken": "no token",
+    "note.authenticate": "WWW-Authenticate: Bearer",
+    "note.bearer": "Authorization: Bearer …",
+    "note.location": "Location: /orders/1043",
+    "note.saved": "order 1043",
+    "note.validation": "qty must be ≥ 1",
+    "note.retryAfter": "Retry-After: 10",
+    "packet.get": "GET /orders/1042",
+    "packet.200": "200 OK",
+    "packet.get99": "GET /orders/99",
+    "packet.404": "404",
+    "packet.post": "POST /orders",
+    "packet.401": "401",
+    "packet.postToken": "POST + token",
+    "packet.201": "201 Created",
+    "packet.badBody": "qty: -1",
+    "packet.422": "422",
+    "packet.503": "503",
+    "step.get": "The client sends GET /orders/1042 with an Accept header asking for JSON.",
+    "step.ok": "The API finds the order and answers 200 OK with a JSON body, Content-Type: application/json and Cache-Control: private.",
+    "step.missing": "GET /orders/99 asks for an order that does not exist: 404 Not Found.",
+    "step.post": "The client tries to create an order with POST, but forgets the token: 401 Unauthorized, with WWW-Authenticate saying a Bearer token is expected.",
+    "step.token": "It sends the POST again with an Authorization: Bearer header.",
+    "step.created": "The order is created: 201 Created, with a Location header pointing to /orders/1043.",
+    "step.invalid": "A POST with quantity -1 is well-formed JSON but breaks a rule: 422 with a message naming the field.",
+    "step.busy": "During maintenance the API answers 503 Service Unavailable with Retry-After: 10. A GET may be retried after ten seconds.",
+    "exp.method": "Method",
+    "exp.method.GET": "GET /orders/1042",
+    "exp.method.POST": "POST /orders",
+    "exp.method.PUT": "PUT /orders/1042",
+    "exp.method.PATCH": "PATCH /orders/1042",
+    "exp.method.DELETE": "DELETE /orders/1042",
+    "exp.situation": "What happens",
+    "exp.situation.ok": "Everything is fine",
+    "exp.situation.notFound": "The order does not exist",
+    "exp.situation.invalid": "Invalid data (quantity -1)",
+    "exp.situation.noAuth": "No or expired token",
+    "exp.situation.forbidden": "Valid token, but another customer's order",
+    "exp.situation.conflict": "The order was already shipped",
+    "exp.situation.rateLimited": "Too many requests from this client",
+    "exp.situation.serverError": "The API is overloaded",
+    "exp.m.code": "Status code",
+    "exp.m.safe": "Safe method",
+    "exp.m.idempotent": "Idempotent method",
+    "exp.m.retry": "Automatic retry",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.retryYes": "safe, after Retry-After",
+    "exp.retryNo": "no",
+    "exp.col.header": "Response header",
+    "exp.col.value": "Value",
+    "exp.noBody": "no body, no content headers",
+    "exp.status.200": "200 OK: the request succeeded and the body contains the result.",
+    "exp.status.201": "201 Created: the order was created; Location tells the client where to find it.",
+    "exp.status.204": "204 No Content: deleted; there is nothing to return.",
+    "exp.status.400": "400 Bad Request: the request itself is malformed, for example an invalid query parameter.",
+    "exp.status.422": "422 Unprocessable Content: valid JSON, but the data breaks a rule. The body should name the field.",
+    "exp.status.404": "404 Not Found: there is no order with that id.",
+    "exp.status.401": "401 Unauthorized: the client is not authenticated. Get a valid token and try again.",
+    "exp.status.403": "403 Forbidden: the client is known but not allowed to touch this order.",
+    "exp.status.409": "409 Conflict: the request conflicts with the order's current state (already shipped).",
+    "exp.status.429": "429 Too Many Requests: slow down and retry after the time in Retry-After.",
+    "exp.status.503": "503 Service Unavailable: a temporary server problem. Idempotent requests may be retried later.",
+    "break.cachePublic": "GET /account sends Cache-Control: public, max-age=3600",
+    "break.corsMissing": "API omits Access-Control-Allow-Origin for the web app's origin",
+    "break.wrongContentType": "JSON is sent with Content-Type: text/html",
+    "break.m.curl": "Seen from curl or Postman",
+    "break.m.browser": "Seen by users in the browser",
+    "break.works": "works",
+    "break.broken": "broken",
+    "break.status.ok": "Correct headers: the API behaves the same for every client.",
+    "break.status.leak": "Data leak: a shared cache served one user's account page to other users.",
+    "break.status.cors": "Browser-only failure: curl works, but the web app cannot read the response.",
+    "break.status.parse": "Client failure: the response body is JSON, but the client is told it is HTML.",
+    "break.event.clean": "Every response has the right Content-Type, private caching for personal data and CORS for the web app.",
+    "break.event.cdnCached": "The CDN stores the first user's /account response for an hour and serves it to everyone.",
+    "break.event.cors": "The browser blocks the response: 'No Access-Control-Allow-Origin header is present'.",
+    "break.event.contentType": "The client's JSON parser is skipped or fails; it shows an empty page.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

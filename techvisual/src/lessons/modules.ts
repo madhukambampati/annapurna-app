@@ -29,4 +29,7 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'ai-guardrails': lazy(() => import('./ai-guardrails/Lesson')),
   'ci-pipelines': lazy(() => import('./ci-pipelines/Lesson')),
   'test-design-techniques': lazy(() => import('./test-design-techniques/Lesson')),
+  'http-methods-status-codes': lazy(() => import('./http-methods-status-codes/Lesson')),
+  'identity-access-management': lazy(() => import('./identity-access-management/Lesson')),
+  'dockerfile-layers': lazy(() => import('./dockerfile-layers/Lesson')),
 };

@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **24**. Planned lessons (not built, shown as "Planned" on the site): **72**. Labs: **6** published, **0** planned.
+Published lessons: **27**. Planned lessons (not built, shown as "Planned" on the site): **69**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -62,8 +62,9 @@ How services talk to each other over HTTP, how they authenticate, and how distri
 Published:
 
 - [Retries, idempotency and circuit breakers](/learn/apis/retries-idempotency-and-circuit-breakers) — advanced, 30 min
+- [HTTP methods, status codes and headers](/learn/apis/http-methods-status-codes-and-headers) — beginner, 25 min
 
-Planned: HTTP methods, status codes and headers (beginner); Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate).
+Planned: Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate).
 
 ### System design (`/learn/system-design`)
 
@@ -84,8 +85,9 @@ Package an application with everything it needs and run it the same way everywhe
 Published:
 
 - [Docker image vs container](/learn/docker/images-vs-containers) — beginner, 25 min
+- [Dockerfiles and image layers](/learn/docker/dockerfiles-and-image-layers) — beginner, 25 min
 
-Planned: Dockerfiles and image layers (beginner); Volumes and container networking (intermediate); Multi-stage builds and image size (intermediate); Container security basics (intermediate).
+Planned: Volumes and container networking (intermediate); Multi-stage builds and image size (intermediate); Container security basics (intermediate).
 
 ### Kubernetes (`/learn/kubernetes`)
 
@@ -107,8 +109,9 @@ Rent computing, storage and networking on demand from AWS, Azure or Google Cloud
 Published:
 
 - [Regions and availability zones](/learn/cloud/regions-and-availability-zones) — beginner, 25 min
+- [Identity and access management (IAM)](/learn/cloud/identity-and-access-management) — intermediate, 25 min
 
-Planned: Virtual networks, subnets and security groups (beginner); Identity and access management (intermediate); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
+Planned: Virtual networks, subnets and security groups (beginner); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
 
 ### Infrastructure as Code (`/learn/iac`)
 

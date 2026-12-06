@@ -73,7 +73,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'APIs & microservices',
     domain: 'software',
     summary: 'How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.',
-    planned: [p('HTTP methods, status codes and headers'), p('Authentication: API keys, OAuth and JWT', 'intermediate'), p('REST vs GraphQL vs gRPC', 'intermediate')],
+    planned: [p('Authentication: API keys, OAuth and JWT', 'intermediate'), p('REST vs GraphQL vs gRPC', 'intermediate')],
   },
   {
     id: 'system-design',
@@ -87,7 +87,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Docker & containers',
     domain: 'infrastructure',
     summary: 'Package an application with everything it needs and run it the same way everywhere.',
-    planned: [p('Dockerfiles and image layers'), p('Volumes and container networking', 'intermediate'), p('Multi-stage builds and image size', 'intermediate'), p('Container security basics', 'intermediate')],
+    planned: [p('Volumes and container networking', 'intermediate'), p('Multi-stage builds and image size', 'intermediate'), p('Container security basics', 'intermediate')],
   },
   {
     id: 'kubernetes',
@@ -101,7 +101,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Cloud computing',
     domain: 'infrastructure',
     summary: 'Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.',
-    planned: [p('Virtual networks, subnets and security groups'), p('Identity and access management', 'intermediate'), p('Object, block and file storage'), p('High availability and disaster recovery', 'advanced'), p('Cloud cost optimisation', 'intermediate')],
+    planned: [p('Virtual networks, subnets and security groups'), p('Object, block and file storage'), p('High availability and disaster recovery', 'advanced'), p('Cloud cost optimisation', 'intermediate')],
   },
   {
     id: 'iac',

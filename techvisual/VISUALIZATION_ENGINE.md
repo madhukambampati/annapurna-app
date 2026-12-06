@@ -45,6 +45,14 @@ The step description is the text alternative: every step must make sense
 without the picture. Controls are native buttons with labels and 44px targets.
 Colour is never the only signal (node state labels are drawn as text).
 
-## Not yet built
+## View controls (`ViewControls.tsx`, `viewZoom.ts`)
 
-Speed control, zoom/pan and fullscreen (listed in KNOWN_LIMITATIONS.md).
+- **Speed**: 0.5×, 1×, 1.5×, 2× (`ctrl-speed`). Autoplay waits
+  `DEFAULT_STEP_MS / speed` per step; with narration on, the next step waits
+  for the speech to finish, whatever the speed.
+- **Zoom**: 1×, 1.5×, 2×, 3× (`ctrl-zoom-in`, `ctrl-zoom-out`, `ctrl-zoom-reset`).
+  The diagram is drawn wider inside a scrollable viewport (`diagram-viewport`,
+  `data-zoom`), so it pans with normal scrolling, touch and keyboard.
+- **Full screen**: shown only where the Fullscreen API is available
+  (`ctrl-fullscreen`); Escape leaves it.
+- Unit tests: `viewZoom.test.ts`; end-to-end: `e2e/diagram-controls.spec.ts`.

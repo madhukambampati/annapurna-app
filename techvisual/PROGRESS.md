@@ -3,7 +3,7 @@
 Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
-Platform build P7 — docs, SEO and release preparation (2026-12-06).
+Platform build — labs, diagram controls and focus-path lessons (2026-12-06).
 Branch `claude/techvisual-master-build-4ulm8o`. The preview
 (https://claude-techvisual-master-bui.techvisual.pages.dev) was redeployed with
 the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
@@ -21,7 +21,9 @@ the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
   streaks, badges; export, import (validated) and delete-all.
 - 22 career paths with roadmap engine; 5 focus paths with interviews and assessments.
 - Lessons upgraded to the 20-part structure (LESSON_SCHEMA.md).
-- Terminal engine and Kubernetes cluster lab.
+- Terminal engine; 6 labs on a shared lab framework.
+- Diagram speed (0.5–2×), zoom (1–3×) with panning, and full screen.
+- Declarative ModelLesson kit; 12 new lessons built on it.
 - Scenario engine and 32 incidents.
 - 10 comparisons; 5 interview sets (6 questions each, rubrics);
   6 assessments with weak-area analysis; 10 projects; 8 workplace tickets.
@@ -29,29 +31,38 @@ the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-12 (all with the full 20-part structure): classes-and-objects, hashing,
+27 (all with the full 20-part structure): classes-and-objects, hashing,
 stack-and-queue, linked-list, load-balancing, open-a-website,
 docker-image-vs-container, kubernetes-node-failure, api-testing,
-how-llms-work, rag, ai-agent-loop. 84 more are planned (CURRICULUM.md).
-Technical review by a person: pending.
+how-llms-work, rag, ai-agent-loop, and (new, on the ModelLesson kit)
+terraform-plan-apply, probes-requests-limits, rolling-updates,
+canary-releases, horizontal-pod-autoscaler, ci-pipelines,
+regions-availability-zones, retries-circuit-breakers, flaky-tests,
+test-design-techniques, structured-output, ai-guardrails,
+http-methods-status-codes, identity-access-management, dockerfile-layers.
+69 more are planned (CURRICULUM.md). Technical review by a person: pending.
 
 ## Completed labs
-1: Kubernetes cluster lab. Planned: networking, Kafka, database, API testing, AI evaluation.
+6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
 
 ## Completed projects
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-06, at commit 78815f6 plus docs)
+## Test results (real runs, 2026-12-06)
 - `npm run lint`: clean. `npm run typecheck`: clean.
-- `npx vitest run`: 391 passed (391), including the 6 catalogue-docs checks.
-- `npx playwright test --trace off` (desktop + 375px mobile, axe): 293 passed,
-  0 failed (some tests are skipped by design on one viewport).
-- Main JS chunk: 338 KB (109 KB gzipped). Prerender: 139 pages, 110 indexable.
+- `npx vitest run`: 588 passed (588), 84 files, including the catalogue-docs checks.
+- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run before
+  the last three lessons were added: 463 passed, 0 failed, 47 skipped by design.
+- After adding http-methods-status-codes, identity-access-management and
+  dockerfile-layers: their model-lesson e2e (36 passed), shell and SEO specs
+  (59 passed, 0 failed).
 
 ## Pending tasks
-- Planned labs (networking first) and lessons for focus-path skills.
-- Diagram speed, zoom and fullscreen.
+- 69 planned lessons. Focus-path skills still without a lesson include:
+  Playwright and the Page Object Model, Pods/Deployments/Services, Terraform
+  state and modules, tokenization and embeddings, evaluating LLM applications,
+  Model Context Protocol.
 - Lighthouse pass on new page types; manual screen-reader pass.
 
 ## Known defects
@@ -63,5 +74,5 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-Networking lab (simulated `dig`, `curl`, `traceroute`, `ss`) using the
-terminal engine, with tasks, e2e and unit tests; then move it out of `PLANNED_LABS`.
+Next focus-path lesson on the ModelLesson kit: "Playwright and the Page Object Model"
+(QA Automation), then "Pods, Deployments and Services" (DevOps).

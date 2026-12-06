@@ -20,6 +20,23 @@ bugs; hash-table resizing; LLM sampling temperature; RAG retrieval failures;
 agent step budgets and prompt injection). Each has `sim.test.ts` covering
 normal behaviour, slider edges, every failure mode and recovery.
 
+## Declarative model lessons (`src/lesson-kit/model.ts`)
+
+Newer lessons describe their Experiment and Break-it panels as data: a list of
+controls (slider, choice, toggle) and a pure `evaluate(inputs)` that returns a
+status, metrics, an optional table and an optional event list. Every label is
+a content key; values starting with `@` are content keys too. `ModelPanel`
+renders any model; `ModelLesson` wraps `StandardLesson`.
+
+Checks applied automatically:
+- `lessonContentSuite({ models })` requires every key a model can produce,
+  for sampled inputs (sliders at min/initial/max, every choice, both toggle
+  states), and runs `modelProblems`: unique ids, valid initial values,
+  deterministic output, and at least two different statuses.
+- `e2e/model-lessons.spec.ts` runs the standard lesson checks for every model
+  lesson and, for each panel, finds a single control change that alters the
+  status and verifies it in the browser.
+
 ## Terminal engine (`src/platform/terminal/terminal.ts`)
 
 - `parseCommandLine` tokenises one line with quotes; refuses pipes, redirects,
@@ -31,6 +48,10 @@ normal behaviour, slider edges, every failure mode and recovery.
 - Handlers are plain functions. Labs (`src/data/labs.ts`) use a stateful
   cluster model (Kubernetes lab: get/describe pods and nodes, cordon, drain,
   delete pod, scale, fail and repair a node); incidents use `scenarioHandler`.
+- The shared lab framework (`src/sims/shared/labSim.ts`, `TerminalLab.tsx`)
+  runs the networking, Kafka, database (raw SQL mode), API testing and AI
+  evaluation labs: each is an `initial()` world, a `run(world, argv)` step and
+  task checks over the world and the command history.
 
 ## Scenario engine (`src/platform/scenario/scenario.ts`)
 

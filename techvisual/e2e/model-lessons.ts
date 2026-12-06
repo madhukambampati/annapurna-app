@@ -37,6 +37,15 @@ import ciPipelinesEn from '../content/ci-pipelines/en.json' with { type: 'json' 
 import * as testDesignTechniques from '../src/lessons/test-design-techniques/sim';
 import { diagram as testDesignTechniquesDiagram } from '../src/lessons/test-design-techniques/diagram';
 import testDesignTechniquesEn from '../content/test-design-techniques/en.json' with { type: 'json' };
+import * as httpMethodsStatusCodes from '../src/lessons/http-methods-status-codes/sim';
+import { diagram as httpMethodsStatusCodesDiagram } from '../src/lessons/http-methods-status-codes/diagram';
+import httpMethodsStatusCodesEn from '../content/http-methods-status-codes/en.json' with { type: 'json' };
+import * as identityAccessManagement from '../src/lessons/identity-access-management/sim';
+import { diagram as identityAccessManagementDiagram } from '../src/lessons/identity-access-management/diagram';
+import identityAccessManagementEn from '../content/identity-access-management/en.json' with { type: 'json' };
+import * as dockerfileLayers from '../src/lessons/dockerfile-layers/sim';
+import { diagram as dockerfileLayersDiagram } from '../src/lessons/dockerfile-layers/diagram';
+import dockerfileLayersEn from '../content/dockerfile-layers/en.json' with { type: 'json' };
 
 export interface ModelLessonCase {
   id: string;
@@ -58,4 +67,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'ai-guardrails', content: aiGuardrailsEn, diagram: aiGuardrailsDiagram, panels: [aiGuardrails.EXPERIMENT, aiGuardrails.BREAK_IT] },
   { id: 'ci-pipelines', content: ciPipelinesEn, diagram: ciPipelinesDiagram, panels: [ciPipelines.EXPERIMENT, ciPipelines.BREAK_IT] },
   { id: 'test-design-techniques', content: testDesignTechniquesEn, diagram: testDesignTechniquesDiagram, panels: [testDesignTechniques.EXPERIMENT, testDesignTechniques.BREAK_IT] },
+  { id: 'http-methods-status-codes', content: httpMethodsStatusCodesEn, diagram: httpMethodsStatusCodesDiagram, panels: [httpMethodsStatusCodes.EXPERIMENT, httpMethodsStatusCodes.BREAK_IT] },
+  { id: 'identity-access-management', content: identityAccessManagementEn, diagram: identityAccessManagementDiagram, panels: [identityAccessManagement.EXPERIMENT, identityAccessManagement.BREAK_IT] },
+  { id: 'dockerfile-layers', content: dockerfileLayersEn, diagram: dockerfileLayersDiagram, panels: [dockerfileLayers.EXPERIMENT, dockerfileLayers.BREAK_IT] },
 ];

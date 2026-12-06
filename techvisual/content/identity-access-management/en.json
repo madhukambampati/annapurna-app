@@ -1,0 +1,353 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Identity and access management (IAM)",
+  "metaDescription": "Watch a cloud request get allowed or denied: identity policies, explicit and implicit deny, roles with short-lived credentials, and least privilege.",
+  "objectives": [
+    "Explain authentication versus authorisation and the parts of a policy: principal, action, resource, effect.",
+    "Predict whether a request is allowed using the rule: explicit deny wins, otherwise an allow is needed, otherwise implicit deny.",
+    "Prefer roles with short-lived credentials over long-lived access keys.",
+    "Apply least privilege and debug AccessDenied errors."
+  ],
+  "problem": {
+    "paragraphs": [
+      "In the cloud, every API call is checked: listing a bucket, starting a server, deleting a database. Teams that give everything admin access ship fast until a leaked key or a buggy script deletes production. Teams that guess at permissions spend hours on 'AccessDenied' errors.",
+      "Identity and access management (IAM) decides who is calling and what they may do. Understanding how a cloud provider evaluates a request makes both problems tractable: you can grant exactly what is needed and read a denial to find what is missing."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of an office building. The badge at the entrance proves who you are (authentication). The list of doors your badge opens decides where you may go (authorisation).",
+      "A visitor badge that expires at 6 pm (a role's temporary credentials) is much safer to lose than a master key that never expires (a long-lived admin access key). And a 'no entry' sign on the server room (an explicit deny) applies even to people whose badge would otherwise open every door."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A principal is who makes a request: a user, an application, a service. Authentication proves the identity, for example with a password plus MFA for a person, or a signed request for a program. Authorisation then decides whether that identity may perform the action on the resource.",
+      "Permissions are written as policies: statements with an effect (Allow or Deny), actions (such as s3:GetObject), resources (such as one bucket) and optional conditions. Policies attach to identities (identity policies), to resources (such as a bucket policy) and, in AWS, to whole accounts through organisation guardrails (service control policies).",
+      "Evaluation follows one rule in a simplified AWS model: everything starts denied. If any applicable policy explicitly denies the request, it is denied. Otherwise, if a policy allows it, it is allowed. Otherwise it stays denied (implicit deny). Azure RBAC and Google Cloud IAM differ in detail but share the ideas of roles, scopes and deny-by-default.",
+      "Roles hold permissions without permanent credentials. An application on a server or in a pipeline assumes a role and receives credentials that expire, often after an hour. If they leak, the window is short. Long-lived access keys never expire unless someone rotates them, so a leaked key can be used for months."
+    ],
+    "points": [
+      "Authentication: who are you? Authorisation: what may you do?",
+      "Explicit deny beats any allow; no allow means implicit deny.",
+      "Roles and short-lived credentials beat long-lived access keys.",
+      "Least privilege: grant only the actions and resources needed.",
+      "An AccessDenied message names the action and resource: start there."
+    ]
+  },
+  "experiment": {
+    "intro": "An application calls a storage service. Pick its identity policy and the action it tries, and add guardrails: a bucket policy that denies deletes, and an organisation policy that denies creating users. Read which layer decides."
+  },
+  "breakIt": {
+    "intro": "The application's credentials end up in a public repository. Choose what kind of credential it was, and see what an attacker can do with it and for how long."
+  },
+  "config": {
+    "intro": "Example policies and commands for AWS. The account id, role and bucket names are examples.",
+    "examples": [
+      {
+        "title": "A least-privilege identity policy (read one bucket)",
+        "language": "json",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],\n    \"Resource\": [\n      \"arn:aws:s3:::reports-example\",\n      \"arn:aws:s3:::reports-example/*\"\n    ]\n  }]\n}",
+        "explanation": "Only two actions on one bucket. ListBucket applies to the bucket itself; GetObject applies to the objects inside it, hence the /* resource."
+      },
+      {
+        "title": "A bucket policy that denies deleting objects",
+        "language": "json",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Deny\",\n    \"Principal\": \"*\",\n    \"Action\": \"s3:DeleteObject\",\n    \"Resource\": \"arn:aws:s3:::reports-example/*\"\n  }]\n}",
+        "explanation": "An explicit Deny for everyone. Even an administrator's allow cannot override it; the bucket policy must be changed first."
+      },
+      {
+        "title": "Assuming a role and checking who you are",
+        "language": "bash",
+        "code": "aws sts get-caller-identity\n# {\"Arn\": \"arn:aws:iam::111122223333:user/ci\"}\n\naws sts assume-role --role-arn arn:aws:iam::111122223333:role/reports-reader \\\n  --role-session-name test --duration-seconds 3600\n# returns AccessKeyId, SecretAccessKey, SessionToken and Expiration\n\n# Ask IAM whether an action would be allowed, without doing it\naws iam simulate-principal-policy \\\n  --policy-source-arn arn:aws:iam::111122223333:role/reports-reader \\\n  --action-names s3:GetObject s3:DeleteObject \\\n  --resource-arns arn:aws:s3:::reports-example/q3.csv",
+        "explanation": "get-caller-identity is the first command when debugging access: you may not be who you think. The simulator shows allowed or denied, and which statement decided."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Giving applications or CI pipelines administrator access 'for now'.",
+      "fix": "Start from the actions the code actually calls and grant those on the specific resources; widen only when a denial shows a real need."
+    },
+    {
+      "mistake": "Using long-lived access keys in code, CI variables or laptops.",
+      "fix": "Use roles: instance or workload roles for servers and pods, and OIDC federation for CI so pipelines get short-lived credentials."
+    },
+    {
+      "mistake": "Adding an Allow to fix a denial caused by an explicit Deny.",
+      "fix": "Read the error and the policies: an explicit Deny (often in a bucket policy or organisation guardrail) must be changed where it is written."
+    },
+    {
+      "mistake": "Sharing one user account between several people.",
+      "fix": "Give each person their own identity, ideally through single sign-on, so actions are auditable and access can be removed per person."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "AccessDenied when the identity policy clearly allows the action.",
+      "cause": "An explicit Deny elsewhere (bucket policy, organisation guardrail, permission boundary) or the wrong resource ARN, for example the bucket instead of bucket/*.",
+      "check": "Run aws sts get-caller-identity, read the full error message, and use the policy simulator or CloudTrail event for the request.",
+      "fix": "Correct the resource ARN or change the denying policy; do not add broader allows."
+    },
+    {
+      "symptom": "The application works on a laptop but gets AccessDenied in production.",
+      "cause": "On the laptop it uses a developer's own credentials; in production it uses its role, which lacks a permission.",
+      "check": "Log the caller identity at start-up in both places and compare the role's policies.",
+      "fix": "Add the missing action to the role's policy, scoped to the resources it needs."
+    },
+    {
+      "symptom": "Unexpected resources appear in the account at night.",
+      "cause": "A leaked long-lived key is being used, often found by bots scanning public repositories within minutes.",
+      "check": "CloudTrail for the access key id; the provider's security notifications.",
+      "fix": "Deactivate the key immediately, delete what was created, rotate secrets, and move to role-based credentials."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Cloud and DevOps engineers write IAM policies for applications, pipelines and people, and review them as code in Terraform. Most 'the deploy failed' tickets in a new environment are missing permissions, and reading the denial message quickly is a daily skill.",
+      "QA engineers test authorisation too: a user with the viewer role must not be able to delete, and API tests should check that forbidden actions return 403. Security teams audit for unused permissions and long-lived keys and track them as findings."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between authentication and authorisation?",
+      "answer": "Authentication proves who the caller is, for example a password plus MFA or a signed request. Authorisation decides what that identity may do, by evaluating policies for the action and resource."
+    },
+    {
+      "question": "How does AWS decide whether a request is allowed?",
+      "answer": "In simplified form: everything is denied by default. An explicit Deny in any applicable policy denies the request. Otherwise an Allow in an applicable policy permits it. With no matching Allow the request is implicitly denied."
+    },
+    {
+      "question": "Why are roles preferred over access keys?",
+      "answer": "Roles provide temporary credentials that expire, often within an hour, and are obtained automatically by the workload. Access keys are long-lived, end up in files and repositories, and stay valid until someone rotates or deletes them."
+    },
+    {
+      "question": "What is the principle of least privilege?",
+      "answer": "Grant each identity only the actions on the resources it needs for its task, and nothing more. It limits the damage of a bug, a mistake or a stolen credential."
+    },
+    {
+      "question": "How would you debug an AccessDenied error?",
+      "answer": "Check who I am calling as with get-caller-identity, read the action and resource in the error, check identity policies, resource policies and organisation guardrails for a Deny or a missing Allow, and use the policy simulator or audit log to confirm which statement decided."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "iam-implicit",
+      "prompt": "An identity has no policy mentioning s3:PutObject. It tries to upload. What happens?",
+      "options": [
+        "Allowed, because nothing denies it",
+        "Denied: implicit deny",
+        "Allowed only for the bucket owner",
+        "An error, because the policy is invalid"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Without a matching Allow, requests are denied by default."
+    },
+    {
+      "id": "iam-explicit",
+      "prompt": "An administrator with AdministratorAccess tries to delete an object, but the bucket policy explicitly denies s3:DeleteObject. What happens?",
+      "options": [
+        "Allowed: admin overrides everything",
+        "Denied: explicit deny wins",
+        "Allowed after MFA",
+        "Allowed for the root user only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An explicit Deny cannot be overridden by any Allow."
+    },
+    {
+      "id": "iam-role",
+      "prompt": "Why is a role safer than an access key for a CI pipeline?",
+      "options": [
+        "Roles have more permissions",
+        "Roles give short-lived credentials that expire",
+        "Roles cannot be used from the internet",
+        "Roles do not need policies"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Temporary credentials limit how long a leak can be exploited."
+    },
+    {
+      "id": "iam-authn",
+      "prompt": "Which of these are authentication? Select all that apply.",
+      "options": [
+        "Signing in with a password and MFA",
+        "A policy allowing s3:GetObject",
+        "A signed API request",
+        "A bucket policy denying deletes"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Authentication proves identity; policies are authorisation."
+    },
+    {
+      "id": "iam-least",
+      "prompt": "A job only reads files from one bucket. Which policy follows least privilege?",
+      "options": [
+        "s3:* on all resources",
+        "s3:GetObject and s3:ListBucket on that bucket",
+        "AdministratorAccess",
+        "s3:GetObject on all buckets"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Only the needed actions on the needed resource."
+    },
+    {
+      "id": "iam-mfa",
+      "prompt": "A long-lived access key leaks. Does requiring MFA for console sign-in stop the attacker?",
+      "options": [
+        "Yes, MFA protects everything",
+        "No, access keys call the API without MFA unless policies require it",
+        "Yes, keys expire after MFA",
+        "Only on weekends"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Console MFA does not apply to API calls with an access key unless a policy condition demands it."
+    }
+  ],
+  "assignment": {
+    "task": "Write and test a least-privilege policy.",
+    "steps": [
+      "Pick one task, for example a job that reads reports from one storage bucket and writes summaries to another.",
+      "List the exact API actions it needs and the resources each applies to.",
+      "Write the identity policy, and a bucket policy that explicitly denies deletes on the reports bucket.",
+      "Predict allowed or denied for six requests (including one delete and one action on another bucket), then check with the policy simulator in a free-tier or sandbox account, or reason through the rule if you have none.",
+      "Explain how the job would get its credentials without a long-lived key."
+    ],
+    "doneWhen": [
+      "Your policy names specific actions and resources, with no wildcards on actions.",
+      "Your six predictions match the evaluation rule, with reasons.",
+      "You describe a role-based way to give the job credentials."
+    ]
+  },
+  "summary": [
+    "Authentication proves who; authorisation decides what.",
+    "Explicit deny wins, then allow, otherwise implicit deny.",
+    "Roles with short-lived credentials limit the damage of leaks.",
+    "Least privilege and reading denial messages are daily skills."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Three policy layers: identity, bucket and organisation.",
+      "reality": "AWS also evaluates permission boundaries, session policies and access control lists, and cross-account access needs an allow on both sides. Azure and Google Cloud use role assignments at scopes with their own deny mechanisms."
+    },
+    {
+      "simplified": "Four fixed identity policies.",
+      "reality": "Real policies combine many statements with conditions such as source IP, MFA, tags and time."
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS IAM: Policy evaluation logic",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+    },
+    {
+      "title": "AWS IAM: Security best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    },
+    {
+      "title": "Google Cloud: IAM overview",
+      "url": "https://cloud.google.com/iam/docs/overview"
+    },
+    {
+      "title": "Microsoft Learn: What is Azure role-based access control?",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+    }
+  ],
+  "strings": {
+    "node.app": "Application",
+    "node.sts": "Token service (STS)",
+    "node.iam": "IAM check",
+    "node.policies": "Policies",
+    "node.s3": "Storage bucket",
+    "note.role": "Role: reports-reader",
+    "note.creds1h": "Credentials expire in 1 h",
+    "note.signature": "Signature valid: authenticated",
+    "note.three": "Identity, bucket, organisation",
+    "note.noDeny": "No explicit Deny",
+    "note.allowMatch": "Allow s3:GetObject matches",
+    "note.allowed": "Allowed",
+    "note.implicitDeny": "Implicit deny",
+    "note.noAllow": "No Allow for DeleteObject",
+    "packet.assume": "AssumeRole",
+    "packet.creds": "Temporary credentials",
+    "packet.getObject": "GetObject q3.csv",
+    "packet.lookup": "Find policies",
+    "packet.object": "200 q3.csv",
+    "packet.delete": "DeleteObject q3.csv",
+    "packet.denied": "403 AccessDenied",
+    "step.assume": "The application assumes its role and receives temporary credentials that expire in an hour. No long-lived key is stored on the server.",
+    "step.request": "It signs a request to read q3.csv from the reports bucket with those credentials.",
+    "step.authn": "Authentication: the signature is valid, so the caller is the reports-reader role.",
+    "step.collect": "Authorisation starts. IAM collects every policy that applies: the role's identity policy, the bucket policy and the organisation's guardrails.",
+    "step.deny": "First rule: is there an explicit Deny for this action and resource? There is none.",
+    "step.allow": "Second rule: does any policy allow it? The identity policy allows s3:GetObject on this bucket, so the request is allowed.",
+    "step.access": "The bucket returns the object.",
+    "step.delete": "The application now tries to delete the file. No policy allows DeleteObject, so it is denied by default: implicit deny, returned as 403 AccessDenied.",
+    "exp.identity": "Identity policy",
+    "exp.identity.none": "None",
+    "exp.identity.readOnly": "Read only",
+    "exp.identity.readWrite": "Read and upload",
+    "exp.identity.admin": "Administrator",
+    "exp.action": "Action",
+    "exp.action.read": "Read an object",
+    "exp.action.upload": "Upload an object",
+    "exp.action.deleteBucket": "Delete the bucket",
+    "exp.action.createUser": "Create an IAM user",
+    "exp.bucketDenyDelete": "Bucket policy denies deleting the bucket",
+    "exp.scpDenyIam": "Organisation guardrail denies creating users",
+    "exp.status.allowed": "Allowed: an Allow matches and nothing denies it.",
+    "exp.status.implicitDeny": "Denied by default: no policy allows this action.",
+    "exp.status.explicitDeny": "Denied explicitly: a Deny wins over every Allow, even an administrator's.",
+    "exp.m.decision": "Decision",
+    "exp.allow": "Allow",
+    "exp.deny": "Deny",
+    "exp.m.permitted": "Actions this identity may call",
+    "exp.col.layer": "Policy layer",
+    "exp.col.result": "Says",
+    "exp.layer.identity": "Identity policy",
+    "exp.layer.bucket": "Bucket policy",
+    "exp.layer.scp": "Organisation guardrail",
+    "exp.result.allow": "Allow",
+    "exp.result.deny": "Deny",
+    "exp.result.none": "Nothing (no match)",
+    "break.credential": "Credential the application uses",
+    "break.credential.adminKey": "Long-lived admin access key",
+    "break.credential.scopedKey": "Long-lived read-only key",
+    "break.credential.role": "Role (temporary credentials)",
+    "break.leaked": "Credential pushed to a public repository",
+    "break.mfa": "MFA required for console sign-in",
+    "break.event.normal.adminKey": "Works, but the key never expires and can do anything in the account.",
+    "break.event.normal.scopedKey": "Works, but the key never expires until someone rotates it.",
+    "break.event.normal.role": "Works; credentials are fetched automatically and expire after an hour.",
+    "break.event.adminUsed": "Bots find the key within minutes and start servers for crypto-mining in every region.",
+    "break.event.mfaNoHelp": "Console MFA does not help: access keys call the API without MFA.",
+    "break.event.persist": "The attacker creates a new user for themselves, so deleting the key is no longer enough.",
+    "break.event.scopedUsed": "The attacker can read every report in the bucket until the key is deactivated.",
+    "break.event.scopedLimit": "They cannot delete data, create users or start servers: least privilege limits the damage.",
+    "break.event.roleExpired": "The leaked credentials expire within the hour; after that they are useless.",
+    "break.status.safe": "No leak yet.",
+    "break.status.fullCompromise": "Full compromise: the whole account is at risk.",
+    "break.status.limited": "Data exposed, but the damage is limited to what the key allows.",
+    "break.status.contained": "Contained: the credentials expire on their own.",
+    "break.m.window": "How long a leak stays usable",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

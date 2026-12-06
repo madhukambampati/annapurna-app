@@ -4,15 +4,19 @@ Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-06.
 
 ## Content coverage
-- **12 published lessons; 84 planned.** Topic pages list planned lessons as
-  "Planned" without links. See CURRICULUM.md.
+- **27 published lessons; 69 planned.** Topic pages list planned lessons as
+  "Planned" without links. See CURRICULUM.md. The 12 newer lessons use
+  declarative models for their panels: their experiments compute outcomes
+  from simple formulas and fixed rates, described in each lesson's
+  "Simplified vs real" section.
 - **Only 5 of 22 career paths are focus paths** (QA Automation, DevOps, Cloud,
   AI Engineer, Agentic AI) with interview sets and assessments. The other 17
   are drafts: roadmaps exist, many skills point to planned lessons, and they are
   marked draft and not indexed. No path is "complete": a focus path still
   includes planned skills.
-- **1 lab published** (Kubernetes cluster). Networking, Kafka, database, API
-  testing and AI evaluation labs are planned.
+- **6 labs published** (Kubernetes cluster, networking, Kafka, database, API
+  testing, AI evaluation). Their worlds are small, fixed models: for example a
+  20,000-row seeded table, six Kafka partitions, eight evaluation cases.
 - **No technical expert review yet.** Content is written from official
   documentation and checked automatically for structure; accuracy review by a
   person is pending (status `draft` in content files).
@@ -33,7 +37,8 @@ form. Updated 2026-12-06.
   no sync and no account, by design.
 - **XP and badges are local and self-reported** for checklists (projects,
   workplace, interview rubrics); they prove nothing to an employer.
-- **Visualization engine** lacks speed control, zoom/pan and fullscreen.
+- **Full screen** is offered only where the browser supports the Fullscreen API
+  (not on iPhone Safari); zoom and speed work everywhere.
 - **No offline mode** (no service worker).
 - **Search** is a local keyword index over published items, not full text of
   every lesson section.

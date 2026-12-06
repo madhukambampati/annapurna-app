@@ -104,3 +104,15 @@ Projects, workplace tickets and interview rubrics are tracked as local
 checklists the learner ticks. They earn XP but are labelled as self-assessment.
 **Why:** grading free-form work would need a server or paid AI, both excluded
 by the no-backend and zero-cost rules (AGENTS.md).
+
+## D-016 Declarative panels for new lessons (2026-12-06)
+New lessons describe their Experiment and Break-it panels as a list of
+controls plus a pure `evaluate(inputs)` function (`src/lesson-kit/model.ts`),
+rendered by one shared `ModelPanel`, instead of hand-written React panels.
+**Why:** a hand-built lesson needed about 900 lines of code; a model lesson
+needs about 200 plus its content file. One generic component means one set of
+accessibility and layout fixes, and generic tests (key coverage, determinism,
+at least two outcomes, an e2e check that each panel reacts) cover every new
+lesson automatically. The trade-off: panels are less bespoke than the original
+12 (metrics, a table and events rather than custom visuals); the animated
+diagram remains bespoke per lesson.

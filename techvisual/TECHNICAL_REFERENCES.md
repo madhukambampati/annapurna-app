@@ -163,6 +163,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Ministry of Testing: Boundary value analysis](https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis)
 - [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
 
+### HTTP methods, status codes and headers (reviewed 2026-12-06)
+
+- [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods)
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
+- [MDN: Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
+
+### Identity and access management (IAM) (reviewed 2026-12-06)
+
+- [AWS IAM: Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
+- [AWS IAM: Security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+- [Google Cloud: IAM overview](https://cloud.google.com/iam/docs/overview)
+- [Microsoft Learn: What is Azure role-based access control?](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
+
+### Dockerfiles and image layers (reviewed 2026-12-06)
+
+- [Docker docs: Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
+- [Docker docs: Build cache](https://docs.docker.com/build/cache/)
+- [Docker docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
+- [Docker docs: Build secrets](https://docs.docker.com/build/building/secrets/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

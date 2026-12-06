@@ -1,0 +1,332 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Dockerfiles and image layers",
+  "metaDescription": "Build a Docker image layer by layer, see which layers the cache reuses, and fix slow builds, huge images and secrets left in layers.",
+  "objectives": [
+    "Read a Dockerfile and explain which instructions create image layers.",
+    "Predict which layers the build cache reuses after a change.",
+    "Order instructions so dependency installs stay cached.",
+    "Keep images small and secrets out of layers with slim bases, .dockerignore and build secrets."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team's pipeline takes eight minutes to build an image after a one-line change, and the image is 1.6 GB. Every deploy pulls the whole thing again. Later someone finds a database password inside an old layer of an image that was pushed to a registry.",
+      "All three problems come from how images are built: as a stack of layers, cached by the instructions and files that produced them. Knowing how layers and the cache work makes builds fast, images small and secrets safe."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a stack of transparent sheets on an overhead projector. Each sheet adds something on top of the ones below. To change a sheet in the middle you must redo it and every sheet above it, but the sheets below can be reused.",
+      "Erasing something on a higher sheet does not remove it from a lower sheet: anyone who takes the stack apart can still see it. That is why a secret deleted in a later layer is still in the image."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Dockerfile is a list of instructions. FROM chooses a base image. RUN executes a command, COPY and ADD add files, and each of these creates a new read-only layer containing only the files that changed. Instructions such as WORKDIR, ENV, EXPOSE and CMD mostly record metadata. The final image is the base plus all layers, identified by a digest.",
+      "The build cache reuses a layer when the instruction is the same and its inputs are unchanged: for COPY, the checksums of the copied files; for RUN, the command text. Once one layer must be rebuilt, every layer after it is rebuilt too, because each depends on the one below.",
+      "So order matters. Copy the dependency manifest (package.json and package-lock.json) and install dependencies before copying the rest of the source. Then a source change rebuilds only the last few cheap layers, and the slow install stays cached. Copying everything first means any file change reinstalls all dependencies.",
+      "Size and safety: start from a slim or distroless base, add a .dockerignore so node_modules, .git and local files are not sent to the build, use multi-stage builds to leave compilers behind, and run as a non-root user. Never COPY a secret into the image: deleting it later does not remove it from the earlier layer. Use build secrets (RUN --mount=type=secret) or runtime configuration instead."
+    ],
+    "points": [
+      "RUN, COPY and ADD create layers; layers stack and are read-only.",
+      "A changed layer invalidates every layer after it.",
+      "Copy dependency manifests and install before copying source.",
+      "Use a slim base, .dockerignore, multi-stage builds and a non-root user.",
+      "A file deleted in a later layer still exists in the earlier one."
+    ]
+  },
+  "experiment": {
+    "intro": "A Node.js app with a six-instruction Dockerfile. Choose what changed since the last build, and whether the Dockerfile copies all files before installing dependencies. Read which layers are cached and how long the build takes."
+  },
+  "breakIt": {
+    "intro": "The build is fast now. Make the common image mistakes one at a time and watch the size, the cache and the security of the image."
+  },
+  "config": {
+    "intro": "A Dockerfile ordered for caching, the files that keep it small and safe, and commands to inspect layers. Image names are examples.",
+    "examples": [
+      {
+        "title": "A cache-friendly Dockerfile",
+        "language": "dockerfile",
+        "code": "FROM node:22-slim\nWORKDIR /app\n\n# 1. Dependencies first: this layer changes only when the lock file does\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\n\n# 2. Source last: a code change rebuilds only from here\nCOPY . .\nRUN npm run build\n\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]",
+        "explanation": "A source change rebuilds the last two layers in seconds; npm ci stays cached. USER node runs the app without root."
+      },
+      {
+        "title": ".dockerignore",
+        "language": "text",
+        "code": "node_modules\n.git\n.env\n*.log\ncoverage\ndist",
+        "explanation": "Files listed here are not sent to the builder, so they cannot end up in the image or invalidate the cache."
+      },
+      {
+        "title": "Inspecting layers and using a build secret",
+        "language": "bash",
+        "code": "docker build -t shop-api:1.4.0 .\ndocker history shop-api:1.4.0          # one line per layer, with size\ndocker image ls shop-api                 # total size\n\n# A secret available only while this RUN executes, never stored in a layer\n# Dockerfile: RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci\ndocker build --secret id=npmrc,src=$HOME/.npmrc -t shop-api:1.4.1 .",
+        "explanation": "docker history shows which instruction added how many megabytes. A build secret is mounted for one command and is not written to the image."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "COPY . . before installing dependencies.",
+      "fix": "Copy only the dependency manifests, install, then copy the source."
+    },
+    {
+      "mistake": "Copying a .env file or key into the image and deleting it in a later RUN.",
+      "fix": "Use build secrets for build-time credentials and environment variables or a secret manager at runtime; rotate any secret that was ever in a layer."
+    },
+    {
+      "mistake": "No .dockerignore, so node_modules and .git go into the build.",
+      "fix": "Add a .dockerignore; the image gets smaller and unrelated file changes stop invalidating the cache."
+    },
+    {
+      "mistake": "Using the full base image and running as root.",
+      "fix": "Use a slim or distroless base, multi-stage builds for compilers, and a USER instruction."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Every build reinstalls all dependencies, even for a one-line change.",
+      "cause": "Source files are copied before the install step, or the CI runner has no layer cache.",
+      "check": "Build output: which step first shows no CACHED marker; the Dockerfile order.",
+      "fix": "Reorder the Dockerfile, and enable a cache in CI (for example a registry cache or the CI provider's Docker cache)."
+    },
+    {
+      "symptom": "The image is far larger than expected.",
+      "cause": "A full base image, build tools left in the final image, or node_modules and .git copied in.",
+      "check": "docker history to find the largest layers; docker image ls for the total.",
+      "fix": "Slim base, multi-stage build, .dockerignore, and cleaning package caches in the same RUN that created them."
+    },
+    {
+      "symptom": "A security scan finds a credential in a pushed image.",
+      "cause": "A secret was copied into an earlier layer; deleting it later does not remove it.",
+      "check": "docker history and inspect the layer contents; review the Dockerfile for COPY of secret files.",
+      "fix": "Rotate the credential immediately, rebuild without it using build secrets, and delete the affected image tags."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps engineers own Dockerfiles for build speed and image size, because both show up in every pipeline run and every deploy. Reviewing a Dockerfile's order and base image is a routine pull-request check.",
+      "Security teams scan images for vulnerabilities and secrets in registries, and QA engineers build the same image that will be deployed so tests run against exactly what ships."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is an image layer?",
+      "answer": "A read-only set of file changes produced by an instruction such as RUN, COPY or ADD. An image is a base plus a stack of layers; containers add a thin writable layer on top."
+    },
+    {
+      "question": "How does the Docker build cache decide to reuse a layer?",
+      "answer": "It reuses a layer when the instruction is unchanged and its inputs are unchanged, such as the checksums of copied files. Once a layer is rebuilt, all later layers are rebuilt too."
+    },
+    {
+      "question": "Why copy package.json before the rest of the source?",
+      "answer": "So the dependency install layer depends only on the manifest and lock file. A source change then rebuilds only the cheap later layers, and dependencies stay cached."
+    },
+    {
+      "question": "How do you make an image smaller?",
+      "answer": "Use a slim or distroless base, a multi-stage build that copies only the build output into the final stage, a .dockerignore, and clean package caches in the same RUN instruction."
+    },
+    {
+      "question": "Why is deleting a secret in a later RUN not enough?",
+      "answer": "Layers are additive: the earlier layer still contains the file, and anyone with the image can extract it. Use build secrets or runtime secrets, and rotate a secret that was ever committed to a layer."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dl-cache",
+      "prompt": "Only a source file changed. With dependencies installed before COPY . ., what is rebuilt?",
+      "options": [
+        "Every layer",
+        "Only COPY . . and the layers after it",
+        "Only the base image",
+        "Nothing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Layers before the first changed input are reused."
+    },
+    {
+      "id": "dl-order",
+      "prompt": "COPY . . comes before RUN npm ci. A README changes. What happens?",
+      "options": [
+        "npm ci is reused",
+        "npm ci runs again",
+        "The build fails",
+        "Only the README layer changes"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The COPY layer changed, so every later layer, including the install, is rebuilt."
+    },
+    {
+      "id": "dl-secret",
+      "prompt": "A Dockerfile copies .env and then runs rm .env. Is the secret in the image?",
+      "options": [
+        "No, it was deleted",
+        "Yes, in the earlier layer",
+        "Only if the container runs",
+        "Only on Windows"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Layers are additive; the file remains in the layer that added it."
+    },
+    {
+      "id": "dl-size",
+      "prompt": "Which help reduce image size? Select all that apply.",
+      "options": [
+        "A slim base image",
+        "A .dockerignore file",
+        "Running as root",
+        "A multi-stage build"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Running as root is a security issue, not a size one."
+    },
+    {
+      "id": "dl-layers",
+      "prompt": "Which instructions add filesystem layers?",
+      "options": [
+        "RUN, COPY and ADD",
+        "Only FROM",
+        "CMD and EXPOSE",
+        "Every line equally"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Metadata instructions do not add file content."
+    }
+  ],
+  "assignment": {
+    "task": "Optimise a Dockerfile and measure the difference.",
+    "steps": [
+      "Take a small app in any language with a dependency manifest, or create a hello-world web server.",
+      "Write a naive Dockerfile that copies everything first and uses the full base image. Build it, note the time and the size.",
+      "Change one source line and rebuild; note which steps were cached.",
+      "Reorder the Dockerfile, add a .dockerignore, switch to a slim base and add USER. Repeat both builds.",
+      "Run docker history on both images and compare the largest layers."
+    ],
+    "doneWhen": [
+      "You have before and after build times for a one-line change.",
+      "You have before and after image sizes.",
+      "You can explain each improvement by which layer it affects."
+    ]
+  },
+  "summary": [
+    "Images are stacks of read-only layers from RUN, COPY and ADD.",
+    "A changed layer rebuilds every layer after it.",
+    "Install dependencies before copying source.",
+    "Slim bases, .dockerignore and multi-stage builds keep images small; secrets never go in layers."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed build times and sizes for six instructions.",
+      "reality": "Times depend on network, CPU and cache backends; BuildKit can run independent stages in parallel and cache to a registry."
+    },
+    {
+      "simplified": "A layer is rebuilt if its inputs or any earlier layer changed.",
+      "reality": "That is the core rule; ADD with URLs, cache mounts and build arguments add further cases. See the Docker documentation on cache invalidation."
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker docs: Dockerfile reference",
+      "url": "https://docs.docker.com/reference/dockerfile/"
+    },
+    {
+      "title": "Docker docs: Build cache",
+      "url": "https://docs.docker.com/build/cache/"
+    },
+    {
+      "title": "Docker docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "title": "Docker docs: Build secrets",
+      "url": "https://docs.docker.com/build/building/secrets/"
+    }
+  ],
+  "strings": {
+    "node.dockerfile": "Dockerfile",
+    "node.builder": "Builder (BuildKit)",
+    "node.cache": "Layer cache",
+    "node.image": "Image",
+    "node.registry": "Registry",
+    "note.sixLines": "6 instructions",
+    "note.layer1": "Layer 1: node:22-slim",
+    "note.npmCi": "npm ci: 60 s",
+    "note.layers4": "4 layers",
+    "note.layers6": "6 layers",
+    "note.tagged": "shop-api:1.4.0",
+    "note.srcChanged": "src/cart.ts changed",
+    "note.hit4": "First 4 layers: cached",
+    "note.seconds": "Built in 22 s",
+    "note.onlyNew": "Only new layers uploaded",
+    "packet.instructions": "Instructions",
+    "packet.layer": "New layer",
+    "packet.push": "Push layers",
+    "packet.lookup": "Cache lookup",
+    "packet.hit": "Cache hit",
+    "packet.pushTwo": "Push 2 layers",
+    "step.read": "docker build sends the build context to the builder, which reads the Dockerfile instructions in order.",
+    "step.base": "FROM node:22-slim: the base image provides the first layers.",
+    "step.deps": "COPY package.json and package-lock.json, then RUN npm ci: the slowest step, about 60 seconds, stored as its own layer.",
+    "step.source": "COPY . . adds the source, and RUN npm run build compiles it. The image now has its layers.",
+    "step.push": "The image is tagged and pushed. The registry stores each layer once, by its digest.",
+    "step.edit": "A developer changes one source file. The dependency manifest is unchanged.",
+    "step.rebuild": "On the next build, the cache matches the first four instructions: same instruction, same input files. They are reused.",
+    "step.fast": "Only COPY . . and the build step run: 22 seconds instead of 98. Only the two new layers are pushed.",
+    "exp.change": "What changed since the last build",
+    "exp.change.none": "Nothing",
+    "exp.change.source": "A source file",
+    "exp.change.dependencies": "package-lock.json",
+    "exp.change.base": "A new base image",
+    "exp.copyAllFirst": "Dockerfile copies all files before npm ci",
+    "exp.status.cached": "Every layer came from the cache: the build is instant.",
+    "exp.status.rebuilt": "Layers from the first change onwards were rebuilt, as expected.",
+    "exp.status.wasted": "Wasted work: a source change reinstalled every dependency because of the instruction order.",
+    "exp.m.time": "Build time",
+    "exp.m.rebuilt": "Layers rebuilt",
+    "exp.col.instruction": "Instruction",
+    "exp.col.cache": "Cache",
+    "exp.col.time": "Time",
+    "exp.layer.from": "FROM node:22-slim",
+    "exp.layer.workdir": "WORKDIR /app",
+    "exp.layer.copyPkg": "COPY package*.json ./",
+    "exp.layer.npmCi": "RUN npm ci",
+    "exp.layer.copyAll": "COPY . .",
+    "exp.layer.build": "RUN npm run build",
+    "exp.cached": "Cached",
+    "exp.rebuilt": "Rebuilt",
+    "break.fullBase": "Use the full node:22 base image",
+    "break.noDockerignore": "No .dockerignore file",
+    "break.secretInLayer": "COPY .env, then RUN rm .env",
+    "break.runAsRoot": "No USER instruction (runs as root)",
+    "break.event.fullBase": "The full base image adds compilers and tools the app never uses: about 900 MB more to pull on every new node.",
+    "break.event.noIgnore": "node_modules and .git from the laptop are copied in: about 420 MB of files the image should not contain.",
+    "break.event.noIgnoreCache": "Any change in .git, even a new commit, now invalidates the COPY . . layer.",
+    "break.event.secret": "The .env file with the database password is stored in the COPY layer.",
+    "break.event.secretHistory": "rm .env only hides it in a later layer: anyone who pulls the image can extract the earlier layer and read it.",
+    "break.event.root": "The app runs as root inside the container, so a vulnerability in it gives an attacker root in the container.",
+    "break.status.clean": "Small, cache-friendly and without secrets.",
+    "break.status.issues": "It works, but the image is bigger or less safe than it should be.",
+    "break.status.secret": "A secret is baked into the image: rotate it and rebuild.",
+    "break.m.size": "Image size",
+    "break.m.secret": "Secret recoverable from the image",
+    "break.yes": "Yes",
+    "break.no": "No",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

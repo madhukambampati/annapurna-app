@@ -4,6 +4,14 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-06 `7cf562c` Add lessons: guardrails and AI security, CI pipelines, test case design techniques
+- 2026-12-06 `4502301` Add lessons: flaky tests, structured output, retries and circuit breakers, regions and zones, HPA
+- 2026-12-06 `b51af82` Add lessons: probes, requests and limits; rolling updates; canary releases
+- 2026-12-06 `00770a4` Add declarative ModelLesson kit and the Terraform plan and apply lesson
+- 2026-12-06 `e1356eb` Fix lint: move zoom constants out of the component file, no setState in effect
+- 2026-12-06 `73f1424` Add diagram speed, zoom and full-screen controls
+- 2026-12-06 `ec6b018` Add networking, Kafka, database, API testing and AI evaluation labs
+- 2026-12-06 `209c99e` Record the preview redeployment of the platform build
 - 2026-12-06 `78815f6` Add projects, virtual workplace, generated catalogue docs and policy docs
 - 2026-12-06 `14e8b37` Add assessments with weak-area analysis; shuffle answer order
 - 2026-12-06 `608d5f5` Add interview preparation with model answers and self-scoring rubrics
