@@ -143,6 +143,26 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes documentation: HorizontalPodAutoscaler walkthrough](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/)
 - [metrics-server on GitHub](https://github.com/kubernetes-sigs/metrics-server)
 
+### Guardrails and AI security (reviewed 2026-12-06)
+
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
+- [OWASP: LLM01 Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [Anthropic documentation: Mitigate jailbreaks and prompt injections](https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
+
+### Continuous integration pipelines (reviewed 2026-12-06)
+
+- [GitHub Actions documentation](https://docs.github.com/en/actions)
+- [GitHub documentation: Caching dependencies](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/caching-dependencies-to-speed-up-workflows)
+- [Martin Fowler: Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)
+- [GitLab CI/CD documentation](https://docs.gitlab.com/ee/ci/)
+
+### Test case design techniques (reviewed 2026-12-06)
+
+- [ISTQB Certified Tester Foundation Level syllabus](https://www.istqb.org/certifications/certified-tester-foundation-level)
+- [Ministry of Testing: Boundary value analysis](https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis)
+- [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
+
 ## Comparisons
 
 ### Containers vs virtual machines

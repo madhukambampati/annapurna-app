@@ -66,7 +66,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Software testing & QA',
     domain: 'software',
     summary: 'How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.',
-    planned: [p('Test case design techniques'), p('Defect lifecycle and bug reports'), p('Playwright and the Page Object Model', 'intermediate'), p('Testing LLM and RAG applications', 'advanced')],
+    planned: [p('Defect lifecycle and bug reports'), p('Playwright and the Page Object Model', 'intermediate'), p('Testing LLM and RAG applications', 'advanced')],
   },
   {
     id: 'apis',
@@ -115,7 +115,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'CI/CD & DevOps',
     domain: 'infrastructure',
     summary: 'Build, test and release software automatically and safely, many times a day.',
-    planned: [p('Continuous integration pipelines'), p('Artifacts and container registries', 'intermediate'), p('GitOps with Argo CD', 'advanced'), p('Pipeline security', 'advanced')],
+    planned: [p('Artifacts and container registries', 'intermediate'), p('GitOps with Argo CD', 'advanced'), p('Pipeline security', 'advanced')],
   },
   {
     id: 'databases',
@@ -143,7 +143,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'AI & Agentic AI',
     domain: 'ai',
     summary: 'How large language models generate text, how RAG grounds them in your data, and how agents use tools.',
-    planned: [p('Tokenization and embeddings'), p('Attention and transformers', 'intermediate'), p('Evaluating LLM applications', 'advanced'), p('Model Context Protocol', 'advanced'), p('Guardrails and AI security', 'advanced')],
+    planned: [p('Tokenization and embeddings'), p('Attention and transformers', 'intermediate'), p('Evaluating LLM applications', 'advanced'), p('Model Context Protocol', 'advanced')],
   },
   {
     id: 'security',

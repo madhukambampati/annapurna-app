@@ -1,0 +1,187 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Continuous integration pipelines",
+  "metaDescription": "Follow a pull request through a CI pipeline: cache, lint, parallel tests and a build artifact. Speed it up, then see what makes CI untrustworthy.",
+  "objectives": [
+    "Describe the stages of a CI pipeline and what each one proves.",
+    "Speed up a pipeline with caching, parallel jobs and fast-failing checks.",
+    "Keep CI trustworthy with lockfiles, secret scanning and branch protection.",
+    "Read a workflow file and explain when it runs and what it produces."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Ten developers merge changes into the same codebase every day. Without automation, nobody knows whether the combined code still builds and passes its tests until someone tries to release it, and then the problems of a whole week arrive at once.",
+      "Continuous integration runs the same checks on every push and pull request, on a clean machine, and blocks merging until they pass. Problems are found minutes after they are introduced, by the person who introduced them."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a bakery's quality checkpoint. Every tray, before it reaches the shop, passes the same checks in the same order: the quick visual check first, the taste test next, the weighing last.",
+      "A tray that fails the quick check is sent back immediately instead of waiting for every other test, and only trays with every stamp reach the shelf."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A CI service (GitHub Actions, GitLab CI, Jenkins, CircleCI and others) listens for events such as a push or a pull request. It starts a fresh runner, checks out the commit, installs dependencies and runs the steps in the workflow file stored in the repository.",
+      "Typical stages are formatting and linting, unit tests, a build, integration tests and end-to-end tests. Their results are reported back to the pull request as status checks. Branch protection makes those checks required, so a red pull request cannot be merged.",
+      "Speed matters because developers wait for it. Cache dependencies between runs, run independent jobs in parallel, put fast checks first so simple mistakes fail in a minute, and split slow suites across machines. Some teams run the slowest suites only on the main branch or nightly, accepting that a few bugs are found after merge.",
+      "A pipeline is only useful if it is trusted. Lockfiles pin exact dependency versions so the build does not change overnight. Secrets come from the CI service's secret store, never from the repository, and secret scanning catches keys committed by mistake. The successful build produces a versioned artifact, such as a container image, that later stages deploy unchanged."
+    ],
+    "points": [
+      "Every push and pull request runs the same checks on a clean runner.",
+      "Required checks plus branch protection keep main green.",
+      "Cache, parallelise and fail fast to keep feedback within minutes.",
+      "Pin dependencies, keep secrets out of Git, and build an artifact once."
+    ]
+  },
+  "experiment": {
+    "intro": "A pipeline runs lint (1 min), unit tests (4 min), a build (3 min), integration tests (8 min) and end-to-end tests (12 min); installing dependencies takes 4 minutes without a cache. Turn on caching, parallel jobs and fail-fast ordering, and choose whether end-to-end tests run on every pull request."
+  },
+  "breakIt": {
+    "intro": "Things that make a team stop trusting CI. A library releases a breaking update overnight, someone commits an API key, and branch protection is switched off. Turn on the matching protections."
+  },
+  "config": {
+    "intro": "A GitHub Actions workflow with caching, ordering and parallel jobs. Other CI systems use the same ideas with different syntax.",
+    "examples": [
+      {
+        "title": ".github/workflows/ci.yml",
+        "language": "yaml",
+        "code": "name: ci\non:\n  pull_request:\n  push:\n    branches: [main]\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }   # dependency cache\n      - run: npm ci                                # exact versions from the lockfile\n      - run: npm run lint                          # fast checks first\n      - run: npm run typecheck\n  test:\n    needs: checks\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: { suite: [unit, integration, e2e] }  # three jobs in parallel\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }\n      - run: npm ci\n      - run: npm run test:${{ matrix.suite }}",
+        "explanation": "Lint and type checks run first and stop the pipeline in a minute or two on a simple mistake. The three test suites then run as parallel jobs. npm ci installs exactly what the lockfile says."
+      },
+      {
+        "title": "Building the artifact once",
+        "language": "yaml",
+        "code": "  image:\n    needs: test\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    permissions: { contents: read, packages: write }\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -t ghcr.io/acme/api:${{ github.sha }} .\n      - run: echo \"${{ secrets.GITHUB_TOKEN }}\" | docker login ghcr.io -u ${{ github.actor }} --password-stdin\n      - run: docker push ghcr.io/acme/api:${{ github.sha }}",
+        "explanation": "After tests pass on main, one image tagged with the commit SHA is pushed. Every environment deploys that same image. The token comes from the CI secret store and permissions are kept minimal."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "A pipeline that takes 40 minutes.", "fix": "Measure each step; cache dependencies, parallelise, split slow suites and run quick checks first." },
+    { "mistake": "Installing with npm install or pip install without a lockfile.", "fix": "Commit a lockfile and use exact installs (npm ci, pip install -r with hashes, poetry install)." },
+    { "mistake": "Secrets in the repository or printed in logs.", "fix": "Use the CI secret store, mask values, scan commits for secrets and rotate any key that leaked." },
+    { "mistake": "Re-running red builds until they pass.", "fix": "Treat flaky failures as bugs; track and fix them, or quarantine with an owner." },
+    { "mistake": "Building separate artifacts for each environment.", "fix": "Build once, tag with the commit, and promote the same artifact through environments." }
+  ],
+  "troubleshooting": [
+    { "symptom": "The build broke on main overnight with no new commits.", "cause": "An unpinned dependency or base image published a breaking version.", "check": "Diff the installed versions between the last green and the first red run.", "fix": "Pin versions with a lockfile and image digests; update them deliberately with a bot such as Dependabot or Renovate." },
+    { "symptom": "Tests pass locally but fail in CI.", "cause": "Different versions, missing environment variables, time zone or parallelism differences.", "check": "Compare runtime versions and environment; reproduce in the same container image CI uses.", "fix": "Pin runtimes, document required variables and make tests independent of local state." },
+    { "symptom": "A step fails with an authentication error only on pull requests from forks.", "cause": "For safety, CI services do not pass secrets to workflows triggered from forks.", "check": "Look at the event type and the secret's availability in the logs.", "fix": "Skip secret-dependent steps for forks or run them after a maintainer's approval." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps engineers own pipeline templates, runners, caching and security (permissions, secrets and supply-chain checks). Developers maintain the tests and react to red builds on their own pull requests.",
+      "QA automation engineers decide which suites run on pull requests, on main and nightly, keep them fast and reliable, and publish test reports from the pipeline."
+    ]
+  },
+  "interview": [
+    { "question": "What is continuous integration?", "answer": "Merging work into a shared branch frequently, with every change automatically built and tested on a clean machine, so integration problems are found within minutes and main stays releasable." },
+    { "question": "How do you make a slow pipeline faster?", "answer": "Measure the steps, cache dependencies and build layers, run independent jobs in parallel, split test suites across runners, fail fast on cheap checks, and move the slowest suites to main or nightly if the risk is acceptable." },
+    { "question": "How should secrets be handled in CI?", "answer": "Store them in the CI service's secret store or a vault, expose them only to the jobs that need them with minimal permissions, mask them in logs, never commit them, and scan commits for leaks." },
+    { "question": "Why use a lockfile in CI?", "answer": "So every run installs exactly the same dependency versions. Without it a new release of a library can break the build, or change behaviour, without any code change." },
+    { "question": "What is the difference between continuous integration, continuous delivery and continuous deployment?", "answer": "Integration: every change is built and tested automatically. Delivery: every passing change produces a release-ready artifact that can be deployed with one approval. Deployment: every passing change is deployed to production automatically." }
+  ],
+  "quiz": [
+    { "id": "ci-what", "prompt": "What does a CI pipeline run on?", "options": ["The developer's laptop", "A clean runner for every push or pull request", "Production servers", "Only on release day"], "correct": [1], "explanation": "A fresh environment makes results repeatable and independent of any one machine." },
+    { "id": "ci-protect", "prompt": "What stops a red pull request from being merged?", "options": ["A code review comment", "Required status checks with branch protection", "A lockfile", "Caching"], "correct": [1], "explanation": "Branch protection makes passing checks mandatory for merging." },
+    { "id": "ci-fast", "prompt": "Which change gives developers feedback on a lint error fastest?", "options": ["Running lint after e2e tests", "Running cheap checks such as lint first", "More e2e tests", "Disabling cache"], "correct": [1], "explanation": "Fail fast: put the quickest checks before the slow ones." },
+    { "id": "ci-lock", "prompt": "The build broke overnight with no new commits. What is a likely cause?", "options": ["Branch protection", "An unpinned dependency released a breaking version", "Too much caching", "The runner was too fast"], "correct": [1], "explanation": "Lockfiles pin versions so builds do not change on their own." },
+    { "id": "ci-artifact", "prompt": "Why build the container image once and promote it?", "options": ["It is cheaper to store", "Every environment runs exactly what was tested", "Registries require it", "It skips tests"], "correct": [1], "explanation": "Rebuilding per environment can produce different results." }
+  ],
+  "assignment": {
+    "task": "Set up CI for a small project.",
+    "steps": [
+      "Take a small project with a few tests (or create one) in a GitHub repository.",
+      "Add a workflow that installs with the lockfile, lints and runs the tests on pull requests.",
+      "Add dependency caching and compare run times before and after.",
+      "Split tests into two parallel jobs and turn on branch protection requiring both.",
+      "Open a pull request with a deliberate lint error and one with a failing test; note how long each takes to report."
+    ],
+    "doneWhen": [
+      "The pull request with an error cannot be merged.",
+      "You measured the time saved by caching and parallel jobs.",
+      "No secret appears in the repository or logs."
+    ]
+  },
+  "summary": [
+    "CI runs the same checks on every change on a clean runner.",
+    "Required checks and branch protection keep main releasable.",
+    "Caching, parallel jobs and fail-fast ordering keep feedback fast.",
+    "Lockfiles, a secret store and one promoted artifact keep CI trustworthy."
+  ],
+  "simplifications": [
+    { "simplified": "Stages with fixed durations and a single runner per job.", "reality": "Durations vary with caching, runner load and test sharding, and queue time for runners is often a large part of the wait." },
+    { "simplified": "Skipping end-to-end tests on pull requests lets a fixed 15% of bugs through.", "reality": "What escapes depends on what each suite covers; teams measure it from defects found after merge." }
+  ],
+  "references": [
+    { "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions" },
+    { "title": "GitHub documentation: Caching dependencies", "url": "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/caching-dependencies-to-speed-up-workflows" },
+    { "title": "Martin Fowler: Continuous Integration", "url": "https://martinfowler.com/articles/continuousIntegration.html" },
+    { "title": "GitLab CI/CD documentation", "url": "https://docs.gitlab.com/ee/ci/" }
+  ],
+  "strings": {
+    "node.dev": "developer",
+    "node.repo": "Git repository",
+    "node.runner": "CI runner",
+    "node.cache": "dependency cache",
+    "node.tests": "test jobs",
+    "node.registry": "image registry",
+    "note.pr": "pull request #42",
+    "note.fresh": "clean machine",
+    "note.hit": "cache hit",
+    "note.lint": "lint passed (1 min)",
+    "note.parallel": "3 jobs in parallel",
+    "note.oneFailed": "1 test failed",
+    "note.blocked": "merge blocked",
+    "note.allPassed": "all passed",
+    "note.tagged": "api:3f9c2e1",
+    "note.merged": "merged",
+    "packet.push": "push",
+    "packet.event": "pull_request",
+    "packet.deps": "node_modules",
+    "packet.parallel": "unit · integration · e2e",
+    "packet.red": "✗ failed",
+    "packet.green": "✓ passed",
+    "packet.image": "image",
+    "step.push": "A developer pushes a branch and opens pull request #42.",
+    "step.trigger": "The pull request event starts the workflow on a fresh CI runner, which checks out the exact commit.",
+    "step.cache": "Dependencies are restored from the cache, keyed by the lockfile, instead of downloading everything again.",
+    "step.lint": "Fast checks run first: formatting, lint and types finish in about a minute.",
+    "step.test": "Unit, integration and end-to-end suites run as three parallel jobs.",
+    "step.fail": "One test fails. The pull request shows a red check and branch protection blocks the merge.",
+    "step.fix": "The developer fixes the bug and pushes again. The pipeline runs from the start and every job passes.",
+    "step.artifact": "The pipeline builds a container image tagged with the commit and pushes it to the registry.",
+    "step.merge": "The checks are green, a reviewer approves, and the change is merged into main.",
+    "exp.cache": "Cache dependencies (install 4 min → 30 s)",
+    "exp.parallel": "Run test suites as parallel jobs",
+    "exp.failFast": "Run lint first and stop on failure",
+    "exp.e2eOnPr": "Run end-to-end tests on every pull request",
+    "exp.m.total": "Pipeline time",
+    "exp.m.lint": "Time to learn about a lint error",
+    "exp.m.caught": "Bugs caught before merge",
+    "exp.status.fast": "Fast: {total} minutes. Developers wait for the result and fix problems straight away.",
+    "exp.status.acceptable": "Acceptable: {total} minutes. Developers switch to other work while it runs.",
+    "exp.status.slow": "Slow: {total} minutes. People batch changes and skip waiting, which defeats CI.",
+    "break.libraryRelease": "A library you use releases a breaking minor version overnight",
+    "break.lockfile": "Lockfile committed, CI installs exact versions",
+    "break.hardcodedSecret": "Someone commits an API key in a config file",
+    "break.secretScan": "Secret scanning on push",
+    "break.branchProtection": "Branch protection requires green checks",
+    "break.m.main": "Main branch",
+    "break.green": "green and trusted",
+    "break.atRisk": "at risk",
+    "break.status.ok": "Trusted: a red build means a real problem in the change.",
+    "break.status.brokeOvernight": "Broken overnight: every build fails although nobody changed the code.",
+    "break.status.leaked": "Secret leaked: the key is now in Git history; rotate it, removing the file is not enough.",
+    "break.status.redMain": "Red merges possible: failing changes can reach main and block everyone.",
+    "break.event.green": "Builds are repeatable and checks are enforced.",
+    "break.event.pinned": "The lockfile keeps the old version; the upgrade arrives later as a tested pull request.",
+    "break.event.overnight": "CI installs the newest version, which breaks the build on every branch.",
+    "break.event.scanned": "The push is rejected: the scanner found an API key pattern.",
+    "break.event.leaked": "The key reaches the repository and every clone and fork of it.",
+    "break.event.redMerge": "Without required checks, a developer merges while tests are still red.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

@@ -10,12 +10,14 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'linked-list',
   'hashing',
   'open-a-website',
+  'test-design-techniques',
   'api-testing',
   'flaky-tests',
   'load-balancing',
   'retries-circuit-breakers',
   'regions-availability-zones',
   'docker-image-vs-container',
+  'ci-pipelines',
   'kubernetes-node-failure',
   'probes-requests-limits',
   'rolling-updates',
@@ -26,6 +28,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'structured-output',
   'rag',
   'ai-agent-loop',
+  'ai-guardrails',
 ];
 
 export function nextLessonFor(id: string): LessonEntry | undefined {

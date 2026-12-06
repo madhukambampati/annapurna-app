@@ -28,6 +28,15 @@ import regionsAvailabilityZonesEn from '../content/regions-availability-zones/en
 import * as horizontalPodAutoscaler from '../src/lessons/horizontal-pod-autoscaler/sim';
 import { diagram as horizontalPodAutoscalerDiagram } from '../src/lessons/horizontal-pod-autoscaler/diagram';
 import horizontalPodAutoscalerEn from '../content/horizontal-pod-autoscaler/en.json' with { type: 'json' };
+import * as aiGuardrails from '../src/lessons/ai-guardrails/sim';
+import { diagram as aiGuardrailsDiagram } from '../src/lessons/ai-guardrails/diagram';
+import aiGuardrailsEn from '../content/ai-guardrails/en.json' with { type: 'json' };
+import * as ciPipelines from '../src/lessons/ci-pipelines/sim';
+import { diagram as ciPipelinesDiagram } from '../src/lessons/ci-pipelines/diagram';
+import ciPipelinesEn from '../content/ci-pipelines/en.json' with { type: 'json' };
+import * as testDesignTechniques from '../src/lessons/test-design-techniques/sim';
+import { diagram as testDesignTechniquesDiagram } from '../src/lessons/test-design-techniques/diagram';
+import testDesignTechniquesEn from '../content/test-design-techniques/en.json' with { type: 'json' };
 
 export interface ModelLessonCase {
   id: string;
@@ -46,4 +55,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'retries-circuit-breakers', content: retriesCircuitBreakersEn, diagram: retriesCircuitBreakersDiagram, panels: [retriesCircuitBreakers.EXPERIMENT, retriesCircuitBreakers.BREAK_IT] },
   { id: 'regions-availability-zones', content: regionsAvailabilityZonesEn, diagram: regionsAvailabilityZonesDiagram, panels: [regionsAvailabilityZones.EXPERIMENT, regionsAvailabilityZones.BREAK_IT] },
   { id: 'horizontal-pod-autoscaler', content: horizontalPodAutoscalerEn, diagram: horizontalPodAutoscalerDiagram, panels: [horizontalPodAutoscaler.EXPERIMENT, horizontalPodAutoscaler.BREAK_IT] },
+  { id: 'ai-guardrails', content: aiGuardrailsEn, diagram: aiGuardrailsDiagram, panels: [aiGuardrails.EXPERIMENT, aiGuardrails.BREAK_IT] },
+  { id: 'ci-pipelines', content: ciPipelinesEn, diagram: ciPipelinesDiagram, panels: [ciPipelines.EXPERIMENT, ciPipelines.BREAK_IT] },
+  { id: 'test-design-techniques', content: testDesignTechniquesEn, diagram: testDesignTechniquesDiagram, panels: [testDesignTechniques.EXPERIMENT, testDesignTechniques.BREAK_IT] },
 ];

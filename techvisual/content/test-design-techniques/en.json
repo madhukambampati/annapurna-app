@@ -1,0 +1,188 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Test case design techniques",
+  "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
+  "objectives": [
+    "Split an input into equivalence partitions and choose one value from each.",
+    "Apply boundary value analysis to find off-by-one errors.",
+    "Add negative test cases for invalid and unexpected input.",
+    "Explain when decision tables and pairwise testing help."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An age field that accepts 18 to 65 has 100 or more possible values, and a form with five such fields has billions of combinations. Testing everything is impossible, and picking values at random leaves it to luck whether the bug is found.",
+      "Test design techniques choose a small set of values that represent everything else and that sit exactly where developers tend to make mistakes: at boundaries and on invalid input."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A lift is rated for 8 people. You do not test it with 1, 2, 3 … 50 people. One test with 4 people stands for every normal load, one with 12 for every overload. Then you test 8 and 9 exactly, because that is where the sensor was set, and where a mistake would hide.",
+      "You also check what happens when someone jumps, or a suitcase blocks the door: the situations nobody wrote into the requirement."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Equivalence partitioning divides inputs into groups the system should treat the same way. For ages 18 to 65 there are three: below 18 (reject), 18 to 65 (accept), above 65 (reject). If 40 works, 41 almost certainly does too, so one value per partition is enough.",
+      "Boundary value analysis tests the edges of each partition: 17 and 18, 65 and 66. Off-by-one mistakes, such as writing < instead of <=, are among the most common bugs, and they hide exactly there. Partitions plus boundaries give a small set with high bug-finding power.",
+      "Negative testing covers input outside every valid partition: empty fields, text in a number field, decimals, negative numbers, very long strings, special characters. Requirements rarely mention them, so implementations often crash or accept them.",
+      "For rules that combine several conditions, a decision table lists every combination of conditions and the expected result, so none is forgotten. When there are many independent parameters, pairwise (all-pairs) testing covers every pair of values with far fewer cases than every combination."
+    ],
+    "points": [
+      "One value per equivalence partition represents the whole group.",
+      "Test on and either side of every boundary.",
+      "Always include invalid, empty and extreme input.",
+      "Decision tables for combined rules; pairwise testing for many parameters."
+    ]
+  },
+  "experiment": {
+    "intro": "The requirement: the form accepts ages 18 to 65 inclusive. The implementation has a bug. Choose a technique and see which values it tests and whether it finds the bug. For random testing, change how many values are tried."
+  },
+  "breakIt": {
+    "intro": "Valid ages all work now. But the requirement says nothing about other input. Add classes of invalid input one at a time and see what the implementation does with each."
+  },
+  "config": {
+    "intro": "The same cases written as a data-driven test, in Playwright with TypeScript. Any framework with parameterised tests works the same way.",
+    "examples": [
+      {
+        "title": "Partitions, boundaries and negative cases as data",
+        "language": "typescript",
+        "code": "const cases = [\n  // partitions\n  { age: '10', accepted: false }, { age: '40', accepted: true }, { age: '80', accepted: false },\n  // boundaries\n  { age: '17', accepted: false }, { age: '18', accepted: true },\n  { age: '65', accepted: true },  { age: '66', accepted: false },\n  // negative\n  { age: '', accepted: false }, { age: 'abc', accepted: false },\n  { age: '18.5', accepted: false }, { age: '-1', accepted: false },\n];\n\nfor (const c of cases) {\n  test(`age \"${c.age}\" is ${c.accepted ? 'accepted' : 'rejected'}`, async ({ page }) => {\n    await page.goto('/apply');\n    await page.getByLabel('Age').fill(c.age);\n    await page.getByRole('button', { name: 'Continue' }).click();\n    if (c.accepted) await expect(page).toHaveURL(/\\/apply\\/step-2/);\n    else await expect(page.getByRole('alert')).toContainText('Enter an age from 18 to 65');\n  });\n}",
+        "explanation": "Each technique contributes rows to one table of cases. The test names state the expectation, so a failure report reads like a bug title."
+      },
+      {
+        "title": "A decision table for a discount rule",
+        "language": "text",
+        "code": "Rule: members get 10%; a coupon gives 15%; they do not add up (the larger applies).\n\n| Member | Coupon | Expected discount |\n|--------|--------|-------------------|\n| no     | no     | 0%                |\n| yes    | no     | 10%               |\n| no     | yes    | 15%               |\n| yes    | yes    | 15% (not 25%)     |",
+        "explanation": "Listing every combination makes the easy-to-miss case (both conditions true) explicit, and it is exactly where the bug usually is."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Testing only typical valid values.", "fix": "Add the boundaries and invalid input; that is where most input-handling bugs are." },
+    { "mistake": "Testing many values from the same partition.", "fix": "One per partition is enough; spend the effort on boundaries and other partitions." },
+    { "mistake": "Testing only one side of a boundary.", "fix": "Test the last valid and the first invalid value (18 and 17, 65 and 66)." },
+    { "mistake": "Writing expected results from the implementation's behaviour.", "fix": "Derive expected results from the requirement, and ask when it is unclear." }
+  ],
+  "troubleshooting": [
+    { "symptom": "A bug was reported in production for a value at the edge of a range.", "cause": "No boundary value test.", "check": "List the boundaries in the requirement and compare with the test suite.", "fix": "Add on-boundary and off-boundary cases and keep them as regression tests." },
+    { "symptom": "The application crashes on unusual input.", "cause": "Invalid and empty input were never tested.", "check": "Try empty, text, decimals, negative and very long values.", "fix": "Add negative cases and validation tests for every input field." },
+    { "symptom": "The test suite is huge but still misses bugs.", "cause": "Cases are chosen by habit and repeat the same partitions.", "check": "Map tests to partitions and boundaries and look for duplicates and gaps.", "fix": "Remove redundant cases and add the missing partitions and boundaries." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA engineers apply these techniques when they write test cases from user stories and acceptance criteria, in test management tools or directly as data-driven automated tests.",
+      "In refinement meetings, asking 'what happens at exactly 65?' or 'what if the field is empty?' often finds gaps in the requirement before any code is written."
+    ]
+  },
+  "interview": [
+    { "question": "What is equivalence partitioning?", "answer": "Dividing input values into groups the system should treat the same way, then testing one representative value from each group, on the assumption that the others behave the same." },
+    { "question": "What is boundary value analysis and why is it effective?", "answer": "Testing values at and just beyond the edges of each partition, such as 17, 18, 65 and 66 for a range of 18 to 65. It is effective because off-by-one mistakes, like using < instead of <=, cluster at boundaries." },
+    { "question": "Which test cases would you write for an age field that accepts 18 to 65?", "answer": "Partitions: 10, 40, 80. Boundaries: 17, 18, 65, 66. Negative: empty, text, decimal, negative and very large numbers, leading spaces. Each with the expected result from the requirement." },
+    { "question": "When would you use a decision table?", "answer": "When the outcome depends on combinations of conditions, such as discounts or permissions. The table lists every combination and its expected result, so combinations nobody thought about are covered." },
+    { "question": "What is pairwise testing?", "answer": "A technique that covers every pair of parameter values at least once instead of every full combination, which catches most interaction bugs with far fewer tests." }
+  ],
+  "quiz": [
+    { "id": "tdt-ep", "prompt": "How many equivalence partitions does 'accepts 18 to 65' have for whole numbers?", "options": ["1", "2", "3", "48"], "correct": [2], "explanation": "Below 18, 18 to 65, and above 65." },
+    { "id": "tdt-bva", "prompt": "Which values does boundary value analysis add for 18 to 65?", "options": ["40 and 41", "17, 18, 65 and 66", "0 and 100", "Only 18"], "correct": [1], "explanation": "The last and first values on each side of both boundaries." },
+    { "id": "tdt-bug", "prompt": "The code checks age < 65. Which test finds the bug?", "options": ["40", "10", "65", "80"], "correct": [2], "explanation": "65 should be accepted but is rejected." },
+    { "id": "tdt-neg", "prompt": "Which is a negative test for the age field?", "options": ["Age 30", "Age 'abc'", "Age 18", "Age 65"], "correct": [1], "explanation": "Text in a number field is invalid input." },
+    { "id": "tdt-dt", "prompt": "Which technique fits 'members get 10%, coupons 15%, the larger applies'?", "options": ["Boundary values", "A decision table", "Random testing", "Load testing"], "correct": [1], "explanation": "The result depends on combinations of conditions." }
+  ],
+  "assignment": {
+    "task": "Design test cases for a real form.",
+    "steps": [
+      "Pick a form you use (sign-up, booking, payment) and write down its rules for two fields.",
+      "List the equivalence partitions and boundaries for each field.",
+      "Add at least five negative cases per field.",
+      "Write a decision table for one rule that combines conditions.",
+      "Remove any case that tests the same partition as another, and count your final cases."
+    ],
+    "doneWhen": [
+      "Every partition and boundary has a case with an expected result from the rules.",
+      "Negative cases cover empty, wrong type and extreme values.",
+      "You can justify every remaining case."
+    ]
+  },
+  "summary": [
+    "Equivalence partitions let one value stand for many.",
+    "Boundaries are where off-by-one bugs hide; test both sides.",
+    "Negative input finds crashes and missing validation.",
+    "Decision tables and pairwise testing handle combinations efficiently."
+  ],
+  "simplifications": [
+    { "simplified": "One field with whole-number input and one seeded bug.", "reality": "Real forms have dependent fields, formats, localisation and server-side rules, and bugs can be anywhere in that chain." },
+    { "simplified": "Random testing shown with a fixed sequence of values.", "reality": "Random and property-based testing are useful when run with many generated inputs and good oracles, but they complement rather than replace designed cases." }
+  ],
+  "references": [
+    { "title": "ISTQB Certified Tester Foundation Level syllabus", "url": "https://www.istqb.org/certifications/certified-tester-foundation-level" },
+    { "title": "Ministry of Testing: Boundary value analysis", "url": "https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis" },
+    { "title": "Playwright documentation: Parameterize tests", "url": "https://playwright.dev/docs/test-parameterize" }
+  ],
+  "strings": {
+    "node.req": "requirement",
+    "node.low": "below range",
+    "node.valid": "valid range",
+    "node.high": "above range",
+    "node.tests": "test cases",
+    "node.app": "application",
+    "note.rule": "age 18 to 65",
+    "note.lowRange": "0 to 17",
+    "note.validRange": "18 to 65",
+    "note.highRange": "66 and above",
+    "note.three": "3 cases",
+    "note.allPass": "all pass",
+    "note.b17": "+ 17",
+    "note.b1865": "+ 18 and 65",
+    "note.b66": "+ 66",
+    "note.seven": "7 cases",
+    "note.bug": "65 rejected",
+    "note.reported": "bug reported",
+    "packet.v10": "10",
+    "packet.v40": "40",
+    "packet.v80": "80",
+    "packet.v65": "65",
+    "packet.three": "10, 40, 80",
+    "packet.pass": "pass",
+    "packet.rejected": "rejected",
+    "step.read": "The requirement says: the form accepts ages from 18 to 65 inclusive.",
+    "step.partition": "Equivalence partitioning splits all possible ages into three groups the form should treat alike.",
+    "step.pick": "One value from each partition: 10, 40 and 80.",
+    "step.runEp": "All three tests pass. Every partition seems to work.",
+    "step.boundaries": "Boundary value analysis adds the values on each side of each edge: 17, 18, 65 and 66.",
+    "step.runBva": "Age 65 is rejected. The code says age < 65 where the requirement means age ≤ 65.",
+    "step.report": "The bug is reported with the exact value, expected and actual result: found with seven tests instead of a hundred.",
+    "exp.technique": "Technique",
+    "exp.technique.random": "Random values",
+    "exp.technique.partitions": "Equivalence partitions only",
+    "exp.technique.boundaries": "Boundary values only",
+    "exp.technique.both": "Partitions and boundaries",
+    "exp.randomCount": "Random values to try",
+    "exp.m.tests": "Test cases",
+    "exp.m.failures": "Failing cases",
+    "exp.col.age": "Age",
+    "exp.col.expected": "Expected",
+    "exp.col.actual": "Actual",
+    "exp.col.result": "Result",
+    "exp.accept": "accept",
+    "exp.reject": "reject",
+    "exp.pass": "pass",
+    "exp.fail": "fail: bug",
+    "exp.status.found": "Bug found with {n} test cases: 65 should be accepted but is rejected.",
+    "exp.status.missed": "Bug missed: all {n} tests pass, and the off-by-one error ships.",
+    "break.empty": "Empty field",
+    "break.text": "Text, such as \"abc\"",
+    "break.decimal": "Decimal, such as 18.5",
+    "break.negative": "Negative number, such as -1",
+    "break.m.found": "Hidden bugs found",
+    "break.status.happyOnly": "Only valid ages tested: everything passes, and three bugs stay hidden.",
+    "break.status.noneYet": "This class is handled correctly. Keep trying other kinds of invalid input.",
+    "break.status.some": "{found} of {total} hidden bugs found. Other invalid inputs are still untested.",
+    "break.status.all": "All {total} hidden bugs found by testing what the requirement did not mention.",
+    "break.event.empty": "Empty: the form treats it as 0 and shows 'too young' instead of 'age is required'.",
+    "break.event.text": "\"abc\": the server returns 500 Internal Server Error.",
+    "break.event.decimal": "18.5: accepted and stored as 18.5, although ages must be whole numbers.",
+    "break.event.negative": "-1: correctly rejected with 'Enter an age from 18 to 65'.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

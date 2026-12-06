@@ -26,4 +26,7 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'retries-circuit-breakers': lazy(() => import('./retries-circuit-breakers/Lesson')),
   'regions-availability-zones': lazy(() => import('./regions-availability-zones/Lesson')),
   'horizontal-pod-autoscaler': lazy(() => import('./horizontal-pod-autoscaler/Lesson')),
+  'ai-guardrails': lazy(() => import('./ai-guardrails/Lesson')),
+  'ci-pipelines': lazy(() => import('./ci-pipelines/Lesson')),
+  'test-design-techniques': lazy(() => import('./test-design-techniques/Lesson')),
 };

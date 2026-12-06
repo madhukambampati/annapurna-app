@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **21**. Planned lessons (not built, shown as "Planned" on the site): **75**. Labs: **6** published, **0** planned.
+Published lessons: **24**. Planned lessons (not built, shown as "Planned" on the site): **72**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -51,8 +51,9 @@ Published:
 
 - [How does API testing work?](/learn/testing/api-testing) — beginner, 25 min
 - [Debugging flaky tests](/learn/testing/flaky-test-debugging) — intermediate, 25 min
+- [Test case design techniques](/learn/testing/test-case-design-techniques) — beginner, 20 min
 
-Planned: Test case design techniques (beginner); Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Testing LLM and RAG applications (advanced).
+Planned: Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Testing LLM and RAG applications (advanced).
 
 ### APIs & microservices (`/learn/apis`)
 
@@ -126,8 +127,9 @@ Build, test and release software automatically and safely, many times a day.
 Published:
 
 - [Blue-green and canary releases](/learn/cicd/blue-green-and-canary-releases) — intermediate, 25 min
+- [Continuous integration pipelines](/learn/cicd/continuous-integration-pipelines) — beginner, 25 min
 
-Planned: Continuous integration pipelines (beginner); Artifacts and container registries (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
+Planned: Artifacts and container registries (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
 
 ## Data
 
@@ -161,8 +163,9 @@ Published:
 - [RAG: answers from your own documents](/learn/ai/rag) — intermediate, 30 min
 - [The AI agent loop](/learn/ai/agent-loop) — intermediate, 30 min
 - [Prompt engineering and structured output](/learn/ai/prompt-engineering-and-structured-output) — intermediate, 30 min
+- [Guardrails and AI security](/learn/ai/guardrails-and-ai-security) — advanced, 30 min
 
-Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced); Guardrails and AI security (advanced).
+Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced).
 
 ## Security
 

@@ -31,7 +31,7 @@ export const SKILLS: readonly Skill[] = [
   s('sql-basics', 'SQL and relational databases', 'databases', 'beginner', 'Tables, keys, joins, indexes and transactions.', ['programming-basics'], ['lab:database']),
   // Software & testing
   s('http-apis', 'HTTP APIs', 'apis', 'beginner', 'Requests, responses, methods, status codes, headers and JSON.', ['computer-basics'], ['lesson:api-testing', 'scenario:cors-error']),
-  s('testing-fundamentals', 'Testing fundamentals', 'testing', 'beginner', 'SDLC/STLC, test design techniques, defect lifecycle and the test pyramid.', ['computer-basics']),
+  s('testing-fundamentals', 'Testing fundamentals', 'testing', 'beginner', 'SDLC/STLC, test design techniques, defect lifecycle and the test pyramid.', ['computer-basics'], ['lesson:test-design-techniques']),
   s('api-testing', 'API testing', 'testing', 'beginner', 'Check status, body, headers and contracts; positive and negative cases.', ['http-apis', 'testing-fundamentals'], ['lesson:api-testing', 'lab:api-testing', 'scenario:api-401-expired-token']),
   s('ui-automation', 'UI test automation', 'testing', 'intermediate', 'Playwright or Selenium, stable locators, waits and the Page Object Model.', ['testing-fundamentals', 'programming-basics'], ['lesson:flaky-tests']),
   s('automation-frameworks', 'Automation frameworks', 'testing', 'intermediate', 'Structure, test data, reporting, parallel runs and CI integration for a test suite.', ['ui-automation', 'api-testing', 'git-basics']),
@@ -43,7 +43,7 @@ export const SKILLS: readonly Skill[] = [
   s('containers', 'Containers and Docker', 'docker', 'beginner', 'Images, containers, Dockerfiles, layers and registries.', ['linux-basics'], ['lesson:docker-image-vs-container', 'scenario:container-exits-immediately', 'scenario:port-not-published']),
   s('kubernetes-core', 'Kubernetes core objects', 'kubernetes', 'intermediate', 'Pods, Deployments, ReplicaSets, Services and the reconciliation loop.', ['containers', 'load-balancing'], ['lesson:kubernetes-node-failure', 'lab:kubernetes-cluster', 'scenario:crashloopbackoff', 'scenario:imagepullbackoff', 'scenario:service-no-endpoints']),
   s('kubernetes-operations', 'Operating Kubernetes', 'kubernetes', 'advanced', 'Probes, resources, rollouts, autoscaling and debugging failing pods.', ['kubernetes-core'], ['lab:kubernetes-cluster', 'scenario:pending-insufficient-cpu', 'scenario:oomkilled', 'scenario:readiness-probe-failing', 'lesson:probes-requests-limits', 'lesson:rolling-updates', 'lesson:horizontal-pod-autoscaler']),
-  s('ci-cd', 'CI/CD pipelines', 'cicd', 'intermediate', 'Build, test and deploy automatically; artifacts and release strategies.', ['git-basics', 'containers'], ['scenario:pipeline-missing-secret', 'lesson:rolling-updates', 'lesson:canary-releases']),
+  s('ci-cd', 'CI/CD pipelines', 'cicd', 'intermediate', 'Build, test and deploy automatically; artifacts and release strategies.', ['git-basics', 'containers'], ['scenario:pipeline-missing-secret', 'lesson:rolling-updates', 'lesson:canary-releases', 'lesson:ci-pipelines']),
   s('iac', 'Infrastructure as Code', 'iac', 'intermediate', 'Terraform plan/apply, state, modules and drift.', ['cloud-fundamentals', 'git-basics'], ['lesson:terraform-plan-apply', 'scenario:terraform-state-lock']),
   s('cloud-fundamentals', 'Cloud fundamentals', 'cloud', 'beginner', 'Regions, zones, compute, storage, networking and IAM on AWS, Azure and Google Cloud.', ['computer-basics', 'linux-basics'], ['scenario:s3-access-denied', 'lesson:regions-availability-zones']),
   s('cloud-networking', 'Cloud networking and security', 'cloud', 'intermediate', 'Virtual networks, subnets, security groups, load balancers and least-privilege IAM.', ['cloud-fundamentals', 'networking-core']),
@@ -58,7 +58,7 @@ export const SKILLS: readonly Skill[] = [
   s('rag', 'Retrieval-augmented generation', 'ai', 'intermediate', 'Chunking, embeddings, vector search, top-k and grounded answers.', ['llm-fundamentals', 'http-apis'], ['lesson:rag', 'scenario:rag-wrong-answers']),
   s('ai-agents', 'AI agents and tool calling', 'ai', 'intermediate', 'The agent loop, tool definitions, guards, step limits and human approval.', ['llm-fundamentals', 'http-apis'], ['lesson:ai-agent-loop', 'scenario:agent-infinite-loop']),
   s('ai-evaluation', 'Evaluating AI systems', 'ai', 'advanced', 'Test sets, faithfulness, retrieval recall, LLM-as-judge and regression tracking.', ['rag', 'testing-fundamentals'], ['lab:ai-evaluation']),
-  s('ai-security', 'AI security and guardrails', 'ai', 'advanced', 'Prompt injection, data leakage, least privilege and approval for risky actions.', ['ai-agents'], ['lesson:ai-agent-loop']),
+  s('ai-security', 'AI security and guardrails', 'ai', 'advanced', 'Prompt injection, data leakage, least privilege and approval for risky actions.', ['ai-agents'], ['lesson:ai-agent-loop', 'lesson:ai-guardrails']),
   s('ai-production', 'Production AI engineering', 'ai', 'advanced', 'Latency, cost, caching, monitoring, fallbacks and versioning of prompts and models.', ['ai-evaluation', 'observability']),
   // Other tracks (planned skills until lessons exist)
   s('web-frontend', 'HTML, CSS and JavaScript', 'programming', 'beginner', 'Semantic HTML, responsive CSS, the DOM and modern JavaScript.', ['programming-basics']),
