@@ -1,6 +1,6 @@
 # TechVisual — Changelog
 
-Built from the git history of `techvisual/` (newest first). Not yet released publicly; a preview deployment exists.
+Built from the git history of `techvisual/` (newest first). Not released to production. The preview runs `66d8c0a` (redeployed 2026-12-06).
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
@@ -14,7 +14,7 @@ Built from the git history of `techvisual/` (newest first). Not yet released pub
 - 2026-12-06 `10942f2` Complete lesson structure for all 12 lessons; move tests to new URLs
 - 2026-12-06 `3c009c2` WIP: TechVisual platform shell, catalogue, career paths, progress engine
 
-## Lesson site (the current preview deployment is `f7bcaf9`)
+## Lesson site (previously deployed to the preview as `f7bcaf9`)
 
 - 2026-12-05 `f7bcaf9` Add three AI lessons: LLMs, RAG and the agent loop
 - 2026-12-05 `012da7f` Add voice narration with the browser's built-in voices

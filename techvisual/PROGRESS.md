@@ -4,8 +4,9 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 Platform build P7 — docs, SEO and release preparation (2026-12-06).
-Branch `claude/techvisual-master-build-4ulm8o`. The public preview still serves
-the older lesson site (`f7bcaf9`); redeploying needs owner approval.
+Branch `claude/techvisual-master-build-4ulm8o`. The preview
+(https://claude-techvisual-master-bui.techvisual.pages.dev) was redeployed with
+the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
 
 ## Existing functionality retained
 - Diagram/animation engine, narration, lesson kit, 12 lesson simulations.
@@ -58,7 +59,7 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 
 ## Current blockers (owner decisions)
 - Enable Cloudflare Web Analytics (external account change; ANALYTICS_SETUP.md).
-- Redeploy the preview / production deployment with the platform build.
+- Production deployment (the preview is live; production needs approval).
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task

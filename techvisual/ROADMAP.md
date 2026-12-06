@@ -170,7 +170,7 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 ### P7 — Docs, SEO and release preparation (in progress)
 - [x] Prerendered pages, sitemap and 301s for every route; 28 required docs.
 - [ ] Owner: enable Cloudflare Web Analytics (ANALYTICS_SETUP.md).
-- [ ] Owner: approve redeploying the preview with the platform build.
+- [x] Preview redeployed with the platform build (66d8c0a, owner request).
 - [ ] Lighthouse pass on the new page types; manual screen-reader pass.
 
 ### Next
