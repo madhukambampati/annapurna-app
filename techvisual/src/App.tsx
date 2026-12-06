@@ -21,6 +21,8 @@ const PrivacyPage = lazy(() => import('./pages/site/PrivacyPage'));
 const SponsorsPage = lazy(() => import('./pages/site/SponsorsPage'));
 const ComparePage = lazy(() => import('./pages/compare/ComparePage'));
 const ComparisonPage = lazy(() => import('./pages/compare/ComparisonPage'));
+const InterviewsPage = lazy(() => import('./pages/interviews/InterviewsPage'));
+const InterviewSetPage = lazy(() => import('./pages/interviews/InterviewSetPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
@@ -46,6 +48,8 @@ export default function App() {
           <Route path="sponsors" element={<SponsorsPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="compare/:compareId" element={<ComparisonPage />} />
+          <Route path="interviews" element={<InterviewsPage />} />
+          <Route path="interviews/:pathId" element={<InterviewSetPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
 import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
 import { CATALOG, findDoc } from '../../data/catalog';
+import { findInterviewSet } from '../../data/interviews';
 import { isItemDone, learnerSkillStatuses } from '../../data/completion';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
@@ -172,7 +173,7 @@ function PathView({ path }: { path: CareerPath }) {
       <section aria-labelledby="prepare-heading">
         <h2 id="prepare-heading">Prepare for interviews</h2>
         <p>
-          <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> ·{' '}
+          {findInterviewSet(path.id) ? <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> : <Link to="/interviews">Interview preparation</Link>} ·{' '}
           <Link to="/assessments">Assessments</Link>
         </p>
       </section>

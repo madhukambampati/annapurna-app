@@ -70,3 +70,9 @@ export const COMPARE_PAGE: PageCopy = {
   description: 'Neutral side-by-side comparisons for engineers: containers vs VMs, TCP vs UDP, SQL vs NoSQL, Kafka vs RabbitMQ, RAG vs fine-tuning and more, with when to choose each.',
   intro: 'Side-by-side comparisons of technologies that are often confused or debated. Each one explains the difference, when to choose which, and the myths to avoid in interviews. Comparisons are neutral: nobody pays to be listed or recommended.',
 };
+
+export const INTERVIEWS_PAGE: PageCopy = {
+  title: 'Interview preparation',
+  description: 'Free interview practice for QA automation, DevOps, cloud, AI and agentic AI roles: realistic questions, model answers, scoring rubrics and red flags.',
+  intro: 'Practise answering out loud or in writing first, then compare with the model answer and score yourself with the rubric. Questions reflect common interview themes; real interviews vary by company.',
+};

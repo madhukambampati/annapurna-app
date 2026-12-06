@@ -270,3 +270,12 @@ label.btn { cursor: pointer; }
 .choose-grid { display: grid; gap: 0 1.5rem; grid-template-columns: 1fr; }
 .choose-grid > h2 { grid-column: 1 / -1; }
 @media (min-width: 48rem) { .choose-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Interviews */
+.question-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.question { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem; background: var(--surface); }
+.question__title { font-size: 1.15rem; margin: 0.4rem 0; }
+.question__meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.question__answer { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg, var(--surface)); color: var(--text); margin: 0.25rem 0 0.5rem; }
+.rubric { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.85rem; }
+.rubric legend { font-weight: 600; }

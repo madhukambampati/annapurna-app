@@ -1,5 +1,7 @@
 import { LABS, labPath, PLANNED_LABS } from '../data/labs';
-import { COMPARE_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { COMPARE_PAGE, INTERVIEWS_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { INTERVIEW_SETS, interviewPath } from '../data/interviews';
+import { findPath } from '../data/careers';
 import { COMPARISONS, comparisonPath } from '../data/comparisons';
 import { SCENARIOS, scenarioPath } from '../data/scenarios';
 import { TOPICS } from '../data/topics';
@@ -70,6 +72,22 @@ function comparePages(): SitePage[] {
   ];
 }
 
+function interviewPages(): SitePage[] {
+  const crumbs = [HOME, { name: ui['nav.interviews'], path: '/interviews' }];
+  return [
+    { head: { title: pageTitle(INTERVIEWS_PAGE.title, SITE), description: INTERVIEWS_PAGE.description, path: '/interviews', breadcrumbs: crumbs }, noscript: wrap(crumbs, h.h1(INTERVIEWS_PAGE.title) + h.p(INTERVIEWS_PAGE.intro) + h.links(INTERVIEW_SETS.map((s) => ({ href: interviewPath(s.pathId), text: `${findPath(s.pathId)!.title} interview questions` })))) },
+    ...INTERVIEW_SETS.map((s) => {
+      const p = findPath(s.pathId)!;
+      const cr = [...crumbs, { name: p.title, path: interviewPath(s.pathId) }];
+      const title = `${p.title} interview questions`;
+      return {
+        head: { title: pageTitle(title, SITE), description: `${s.questions.length} ${p.title} interview questions with model answers, scoring rubrics and red flags. Free practice.`, path: interviewPath(s.pathId), breadcrumbs: cr },
+        noscript: wrap(cr, h.h1(title) + h.p(s.intro) + s.questions.map((q) => h.h2(q.question) + h.ps(q.answer)).join('')),
+      };
+    }),
+  ];
+}
+
 const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '')).join('');
 
 function sitePages(): SitePage[] {
@@ -91,5 +109,5 @@ function sitePages(): SitePage[] {
 
 /** Routes for the practice and career sections (labs, scenarios, projects, …). */
 export function EXTRA_PAGES(): SitePage[] {
-  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages()];
+  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages(), ...interviewPages()];
 }

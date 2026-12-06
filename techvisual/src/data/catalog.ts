@@ -4,7 +4,9 @@
  */
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { SearchDoc } from '../platform/search/search';
+import { findPath } from './careers';
 import { COMPARISONS, comparisonPath } from './comparisons';
+import { INTERVIEW_SETS, interviewPath } from './interviews';
 import { LABS, labPath } from './labs';
 import { SCENARIOS, scenarioPath } from './scenarios';
 import { TOPICS } from './topics';
@@ -16,6 +18,7 @@ const docs: SearchDoc[] = [
   ...LABS.map((l): SearchDoc => ({ key: itemKey('lab', l.id), kind: 'lab', title: l.title, summary: l.summary, tags: l.tags, url: labPath(l.id), level: l.level, topic: l.topic })),
   ...SCENARIOS.map((s): SearchDoc => ({ key: itemKey('scenario', s.id), kind: 'scenario', title: s.title, summary: s.summary, tags: s.tags, url: scenarioPath(s), level: s.level, topic: s.topic })),
   ...COMPARISONS.map((c): SearchDoc => ({ key: itemKey('compare', c.id), kind: 'compare', title: c.title, summary: c.summary, tags: [...c.tags, ...c.options], url: comparisonPath(c.id), level: c.level, topic: c.topic })),
+  ...INTERVIEW_SETS.map((s): SearchDoc => ({ key: itemKey('interview', s.pathId), kind: 'interview', title: `${findPath(s.pathId)!.title} interview questions`, summary: s.intro, tags: ['interview', ...s.questions.map((q) => q.question)], url: interviewPath(s.pathId) })),
 ];
 
 export const CATALOG: readonly SearchDoc[] = docs;
