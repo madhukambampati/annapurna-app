@@ -1,0 +1,35 @@
+# TechVisual — QA master plan
+
+## Test layers
+
+| Layer | Tool | Scope | Where |
+|---|---|---|---|
+| Static | ESLint (incl. jsx-a11y, react-hooks), `tsc` strict | all code | `npm run lint`, `npm run typecheck` |
+| Unit | Vitest | engines, simulations, progress model, gamification, search, roadmap, quiz, scenario engine, SEO helpers | `src/**/*.test.ts` |
+| Content | Vitest | every lesson file (20-part schema), scenarios, career/skill graph, interviews, assessments, projects, workplace, comparisons, generated docs in sync | `content.test.ts`, `src/data/*.test.ts`, `src/docs/catalogueDocs.test.ts` |
+| Component | Vitest + Testing Library | diagram rendering and controls | `src/engine/react/*.test.tsx` |
+| End-to-end | Playwright, desktop and 375px mobile projects | every lesson, labs, incidents, interviews, assessments, compare, projects, workplace, My Learning, navigation, search, narration | `e2e/*.spec.ts` |
+| Accessibility | axe-core in Playwright | every page visited in e2e | `e2e/helpers.ts` |
+| Security | Playwright | pages load under the production CSP with no violations | `e2e/security-headers.spec.ts` |
+| SEO | Vitest + Playwright | prerendered head tags, sitemap, robots | `src/seo/seo.test.ts`, `e2e/seo.spec.ts` |
+| Manual | people | screen reader pass, technical review of content | ROADMAP |
+
+## Rules
+
+- All four commands pass before a change is done: `npm run lint`,
+  `npm run typecheck`, `npm test`, `npm run test:e2e`.
+- Real results only: record counts in PROGRESS.md from actual runs.
+- Never skip, disable or loosen a test to get green; fix the cause.
+- New engine → unit tests. New content type → validation function + test.
+  New page → e2e spec with axe at both viewports.
+- Deterministic tests: seeded randomness, no sleeps on timing (wait for state).
+
+## Risk areas and what covers them
+
+- *Progress data loss or corruption* → defensive parser tests, import
+  validation, two-step delete (`e2e/my-learning.spec.ts`).
+- *Wrong technical content* → structure checks are automated; accuracy needs
+  human review (status `draft` until the owner approves).
+- *Incident unsolvable or ambiguous* → `scenarioProblems`, plus e2e that solves
+  a scenario end to end.
+- *Bundle growth* → watch the main chunk size in `npm run build` output.

@@ -1,7 +1,9 @@
 # TechVisual — Roadmap
 
-After each phase: summarise what was built, test results and open questions,
-then **wait for owner approval** before starting the next phase.
+Phases 1–7 built the original lesson site. Since the platform brief of
+2026-12-06, routine phases continue without waiting for approval (AGENTS.md);
+spending, public deployment, external account changes, major architecture
+changes and destructive Git operations still need the owner.
 
 ## Phase 1 — Foundations ✅ (approved)
 
@@ -134,6 +136,48 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 - [ ] Owner review of the three AI lessons.
 - [ ] Telugu drafts for the AI lessons (only if Telugu is published again).
 
+## Platform build (owner brief, 2026-12-06)
+
+### P1 — Shell, catalogue and progress ✅
+- [x] Language-free URLs with 301s from old paths (D-003); navigation with all 14 brief sections plus Privacy;
+      dark/light/system theme; search; bookmarks.
+- [x] Topic catalogue with published and planned lessons; progress v2 with
+      migration, XP, levels, streaks and badges (no leaderboard).
+
+### P2 — Career paths and roadmaps ✅ (5 focus paths)
+- [x] 22 career paths with skill graphs (roadmap engine, validated, acyclic).
+- [x] Focus paths: QA Automation, DevOps, Cloud, AI Engineer, Agentic AI.
+- [ ] Remaining 17 paths: move from draft to focus as their lessons ship.
+
+### P3 — Lesson upgrade ✅
+- [x] All 12 lessons follow the 20-part structure (LESSON_SCHEMA.md), enforced by tests.
+- [ ] More lessons: 84 planned (CURRICULUM.md), prioritised by the focus paths.
+
+### P4 — Terminal and labs (partly done)
+- [x] Terminal engine; Kubernetes cluster lab.
+- [ ] Networking, Kafka, database, API testing and AI evaluation labs.
+
+### P5 — Troubleshooting ✅
+- [x] Scenario engine and 32 incidents across Kubernetes, Docker, Linux,
+      networking, platform, databases, Kafka, QA and AI.
+
+### P6 — Practice and career preparation ✅
+- [x] 10 comparisons; interview sets with rubrics for the 5 focus paths;
+      6 assessments with weak-area analysis; 10 projects; 8 workplace tickets.
+- [x] My Learning dashboard with export, import and delete-all.
+- [x] About, privacy and sponsors pages (no sponsors).
+
+### P7 — Docs, SEO and release preparation (in progress)
+- [x] Prerendered pages, sitemap and 301s for every route; 28 required docs.
+- [ ] Owner: enable Cloudflare Web Analytics (ANALYTICS_SETUP.md).
+- [ ] Owner: approve redeploying the preview with the platform build.
+- [ ] Lighthouse pass on the new page types; manual screen-reader pass.
+
+### Next
+- [ ] Planned labs (networking first), then lessons for focus-path skills.
+- [ ] Diagram speed control, zoom and fullscreen.
+- [ ] Verify AppDoctor and CareerKit URLs with the owner before linking them.
+
 ## Later (not in MVP, needs owner approval)
 
-Hindi; more lessons and categories; dark theme; offline support.
+Hindi; Telugu re-publication after review; offline support; optional on-device AI (D-009).

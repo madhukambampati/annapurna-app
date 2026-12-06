@@ -98,3 +98,12 @@ next incomplete task.
   happens when it fails. No shallow filler, no placeholder text in published
   content.
 - Never label content as expert-reviewed unless the owner confirms a review.
+
+## Documentation upkeep
+- After changing topics, lessons, labs, career paths, incidents, projects or
+  workplace tickets, run `npm run docs:catalogue` and commit the regenerated
+  docs (a unit test fails if they are stale). Never hand-edit those six files.
+- Record architecture choices in `DECISIONS.md`, user-visible changes in
+  `CHANGELOG.md`, scope gaps in `KNOWN_LIMITATIONS.md`, and real test results
+  and the next task in `PROGRESS.md`.
+- Release steps: `RELEASE_CHECKLIST.md`. Test strategy: `QA_MASTER_PLAN.md`.

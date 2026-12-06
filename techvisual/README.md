@@ -1,21 +1,35 @@
 # TechVisual
 
-**Complex tech, explained visually, in your language.**
+**Learn. Visualize. Practice. Get Job Ready.**
 
-A free, browser-only site with interactive visual lessons, with optional voice narration.
-Served in English for now; Telugu content is kept in the repository for later.
-Every lesson lets you break the system and watch it recover.
+A free, privacy-first technical learning platform: animated lessons you can
+break and watch recover, a simulated terminal lab, troubleshooting incidents,
+career-path roadmaps, interview practice, assessments, projects and a virtual
+workplace. No sign-up; progress stays in your browser. English only for now.
 
 ```bash
 cd techvisual
 npm ci
-npm run dev        # http://localhost:5173/en
+npm run dev        # http://localhost:5173/
 ```
 
 See [AGENTS.md](AGENTS.md) for commands and rules, and the other docs:
 [PRODUCT_VISION](PRODUCT_VISION.md) · [REQUIREMENTS](REQUIREMENTS.md) ·
-[ARCHITECTURE](ARCHITECTURE.md) · [ROADMAP](ROADMAP.md) · [CONTENT_STANDARDS](CONTENT_STANDARDS.md)
+[ARCHITECTURE](ARCHITECTURE.md) · [ROADMAP](ROADMAP.md) · [PROGRESS](PROGRESS.md) ·
+[DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md)
+
+Content: [CONTENT_STANDARDS](CONTENT_STANDARDS.md) · [LESSON_SCHEMA](LESSON_SCHEMA.md) ·
+[CURRICULUM](CURRICULUM.md) · [CAREER_PATHS](CAREER_PATHS.md) ·
+[PROJECT_CATALOGUE](PROJECT_CATALOGUE.md) · [TROUBLESHOOTING_SCENARIOS](TROUBLESHOOTING_SCENARIOS.md) ·
+[VIRTUAL_WORKPLACE](VIRTUAL_WORKPLACE.md) · [TECHNICAL_REFERENCES](TECHNICAL_REFERENCES.md)
+
+Engines: [VISUALIZATION_ENGINE](VISUALIZATION_ENGINE.md) · [SIMULATION_ENGINE](SIMULATION_ENGINE.md)
+
+Policy and operations: [PRIVACY](PRIVACY.md) · [SECURITY](SECURITY.md) ·
+[ANALYTICS_SETUP](ANALYTICS_SETUP.md) · [MONETIZATION](MONETIZATION.md) ·
+[COST_CONTROL](COST_CONTROL.md) · [SEO_STRATEGY](SEO_STRATEGY.md) ·
+[QA_MASTER_PLAN](QA_MASTER_PLAN.md) · [RELEASE_CHECKLIST](RELEASE_CHECKLIST.md) · [DEPLOYMENT](DEPLOYMENT.md)
 
 ## Deployment
 
-Configured for Cloudflare Pages but **not deployed**. See [DEPLOYMENT.md](./DEPLOYMENT.md).
+Configured for Cloudflare Pages. Only a preview deployment exists; production deployment needs the owner's approval. See [DEPLOYMENT.md](./DEPLOYMENT.md).

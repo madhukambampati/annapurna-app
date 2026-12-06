@@ -35,8 +35,8 @@ sets and comparisons. The lesson structure itself is defined in
 > Telugu is paused for now (owner decision, 2026-12-05). New lessons need only
 > `en.json`; `lessonContentSuite` checks Telugu parity whenever a `te.json` exists.
 
-> Only the lessons listed in `REQUIREMENTS.md` and `src/lessons/registry.ts` may be built. Adding a
-> new lesson id requires owner approval.
+> New lessons follow the topic plan in `src/data/topics.ts` (CURRICULUM.md).
+> Prioritise skills on the focus career paths (D-010).
 
 ### 1. Files for a lesson
 

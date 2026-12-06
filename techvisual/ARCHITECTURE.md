@@ -7,41 +7,43 @@ Cloudflare Pages. No backend, no cookies, no third-party scripts.
 
 ```
 techvisual/
-├── content/<lesson-id>/{en,te}.json   # every word a learner reads
+├── content/<lesson-id>/en.json        # every word a lesson's learner reads (te.json dormant)
 ├── src/
-│   ├── engine/                        # lesson engine — pure TS, no React
-│   │   ├── types.ts                   # Scene, DiagramNode, Connector, Packet, TimelineStep
-│   │   ├── timeline.ts                # play/pause/next/prev/restart state machine
-│   │   ├── frame.ts                   # resolve what the diagram shows at step N
-│   │   ├── layout.ts                  # wide vs compact (phone) layout
-│   │   ├── geometry.ts                # connector/packet positions
-│   │   ├── validate.ts                # structural checks for diagram configs
-│   │   ├── random.ts                  # seeded PRNG for deterministic simulations
-│   │   └── react/                     # thin React renderers for the engine
-│   │       ├── AnimatedDiagram.tsx    # canvas + controls + live step description
-│   │       ├── DiagramCanvas.tsx      # SVG rendering of one frame
-│   │       ├── TimelineControls.tsx
-│   │       └── useTimeline.ts
-│   ├── lesson-kit/                    # reusable lesson UI: sections, sliders,
-│   │                                  # toggles, action buttons, interview prep,
-│   │                                  # simulation note, last-reviewed date
-│   ├── lessons/registry.ts            # the 12 lessons + coming-soon categories
-│   ├── lessons/modules.ts             # lazy import of each published lesson's code
+│   ├── engine/                        # diagram/animation engine — pure TS (VISUALIZATION_ENGINE.md)
+│   │   └── react/                     # AnimatedDiagram, DiagramCanvas, TimelineControls, useTimeline
+│   ├── platform/                      # shared engines — pure TS, unit-tested (SIMULATION_ENGINE.md)
+│   │   ├── progress/                  # model (v2 state, parser, export/import), store, gamification
+│   │   ├── terminal/                  # command parser, runLine, history
+│   │   ├── scenario/                  # incident state machine, validation, choice order
+│   │   ├── quiz/                      # grading, validation, seeded shuffle
+│   │   ├── roadmap/                   # skill graph order, statuses, next step
+│   │   └── search/                    # tokenise, rank, filter
+│   ├── lesson-kit/                    # StandardLesson (20 parts), sliders, toggles, event log…
+│   ├── lessons/registry.ts            # published lessons
 │   ├── lessons/<lesson-id>/           # diagram.ts, sim.ts, Experiment.tsx, BreakIt.tsx, Lesson.tsx
-│   ├── content/                       # content schema, validator, lazy loader
-│   ├── i18n/                          # languages, UI strings, provider, preference
-│   ├── lib/                           # safe storage, progress, head tags, media queries
-│   ├── pages/                         # route components
-│   └── styles/global.css
-├── e2e/                               # Playwright specs (+ axe)
-└── public/                            # static assets, Cloudflare _redirects
+│   ├── data/                          # typed catalogue: topics, careers, skills, labs, scenarios/,
+│   │                                  # comparisons, interviews, assessments(+Bank), projects,
+│   │                                  # workplace, site (about/privacy/sponsors/analytics flag),
+│   │                                  # catalog.ts (search docs — lazy pages only)
+│   ├── components/                    # AppShell, Terminal, Quiz, Checklist, ContinueLearning…
+│   ├── pages/<section>/               # route components, all lazy-loaded
+│   ├── seo/                           # head tags, prerendered page list, CSP, sitemap
+│   ├── docs/                          # generators for the catalogue docs (npm run docs:catalogue)
+│   ├── content/                       # lesson content schema, validator, loader
+│   ├── i18n/                          # UI strings (English published)
+│   ├── lib/                           # safe storage, theme, narration, head hook
+│   └── styles/
+├── scripts/                           # prerender, OG images, catalogue doc generator
+├── e2e/                               # Playwright specs (+ axe), desktop and 375px
+└── public/                            # static assets
 ```
 
 ## Layers and rules
 
 | Layer | May import | Must not |
 |-------|-----------|----------|
-| `engine/*.ts` | nothing app-specific | React, DOM, i18n, Math.random |
+| `engine/*.ts`, `platform/*` | nothing app-specific (platform may use `engine/random`) | React, DOM, i18n, Math.random, Date.now in logic |
+| `data/*` | platform types | React, DOM |
 | `lessons/<id>/sim.ts` | `engine` | React, DOM, Math.random |
 | `engine/react`, `lesson-kit` | engine, i18n, lib | lesson-specific code |
 | `lessons/<id>/Lesson.tsx` | everything above | hard-coded user-facing text |
@@ -128,13 +130,35 @@ implementation for lessons 2–5.
 
 ## Routing
 
-`react-router` with `BrowserRouter`:
+`react-router` with `BrowserRouter`; every page is a lazy chunk (`src/App.tsx`).
 
-- `/` → redirect to preferred language
-- `/:lang` → home
-- `/:lang/:slug` → lesson (lazy chunk)
-- `/:lang/engine-preview` → internal engine QA page (noindex)
-- anything else → not found
+| Path | Page |
+|---|---|
+| `/` | home (Continue Learning panel loads lazily once there is history) |
+| `/learn`, `/learn/:topic`, `/learn/:topic/:lesson` | catalogue, topic, lesson |
+| `/career-paths`, `/career-paths/:id` | 22 paths, roadmap per path |
+| `/visual-learning` | diagram index |
+| `/labs`, `/labs/:id` | labs (simulated terminal) |
+| `/troubleshooting`, `/troubleshooting/:id` | incidents |
+| `/compare`, `/compare/:id` | comparisons |
+| `/interviews`, `/interviews/:path` | interview sets with rubrics |
+| `/assessments`, `/assessments/:id` | assessments |
+| `/projects`, `/projects/:id` | portfolio projects |
+| `/workplace`, `/workplace/:id` | virtual workplace tickets |
+| `/my-learning` | dashboard, export/import/delete |
+| `/search` | search |
+| `/about`, `/privacy`, `/sponsors` | site pages |
+| `/engine-preview` | internal engine QA page (noindex) |
+
+Old `/en/...` and `/te/...` lesson URLs redirect to the new ones (`pages/legacy.ts`).
+
+## Bundle discipline
+
+The main chunk holds only the shell, router, home page and progress store
+(338 KB, 109 KB gzipped on 2026-12-06). The search catalogue
+(`data/catalog.ts`) and the assessment bank (`data/assessmentBank.ts`) pull in
+every content module, so only lazy pages and the lazy `ContinueLearning`
+component may import them.
 
 ## Prerendering, SEO and social previews
 
@@ -143,19 +167,18 @@ implementation for lessons 2–5.
 - `src/seo/meta.ts` holds the shared head rules (title format, canonical,
   hreflang, OG/Twitter tags). `useDocumentHead` uses them at runtime and the
   prerender uses them at build time, so the two cannot drift.
-- `src/seo/pages.ts` lists every indexable page (both home pages and each
-  published lesson in both languages) and renders: head tags, a `<noscript>`
+- `src/seo/sitePages.ts` and `src/seo/extraPages.ts` list every page (139 at
+  the last build, 110 indexable); `src/seo/pages.ts` renders: head tags, a `<noscript>`
   fallback with the lesson's title, analogy and explanation, `sitemap.xml`
   (with hreflang alternates) and `robots.txt`. It is unit-tested.
 - `scripts/prerender.mjs` bundles `src/seo/pages.ts` for Node with Vite, then
-  writes `dist/en.html`, `dist/en/<id>.html`, `dist/te.html`, … It also inlines
+  writes one HTML file per route (for example `dist/learn/networking/load-balancing.html`). It also inlines
   the (≈20 KB) stylesheet into each page to avoid a render-blocking request.
   `dist/index.html` stays the SPA fallback and is marked `noindex,follow`.
-- Cloudflare Pages serves `/en/load-balancing` from `en/load-balancing.html`
-  and falls back to `index.html` for unknown paths because there is no top-level
-  `404.html`. `public/_redirects` only sends unpublished-language paths
-  (`/te/...`) to English. `vite preview` behaves the same
-  way, which the e2e tests rely on.
+- Cloudflare Pages serves `/learn/networking/load-balancing` from its `.html`
+  file. Unknown paths get the prerendered `404.html` (noindex). The generated
+  `_redirects` sends old `/en/...` and `/te/...` URLs (D-003) to the new paths
+  with 301s; `pages/legacy.ts` does the same in the client.
 - Prerendered tags carry `data-managed`; the client replaces them on navigation
   instead of duplicating them.
 - **`SITE_URL`** (build-time environment variable, an https origin) is used for
@@ -169,9 +192,10 @@ implementation for lessons 2–5.
 
 ## Storage & privacy
 
-Only three `localStorage` keys (see `src/lib/storage.ts`): `techvisual.lang`,
-`techvisual.progress.v1` and `techvisual.narration` (on/off). All access goes through `SafeStorage`, which never
-throws. No cookies are set.
+All browser storage goes through `SafeStorage` (`src/lib/storage.ts`), which
+never throws. Keys are listed in `STORAGE_KEYS` and in PRIVACY.md:
+`techvisual.progress.v2` (all progress; v1 is migrated and removed),
+`techvisual.theme`, `techvisual.narration` and `techvisual.lang`. No cookies.
 
 ## Testing
 

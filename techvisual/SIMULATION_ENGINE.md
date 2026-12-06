@@ -1,0 +1,71 @@
+# TechVisual — Simulation engines
+
+Everything a learner "runs" in TechVisual is a deterministic simulation in the
+browser. Nothing executes on a server and no real shell command runs. Every
+simulated screen is labelled as a simulation.
+
+## Rules
+
+1. Pure TypeScript: no React, DOM, timers, `Math.random` or `Date.now()` in
+   logic. Time and randomness are passed in (`createRng(seed)`).
+2. Same inputs → same outputs, so behaviour is unit-testable.
+3. Models are simplified on purpose; each lesson lists its simplifications.
+
+## Lesson simulations (`src/lessons/<id>/sim.ts`)
+
+One per lesson, driving the Experiment and Break-it panels (for example: load
+balancer algorithms and health checks; DNS/TCP/TLS round trips; Docker layer
+cache; Kubernetes eviction and rescheduling; API test assertions vs seeded
+bugs; hash-table resizing; LLM sampling temperature; RAG retrieval failures;
+agent step budgets and prompt injection). Each has `sim.test.ts` covering
+normal behaviour, slider edges, every failure mode and recovery.
+
+## Terminal engine (`src/platform/terminal/terminal.ts`)
+
+- `parseCommandLine` tokenises one line with quotes; refuses pipes, redirects,
+  `;`, `&`, backticks and `$` (so the simulator never pretends to run a shell
+  pipeline). Limits: 300 characters per line, 100 history entries, 400 output lines.
+- `parseArgs` for flags; `table` formats aligned output.
+- `runLine(state, line, handler)` appends the prompt, the handler's output or
+  a clear "command not found" error; `historyStep` implements ↑/↓.
+- Handlers are plain functions. Labs (`src/data/labs.ts`) use a stateful
+  cluster model (Kubernetes lab: get/describe pods and nodes, cordon, drain,
+  delete pod, scale, fail and repair a node); incidents use `scenarioHandler`.
+
+## Scenario engine (`src/platform/scenario/scenario.ts`)
+
+An incident is data (`src/data/scenarios/*.ts`): alert, context, evidence
+(command → output), root-cause choices, fix choices, hints, explanation,
+prevention, related lessons. The engine provides:
+
+- `scenarioHandler` — answers only the scenario's evidence commands (matched
+  by `canonical()`, so spacing and quoting do not matter); `availableCommands`
+  lists them.
+- `newAttempt`, `choose`, `showHint` — the root cause → fix → solved state
+  machine, counting wrong answers and hints (XP depends on them).
+- `choiceOrder(s, stage)` — a stable, seeded order per scenario so the correct
+  answer is not always first (seed = FNV-1a `hashString` of the id).
+- `scenarioProblems` — validation used by tests: exactly one correct choice per
+  stage, every wrong choice explained, evidence commands typeable, related
+  lessons and topics exist.
+
+## Quiz and assessment engine
+
+- `src/platform/quiz/quiz.ts`: `gradeQuiz`, single/multi select,
+  `questionProblems`, `seededShuffle`.
+- `src/data/assessmentBank.ts`: builds the question bank from published
+  material only (lesson quizzes + one root-cause question per incident with its
+  key evidence), `drawQuestions(assessment, seed)` and `shuffleOptions`.
+
+## Roadmap engine (`src/platform/roadmap/roadmap.ts`)
+
+Skill graphs per career path: `graphProblems` (cycles, unknown prerequisites),
+`learningOrder` (topological), `skillStatuses` (done / in progress /
+available / locked / planned from local progress) and `recommendNext`.
+
+## Progress and gamification (`src/platform/progress/`)
+
+`model.ts` (versioned state, defensive parser, export/import), `store.ts`
+(localStorage-backed store with subscribe), `gamification.ts` (XP derived from
+progress, levels, streaks, achievements). XP is always derived, never stored,
+so it cannot drift from what the learner actually did. No leaderboard.
