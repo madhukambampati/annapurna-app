@@ -151,8 +151,8 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 
 ### P3 — Lesson upgrade ✅
 - [x] All lessons follow the 20-part structure (LESSON_SCHEMA.md), enforced by tests.
-- [x] ModelLesson kit; 15 focus-path lessons built on it (27 published).
-- [ ] More lessons: 69 planned (CURRICULUM.md), prioritised by the focus paths.
+- [x] ModelLesson kit; 21 focus-path lessons built on it (33 published).
+- [ ] More lessons: 63 planned (CURRICULUM.md), prioritised by the focus paths.
 
 ### P4 — Terminal and labs ✅
 - [x] Terminal engine; Kubernetes cluster lab.

@@ -1,0 +1,338 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Terraform state and locking",
+  "metaDescription": "See why Terraform keeps state, what remote backends and state locking prevent, and how drift, state rm and committed state files cause incidents.",
+  "objectives": [
+    "Explain what the Terraform state file records and why plans depend on it.",
+    "Configure a remote backend with state locking for a team.",
+    "Predict what happens when two people apply at once, with and without a lock.",
+    "Avoid and recover from drift, orphaned resources, leaked state and forced unlocks."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Two engineers run terraform apply at the same time from their laptops. Each has its own local state file. The next day the account has two databases, a load balancer nobody can manage, and a state file in Git containing the database password.",
+      "Terraform does not rediscover your infrastructure from scratch each time; it keeps a record called state. Where that record lives, who can change it at the same time and what it contains decide whether a team can use Terraform safely."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "State is like the inventory ledger of a warehouse. The plan compares what the order sheet asks for (your code) with what the ledger says is on the shelves, then checks the shelves themselves for changes.",
+      "If two clerks keep separate ledgers, or both edit the same ledger at once, the warehouse ends up with duplicate orders and missing items. A shared ledger with a sign-out pen (the lock) means only one clerk writes at a time."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "State maps each resource in your configuration to the real object it manages, such as aws_db_instance.main to database id db-7f3a, along with its attributes. Plan reads the state, refreshes it against the provider's APIs, and compares it with the configuration. Without the state entry, Terraform does not know the object exists and plans to create a new one.",
+      "By default state is a local file, terraform.tfstate. Teams use a remote backend instead: an S3 bucket, Azure Storage, Google Cloud Storage or a Terraform service. Everyone and every pipeline then reads and writes the same state. Turn on versioning in the bucket to recover earlier versions.",
+      "Locking prevents two operations writing state at once. Before plan or apply, Terraform acquires a lock in the backend (S3 supports a native lock file; DynamoDB tables are the older method). A second run fails with 'Error acquiring the state lock' or waits with -lock-timeout. Without a lock both runs read the same state, both change infrastructure, and the last write overwrites the other's record.",
+      "State often contains secrets in plain text, such as generated passwords, so never commit it to Git; restrict access and encrypt the backend. Change state only with Terraform commands: terraform import or import blocks to adopt an existing resource, moved blocks or terraform state mv to rename, and terraform state rm only when you intend Terraform to forget a resource without destroying it. Use force-unlock only when you are sure no run holds the lock."
+    ],
+    "points": [
+      "State maps configuration to real resource ids; plans depend on it.",
+      "Use a remote backend with versioning for any shared infrastructure.",
+      "State locking lets only one plan or apply write at a time.",
+      "State can contain secrets: never commit it; encrypt and restrict access.",
+      "Change state with import, moved blocks and state commands, never by hand."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose where the state lives and what happens: one engineer applying, two applying at the same moment, or a CI runner on another machine running plan. Read the sequence of events and what the next plan shows."
+  },
+  "breakIt": {
+    "intro": "State is remote and locked. Now make the classic mistakes: change a resource in the console, run terraform state rm, commit the state file, or force-unlock while an apply is running."
+  },
+  "config": {
+    "intro": "A remote backend with locking, and the state commands for common fixes. Bucket and resource names are examples.",
+    "examples": [
+      {
+        "title": "Remote state in S3 with locking",
+        "language": "hcl",
+        "code": "terraform {\n  required_version = \">= 1.10\"\n  backend \"s3\" {\n    bucket       = \"acme-terraform-state\"\n    key          = \"shop/prod/terraform.tfstate\"\n    region       = \"eu-west-1\"\n    encrypt      = true\n    use_lockfile = true   # S3-native state locking\n  }\n}",
+        "explanation": "Each environment gets its own key. Enable versioning on the bucket and restrict who can read it, because state can hold secrets. Older setups use a DynamoDB table for the lock."
+      },
+      {
+        "title": "Adopting, renaming and forgetting resources",
+        "language": "hcl",
+        "code": "# Adopt a database created by hand\nimport {\n  to = aws_db_instance.main\n  id = \"shop-prod-db\"\n}\n\n# Rename a resource without destroying it\nmoved {\n  from = aws_instance.web\n  to   = aws_instance.frontend\n}",
+        "explanation": "Import and moved blocks are reviewed in a pull request and shown in the plan, unlike one-off CLI commands."
+      },
+      {
+        "title": "Inspecting state and handling a stuck lock",
+        "language": "bash",
+        "code": "terraform state list                       # what Terraform manages\nterraform state show aws_db_instance.main  # recorded attributes\nterraform plan -lock-timeout=5m            # wait for a lock instead of failing\n\n# Only if the run holding the lock is certainly dead (crashed CI job):\nterraform force-unlock 6f1c2a9e-...        # lock id from the error message",
+        "explanation": "Before force-unlock, check the CI system and colleagues: unlocking a running apply lets two writers corrupt state."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Keeping state as a local file for shared infrastructure.",
+      "fix": "Move it to a remote backend with locking and versioning (terraform init -migrate-state)."
+    },
+    {
+      "mistake": "Committing terraform.tfstate to Git.",
+      "fix": "Add *.tfstate* to .gitignore, rotate any secrets it contained, and keep state only in the backend."
+    },
+    {
+      "mistake": "Fixing production in the console 'just this once'.",
+      "fix": "Make the change in code; if an emergency change was made, update the code to match and confirm with a plan that shows no changes."
+    },
+    {
+      "mistake": "Running terraform state rm to fix a plan error.",
+      "fix": "Use it only to stop managing a resource on purpose; to rename, use moved blocks; to adopt, use import."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Error acquiring the state lock.",
+      "cause": "Another plan or apply is running, or a crashed run left the lock behind.",
+      "check": "The lock info in the error (who, when, operation); the CI system for running jobs.",
+      "fix": "Wait, or use -lock-timeout. Force-unlock only after confirming the holder is dead."
+    },
+    {
+      "symptom": "Plan wants to create resources that already exist.",
+      "cause": "The state is missing them: a different or empty state (wrong backend key, workspace, local state), or they were removed with state rm.",
+      "check": "terraform state list; the backend configuration and workspace; whether the resources exist in the console.",
+      "fix": "Point to the right state, or import the existing resources."
+    },
+    {
+      "symptom": "Plan shows changes nobody made in code.",
+      "cause": "Drift: someone changed the resource outside Terraform.",
+      "check": "The plan's attribute differences; the cloud audit log for who changed it.",
+      "fix": "Decide which is right: update the code to keep the change, or apply to revert it."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and platform engineers set up state backends per environment, restrict who can read state, and run plan and apply from CI with locks so that applies are serialised and auditable.",
+      "In incidents, 'Terraform wants to recreate the database' is a state problem more often than a code problem. Reading the plan carefully and checking state before approving is part of every infrastructure review."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is Terraform state and why is it needed?",
+      "answer": "A record mapping each resource in the configuration to the real object and its attributes. Terraform uses it to know what it manages, to compute the difference between code and reality, and to track dependencies and metadata efficiently."
+    },
+    {
+      "question": "Why use a remote backend?",
+      "answer": "So the whole team and CI share one state, with access control, encryption, versioning and locking. Local state on one laptop is invisible to others and easy to lose."
+    },
+    {
+      "question": "What does state locking prevent?",
+      "answer": "Two operations writing state at the same time. Without it, both read the same state, both apply changes, and the last write overwrites the other's record, losing track of resources."
+    },
+    {
+      "question": "How do you bring an existing resource under Terraform?",
+      "answer": "Write the resource configuration and use an import block, or terraform import, with the resource's id. Then run plan until it shows no unexpected changes."
+    },
+    {
+      "question": "Is it safe to commit the state file to Git?",
+      "answer": "No. State can contain secrets in plain text and Git has no locking, so concurrent changes conflict. Keep state in an encrypted remote backend with restricted access."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tfs-lock",
+      "prompt": "Two engineers run apply at the same moment against a remote backend with locking. What happens?",
+      "options": [
+        "Both apply",
+        "The second fails or waits for the lock",
+        "State is merged",
+        "Terraform picks one at random"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The lock serialises writers."
+    },
+    {
+      "id": "tfs-missing",
+      "prompt": "A CI runner uses an empty local state for infrastructure that exists. What does plan show?",
+      "options": [
+        "No changes",
+        "Creating everything again",
+        "Destroying everything",
+        "An error only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Without state entries, Terraform does not know the resources exist."
+    },
+    {
+      "id": "tfs-secret",
+      "prompt": "Why should state not be committed to Git? Select all that apply.",
+      "options": [
+        "It may contain secrets in plain text",
+        "Git has no state locking",
+        "It is too small",
+        "Concurrent edits cause conflicts and lost updates"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Size is not the problem."
+    },
+    {
+      "id": "tfs-rm",
+      "prompt": "What does terraform state rm aws_instance.web do?",
+      "options": [
+        "Destroys the instance",
+        "Forgets the instance without destroying it",
+        "Renames it",
+        "Locks the state"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The instance keeps running, unmanaged."
+    },
+    {
+      "id": "tfs-drift",
+      "prompt": "Someone changed an instance size in the console. What will the next plan show?",
+      "options": [
+        "Nothing",
+        "A change back to the size in code",
+        "A new instance",
+        "A lock error"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Refresh sees the real size; the plan proposes to match the code."
+    }
+  ],
+  "assignment": {
+    "task": "Set up shared state and practise the recovery commands.",
+    "steps": [
+      "Using a free-tier cloud account or a local provider such as the random or local provider, write a small configuration and apply it with local state.",
+      "Move it to a remote backend with locking, or simulate one with a second working directory sharing a backend, and confirm with terraform state list.",
+      "Start a plan in one terminal with a long-running resource and run plan in another; record the lock error.",
+      "Rename a resource with a moved block and confirm the plan shows no destroy.",
+      "Write a short runbook for 'Error acquiring the state lock' and 'plan wants to recreate existing resources'."
+    ],
+    "doneWhen": [
+      "State is in a remote backend and .gitignore excludes state files.",
+      "You recorded a lock error from a concurrent run.",
+      "Your moved block produced a plan with no destroy."
+    ]
+  },
+  "summary": [
+    "State links code to real resources.",
+    "Remote backends share it; locks serialise writes.",
+    "State holds secrets: keep it out of Git.",
+    "Use import, moved blocks and plans, not hand edits."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Three backends and three scenarios.",
+      "reality": "Workspaces, partial backend configuration, state splitting per component, and remote runs in Terraform services add options. OpenTofu works the same way and can also encrypt state."
+    },
+    {
+      "simplified": "One-line outcomes for each mistake.",
+      "reality": "Recovery may need state version restores, imports and careful plans; practise in a non-production account."
+    }
+  ],
+  "references": [
+    {
+      "title": "Terraform docs: State",
+      "url": "https://developer.hashicorp.com/terraform/language/state"
+    },
+    {
+      "title": "Terraform docs: State locking",
+      "url": "https://developer.hashicorp.com/terraform/language/state/locking"
+    },
+    {
+      "title": "Terraform docs: S3 backend",
+      "url": "https://developer.hashicorp.com/terraform/language/backend/s3"
+    },
+    {
+      "title": "Terraform docs: Import",
+      "url": "https://developer.hashicorp.com/terraform/language/import"
+    }
+  ],
+  "strings": {
+    "node.alice": "Engineer",
+    "node.ci": "CI pipeline",
+    "node.backend": "Remote state (S3)",
+    "node.lock": "State lock",
+    "node.cloud": "Cloud resources",
+    "note.serial": "Serial 41",
+    "note.heldAlice": "Held by the engineer",
+    "note.refresh": "Refresh + plan",
+    "note.waiting": "Waiting for lock",
+    "note.created": "+1 queue created",
+    "note.serial2": "Serial 42",
+    "note.free": "Free",
+    "note.heldCi": "Held by CI",
+    "note.noChanges": "No changes",
+    "packet.acquire": "Acquire lock",
+    "packet.state": "State",
+    "packet.locked": "Locked",
+    "packet.create": "Create queue",
+    "packet.newState": "Write state",
+    "step.lock": "The engineer runs terraform apply. Terraform first acquires the state lock in the backend.",
+    "step.read": "It reads the shared state, refreshes it against the cloud APIs and computes the plan.",
+    "step.blocked": "At the same moment a CI pipeline starts an apply. It cannot acquire the lock, so it waits (or fails with 'Error acquiring the state lock').",
+    "step.apply": "The engineer's apply creates the new queue.",
+    "step.write": "Terraform writes the new state, which now records the queue, as version 42.",
+    "step.release": "The lock is released.",
+    "step.ci": "CI now gets the lock and reads version 42. Its plan sees the queue already recorded: no changes, no duplicate.",
+    "exp.backend": "Where the state lives",
+    "exp.backend.local": "Local file on each machine",
+    "exp.backend.remoteNoLock": "Shared remote, no locking",
+    "exp.backend.remoteLock": "Shared remote with locking",
+    "exp.scenario": "What happens",
+    "exp.scenario.solo": "One engineer applies",
+    "exp.scenario.concurrent": "Two engineers apply at the same moment",
+    "exp.scenario.otherMachine": "A CI runner on another machine runs plan",
+    "exp.status.fine": "Safe: state and reality agree.",
+    "exp.status.locked": "Safe: the lock made the second run wait, so changes happen one at a time.",
+    "exp.status.lostUpdate": "Lost update: the last state write overwrote the other, so one resource is no longer tracked.",
+    "exp.status.duplicates": "Duplicates: separate state files each created their own copy of the resources.",
+    "exp.status.noState": "Dangerous: this machine has no state and plans to create everything again.",
+    "exp.m.nextPlan": "Next plan shows",
+    "exp.plan.noChanges": "No changes",
+    "exp.plan.addOne": "1 to add (an existing queue)",
+    "exp.plan.addAll": "12 to add (everything)",
+    "exp.col.n": "#",
+    "exp.col.what": "Event",
+    "exp.step.soloApply": "The engineer applies; resources are created.",
+    "exp.step.soloWrite": "State is updated to record them.",
+    "exp.step.otherNoState": "The runner starts with no terraform.tfstate: the state file is on the engineer's laptop.",
+    "exp.step.otherPlanAll": "Plan proposes creating all 12 resources again, which would duplicate or fail on existing names.",
+    "exp.step.otherReadRemote": "The runner reads the shared state from the backend.",
+    "exp.step.otherNoDiff": "Refresh finds reality matches: no changes.",
+    "exp.step.aLock": "Engineer A acquires the lock and applies.",
+    "exp.step.bLockFail": "Engineer B's apply fails: 'Error acquiring the state lock'.",
+    "exp.step.aWrite": "A's apply finishes, writes state and releases the lock.",
+    "exp.step.bRetry": "B runs again, reads A's state, and the plan includes A's changes.",
+    "exp.step.bothRead": "Both engineers read state version 41 at the same time.",
+    "exp.step.bothApply": "A creates a queue; B creates a bucket. Both succeed in the cloud.",
+    "exp.step.lastWins": "A writes version 42 with the queue; B then writes its own version 42 with the bucket. The queue is no longer in state.",
+    "exp.step.separateStates": "Each engineer has a separate local state file that records only their own runs.",
+    "exp.step.duplicates": "Both create the same load balancer and database: two copies, each managed by one laptop.",
+    "break.consoleEdit": "Someone resizes the database in the cloud console",
+    "break.stateRm": "terraform state rm aws_sqs_queue.orders to 'fix' an error",
+    "break.stateInGit": "terraform.tfstate committed to the Git repository",
+    "break.forceUnlock": "force-unlock while a CI apply is still running",
+    "break.event.clean": "Plan shows no changes: code, state and reality agree.",
+    "break.event.drift": "Drift: the next plan proposes changing the database back to the size in code. Decide which is right before applying.",
+    "break.event.orphan": "The queue still exists but Terraform has forgotten it. The plan wants to create it again, which fails on the existing name or creates a duplicate.",
+    "break.event.secret": "The state includes the generated database password in plain text, now in Git history for everyone with repository access.",
+    "break.event.corrupt": "Two applies now write state at once. The last write wins and the other's changes disappear from state.",
+    "break.status.clean": "Healthy state.",
+    "break.status.drift": "Drift detected: the plan shows it, so nothing is lost if you read the plan carefully.",
+    "break.status.damaged": "State damaged or exposed: recover with imports or a state version restore, and rotate exposed secrets.",
+    "break.m.add": "Plan: to add",
+    "break.m.change": "Plan: to change",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

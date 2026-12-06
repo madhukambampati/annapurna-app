@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **27**. Planned lessons (not built, shown as "Planned" on the site): **69**. Labs: **6** published, **0** planned.
+Published lessons: **33**. Planned lessons (not built, shown as "Planned" on the site): **63**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -52,8 +52,9 @@ Published:
 - [How does API testing work?](/learn/testing/api-testing) — beginner, 25 min
 - [Debugging flaky tests](/learn/testing/flaky-test-debugging) — intermediate, 25 min
 - [Test case design techniques](/learn/testing/test-case-design-techniques) — beginner, 20 min
+- [Playwright and the Page Object Model](/learn/testing/playwright-and-the-page-object-model) — intermediate, 25 min
 
-Planned: Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Testing LLM and RAG applications (advanced).
+Planned: Defect lifecycle and bug reports (beginner); Testing LLM and RAG applications (advanced).
 
 ### APIs & microservices (`/learn/apis`)
 
@@ -99,8 +100,9 @@ Published:
 - [Kubernetes probes, requests and limits](/learn/kubernetes/probes-requests-and-limits) — intermediate, 30 min
 - [Rolling updates and rollbacks](/learn/kubernetes/rolling-updates-and-rollbacks) — intermediate, 25 min
 - [Horizontal Pod Autoscaler](/learn/kubernetes/horizontal-pod-autoscaler) — advanced, 25 min
+- [Kubernetes Services and Ingress](/learn/kubernetes/services-and-ingress) — intermediate, 25 min
 
-Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); RBAC and network policies (advanced).
+Planned: Pods, Deployments and ReplicaSets (beginner); RBAC and network policies (advanced).
 
 ### Cloud computing (`/learn/cloud`)
 
@@ -120,8 +122,9 @@ Describe infrastructure in files, review it like code, and let tools like Terraf
 Published:
 
 - [Terraform plan and apply](/learn/iac/terraform-plan-apply) — beginner, 25 min
+- [Terraform state and locking](/learn/iac/terraform-state-and-locking) — intermediate, 25 min
 
-Planned: Terraform state and locking (intermediate); Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
+Planned: Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
 
 ### CI/CD & DevOps (`/learn/cicd`)
 
@@ -167,8 +170,11 @@ Published:
 - [The AI agent loop](/learn/ai/agent-loop) — intermediate, 30 min
 - [Prompt engineering and structured output](/learn/ai/prompt-engineering-and-structured-output) — intermediate, 30 min
 - [Guardrails and AI security](/learn/ai/guardrails-and-ai-security) — advanced, 30 min
+- [Tokenization and embeddings](/learn/ai/tokenization-and-embeddings) — beginner, 20 min
+- [Evaluating LLM applications](/learn/ai/evaluating-llm-applications) — advanced, 30 min
+- [Model Context Protocol (MCP)](/learn/ai/model-context-protocol) — advanced, 25 min
 
-Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced).
+Planned: Attention and transformers (intermediate).
 
 ## Security
 

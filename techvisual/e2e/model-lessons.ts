@@ -46,6 +46,24 @@ import identityAccessManagementEn from '../content/identity-access-management/en
 import * as dockerfileLayers from '../src/lessons/dockerfile-layers/sim';
 import { diagram as dockerfileLayersDiagram } from '../src/lessons/dockerfile-layers/diagram';
 import dockerfileLayersEn from '../content/dockerfile-layers/en.json' with { type: 'json' };
+import * as playwrightPageObjects from '../src/lessons/playwright-page-objects/sim';
+import { diagram as playwrightPageObjectsDiagram } from '../src/lessons/playwright-page-objects/diagram';
+import playwrightPageObjectsEn from '../content/playwright-page-objects/en.json' with { type: 'json' };
+import * as servicesIngress from '../src/lessons/services-ingress/sim';
+import { diagram as servicesIngressDiagram } from '../src/lessons/services-ingress/diagram';
+import servicesIngressEn from '../content/services-ingress/en.json' with { type: 'json' };
+import * as tokenizationEmbeddings from '../src/lessons/tokenization-embeddings/sim';
+import { diagram as tokenizationEmbeddingsDiagram } from '../src/lessons/tokenization-embeddings/diagram';
+import tokenizationEmbeddingsEn from '../content/tokenization-embeddings/en.json' with { type: 'json' };
+import * as llmEvaluation from '../src/lessons/llm-evaluation/sim';
+import { diagram as llmEvaluationDiagram } from '../src/lessons/llm-evaluation/diagram';
+import llmEvaluationEn from '../content/llm-evaluation/en.json' with { type: 'json' };
+import * as modelContextProtocol from '../src/lessons/model-context-protocol/sim';
+import { diagram as modelContextProtocolDiagram } from '../src/lessons/model-context-protocol/diagram';
+import modelContextProtocolEn from '../content/model-context-protocol/en.json' with { type: 'json' };
+import * as terraformStateLocking from '../src/lessons/terraform-state-locking/sim';
+import { diagram as terraformStateLockingDiagram } from '../src/lessons/terraform-state-locking/diagram';
+import terraformStateLockingEn from '../content/terraform-state-locking/en.json' with { type: 'json' };
 
 export interface ModelLessonCase {
   id: string;
@@ -70,4 +88,10 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'http-methods-status-codes', content: httpMethodsStatusCodesEn, diagram: httpMethodsStatusCodesDiagram, panels: [httpMethodsStatusCodes.EXPERIMENT, httpMethodsStatusCodes.BREAK_IT] },
   { id: 'identity-access-management', content: identityAccessManagementEn, diagram: identityAccessManagementDiagram, panels: [identityAccessManagement.EXPERIMENT, identityAccessManagement.BREAK_IT] },
   { id: 'dockerfile-layers', content: dockerfileLayersEn, diagram: dockerfileLayersDiagram, panels: [dockerfileLayers.EXPERIMENT, dockerfileLayers.BREAK_IT] },
+  { id: 'playwright-page-objects', content: playwrightPageObjectsEn, diagram: playwrightPageObjectsDiagram, panels: [playwrightPageObjects.EXPERIMENT, playwrightPageObjects.BREAK_IT] },
+  { id: 'services-ingress', content: servicesIngressEn, diagram: servicesIngressDiagram, panels: [servicesIngress.EXPERIMENT, servicesIngress.BREAK_IT] },
+  { id: 'tokenization-embeddings', content: tokenizationEmbeddingsEn, diagram: tokenizationEmbeddingsDiagram, panels: [tokenizationEmbeddings.EXPERIMENT, tokenizationEmbeddings.BREAK_IT] },
+  { id: 'llm-evaluation', content: llmEvaluationEn, diagram: llmEvaluationDiagram, panels: [llmEvaluation.EXPERIMENT, llmEvaluation.BREAK_IT] },
+  { id: 'model-context-protocol', content: modelContextProtocolEn, diagram: modelContextProtocolDiagram, panels: [modelContextProtocol.EXPERIMENT, modelContextProtocol.BREAK_IT] },
+  { id: 'terraform-state-locking', content: terraformStateLockingEn, diagram: terraformStateLockingDiagram, panels: [terraformStateLocking.EXPERIMENT, terraformStateLocking.BREAK_IT] },
 ];

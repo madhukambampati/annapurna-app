@@ -4,6 +4,8 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-06 (this commit) Add lessons: Playwright and page objects, Services and Ingress, tokenization and embeddings, evaluating LLM applications, MCP, Terraform state and locking
+- 2026-12-06 `30268c3` Add lessons: HTTP methods and status codes, IAM, Dockerfiles and image layers; update docs
 - 2026-12-06 `7cf562c` Add lessons: guardrails and AI security, CI pipelines, test case design techniques
 - 2026-12-06 `4502301` Add lessons: flaky tests, structured output, retries and circuit breakers, regions and zones, HPA
 - 2026-12-06 `b51af82` Add lessons: probes, requests and limits; rolling updates; canary releases

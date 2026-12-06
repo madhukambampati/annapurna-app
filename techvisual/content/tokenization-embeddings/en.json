@@ -1,0 +1,320 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Tokenization and embeddings",
+  "metaDescription": "See how text becomes tokens (and why some languages cost more), then how embeddings turn meaning into vectors that semantic search compares.",
+  "objectives": [
+    "Explain what a token is and why token counts drive cost, speed and context limits.",
+    "Predict why code, numbers and non-English text often use more tokens.",
+    "Explain embeddings as vectors where similar meaning means nearby vectors, compared with cosine similarity.",
+    "Recognise semantic search failures: keyword-only search and mixed embedding models."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team's chatbot costs three times the estimate in one region, and its answers are cut off for long documents. Its search feature cannot find the refund policy when a user types 'refund my order', because the article says 'get your money back'.",
+      "Both problems come from two steps every language model application relies on. Tokenization decides how text is cut into the units a model reads and is billed for. Embeddings turn text into numbers that capture meaning, which is how modern search and retrieval find related text even when no words match."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Tokenization is like a postal service that charges per stamp, and each stamp covers one piece of text. Common English words get one stamp each; rare words, code and scripts the tokenizer saw less often are cut into many small pieces, each with its own stamp.",
+      "An embedding is like a position on a map of meaning. 'Refund' and 'money back' are placed close together, 'sign in' far away. Searching means finding the places nearest to the question's position."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Models do not read characters or words but tokens: pieces of text from a fixed vocabulary, typically tens of thousands to a few hundred thousand entries. Byte-pair encoding and similar methods learn the vocabulary from data, so frequent words become single tokens and rare strings are split. A leading space is often part of the token. Each token maps to an integer id.",
+      "Token counts matter because providers bill per input and output token, context windows are measured in tokens, and generation speed is roughly tokens per second. A rough rule for English is about four characters, or three quarters of a word, per token. Code, long numbers and many non-Latin scripts need more tokens for the same text, which costs more and fills the context window faster. Always count with the model's own tokenizer.",
+      "An embedding model turns a text into a vector: a list of hundreds or thousands of numbers. Training places texts with similar meaning close together. Similarity is usually measured by cosine similarity, the angle between vectors: 1 means the same direction, around 0 unrelated.",
+      "Semantic search embeds every document once and stores the vectors, often in a vector database. At query time it embeds the question with the same model and returns the nearest documents. This finds 'get your money back' for 'refund my order' when keyword search finds nothing. Vectors from different models live in different spaces and cannot be compared, so changing the model means re-embedding every document."
+    ],
+    "points": [
+      "Tokens are vocabulary pieces with integer ids; cost, limits and speed are counted in tokens.",
+      "English is roughly four characters per token; code, numbers and many scripts need more.",
+      "Embeddings map meaning to vectors; cosine similarity compares them.",
+      "Semantic search embeds documents and queries with the same model.",
+      "Changing the embedding model means re-embedding all stored documents."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose a text and see an illustrative token split, like the one a typical subword tokenizer produces. Compare characters per token across English, code, numbers and Telugu."
+  },
+  "breakIt": {
+    "intro": "A help centre with four articles and semantic search. Ask a question, then switch to keyword search, or embed the question with a different model from the one used for the articles."
+  },
+  "config": {
+    "intro": "Counting tokens and comparing embeddings in Python. Model names are examples; use the tokenizer and embedding model of the provider you call.",
+    "examples": [
+      {
+        "title": "Counting tokens",
+        "language": "python",
+        "code": "import tiktoken  # tokenizer library for one model family\n\nenc = tiktoken.get_encoding(\"o200k_base\")\nfor text in [\"The cat sat on the mat.\", \"kubectl rollout undo deploy/web\"]:\n    ids = enc.encode(text)\n    print(len(text), \"chars ->\", len(ids), \"tokens\", ids[:8])\n\n# Other providers expose a token-counting API endpoint;\n# use the one for the model you call, because tokenizers differ.",
+        "explanation": "Count tokens before sending long inputs, to estimate cost and stay inside the context window."
+      },
+      {
+        "title": "Cosine similarity and nearest documents",
+        "language": "python",
+        "code": "import numpy as np\n\ndef cosine(a, b):\n    a, b = np.asarray(a), np.asarray(b)\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\n# docs: list of (title, vector) embedded with model M\n# query_vec: the question embedded with the SAME model M\nranked = sorted(docs, key=lambda d: cosine(query_vec, d[1]), reverse=True)\nfor title, vec in ranked[:3]:\n    print(round(cosine(query_vec, vec), 3), title)",
+        "explanation": "Vector databases do the same comparison at scale with approximate nearest-neighbour indexes."
+      },
+      {
+        "title": "Recording the embedding model with the vectors",
+        "language": "python",
+        "code": "record = {\n    \"id\": \"kb-104\",\n    \"text\": chunk,\n    \"vector\": embed(chunk),\n    \"embedding_model\": EMBEDDING_MODEL,   # e.g. a versioned model name\n    \"embedded_at\": \"2026-12-06\",\n}\n# At query time, refuse to compare vectors from a different embedding_model.",
+        "explanation": "Storing the model name makes a model change visible and forces a full re-embedding instead of silent bad results."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Estimating cost from word counts or another model's tokenizer.",
+      "fix": "Count with the target model's tokenizer or token-counting API, and measure real usage from responses."
+    },
+    {
+      "mistake": "Embedding queries with a new model while stored documents use the old one.",
+      "fix": "Re-embed all documents when the model changes, and store the model name with each vector."
+    },
+    {
+      "mistake": "Relying only on keyword search for user questions.",
+      "fix": "Use semantic search, or hybrid search that combines keyword and vector scores, and evaluate it on real queries."
+    },
+    {
+      "mistake": "Assuming one context limit fits every language.",
+      "fix": "Test with real inputs in each language your users write; some scripts use several times more tokens."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "API costs are much higher than estimated for some users.",
+      "cause": "Their text tokenizes into many more tokens: another language, code, or long numbers and identifiers.",
+      "check": "Log input and output token counts per request from the API response, grouped by language or feature.",
+      "fix": "Budget per language, trim or summarise inputs, and pick a model whose tokenizer handles the language well."
+    },
+    {
+      "symptom": "Semantic search suddenly returns unrelated documents.",
+      "cause": "Queries and documents are embedded by different models or versions.",
+      "check": "Compare the embedding model recorded with stored vectors against the one the query path uses.",
+      "fix": "Use one model for both; re-embed documents after a model change."
+    },
+    {
+      "symptom": "Exact codes such as an error number or product SKU are not found.",
+      "cause": "Embeddings capture meaning and can blur exact identifiers.",
+      "check": "Test queries with exact identifiers against both keyword and vector search.",
+      "fix": "Use hybrid search, or a keyword filter for identifiers."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "AI engineers count tokens to set prompt budgets, choose models and estimate cost, and they design retrieval with embeddings, chunking and hybrid search. A change of embedding model is planned like a database migration.",
+      "QA engineers testing AI features build query sets with paraphrases, typos, other languages and exact identifiers, and measure whether the right document is retrieved, not only whether the final answer looks good."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a token?",
+      "answer": "A piece of text from the model's fixed vocabulary, such as a word, part of a word or punctuation, mapped to an integer id. Models read and generate tokens, and providers bill and limit context by token count."
+    },
+    {
+      "question": "Why do some languages cost more tokens?",
+      "answer": "Tokenizer vocabularies are learned from training data. Text that was less common, such as many non-Latin scripts, code or long numbers, is split into more, smaller pieces, so the same message needs more tokens."
+    },
+    {
+      "question": "What is an embedding?",
+      "answer": "A vector of numbers produced by an embedding model that represents a text's meaning, so texts with similar meaning have nearby vectors."
+    },
+    {
+      "question": "How does semantic search work?",
+      "answer": "Documents are embedded once and stored. A query is embedded with the same model, and the documents with the highest similarity, usually cosine similarity, are returned, often via a vector index."
+    },
+    {
+      "question": "What happens if you change the embedding model?",
+      "answer": "New query vectors are in a different space from the stored document vectors, so similarities become meaningless. All documents must be re-embedded with the new model."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tok-what",
+      "prompt": "What do providers usually count for billing and context limits?",
+      "options": [
+        "Characters",
+        "Words",
+        "Tokens",
+        "Sentences"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Input and output tokens."
+    },
+    {
+      "id": "tok-lang",
+      "prompt": "Why might a Telugu sentence use more tokens than an English one of the same length?",
+      "options": [
+        "Telugu is longer",
+        "The tokenizer's vocabulary has fewer pieces for that script, so it is split more",
+        "Models refuse non-English text",
+        "Tokens are always one character"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Less common scripts are split into smaller pieces."
+    },
+    {
+      "id": "tok-cos",
+      "prompt": "Two embeddings have cosine similarity 0.95. What does that suggest?",
+      "options": [
+        "The texts are unrelated",
+        "The texts have very similar meaning",
+        "One text is longer",
+        "They use different models"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "High similarity means vectors point in nearly the same direction."
+    },
+    {
+      "id": "tok-model",
+      "prompt": "Documents were embedded with model A. Queries now use model B. What should you do?",
+      "options": [
+        "Nothing",
+        "Re-embed all documents with model B",
+        "Average the vectors",
+        "Lower the similarity threshold"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Vectors from different models cannot be compared."
+    },
+    {
+      "id": "tok-hybrid",
+      "prompt": "Which queries benefit most from adding keyword search to vector search? Select all that apply.",
+      "options": [
+        "Exact error codes",
+        "Product SKUs",
+        "Paraphrased questions",
+        "Exact function names"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Exact identifiers match better with keywords; paraphrases are where embeddings shine."
+    }
+  ],
+  "assignment": {
+    "task": "Measure tokens and build a tiny semantic search.",
+    "steps": [
+      "Using a tokenizer library or a provider's token-counting endpoint, count tokens for the same short paragraph in English, in another language you know, and as JSON.",
+      "Compute characters per token for each and note the differences.",
+      "Embed ten short help-centre style sentences and five questions that paraphrase them, using any embedding model available to you (a small open-source model is fine).",
+      "Rank the sentences for each question by cosine similarity and check whether the right one is first.",
+      "Add one exact identifier question and compare vector and keyword results."
+    ],
+    "doneWhen": [
+      "You have a table of token counts and characters per token.",
+      "You report how many of the five paraphrased questions find the right sentence.",
+      "You can explain one case where keyword search does better."
+    ]
+  },
+  "summary": [
+    "Tokens are the unit of cost, speed and context.",
+    "Token efficiency varies by language and content type.",
+    "Embeddings place similar meanings close together.",
+    "Search with the same embedding model for documents and queries; consider hybrid search."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Hand-written token splits that resemble a typical subword tokenizer.",
+      "reality": "Every model family has its own tokenizer, and newer tokenizers handle many scripts more efficiently. Count with the real tokenizer."
+    },
+    {
+      "simplified": "Four-dimensional toy embeddings with readable dimensions.",
+      "reality": "Real embeddings have hundreds to thousands of dimensions that do not correspond to named concepts."
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenAI Cookbook: How to count tokens with tiktoken",
+      "url": "https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken"
+    },
+    {
+      "title": "Hugging Face: Summary of the tokenizers",
+      "url": "https://huggingface.co/docs/transformers/tokenizer_summary"
+    },
+    {
+      "title": "Anthropic docs: Token counting",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/token-counting"
+    },
+    {
+      "title": "Google Machine Learning Crash Course: Embeddings",
+      "url": "https://developers.google.com/machine-learning/crash-course/embeddings"
+    }
+  ],
+  "strings": {
+    "node.text": "Text",
+    "node.tokenizer": "Tokenizer",
+    "node.ids": "Token ids",
+    "node.model": "Embedding model",
+    "node.vector": "Vector",
+    "note.sentence": "\"The cat sat on the mat.\"",
+    "note.pieces": "7 pieces",
+    "note.idList": "[976, 9059, 10139, …]",
+    "note.cost": "7 tokens billed",
+    "note.dims": "[0.12, -0.48, …] 1024 numbers",
+    "note.similar": "Near \"A kitten on a rug\"",
+    "packet.text": "Text",
+    "packet.ids": "Ids",
+    "packet.vector": "Vector",
+    "step.input": "An application sends a sentence to the model.",
+    "step.split": "The tokenizer cuts it into pieces from its vocabulary. Common words are one piece each; the leading space is part of the piece.",
+    "step.ids": "Each piece becomes an integer id. The model only ever sees these ids.",
+    "step.count": "Cost, context limits and speed are all counted in these tokens: 7 here, for 23 characters.",
+    "step.embed": "For search, an embedding model reads the token ids of the whole sentence.",
+    "step.vector": "It outputs one vector: a fixed-length list of numbers that represents the sentence's meaning.",
+    "step.compare": "Sentences with similar meaning, such as 'A kitten on a rug', get nearby vectors, even with no words in common.",
+    "exp.sample": "Text",
+    "exp.sample.english": "English sentence",
+    "exp.sample.code": "A shell command",
+    "exp.sample.numbers": "Text with a number",
+    "exp.sample.telugu": "Telugu (hello world)",
+    "exp.status.efficient": "Efficient: three or more characters per token.",
+    "exp.status.average": "Average: between two and three characters per token.",
+    "exp.status.expensive": "Expensive: fewer than two characters per token, so the same message costs more and fills the context faster.",
+    "exp.m.chars": "Characters",
+    "exp.m.tokens": "Tokens",
+    "exp.m.perToken": "Characters per token",
+    "exp.col.index": "#",
+    "exp.col.token": "Token (␣ = space)",
+    "break.query": "User's question",
+    "break.query.refund": "refund my order",
+    "break.query.cancel": "cancel subscription",
+    "break.query.password": "forgot password",
+    "break.query.delivery": "where is my delivery",
+    "break.keyword": "Use keyword search instead of embeddings",
+    "break.mismatch": "Embed the question with a different model than the articles",
+    "break.status.found": "The right article is ranked first.",
+    "break.status.noMatch": "Nothing found: the question shares no words with any article.",
+    "break.status.wrong": "The wrong article is ranked first.",
+    "break.m.method": "Method",
+    "break.m.top": "Top result",
+    "break.method.keyword": "Keyword match",
+    "break.method.vector": "Vector similarity",
+    "break.none": "None",
+    "break.col.doc": "Article",
+    "break.col.shared": "Shared words",
+    "break.col.similarity": "Cosine similarity",
+    "break.doc.d1": "How to get your money back for a purchase",
+    "break.doc.d2": "Changing or ending your plan",
+    "break.doc.d3": "Can't sign in? Recover your account",
+    "break.doc.d4": "Tracking your delivery",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

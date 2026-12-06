@@ -31,7 +31,7 @@ the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-27 (all with the full 20-part structure): classes-and-objects, hashing,
+33 (all with the full 20-part structure): classes-and-objects, hashing,
 stack-and-queue, linked-list, load-balancing, open-a-website,
 docker-image-vs-container, kubernetes-node-failure, api-testing,
 how-llms-work, rag, ai-agent-loop, and (new, on the ModelLesson kit)
@@ -39,8 +39,10 @@ terraform-plan-apply, probes-requests-limits, rolling-updates,
 canary-releases, horizontal-pod-autoscaler, ci-pipelines,
 regions-availability-zones, retries-circuit-breakers, flaky-tests,
 test-design-techniques, structured-output, ai-guardrails,
-http-methods-status-codes, identity-access-management, dockerfile-layers.
-69 more are planned (CURRICULUM.md). Technical review by a person: pending.
+http-methods-status-codes, identity-access-management, dockerfile-layers,
+playwright-page-objects, services-ingress, tokenization-embeddings,
+llm-evaluation, model-context-protocol, terraform-state-locking.
+63 more are planned (CURRICULUM.md). Technical review by a person: pending.
 
 ## Completed labs
 6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
@@ -59,10 +61,11 @@ checklists for learners; TechVisual does not grade submissions.
   (59 passed, 0 failed).
 
 ## Pending tasks
-- 69 planned lessons. Focus-path skills still without a lesson include:
-  Playwright and the Page Object Model, Pods/Deployments/Services, Terraform
-  state and modules, tokenization and embeddings, evaluating LLM applications,
-  Model Context Protocol.
+- 63 planned lessons (CURRICULUM.md). Every focus-path skill named in the
+  previous plan now has a lesson. Next candidates on the focus paths:
+  Pods, Deployments and ReplicaSets; RBAC and network policies; artifacts and
+  container registries; GitOps with Argo CD; testing LLM and RAG applications;
+  virtual networks and security groups; authentication (API keys, OAuth, JWT).
 - Lighthouse pass on new page types; manual screen-reader pass.
 
 ## Known defects
@@ -74,5 +77,5 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-Next focus-path lesson on the ModelLesson kit: "Playwright and the Page Object Model"
-(QA Automation), then "Pods, Deployments and Services" (DevOps).
+Next focus-path lesson on the ModelLesson kit: "Testing LLM and RAG applications"
+(QA Automation / AI Engineer), then "Pods, Deployments and ReplicaSets" (DevOps).

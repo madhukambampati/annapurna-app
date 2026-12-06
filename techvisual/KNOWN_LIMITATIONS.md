@@ -4,7 +4,7 @@ Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-06.
 
 ## Content coverage
-- **27 published lessons; 69 planned.** Topic pages list planned lessons as
+- **33 published lessons; 63 planned.** Topic pages list planned lessons as
   "Planned" without links. See CURRICULUM.md. The 12 newer lessons use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's

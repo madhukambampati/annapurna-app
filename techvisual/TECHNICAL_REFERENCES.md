@@ -184,6 +184,48 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Docker docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
 - [Docker docs: Build secrets](https://docs.docker.com/build/building/secrets/)
 
+### Playwright and the Page Object Model (reviewed 2026-12-06)
+
+- [Playwright docs: Locators](https://playwright.dev/docs/locators)
+- [Playwright docs: Page object models](https://playwright.dev/docs/pom)
+- [Playwright docs: Auto-waiting (actionability)](https://playwright.dev/docs/actionability)
+- [Playwright docs: Best practices](https://playwright.dev/docs/best-practices)
+
+### Kubernetes Services and Ingress (reviewed 2026-12-06)
+
+- [Kubernetes docs: Service](https://kubernetes.io/docs/concepts/services-networking/service/)
+- [Kubernetes docs: Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)
+- [Kubernetes docs: Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)
+- [Kubernetes docs: Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)
+
+### Tokenization and embeddings (reviewed 2026-12-06)
+
+- [OpenAI Cookbook: How to count tokens with tiktoken](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken)
+- [Hugging Face: Summary of the tokenizers](https://huggingface.co/docs/transformers/tokenizer_summary)
+- [Anthropic docs: Token counting](https://docs.anthropic.com/en/docs/build-with-claude/token-counting)
+- [Google Machine Learning Crash Course: Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)
+
+### Evaluating LLM applications (reviewed 2026-12-06)
+
+- [Anthropic docs: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests)
+- [OpenAI docs: Evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices)
+- [Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)
+- [Anthropic research: Adding error bars to evals](https://www.anthropic.com/research/statistical-approach-to-model-evals)
+
+### Model Context Protocol (MCP) (reviewed 2026-12-06)
+
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/introduction)
+- [MCP specification](https://modelcontextprotocol.io/specification)
+- [MCP: Security best practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices)
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+
+### Terraform state and locking (reviewed 2026-12-06)
+
+- [Terraform docs: State](https://developer.hashicorp.com/terraform/language/state)
+- [Terraform docs: State locking](https://developer.hashicorp.com/terraform/language/state/locking)
+- [Terraform docs: S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
+- [Terraform docs: Import](https://developer.hashicorp.com/terraform/language/import)
+
 ## Comparisons
 
 ### Containers vs virtual machines

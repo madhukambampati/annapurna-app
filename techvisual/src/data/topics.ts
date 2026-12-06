@@ -66,7 +66,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Software testing & QA',
     domain: 'software',
     summary: 'How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.',
-    planned: [p('Defect lifecycle and bug reports'), p('Playwright and the Page Object Model', 'intermediate'), p('Testing LLM and RAG applications', 'advanced')],
+    planned: [p('Defect lifecycle and bug reports'), p('Testing LLM and RAG applications', 'advanced')],
   },
   {
     id: 'apis',
@@ -94,7 +94,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Kubernetes',
     domain: 'infrastructure',
     summary: 'Run containers across many machines with automatic scheduling, scaling, healing and rollouts.',
-    planned: [p('Pods, Deployments and ReplicaSets'), p('Services and Ingress', 'intermediate'), p('RBAC and network policies', 'advanced')],
+    planned: [p('Pods, Deployments and ReplicaSets'), p('RBAC and network policies', 'advanced')],
   },
   {
     id: 'cloud',
@@ -108,7 +108,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Infrastructure as Code',
     domain: 'infrastructure',
     summary: 'Describe infrastructure in files, review it like code, and let tools like Terraform create it.',
-    planned: [p('Terraform state and locking', 'intermediate'), p('Modules and variables', 'intermediate'), p('Infrastructure drift', 'intermediate'), p('Ansible and configuration management', 'intermediate')],
+    planned: [p('Modules and variables', 'intermediate'), p('Infrastructure drift', 'intermediate'), p('Ansible and configuration management', 'intermediate')],
   },
   {
     id: 'cicd',
@@ -143,7 +143,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'AI & Agentic AI',
     domain: 'ai',
     summary: 'How large language models generate text, how RAG grounds them in your data, and how agents use tools.',
-    planned: [p('Tokenization and embeddings'), p('Attention and transformers', 'intermediate'), p('Evaluating LLM applications', 'advanced'), p('Model Context Protocol', 'advanced')],
+    planned: [p('Attention and transformers', 'intermediate')],
   },
   {
     id: 'security',

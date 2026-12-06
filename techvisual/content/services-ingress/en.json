@@ -1,0 +1,333 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Kubernetes Services and Ingress",
+  "metaDescription": "Follow a request from the internet through a load balancer, an Ingress rule and a Service to a pod, and debug 404, 502 and 503 errors.",
+  "objectives": [
+    "Explain why pods need a Service and how selectors and endpoints work.",
+    "Compare ClusterIP, NodePort, LoadBalancer and Ingress for exposing an app.",
+    "Trace a request through an Ingress controller and a Service to a ready pod.",
+    "Diagnose 404, 502 and 503 responses caused by Service and Ingress mistakes."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Pods come and go: a rolling update or a node failure replaces them with new pods that have new IP addresses. A frontend that called a pod's IP directly would break every time.",
+      "Kubernetes gives a stable name and address to a changing group of pods (a Service), and a way to route outside HTTP traffic to many Services through one entry point (an Ingress). Most 'the app is up but the site is down' incidents in Kubernetes are a mismatch somewhere along that path."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A Service is like a company's phone extension for 'Support'. Callers dial the same number; behind it, whichever support agents are at their desks pick up. Agents join and leave, the number stays.",
+      "An Ingress is the building's reception: one front door with a public address, and a desk that reads the visitor's request ('Support, please' or 'Sales, please') and sends them to the right extension."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Service selects pods by labels, for example app: orders. Kubernetes keeps a list of endpoints: the IPs of pods that match the selector and are ready (their readiness probe passes). The Service gets a stable virtual IP and a DNS name such as orders.shop.svc.cluster.local, and traffic to it is spread across the endpoints. port is what clients call; targetPort is the port the container listens on.",
+      "Service types decide who can reach it. ClusterIP (the default) is reachable only inside the cluster. NodePort also opens a high port (30000 to 32767) on every node. LoadBalancer asks the cloud provider for an external load balancer per Service. In managed clusters each LoadBalancer Service usually creates one billed cloud load balancer.",
+      "Ingress is for HTTP and HTTPS. An Ingress resource holds rules such as host shop.example.com, path /api goes to Service orders on port 80. An Ingress controller (for example ingress-nginx or a cloud controller) runs behind a single load balancer, terminates TLS and applies the rules. Many Services share one entry point. The newer Gateway API offers the same with more structure.",
+      "Errors tell you where to look. 404 from the controller: no rule matches the host or path. 503: the Service has no ready endpoints, because the selector matches no pods or none are ready. 502: the controller reached a pod but the connection failed, often because targetPort does not match the container's port."
+    ],
+    "points": [
+      "Services give pods a stable name; selectors pick pods, readiness decides endpoints.",
+      "ClusterIP inside only; NodePort on every node; LoadBalancer per Service; Ingress for HTTP routing.",
+      "One Ingress controller can serve many Services behind one load balancer.",
+      "404: no Ingress rule. 503: no ready endpoints. 502: wrong targetPort or the app refuses connections.",
+      "kubectl get endpoints is the first check when a Service does not answer."
+    ]
+  },
+  "experiment": {
+    "intro": "An orders API runs in three pods. Choose how it is exposed and where the request comes from. Read the path the request takes, the address clients use, and how many cloud load balancers five such services would need."
+  },
+  "breakIt": {
+    "intro": "The site works through an Ingress. Make the classic mistakes: fewer ready pods, a typo in the selector, the wrong targetPort, a wrong Ingress path. Read the status code users see and the Service's endpoints."
+  },
+  "config": {
+    "intro": "A Deployment's labels, the Service that selects them, the Ingress that routes to it, and the commands that debug the path. Names and hosts are examples.",
+    "examples": [
+      {
+        "title": "A Service selecting the pods",
+        "language": "yaml",
+        "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: orders\n  namespace: shop\nspec:\n  type: ClusterIP\n  selector:\n    app: orders          # must match the pod template labels\n  ports:\n    - port: 80           # what clients call\n      targetPort: 8080   # what the container listens on",
+        "explanation": "Other pods call http://orders.shop or http://orders inside the namespace. Only ready pods with label app: orders receive traffic."
+      },
+      {
+        "title": "An Ingress routing a host and path",
+        "language": "yaml",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: shop\n  namespace: shop\nspec:\n  ingressClassName: nginx\n  tls:\n    - hosts: [shop.example.com]\n      secretName: shop-tls\n  rules:\n    - host: shop.example.com\n      http:\n        paths:\n          - path: /api\n            pathType: Prefix\n            backend:\n              service:\n                name: orders\n                port:\n                  number: 80",
+        "explanation": "Requests for shop.example.com/api/... go to the orders Service. ingressClassName chooses which controller applies the rule."
+      },
+      {
+        "title": "Debugging the path",
+        "language": "bash",
+        "code": "kubectl get endpoints orders -n shop        # empty? selector or readiness problem\nkubectl get pods -n shop -l app=orders -o wide\nkubectl describe ingress shop -n shop       # rules, backends, events\n\n# Test the Service from inside the cluster, bypassing the Ingress\nkubectl run curl --rm -it --image=curlimages/curl -n shop -- \\\n  curl -sv http://orders/api/health\n\nkubectl logs -n ingress-nginx deploy/ingress-nginx-controller | tail",
+        "explanation": "Work from the pod outwards: pods ready, endpoints present, Service answers from inside, then the Ingress rule and controller logs."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "A Service selector that does not match the pod labels (app: order vs app: orders).",
+      "fix": "Compare kubectl get pods --show-labels with the selector; kubectl get endpoints shows none when they differ."
+    },
+    {
+      "mistake": "targetPort set to the Service port instead of the container port.",
+      "fix": "Set targetPort to the port the app listens on, or use a named port defined in the container spec."
+    },
+    {
+      "mistake": "One LoadBalancer Service per microservice.",
+      "fix": "Use one Ingress controller (or Gateway) for HTTP services; reserve LoadBalancer for non-HTTP traffic."
+    },
+    {
+      "mistake": "Exposing a NodePort to the internet for production.",
+      "fix": "Use a LoadBalancer or Ingress with TLS; NodePorts are for development or behind another load balancer."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "503 Service Temporarily Unavailable from the Ingress.",
+      "cause": "The Service has no ready endpoints: the selector matches no pods, or readiness probes fail.",
+      "check": "kubectl get endpoints <svc>; kubectl get pods -l <selector>; describe a pod for readiness failures.",
+      "fix": "Fix the selector or labels, or the readiness problem."
+    },
+    {
+      "symptom": "502 Bad Gateway from the Ingress.",
+      "cause": "The controller reached a pod IP but the connection was refused or reset: wrong targetPort, or the app listens only on 127.0.0.1.",
+      "check": "kubectl describe svc for targetPort; the container's listening port; curl the pod IP and port from a debug pod.",
+      "fix": "Correct targetPort, or make the app listen on 0.0.0.0."
+    },
+    {
+      "symptom": "404 Not Found from the Ingress, but the Service works from inside the cluster.",
+      "cause": "No Ingress rule matches the host or path, the pathType does not match, or the ingressClassName is wrong.",
+      "check": "kubectl describe ingress; the Host header the client sends; controller logs.",
+      "fix": "Correct the host, path, pathType or ingress class."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and platform engineers manage Ingress controllers, TLS certificates and DNS, and review Service and Ingress manifests in pull requests. When the site is down, following the path from pod to Ingress with kubectl is the routine first response.",
+      "QA engineers testing in Kubernetes environments use the same knowledge: a test environment's 503 is usually a deployment that is not ready, not a bug in the code under test."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why do we need a Service if pods have IP addresses?",
+      "answer": "Pod IPs change whenever pods are replaced. A Service gives a stable virtual IP and DNS name and load-balances across the current ready pods selected by labels."
+    },
+    {
+      "question": "What is the difference between ClusterIP, NodePort and LoadBalancer?",
+      "answer": "ClusterIP is reachable only inside the cluster. NodePort also exposes a port on every node's IP. LoadBalancer additionally provisions an external cloud load balancer that forwards to the nodes."
+    },
+    {
+      "question": "What does an Ingress do, and what is an Ingress controller?",
+      "answer": "An Ingress is a set of HTTP routing rules by host and path to Services, often with TLS. The controller is the software, such as ingress-nginx, that runs in the cluster behind a load balancer and implements those rules."
+    },
+    {
+      "question": "How do readiness probes affect Services?",
+      "answer": "Only pods whose readiness probe passes are added to the Service's endpoints. A pod that is running but not ready receives no traffic through the Service."
+    },
+    {
+      "question": "A user gets 503 through the Ingress. How do you debug it?",
+      "answer": "Check the Service's endpoints. If they are empty, compare the selector with the pod labels and check whether the pods are ready. Then curl the Service from a pod inside the cluster, and read the Ingress controller's logs."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "svc-endpoints",
+      "prompt": "A Service's selector is app: order but the pods are labelled app: orders. What do clients get?",
+      "options": [
+        "Traffic to all pods",
+        "No endpoints, so connections fail (503 through an Ingress)",
+        "A DNS error only",
+        "Traffic to random pods"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The selector matches nothing, so the Service has no endpoints."
+    },
+    {
+      "id": "svc-type",
+      "prompt": "Which Service type is reachable only from inside the cluster?",
+      "options": [
+        "ClusterIP",
+        "NodePort",
+        "LoadBalancer",
+        "Ingress"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "ClusterIP is the default and internal only."
+    },
+    {
+      "id": "svc-502",
+      "prompt": "The Ingress returns 502 Bad Gateway. What is a likely cause?",
+      "options": [
+        "No Ingress rule",
+        "The targetPort does not match the container's port",
+        "The domain has expired",
+        "Too many replicas"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The controller reaches the pod but the connection fails."
+    },
+    {
+      "id": "svc-ready",
+      "prompt": "A pod is Running but its readiness probe fails. Does the Service send it traffic?",
+      "options": [
+        "Yes",
+        "No",
+        "Only half the traffic",
+        "Only from inside the cluster"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Endpoints contain only ready pods."
+    },
+    {
+      "id": "svc-ingress",
+      "prompt": "Why use one Ingress for ten HTTP services instead of ten LoadBalancer Services? Select all that apply.",
+      "options": [
+        "One cloud load balancer instead of ten",
+        "Central TLS and host/path routing",
+        "Pods start faster",
+        "It removes the need for Services"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Ingress still routes to Services; it saves load balancers and centralises routing."
+    }
+  ],
+  "assignment": {
+    "task": "Expose an app through a Service and an Ingress, then break and fix it.",
+    "steps": [
+      "In a local cluster (kind, minikube or k3d) deploy any small web app with three replicas and a readiness probe.",
+      "Create a ClusterIP Service and call it from a temporary curl pod.",
+      "Install an Ingress controller and create an Ingress for a host such as shop.localtest.me.",
+      "Break it three ways, one at a time: a selector typo, a wrong targetPort, a wrong path. Record the status code and what kubectl get endpoints and the controller logs show.",
+      "Write a short runbook: symptom, check, fix."
+    ],
+    "doneWhen": [
+      "The app answers through the Ingress.",
+      "You recorded 503, 502 and 404 with their causes.",
+      "Your runbook lets someone else fix each one."
+    ]
+  },
+  "summary": [
+    "A Service is a stable name for a changing set of ready pods.",
+    "ClusterIP, NodePort and LoadBalancer widen who can reach it.",
+    "Ingress routes HTTP by host and path through one controller.",
+    "404, 503 and 502 each point at a different part of the path."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Three pods and one Service.",
+      "reality": "kube-proxy (iptables or IPVS) or an eBPF data plane implements Services; EndpointSlices hold endpoints at scale; session affinity, topology-aware routing and headless Services change the behaviour."
+    },
+    {
+      "simplified": "404, 502 and 503 mapped to one cause each.",
+      "reality": "Controllers differ in wording and defaults, and timeouts produce 504. Always confirm with endpoints, events and controller logs."
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes docs: Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "title": "Kubernetes docs: Ingress",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+    },
+    {
+      "title": "Kubernetes docs: Debug Services",
+      "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/"
+    },
+    {
+      "title": "Kubernetes docs: Gateway API",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/"
+    }
+  ],
+  "strings": {
+    "node.user": "User",
+    "node.lb": "Cloud load balancer",
+    "node.ingress": "Ingress controller",
+    "node.svc": "Service: orders",
+    "node.pod1": "Pod orders-a",
+    "node.pod2": "Pod orders-b",
+    "note.publicIp": "203.0.113.10",
+    "note.clusterIp": "10.96.12.4:80",
+    "note.rule": "shop.example.com/api",
+    "note.selector": "selector app=orders",
+    "note.endpoints": "2 endpoints",
+    "note.ready": "Ready",
+    "note.port": ":8080",
+    "note.notReady": "Not ready",
+    "note.oneEndpoint": "1 endpoint",
+    "packet.get": "GET /api/orders",
+    "packet.toSvc": "to orders:80",
+    "packet.toPod": "to pod :8080",
+    "packet.ok": "200 OK",
+    "step.dns": "The user's browser resolves shop.example.com to the public IP of the cloud load balancer and sends the request.",
+    "step.controller": "The load balancer forwards it to the Ingress controller, which terminates TLS and finds the rule: host shop.example.com, path /api, goes to Service orders on port 80.",
+    "step.service": "The controller sends the request to the orders Service. The Service selects pods with the label app=orders.",
+    "step.endpoints": "Its endpoints are the IPs of the matching pods that are ready: orders-a and orders-b.",
+    "step.pick": "The request goes to one endpoint, pod orders-b, on targetPort 8080 where the container listens.",
+    "step.reply": "The pod answers, and the response travels back to the user.",
+    "step.notready": "Later orders-b fails its readiness probe. It is removed from the endpoints, so new requests go only to orders-a. Nothing else needs to change.",
+    "exp.exposure": "How the Service is exposed",
+    "exp.exposure.clusterIP": "ClusterIP",
+    "exp.exposure.nodePort": "NodePort",
+    "exp.exposure.loadBalancer": "LoadBalancer",
+    "exp.exposure.ingress": "ClusterIP + Ingress",
+    "exp.from": "Request comes from",
+    "exp.from.pod": "Another pod in the cluster",
+    "exp.from.internet": "The internet",
+    "exp.status.internal": "Reachable: inside the cluster every Service has a ClusterIP and DNS name.",
+    "exp.status.unreachable": "Not reachable: a ClusterIP Service has no address outside the cluster.",
+    "exp.status.nodePort": "Reachable on a node's IP and a high port: fine for testing, not for production users.",
+    "exp.status.public": "Reachable at a public address through a load balancer.",
+    "exp.m.address": "Address the client uses",
+    "exp.m.lbs": "Cloud load balancers for 5 such services",
+    "exp.address.internal": "http://orders.shop",
+    "exp.address.none": "None",
+    "exp.address.nodePort": "http://<node-ip>:30080",
+    "exp.address.loadBalancer": "http://203.0.113.10",
+    "exp.address.ingress": "https://shop.example.com/api",
+    "exp.col.step": "#",
+    "exp.col.hop": "Hop",
+    "exp.hop.dns": "Cluster DNS: orders.shop → 10.96.12.4",
+    "exp.hop.clusterIp": "Service ClusterIP spreads to a ready endpoint",
+    "exp.hop.pod": "Pod :8080",
+    "exp.hop.nodePort": "Any node's IP, port 30080",
+    "exp.hop.cloudLb": "Cloud load balancer (public IP)",
+    "exp.hop.controller": "Ingress controller (TLS)",
+    "exp.hop.rule": "Rule: shop.example.com/api → orders:80",
+    "exp.hop.blocked": "No route from outside the cluster",
+    "break.readyPods": "Ready pods (of 3)",
+    "break.selectorTypo": "Service selector says app: order (typo)",
+    "break.wrongTargetPort": "targetPort 80, but the app listens on 8080",
+    "break.wrongPath": "Ingress path /apis instead of /api",
+    "break.event.ok": "All three pods are endpoints; requests are spread across them.",
+    "break.event.degraded": "Only {n} ready pods are endpoints. Requests still succeed, with less capacity.",
+    "break.event.path": "No Ingress rule matches /api, so the controller answers 404 itself. The Service is never called.",
+    "break.event.selector": "The selector matches no pods, so the Service has no endpoints. The controller answers 503.",
+    "break.event.noneReady": "No pod passes its readiness probe, so the Service has no endpoints. The controller answers 503.",
+    "break.event.port": "The controller connects to pod IPs on port 80, where nothing listens. Connection refused: 502 Bad Gateway.",
+    "break.status.healthy": "Healthy: 200 OK, all pods serving.",
+    "break.status.degraded": "Working, but with fewer endpoints than replicas.",
+    "break.status.failing": "Users get an error: follow the path to find which hop fails.",
+    "break.m.code": "Status code users see",
+    "break.m.endpoints": "Service endpoints",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

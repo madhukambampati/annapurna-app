@@ -32,4 +32,10 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'http-methods-status-codes': lazy(() => import('./http-methods-status-codes/Lesson')),
   'identity-access-management': lazy(() => import('./identity-access-management/Lesson')),
   'dockerfile-layers': lazy(() => import('./dockerfile-layers/Lesson')),
+  'playwright-page-objects': lazy(() => import('./playwright-page-objects/Lesson')),
+  'services-ingress': lazy(() => import('./services-ingress/Lesson')),
+  'tokenization-embeddings': lazy(() => import('./tokenization-embeddings/Lesson')),
+  'llm-evaluation': lazy(() => import('./llm-evaluation/Lesson')),
+  'model-context-protocol': lazy(() => import('./model-context-protocol/Lesson')),
+  'terraform-state-locking': lazy(() => import('./terraform-state-locking/Lesson')),
 };

@@ -14,6 +14,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'test-design-techniques',
   'api-testing',
   'flaky-tests',
+  'playwright-page-objects',
   'load-balancing',
   'retries-circuit-breakers',
   'regions-availability-zones',
@@ -23,15 +24,20 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'ci-pipelines',
   'kubernetes-node-failure',
   'probes-requests-limits',
+  'services-ingress',
   'rolling-updates',
   'horizontal-pod-autoscaler',
   'canary-releases',
   'terraform-plan-apply',
+  'terraform-state-locking',
   'how-llms-work',
+  'tokenization-embeddings',
   'structured-output',
   'rag',
   'ai-agent-loop',
+  'model-context-protocol',
   'ai-guardrails',
+  'llm-evaluation',
 ];
 
 export function nextLessonFor(id: string): LessonEntry | undefined {

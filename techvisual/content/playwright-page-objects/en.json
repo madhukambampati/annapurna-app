@@ -1,0 +1,327 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
+  "title": "Playwright and the Page Object Model",
+  "metaDescription": "Choose Playwright locators that survive UI changes, see how auto-waiting replaces sleeps, and keep a growing suite maintainable with page objects.",
+  "objectives": [
+    "Choose resilient Playwright locators: role, label and test id over CSS paths.",
+    "Explain auto-waiting and web-first assertions, and why fixed sleeps are harmful.",
+    "Structure tests with the Page Object Model so UI changes are fixed in one place.",
+    "Recognise strict-mode violations and fix them by scoping locators."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team has 200 UI tests. A designer renames 'Email' to 'Email address' on the login form and wraps the buttons in a new layout component. The next morning 140 tests fail, not because the app is broken, but because every test found elements its own way and repeated the same steps.",
+      "Two habits prevent this: locating elements the way a user sees them, so cosmetic changes do not matter, and putting each page's locators and actions in one place, so a real change is fixed once."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Giving directions as 'the third door on the left after the second pillar' breaks as soon as the corridor is rebuilt. 'The door marked Accounts' still works after the renovation. Role and label locators are the sign on the door; CSS paths are counting pillars.",
+      "A page object is like the building's reception desk: visitors ask reception to 'take me to Accounts' instead of each memorising the route. When the office moves, only reception needs to learn the new way."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Playwright locators describe how to find an element when it is needed. getByRole('button', { name: 'Add to cart' }) finds it by its accessible role and name, as a screen reader would. getByLabel, getByPlaceholder and getByText follow user-visible text, and getByTestId uses a data-testid attribute agreed with developers. CSS and XPath paths that depend on nesting and classes break when the markup is restyled.",
+      "Locators are strict: if one matches more than one element when you act on it, Playwright throws a strict-mode violation instead of guessing. Fix it by scoping, for example page.getByRole('region', { name: 'Product' }).getByRole('button', { name: 'Add to cart' }), not by taking the first match.",
+      "Actions auto-wait: before clicking, Playwright waits until the element is attached, visible, stable, enabled and receives events. Web-first assertions such as await expect(locator).toHaveText('Paid') retry until they pass or time out. That replaces fixed waits like waitForTimeout(3000), which make tests slow when the app is fast and flaky when it is slow.",
+      "The Page Object Model puts a page's locators and actions in a class: LoginPage has email, password and signIn(), and a method login(user, password). Tests call these methods and keep their assertions about business outcomes. When the login form changes, you edit one class, not every test. Playwright fixtures can create page objects for each test."
+    ],
+    "points": [
+      "Prefer getByRole, getByLabel and getByTestId over CSS and XPath paths.",
+      "Strict mode: one locator, one element; scope it instead of using first().",
+      "Actions auto-wait and expect() retries; never use fixed sleeps.",
+      "Page objects hold locators and actions; tests hold intent and assertions.",
+      "A UI change should be one edit in one page object."
+    ]
+  },
+  "experiment": {
+    "intro": "A product page with an 'Add to cart' button. Choose how the test locates the button and what the developers change in the next release. Read whether the locator still finds exactly one element."
+  },
+  "breakIt": {
+    "intro": "The login form's Email field is renamed. Choose whether the suite uses page objects, how many tests log in, and whether tests contain fixed sleeps. Count the edits and the wasted time."
+  },
+  "config": {
+    "intro": "A page object, a fixture that provides it, and a test that uses it. The URLs, labels and credentials are examples.",
+    "examples": [
+      {
+        "title": "A page object",
+        "language": "typescript",
+        "code": "import { type Page, type Locator, expect } from '@playwright/test';\n\nexport class LoginPage {\n  readonly email: Locator;\n  readonly password: Locator;\n  readonly signIn: Locator;\n\n  constructor(private readonly page: Page) {\n    this.email = page.getByLabel('Email');\n    this.password = page.getByLabel('Password');\n    this.signIn = page.getByRole('button', { name: 'Sign in' });\n  }\n\n  async goto() {\n    await this.page.goto('/login');\n  }\n\n  async login(email: string, password: string) {\n    await this.email.fill(email);\n    await this.password.fill(password);\n    await this.signIn.click();\n  }\n}",
+        "explanation": "Locators are created once in the constructor; they are lazy, so the elements are found when an action runs. If the label changes to 'Email address', this is the only line to edit."
+      },
+      {
+        "title": "A fixture that creates page objects",
+        "language": "typescript",
+        "code": "import { test as base } from '@playwright/test';\nimport { LoginPage } from './pages/login-page';\nimport { CartPage } from './pages/cart-page';\n\nexport const test = base.extend<{ loginPage: LoginPage; cartPage: CartPage }>({\n  loginPage: async ({ page }, use) => { await use(new LoginPage(page)); },\n  cartPage: async ({ page }, use) => { await use(new CartPage(page)); },\n});\nexport { expect } from '@playwright/test';",
+        "explanation": "Each test asks for the page objects it needs as parameters; Playwright creates them with a fresh page per test."
+      },
+      {
+        "title": "A test that reads like the user's goal",
+        "language": "typescript",
+        "code": "import { test, expect } from './fixtures';\n\ntest('a signed-in user can add a product to the cart', async ({ page, loginPage, cartPage }) => {\n  await loginPage.goto();\n  await loginPage.login('test.user@example.com', process.env.TEST_PASSWORD!);\n\n  await page.goto('/products/espresso-cups');\n  const product = page.getByRole('region', { name: 'Product' });\n  await product.getByRole('button', { name: 'Add to cart' }).click();\n\n  await expect(cartPage.count).toHaveText('1');   // retries until it is 1, no sleep\n});",
+        "explanation": "Scoping to the Product region avoids a strict-mode violation when recommendations also show 'Add to cart' buttons. The assertion waits for the count to update."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Copying CSS selectors from the browser's dev tools.",
+      "fix": "Use getByRole or getByLabel, and agree data-testid attributes with developers for elements without a clear accessible name."
+    },
+    {
+      "mistake": "Adding waitForTimeout to fix a flaky test.",
+      "fix": "Wait for the condition the test needs with a web-first assertion or by waiting for the response; remove the sleep."
+    },
+    {
+      "mistake": "Putting assertions and test data inside page objects.",
+      "fix": "Page objects expose locators and actions; tests decide what to check, so the same page object serves many scenarios."
+    },
+    {
+      "mistake": "Using .first() to silence a strict-mode violation.",
+      "fix": "Scope the locator to the right container so the test acts on the element a user would."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Error: strict mode violation: locator resolved to 2 elements.",
+      "cause": "The page has two elements with the same role and name, for example in a header and a modal.",
+      "check": "The error lists both elements; inspect them with the Playwright inspector or trace viewer.",
+      "fix": "Scope the locator to a region, dialog or list item, or use a more specific name."
+    },
+    {
+      "symptom": "Many tests fail after a design change, but the feature works.",
+      "cause": "Tests use CSS paths or repeat locators in every test.",
+      "check": "Failure messages: are they all 'waiting for locator' for the same element?",
+      "fix": "Switch to role or test-id locators and move them into page objects."
+    },
+    {
+      "symptom": "A test times out waiting for a click.",
+      "cause": "The element exists but is covered by an overlay, disabled, or still animating, so it is not actionable.",
+      "check": "Open the trace: the action log says which actionability check was not met.",
+      "fix": "Wait for the overlay to close or the element to be enabled with an assertion; do not use force: true to bypass checks."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA automation engineers design the framework: page objects or components, fixtures, test data and reporting. Code reviews of test code look for fragile locators and sleeps as closely as reviews of product code look for bugs.",
+      "Developers help by adding accessible names and data-testid attributes. Accessible markup makes the product better for users and the tests more stable at the same time."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the Page Object Model?",
+      "answer": "A pattern where each page or component has a class holding its locators and actions, such as LoginPage.login(). Tests call those methods and contain the assertions, so a UI change is fixed in one place and tests read like user goals."
+    },
+    {
+      "question": "Which Playwright locators do you prefer and why?",
+      "answer": "getByRole with an accessible name first, then getByLabel or getByText, and getByTestId when there is no stable user-visible name. They follow what users see and survive markup and styling changes, unlike CSS or XPath paths."
+    },
+    {
+      "question": "How does Playwright avoid the need for explicit waits?",
+      "answer": "Actions auto-wait for the element to be attached, visible, stable, enabled and able to receive events. Web-first assertions like toHaveText retry until they pass or time out."
+    },
+    {
+      "question": "What is a strict-mode violation?",
+      "answer": "An error when a locator used for an action matches more than one element. Playwright refuses to guess; you fix it by scoping or making the locator more specific."
+    },
+    {
+      "question": "Why are fixed sleeps bad in UI tests?",
+      "answer": "They wait too long when the app is fast, slowing the suite, and not long enough when it is slow, causing flaky failures. Waiting for a specific condition is both faster and more reliable."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pom-locator",
+      "prompt": "Which locator is most resilient to a CSS redesign?",
+      "options": [
+        "page.locator('div > div:nth-child(3) > button')",
+        "page.getByRole('button', { name: 'Add to cart' })",
+        "page.locator('xpath=//div[3]/button')",
+        "page.locator('.btn-primary')"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Role and accessible name do not depend on markup structure or classes."
+    },
+    {
+      "id": "pom-strict",
+      "prompt": "A locator matches two 'Add to cart' buttons. What does Playwright do on click?",
+      "options": [
+        "Clicks the first one",
+        "Clicks both",
+        "Throws a strict-mode violation",
+        "Picks one at random"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Strict mode refuses ambiguous actions; scope the locator."
+    },
+    {
+      "id": "pom-wait",
+      "prompt": "What should replace await page.waitForTimeout(3000) before checking an order status?",
+      "options": [
+        "A longer timeout",
+        "await expect(status).toHaveText('Paid')",
+        "A retry loop with sleeps",
+        "Nothing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Web-first assertions retry until the condition is met."
+    },
+    {
+      "id": "pom-what",
+      "prompt": "What belongs in a page object? Select all that apply.",
+      "options": [
+        "Locators for the page's elements",
+        "Actions such as login()",
+        "The test's business assertions",
+        "Test data for every scenario"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Assertions and scenario data belong in tests."
+    },
+    {
+      "id": "pom-benefit",
+      "prompt": "A label changes on a form used by 40 tests. With page objects, how many files change?",
+      "options": [
+        "40",
+        "1",
+        "0",
+        "20"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The locator lives in one page object."
+    }
+  ],
+  "assignment": {
+    "task": "Refactor a small Playwright suite to page objects.",
+    "steps": [
+      "Write three tests against a public demo site that offers a login and a cart, using any locators.",
+      "Replace CSS and XPath locators with getByRole, getByLabel or getByTestId.",
+      "Create page objects for the login and cart pages and a fixture that provides them.",
+      "Remove every waitForTimeout and replace it with a web-first assertion.",
+      "Change one locator on purpose to simulate a UI change and confirm it needs one edit."
+    ],
+    "doneWhen": [
+      "Your tests contain no CSS paths, XPath or sleeps.",
+      "Locators live only in page objects.",
+      "The suite passes three times in a row with --repeat-each=3."
+    ]
+  },
+  "summary": [
+    "Locate elements as users see them: role, label, test id.",
+    "Strict mode stops ambiguous actions; scope locators.",
+    "Auto-waiting and retrying assertions replace sleeps.",
+    "Page objects make a UI change a single edit."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Four locator styles against four fixed UI changes.",
+      "reality": "Real changes mix structure, text and behaviour; a relabel that changes what users see may rightly need a test update. Choose locators that fail only when user-visible behaviour changes."
+    },
+    {
+      "simplified": "One page object per page.",
+      "reality": "Large apps often use component objects (header, product card, dialog) composed into pages, or screenplay-style tasks."
+    }
+  ],
+  "references": [
+    {
+      "title": "Playwright docs: Locators",
+      "url": "https://playwright.dev/docs/locators"
+    },
+    {
+      "title": "Playwright docs: Page object models",
+      "url": "https://playwright.dev/docs/pom"
+    },
+    {
+      "title": "Playwright docs: Auto-waiting (actionability)",
+      "url": "https://playwright.dev/docs/actionability"
+    },
+    {
+      "title": "Playwright docs: Best practices",
+      "url": "https://playwright.dev/docs/best-practices"
+    }
+  ],
+  "strings": {
+    "node.spec": "Test (spec)",
+    "node.page": "LoginPage object",
+    "node.pw": "Playwright",
+    "node.browser": "Browser",
+    "node.report": "Report",
+    "note.intent": "login(user, password)",
+    "note.locators": "getByLabel('Email')",
+    "note.byLabel": "Find by label",
+    "note.actionable": "Visible, enabled, stable",
+    "note.retrying": "expect() retrying",
+    "note.passed": "1 passed",
+    "note.renamed": "Label: Email address",
+    "note.oneEdit": "Edit one line here",
+    "packet.login": "login()",
+    "packet.fill": "fill Email",
+    "packet.check": "Actionable?",
+    "packet.click": "click Sign in",
+    "packet.dashboard": "Dashboard",
+    "packet.expect": "toHaveURL /dashboard",
+    "packet.result": "Passed",
+    "step.call": "The test states its intent: loginPage.login(user, password). It does not know how the form is built.",
+    "step.locate": "The page object asks Playwright for the Email field by its label, the way a user or screen reader finds it.",
+    "step.autowait": "Before typing or clicking, Playwright waits until the element is attached, visible, stable, enabled and not covered. No sleep is needed.",
+    "step.act": "It fills the fields and clicks Sign in. The app shows the dashboard.",
+    "step.assert": "The test asserts the outcome with a web-first assertion that retries until the URL is /dashboard or the timeout expires.",
+    "step.report": "The result, with a trace on failure, goes to the report.",
+    "step.change": "Later the label becomes 'Email address'. Only the locator in LoginPage changes; every test that logs in keeps working.",
+    "exp.locator": "Locator",
+    "exp.locator.css": "CSS path",
+    "exp.locator.text": "Text",
+    "exp.locator.role": "Role, scoped to the product",
+    "exp.locator.testId": "Test id",
+    "exp.change": "Change in the next release",
+    "exp.change.none": "No change",
+    "exp.change.restyle": "New layout and CSS classes",
+    "exp.change.relabel": "Button text becomes 'Add to basket'",
+    "exp.change.duplicate": "Recommendations add more 'Add to cart' buttons",
+    "exp.status.found": "Found exactly one element: the test runs.",
+    "exp.status.ambiguous": "Strict-mode violation: the locator matches several elements.",
+    "exp.status.broken": "Not found: the test times out waiting for the locator.",
+    "exp.m.code": "Code",
+    "exp.m.survives": "Survives",
+    "exp.code.css": "locator('div.product > div:nth-child(3) > button')",
+    "exp.code.text": "getByText('Add to cart')",
+    "exp.code.role": "getByRole('region', { name: 'Product' }).getByRole('button', { name: 'Add to cart' })",
+    "exp.code.testId": "getByTestId('add-to-cart')",
+    "exp.col.change": "Change",
+    "exp.col.result": "Locator",
+    "exp.match.found": "Finds one element",
+    "exp.match.ambiguous": "Matches several",
+    "exp.match.broken": "Finds nothing",
+    "break.pageObjects": "Tests use a LoginPage object",
+    "break.tests": "Tests that log in",
+    "break.sleeps": "Tests contain waitForTimeout(3000), three times each",
+    "break.event.renamed": "Release: the Email label becomes 'Email address'.",
+    "break.event.oneFile": "One locator in LoginPage is updated; every test passes again.",
+    "break.event.scattered": "Each of the {n} tests has its own copy of the locator: {n} edits, and any you miss keep failing.",
+    "break.event.sleeps": "Fixed sleeps add {s} seconds to every run, even when the app responds in milliseconds.",
+    "break.event.sleepFlaky": "On a slow CI runner, three seconds is sometimes not enough, so the tests are also flaky.",
+    "break.status.easy": "Maintainable: one edit fixes the suite, and no time is wasted.",
+    "break.status.slow": "One edit fixes it, but sleeps make the suite slow and flaky.",
+    "break.status.scattered": "Fragile: the same fix must be made in many tests.",
+    "break.m.edits": "Edits for the label change",
+    "break.m.extra": "Time wasted on sleeps per run",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}
