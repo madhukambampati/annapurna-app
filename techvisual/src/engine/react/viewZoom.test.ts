@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepZoom, ZOOM_LEVELS } from './ViewControls';
+import { stepZoom, ZOOM_LEVELS } from './viewZoom';
 
 describe('stepZoom', () => {
   it('moves through the zoom levels and stops at the ends', () => {

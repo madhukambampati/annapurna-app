@@ -11,7 +11,8 @@ import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
 import { TimelineControls } from './TimelineControls';
 import { DEFAULT_STEP_MS, useTimeline } from './useTimeline';
-import { ViewControls, ZOOM_LEVELS } from './ViewControls';
+import { ViewControls } from './ViewControls';
+import { ZOOM_LEVELS } from './viewZoom';
 
 /** Pause after a narrated step finishes before autoplay moves on. */
 const AFTER_SPEECH_MS = 600;
