@@ -51,14 +51,14 @@ llm-evaluation, model-context-protocol, terraform-state-locking.
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-06)
+## Test results (real runs, 2026-12-06, 33 lessons)
 - `npm run lint`: clean. `npm run typecheck`: clean.
-- `npx vitest run`: 588 passed (588), 84 files, including the catalogue-docs checks.
-- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run before
-  the last three lessons were added: 463 passed, 0 failed, 47 skipped by design.
-- After adding http-methods-status-codes, identity-access-management and
-  dockerfile-layers: their model-lesson e2e (36 passed), shell and SEO specs
-  (59 passed, 0 failed).
+- `npx vitest run`: 652 passed (652), 96 files, including the catalogue-docs checks.
+- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
+  573 passed, 7 failed, 56 skipped by design. Six failures were SEO checks for
+  OG images generated after that build started; one was a real 13px mobile
+  overflow (long code in quiz options). Fixed with quiz wrapping CSS, then
+  re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
 - 63 planned lessons (CURRICULUM.md). Every focus-path skill named in the

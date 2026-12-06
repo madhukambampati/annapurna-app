@@ -542,3 +542,7 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .model-table tr.is-bad { background: var(--bad-soft); }
 .model-table tr.is-warn { background: var(--warn-soft); }
 .model-table tr.is-ok { background: var(--ok-soft); }
+
+/* Quiz options may contain long code (locators, paths): let them wrap on small screens. */
+.quiz__q fieldset { min-width: 0; }
+.quiz__q { overflow-wrap: anywhere; }
