@@ -64,3 +64,9 @@ export const TROUBLESHOOTING_PAGE: PageCopy = {
   intro:
     'Each scenario is a realistic incident. You get the alert, run commands in a simulated terminal to gather evidence, then decide on the root cause and the fix. Hints are there when you are stuck, and the debrief explains what happened and how to prevent it.',
 };
+
+export const COMPARE_PAGE: PageCopy = {
+  title: 'Technology comparisons',
+  description: 'Neutral side-by-side comparisons for engineers: containers vs VMs, TCP vs UDP, SQL vs NoSQL, Kafka vs RabbitMQ, RAG vs fine-tuning and more, with when to choose each.',
+  intro: 'Side-by-side comparisons of technologies that are often confused or debated. Each one explains the difference, when to choose which, and the myths to avoid in interviews. Comparisons are neutral: nobody pays to be listed or recommended.',
+};

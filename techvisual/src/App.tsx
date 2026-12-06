@@ -15,6 +15,12 @@ const LabsPage = lazy(() => import('./pages/labs/LabsPage'));
 const LabPage = lazy(() => import('./pages/labs/LabPage'));
 const TroubleshootingPage = lazy(() => import('./pages/troubleshooting/TroubleshootingPage'));
 const ScenarioPage = lazy(() => import('./pages/troubleshooting/ScenarioPage'));
+const MyLearningPage = lazy(() => import('./pages/my-learning/MyLearningPage'));
+const AboutPage = lazy(() => import('./pages/site/AboutPage'));
+const PrivacyPage = lazy(() => import('./pages/site/PrivacyPage'));
+const SponsorsPage = lazy(() => import('./pages/site/SponsorsPage'));
+const ComparePage = lazy(() => import('./pages/compare/ComparePage'));
+const ComparisonPage = lazy(() => import('./pages/compare/ComparisonPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
@@ -34,6 +40,12 @@ export default function App() {
           <Route path="labs/:labId" element={<LabPage />} />
           <Route path="troubleshooting" element={<TroubleshootingPage />} />
           <Route path="troubleshooting/:scenarioId" element={<ScenarioPage />} />
+          <Route path="my-learning" element={<MyLearningPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="sponsors" element={<SponsorsPage />} />
+          <Route path="compare" element={<ComparePage />} />
+          <Route path="compare/:compareId" element={<ComparisonPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
           <Route path="*" element={<NotFoundPage />} />

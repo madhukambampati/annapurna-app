@@ -4,6 +4,7 @@
  */
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { SearchDoc } from '../platform/search/search';
+import { COMPARISONS, comparisonPath } from './comparisons';
 import { LABS, labPath } from './labs';
 import { SCENARIOS, scenarioPath } from './scenarios';
 import { TOPICS } from './topics';
@@ -14,6 +15,7 @@ const docs: SearchDoc[] = [
   ...LESSONS.map((l): SearchDoc => ({ key: itemKey('lesson', l.id), kind: 'lesson', title: l.title, summary: l.summary, tags: l.tags, url: lessonPath(l), level: l.level, topic: l.topic })),
   ...LABS.map((l): SearchDoc => ({ key: itemKey('lab', l.id), kind: 'lab', title: l.title, summary: l.summary, tags: l.tags, url: labPath(l.id), level: l.level, topic: l.topic })),
   ...SCENARIOS.map((s): SearchDoc => ({ key: itemKey('scenario', s.id), kind: 'scenario', title: s.title, summary: s.summary, tags: s.tags, url: scenarioPath(s), level: s.level, topic: s.topic })),
+  ...COMPARISONS.map((c): SearchDoc => ({ key: itemKey('compare', c.id), kind: 'compare', title: c.title, summary: c.summary, tags: [...c.tags, ...c.options], url: comparisonPath(c.id), level: c.level, topic: c.topic })),
 ];
 
 export const CATALOG: readonly SearchDoc[] = docs;

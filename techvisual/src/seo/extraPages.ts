@@ -1,7 +1,9 @@
 import { LABS, labPath, PLANNED_LABS } from '../data/labs';
-import { LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { COMPARE_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { COMPARISONS, comparisonPath } from '../data/comparisons';
 import { SCENARIOS, scenarioPath } from '../data/scenarios';
 import { TOPICS } from '../data/topics';
+import { ABOUT, analyticsStatement, PRIVACY, SPONSORS, SPONSORS_PAGE, type Section } from '../data/site';
 import { UI_MESSAGES } from '../i18n/messages';
 import { pageTitle } from './meta';
 import { h, wrap, type SitePage } from './sitePages';
@@ -53,7 +55,41 @@ function scenarioPages(): SitePage[] {
   ];
 }
 
+function comparePages(): SitePage[] {
+  const crumbs = [HOME, { name: ui['nav.compare'], path: '/compare' }];
+  return [
+    { head: { title: pageTitle(COMPARE_PAGE.title, SITE), description: COMPARE_PAGE.description, path: '/compare', breadcrumbs: crumbs }, noscript: wrap(crumbs, h.h1(COMPARE_PAGE.title) + h.p(COMPARE_PAGE.intro) + h.links(COMPARISONS.map((c) => ({ href: comparisonPath(c.id), text: c.title, note: c.summary })))) },
+    ...COMPARISONS.map((c) => {
+      const cr = [...crumbs, { name: c.title, path: comparisonPath(c.id) }];
+      const [a, b] = c.options;
+      return {
+        head: { title: pageTitle(c.title, SITE), description: c.summary, path: comparisonPath(c.id), breadcrumbs: cr, type: 'article' as const },
+        noscript: wrap(cr, h.h1(c.title) + h.ps(c.intro) + h.ul(c.rows.map((r) => `${r.criterion}: ${a}: ${r.a}. ${b}: ${r.b}.`)) + h.h2(`Choose ${a} when`) + h.ul(c.chooseA) + h.h2(`Choose ${b} when`) + h.ul(c.chooseB)),
+      };
+    }),
+  ];
+}
+
+const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '')).join('');
+
+function sitePages(): SitePage[] {
+  const info = (page: typeof ABOUT, path: string, nav: 'nav.about' | 'nav.privacy' | 'nav.sponsors', extra = '') => {
+    const c = [HOME, { name: ui[nav], path }];
+    return { head: { title: pageTitle(page.title, SITE), description: page.description, path, breadcrumbs: c }, noscript: wrap(c, h.h1(page.title) + h.p(page.intro) + sectionsHtml(page.sections) + extra) };
+  };
+  const myCrumbs = [HOME, { name: ui['nav.myLearning'], path: '/my-learning' }];
+  return [
+    info(ABOUT, '/about', 'nav.about'),
+    info(PRIVACY, '/privacy', 'nav.privacy', h.h2('Analytics') + h.p(analyticsStatement())),
+    info(SPONSORS_PAGE, '/sponsors', 'nav.sponsors', h.h2('Current sponsors') + (SPONSORS.length ? h.ul(SPONSORS.map((s) => `${s.name}: ${s.description}`)) : h.p('TechVisual has no sponsors at the moment.'))),
+    {
+      head: { title: pageTitle('My Learning', SITE), description: 'Your TechVisual progress, stored only in this browser.', path: '/my-learning', breadcrumbs: myCrumbs, noindex: true },
+      noscript: wrap(myCrumbs, h.h1('My Learning') + h.p('Your progress is stored only in this browser. This page needs JavaScript to read it.')),
+    },
+  ];
+}
+
 /** Routes for the practice and career sections (labs, scenarios, projects, …). */
 export function EXTRA_PAGES(): SitePage[] {
-  return [...labPages(), ...scenarioPages()];
+  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages()];
 }

@@ -1,0 +1,123 @@
+/**
+ * Site-level facts shown on the About, Privacy and Sponsors pages. Keep these
+ * true: they are statements to learners.
+ */
+
+/**
+ * Cloudflare Web Analytics (cookieless, aggregate page views). It is switched
+ * on in the Cloudflare dashboard by the site owner, not in this code; set
+ * `enabled` to true only once it is actually active, so the privacy page stays
+ * accurate. See docs/ANALYTICS.md.
+ */
+export const ANALYTICS = { enabled: false, provider: 'Cloudflare Web Analytics', policyUrl: 'https://www.cloudflare.com/web-analytics/' } as const;
+
+/** Verified sponsors only. Never add a placeholder or an unconfirmed name. */
+export interface Sponsor {
+  name: string;
+  url: string;
+  description: string;
+}
+export const SPONSORS: readonly Sponsor[] = [];
+
+export interface Section {
+  heading: string;
+  paragraphs: readonly string[];
+  list?: readonly string[];
+}
+
+export const ABOUT: { title: string; description: string; intro: string; sections: readonly Section[] } = {
+  title: 'About TechVisual',
+  description: 'Why TechVisual exists, how it stays free, and how its lessons, labs and scenarios are made.',
+  intro: 'TechVisual is a free, career-oriented learning platform: learn a concept visually, practise it in a simulation, investigate realistic incidents and prepare for interviews.',
+  sections: [
+    {
+      heading: 'Why it is free',
+      paragraphs: [
+        'Good technical education should not depend on being able to pay. TechVisual is a static website: there are no servers to run per learner, no database and no paid AI, so it costs very little to host and can stay free.',
+        'There are no accounts, paywalls, credits or premium tiers. If TechVisual ever has sponsors, they are listed openly on the Sponsors page and never change what you can access.',
+      ],
+    },
+    {
+      heading: 'How the content is made',
+      paragraphs: [
+        'Lessons follow one structure: an analogy, an explanation, a diagram you can step through, an experiment, what happens when it breaks, configuration examples, common mistakes, troubleshooting, how it is used at work, interview questions, a quiz and an assignment.',
+        'Every lesson lists what it simplifies and links to official documentation. Each has a "last reviewed" date.',
+      ],
+    },
+    {
+      heading: 'Simulations, not real systems',
+      paragraphs: [
+        'Labs and troubleshooting scenarios run in your browser. They are deterministic teaching models: a simulated Kubernetes cluster, fixed command outputs for an incident. They are labelled as simulations and do not connect to real servers, clouds or AI models.',
+        'Incidents, companies, hosts and numbers in scenarios are fictional and written for teaching.',
+      ],
+    },
+    {
+      heading: 'Honest limits',
+      paragraphs: [
+        'TechVisual helps you learn and practise; it is not a certification and does not guarantee a job. Career roadmaps describe common expectations, which vary by company and country.',
+        'Material marked "Planned" does not exist yet. We would rather show an honest gap than a placeholder.',
+      ],
+    },
+  ],
+};
+
+export const PRIVACY: { title: string; description: string; intro: string; sections: readonly Section[] } = {
+  title: 'Privacy',
+  description: 'TechVisual has no accounts and stores your learning progress only in your own browser. Here is exactly what is stored and how to delete it.',
+  intro: 'Short version: no accounts, no adverts, no tracking cookies, and your progress never leaves your browser unless you export it yourself.',
+  sections: [
+    {
+      heading: 'What is stored in your browser',
+      paragraphs: ['TechVisual uses your browser\'s local storage, on your device only, for:'],
+      list: [
+        'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
+        'Bookmarks, recently viewed pages and the career path you chose to follow.',
+        'Preferences: colour theme and narration settings.',
+      ],
+    },
+    {
+      heading: 'What is not collected',
+      paragraphs: [
+        'There is no sign-up, so we do not have your name, email address or password. Nothing you type into a lab terminal, quiz or scenario is sent anywhere: it is processed by code running in your browser.',
+        'TechVisual does not use advertising, tracking cookies or third-party trackers.',
+      ],
+    },
+    {
+      heading: 'Your control',
+      paragraphs: [
+        'On My Learning you can export your progress to a file, import it on another device or browser, or delete everything TechVisual stored in this browser. Clearing your browser\'s site data also deletes it.',
+      ],
+    },
+    {
+      heading: 'Hosting',
+      paragraphs: [
+        'The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data (such as IP addresses) to deliver pages and protect the service, under Cloudflare\'s own privacy policy.',
+      ],
+    },
+  ],
+};
+
+/** Analytics paragraph for the privacy page, matching what is actually enabled. */
+export const analyticsStatement = () =>
+  ANALYTICS.enabled
+    ? `To understand which pages are useful, TechVisual uses ${ANALYTICS.provider}. It counts page views in aggregate, does not use cookies or local storage, and does not build a profile of you.`
+    : 'TechVisual does not currently run any analytics. If privacy-friendly, cookieless page-view counting is added, this page will say so first.';
+
+export const SPONSORS_PAGE: { title: string; description: string; intro: string; sections: readonly Section[] } = {
+  title: 'Sponsors',
+  description: 'How TechVisual handles sponsorship: clearly labelled, never paywalled, never tracking learners.',
+  intro: 'TechVisual is free for every learner. Sponsorship may help cover hosting and new content in future; these are the rules it will follow.',
+  sections: [
+    {
+      heading: 'Sponsorship rules',
+      paragraphs: [],
+      list: [
+        'Sponsors are always labelled as sponsors.',
+        'Sponsors never unlock or lock content: everything stays free for everyone.',
+        'Sponsors do not get learner data. There is none to give: progress stays in your browser.',
+        'Sponsor links do not load third-party scripts or tracking pixels.',
+        'Lessons stay neutral: a sponsor does not change technical recommendations or comparisons.',
+      ],
+    },
+  ],
+};
