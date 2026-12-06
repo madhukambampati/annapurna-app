@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import { LESSONS } from '../src/lessons/registry';
+import { lessonUrl } from './urls';
 
-const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
-const PAGES = PUBLISHED_LANGUAGES.flatMap((lang) => [`/${lang}`, ...LESSON_IDS.map((id) => `/${lang}/${id}`)]);
+const LESSON_PAGES = LESSONS.map((l) => lessonUrl(l.id));
+const PAGES = ['/', '/learn', '/career-paths', '/career-paths/devops', '/learn/kubernetes', ...LESSON_PAGES];
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-level checks run once');
@@ -13,15 +13,13 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
       const res = await request.get(path);
       expect(res.status()).toBe(200);
       const html = await res.text();
-      const lang = path.split('/')[1];
-      expect(html).toContain(`<html lang="${lang}">`);
+      expect(html).toContain('<html lang="en"');
       expect(html).toMatch(/<title>[^<]*TechVisual[^<]*<\/title>/);
       expect(html.match(/name="description"/g)).toHaveLength(1);
       expect(html).toContain('name="robots" content="index,follow"');
-      expect(html).toMatch(new RegExp(`rel="canonical" href="https://[^"]+${path}"`));
-      // One language: no hreflang alternates. Two or more: an x-default as well.
-      if (PUBLISHED_LANGUAGES.length > 1) expect(html).toContain('hreflang="x-default"');
-      else expect(html).not.toContain('hreflang=');
+      const canonical = path === '/' ? /rel="canonical" href="https:\/\/[^"/]+\/"/ : new RegExp(`rel="canonical" href="https://[^"]+${path}"`);
+      expect(html).toMatch(canonical);
+      expect(html).not.toContain('hreflang=');
       const og = html.match(/property="og:image" content="https:\/\/[^/"]+(\/og\/[^"]+\.jpg)"/);
       expect(og).not.toBeNull();
       const img = await request.get(og![1]!);
@@ -31,14 +29,20 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
     });
   }
 
-  test('sitemap lists every page; robots points to it; fallback is noindex', async ({ request }) => {
+  test('sitemap lists indexable pages only; robots points to it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap.match(/<url>/g)).toHaveLength(PAGES.length);
-    for (const p of PAGES) expect(sitemap).toContain(`${p}</loc>`);
+    for (const p of PAGES.filter((x) => x !== '/')) expect(sitemap).toContain(`${p}</loc>`);
     expect(sitemap).not.toContain('engine-preview');
+    expect(sitemap).not.toContain('/search<');
+    expect(sitemap).not.toContain('/en/');
     expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: https:\/\/\S+\/sitemap\.xml/);
-    const fallback = await (await request.get('/en/engine-preview')).text();
-    expect(fallback).toContain('name="robots" content="noindex,follow"');
+  });
+
+  test('lesson pages carry breadcrumb structured data', async ({ request }) => {
+    const html = await (await request.get('/learn/kubernetes/self-healing')).text();
+    const ld = html.match(/<script data-managed type="application\/ld\+json">([^<]+)<\/script>/);
+    expect(ld).not.toBeNull();
+    expect(JSON.parse(ld![1]!.replace(/\\u003c/g, '<'))['@type']).toBe('BreadcrumbList');
   });
 });
 
@@ -46,52 +50,47 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('a lesson still shows its title, analogy and explanation', async ({ page }) => {
-    await page.goto('/en/kubernetes-node-failure');
+    await page.goto('/learn/kubernetes/self-healing');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kubernetes node failure');
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
     await expect(page.locator('main.noscript p').last()).toContainText('JavaScript');
   });
 
   test('the home page links to every lesson', async ({ page }) => {
-    await page.goto('/en');
-    for (const id of LESSON_IDS) await expect(page.locator(`a[href="/en/${id}"]`)).toBeVisible();
+    await page.goto('/');
+    for (const url of LESSON_PAGES) await expect(page.locator(`a[href="${url}"]`).first()).toBeVisible();
   });
 });
 
 test('after the app starts, head tags are replaced, not duplicated', async ({ page }) => {
-  await page.goto('/en/load-balancing');
+  await page.goto(lessonUrl('load-balancing'));
   await expect(page.getByTestId('experiment')).toBeVisible();
-  await page.getByRole('link', { name: /All lessons/ }).click();
-  await page.locator('[data-lesson="api-testing"] a').click();
-  await expect(page).toHaveURL(/\/en\/api-testing$/);
+  await page.goto('/learn/testing');
+  await page.locator('[data-testid="lesson-card-api-testing"] a').click();
+  await expect(page).toHaveURL(/\/learn\/testing\/api-testing$/);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/api-testing$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/testing\/api-testing$/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/api-testing-en\.jpg$/);
-  await page.getByRole('link', { name: /TechVisual/ }).first().click();
+  await page.locator('a[href="/learn"]:visible').first().click();
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn$/);
 });
 
-test('home page shows saved progress per lesson', async ({ page }) => {
+test('lesson cards show saved progress, migrated from the old format', async ({ page }) => {
   await page.addInitScript(() => {
     const all = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview'];
-    localStorage.setItem(
-      'techvisual.progress.v1',
-      JSON.stringify({ 'load-balancing': { sections: all }, 'api-testing': { sections: ['analogy', 'explanation'] } }),
-    );
+    localStorage.setItem('techvisual.progress.v1', JSON.stringify({ 'api-testing': { sections: all }, 'load-balancing': { sections: ['analogy', 'explanation'] } }));
   });
-  await page.goto('/en');
-  const progress = (id: string) => page.locator(`[data-lesson="${id}"]`).getByTestId('lesson-progress');
-  await expect(progress('load-balancing')).toHaveAttribute('data-done', '6');
-  await expect(progress('load-balancing')).toContainText('Completed');
-  await expect(progress('api-testing')).toContainText('2 of 6');
-  await expect(progress('open-a-website')).toContainText('Not started');
+  await page.goto('/learn/testing');
+  await expect(page.locator('[data-testid="lesson-card-api-testing"]').getByTestId('lesson-progress')).toHaveAttribute('data-done', '6');
+  await page.goto('/learn/system-design');
+  await expect(page.locator('[data-testid="lesson-card-load-balancing"]').getByTestId('lesson-progress')).toHaveAttribute('data-done', '2');
 });
 
-test('home page survives corrupt or blocked storage', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('techvisual.progress.v1', '{not json'));
-  await page.goto('/en');
-  await expect(page.locator('[data-lesson="load-balancing"]').getByTestId('lesson-progress')).toContainText('Not started');
+test('lesson cards survive corrupt storage', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('techvisual.progress.v2', '{not json'));
+  await page.goto('/learn/system-design');
+  await expect(page.locator('[data-testid="lesson-card-load-balancing"]').getByTestId('lesson-progress')).toHaveAttribute('data-done', '0');
 });

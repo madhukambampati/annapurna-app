@@ -7,7 +7,7 @@ import { stringKeyDiff, validateLessonContent } from './validate';
 import type { LessonContent } from './schema';
 
 const lesson = (over: Partial<LessonContent> = {}): LessonContent => ({
-  _meta: { language: 'en', status: 'draft', lastReviewed: '2026-12-04' },
+  _meta: { language: 'te', status: 'machine-drafted, needs owner review', lastReviewed: '2026-12-04' },
   title: 'T',
   metaDescription: 'D',
   analogy: { paragraphs: ['a'] },
@@ -16,6 +16,17 @@ const lesson = (over: Partial<LessonContent> = {}): LessonContent => ({
   breakIt: { intro: 'b' },
   interview: Array.from({ length: 5 }, (_, i) => ({ question: `q${i}`, answer: `a${i}` })),
   strings: { k: 'v' },
+  objectives: ['o1', 'o2', 'o3'],
+  problem: { paragraphs: ['p'] },
+  config: { intro: 'c', examples: [] },
+  mistakes: [],
+  troubleshooting: [],
+  workplace: { paragraphs: ['w'] },
+  quiz: [],
+  assignment: { task: 't', steps: ['s1', 's2'], doneWhen: ['d'] },
+  summary: ['s'],
+  simplifications: [],
+  references: [],
   ...over,
 });
 
@@ -39,6 +50,14 @@ describe('validateLessonContent', () => {
     expect(problems).toMatch(/exactly 5 questions/);
     expect(problems).toMatch(/interview item 0/);
     expect(problems).toMatch(/missing string "missing"/);
+  });
+
+  it('English content must have the full lesson structure', () => {
+    const problems = validateLessonContent(lesson({ _meta: { language: 'en', status: 'draft', lastReviewed: '2026-12-04' }, summary: ['coming soon'] }), ['k']).join('\n');
+    expect(problems).toMatch(/mistakes needs at least 3/);
+    expect(problems).toMatch(/quiz needs at least 5/);
+    expect(problems).toMatch(/references needs at least 2/);
+    expect(problems).toMatch(/placeholder text/i);
   });
 
   it('diffs string keys between languages', () => {

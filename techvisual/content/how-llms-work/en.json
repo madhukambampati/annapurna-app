@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-05"
+    "lastReviewed": "2026-12-06"
   },
   "title": "How an LLM writes a reply",
   "metaDescription": "See how a large language model writes: text becomes tokens, the model scores every possible next token, and temperature decides how adventurous the pick is.",
@@ -119,5 +119,190 @@
     "break.event.remembered": "{n}. Asked for your name: the model knows it.",
     "break.event.forgot": "{n}. Asked for your name: the model has forgotten it.",
     "break.event.full": "{n}. No more sample messages in this demo. Start a new chat to try again."
-  }
+  },
+  "objectives": [
+    "Describe the steps from prompt to reply: tokenize, score, sample, append, repeat.",
+    "Explain how temperature, top-p and top-k change the output.",
+    "Explain context windows and why tokens drive cost and latency.",
+    "Explain why LLMs can state false things confidently, and how teams reduce that risk."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team adds an AI assistant to its support site. It answers most questions well, but sometimes invents a refund policy, gives a different answer to the same question, and costs more than expected.",
+      "Each of these surprises follows directly from how an LLM generates text one token at a time. Engineers who understand that loop can choose settings, prompts and checks that make the assistant predictable and affordable."
+    ]
+  },
+  "config": {
+    "intro": "Generation settings are passed with each request. Exact names vary by provider; these are the common ones. The examples are illustrative request bodies, not tied to one vendor.",
+    "examples": [
+      {
+        "title": "Deterministic extraction request",
+        "language": "json",
+        "code": "{\n  \"model\": \"<model-name>\",\n  \"temperature\": 0,\n  \"max_tokens\": 300,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Extract the order number and return JSON only.\"},\n    {\"role\": \"user\", \"content\": \"Hi, my order 48213 has not arrived.\"}\n  ]\n}",
+        "explanation": "Temperature 0 makes the model pick the most likely token at each step, which suits extraction and classification. max_tokens caps the reply length, and with it cost and latency."
+      },
+      {
+        "title": "Counting tokens locally with an open-source tokenizer",
+        "language": "python",
+        "code": "import tiktoken  # an open-source tokenizer library\n\nenc = tiktoken.get_encoding(\"cl100k_base\")\ntokens = enc.encode(\"Kubernetes restarts crashed containers.\")\nprint(len(tokens), tokens[:5])",
+        "explanation": "Different model families use different tokenizers, so counts differ between providers. Counting tokens before sending helps you stay inside the context window and estimate cost."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Treating the model's answer as a database lookup.",
+      "fix": "The model predicts likely text. Ground answers in retrieved sources (RAG), ask for citations, and verify critical facts."
+    },
+    {
+      "mistake": "Using high temperature for tasks that need consistency.",
+      "fix": "Use temperature 0 or low values for extraction, classification and code; raise it only for brainstorming."
+    },
+    {
+      "mistake": "Sending huge prompts without counting tokens.",
+      "fix": "Count tokens, trim irrelevant context, and set max output tokens; cost and latency grow with both input and output tokens."
+    },
+    {
+      "mistake": "Assuming the model knows recent events or your private data.",
+      "fix": "Training data has a cutoff and excludes private documents; provide that information in the prompt."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The reply stops mid-sentence.",
+      "cause": "The max output token limit was reached.",
+      "check": "Look at the API response's stop or finish reason.",
+      "fix": "Raise the limit, ask for a shorter format, or split the task."
+    },
+    {
+      "symptom": "Request rejected: context length exceeded.",
+      "cause": "Prompt plus requested output is longer than the model's context window.",
+      "check": "Count tokens of the system prompt, history and documents.",
+      "fix": "Summarise or drop old history, retrieve fewer chunks, or use a model with a larger window."
+    },
+    {
+      "symptom": "Same prompt, different answers each time.",
+      "cause": "Sampling with temperature above 0.",
+      "check": "Inspect the request settings.",
+      "fix": "Lower temperature; for tests, compare meaning with evaluation criteria instead of exact text."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "AI engineers choose models and settings, design prompts, and track token usage and latency per feature. They build evaluation sets to compare prompt or model changes before release.",
+      "QA engineers testing AI features check behaviour across many inputs rather than one exact output: correctness, refusal of unsafe requests, format validity and consistency."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "llm-token",
+      "prompt": "What does a tokenizer do?",
+      "options": [
+        "Encrypts the prompt",
+        "Splits text into tokens and maps each to a number",
+        "Chooses the next word",
+        "Stores the conversation"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The model works on token IDs. Common words are single tokens; rare words are split into pieces."
+    },
+    {
+      "id": "llm-temp",
+      "prompt": "What does temperature 0 do?",
+      "options": [
+        "Makes replies random",
+        "Always picks the most likely next token",
+        "Stops the model from answering",
+        "Doubles the context window"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Greedy decoding picks the highest-probability token each step, so the same prompt gives the same answer in most setups."
+    },
+    {
+      "id": "llm-loop",
+      "prompt": "How is a long reply produced?",
+      "options": [
+        "All at once in one step",
+        "One token at a time; each chosen token is appended and the model runs again",
+        "By copying a stored answer",
+        "By searching the web"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Generation is a loop: predict, sample, append, repeat until a stop token or limit."
+    },
+    {
+      "id": "llm-halluc",
+      "prompt": "Why can an LLM state false information confidently?",
+      "options": [
+        "It is lying on purpose",
+        "It generates likely-sounding text and has no built-in fact check",
+        "Its database is corrupted",
+        "Temperature is always too low"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Fluent text is not the same as true text. Grounding, citations and verification reduce the risk."
+    },
+    {
+      "id": "llm-cost",
+      "prompt": "Which changes reduce cost per request? (Select all that apply.)",
+      "options": [
+        "Shorter prompts",
+        "A lower max output token limit",
+        "Raising temperature",
+        "Sending fewer retrieved documents"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Cost depends on input and output tokens. Temperature changes randomness, not price."
+    }
+  ],
+  "assignment": {
+    "task": "Explore tokens and sampling with the simulation in this lesson and a free tokenizer.",
+    "steps": [
+      "Tokenize three sentences (plain English, code, a non-English sentence) and compare token counts.",
+      "In the simulation, generate the same prompt at temperature 0 and at a high temperature five times each, and record the outputs.",
+      "Write three rules for when you would use low and high temperature at work."
+    ],
+    "doneWhen": [
+      "You can explain why the token counts differ.",
+      "You can explain the variation you saw using the probability bars."
+    ]
+  },
+  "summary": [
+    "Text is split into tokens; the model scores every possible next token.",
+    "A sampler chooses one token; temperature, top-p and top-k control how adventurous it is.",
+    "Replies grow one token at a time inside a fixed context window.",
+    "LLMs produce plausible text, not verified facts, so ground and check important answers."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A tiny vocabulary and hand-written probabilities.",
+      "reality": "Real models have vocabularies of 100,000+ tokens and billions of parameters, use attention over the whole context, and add techniques such as caching and speculative decoding."
+    }
+  ],
+  "references": [
+    {
+      "title": "Attention Is All You Need (Vaswani et al., 2017)",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    {
+      "title": "Hugging Face LLM Course",
+      "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+    },
+    {
+      "title": "tiktoken (open-source tokenizer)",
+      "url": "https://github.com/openai/tiktoken"
+    }
+  ]
 }

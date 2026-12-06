@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "Linked lists",
   "metaDescription": "See how a linked list stores items as nodes joined by pointers, why inserting at the front is instant, why the order of pointer updates matters, and how a cycle traps a loop forever.",
@@ -116,5 +116,174 @@
     "break.event.done": "{n}. Printed {values}, reached null and stopped.",
     "break.event.stuck": "{n}. Printed {values} and still going: with a cycle the loop never reaches null.",
     "break.event.detected": "{n}. Floyd's algorithm found a cycle starting at {start}, using two pointers and no extra memory."
-  }
+  },
+  "objectives": [
+    "Describe nodes, next pointers and the head of a singly linked list.",
+    "State the time cost of access, search, insert and delete for linked lists and arrays.",
+    "Insert and delete nodes without losing the rest of the list.",
+    "Choose between a linked list and an array-backed list for a given workload."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A music player inserts and removes songs at the front of a long playlist thousands of times. With an array, each insert shifts every song one place, and the app stutters.",
+      "A linked list changes only a couple of pointers to insert at the front. But it is slow to reach the 5,000th song. Knowing these trade-offs is what lets you pick the right structure instead of guessing."
+    ]
+  },
+  "config": {
+    "intro": "A minimal singly linked list, and what you use in real projects.",
+    "examples": [
+      {
+        "title": "Python: node and front insertion",
+        "language": "python",
+        "code": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n\n    def push_front(self, value):\n        self.head = Node(value, self.head)        # O(1)\n\n    def delete(self, value):\n        prev, cur = None, self.head\n        while cur and cur.value != value:          # O(n) search\n            prev, cur = cur, cur.next\n        if cur is None:\n            return False\n        if prev is None:\n            self.head = cur.next                   # deleting the head\n        else:\n            prev.next = cur.next                   # skip over the node\n        return True",
+        "explanation": "The new node points to the old head before head is updated, so nothing is lost. Deleting means making the previous node skip the target; the head needs its own case."
+      },
+      {
+        "title": "Java: LinkedList versus ArrayList",
+        "language": "java",
+        "code": "List<String> songs = new ArrayList<>();   // usual default: fast index access\nDeque<String> recent = new LinkedList<>(); // fine for add/remove at both ends\nrecent.addFirst(\"song A\");\nrecent.removeLast();",
+        "explanation": "In practice ArrayList (or ArrayDeque) is usually faster because its elements sit together in memory; LinkedList helps mainly when you insert and remove through an iterator in the middle."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Updating head before linking the new node to the old head.",
+      "fix": "Set newNode.next = head first, then head = newNode; otherwise the rest of the list is lost."
+    },
+    {
+      "mistake": "Forgetting the empty-list and single-node cases.",
+      "fix": "Test insert and delete on an empty list, a one-node list and at the head and tail."
+    },
+    {
+      "mistake": "Assuming linked lists are always faster for inserts.",
+      "fix": "Finding the position is O(n), and cache misses make traversal slow. Measure; array-backed lists often win."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Traversal never ends.",
+      "cause": "A cycle: some node's next points back to an earlier node.",
+      "check": "Use Floyd's fast and slow pointers to detect the cycle.",
+      "fix": "Find where the cycle was created (usually a wrong pointer update) and fix the update order."
+    },
+    {
+      "symptom": "Items disappear after an insert or delete.",
+      "cause": "A pointer was overwritten before the rest of the list was saved.",
+      "check": "Draw the nodes and pointers before and after each assignment, or step through in a debugger.",
+      "fix": "Reorder assignments so every node stays reachable."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Application developers rarely write linked lists by hand; they choose library collections. The concepts appear in interviews (reverse a list, detect a cycle, merge two sorted lists) and in understanding performance.",
+      "Linked structures are common in systems code: LRU caches combine a hash map with a doubly linked list, and operating systems and databases keep free lists and buffer chains."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "ll-access",
+      "prompt": "What is the cost of reading the k-th item of a singly linked list?",
+      "options": [
+        "O(1)",
+        "O(k), because you follow k pointers from the head",
+        "O(log n)",
+        "It is impossible"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "There is no index arithmetic; you must walk from the head one node at a time."
+    },
+    {
+      "id": "ll-front",
+      "prompt": "Inserting at the front of a singly linked list costs…",
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n log n)",
+        "O(n squared)"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Create a node pointing to the old head and update head: two pointer changes, regardless of length."
+    },
+    {
+      "id": "ll-array",
+      "prompt": "Inserting at the front of an array-backed list costs…",
+      "options": [
+        "O(1)",
+        "O(n), because every element shifts",
+        "O(log n)",
+        "Nothing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "All later elements move one position to make room."
+    },
+    {
+      "id": "ll-delete",
+      "prompt": "To delete a node in the middle of a singly linked list, you change…",
+      "options": [
+        "The head only",
+        "The previous node's next pointer to skip it",
+        "Every node",
+        "The node's value to null"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Pointing the previous node past the target removes it from the chain."
+    },
+    {
+      "id": "ll-choose",
+      "prompt": "Which workload suits an array-backed list better than a linked list?",
+      "options": [
+        "Frequent random access by index",
+        "Constant insertion at the front only",
+        "Splicing lists together",
+        "Removing through an iterator in the middle"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Arrays give O(1) index access and good cache locality; linked lists need O(n) to reach an index."
+    }
+  ],
+  "assignment": {
+    "task": "Implement and test a singly linked list.",
+    "steps": [
+      "Implement push_front, push_back (with a tail pointer), delete(value) and to_list().",
+      "Write a reverse() method that reverses the list in place.",
+      "Test empty, one-node and many-node lists, including deleting the head and the tail."
+    ],
+    "doneWhen": [
+      "All tests pass, including the edge cases.",
+      "reverse() runs in O(n) time and O(1) extra memory."
+    ]
+  },
+  "summary": [
+    "A singly linked list is a chain of nodes, each pointing to the next; the list keeps the head.",
+    "Access and search are O(n); insert or delete at a known position is O(1).",
+    "Arrays give O(1) index access but O(n) inserts near the front.",
+    "Update pointers in the right order and test empty, head and tail cases."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Nodes are drawn as boxes with arrows, and every step has the same cost.",
+      "reality": "Real performance depends on memory allocation and CPU caches; scattered nodes make traversal much slower than an array scan of the same length."
+    }
+  ],
+  "references": [
+    {
+      "title": "Java SE API: LinkedList",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html"
+    },
+    {
+      "title": "Python documentation: TimeComplexity (wiki)",
+      "url": "https://wiki.python.org/moin/TimeComplexity"
+    }
+  ]
 }

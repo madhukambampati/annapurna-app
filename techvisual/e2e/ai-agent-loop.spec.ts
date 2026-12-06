@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { lessonUrl } from './urls';
 import en from '../content/ai-agent-loop/en.json' with { type: 'json' };
 import { diagram } from '../src/lessons/ai-agent-loop/diagram';
 import { standardLessonTests } from './lesson-helpers';
@@ -19,7 +20,7 @@ standardLessonTests({
 
 test.describe(`${ID} panels`, () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(`/en/${ID}`);
+    await page.goto(lessonUrl(ID));
   });
 
   test('diagram calls two tools before answering', async ({ page }) => {

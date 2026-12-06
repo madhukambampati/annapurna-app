@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "Hashing and hash tables",
   "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
@@ -121,5 +121,183 @@
     "break.event.blocked": "{n}. Keys are immutable, so \"{key}\" cannot change. To rename it, remove the entry and put a new one.",
     "break.event.full": "{n}. All 24 sample keys are already stored.",
     "state.key": "input"
-  }
+  },
+  "objectives": [
+    "Explain how a hash table finds a key without comparing it to every stored key.",
+    "Describe collisions, chaining and why the load factor triggers resizing.",
+    "Know why keys must have consistent equals and hash functions and should not change while stored.",
+    "Choose a hash map, set or list for a given lookup problem."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A program checks whether each of 100,000 orders has a customer in a list of 100,000 customers. Scanning the list for every order is ten billion comparisons and takes minutes.",
+      "Putting the customers in a hash table turns each check into a short bucket lookup. The same job finishes in milliseconds, which is why hash maps and sets are among the most used data structures in every language."
+    ]
+  },
+  "config": {
+    "intro": "Hash maps and sets in everyday code, and the rule for custom keys.",
+    "examples": [
+      {
+        "title": "Python: dict and set",
+        "language": "python",
+        "code": "customers = {c.id: c for c in load_customers()}   # dict: id -> customer\n\nmissing = [o for o in orders if o.customer_id not in customers]  # O(1) average per check\n\nseen = set()\nduplicates = set()\nfor email in emails:\n    if email in seen:\n        duplicates.add(email)\n    seen.add(email)",
+        "explanation": "Membership tests on a dict or set take constant time on average, so each loop is O(n) instead of O(n squared)."
+      },
+      {
+        "title": "Java: equals and hashCode for a key class",
+        "language": "java",
+        "code": "public final class Sku {\n    private final String code;\n    public Sku(String code) { this.code = code; }\n\n    @Override public boolean equals(Object o) {\n        return o instanceof Sku other && code.equals(other.code);\n    }\n    @Override public int hashCode() { return code.hashCode(); }\n}\n\nMap<Sku, Integer> stock = new HashMap<>();\nstock.put(new Sku(\"BOOK-1\"), 5);\nstock.get(new Sku(\"BOOK-1\"));   // 5, because equals and hashCode agree",
+        "explanation": "Equal keys must produce equal hash codes, or the map looks in the wrong bucket and returns null. Making the key class final and its field final keeps the hash from changing while stored."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Overriding equals without hashCode (or the reverse).",
+      "fix": "Always implement both together from the same fields, or use records/data classes that generate them."
+    },
+    {
+      "mistake": "Changing a key object after putting it in a map.",
+      "fix": "Use immutable keys. A key whose hash changes is stored in a bucket the map will no longer look in."
+    },
+    {
+      "mistake": "Relying on hash map iteration order.",
+      "fix": "Plain hash maps do not promise an order. Use LinkedHashMap, TreeMap or sort explicitly when order matters (Python dicts keep insertion order since 3.7)."
+    },
+    {
+      "mistake": "Using a list for repeated membership checks.",
+      "fix": "Convert to a set once; list membership is O(n) per check."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "map.get(key) returns null although an equal key was put in.",
+      "cause": "equals and hashCode disagree, or the key was mutated after insertion.",
+      "check": "Compare the hash codes of the two keys and whether equals returns true.",
+      "fix": "Implement both methods from the same immutable fields."
+    },
+    {
+      "symptom": "A hash-based lookup is unexpectedly slow.",
+      "cause": "A poor hash function puts many keys in the same bucket (for example a constant hashCode).",
+      "check": "Profile; inspect the key class's hash function.",
+      "fix": "Use a hash that mixes all identifying fields, such as Objects.hash or the language default for records."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers use hash maps for caches, counting, de-duplication, grouping and joining data in memory. Interviews often expect a hash map to turn an O(n squared) solution into O(n).",
+      "The same idea appears in infrastructure: caches such as Redis are distributed hash tables, databases use hash indexes and hash joins, and load balancers use consistent hashing to pick servers."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "hash-why",
+      "prompt": "Why is looking up a key in a hash table usually fast?",
+      "options": [
+        "It keeps keys sorted and uses binary search",
+        "The hash picks one bucket, so only that bucket is searched",
+        "It compares the key to every stored key in parallel",
+        "It stores only one key"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The hash function and the remainder by bucket count choose a single bucket; only the few keys in it are compared."
+    },
+    {
+      "id": "hash-collision",
+      "prompt": "What is a collision?",
+      "options": [
+        "Two different keys landing in the same bucket",
+        "Two equal keys in different buckets",
+        "A crash in the hash function",
+        "A full array"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Collisions are normal because there are more possible keys than buckets. Chaining or open addressing handles them."
+    },
+    {
+      "id": "hash-resize",
+      "prompt": "Why does a hash table grow when its load factor gets high?",
+      "options": [
+        "To use more memory on purpose",
+        "To keep buckets short so lookups stay fast",
+        "Because keys expire",
+        "To sort the keys"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "More entries per bucket means longer searches. Resizing and rehashing spreads entries over more buckets."
+    },
+    {
+      "id": "hash-equals",
+      "prompt": "In Java, equal keys must also have…",
+      "options": [
+        "Different hash codes",
+        "Equal hash codes",
+        "The same memory address",
+        "String type"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "If equal keys had different hash codes, the map would look in the wrong bucket and miss them."
+    },
+    {
+      "id": "hash-choose",
+      "prompt": "You need to check quickly whether a user ID has been seen before. Which is best?",
+      "options": [
+        "A list, scanned each time",
+        "A hash set",
+        "A stack",
+        "A sorted array rebuilt for each check"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A hash set gives average O(1) membership checks and ignores duplicates."
+    }
+  ],
+  "assignment": {
+    "task": "Implement a tiny hash table with chaining to see how it works.",
+    "steps": [
+      "Create an array of 8 buckets, each a list of (key, value) pairs.",
+      "Write put, get and remove using a string hash and the remainder by bucket count.",
+      "Double the buckets and rehash all entries when entries / buckets exceeds 0.75.",
+      "Insert 50 words and print the longest bucket length before and after resizing."
+    ],
+    "doneWhen": [
+      "get returns the right value for every inserted key.",
+      "You can explain why the longest bucket got shorter after resizing."
+    ]
+  },
+  "summary": [
+    "A hash table hashes the key to pick a bucket and searches only that bucket.",
+    "Collisions are normal; buckets hold several entries or probe for a free slot.",
+    "Resizing at a load-factor threshold keeps average operations O(1).",
+    "Keys need consistent equality and hashing and must not change while stored."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The hash adds up letter values and the table has a handful of buckets.",
+      "reality": "Real hashes mix bits thoroughly, some languages randomise string hashes per process to resist attacks, and Java turns long buckets into balanced trees."
+    }
+  ],
+  "references": [
+    {
+      "title": "Java SE API: HashMap",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+    },
+    {
+      "title": "Python documentation: Mapping types (dict)",
+      "url": "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+    },
+    {
+      "title": "Python glossary: hashable",
+      "url": "https://docs.python.org/3/glossary.html#term-hashable"
+    }
+  ]
 }

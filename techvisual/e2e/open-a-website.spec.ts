@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/open-a-website/en.json' with { type: 'json' };
 import te from '../content/open-a-website/te.json' with { type: 'json' };
@@ -23,7 +24,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
 
   test.describe(`open-a-website panels (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${lang}/open-a-website`);
+      await page.goto(lessonUrl("open-a-website"));
     });
 
     test('experiment updates the timing live', async ({ page }) => {

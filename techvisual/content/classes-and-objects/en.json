@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "Classes, objects and OOP",
   "metaDescription": "Learn classes and objects visually: a class is a blueprint, objects keep their own data, references can share one object, and encapsulation, inheritance and polymorphism keep code safe and flexible.",
@@ -108,5 +108,183 @@
     "break.reason.notPositive": "amount must be positive",
     "break.reason.insufficientFunds": "not enough money",
     "break.reason.privateField": "balance is private"
-  }
+  },
+  "objectives": [
+    "Explain the difference between a class and an object.",
+    "Predict what happens when two variables refer to the same object.",
+    "Describe encapsulation, abstraction, inheritance and polymorphism with an example.",
+    "Write a small class that protects its own rules."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A banking program stores balances in a global list that any function can change. One bug sets a balance to minus 500, and nobody can tell which of forty functions did it.",
+      "Classes group data with the code that is allowed to change it. If only withdraw() can lower a balance, and withdraw() refuses to go below zero, that whole category of bug disappears."
+    ]
+  },
+  "config": {
+    "intro": "The same account class in two languages. Notice the private field and the methods that enforce the rule.",
+    "examples": [
+      {
+        "title": "Java",
+        "language": "java",
+        "code": "public class Account {\n    private final String owner;\n    private long balanceCents;\n\n    public Account(String owner) {\n        this.owner = owner;\n    }\n\n    public void deposit(long cents) {\n        if (cents <= 0) throw new IllegalArgumentException(\"amount must be positive\");\n        balanceCents += cents;\n    }\n\n    public void withdraw(long cents) {\n        if (cents > balanceCents) throw new IllegalStateException(\"insufficient funds\");\n        balanceCents -= cents;\n    }\n\n    public long getBalanceCents() { return balanceCents; }\n}\n\nAccount a = new Account(\"Asha\");\nAccount b = a;          // same object, two references\nb.deposit(1000);\nSystem.out.println(a.getBalanceCents()); // 1000",
+        "explanation": "balanceCents is private, so other code can only change it through deposit and withdraw, which check the rules. Money is stored as whole cents to avoid floating-point rounding. b = a copies the reference, so a sees the deposit made through b."
+      },
+      {
+        "title": "Python",
+        "language": "python",
+        "code": "class Account:\n    def __init__(self, owner: str):\n        self.owner = owner\n        self._balance_cents = 0   # leading underscore: internal by convention\n\n    def deposit(self, cents: int) -> None:\n        if cents <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance_cents += cents\n\n    def withdraw(self, cents: int) -> None:\n        if cents > self._balance_cents:\n            raise ValueError(\"insufficient funds\")\n        self._balance_cents -= cents\n\n    @property\n    def balance_cents(self) -> int:\n        return self._balance_cents\n\na = Account(\"Asha\")\nb = Account(\"Ravi\")   # a different object with its own balance",
+        "explanation": "Python has no enforced private fields; a leading underscore tells other developers not to touch it. The property gives read-only access to the balance."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Thinking b = a creates a copy of the object.",
+      "fix": "It copies the reference. Create a new object or use an explicit copy (constructor, clone, copy.copy) when you need independence."
+    },
+    {
+      "mistake": "Making every field public \"to keep it simple\".",
+      "fix": "Keep fields private and expose methods that enforce rules; otherwise any code can put the object in an invalid state."
+    },
+    {
+      "mistake": "Using inheritance only to reuse code.",
+      "fix": "Use inheritance for a real \"is a\" relationship; prefer composition (an object that holds another) for \"has a\" relationships."
+    },
+    {
+      "mistake": "Comparing objects with == when you mean equal contents.",
+      "fix": "In Java, == compares references; use equals() (and implement it with hashCode()). In Python, == calls __eq__ and is checks identity."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Changing one object unexpectedly changes another.",
+      "cause": "Both variables reference the same object, or two objects share a mutable field such as a list.",
+      "check": "Print identities (System.identityHashCode in Java, id() in Python) or inspect in a debugger.",
+      "fix": "Create separate objects, copy mutable fields defensively, or make the class immutable."
+    },
+    {
+      "symptom": "NullPointerException or AttributeError: NoneType has no attribute.",
+      "cause": "A variable that should reference an object holds null/None (never assigned, or a lookup found nothing).",
+      "check": "Read the stack trace line and find where the variable was last assigned.",
+      "fix": "Initialise fields in the constructor, check lookup results, and fail early with a clear message."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Almost all business software (banking, e-commerce, test frameworks) is organised into classes. Code reviews often comment on encapsulation: public fields, missing validation or classes doing too much.",
+      "Test automation uses the same ideas: the Page Object pattern wraps each page of an application in a class whose methods (login, addToCart) hide locators from the tests."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "oop-class",
+      "prompt": "What is the relationship between a class and an object?",
+      "options": [
+        "They are the same thing",
+        "A class is a blueprint; an object is one instance created from it",
+        "An object is a blueprint for classes",
+        "A class is a running program"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The class describes fields and methods; each object created from it has its own field values."
+    },
+    {
+      "id": "oop-ref",
+      "prompt": "a and b are Account objects. After b = a; b.deposit(100); what is true?",
+      "options": [
+        "a is unchanged",
+        "a also shows the deposit, because both variables refer to the same object",
+        "b is a copy of a",
+        "The program will not compile"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Assignment copies the reference, not the object, so a and b point to the same account."
+    },
+    {
+      "id": "oop-encap",
+      "prompt": "Which practice is encapsulation?",
+      "options": [
+        "Making the balance field public",
+        "Keeping balance private and changing it only through deposit and withdraw",
+        "Creating many subclasses",
+        "Writing all code in one function"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Encapsulation hides data behind methods that enforce the object's rules."
+    },
+    {
+      "id": "oop-poly",
+      "prompt": "Shape has an area() method. Circle and Square override it. A list of Shape objects calls area() on each. What is this called?",
+      "options": [
+        "Encapsulation",
+        "Polymorphism",
+        "Recursion",
+        "Serialization"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Polymorphism: the same call runs the right implementation for each object's actual class."
+    },
+    {
+      "id": "oop-eq",
+      "prompt": "In Java, what does a == b compare for two objects?",
+      "options": [
+        "Their field values",
+        "Whether they are the same object (same reference)",
+        "Their class names",
+        "Their hash codes only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "== on objects compares references. Use equals() to compare contents."
+    }
+  ],
+  "assignment": {
+    "task": "Design and implement a small class with rules, in the language you are learning.",
+    "steps": [
+      "Write a Library class with a private list of books and methods borrow(title) and giveBack(title).",
+      "Enforce rules: a book cannot be borrowed twice, and only borrowed books can be returned.",
+      "Create two Library objects and show that borrowing in one does not affect the other.",
+      "Write three small tests, including one that expects an error."
+    ],
+    "doneWhen": [
+      "No code outside the class can change the list directly.",
+      "Your tests cover both a valid action and a rule violation."
+    ]
+  },
+  "summary": [
+    "A class defines fields and methods; objects are instances with their own field values.",
+    "Variables hold references, so assignment shares an object rather than copying it.",
+    "Encapsulation keeps data private behind methods that enforce rules.",
+    "Inheritance and polymorphism let code work with general types while each class keeps its own behaviour."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Memory is shown as boxes with arrows, one per object.",
+      "reality": "Runtimes manage memory with a heap, garbage collection and optimisations such as escape analysis; primitive values may be stored differently from objects."
+    }
+  ],
+  "references": [
+    {
+      "title": "The Java Tutorials: Classes and Objects",
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/index.html"
+    },
+    {
+      "title": "Python documentation: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    },
+    {
+      "title": "MDN: Classes in JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Classes_in_JavaScript"
+    }
+  ]
 }

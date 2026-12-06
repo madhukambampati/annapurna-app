@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "Stacks and queues",
   "metaDescription": "See stacks and queues side by side: last in, first out versus first in, first out, the call stack behind every function call, and how missing a base case causes a stack overflow.",
@@ -119,5 +119,180 @@
     "break.logEmpty": "No calls yet.",
     "break.event.returned": "{n}. factorial({arg}) returned {result}. Deepest stack: {depth} frame(s).",
     "break.event.overflow": "{n}. factorial({arg}) crashed with a StackOverflowError."
-  }
+  },
+  "objectives": [
+    "Describe push, pop, enqueue and dequeue and the order each structure returns items.",
+    "Explain how the call stack works and why deep recursion causes a stack overflow.",
+    "Pick a stack or a queue for problems such as undo, bracket matching and job processing.",
+    "Use the standard library types for stacks and queues in your language."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An editor must undo the most recent change first. A print server must print documents in the order they arrived. Using the wrong order in either case makes the software feel broken.",
+      "Stacks (last in, first out) and queues (first in, first out) capture those two orders. They are small ideas, but they appear everywhere: function calls, browser history, message brokers and breadth-first search."
+    ]
+  },
+  "config": {
+    "intro": "Use the library types designed for each structure rather than inventing your own.",
+    "examples": [
+      {
+        "title": "Python: list as a stack, deque as a queue",
+        "language": "python",
+        "code": "from collections import deque\n\nstack = []\nstack.append(\"edit 1\")\nstack.append(\"edit 2\")\nstack.pop()          # \"edit 2\" (last in, first out)\n\nqueue = deque()\nqueue.append(\"job A\")\nqueue.append(\"job B\")\nqueue.popleft()      # \"job A\" (first in, first out)\n\ndef balanced(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    st = []\n    for ch in s:\n        if ch in \"([{\":\n            st.append(ch)\n        elif ch in pairs:\n            if not st or st.pop() != pairs[ch]:\n                return False\n    return not st",
+        "explanation": "list.pop(0) is O(n) because it shifts every element, so use deque.popleft() for queues. The bracket checker pushes openers and pops when it sees a closer."
+      },
+      {
+        "title": "Java: ArrayDeque for both",
+        "language": "java",
+        "code": "Deque<String> stack = new ArrayDeque<>();\nstack.push(\"a\");\nstack.push(\"b\");\nstack.pop();          // \"b\"\n\nQueue<String> queue = new ArrayDeque<>();\nqueue.offer(\"job A\");\nqueue.offer(\"job B\");\nqueue.poll();         // \"job A\"",
+        "explanation": "ArrayDeque is the recommended stack and queue in Java; the old Stack class is synchronised and slower."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Popping from an empty stack or queue without checking.",
+      "fix": "Check isEmpty first, or use methods that return null/None instead of throwing (poll, peek) and handle that case."
+    },
+    {
+      "mistake": "Using list.pop(0) or ArrayList.remove(0) as a queue.",
+      "fix": "Those shift every element (O(n)). Use deque in Python or ArrayDeque in Java."
+    },
+    {
+      "mistake": "Recursion without a reachable base case.",
+      "fix": "Make sure each call moves toward the base case; convert very deep recursion to a loop with an explicit stack."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "StackOverflowError or RecursionError: maximum recursion depth exceeded.",
+      "cause": "Infinite or very deep recursion filled the call stack.",
+      "check": "Read the stack trace: the same function repeating many times shows the loop.",
+      "fix": "Fix the base case, or rewrite iteratively with an explicit stack."
+    },
+    {
+      "symptom": "Jobs are processed in the wrong order.",
+      "cause": "A stack was used where a queue was needed (or the reverse).",
+      "check": "Log enqueue and dequeue order with timestamps.",
+      "fix": "Use the structure that matches the required order; use a priority queue when order depends on priority."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers read stack traces every day; each line is one frame on the call stack, newest at the top. Understanding that makes debugging much faster.",
+      "Queues are the basis of background jobs and message systems such as RabbitMQ, Amazon SQS and Kafka consumers; DevOps engineers watch queue length and age to detect backlogs."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "sq-order",
+      "prompt": "You push 1, 2, 3 onto a stack and pop once. What comes out?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Nothing"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A stack is last in, first out: the most recently pushed item, 3, is popped first."
+    },
+    {
+      "id": "sq-queue",
+      "prompt": "You enqueue A, B, C and dequeue once. What comes out?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "Nothing"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A queue is first in, first out: A arrived first, so it leaves first."
+    },
+    {
+      "id": "sq-call",
+      "prompt": "What happens on the call stack when a function returns?",
+      "options": [
+        "A new frame is pushed",
+        "Its frame is popped and the caller continues",
+        "The whole stack is cleared",
+        "Nothing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Calling pushes a frame with parameters, locals and the return address; returning pops it."
+    },
+    {
+      "id": "sq-use",
+      "prompt": "Which problems are naturally solved with a stack? (Select all that apply.)",
+      "options": [
+        "Undo in an editor",
+        "Checking balanced brackets",
+        "Serving customers in arrival order",
+        "Browser back button"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Undo, bracket matching and back navigation all need the most recent item first. Arrival order needs a queue."
+    },
+    {
+      "id": "sq-py",
+      "prompt": "In Python, why use collections.deque instead of list.pop(0) for a queue?",
+      "options": [
+        "deque sorts items",
+        "deque.popleft() is O(1); list.pop(0) shifts every element",
+        "lists cannot hold strings",
+        "deque uses less memory for one item"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Removing the first element of a list shifts the rest, which is O(n). deque removes from either end in O(1)."
+    }
+  ],
+  "assignment": {
+    "task": "Build two small tools that use a stack and a queue.",
+    "steps": [
+      "Write an undo/redo text buffer using two stacks.",
+      "Write a ticket queue that serves customers in arrival order and reports how long each waited.",
+      "Add tests for empty-structure cases (undo with nothing to undo, serving an empty queue)."
+    ],
+    "doneWhen": [
+      "Undo and redo restore the exact earlier text.",
+      "Empty cases are handled without crashing."
+    ]
+  },
+  "summary": [
+    "A stack returns the most recent item first (LIFO); a queue returns the oldest first (FIFO).",
+    "Push, pop, enqueue and dequeue are O(1) with the right implementation.",
+    "Every function call uses the call stack; too-deep recursion overflows it.",
+    "Use deque in Python and ArrayDeque in Java."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Stack frames are shown as simple boxes with a few variables.",
+      "reality": "Real frames include saved registers and return addresses, sizes vary, and compilers may inline or remove calls."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation: collections.deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    },
+    {
+      "title": "Java SE API: ArrayDeque",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html"
+    },
+    {
+      "title": "MDN: Call stack",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Call_stack"
+    }
+  ]
 }

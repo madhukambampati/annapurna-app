@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-04" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "What happens when you open a website?",
   "metaDescription": "Follow a web address step by step: DNS lookup, TCP connection, TLS handshake and HTTP request. Then break DNS, the server or the certificate and see what fails.",
   "analogy": {
@@ -129,5 +133,201 @@
     "break.logHeading": "Attempts",
     "break.logEmpty": "No attempts yet. Press Load the page.",
     "break.logItem": "Attempt {n}: {outcome}"
-  }
+  },
+  "objectives": [
+    "List the steps between typing a URL and seeing the page: DNS, TCP, TLS, HTTP and rendering.",
+    "Explain how DNS resolution works and why answers are cached with a TTL.",
+    "Use dig and curl to see each step and measure where time goes.",
+    "Diagnose whether a failure is DNS, connection, TLS or the application."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A customer reports \"the website is down\". For some colleagues it works; for others it shows \"This site can't be reached\". Without knowing the steps a browser takes, every guess is equally likely: is it the server, the network, DNS, or the certificate?",
+      "Engineers who understand the request path can narrow the failure to one step in minutes, because each step fails with a different error."
+    ]
+  },
+  "config": {
+    "intro": "These commands show each step of loading a page. They are safe to run on your own computer against public sites.",
+    "examples": [
+      {
+        "title": "Resolve a name and follow the DNS delegation",
+        "language": "bash",
+        "code": "# Ask your resolver for the A record\ndig www.example.com A +short\n\n# Follow the chain from the root servers to the authoritative servers\ndig www.example.com +trace",
+        "explanation": "The first command returns the IP address your resolver gives you. +trace starts at the root servers and shows each referral: root, then .com, then the domain's authoritative name servers."
+      },
+      {
+        "title": "Time each phase of an HTTPS request",
+        "language": "bash",
+        "code": "curl -s -o /dev/null -w 'dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s\\n' https://www.example.com/",
+        "explanation": "curl prints cumulative times: DNS lookup, TCP connected, TLS finished, first byte received and total. The gaps between them show how long each phase took."
+      },
+      {
+        "title": "See the HTTP request and response headers",
+        "language": "bash",
+        "code": "curl -v https://www.example.com/ -o /dev/null",
+        "explanation": "Verbose mode shows the TLS handshake summary, the certificate subject, the request line (GET / HTTP/2) and the response status and headers."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Changing a DNS record and expecting everyone to see it immediately.",
+      "fix": "Resolvers cache answers for the TTL. Lower the TTL well before a planned change, then raise it again afterwards."
+    },
+    {
+      "mistake": "Treating \"site can't be reached\" and \"500 Internal Server Error\" as the same problem.",
+      "fix": "A browser connection error means DNS, network or TLS failed; an HTTP status means the server answered. They need different teams and tools."
+    },
+    {
+      "mistake": "Testing only from inside the office network.",
+      "fix": "Internal DNS, proxies and firewalls differ from the public internet. Test from outside too (mobile data, a public resolver)."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Browser: DNS_PROBE_FINISHED_NXDOMAIN or \"server IP address could not be found\".",
+      "cause": "The name does not exist or the record is missing, or the resolver is failing.",
+      "check": "dig name; compare with dig @1.1.1.1 name and dig name +trace.",
+      "fix": "Create or correct the DNS record at the authoritative provider; wait for caches to expire."
+    },
+    {
+      "symptom": "Browser: connection timed out or refused.",
+      "cause": "Server down, wrong IP, firewall or security group blocking the port.",
+      "check": "curl -v to the IP and port; check the server is listening and security rules allow 443.",
+      "fix": "Start the service, open the port to the right sources, or fix the DNS record pointing to the wrong IP."
+    },
+    {
+      "symptom": "Browser: NET::ERR_CERT_DATE_INVALID or certificate name mismatch.",
+      "cause": "Expired certificate or a certificate that does not list this host name.",
+      "check": "curl -v or openssl s_client -connect host:443 -servername host to read the certificate dates and names.",
+      "fix": "Renew the certificate (automate renewal), or issue one that covers the host name."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Support, QA and DevOps engineers use this path every day to triage \"the site is down\" reports: a quick dig and curl tell them which team to involve.",
+      "Performance work starts here too: DNS, connection and TLS setup can be a large part of first-load time on mobile networks, which is why teams use CDNs, connection reuse and HTTP/2 or HTTP/3."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "web-dns",
+      "prompt": "What does DNS do when you open a website?",
+      "options": [
+        "Encrypts the page",
+        "Turns the host name into an IP address",
+        "Stores the website files",
+        "Renders the HTML"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "DNS maps names such as www.example.com to IP addresses. Encryption is TLS, files come from the web server, and rendering is the browser's job."
+    },
+    {
+      "id": "web-ttl",
+      "prompt": "You changed a DNS record an hour ago, but some users still reach the old server. Why?",
+      "options": [
+        "DNS changes need a server restart",
+        "Resolvers cached the old answer and keep it until its TTL expires",
+        "Browsers never use DNS",
+        "The new record must be approved by the root servers"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Every DNS answer has a TTL. Resolvers and devices may keep the old answer until it expires, so lower TTLs before planned changes."
+    },
+    {
+      "id": "web-order",
+      "prompt": "For an HTTPS page, which order is correct?",
+      "options": [
+        "TLS handshake, DNS lookup, TCP connect, HTTP request",
+        "DNS lookup, TCP connect, TLS handshake, HTTP request",
+        "HTTP request, DNS lookup, TLS handshake, TCP connect",
+        "TCP connect, HTTP request, DNS lookup, TLS handshake"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The browser needs the IP (DNS), then a connection (TCP), then encryption (TLS), and only then sends the HTTP request inside the encrypted connection."
+    },
+    {
+      "id": "web-cert",
+      "prompt": "A browser shows a certificate error for an otherwise working site. What failed?",
+      "options": [
+        "The DNS lookup",
+        "The TLS handshake: the certificate is expired, untrusted or for another name",
+        "The database",
+        "The TCP handshake"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Certificate errors happen during TLS, after DNS and TCP succeeded. The server answered, but the browser could not verify its identity."
+    },
+    {
+      "id": "web-tools",
+      "prompt": "Which tools help you find which step is failing? (Select all that apply.)",
+      "options": [
+        "dig",
+        "curl -v",
+        "A spreadsheet",
+        "openssl s_client"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "dig checks DNS, curl -v shows connection, TLS and HTTP, and openssl s_client inspects the certificate. A spreadsheet does not talk to the network."
+    }
+  ],
+  "assignment": {
+    "task": "Measure and explain how a real website loads, using only your own computer.",
+    "steps": [
+      "Run dig +trace for a site you use daily and list the name servers that answered at each level.",
+      "Run the curl timing command three times and note DNS, connect, TLS and first-byte times.",
+      "Run it again immediately and explain why the DNS time changed (or did not).",
+      "Write two sentences on which phase you would optimise first and why."
+    ],
+    "doneWhen": [
+      "You can point to each phase in your timing output.",
+      "You can explain the role of caching in the second run."
+    ]
+  },
+  "summary": [
+    "The browser resolves the name with DNS, connects with TCP, secures the connection with TLS, then sends HTTP requests.",
+    "DNS answers are cached for their TTL at several levels.",
+    "Each phase fails with a different error, which tells you where to look.",
+    "dig, curl -v and openssl s_client let you inspect each phase yourself."
+  ],
+  "simplifications": [
+    {
+      "simplified": "One TCP connection and a TLS 1.3 or 1.2 handshake with fixed costs.",
+      "reality": "Browsers reuse connections, may use HTTP/3 over QUIC (UDP), resume TLS sessions and open several connections in parallel."
+    },
+    {
+      "simplified": "DNS has a single resolver and one record.",
+      "reality": "Real lookups may involve CNAME chains, IPv6 (AAAA) records, DNSSEC and resolvers with different caches."
+    }
+  ],
+  "references": [
+    {
+      "title": "MDN: How the web works",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+    },
+    {
+      "title": "Cloudflare Learning Center: What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+    },
+    {
+      "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446"
+    },
+    {
+      "title": "curl documentation: --write-out",
+      "url": "https://curl.se/docs/manpage.html#-w"
+    }
+  ]
 }

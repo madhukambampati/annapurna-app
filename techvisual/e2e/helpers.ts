@@ -13,3 +13,6 @@ export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** URL of a lesson by id (lessons moved from /en/<id> to /learn/<topic>/<slug>). */
+export { lessonUrl } from './urls';

@@ -5,7 +5,7 @@ import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 for (const lang of PUBLISHED_LANGUAGES) {
   test.describe(`lesson engine preview (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${lang}/engine-preview`);
+      await page.goto('/engine-preview');
       await expect(page.getByTestId('step-description')).toBeVisible();
     });
 
@@ -56,7 +56,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
 test('respects prefers-reduced-motion', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
-  await page.goto('/en/engine-preview');
+  await page.goto('/engine-preview');
   await page.getByTestId('ctrl-next').click();
   await expect(page.locator('.packet.is-static')).toHaveCount(1);
   await context.close();
@@ -64,7 +64,7 @@ test('respects prefers-reduced-motion', async ({ browser }) => {
 
 test('controls are keyboard operable', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard check runs on desktop');
-  await page.goto('/en/engine-preview');
+  await page.goto('/engine-preview');
   await page.getByTestId('ctrl-next').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('step-progress')).toContainText('2');

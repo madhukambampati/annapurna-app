@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "Kubernetes node failure",
   "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
@@ -122,5 +122,197 @@
     "break.event.podCreated": "{time} s: the ReplicaSet created replacement pod {pod}.",
     "break.event.podScheduled": "{time} s: {pod} was scheduled on {node}.",
     "break.event.podPending": "{time} s: {pod} is Pending; no Ready node has room."
-  }
+  },
+  "objectives": [
+    "Describe how a Deployment, ReplicaSet and scheduler keep the desired number of pods running.",
+    "Explain the timeline after a node stops responding: NotReady, toleration period, eviction and rescheduling.",
+    "Use topology spread constraints or anti-affinity to limit the impact of one node failure.",
+    "Investigate a node failure with kubectl."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A cloud provider retires a virtual machine with little warning, or a node runs out of memory and freezes. If your application ran three replicas, all on that node, the service is down until someone notices.",
+      "Kubernetes is designed to heal this automatically: it notices the node is gone and recreates pods elsewhere. But the healing takes minutes by default and only works if replicas are spread out and there is spare capacity."
+    ]
+  },
+  "config": {
+    "intro": "Configuration that decides how well a Deployment survives a node failure.",
+    "examples": [
+      {
+        "title": "A Deployment spread across nodes",
+        "language": "yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      topologySpreadConstraints:\n        - maxSkew: 1\n          topologyKey: kubernetes.io/hostname\n          whenUnsatisfiable: DoNotSchedule\n          labelSelector:\n            matchLabels:\n              app: web\n      containers:\n        - name: web\n          image: registry.example.com/web:1.4.2\n          resources:\n            requests:\n              cpu: 250m\n              memory: 256Mi",
+        "explanation": "maxSkew: 1 across kubernetes.io/hostname keeps the number of web pods per node within one of each other, so one node failure removes at most about a third of three replicas. Resource requests let the scheduler know whether replacements fit on the remaining nodes."
+      },
+      {
+        "title": "Investigating a failed node",
+        "language": "bash",
+        "code": "kubectl get nodes\nkubectl describe node worker-2          # Conditions, taints, events\nkubectl get pods -o wide --field-selector spec.nodeName=worker-2\nkubectl get events --sort-by=.lastTimestamp | tail -20\n\n# Planned maintenance: move pods away first\nkubectl drain worker-2 --ignore-daemonsets --delete-emptydir-data\nkubectl uncordon worker-2",
+        "explanation": "describe shows why a node is NotReady and the taints Kubernetes added (node.kubernetes.io/unreachable or not-ready). For planned work, drain evicts pods gracefully instead of waiting for a failure."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running replicas without any spread rule and assuming they land on different nodes.",
+      "fix": "The scheduler prefers spreading but does not guarantee it. Add topology spread constraints or pod anti-affinity for important workloads."
+    },
+    {
+      "mistake": "Running the cluster at 95% capacity.",
+      "fix": "Keep headroom (or a cluster autoscaler) so evicted pods have somewhere to go; otherwise they stay Pending."
+    },
+    {
+      "mistake": "Expecting instant recovery.",
+      "fix": "Detection takes tens of seconds and default eviction waits 300 seconds. Readiness and Service endpoints react sooner; tune tolerationSeconds only when you understand the trade-off."
+    },
+    {
+      "mistake": "Using a single replica for a service that must stay available.",
+      "fix": "Run at least two replicas, spread them, and add a PodDisruptionBudget for planned maintenance."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "kubectl get nodes shows a node NotReady.",
+      "cause": "The kubelet stopped reporting: the machine is down, overloaded, out of disk, or its network is cut off.",
+      "check": "kubectl describe node <name> (Conditions, events); cloud console or SSH to the machine; kubelet logs.",
+      "fix": "Repair or replace the node; drain it if it flaps."
+    },
+    {
+      "symptom": "Replacement pods stay Pending after a node failure.",
+      "cause": "Not enough CPU/memory on the remaining nodes, or spread/affinity rules cannot be satisfied.",
+      "check": "kubectl describe pod <pod> and read the FailedScheduling event.",
+      "fix": "Add nodes (or enable autoscaling), lower requests if they are oversized, or relax whenUnsatisfiable to ScheduleAnyway."
+    },
+    {
+      "symptom": "Pods show Terminating forever on a dead node.",
+      "cause": "The control plane cannot confirm the kubelet stopped the containers.",
+      "check": "kubectl get pods -o wide to see the node; check whether the node is permanently gone.",
+      "fix": "Delete the Node object when the machine is confirmed gone; for StatefulSets follow the documented force-deletion guidance carefully."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and DevOps engineers design for node failure: spread constraints, PodDisruptionBudgets, cluster autoscaling and multi-zone node pools. During incidents they read node conditions and scheduling events.",
+      "SREs run game days that deliberately cordon, drain or stop nodes to prove the service stays up, and QA engineers include node failure in resilience test plans."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "k8s-who",
+      "prompt": "Which component creates replacement pods when pods are lost?",
+      "options": [
+        "The kubelet on the failed node",
+        "The ReplicaSet controller, driven by the Deployment's desired replica count",
+        "The container registry",
+        "The Service"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The ReplicaSet controller compares desired and actual pods and creates new ones. The scheduler then picks nodes for them."
+    },
+    {
+      "id": "k8s-time",
+      "prompt": "By default, roughly how long do pods stay bound to an unreachable node before being evicted?",
+      "options": [
+        "About 1 second",
+        "About 300 seconds (5 minutes) after the node is marked unreachable",
+        "One hour",
+        "They are never evicted"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Pods get a default toleration of 300 seconds for node.kubernetes.io/unreachable and not-ready taints, so eviction starts about five minutes later."
+    },
+    {
+      "id": "k8s-traffic",
+      "prompt": "Before the pods are evicted, does the Service keep sending them traffic?",
+      "options": [
+        "Yes, until eviction",
+        "No: pods on a NotReady node are marked not ready and removed from Service endpoints",
+        "Only half of the traffic",
+        "Services do not use readiness"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "When a node becomes NotReady, its pods' Ready condition becomes false and they are removed from endpoints, so traffic goes to the remaining pods."
+    },
+    {
+      "id": "k8s-spread",
+      "prompt": "What does a topology spread constraint with topologyKey kubernetes.io/hostname and maxSkew 1 do?",
+      "options": [
+        "Places all pods on one node",
+        "Keeps pod counts per node within one of each other",
+        "Limits CPU per pod",
+        "Restarts pods every hour"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It spreads matching pods evenly across nodes, so a single node failure removes as few replicas as possible."
+    },
+    {
+      "id": "k8s-pending",
+      "prompt": "After a node failure, replacements stay Pending. What is the most likely cause?",
+      "options": [
+        "The image was deleted",
+        "The remaining nodes do not have enough free resources to fit the pods",
+        "The Service is misconfigured",
+        "kubectl is out of date"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Pending means the scheduler could not place the pod. After losing a node, capacity is the usual reason; FailedScheduling events confirm it."
+    }
+  ],
+  "assignment": {
+    "task": "Use the Kubernetes cluster lab on TechVisual (or a local kind/minikube cluster) to observe self-healing.",
+    "steps": [
+      "Create a Deployment with 4 replicas and note which node each pod is on.",
+      "Fail (or drain) one node and record what happens to its pods, step by step.",
+      "Repeat with fewer nodes so replacements cannot fit, and read the scheduling events.",
+      "Write a short note on how many nodes and how much headroom you would plan for this service."
+    ],
+    "doneWhen": [
+      "You can describe the order: NotReady, removed from endpoints, evicted, recreated, scheduled.",
+      "You saw and explained a Pending pod caused by missing capacity."
+    ]
+  },
+  "summary": [
+    "Deployments declare desired replicas; the ReplicaSet controller and scheduler keep reality matching.",
+    "A node that stops reporting becomes NotReady; its pods stop receiving traffic, and after about five minutes they are evicted and recreated elsewhere.",
+    "Spread replicas across nodes and keep spare capacity, or self-healing cannot help.",
+    "kubectl describe and events explain node conditions and scheduling failures."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed timers in steps of seconds and one scheduler rule.",
+      "reality": "Clusters tune node-monitor grace periods, eviction rate limits, taints and many scheduling plugins; behaviour also depends on the cloud provider."
+    },
+    {
+      "simplified": "All workloads are Deployments.",
+      "reality": "StatefulSets, DaemonSets and pods with local storage behave differently after a node failure."
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes docs: Nodes (node status and heartbeats)",
+      "url": "https://kubernetes.io/docs/concepts/architecture/nodes/"
+    },
+    {
+      "title": "Kubernetes docs: Taints and tolerations (taint-based evictions)",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+    },
+    {
+      "title": "Kubernetes docs: Pod topology spread constraints",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/"
+    },
+    {
+      "title": "Kubernetes docs: Safely drain a node",
+      "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/"
+    }
+  ]
 }

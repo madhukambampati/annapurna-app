@@ -23,6 +23,8 @@ export function CodeBlock({ code, language }: { code: string; language: string }
           </button>
         )}
       </div>
+      {/* Long code scrolls sideways; keyboard users must be able to focus it to scroll (WCAG 2.1.1). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <pre tabIndex={0}>
         <code>{code}</code>
       </pre>

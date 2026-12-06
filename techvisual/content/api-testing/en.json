@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-04"
+    "lastReviewed": "2026-12-06"
   },
   "title": "API testing",
   "metaDescription": "Learn API testing visually: arrange, act and assert, which assertions catch which bugs, and how a failing test suite blocks a bad deploy until it is fixed.",
@@ -136,5 +136,194 @@
     "break.logEmpty": "No runs yet.",
     "break.event.allowed": "Run {n}: {passed} of {total} passed. Deploy allowed.",
     "break.event.blocked": "Run {n}: {passed} of {total} passed. Deploy blocked."
-  }
+  },
+  "objectives": [
+    "Describe the parts of an HTTP request and response that an API test checks.",
+    "Write tests in arrange, act, assert form with assertions on status, schema and business rules.",
+    "Distinguish weak, strong and brittle assertions and explain the effect of each.",
+    "Design negative tests for authentication, validation and missing resources."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A checkout API returns 200 OK in every test run, and the team ships. In production, mobile users cannot pay: a release renamed the field total to totalAmount, and no test looked inside the response body.",
+      "UI tests catch some of these problems, but they are slow and fragile. API tests check the contract directly, run in seconds and point straight to the broken endpoint, which is why most automation strategies put many of them under a smaller number of UI tests."
+    ]
+  },
+  "config": {
+    "intro": "Examples of API tests with two popular tools. Both send real HTTP requests and assert on the response.",
+    "examples": [
+      {
+        "title": "Playwright (TypeScript) API test",
+        "language": "typescript",
+        "code": "import { test, expect } from '@playwright/test';\n\ntest('creates an order with the right total', async ({ request }) => {\n  // Arrange\n  const order = { items: [{ sku: 'BOOK-1', qty: 2, price: 12.5 }] };\n\n  // Act\n  const res = await request.post('/api/orders', {\n    data: order,\n    headers: { Authorization: `Bearer ${process.env.TEST_TOKEN}` },\n  });\n\n  // Assert\n  expect(res.status()).toBe(201);\n  const body = await res.json();\n  expect(body).toMatchObject({ status: 'pending', total: 25 });\n  expect(typeof body.id).toBe('string');\n});\n\ntest('rejects a request without a token', async ({ request }) => {\n  const res = await request.post('/api/orders', { data: { items: [] } });\n  expect(res.status()).toBe(401);\n});",
+        "explanation": "The first test checks the status, a business rule (the total) and a field type. The second is a negative test: without credentials the API must refuse with 401. The token comes from an environment variable, never from the test code."
+      },
+      {
+        "title": "REST Assured (Java) with JSON schema validation",
+        "language": "java",
+        "code": "given()\n    .baseUri(\"https://api.test.example\")\n    .header(\"Authorization\", \"Bearer \" + System.getenv(\"TEST_TOKEN\"))\n.when()\n    .get(\"/users/42\")\n.then()\n    .statusCode(200)\n    .body(\"id\", equalTo(42))\n    .body(\"email\", containsString(\"@\"))\n    .body(matchesJsonSchemaInClasspath(\"schemas/user.json\"))\n    .time(lessThan(1500L));",
+        "explanation": "given / when / then maps to arrange / act / assert. The JSON schema check catches missing or retyped fields in one assertion; the response-time limit is generous to avoid flaky failures."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Only asserting the status code.",
+      "fix": "Also check required fields, types (a schema helps) and at least one business rule per endpoint."
+    },
+    {
+      "mistake": "Tests that depend on each other or on shared data created by another test.",
+      "fix": "Each test creates the data it needs (or uses a known fixture) and cleans up, so tests can run alone and in any order."
+    },
+    {
+      "mistake": "Comparing the whole response body, including timestamps and generated IDs.",
+      "fix": "Assert the fields that matter and match dynamic values by type or pattern."
+    },
+    {
+      "mistake": "Testing only the happy path.",
+      "fix": "Add negative tests: missing or invalid token (401/403), invalid input (400/422), unknown resource (404) and boundary values."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A test passes locally but fails in CI with 401.",
+      "cause": "The CI environment has no token, an expired token, or a different base URL.",
+      "check": "Print (without the secret) whether the variable is set and which base URL the test uses.",
+      "fix": "Configure the secret in the CI secret store and refresh tokens per run."
+    },
+    {
+      "symptom": "A test fails randomly about one run in ten.",
+      "cause": "Timing (asserting before an asynchronous job finishes), shared data or strict response-time limits.",
+      "check": "Run the test alone and in a loop; read the failing assertion and timestamps.",
+      "fix": "Poll for the expected state with a timeout, isolate test data, and relax time limits for functional tests."
+    },
+    {
+      "symptom": "Status is 200 but the client breaks.",
+      "cause": "The response shape changed (renamed or retyped field).",
+      "check": "Compare the actual body with the documented contract or OpenAPI schema.",
+      "fix": "Add schema validation or contract tests so shape changes fail the build."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA automation engineers and SDETs write API suites with tools such as Playwright, REST Assured, Postman/Newman, Karate or pytest with requests, and run them on every pull request in CI.",
+      "In sprint work, API tests are often written before the UI exists, from the OpenAPI specification, and failures are reported with the exact request, response and environment so developers can reproduce them."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "api-weak",
+      "prompt": "A test only checks that the status code is 200. What can it miss?",
+      "options": [
+        "Nothing important",
+        "Missing fields, wrong types and wrong values in the body",
+        "Whether the server is running",
+        "Whether the URL is correct"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Status 200 says the server handled the request, not that the body is right. Body and business-rule assertions catch contract and logic bugs."
+    },
+    {
+      "id": "api-401",
+      "prompt": "Which status code should a protected endpoint return when no credentials are sent?",
+      "options": [
+        "200",
+        "401",
+        "404",
+        "500"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "401 Unauthorized means authentication is missing or invalid. 403 means authenticated but not allowed."
+    },
+    {
+      "id": "api-aaa",
+      "prompt": "In arrange, act, assert, what is the act step?",
+      "options": [
+        "Preparing test data",
+        "Sending the request",
+        "Checking the response",
+        "Deleting the test data"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Arrange prepares data and credentials, act sends the request, assert checks the result."
+    },
+    {
+      "id": "api-flaky",
+      "prompt": "Which assertions tend to make tests flaky? (Select all that apply.)",
+      "options": [
+        "Response time under 50 ms",
+        "Exact match on a generated timestamp",
+        "The id field is a string",
+        "Status code is 201 after creating a resource"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Very tight time limits and exact matches on values that change each run fail randomly. Type and status checks are stable."
+    },
+    {
+      "id": "api-negative",
+      "prompt": "Why add negative tests (invalid input, missing auth)?",
+      "options": [
+        "To make the suite slower",
+        "Because real clients send bad requests, and the API must reject them safely and clearly",
+        "They are only needed for UI tests",
+        "To test the network"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "APIs face malformed and malicious input. Negative tests confirm validation and security rules and that errors are clear (400, 401, 404) instead of 500."
+    }
+  ],
+  "assignment": {
+    "task": "Write a small API test suite against a free public practice API or a local mock server.",
+    "steps": [
+      "Pick three endpoints and write one happy-path test each with status, field and type assertions.",
+      "Add at least three negative tests (invalid input, unknown resource, missing auth if supported).",
+      "Make tests independent: each creates or selects its own data.",
+      "Run the suite three times in a row and confirm the results are identical."
+    ],
+    "doneWhen": [
+      "Every test checks more than the status code.",
+      "The suite passes three runs in a row with no random failures."
+    ]
+  },
+  "summary": [
+    "API tests send real requests and check status, body, headers and business rules.",
+    "Arrange, act, assert keeps tests readable and focused.",
+    "Weak assertions miss bugs; brittle assertions cause flaky tests.",
+    "Negative tests confirm the API rejects bad input and unauthorised requests correctly."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The practice API is in-memory and always responds instantly.",
+      "reality": "Real APIs have network latency, rate limits, asynchronous processing and shared test environments with other teams' data."
+    }
+  ],
+  "references": [
+    {
+      "title": "Playwright docs: API testing",
+      "url": "https://playwright.dev/docs/api-testing"
+    },
+    {
+      "title": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "title": "REST Assured usage guide",
+      "url": "https://github.com/rest-assured/rest-assured/wiki/Usage"
+    },
+    {
+      "title": "OpenAPI Specification",
+      "url": "https://spec.openapis.org/oas/latest.html"
+    }
+  ]
 }

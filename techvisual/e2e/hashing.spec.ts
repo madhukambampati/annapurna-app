@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/hashing/en.json' with { type: 'json' };
 import te from '../content/hashing/te.json' with { type: 'json' };
@@ -22,7 +23,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
 
   test.describe(`${ID} panels (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${lang}/${ID}`);
+      await page.goto(lessonUrl(ID));
     });
 
     test('diagram hashes a key to a bucket and shows a collision', async ({ page }) => {

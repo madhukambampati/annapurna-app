@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-04" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "How does load balancing work?",
   "metaDescription": "Learn load balancing visually: how one entry point spreads requests across servers, how health checks detect failures, and how traffic recovers.",
   "analogy": {
@@ -120,5 +124,193 @@
     "break.event.added": "{second} s: {server} added back to rotation.",
     "break.event.noServers": "{second} s: no healthy servers left. Every request fails.",
     "break.noChecksWarning": "Health checks are off: the load balancer cannot tell that a server is down, so it keeps sending it traffic."
-  }
+  },
+  "objectives": [
+    "Explain why a load balancer is placed in front of several identical servers.",
+    "Compare round robin and least connections and predict which handles slow requests better.",
+    "Describe how health checks remove a failed server and add it back.",
+    "Read a basic NGINX upstream configuration and spot a missing health check or timeout."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An online shop runs on one server. During a sale, traffic triples, response times climb from 200 ms to several seconds, and finally the server stops responding. Every customer is affected, and the only fix is to wait or buy a bigger machine.",
+      "A load balancer lets the shop run the same application on several smaller servers and add more when traffic grows. It also means one crashed server no longer takes the whole shop offline."
+    ]
+  },
+  "config": {
+    "intro": "Two common ways to configure load balancing: a reverse proxy such as NGINX in front of your own servers, and a Kubernetes Service in front of pods.",
+    "examples": [
+      {
+        "title": "NGINX upstream with least connections and passive health checks",
+        "language": "nginx",
+        "code": "upstream shop_backend {\n    least_conn;\n    server 10.0.1.11:8080 max_fails=3 fail_timeout=30s;\n    server 10.0.1.12:8080 max_fails=3 fail_timeout=30s;\n    server 10.0.1.13:8080 max_fails=3 fail_timeout=30s;\n}\n\nserver {\n    listen 80;\n    location / {\n        proxy_pass http://shop_backend;\n        proxy_connect_timeout 2s;\n        proxy_read_timeout 10s;\n    }\n}",
+        "explanation": "least_conn sends each request to the server with the fewest active connections. Open-source NGINX uses passive health checks: after max_fails failed attempts within fail_timeout, a server is skipped for fail_timeout. Active health checks (polling a /health URL) are a feature of NGINX Plus and of most cloud load balancers."
+      },
+      {
+        "title": "Kubernetes Service spreading traffic across pods",
+        "language": "yaml",
+        "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: shop\nspec:\n  selector:\n    app: shop\n  ports:\n    - port: 80\n      targetPort: 8080",
+        "explanation": "The Service gives pods with the label app=shop one stable virtual IP. kube-proxy spreads connections across the ready pods; a pod that fails its readiness probe is removed from the Service endpoints, which plays the role of a health check."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running two load-balanced servers where each keeps user sessions in its own memory.",
+      "fix": "Store sessions in a shared store (Redis, a database) or use signed tokens, so any server can handle any request. Sticky sessions hide the problem but break when a server fails."
+    },
+    {
+      "mistake": "Pointing the health check at the home page, which needs the database and takes seconds.",
+      "fix": "Use a lightweight /health endpoint for liveness and a separate readiness check that verifies essential dependencies, with short timeouts."
+    },
+    {
+      "mistake": "Assuming round robin balances load evenly when requests vary a lot in duration.",
+      "fix": "Use least connections (or least response time) when request durations vary, and measure per-server load, not only request counts."
+    },
+    {
+      "mistake": "Making the load balancer itself a single point of failure.",
+      "fix": "Use a managed load balancer that runs across availability zones, or run two instances with failover."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Some users get errors, others do not; refreshing sometimes helps.",
+      "cause": "One unhealthy server is still in rotation (health check too lenient or disabled).",
+      "check": "Compare error rates per backend in the load balancer metrics or logs; call each server directly.",
+      "fix": "Fix or remove the server; tighten health check thresholds and timeouts."
+    },
+    {
+      "symptom": "HTTP 502 or 504 from the load balancer.",
+      "cause": "502: the backend closed the connection or returned an invalid response. 504: the backend did not answer before the proxy timeout.",
+      "check": "Read the load balancer error log for the backend address and timing; check backend logs for crashes or slow queries.",
+      "fix": "Fix the backend crash or slowness; align proxy timeouts with realistic response times."
+    },
+    {
+      "symptom": "One server is at 100% CPU while others are idle.",
+      "cause": "Sticky sessions, long-lived connections (WebSockets, HTTP keep-alive) or round robin with uneven request costs.",
+      "check": "Look at active connections per backend and session affinity settings.",
+      "fix": "Switch to least connections, reduce affinity, or rebalance long-lived connections periodically."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and cloud engineers configure load balancers (NGINX, HAProxy, AWS ALB, Azure Application Gateway, Google Cloud Load Balancing) and their health checks, and read their metrics during incidents: request count, latency per backend, 5xx errors and healthy host count.",
+      "QA and performance engineers test behind a load balancer: load tests must send traffic through it, and failover tests deliberately stop one server to confirm users see no errors."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "lb-why",
+      "prompt": "What is the main reason to put a load balancer in front of several identical servers?",
+      "options": [
+        "To make each request faster on a single server",
+        "To spread traffic and keep the service available if one server fails",
+        "To encrypt the database",
+        "To reduce the size of the application code"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A load balancer spreads requests across servers so you can scale horizontally, and it stops sending traffic to failed servers so one failure does not take the service down."
+    },
+    {
+      "id": "lb-slow",
+      "prompt": "Some requests take 10 seconds and others 50 ms. Which algorithm usually keeps servers more evenly busy?",
+      "options": [
+        "Round robin",
+        "Least connections",
+        "Random with a fixed seed",
+        "Always the first server"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Round robin ignores how long requests take, so a server can pile up slow requests. Least connections sends new work to the server with the fewest requests in progress."
+    },
+    {
+      "id": "lb-health",
+      "prompt": "What does a load balancer do when a server fails several health checks in a row?",
+      "options": [
+        "Restarts the server",
+        "Stops sending it new traffic until it passes checks again",
+        "Deletes the server",
+        "Sends it more traffic to test it"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Health checks only decide routing: failing servers are taken out of rotation and added back after passing again. Restarting is the job of another system, such as an orchestrator."
+    },
+    {
+      "id": "lb-502",
+      "prompt": "Users see HTTP 504 from the load balancer. What does that usually mean?",
+      "options": [
+        "The user typed a wrong URL",
+        "The backend did not respond before the proxy timeout",
+        "The TLS certificate expired",
+        "The request was blocked by a firewall rule on the client"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "504 Gateway Timeout means the proxy waited for the backend and gave up. Look for slow backends or timeouts that are too short."
+    },
+    {
+      "id": "lb-session",
+      "prompt": "Why can storing login sessions in each server's memory cause problems behind a load balancer?",
+      "options": [
+        "Memory is too slow",
+        "The next request may go to a server that does not know the session",
+        "Load balancers delete cookies",
+        "Sessions cannot be encrypted in memory"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Requests from one user can reach different servers. If only one server holds the session, the user appears logged out elsewhere. Use a shared session store or stateless tokens."
+    }
+  ],
+  "assignment": {
+    "task": "Design load balancing for a small web application that must survive one server failure.",
+    "steps": [
+      "Draw users, a load balancer, three application servers and one database.",
+      "Choose an algorithm and explain why it fits your traffic.",
+      "Define a health check: URL, interval, timeout and failure threshold.",
+      "Write down what users experience during the first 30 seconds after one server crashes."
+    ],
+    "doneWhen": [
+      "Your design has no single application server whose failure stops the service.",
+      "You can explain how long it takes to stop sending traffic to a failed server, using your health check numbers."
+    ]
+  },
+  "summary": [
+    "A load balancer gives users one address and spreads their requests across identical servers.",
+    "Round robin is simple; least connections copes better with uneven request durations.",
+    "Health checks remove failed servers from rotation and add them back when they recover.",
+    "Applications behind a load balancer should keep no user state in one server's memory."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Requests are spread one second at a time with fixed durations.",
+      "reality": "Traffic is bursty, connections are reused (keep-alive), and request costs vary continuously."
+    },
+    {
+      "simplified": "Health checks run on a fixed simple schedule.",
+      "reality": "Real load balancers combine active checks, passive failure detection, connection draining and slow-start for recovered servers."
+    }
+  ],
+  "references": [
+    {
+      "title": "NGINX documentation: HTTP load balancing",
+      "url": "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/"
+    },
+    {
+      "title": "AWS Elastic Load Balancing: health checks for target groups",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+    },
+    {
+      "title": "Kubernetes documentation: Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+    }
+  ]
 }

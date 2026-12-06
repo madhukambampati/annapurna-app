@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/load-balancing/en.json' with { type: 'json' };
 import te from '../content/load-balancing/te.json' with { type: 'json' };
@@ -15,7 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
 
   test.describe(`load balancing lesson (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${lang}/load-balancing`);
+      await page.goto(lessonUrl("load-balancing"));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.title);
     });
 
@@ -26,7 +27,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await expect(page).toHaveTitle(new RegExp(c.title.replace(/[?]/g, '\\?')));
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', c.metaDescription);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/${lang}/load-balancing$`));
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/system-design\/load-balancing$/);
       await expect(page.locator('.simulation-note')).toHaveCount(3);
     });
 
@@ -120,21 +121,19 @@ for (const lang of PUBLISHED_LANGUAGES) {
 }
 
 test('progress is saved in localStorage', async ({ page }) => {
-  await page.goto('/en/load-balancing');
+  await page.goto(lessonUrl('load-balancing'));
   await page.getByTestId('exp-slow').check();
   await page.getByTestId('break-crash-s1').click();
   await page.getByTestId('interview-item').first().locator('summary').click();
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v1') ?? '{}'));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
   await expect
-    .poll(async () => (await saved())['load-balancing']?.sections)
+    .poll(async () => (await saved()).lessons?.['load-balancing']?.sections)
     .toEqual(expect.arrayContaining(['experiment', 'breakIt', 'interview']));
-  expect((await saved())['load-balancing'].lastVisited).toBeTruthy();
+  expect((await saved()).recent?.[0]?.key).toBe('lesson:load-balancing');
 });
 
-test('home page links to the published lesson without the "being built" badge', async ({ page }) => {
-  await page.goto('/en');
-  const card = page.locator('[data-lesson="load-balancing"]');
-  await expect(card.locator('.badge')).toHaveCount(0);
-  await card.getByRole('link').click();
-  await expect(page).toHaveURL(/\/en\/load-balancing$/);
+test('the System design topic links to the lesson', async ({ page }) => {
+  await page.goto('/learn/system-design');
+  await page.locator('[data-testid="lesson-card-load-balancing"] a').first().click();
+  await expect(page).toHaveURL(/\/learn\/system-design\/load-balancing$/);
 });

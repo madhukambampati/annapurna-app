@@ -1,45 +1,44 @@
 import { expect, test } from '@playwright/test';
-import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
+import { CAREER_PATHS } from '../src/data/careers';
 import { LESSONS } from '../src/lessons/registry';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+import { lessonUrl } from './urls';
 
-const LESSON_IDS = LESSONS.filter((l) => l.status === 'published').map((l) => l.id);
-
-for (const lang of PUBLISHED_LANGUAGES) {
-  test.describe(`home page (${lang})`, () => {
-    test('lists every lesson and the coming-soon categories', async ({ page }) => {
-      await page.goto(`/${lang}`);
-      await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const cards = page.getByTestId('lesson-list').locator('[data-lesson]');
-      await expect(cards).toHaveCount(LESSONS.length);
-      for (const id of LESSON_IDS) await expect(page.locator(`[data-lesson="${id}"] a`)).toHaveAttribute('href', `/${lang}/${id}`);
-      await expect(page.getByTestId('coming-soon').locator('li')).toHaveCount(3);
-      await expectNoHorizontalOverflow(page);
-    });
-
-    test('has no accessibility violations', async ({ page }) => {
-      await page.goto(`/${lang}`);
-      await expect(page.getByTestId('lesson-list')).toBeVisible();
-      await expectNoA11yViolations(page);
-    });
+test.describe('home page', () => {
+  test('shows focus career paths and featured lessons', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const p of CAREER_PATHS.filter((x) => x.focus)) await expect(page.locator(`a[href="/career-paths/${p.id}"]`).first()).toBeVisible();
+    await expect(page.getByTestId('lesson-list').locator('[data-testid^="lesson-card-"]')).toHaveCount(4);
+    await expectNoHorizontalOverflow(page);
   });
-}
 
-test('Telugu is unpublished: old links go to the English page, no switcher or draft notice', async ({ page }) => {
-  await page.goto('/te/load-balancing');
-  await expect(page).toHaveURL(/\/en\/load-balancing$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('draft-notice')).toHaveCount(0);
-  await expect(page.getByTestId('lang-te')).toHaveCount(0);
-  await page.goto('/te');
-  await expect(page).toHaveURL(/\/en$/);
+  test('has no accessibility violations (light and dark)', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('lesson-list')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByTestId('theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/);
+    await expectNoA11yViolations(page);
+  });
 });
 
-test('a stored or browser Telugu preference still lands on English', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('techvisual.lang', 'te'));
+test('theme choice is remembered across reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await expect(page).toHaveURL(/\/en$/);
+  await page.getByTestId('theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('old language-prefixed lesson URLs show the lesson', async ({ page }) => {
+  // vite preview ignores _redirects, so the app handles legacy paths itself too.
+  await page.goto('/en/load-balancing');
+  await expect(page).toHaveURL(/\/learn\/system-design\/load-balancing$/);
+  await page.goto('/te/rag');
+  await expect(page).toHaveURL(/\/learn\/ai\/rag$/);
 });
 
 test('site still works when localStorage is blocked', async ({ page }) => {
@@ -51,12 +50,13 @@ test('site still works when localStorage is blocked', async ({ page }) => {
     });
   });
   await page.goto('/');
-  await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByTestId('lesson-list')).toBeVisible();
+  await page.goto(lessonUrl('hashing'));
+  await expect(page.locator('#experiment')).toBeVisible();
 });
 
 test('unknown pages show a not-found page', async ({ page }) => {
-  await page.goto('/en/no-such-lesson');
+  await page.goto('/learn/kubernetes/no-such-lesson');
   await expect(page.getByTestId('not-found')).toBeVisible();
   await page.goto('/xx/whatever');
   await expect(page.getByTestId('not-found')).toBeVisible();
@@ -64,7 +64,7 @@ test('unknown pages show a not-found page', async ({ page }) => {
 
 test('skip link moves focus to the main content', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard check runs on desktop');
-  await page.goto('/en');
+  await page.goto('/');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await expect(skip).toBeFocused();
@@ -72,11 +72,34 @@ test('skip link moves focus to the main content', async ({ page, isMobile }) => 
   await expect(page.locator('#main')).toBeFocused();
 });
 
-test('every published lesson is complete and indexable', async ({ page }) => {
-  for (const id of LESSON_IDS) {
-    await page.goto(`/en/${id}`);
-    await expect(page.getByTestId('lesson-placeholder')).toHaveCount(0);
-    await expect(page.locator('#experiment')).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', 'noindex');
+test('header search finds lessons', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'header search field is shown on desktop');
+  await page.goto('/');
+  await page.getByTestId('header-search').fill('kubernetes');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/search\?q=kubernetes/);
+  await expect(page.locator('a[href="/learn/kubernetes/self-healing"]').first()).toBeVisible();
+});
+
+test('every lesson renders the full structure and is indexable', async ({ page }) => {
+  test.slow();
+  for (const l of LESSONS) {
+    await page.goto(lessonUrl(l.id));
+    for (const s of ['objectives', 'problem', 'analogy', 'explanation', 'diagram', 'experiment', 'config', 'mistakes', 'breakIt', 'troubleshooting', 'workplace', 'interview', 'quiz', 'assignment', 'summary', 'references']) {
+      await expect(page.locator(`section#${s}`), `${l.id} ${s}`).toBeVisible();
+    }
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
   }
+});
+
+test('lesson quiz grades answers and records the score', async ({ page }) => {
+  await page.goto(lessonUrl('api-testing'));
+  const quiz = page.getByTestId('quiz');
+  await expect(page.getByTestId('quiz-submit')).toBeDisabled();
+  const n = await quiz.locator('[data-testid^="quiz-q-"][data-testid$="-opt-0"]').count();
+  for (let i = 0; i < n; i++) await page.getByTestId(`quiz-q-${i}-opt-0`).check();
+  await page.getByTestId('quiz-submit').click();
+  await expect(page.getByTestId('quiz-result')).toHaveAttribute('data-score', /\d+/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
+  expect(saved.quizzes?.['lesson-api-testing']).toBeTruthy();
 });

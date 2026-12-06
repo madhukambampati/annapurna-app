@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lessonUrl } from './urls';
 import en from '../content/load-balancing/en.json' with { type: 'json' };
 
 /**
@@ -51,7 +52,7 @@ const finish = (page: Page) => page.evaluate(() => (window as unknown as { __fin
 
 test('no narration controls when the device has no English voice', async ({ page }) => {
   await fakeSpeech(page, [{ lang: 'hi-IN', name: 'Hindi' }]);
-  await page.goto('/en/load-balancing');
+  await page.goto(lessonUrl("load-balancing"));
   await expect(page.getByTestId('ctrl-play')).toBeVisible();
   await expect(page.getByTestId('ctrl-narration')).toHaveCount(0);
   await expect(page.getByTestId('listen-analogy')).toHaveCount(0);
@@ -59,7 +60,7 @@ test('no narration controls when the device has no English voice', async ({ page
 
 test('Listen reads a section aloud and can be stopped', async ({ page }) => {
   await fakeSpeech(page, [{ lang: 'en-US', name: 'Fake US' }]);
-  await page.goto('/en/load-balancing');
+  await page.goto(lessonUrl("load-balancing"));
   const listen = page.getByTestId('listen-analogy');
   await listen.click();
   await expect(listen).toHaveAttribute('aria-pressed', 'true');
@@ -70,7 +71,7 @@ test('Listen reads a section aloud and can be stopped', async ({ page }) => {
 
 test('narration speaks each step, autoplay waits for it, and the choice is remembered', async ({ page }) => {
   await fakeSpeech(page, [{ lang: 'en-GB', name: 'Fake UK' }]);
-  await page.goto('/en/load-balancing');
+  await page.goto(lessonUrl("load-balancing"));
   const toggle = page.getByTestId('ctrl-narration');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   // Nothing is spoken on page load.

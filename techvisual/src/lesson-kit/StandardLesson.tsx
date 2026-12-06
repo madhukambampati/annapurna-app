@@ -223,9 +223,9 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
               {content.troubleshooting.map((row, i) => (
                 <tr key={i}>
                   <th scope="row">{row.symptom}</th>
-                  <td>{row.cause}</td>
-                  <td>{row.check}</td>
-                  <td>{row.fix}</td>
+                  <td data-label="Likely cause">{row.cause}</td>
+                  <td data-label="How to check">{row.check}</td>
+                  <td data-label="Fix">{row.fix}</td>
                 </tr>
               ))}
             </tbody>
@@ -279,8 +279,8 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
             <tbody>
               {content.simplifications.map((s, i) => (
                 <tr key={i}>
-                  <td>{s.simplified}</td>
-                  <td>{s.reality}</td>
+                  <td data-label={t('lesson.simplified')}>{s.simplified}</td>
+                  <td data-label={t('lesson.reality')}>{s.reality}</td>
                 </tr>
               ))}
             </tbody>

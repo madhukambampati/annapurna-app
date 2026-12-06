@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS } from '../lessons/registry';
+import redirects from '../../public/_redirects?raw';
+import { LESSONS, lessonPath } from '../lessons/registry';
 import { headTags } from './meta';
-import { escapeHtml, headersFile, inlineStylesheets, prerenderPages, renderFallback, renderPage, robotsTxt, sitemapXml } from './pages';
+import { escapeHtml, fileForPath, headersFile, inlineStylesheets, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
 
 const ORIGIN = 'https://example.test';
 const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
@@ -9,39 +10,54 @@ const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
 </head><body><div id="root"></div><!--noscript--></body></html>`;
 
 describe('head tags', () => {
-  it('include canonical and an absolute OG image; no hreflang while only English is published', () => {
-    const tags = headTags({ title: 'T', description: 'D', lang: 'en', slug: 'api-testing' }, ORIGIN);
-    const links = tags.filter((t) => t.tag === 'link');
-    expect(links).toEqual([{ tag: 'link', rel: 'canonical', href: `${ORIGIN}/en/api-testing` }]);
+  it('include canonical, absolute OG image and breadcrumb JSON-LD', () => {
+    const tags = headTags(
+      { title: 'T', description: 'D', path: '/learn/testing/api-testing', image: '/og/api-testing-en.jpg', breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'API', path: '/learn/testing/api-testing' }] },
+      ORIGIN,
+    );
+    expect(tags.filter((t) => t.tag === 'link')).toEqual([{ tag: 'link', rel: 'canonical', href: `${ORIGIN}/learn/testing/api-testing` }]);
     expect(tags).toContainEqual({ tag: 'meta', attr: 'property', key: 'og:image', content: `${ORIGIN}/og/api-testing-en.jpg` });
+    const ld = tags.find((t) => t.tag === 'script');
+    expect(ld && ld.tag === 'script' && JSON.parse(ld.json)['@type']).toBe('BreadcrumbList');
   });
 
-  it('noindex pages get no canonical or alternates', () => {
-    const tags = headTags({ title: 'T', description: 'D', lang: 'en', noindex: true }, ORIGIN);
+  it('noindex pages get no canonical', () => {
+    const tags = headTags({ title: 'T', description: 'D', path: '/search', noindex: true }, ORIGIN);
     expect(tags.some((t) => t.tag === 'link')).toBe(false);
     expect(tags).toContainEqual({ tag: 'meta', attr: 'name', key: 'robots', content: 'noindex' });
+  });
+
+  it('JSON-LD cannot close its script element', () => {
+    expect(renderTag({ tag: 'script', type: 'application/ld+json', json: '{"a":"</script>"}' })).not.toContain('</script>"');
   });
 });
 
 describe('prerendered pages', () => {
   const pages = prerenderPages(ORIGIN);
 
-  it('cover the home page and every published lesson, in English only', () => {
-    const published = LESSONS.filter((l) => l.status === 'published');
-    expect(pages).toHaveLength(1 + published.length);
-    expect(pages.map((p) => p.file)).toContain('en/kubernetes-node-failure.html');
-    expect(pages.map((p) => p.file)).toContain('en.html');
-    expect(pages.some((p) => p.lang === 'te')).toBe(false);
+  it('cover home and every lesson at its meaningful URL', () => {
+    const files = pages.map((p) => p.file);
+    expect(files).toContain('index.html');
+    expect(files).toContain('learn/kubernetes/self-healing.html');
+    for (const l of LESSONS) expect(files).toContain(fileForPath(lessonPath(l)));
+    expect(files.some((f) => f.startsWith('en/') || f.startsWith('te/'))).toBe(false);
   });
 
-  it('render title, html lang, one description and noscript content', () => {
-    const page = pages.find((p) => p.path === '/en/load-balancing')!;
+  it('have unique paths, titles and descriptions for indexable pages', () => {
+    const idx = pages.filter((p) => !p.noindex);
+    expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
+    expect(new Set(idx.map((p) => p.title)).size).toBe(idx.length);
+    const descs = idx.map((p) => p.tags.find((t) => t.tag === 'meta' && t.key === 'description'));
+    expect(new Set(descs.map((d) => d && d.tag === 'meta' && d.content)).size).toBe(idx.length);
+  });
+
+  it('render title, one description and noscript content', () => {
+    const page = pages.find((p) => p.path === '/learn/system-design/load-balancing')!;
     const html = renderPage(TEMPLATE, page);
-    expect(html).toContain('<html lang="en">');
     expect(html).not.toContain('<title>Old</title>');
     expect(html.match(/name="description"/g)).toHaveLength(1);
     expect(html).toContain('<noscript><main class="noscript">');
-    expect(html).toContain(`href="${ORIGIN}/en/load-balancing"`);
+    expect(html).toContain(`href="${ORIGIN}/learn/system-design/load-balancing"`);
   });
 
   it('escape text', () => {
@@ -49,18 +65,25 @@ describe('prerendered pages', () => {
     for (const p of pages) expect(p.noscriptHtml).not.toMatch(/<script/i);
   });
 
-  it('the SPA fallback is not indexed', () => {
-    expect(renderFallback(TEMPLATE)).toContain('name="robots" content="noindex,follow"');
+  it('the 404 page is not indexed', () => {
+    expect(renderNotFound(TEMPLATE)).toContain('name="robots" content="noindex"');
   });
 });
 
 describe('sitemap and robots', () => {
-  it('list every prerendered page', () => {
+  it('list only indexable pages', () => {
     const xml = sitemapXml(ORIGIN);
-    expect(xml.match(/<url>/g)).toHaveLength(prerenderPages(ORIGIN).length);
-    expect(xml).toContain(`<loc>${ORIGIN}/en/api-testing</loc>`);
-    expect(xml).not.toContain('/te/');
+    const pages = prerenderPages(ORIGIN);
+    expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
+    expect(xml).toContain(`<loc>${ORIGIN}/learn/testing/api-testing</loc>`);
+    expect(xml).not.toContain(`${ORIGIN}/search<`);
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+  });
+});
+
+describe('legacy redirects', () => {
+  it('every old /en/<lesson> URL redirects permanently to the new lesson URL', () => {
+    for (const l of LESSONS) expect(redirects).toMatch(new RegExp(`^/en/${l.id}\\s+${lessonPath(l)}\\s+301$`, 'm'));
   });
 });
 
@@ -72,10 +95,10 @@ describe('inlineStylesheets', () => {
 });
 
 describe('Cloudflare _headers', () => {
-  it('sets a strict CSP that allows only the given inline style hashes', () => {
+  it('sets a strict CSP that allows only the given inline style hashes and Cloudflare analytics', () => {
     const file = headersFile(['sha256-abc=']);
     expect(file.startsWith('/*\n')).toBe(true);
-    expect(file).toContain("script-src 'self';");
+    expect(file).toMatch(/script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
     expect(file).toContain("style-src 'self' 'sha256-abc=';");
     expect(file).not.toContain('unsafe-inline');
     expect(file).toContain("frame-ancestors 'none'");

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lessonUrl } from './urls';
 import type { DiagramConfig } from '../src/engine/types';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
@@ -29,7 +30,7 @@ export function standardLessonTests(opts: {
 
   test.describe(`${id} standard checks (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${lang}/${id}`);
+      await page.goto(lessonUrl(id));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.title);
     });
 

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-05"
+    "lastReviewed": "2026-12-06"
   },
   "title": "RAG: answers from your own documents",
   "metaDescription": "See how retrieval-augmented generation works: chunks are embedded, the closest ones are retrieved and the model answers from them. Then break it with a stale index.",
@@ -128,5 +128,191 @@
     "break.event.updated": "{n}. HR published a new policy: 24 days. The search index was not updated.",
     "break.event.reindexed": "{n}. Handbook re-indexed: the index now matches the current documents.",
     "break.event.removed": "{n}. The leave policy is no longer in the index (for example a failed ingestion job)."
-  }
+  },
+  "objectives": [
+    "Describe the indexing and question-time steps of retrieval-augmented generation.",
+    "Explain embeddings, chunking and similarity search.",
+    "Identify failure points: bad chunks, poor retrieval and ungrounded answers.",
+    "Evaluate a RAG system by checking retrieval and answers separately."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A company wants an assistant that answers employees' questions about internal policies. A general LLM does not know those policies and, when asked, may invent plausible ones.",
+      "Retraining a model on every policy change is slow and expensive. RAG keeps the model unchanged and instead finds the relevant policy text at question time, so answers can follow the current documents and cite them."
+    ]
+  },
+  "config": {
+    "intro": "A minimal RAG pipeline in Python. Library and model names are examples; the shape is the same in any stack.",
+    "examples": [
+      {
+        "title": "Indexing and retrieval with an open-source embedding model",
+        "language": "python",
+        "code": "from sentence_transformers import SentenceTransformer\nimport numpy as np\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")   # small open-source embedding model\n\nchunks = split_into_chunks(load_policies(), max_tokens=300, overlap=50)\nvectors = model.encode(chunks, normalize_embeddings=True)\n\ndef retrieve(question: str, k: int = 4):\n    q = model.encode([question], normalize_embeddings=True)[0]\n    scores = vectors @ q                      # cosine similarity (vectors are normalised)\n    top = np.argsort(-scores)[:k]\n    return [(chunks[i], float(scores[i])) for i in top]",
+        "explanation": "Chunks and questions are embedded with the same model. With normalised vectors, a dot product equals cosine similarity. A vector database does the same search at scale."
+      },
+      {
+        "title": "A grounded prompt",
+        "language": "text",
+        "code": "Answer the question using only the sources below.\nIf the sources do not contain the answer, say \"I could not find this in the policies.\"\nCite sources as [1], [2].\n\nSources:\n[1] {chunk_1}\n[2] {chunk_2}\n\nQuestion: {question}",
+        "explanation": "The instruction to use only the sources and to admit when the answer is missing reduces invented answers; citations let users check the source."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Chunks so small they lose context, or so large they mix topics.",
+      "fix": "Split on document structure (headings, paragraphs), use a few hundred tokens with overlap, and test retrieval quality on real questions."
+    },
+    {
+      "mistake": "Embedding questions and documents with different models.",
+      "fix": "Use the same embedding model (and version) for both; re-index when you change it."
+    },
+    {
+      "mistake": "Only evaluating final answers.",
+      "fix": "Measure retrieval separately: did the right chunk appear in the top k? Most RAG failures start there."
+    },
+    {
+      "mistake": "Ignoring document permissions.",
+      "fix": "Filter retrieval by the user's access rights so the assistant never quotes documents the user may not read."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The answer is wrong although the right document exists.",
+      "cause": "Retrieval missed it: poor chunking, vocabulary mismatch or too small k.",
+      "check": "Log the retrieved chunks and scores for the question.",
+      "fix": "Add hybrid keyword search, a re-ranker, better chunking or query rewriting."
+    },
+    {
+      "symptom": "The answer includes facts not in any source.",
+      "cause": "The model filled gaps from its training data.",
+      "check": "Compare each claim with the cited chunks.",
+      "fix": "Strengthen grounding instructions, require citations, and add an automated groundedness check."
+    },
+    {
+      "symptom": "Answers quote an outdated policy.",
+      "cause": "The index was not refreshed after documents changed.",
+      "check": "Compare the indexed document version and date with the source.",
+      "fix": "Re-index on document change and store dates as metadata to prefer newer versions."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "AI engineers build and tune RAG pipelines: ingestion, chunking, embeddings, vector stores, retrieval and prompts. They maintain evaluation sets of real questions with expected sources.",
+      "AI quality and QA engineers test RAG assistants for groundedness, citation accuracy, refusal when information is missing, and permission leaks."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "rag-why",
+      "prompt": "What problem does RAG solve?",
+      "options": [
+        "Models are too fast",
+        "Models do not know private or recent documents",
+        "Models cannot write code",
+        "Models need GPUs"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "RAG retrieves relevant text at question time so the model can answer from current, private sources without retraining."
+    },
+    {
+      "id": "rag-embed",
+      "prompt": "What is an embedding?",
+      "options": [
+        "A compressed PDF",
+        "A vector of numbers that represents the meaning of text",
+        "A database password",
+        "A type of prompt"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Similar texts get nearby vectors, which makes similarity search possible."
+    },
+    {
+      "id": "rag-same",
+      "prompt": "Why must questions and chunks use the same embedding model?",
+      "options": [
+        "It is cheaper",
+        "Vectors from different models are not comparable",
+        "Vector databases require it by law",
+        "It makes chunks shorter"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Each model has its own vector space; distances only mean something within one model."
+    },
+    {
+      "id": "rag-debug",
+      "prompt": "A RAG answer is wrong. What should you check first?",
+      "options": [
+        "The GPU temperature",
+        "Which chunks were retrieved for the question",
+        "The font of the documents",
+        "The model's training date only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "If the right text was not retrieved, the model could not use it. Retrieval logs show this immediately."
+    },
+    {
+      "id": "rag-ground",
+      "prompt": "Which practices reduce invented answers? (Select all that apply.)",
+      "options": [
+        "Instructing the model to answer only from sources",
+        "Requiring citations",
+        "Allowing an \"I could not find this\" answer",
+        "Raising temperature"
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Grounding instructions, citations and an explicit way to say \"not found\" all reduce fabrication. Higher temperature increases variety, not accuracy."
+    }
+  ],
+  "assignment": {
+    "task": "Build a tiny RAG evaluation set for documents you know.",
+    "steps": [
+      "Pick 5 short documents (for example, help pages of a product you use) and split them into chunks.",
+      "Write 10 questions and note which chunk should answer each.",
+      "Use the lesson simulation or a local script to retrieve the top 3 chunks for each question and record whether the right chunk appears.",
+      "Change the chunk size once and compare the retrieval hit rate."
+    ],
+    "doneWhen": [
+      "You have a hit rate (questions with the right chunk in the top 3) for two chunk sizes.",
+      "You can explain one retrieval failure and how you would fix it."
+    ]
+  },
+  "summary": [
+    "RAG retrieves relevant chunks at question time and adds them to the prompt.",
+    "Embeddings turn text into vectors; similarity search finds the closest chunks.",
+    "Most failures come from chunking and retrieval, so evaluate retrieval separately.",
+    "Grounding instructions and citations make answers checkable."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Vectors with a few dimensions and a handful of chunks.",
+      "reality": "Embeddings have hundreds to thousands of dimensions, and vector databases use approximate nearest-neighbour indexes (such as HNSW) over millions of chunks."
+    }
+  ],
+  "references": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "title": "Sentence Transformers documentation",
+      "url": "https://www.sbert.net/"
+    },
+    {
+      "title": "pgvector: open-source vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector"
+    }
+  ]
 }
