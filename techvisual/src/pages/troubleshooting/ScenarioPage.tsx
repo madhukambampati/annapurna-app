@@ -1,0 +1,226 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Terminal } from '../../components/Terminal';
+import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
+import { findScenario, scenarioPath } from '../../data/scenarios';
+import { findTopic } from '../../data/topics';
+import { itemKey } from '../../data/types';
+import { useI18n } from '../../i18n/useI18n';
+import { findLesson, lessonPath } from '../../lessons/registry';
+import { useDocumentHead } from '../../lib/useDocumentHead';
+import { solveScenario, visit } from '../../platform/progress/model';
+import { useProgress, useProgressUpdate } from '../../platform/progress/store';
+import { availableCommands, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
+import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
+import { pageTitle } from '../../seo/meta';
+import NotFoundPage from '../NotFoundPage';
+
+export default function ScenarioPage() {
+  const { scenarioId } = useParams();
+  const s = findScenario(scenarioId);
+  if (!s) return <NotFoundPage />;
+  return <ScenarioView key={s.id} s={s} />;
+}
+
+function ScenarioView({ s }: { s: Scenario }) {
+  const { t } = useI18n();
+  const progress = useProgress();
+  const update = useProgressUpdate();
+  const [attempt, setAttempt] = useState<Attempt>(newAttempt);
+  const [seen, setSeen] = useState<number[]>([]);
+  const [term, setTerm] = useState<TerminalState>(() =>
+    emptyTerminal(['Simulated incident terminal. Outputs are fixed for this scenario; nothing runs on a real machine.', 'Type "help" to list the commands that return output.']),
+  );
+  const debriefRef = useRef<HTMLHeadingElement>(null);
+  const topic = findTopic(s.topic);
+  const crumbs = [
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.troubleshooting'), path: '/troubleshooting' },
+    { name: s.title, path: scenarioPath(s) },
+  ];
+  useDocumentHead({ title: pageTitle(s.title, t('site.name')), description: s.summary, path: scenarioPath(s), breadcrumbs: crumbs });
+  useEffect(() => update((p) => visit(p, itemKey('scenario', s.id), new Date())), [s.id, update]);
+
+  const handler = useMemo(() => scenarioHandler(s, (i) => setSeen((xs) => (xs.includes(i) ? xs : [...xs, i]))), [s]);
+  const solvedBefore = progress.scenarios[s.id];
+
+  const onChoose = (index: number) => {
+    const next = choose(s, attempt, index);
+    setAttempt(next);
+    if (next.stage === 'solved' && attempt.stage !== 'solved') {
+      update((p) => solveScenario(p, s.id, next.hintsShown, next.wrong, new Date()));
+      requestAnimationFrame(() => debriefRef.current?.focus());
+    }
+  };
+
+  const restart = () => {
+    setAttempt(newAttempt());
+    setSeen([]);
+    setTerm(emptyTerminal(['Scenario restarted. Type "help" to list the commands.']));
+  };
+
+  return (
+    <article className="scenario" data-testid="scenario-page" data-scenario={s.id}>
+      <PageHeader title={s.title} eyebrow={`Troubleshooting · ${topic?.name ?? ''}`} crumbs={crumbs} intro={<p>{s.summary}</p>}>
+        <div className="lesson__meta">
+          <LevelBadge level={s.level} />
+          <Minutes minutes={s.minutes} />
+          {solvedBefore && <span className="meta-chip">Solved before</span>}
+          <BookmarkButton itemKey={itemKey('scenario', s.id)} label={s.title} />
+        </div>
+      </PageHeader>
+
+      <section aria-labelledby="alert-heading" className="alert-box" data-testid="scenario-alert">
+        <h2 id="alert-heading">The alert</h2>
+        {s.alert.map((a) => <p key={a}>{a}</p>)}
+      </section>
+
+      <section aria-labelledby="investigate-heading">
+        <h2 id="investigate-heading">1. Investigate</h2>
+        <p>
+          Run commands to collect evidence. The terminal knows the commands an engineer would typically run for this incident; type <code>help</code> to see them, or tap a suggestion.
+        </p>
+        <Terminal
+          state={term}
+          prompt={s.prompt}
+          label="Simulated incident terminal"
+          suggestions={availableCommands(s)}
+          onRun={(line) => setTerm((st) => runLine(st, line, handler, s.prompt))}
+        />
+        <p className="small muted" data-testid="evidence-count">
+          Evidence collected: {seen.length} of {s.evidence.length} commands
+        </p>
+      </section>
+
+      <section aria-labelledby="hints-heading">
+        <h2 id="hints-heading">Hints</h2>
+        {attempt.hintsShown > 0 && (
+          <ol className="hint-list" data-testid="hints">
+            {s.hints.slice(0, attempt.hintsShown).map((h) => (
+              <li key={h} className="hint">{h}</li>
+            ))}
+          </ol>
+        )}
+        {attempt.hintsShown < s.hints.length && attempt.stage !== 'solved' ? (
+          <button type="button" className="btn" onClick={() => setAttempt((a) => showHint(s, a))} data-testid="show-hint">
+            {attempt.hintsShown === 0 ? 'Show a hint' : 'Show another hint'} ({attempt.hintsShown} of {s.hints.length} used)
+          </button>
+        ) : (
+          attempt.hintsShown === 0 && <p className="muted">No hints used.</p>
+        )}
+      </section>
+
+      <ChoiceStep
+        id="root-cause"
+        title="2. What is the root cause?"
+        choices={s.rootCause}
+        tried={attempt.tried.rootCause}
+        active={attempt.stage === 'rootCause'}
+        onChoose={onChoose}
+      />
+      {attempt.stage !== 'rootCause' && (
+        <ChoiceStep id="fix" title="3. What is the right fix?" choices={s.fix} tried={attempt.tried.fix} active={attempt.stage === 'fix'} onChoose={onChoose} />
+      )}
+
+      {attempt.stage === 'solved' && (
+        <section aria-labelledby="debrief-heading" className="debrief" data-testid="debrief">
+          <h2 id="debrief-heading" tabIndex={-1} ref={debriefRef}>
+            Solved: debrief
+          </h2>
+          <p data-testid="solve-stats">
+            {attempt.wrong === 0 ? 'No wrong answers' : `${attempt.wrong} wrong answer${attempt.wrong === 1 ? '' : 's'}`} · {attempt.hintsShown} hint
+            {attempt.hintsShown === 1 ? '' : 's'} used
+          </p>
+          <h3>What happened</h3>
+          {s.explanation.map((p) => <p key={p}>{p}</p>)}
+          <h3>Key evidence</h3>
+          <ul>
+            {s.evidence.filter((e) => e.key).map((e) => {
+              const c = Array.isArray(e.cmd) ? e.cmd[0]! : e.cmd;
+              return (
+                <li key={c}>
+                  <code>{c}</code>
+                </li>
+              );
+            })}
+          </ul>
+          <h3>How to prevent it</h3>
+          <ul>{s.prevention.map((p) => <li key={p}>{p}</li>)}</ul>
+          {s.lessons.length > 0 && (
+            <>
+              <h3>Related lessons</h3>
+              <ul className="link-list">
+                {s.lessons.map((id) => {
+                  const l = findLesson(id)!;
+                  return (
+                    <li key={id}>
+                      <Link to={lessonPath(l)}>{l.title}</Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          <p>
+            <button type="button" className="btn" onClick={restart} data-testid="restart">
+              Try it again
+            </button>{' '}
+            <Link to="/troubleshooting" className="btn btn--primary">
+              More scenarios
+            </Link>
+          </p>
+        </section>
+      )}
+      <p className="small muted">This incident is fictional. Names, hosts, numbers and outputs were written for teaching and simplified where needed.</p>
+    </article>
+  );
+}
+
+function ChoiceStep({
+  id, title, choices, tried, active, onChoose,
+}: {
+  id: string;
+  title: string;
+  choices: readonly Choice[];
+  tried: readonly number[];
+  active: boolean;
+  onChoose: (index: number) => void;
+}) {
+  const last = tried[tried.length - 1];
+  const lastChoice = last === undefined ? undefined : choices[last];
+  return (
+    <section aria-labelledby={`${id}-heading`} data-testid={`step-${id}`}>
+      <h2 id={`${id}-heading`}>{title}</h2>
+      <ul className="choice-list">
+        {choices.map((c, i) => {
+          const wasTried = tried.includes(i);
+          const state = wasTried ? (c.correct ? 'correct' : 'wrong') : '';
+          return (
+            <li key={c.text}>
+              <button
+                type="button"
+                className={`choice${state ? ` choice--${state}` : ''}`}
+                disabled={!active || wasTried}
+                onClick={() => onChoose(i)}
+                data-testid={`${id}-choice-${i}`}
+                data-correct={wasTried ? String(!!c.correct) : undefined}
+              >
+                {wasTried && <span className="choice__mark" aria-hidden="true">{c.correct ? '✓ ' : '✗ '}</span>}
+                {c.text}
+                {wasTried && <span className="visually-hidden">{c.correct ? ' (correct)' : ' (not correct)'}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div aria-live="polite" data-testid={`${id}-feedback`}>
+        {lastChoice && (
+          <p className={`choice-feedback choice-feedback--${lastChoice.correct ? 'correct' : 'wrong'}`}>
+            {!lastChoice.correct && <strong>Not quite. </strong>}
+            {lastChoice.feedback}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

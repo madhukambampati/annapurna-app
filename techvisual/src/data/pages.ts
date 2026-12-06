@@ -57,3 +57,10 @@ export const LABS_PAGE: PageCopy = {
   intro:
     'Labs give you a simulated environment and a terminal. You complete realistic tasks, see the system react, and can break things without consequences. Everything runs in your browser; no real servers or accounts are involved.',
 };
+
+export const TROUBLESHOOTING_PAGE: PageCopy = {
+  title: 'Production troubleshooting',
+  description: 'Free, realistic incident scenarios: read the alert, investigate in a simulated terminal, find the root cause and choose the fix. Kubernetes, Linux, networking, databases, Kafka, CI/CD, APIs and AI.',
+  intro:
+    'Each scenario is a realistic incident. You get the alert, run commands in a simulated terminal to gather evidence, then decide on the root cause and the fix. Hints are there when you are stuck, and the debrief explains what happened and how to prevent it.',
+};

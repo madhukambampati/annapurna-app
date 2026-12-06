@@ -13,6 +13,8 @@ const CareerPathPage = lazy(() => import('./pages/careers/CareerPathPage'));
 const VisualLearningPage = lazy(() => import('./pages/VisualLearningPage'));
 const LabsPage = lazy(() => import('./pages/labs/LabsPage'));
 const LabPage = lazy(() => import('./pages/labs/LabPage'));
+const TroubleshootingPage = lazy(() => import('./pages/troubleshooting/TroubleshootingPage'));
+const ScenarioPage = lazy(() => import('./pages/troubleshooting/ScenarioPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
@@ -30,6 +32,8 @@ export default function App() {
           <Route path="visual-learning" element={<VisualLearningPage />} />
           <Route path="labs" element={<LabsPage />} />
           <Route path="labs/:labId" element={<LabPage />} />
+          <Route path="troubleshooting" element={<TroubleshootingPage />} />
+          <Route path="troubleshooting/:scenarioId" element={<ScenarioPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
           <Route path="*" element={<NotFoundPage />} />

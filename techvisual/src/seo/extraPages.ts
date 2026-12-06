@@ -1,5 +1,7 @@
 import { LABS, labPath, PLANNED_LABS } from '../data/labs';
-import { LABS_PAGE } from '../data/pages';
+import { LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { SCENARIOS, scenarioPath } from '../data/scenarios';
+import { TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
 import { pageTitle } from './meta';
 import { h, wrap, type SitePage } from './sitePages';
@@ -29,7 +31,29 @@ function labPages(): SitePage[] {
   ];
 }
 
+function scenarioPages(): SitePage[] {
+  const crumbs = [HOME, { name: ui['nav.troubleshooting'], path: '/troubleshooting' }];
+  const topics = TOPICS.filter((t) => SCENARIOS.some((s) => s.topic === t.id));
+  return [
+    {
+      head: { title: pageTitle(TROUBLESHOOTING_PAGE.title, SITE), description: TROUBLESHOOTING_PAGE.description, path: '/troubleshooting', breadcrumbs: crumbs },
+      noscript: wrap(
+        crumbs,
+        h.h1(TROUBLESHOOTING_PAGE.title) + h.p(TROUBLESHOOTING_PAGE.intro) +
+          topics.map((t) => h.h2(t.name) + h.links(SCENARIOS.filter((s) => s.topic === t.id).map((s) => ({ href: scenarioPath(s), text: s.title, note: s.summary })))).join(''),
+      ),
+    },
+    ...SCENARIOS.map((s) => {
+      const c = [...crumbs, { name: s.title, path: scenarioPath(s) }];
+      return {
+        head: { title: pageTitle(s.title, SITE), description: s.summary, path: scenarioPath(s), breadcrumbs: c },
+        noscript: wrap(c, h.h1(s.title) + h.p(s.summary) + h.h2('The alert') + h.ps(s.alert)),
+      };
+    }),
+  ];
+}
+
 /** Routes for the practice and career sections (labs, scenarios, projects, …). */
 export function EXTRA_PAGES(): SitePage[] {
-  return [...labPages()];
+  return [...labPages(), ...scenarioPages()];
 }

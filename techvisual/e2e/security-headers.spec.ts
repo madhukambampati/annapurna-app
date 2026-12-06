@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test';
 const headers = readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
 const csp = headers.match(/Content-Security-Policy: (.+)/)?.[1];
 
-const PAGES = ['/', '/career-paths/devops', '/learn', '/labs/kubernetes-cluster', ...['load-balancing', 'open-a-website', 'docker-image-vs-container', 'kubernetes-node-failure', 'api-testing', 'hashing', 'rag'].map(lessonUrl)];
+const PAGES = ['/', '/career-paths/devops', '/learn', '/labs/kubernetes-cluster', '/troubleshooting/crashloopbackoff', ...['load-balancing', 'open-a-website', 'docker-image-vs-container', 'kubernetes-node-failure', 'api-testing', 'hashing', 'rag'].map(lessonUrl)];
 
 test.describe('Content-Security-Policy from _headers', () => {
   test.skip(({ isMobile }) => isMobile, 'runs once');

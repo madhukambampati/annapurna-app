@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+test.describe('Troubleshooting scenarios', () => {
+  test('index lists scenarios grouped by topic', async ({ page }) => {
+    await page.goto('/troubleshooting');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Production troubleshooting');
+    await expect(page.getByTestId('scenario-progress')).toContainText('0 of 32');
+    await expect(page.getByTestId('scenarios-kubernetes').getByRole('listitem')).toHaveCount(6);
+    await expectNoA11yViolations(page);
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('investigate, use a hint, answer and see the debrief', async ({ page }) => {
+    await page.goto('/troubleshooting/crashloopbackoff');
+    await expect(page.getByTestId('scenario-alert')).toBeVisible();
+
+    await page.getByTestId('terminal-input').fill('help');
+    await page.getByTestId('terminal-input').press('Enter');
+    await expect(page.getByTestId('terminal-output')).toContainText('Commands that return output');
+    await page.getByTestId('terminal-input').fill('rm -rf /');
+    await page.getByTestId('terminal-input').press('Enter');
+    await expect(page.getByTestId('terminal-output')).toContainText('no output for this command');
+
+    await page.getByTestId('show-hint').click();
+    await expect(page.getByTestId('hints').getByRole('listitem')).toHaveCount(1);
+
+    // A wrong root cause gives feedback and stays on the step.
+    const wrong = page.locator('[data-testid^="root-cause-choice-"]');
+    const count = await wrong.count();
+    let rightIndex = -1;
+    for (let i = 0; i < count; i++) {
+      await page.getByTestId(`root-cause-choice-${i}`).click();
+      if ((await page.getByTestId(`root-cause-choice-${i}`).getAttribute('data-correct')) === 'true') {
+        rightIndex = i;
+        break;
+      }
+      await expect(page.getByTestId('root-cause-feedback')).toContainText('Not quite.');
+    }
+    expect(rightIndex).toBeGreaterThanOrEqual(0);
+
+    const fixes = page.locator('[data-testid^="fix-choice-"]');
+    for (let i = 0; i < (await fixes.count()); i++) {
+      await page.getByTestId(`fix-choice-${i}`).click();
+      if ((await page.getByTestId(`fix-choice-${i}`).getAttribute('data-correct')) === 'true') break;
+    }
+    await expect(page.getByTestId('debrief')).toBeVisible();
+    await expect(page.getByTestId('solve-stats')).toContainText('1 hint used');
+    await expectNoA11yViolations(page);
+    await expectNoHorizontalOverflow(page);
+
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
+    expect(saved.scenarios.crashloopbackoff.hintsUsed).toBe(1);
+
+    await page.goto('/troubleshooting');
+    await expect(page.getByTestId('scenario-progress')).toContainText('1 of 32');
+  });
+
+  test('suggestion chips run evidence commands', async ({ page }) => {
+    await page.goto('/troubleshooting/disk-full');
+    await page.getByTestId('terminal-input').fill('df -h');
+    await page.getByTestId('terminal-input').press('Enter');
+    await expect(page.getByTestId('evidence-count')).toContainText(/Evidence collected: [1-9]/);
+  });
+
+  test('unknown scenario is a 404 page', async ({ page }) => {
+    await page.goto('/troubleshooting/does-not-exist');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/not found/i);
+  });
+});
