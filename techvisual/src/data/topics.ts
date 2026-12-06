@@ -66,14 +66,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Software testing & QA',
     domain: 'software',
     summary: 'How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.',
-    planned: [p('Test case design techniques'), p('Defect lifecycle and bug reports'), p('Playwright and the Page Object Model', 'intermediate'), p('Flaky test debugging', 'intermediate'), p('Testing LLM and RAG applications', 'advanced')],
+    planned: [p('Test case design techniques'), p('Defect lifecycle and bug reports'), p('Playwright and the Page Object Model', 'intermediate'), p('Testing LLM and RAG applications', 'advanced')],
   },
   {
     id: 'apis',
     name: 'APIs & microservices',
     domain: 'software',
     summary: 'How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.',
-    planned: [p('HTTP methods, status codes and headers'), p('Authentication: API keys, OAuth and JWT', 'intermediate'), p('REST vs GraphQL vs gRPC', 'intermediate'), p('Retries, idempotency and circuit breakers', 'advanced')],
+    planned: [p('HTTP methods, status codes and headers'), p('Authentication: API keys, OAuth and JWT', 'intermediate'), p('REST vs GraphQL vs gRPC', 'intermediate')],
   },
   {
     id: 'system-design',
@@ -94,14 +94,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Kubernetes',
     domain: 'infrastructure',
     summary: 'Run containers across many machines with automatic scheduling, scaling, healing and rollouts.',
-    planned: [p('Pods, Deployments and ReplicaSets'), p('Services and Ingress', 'intermediate'), p('Horizontal Pod Autoscaler', 'advanced'), p('RBAC and network policies', 'advanced')],
+    planned: [p('Pods, Deployments and ReplicaSets'), p('Services and Ingress', 'intermediate'), p('RBAC and network policies', 'advanced')],
   },
   {
     id: 'cloud',
     name: 'Cloud computing',
     domain: 'infrastructure',
     summary: 'Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.',
-    planned: [p('Regions and availability zones'), p('Virtual networks, subnets and security groups'), p('Identity and access management', 'intermediate'), p('Object, block and file storage'), p('High availability and disaster recovery', 'advanced'), p('Cloud cost optimisation', 'intermediate')],
+    planned: [p('Virtual networks, subnets and security groups'), p('Identity and access management', 'intermediate'), p('Object, block and file storage'), p('High availability and disaster recovery', 'advanced'), p('Cloud cost optimisation', 'intermediate')],
   },
   {
     id: 'iac',
@@ -143,7 +143,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'AI & Agentic AI',
     domain: 'ai',
     summary: 'How large language models generate text, how RAG grounds them in your data, and how agents use tools.',
-    planned: [p('Tokenization and embeddings'), p('Attention and transformers', 'intermediate'), p('Prompt engineering and structured output', 'intermediate'), p('Evaluating LLM applications', 'advanced'), p('Model Context Protocol', 'advanced'), p('Guardrails and AI security', 'advanced')],
+    planned: [p('Tokenization and embeddings'), p('Attention and transformers', 'intermediate'), p('Evaluating LLM applications', 'advanced'), p('Model Context Protocol', 'advanced'), p('Guardrails and AI security', 'advanced')],
   },
   {
     id: 'security',

@@ -13,6 +13,21 @@ import rollingUpdatesEn from '../content/rolling-updates/en.json' with { type: '
 import * as canaryReleases from '../src/lessons/canary-releases/sim';
 import { diagram as canaryReleasesDiagram } from '../src/lessons/canary-releases/diagram';
 import canaryReleasesEn from '../content/canary-releases/en.json' with { type: 'json' };
+import * as flakyTests from '../src/lessons/flaky-tests/sim';
+import { diagram as flakyTestsDiagram } from '../src/lessons/flaky-tests/diagram';
+import flakyTestsEn from '../content/flaky-tests/en.json' with { type: 'json' };
+import * as structuredOutput from '../src/lessons/structured-output/sim';
+import { diagram as structuredOutputDiagram } from '../src/lessons/structured-output/diagram';
+import structuredOutputEn from '../content/structured-output/en.json' with { type: 'json' };
+import * as retriesCircuitBreakers from '../src/lessons/retries-circuit-breakers/sim';
+import { diagram as retriesCircuitBreakersDiagram } from '../src/lessons/retries-circuit-breakers/diagram';
+import retriesCircuitBreakersEn from '../content/retries-circuit-breakers/en.json' with { type: 'json' };
+import * as regionsAvailabilityZones from '../src/lessons/regions-availability-zones/sim';
+import { diagram as regionsAvailabilityZonesDiagram } from '../src/lessons/regions-availability-zones/diagram';
+import regionsAvailabilityZonesEn from '../content/regions-availability-zones/en.json' with { type: 'json' };
+import * as horizontalPodAutoscaler from '../src/lessons/horizontal-pod-autoscaler/sim';
+import { diagram as horizontalPodAutoscalerDiagram } from '../src/lessons/horizontal-pod-autoscaler/diagram';
+import horizontalPodAutoscalerEn from '../content/horizontal-pod-autoscaler/en.json' with { type: 'json' };
 
 export interface ModelLessonCase {
   id: string;
@@ -26,4 +41,9 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'probes-requests-limits', content: probesRequestsLimitsEn, diagram: probesRequestsLimitsDiagram, panels: [probesRequestsLimits.EXPERIMENT, probesRequestsLimits.BREAK_IT] },
   { id: 'rolling-updates', content: rollingUpdatesEn, diagram: rollingUpdatesDiagram, panels: [rollingUpdates.EXPERIMENT, rollingUpdates.BREAK_IT] },
   { id: 'canary-releases', content: canaryReleasesEn, diagram: canaryReleasesDiagram, panels: [canaryReleases.EXPERIMENT, canaryReleases.BREAK_IT] },
+  { id: 'flaky-tests', content: flakyTestsEn, diagram: flakyTestsDiagram, panels: [flakyTests.EXPERIMENT, flakyTests.BREAK_IT] },
+  { id: 'structured-output', content: structuredOutputEn, diagram: structuredOutputDiagram, panels: [structuredOutput.EXPERIMENT, structuredOutput.BREAK_IT] },
+  { id: 'retries-circuit-breakers', content: retriesCircuitBreakersEn, diagram: retriesCircuitBreakersDiagram, panels: [retriesCircuitBreakers.EXPERIMENT, retriesCircuitBreakers.BREAK_IT] },
+  { id: 'regions-availability-zones', content: regionsAvailabilityZonesEn, diagram: regionsAvailabilityZonesDiagram, panels: [regionsAvailabilityZones.EXPERIMENT, regionsAvailabilityZones.BREAK_IT] },
+  { id: 'horizontal-pod-autoscaler', content: horizontalPodAutoscalerEn, diagram: horizontalPodAutoscalerDiagram, panels: [horizontalPodAutoscaler.EXPERIMENT, horizontalPodAutoscaler.BREAK_IT] },
 ];

@@ -21,4 +21,9 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'probes-requests-limits': lazy(() => import('./probes-requests-limits/Lesson')),
   'rolling-updates': lazy(() => import('./rolling-updates/Lesson')),
   'canary-releases': lazy(() => import('./canary-releases/Lesson')),
+  'flaky-tests': lazy(() => import('./flaky-tests/Lesson')),
+  'structured-output': lazy(() => import('./structured-output/Lesson')),
+  'retries-circuit-breakers': lazy(() => import('./retries-circuit-breakers/Lesson')),
+  'regions-availability-zones': lazy(() => import('./regions-availability-zones/Lesson')),
+  'horizontal-pod-autoscaler': lazy(() => import('./horizontal-pod-autoscaler/Lesson')),
 };

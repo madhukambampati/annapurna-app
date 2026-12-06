@@ -19,6 +19,7 @@ export type StatusLevel = 'ok' | 'busy' | 'overloaded';
 export interface Metric {
   /** Content key of the label. */
   labelKey: string;
+  /** A number, plain text, or a content key prefixed with "@". */
   value: string | number;
   tone?: Tone;
 }
@@ -68,7 +69,10 @@ export function modelKeys(m: PanelModel): string[] {
   for (const inputs of sampleInputs(m)) {
     const o = m.evaluate(inputs);
     keys.add(o.statusKey);
-    o.metrics.forEach((x) => keys.add(x.labelKey));
+    o.metrics.forEach((x) => {
+      keys.add(x.labelKey);
+      if (typeof x.value === 'string' && x.value.startsWith('@')) keys.add(x.value.slice(1));
+    });
     o.table?.headKeys.forEach((k) => keys.add(k));
     o.table?.rows.forEach((r) => r.cells.forEach((c) => typeof c === 'string' && c.startsWith('@') && keys.add(c.slice(1))));
     o.events?.forEach((e) => keys.add(e.key));

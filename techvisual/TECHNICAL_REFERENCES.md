@@ -109,6 +109,40 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Argo Rollouts documentation: Canary](https://argo-rollouts.readthedocs.io/en/stable/features/canary/)
 - [Google SRE workbook: Canarying releases](https://sre.google/workbook/canarying-releases/)
 
+### Debugging flaky tests (reviewed 2026-12-06)
+
+- [Playwright documentation: Auto-waiting](https://playwright.dev/docs/actionability)
+- [Playwright documentation: Assertions](https://playwright.dev/docs/test-assertions)
+- [Martin Fowler: Eradicating non-determinism in tests](https://martinfowler.com/articles/nonDeterminism.html)
+- [Google Testing Blog: Flaky tests at Google and how we mitigate them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
+
+### Prompt engineering and structured output (reviewed 2026-12-06)
+
+- [Anthropic documentation: Prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
+- [Anthropic documentation: Tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)
+- [OpenAI documentation: Structured outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [OWASP Top 10 for LLM Applications: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+
+### Retries, idempotency and circuit breakers (reviewed 2026-12-06)
+
+- [AWS Builders' Library: Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+- [Stripe API documentation: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
+- [Martin Fowler: CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html)
+- [MDN: HTTP 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)
+
+### Regions and availability zones (reviewed 2026-12-06)
+
+- [AWS documentation: Regions and Availability Zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html)
+- [AWS Well-Architected: Reliability pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html)
+- [Azure documentation: What are availability zones?](https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview)
+- [Google Cloud documentation: Geography and regions](https://cloud.google.com/docs/geography-and-regions)
+
+### Horizontal Pod Autoscaler (reviewed 2026-12-06)
+
+- [Kubernetes documentation: Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
+- [Kubernetes documentation: HorizontalPodAutoscaler walkthrough](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/)
+- [metrics-server on GitHub](https://github.com/kubernetes-sigs/metrics-server)
+
 ## Comparisons
 
 ### Containers vs virtual machines

@@ -56,7 +56,7 @@ export function ModelPanel({ model, text, onInteract }: PanelProps & { model: Pa
           {o.metrics.map((m) => (
             <div key={m.labelKey} className={`model-metric${m.tone ? ` model-metric--${m.tone}` : ''}`}>
               <dt>{text(m.labelKey)}</dt>
-              <dd>{m.value}</dd>
+              <dd>{cell(text, m.value)}</dd>
             </div>
           ))}
         </dl>

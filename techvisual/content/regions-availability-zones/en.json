@@ -1,0 +1,188 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Regions and availability zones",
+  "metaDescription": "Place servers across cloud availability zones and regions, fail an instance, a zone or a region, and find the hidden single points of failure.",
+  "objectives": [
+    "Explain what regions and availability zones are and what failures each protects against.",
+    "Size a multi-zone deployment so it survives the loss of one zone.",
+    "Weigh the cost and complexity of multi-region designs.",
+    "Find single points of failure outside the application tier: databases, NAT and load balancers."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Data centres lose power, networks get cut and cooling fails. If every server and database runs in one building, one such event takes the whole service offline, however many servers there are.",
+      "Cloud providers group data centres into availability zones, which are physically separate, and zones into regions, which are geographically far apart. Spreading a system across zones survives a building failure; across regions survives a regional disaster, at higher cost."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A bakery chain keeps its ovens in three separate buildings across one city (zones). A fire in one building leaves two still baking, and they are close enough to share deliveries quickly. A citywide blackout still stops all three.",
+      "A second set of bakeries in another city (a second region) survives the blackout, but stocking it with fresh dough every hour is expensive and slower."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A region is a geographic area, such as eu-west-1 (Ireland). Each region contains several availability zones: one or more data centres with independent power, cooling and networking, a few kilometres apart and linked by fast, low-latency connections. Most services are regional and you choose zones for zonal resources such as virtual machines and subnets.",
+      "To survive a zone failure, run instances in at least two (usually three) zones behind a load balancer that health-checks them. Spreading alone is not enough: if the app needs 6 instances and runs 2 per zone in 3 zones, losing a zone leaves 4. Over-provisioning to 3 per zone (N+1) keeps full capacity; autoscaling can also replace lost capacity, but takes minutes and depends on spare capacity in the remaining zones.",
+      "Everything in the request path must be multi-zone too. A database without a standby in another zone, a single NAT gateway or a load balancer enabled in one subnet becomes the real single point of failure. Managed databases offer Multi-AZ standbys with synchronous replication and automatic failover in about a minute.",
+      "Regions protect against region-wide failures and serve users closer to them, but data must be replicated across long distances, usually asynchronously, which means some recent writes can be lost on failover. Choose based on the required recovery time (RTO) and data loss tolerance (RPO), and on cost."
+    ],
+    "points": [
+      "Zone: separate data centre(s) in one region, close and fast to reach.",
+      "Region: far away, protects against regional events; replication is slower.",
+      "Run at least two, preferably three, zones, sized to survive losing one.",
+      "Check databases, NAT, load balancers and queues for single-zone parts."
+    ]
+  },
+  "experiment": {
+    "intro": "An app needs 6 instances at peak; each costs about $70 a month. Choose how many zones and regions it runs in, whether to add spare capacity to survive a zone, and what fails. The table shows where instances run and which are lost."
+  },
+  "breakIt": {
+    "intro": "The app servers already run in three zones. Some other parts do not. Fail zone a, then make the load balancer, database and NAT gateways multi-zone one at a time until the service survives."
+  },
+  "config": {
+    "intro": "Multi-zone placement in Terraform for AWS. Names and sizes are examples; Azure and Google Cloud have the same concepts (availability zones and regions).",
+    "examples": [
+      {
+        "title": "An Auto Scaling group across three zones, sized for N+1",
+        "language": "hcl",
+        "code": "resource \"aws_autoscaling_group\" \"web\" {\n  name                = \"web\"\n  vpc_zone_identifier = [aws_subnet.private_a.id, aws_subnet.private_b.id, aws_subnet.private_c.id]\n  min_size            = 9      # 3 per zone: lose one zone, keep 6\n  max_size            = 15\n  desired_capacity    = 9\n  target_group_arns   = [aws_lb_target_group.web.arn]\n  health_check_type   = \"ELB\"\n  launch_template {\n    id      = aws_launch_template.web.id\n    version = \"$Latest\"\n  }\n}",
+        "explanation": "Instances are spread evenly across the three private subnets, one per zone. The load balancer's health checks replace unhealthy instances."
+      },
+      {
+        "title": "A Multi-AZ database and one NAT gateway per zone",
+        "language": "hcl",
+        "code": "resource \"aws_db_instance\" \"main\" {\n  engine         = \"postgres\"\n  instance_class = \"db.t4g.medium\"\n  multi_az       = true            # synchronous standby in another zone\n  # ...\n}\n\nresource \"aws_nat_gateway\" \"per_zone\" {\n  for_each      = { a = aws_subnet.public_a.id, b = aws_subnet.public_b.id, c = aws_subnet.public_c.id }\n  subnet_id     = each.value\n  allocation_id = aws_eip.nat[each.key].id\n}",
+        "explanation": "multi_az keeps a standby in another zone that takes over automatically. One NAT gateway per zone, with each zone's route table pointing at its own, means losing a zone does not cut off outbound internet for the others."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Spreading instances across zones but sizing for normal load only.", "fix": "Size so the remaining zones can carry peak load (N+1), or rely on autoscaling only if you have tested how long it takes." },
+    { "mistake": "A single-zone database behind a multi-zone app.", "fix": "Use a Multi-AZ managed database or a replicated cluster across zones." },
+    { "mistake": "One NAT gateway for all private subnets.", "fix": "Create one per zone and route each zone through its own." },
+    { "mistake": "Going multi-region before multi-zone works.", "fix": "Multi-zone handles the common failures cheaply. Add regions when RTO, RPO or data residency require it." }
+  ],
+  "troubleshooting": [
+    { "symptom": "A zone outage took down the whole service although instances ran in three zones.", "cause": "Another component in the request path was single-zone.", "check": "Draw the request path and list each component's zones: load balancer subnets, database, cache, NAT, queues.", "fix": "Make each of them multi-zone, then run a zone failure game day to confirm." },
+    { "symptom": "After a zone failed, latency rose and requests timed out.", "cause": "The remaining zones lacked the capacity for peak traffic.", "check": "CPU and request queue metrics on the surviving instances during the outage.", "fix": "Over-provision for N+1 or tune autoscaling with tested scale-up times." },
+    { "symptom": "Cross-zone data transfer costs are high.", "cause": "Services talk across zones constantly, for example to a database in another zone or via cross-zone load balancing.", "check": "The cloud bill's inter-AZ data transfer line and traffic flows.", "fix": "Prefer zone-local routing where possible and keep chatty services together, without giving up redundancy." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Cloud engineers and architects decide placement for each component, write it in infrastructure code and review designs for single points of failure. They also estimate costs and justify multi-region designs against RTO and RPO targets.",
+      "SREs run game days that simulate a zone failure, and QA and performance engineers check that remaining zones handle peak load."
+    ]
+  },
+  "interview": [
+    { "question": "What is the difference between a region and an availability zone?", "answer": "A region is a separate geographic area. An availability zone is one or more isolated data centres within a region, with independent power and networking, connected to the other zones by low-latency links. Zones protect against data centre failures; regions against regional ones." },
+    { "question": "How do you design an application to survive a zone failure?", "answer": "Run instances in at least two or three zones behind a health-checked load balancer, size them so the remaining zones can carry peak load, and make every other component in the path multi-zone: database standby, NAT, caches and queues. Then test it." },
+    { "question": "When would you use multiple regions?", "answer": "When the service must survive a regional outage within a short RTO, when users are spread across continents and need low latency, or for data residency. It costs more and adds complexity, especially for replicating data consistently." },
+    { "question": "What are RTO and RPO?", "answer": "Recovery time objective is how long the service may be down. Recovery point objective is how much recent data may be lost, measured in time. They drive the choice between backups, warm standbys and active-active designs." },
+    { "question": "Why is a single NAT gateway a risk?", "answer": "Instances in private subnets of every zone send outbound traffic through it. If its zone fails, the instances in healthy zones lose outbound internet access, so calls to external APIs fail." }
+  ],
+  "quiz": [
+    { "id": "az-what", "prompt": "What is an availability zone?", "options": ["A country", "An isolated data centre group within a region", "A virtual machine", "A pricing tier"], "correct": [1], "explanation": "Zones are physically separate parts of one region." },
+    { "id": "az-size", "prompt": "An app needs 6 instances and runs in 3 zones. How many per zone to keep full capacity after losing a zone?", "options": ["2", "3", "6", "1"], "correct": [1], "explanation": "Two remaining zones × 3 = 6 instances." },
+    { "id": "az-spof", "prompt": "Instances run in 3 zones but the database is in zone a only. Zone a fails. What happens?", "options": ["Nothing", "The app is down because it cannot reach its database", "Only one third fails", "The database moves automatically"], "correct": [1], "explanation": "The database is the single point of failure." },
+    { "id": "az-region", "prompt": "Which failure does running in three zones of one region not protect against?", "options": ["A failed instance", "A data centre fire", "A region-wide outage", "A failed disk"], "correct": [2], "explanation": "Only a second region protects against a regional outage." },
+    { "id": "az-rpo", "prompt": "What does RPO measure?", "options": ["Time to recover", "How much recent data may be lost", "Cost per region", "Number of zones"], "correct": [1], "explanation": "Recovery point objective is the tolerated data loss window." }
+  ],
+  "assignment": {
+    "task": "Review a design for zone failures.",
+    "steps": [
+      "Draw the request path of an application you know, or the example in this lesson, from user to database.",
+      "Write down the zone of every component, including load balancer subnets, NAT gateways, caches and queues.",
+      "For each component, describe what happens when zone a fails.",
+      "Propose changes and estimate the extra monthly cost.",
+      "Decide whether the system needs a second region, using a stated RTO and RPO."
+    ],
+    "doneWhen": [
+      "No component in the path depends on a single zone, or the risk is written down and accepted.",
+      "Capacity after losing a zone is enough for peak load.",
+      "The multi-region decision is justified with RTO, RPO and cost."
+    ]
+  },
+  "summary": [
+    "Zones are isolated data centres within a region; regions are far apart.",
+    "Run in several zones and size the rest to carry peak load when one fails.",
+    "Every component in the path must be multi-zone, not only the servers.",
+    "Multi-region protects against regional outages at a higher cost; decide with RTO and RPO."
+  ],
+  "simplifications": [
+    { "simplified": "Zones fail completely and instantly, and capacity is counted in whole instances.", "reality": "Many outages are partial (one service or one rack) or gradual, and capacity depends on CPU, memory and request mix." },
+    { "simplified": "A second region is a full, ready copy.", "reality": "Multi-region designs range from backups and pilot lights to warm standbys and active-active, each with different cost, RTO and RPO." }
+  ],
+  "references": [
+    { "title": "AWS documentation: Regions and Availability Zones", "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html" },
+    { "title": "AWS Well-Architected: Reliability pillar", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html" },
+    { "title": "Azure documentation: What are availability zones?", "url": "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview" },
+    { "title": "Google Cloud documentation: Geography and regions", "url": "https://cloud.google.com/docs/geography-and-regions" }
+  ],
+  "strings": {
+    "node.users": "users",
+    "node.lb": "load balancer",
+    "node.azA": "zone a",
+    "node.azB": "zone b",
+    "node.azC": "zone c",
+    "node.dbA": "database (zone a)",
+    "node.dbB": "database (zone b)",
+    "note.two": "2 instances",
+    "note.three": "3 instances",
+    "note.primary": "primary",
+    "note.standby": "standby",
+    "note.promoted": "promoted to primary",
+    "note.zoneDown": "zone failed",
+    "note.busy": "running hot",
+    "packet.req": "request",
+    "packet.query": "query",
+    "packet.sync": "sync copy",
+    "step.spread": "The load balancer spreads users' requests over instances in three availability zones of one region.",
+    "step.db": "All instances use the primary database in zone a.",
+    "step.replicate": "Every write is copied synchronously to a standby database in zone b before it is confirmed.",
+    "step.fail": "Zone a loses power. Its instances and the primary database go down.",
+    "step.health": "The load balancer's health checks fail for zone a, so it stops sending traffic there within seconds.",
+    "step.failover": "The managed database promotes the standby in zone b to primary, about a minute later. No confirmed write is lost.",
+    "step.reduced": "Four instances now carry the load of six. They run hot and latency rises.",
+    "step.scale": "Autoscaling launches replacements in zones b and c. Full capacity returns after a few minutes.",
+    "exp.zones": "Availability zones used",
+    "exp.regions": "Regions",
+    "exp.regions.one": "One region",
+    "exp.regions.two": "Two regions (full copy)",
+    "exp.spare": "Add spare capacity to survive one zone (N+1)",
+    "exp.failure": "What fails",
+    "exp.failure.none": "Nothing",
+    "exp.failure.instance": "One instance",
+    "exp.failure.zone": "Zone a",
+    "exp.failure.region": "The whole first region",
+    "exp.m.instances": "Instances running",
+    "exp.m.cost": "Monthly cost",
+    "exp.m.capacity": "Capacity after failure",
+    "exp.col.zone": "Zone",
+    "exp.col.instances": "Instances",
+    "exp.col.state": "State",
+    "exp.running": "running",
+    "exp.failed": "failed",
+    "exp.status.full": "Full capacity: users notice nothing. Cost: ${cost} a month.",
+    "exp.status.degraded": "Degraded: {pct}% of peak capacity remains, so users see slow responses until capacity is replaced.",
+    "exp.status.outage": "Outage: nothing is left to serve users.",
+    "break.zoneFails": "Zone a fails",
+    "break.lbAllZones": "Load balancer enabled in all three zones",
+    "break.dbMultiAz": "Database has a Multi-AZ standby",
+    "break.natPerAz": "One NAT gateway per zone",
+    "break.m.spofs": "Single-zone components",
+    "break.status.ok": "Normal operation. Some components may still be single-zone; fail zone a to find out.",
+    "break.status.survived": "Survived: every component had a copy outside zone a.",
+    "break.status.lbDown": "Outage: the load balancer only lived in zone a, so users cannot reach the healthy instances.",
+    "break.status.dbDown": "Outage: the app servers survived, but the only database was in zone a.",
+    "break.status.egress": "Partial failure: pages load, but calls to external APIs (payments, email) fail.",
+    "break.event.normal": "Requests flow normally through all three zones.",
+    "break.event.appSurvives": "Instances in zones b and c keep running.",
+    "break.event.lb": "The load balancer had nodes only in zone a's subnet; it goes down with the zone.",
+    "break.event.db": "The single database in zone a is gone; every request that needs data fails.",
+    "break.event.dbFailover": "The database standby in zone b is promoted after about a minute.",
+    "break.event.nat": "Private subnets in zones b and c route outbound traffic through the NAT gateway in zone a, which is gone.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}

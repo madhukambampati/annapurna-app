@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **16**. Planned lessons (not built, shown as "Planned" on the site): **80**. Labs: **6** published, **0** planned.
+Published lessons: **21**. Planned lessons (not built, shown as "Planned" on the site): **75**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -50,14 +50,19 @@ How teams find defects before users do: test design, API and UI automation, flak
 Published:
 
 - [How does API testing work?](/learn/testing/api-testing) — beginner, 25 min
+- [Debugging flaky tests](/learn/testing/flaky-test-debugging) — intermediate, 25 min
 
-Planned: Test case design techniques (beginner); Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Flaky test debugging (intermediate); Testing LLM and RAG applications (advanced).
+Planned: Test case design techniques (beginner); Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Testing LLM and RAG applications (advanced).
 
 ### APIs & microservices (`/learn/apis`)
 
 How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.
 
-Planned: HTTP methods, status codes and headers (beginner); Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate); Retries, idempotency and circuit breakers (advanced).
+Published:
+
+- [Retries, idempotency and circuit breakers](/learn/apis/retries-idempotency-and-circuit-breakers) — advanced, 30 min
+
+Planned: HTTP methods, status codes and headers (beginner); Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate).
 
 ### System design (`/learn/system-design`)
 
@@ -90,14 +95,19 @@ Published:
 - [What happens when a Kubernetes node fails?](/learn/kubernetes/self-healing) — intermediate, 30 min
 - [Kubernetes probes, requests and limits](/learn/kubernetes/probes-requests-and-limits) — intermediate, 30 min
 - [Rolling updates and rollbacks](/learn/kubernetes/rolling-updates-and-rollbacks) — intermediate, 25 min
+- [Horizontal Pod Autoscaler](/learn/kubernetes/horizontal-pod-autoscaler) — advanced, 25 min
 
-Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); Horizontal Pod Autoscaler (advanced); RBAC and network policies (advanced).
+Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); RBAC and network policies (advanced).
 
 ### Cloud computing (`/learn/cloud`)
 
 Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.
 
-Planned: Regions and availability zones (beginner); Virtual networks, subnets and security groups (beginner); Identity and access management (intermediate); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
+Published:
+
+- [Regions and availability zones](/learn/cloud/regions-and-availability-zones) — beginner, 25 min
+
+Planned: Virtual networks, subnets and security groups (beginner); Identity and access management (intermediate); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
 
 ### Infrastructure as Code (`/learn/iac`)
 
@@ -150,8 +160,9 @@ Published:
 - [How an LLM writes a reply](/learn/ai/how-llms-work) — beginner, 30 min
 - [RAG: answers from your own documents](/learn/ai/rag) — intermediate, 30 min
 - [The AI agent loop](/learn/ai/agent-loop) — intermediate, 30 min
+- [Prompt engineering and structured output](/learn/ai/prompt-engineering-and-structured-output) — intermediate, 30 min
 
-Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Prompt engineering and structured output (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced); Guardrails and AI security (advanced).
+Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced); Guardrails and AI security (advanced).
 
 ## Security
 

@@ -1,0 +1,196 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "title": "Debugging flaky tests",
+  "metaDescription": "Find why an automated test passes locally and fails on CI: fixed sleeps, shared test data, test order, clocks and retries that hide the real failure rate.",
+  "objectives": [
+    "Define a flaky test and explain why flakiness destroys trust in a suite.",
+    "Identify the common causes: timing, shared data, order dependence, environment and time.",
+    "Replace fixed sleeps with auto-waiting assertions and isolate test data.",
+    "Use retries and quarantine as diagnostics, not as fixes."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A pipeline fails, someone re-runs it, and it passes. After a few weeks the team re-runs every red build by reflex and real bugs slip through, because a red build no longer means anything.",
+      "A flaky test passes and fails on the same code. The cause is almost always in the test or its environment: a race with the application, data shared with another test, a dependency on order or on the clock. Finding the cause means making the failure repeatable."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a smoke alarm that goes off at random. After a few false alarms, people take the battery out, and then a real fire goes unnoticed. A flaky test is that alarm.",
+      "Fixing it is not about pressing snooze (retrying). It is about finding what sets it off: steam from the shower (timing), a neighbour's toast (shared data), or only on Sunday mornings (the clock)."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Timing is the most common cause. A test sleeps for one second and then checks the page. On a laptop the response takes 300 ms, so it passes; on a busy CI runner it takes 2 seconds, so it fails. Modern tools such as Playwright retry assertions until they pass or time out, so the test waits exactly as long as needed.",
+      "Shared state is next. Two tests running in parallel use the same user account; one deletes the address the other is checking. Each test should create its own data, or use unique ids, and clean up after itself.",
+      "Order dependence hides until tests run in a different order or in parallel: a test relies on data that an earlier test created. Running tests in random order exposes it. Time and environment cause the rest: tests that assume a time zone, fail around midnight or month end, or depend on a third-party service.",
+      "Retries make the build green but hide the failure rate. Use them to collect evidence, and track tests that only pass on retry. Quarantine a flaky test with an owner and a deadline, rather than leaving it to fail randomly or deleting it."
+    ],
+    "points": [
+      "Wait for a condition, never for a fixed time.",
+      "Give every test its own data; never share mutable accounts between parallel tests.",
+      "Run tests in random order and in parallel to expose hidden dependencies.",
+      "Control time and external services: fake clocks, stubs and fixed time zones.",
+      "Retries and quarantine are diagnostics with an owner, not fixes."
+    ]
+  },
+  "experiment": {
+    "intro": "A UI test clicks Save and expects a Saved message. The API's response time depends on where the test runs. Choose the environment, how the test waits, how many tests run in parallel and whether they share one test user. The panel runs the test 100 times."
+  },
+  "breakIt": {
+    "intro": "This test's waits are fixed, but it still has hidden problems. Make it depend on data from an earlier test, run the suite in random order, let it assert on today's date across midnight UTC, and add retries. Compare the real pass rate with what the report shows."
+  },
+  "config": {
+    "intro": "The same test written with a fixed sleep and with auto-waiting, plus settings that help find flakiness. Playwright with TypeScript; other tools have equivalents.",
+    "examples": [
+      {
+        "title": "Fixed sleep versus auto-waiting assertion",
+        "language": "typescript",
+        "code": "// Flaky: assumes the API answers within one second.\nawait page.getByRole('button', { name: 'Save' }).click();\nawait page.waitForTimeout(1000);\nexpect(await page.getByRole('status').textContent()).toBe('Saved');\n\n// Stable: retries the assertion until it passes (default timeout 5 s).\nawait page.getByRole('button', { name: 'Save' }).click();\nawait expect(page.getByRole('status')).toHaveText('Saved');",
+        "explanation": "The web-first assertion polls until the text appears, so it is as fast as the app allows and only fails if the app is really slower than the timeout."
+      },
+      {
+        "title": "Isolated test data",
+        "language": "typescript",
+        "code": "test('user can save an address', async ({ page, request }) => {\n  const email = `user-${crypto.randomUUID()}@test.example`;\n  await request.post('/api/test-users', { data: { email } });   // this test's own user\n  await loginAs(page, email);\n  // ...\n});",
+        "explanation": "Each test creates a unique user through the API, so parallel tests never change each other's data."
+      },
+      {
+        "title": "Settings that expose and measure flakiness",
+        "language": "typescript",
+        "code": "// playwright.config.ts\nexport default defineConfig({\n  fullyParallel: true,\n  retries: process.env.CI ? 1 : 0,      // report tests that pass only on retry as flaky\n  use: { trace: 'retain-on-failure', timezoneId: 'UTC' },\n});\n// Reproduce locally: npx playwright test checkout.spec.ts --repeat-each=50 --workers=4",
+        "explanation": "Traces show exactly what happened in a failing run. --repeat-each runs a test many times to make an intermittent failure appear on your machine."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Adding a longer sleep to fix a timing failure.", "fix": "It slows every run and still fails on a slower day. Wait for the condition: an element's text, a network response or a state change." },
+    { "mistake": "One shared test account for the whole suite.", "fix": "Create data per test or per worker, with unique ids, through an API or fixtures." },
+    { "mistake": "Turning on retries and calling the suite stable.", "fix": "Track tests that pass only on retry, give each an owner and fix or quarantine it." },
+    { "mistake": "Deleting the flaky test.", "fix": "The behaviour it covered is now untested. Quarantine it with a ticket and fix the cause." }
+  ],
+  "troubleshooting": [
+    { "symptom": "Passes locally, fails on CI with a timeout or 'element not found'.", "cause": "A fixed wait or a missing wait; CI machines are slower and shared.", "check": "Open the CI trace or video: is the element still loading at the moment of the check?", "fix": "Use auto-waiting assertions or wait for the specific network response." },
+    { "symptom": "Fails only when run with the full suite, passes alone.", "cause": "Order dependence or shared data with another test.", "check": "Run with --workers=1 in a different order, or bisect which earlier test it needs.", "fix": "Make the test create everything it needs; remove shared mutable state." },
+    { "symptom": "Fails on certain days or times only.", "cause": "Time zones, daylight saving, month ends or midnight boundaries.", "check": "Compare failure times; run with a fixed fake clock at the failing time.", "fix": "Set the time zone and control the clock in tests; compute expected dates the same way the app does." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "SDETs and QA automation engineers own suite reliability. They track flaky-test rates in dashboards, run nightly repeat jobs, quarantine with tickets and pair with developers to fix race conditions in the app itself.",
+      "In interviews, flaky tests are one of the most common practical questions for automation roles; a structured answer covering reproduce, classify, fix and prevent stands out."
+    ]
+  },
+  "interview": [
+    { "question": "What is a flaky test and why does it matter?", "answer": "A test that passes and fails on the same code. It matters because people stop trusting failures, re-run by habit and miss real bugs, and the pipeline gets slower." },
+    { "question": "How do you investigate a flaky test?", "answer": "Reproduce it by running it many times and in parallel, collect traces, logs and screenshots for failures, compare failing and passing runs, then classify the cause: timing, data, order, environment or time. Fix the cause and check with another repeated run." },
+    { "question": "How do you avoid timing problems in UI tests?", "answer": "Never use fixed sleeps. Use auto-waiting locators and web-first assertions, wait for specific network responses or application states, and set sensible timeouts." },
+    { "question": "Are retries a good solution?", "answer": "Retries reduce noise but hide the failure rate. Use at most one retry on CI, report tests that pass only on retry as flaky, and fix them. Retries should never replace a fix." },
+    { "question": "How do you design test data for parallel runs?", "answer": "Each test creates its own data with unique ids through APIs or fixtures, and does not depend on other tests or shared accounts. Cleanup happens per test, or the environment is disposable." }
+  ],
+  "quiz": [
+    { "id": "flaky-def", "prompt": "What makes a test flaky?", "options": ["It is slow", "It passes and fails on the same code", "It tests the UI", "It has no assertions"], "correct": [1], "explanation": "Flaky means non-deterministic results without a code change." },
+    { "id": "flaky-sleep", "prompt": "A test sleeps 1 second before checking a message. It fails on CI. What is the best fix?", "options": ["Sleep 5 seconds", "Use an assertion that waits for the message", "Add 3 retries", "Run it alone"], "correct": [1], "explanation": "Waiting for the condition adapts to the real response time." },
+    { "id": "flaky-parallel", "prompt": "A test fails only with 8 parallel workers. What is the likely cause?", "options": ["Slow network", "Shared test data between tests", "Wrong browser", "Missing sleep"], "correct": [1], "explanation": "More parallel tests make collisions on shared data more likely." },
+    { "id": "flaky-order", "prompt": "How can you expose order-dependent tests?", "options": ["Run tests in random order", "Use fewer assertions", "Increase timeouts", "Disable parallel runs"], "correct": [0], "explanation": "A different order breaks tests that rely on earlier tests' data." },
+    { "id": "flaky-retry", "prompt": "With retries on, a suite reports 99.9% passing. What should you also track?", "options": ["Nothing", "Tests that passed only on retry", "CPU usage", "Lines of code"], "correct": [1], "explanation": "Pass-on-retry tests are flaky; the green report hides them." }
+  ],
+  "assignment": {
+    "task": "Find and fix a flaky test.",
+    "steps": [
+      "Write a small Playwright test against a demo app that waits with waitForTimeout(500).",
+      "Slow the app down (for example with Playwright's route to delay the API by 300 to 1500 ms at random) and run it with --repeat-each=30.",
+      "Record the failure rate and open one failing trace.",
+      "Replace the sleep with a web-first assertion and re-run with --repeat-each=30.",
+      "Write a short bug-style note: symptom, evidence, cause, fix and how you verified it."
+    ],
+    "doneWhen": [
+      "You measured the failure rate before and after the fix.",
+      "The fixed test passes every repeated run.",
+      "Your note would let a colleague understand the cause without re-running anything."
+    ]
+  },
+  "summary": [
+    "Flaky tests destroy trust in a suite; treat them as bugs.",
+    "Most flakiness comes from timing, shared data, order, environment or time.",
+    "Wait for conditions, isolate data, control time and run in random order.",
+    "Retries and quarantine are diagnostics with an owner, not fixes."
+  ],
+  "simplifications": [
+    { "simplified": "Response times spread evenly between two values, and a fixed chance of data collisions per worker.", "reality": "Real latency has long tails and bursts, and collisions depend on which tests run at the same moment." },
+    { "simplified": "Order dependence fails half of shuffled runs.", "reality": "How often it fails depends on how many tests could run before it and which of them create the data it needs." }
+  ],
+  "references": [
+    { "title": "Playwright documentation: Auto-waiting", "url": "https://playwright.dev/docs/actionability" },
+    { "title": "Playwright documentation: Assertions", "url": "https://playwright.dev/docs/test-assertions" },
+    { "title": "Martin Fowler: Eradicating non-determinism in tests", "url": "https://martinfowler.com/articles/nonDeterminism.html" },
+    { "title": "Google Testing Blog: Flaky tests at Google and how we mitigate them", "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html" }
+  ],
+  "strings": {
+    "node.test": "UI test",
+    "node.browser": "browser",
+    "node.api": "API",
+    "node.db": "test database",
+    "node.other": "another test",
+    "state.passing": "passing",
+    "state.failing": "failing",
+    "state.waiting": "waiting",
+    "note.fast": "300 ms",
+    "note.slow": "2.1 s on CI",
+    "note.sleep": "checked after 1 s",
+    "note.autoWait": "retrying assertion",
+    "note.sharedUser": "shared user",
+    "note.notFound": "address gone",
+    "note.ownUsers": "one user per test",
+    "packet.click": "click Save",
+    "packet.post": "POST /address",
+    "packet.write": "save",
+    "packet.toast": "Saved",
+    "packet.poll": "Saved yet?",
+    "packet.delete": "delete address",
+    "step.click": "The test clicks Save in the browser.",
+    "step.request": "The browser sends the request; the API saves the address. Locally this takes about 300 ms.",
+    "step.pass": "The test sleeps one second, then finds the Saved message. Locally it always passes.",
+    "step.slow": "On a busy CI runner the same request sometimes takes over two seconds.",
+    "step.sleepFail": "After its fixed one-second sleep the test checks too early and fails, although the app works.",
+    "step.autoWait": "Rewritten with an auto-waiting assertion, the test keeps checking for the message until it appears or a 5-second timeout passes.",
+    "step.autoPass": "The message appears after 2.1 seconds and the test passes, no slower than the app itself.",
+    "step.shared": "On CI, tests run in parallel. Another test uses the same shared user and deletes its address.",
+    "step.dataFail": "The first test now fails, but only when both happen to run at the same moment.",
+    "step.isolate": "Fix: each test creates its own user with a unique email, so parallel tests cannot interfere.",
+    "exp.env": "Where the test runs",
+    "exp.env.local": "Laptop (100–600 ms)",
+    "exp.env.ci": "Shared CI runner (0.2–2.5 s)",
+    "exp.env.slowCi": "Overloaded CI (0.5–4 s)",
+    "exp.wait": "How the test waits",
+    "exp.wait.sleep1": "Sleep 1 s, then check",
+    "exp.wait.sleep3": "Sleep 3 s, then check",
+    "exp.wait.auto": "Auto-waiting assertion (5 s timeout)",
+    "exp.workers": "Parallel workers",
+    "exp.sharedData": "All tests share one test user",
+    "exp.m.passes": "Passing runs",
+    "exp.m.timing": "Failed on timing",
+    "exp.m.data": "Failed on data collisions",
+    "exp.m.duration": "Wait time per run",
+    "exp.status.stable": "Stable: 100 of 100 runs pass.",
+    "exp.status.flaky": "Flaky: {passes} of 100 runs pass on unchanged code. People will start ignoring red builds.",
+    "exp.status.broken": "Mostly failing: only {passes} of 100 runs pass in this environment.",
+    "break.orderDependent": "Test uses data created by an earlier test",
+    "break.shuffle": "Run tests in random order",
+    "break.clock": "Test checks 'created today' while CI runs across midnight UTC",
+    "break.retries": "Retries on failure",
+    "break.m.real": "Real pass rate",
+    "break.m.reported": "Reported pass rate",
+    "break.status.clean": "Clean: the test is independent and deterministic.",
+    "break.status.latent": "Hidden dependency: it passes only because tests always run in the same order. Shuffling will expose it.",
+    "break.status.failing": "Failing often: the report shows the problem. Reproduce, classify and fix the cause.",
+    "break.status.masked": "Masked: retries make the report look green while the test really fails some runs.",
+    "break.event.clean": "Every run passes, in any order, at any time.",
+    "break.event.orderHidden": "The earlier test always runs first, so the data is always there, for now.",
+    "break.event.order": "In about half of the shuffled runs the earlier test has not run yet, so the data is missing.",
+    "break.event.clock": "Runs that start before midnight and finish after it compare against a different 'today' and fail.",
+    "break.event.retried": "Failed runs are retried up to {retries} time(s); most pass the second time, so the build turns green.",
+    "model.events": "What happens",
+    "model.noEvents": "Nothing happened yet."
+  }
+}
