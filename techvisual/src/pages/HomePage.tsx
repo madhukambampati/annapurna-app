@@ -1,75 +1,103 @@
-import { homeTitle } from '../seo/meta';
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Card } from '../components/ui';
+import { LessonCard } from '../components/LessonCard';
+import { CAREER_PATHS } from '../data/careers';
+import { findDoc } from '../data/catalog';
 import { useI18n } from '../i18n/useI18n';
-import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
-import { completionRatio, isLessonComplete, loadProgress, SECTION_IDS } from '../lib/progress';
+import { findLesson } from '../lessons/registry';
 import { useDocumentHead } from '../lib/useDocumentHead';
+import { useProgress } from '../platform/progress/store';
+import { homeTitle } from '../seo/meta';
+import { HOME } from '../data/pages';
+
+const FEATURED_LESSONS = ['open-a-website', 'kubernetes-node-failure', 'rag', 'api-testing'];
 
 export default function HomePage() {
-  const { lang, t } = useI18n();
-  // Read once per visit; lessons write progress, the home page only shows it.
-  const [progress] = useState(loadProgress);
-  useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), lang, path: '' });
+  const { t } = useI18n();
+  const progress = useProgress();
+  useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), path: '/', type: 'website' });
+  const recent = progress.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined).slice(0, 4);
+  const myPath = CAREER_PATHS.find((p) => p.id === progress.careerPath);
 
   return (
     <>
       <section className="hero" aria-labelledby="home-title">
-        <h1 id="home-title">{t('home.title')}</h1>
-        <p className="hero__intro">{t('home.intro')}</p>
+        <p className="eyebrow">{t('site.tagline')}</p>
+        <h1 id="home-title">{HOME.title}</h1>
+        <p className="hero__intro">{HOME.intro}</p>
+        <p className="hero__actions">
+          <Link to="/career-paths" className="btn btn--primary" data-testid="cta-paths">
+            Choose a career path
+          </Link>
+          <Link to="/learn" className="btn" data-testid="cta-learn">
+            Explore technologies
+          </Link>
+        </p>
+        <ul className="hero__promises">
+          {HOME.promises.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      </section>
+
+      {(recent.length > 0 || myPath) && (
+        <section aria-labelledby="continue-heading" data-testid="continue-learning">
+          <h2 id="continue-heading">Continue learning</h2>
+          {myPath && (
+            <p>
+              Your path: <Link to={`/career-paths/${myPath.id}`}>{myPath.title}</Link>
+            </p>
+          )}
+          {recent.length > 0 && (
+            <ul className="link-list">
+              {recent.map((d) => (
+                <li key={d.key}>
+                  <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <section aria-labelledby="how-heading">
+        <h2 id="how-heading">How TechVisual works</h2>
+        <ul className="card-grid card-grid--four">
+          {HOME.pillars.map((p) => (
+            <Card key={p.to} to={p.to} title={p.title} summary={p.text} />
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="paths-heading">
+        <h2 id="paths-heading">Start with a career goal</h2>
+        <ul className="card-grid">
+          {CAREER_PATHS.filter((p) => p.focus).map((p) => (
+            <Card key={p.id} to={`/career-paths/${p.id}`} title={p.title} summary={p.summary} />
+          ))}
+        </ul>
+        <p>
+          <Link to="/career-paths">All {CAREER_PATHS.length} career paths →</Link>
+        </p>
       </section>
 
       <section aria-labelledby="lessons-heading">
-        <h2 id="lessons-heading">{t('home.lessonsHeading')}</h2>
-        <ul className="lesson-grid" data-testid="lesson-list">
-          {LESSONS.map((l) => (
-            <li key={l.id} className="lesson-card" data-lesson={l.id}>
-              <p className="lesson-card__category">{t(categoryKey(l.category))}</p>
-              <h3 className="lesson-card__title">
-                <Link to={`/${lang}/${l.id}`} className="lesson-card__link">
-                  {t(lessonTitleKey(l.id))}
-                </Link>
-              </h3>
-              <p className="lesson-card__summary">{t(lessonSummaryKey(l.id))}</p>
-              {l.status === 'planned' && <p className="badge">{t('status.inProgress')}</p>}
-              {l.status === 'published' && (
-                <LessonProgressInfo
-                  done={Math.round(completionRatio(progress, l.id) * SECTION_IDS.length)}
-                  complete={isLessonComplete(progress, l.id)}
-                />
-              )}
-            </li>
+        <h2 id="lessons-heading">Popular visual lessons</h2>
+        <ul className="card-grid" data-testid="lesson-list">
+          {FEATURED_LESSONS.map((id) => (
+            <LessonCard key={id} lesson={findLesson(id)!} showTopic />
           ))}
         </ul>
+        <p>
+          <Link to="/learn">Browse every technology →</Link>
+        </p>
       </section>
 
-      <section aria-labelledby="soon-heading" className="coming-soon">
-        <h2 id="soon-heading">{t('home.comingSoonHeading')}</h2>
-        <ul className="coming-soon__list" data-testid="coming-soon">
-          {COMING_SOON_CATEGORIES.map((c) => (
-            <li key={c}>
-              <span>{t(categoryKey(c))}</span>
-              <span className="badge badge--muted">{t('status.comingSoon')}</span>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="free-heading" className="callout">
+        <h2 id="free-heading">{HOME.freeTitle}</h2>
+        {HOME.free.map((p) => <p key={p}>{p}</p>)}
+        <p>
+          <Link to="/about">Why TechVisual is free</Link> · <Link to="/privacy">Privacy</Link>
+        </p>
       </section>
     </>
-  );
-}
-
-function LessonProgressInfo({ done, complete }: { done: number; complete: boolean }) {
-  const { t } = useI18n();
-  const total = SECTION_IDS.length;
-  const state = complete ? 'complete' : done > 0 ? 'started' : 'notStarted';
-  return (
-    <div className={`lesson-progress lesson-progress--${state}`} data-testid="lesson-progress" data-done={done}>
-      <span className="lesson-progress__bar" aria-hidden="true">
-        <span style={{ width: `${(done / total) * 100}%` }} />
-      </span>
-      <span className="lesson-progress__text">
-        {complete ? t('status.completed') : done > 0 ? t('home.progress', { done, total }) : t('status.notStarted')}
-      </span>
-    </div>
   );
 }

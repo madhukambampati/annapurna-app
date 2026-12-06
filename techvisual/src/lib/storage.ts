@@ -45,6 +45,10 @@ export const storage: SafeStorage = createSafeStorage(() =>
 /** All keys this site writes. Keep in one place so privacy docs stay accurate. */
 export const STORAGE_KEYS = {
   language: 'techvisual.lang',
-  progress: 'techvisual.progress.v1',
+  /** All learning progress (src/platform/progress/model.ts). */
+  progress: 'techvisual.progress.v2',
+  /** Old format, migrated to v2 on first read and then removed. */
+  progressV1: 'techvisual.progress.v1',
   narration: 'techvisual.narration',
+  theme: 'techvisual.theme',
 } as const;

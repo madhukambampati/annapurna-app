@@ -1,54 +1,170 @@
-import type { MessageKey } from '../i18n/messages';
-
-export type CategoryId =
-  | 'ai'
-  | 'programming'
-  | 'systemDesign'
-  | 'networking'
-  | 'devops'
-  | 'kubernetes'
-  | 'testing'
-  | 'cloud'
-  | 'databases'
-  | 'security';
-
-/** "planned" lessons are listed but not yet published. */
-export type LessonStatus = 'planned' | 'published';
-
-export interface LessonEntry {
-  /** Stable id; also the URL slug and the content folder name. */
-  id: string;
-  category: CategoryId;
-  status: LessonStatus;
-}
+import type { Level } from '../data/types';
 
 /**
- * The approved lessons (see REQUIREMENTS.md): the five MVP lessons, four
- * programming-basics lessons (owner, 2026-12-04) and three AI lessons
- * (owner, 2026-12-05). Do not add a lesson here without owner approval.
+ * Published lessons. Each lives at /learn/<topic>/<slug>; its prose is in
+ * content/<id>/en.json and its code in src/lessons/<id>/.
  */
+export interface LessonEntry {
+  /** Stable id: content folder, code folder and progress key. */
+  id: string;
+  /** Topic id from src/data/topics.ts. */
+  topic: string;
+  /** URL segment inside the topic. */
+  slug: string;
+  title: string;
+  summary: string;
+  level: Level;
+  /** Honest estimate of the time to read, play and try every part. */
+  minutes: number;
+  /** Lesson ids a learner should finish first (may be empty). */
+  prerequisites: string[];
+  /** Search keywords beyond the title and summary. */
+  tags: string[];
+}
+
 export const LESSONS: readonly LessonEntry[] = [
-  { id: 'how-llms-work', category: 'ai', status: 'published' },
-  { id: 'rag', category: 'ai', status: 'published' },
-  { id: 'ai-agent-loop', category: 'ai', status: 'published' },
-  { id: 'classes-and-objects', category: 'programming', status: 'published' },
-  { id: 'hashing', category: 'programming', status: 'published' },
-  { id: 'stack-and-queue', category: 'programming', status: 'published' },
-  { id: 'linked-list', category: 'programming', status: 'published' },
-  { id: 'load-balancing', category: 'systemDesign', status: 'published' },
-  { id: 'open-a-website', category: 'networking', status: 'published' },
-  { id: 'docker-image-vs-container', category: 'devops', status: 'published' },
-  { id: 'kubernetes-node-failure', category: 'kubernetes', status: 'published' },
-  { id: 'api-testing', category: 'testing', status: 'published' },
+  {
+    id: 'classes-and-objects',
+    topic: 'programming',
+    slug: 'classes-and-objects',
+    title: 'Classes, objects and OOP',
+    summary: 'See how a class works as a blueprint, how objects keep their own data, and why encapsulation protects it.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['oop', 'object-oriented', 'java', 'python', 'encapsulation', 'instance'],
+  },
+  {
+    id: 'hashing',
+    topic: 'programming',
+    slug: 'hashing',
+    title: 'How do hash tables work?',
+    summary: 'Watch keys turn into bucket numbers, see collisions happen, and learn why a good hash function keeps lookups fast.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['hash map', 'dictionary', 'data structures', 'collision', 'big o'],
+  },
+  {
+    id: 'stack-and-queue',
+    topic: 'programming',
+    slug: 'stacks-and-queues',
+    title: 'Stacks and queues',
+    summary: 'Last in, first out versus first in, first out: push, pop, enqueue and dequeue, and what causes a stack overflow.',
+    level: 'beginner',
+    minutes: 20,
+    prerequisites: [],
+    tags: ['lifo', 'fifo', 'data structures', 'call stack', 'stack overflow'],
+  },
+  {
+    id: 'linked-list',
+    topic: 'programming',
+    slug: 'linked-lists',
+    title: 'Linked lists',
+    summary: 'Follow the pointers from node to node, insert and delete without shifting, and see how one wrong pointer loses data.',
+    level: 'beginner',
+    minutes: 20,
+    prerequisites: ['stack-and-queue'],
+    tags: ['pointers', 'data structures', 'nodes', 'array'],
+  },
+  {
+    id: 'open-a-website',
+    topic: 'networking',
+    slug: 'what-happens-when-you-open-a-website',
+    title: 'What happens when you open a website?',
+    summary: 'Follow a web address from your browser through DNS to a server and back.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['dns', 'http', 'https', 'tcp', 'browser', 'ip address', 'cache'],
+  },
+  {
+    id: 'api-testing',
+    topic: 'testing',
+    slug: 'api-testing',
+    title: 'How does API testing work?',
+    summary: 'Send requests, check responses, and see how tests catch a broken API.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: ['open-a-website'],
+    tags: ['rest', 'postman', 'rest assured', 'status codes', 'json', 'assertions', 'qa', 'sdet'],
+  },
+  {
+    id: 'load-balancing',
+    topic: 'system-design',
+    slug: 'load-balancing',
+    title: 'How does load balancing work?',
+    summary: 'See how one entry point spreads traffic across many servers, and what happens when a server fails.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: ['open-a-website'],
+    tags: ['round robin', 'least connections', 'health checks', 'scalability', 'nginx', 'high availability'],
+  },
+  {
+    id: 'docker-image-vs-container',
+    topic: 'docker',
+    slug: 'images-vs-containers',
+    title: 'Docker image vs container',
+    summary: 'Understand the difference between the blueprint (image) and the running thing (container).',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['dockerfile', 'layers', 'registry', 'containers', 'devops'],
+  },
+  {
+    id: 'kubernetes-node-failure',
+    topic: 'kubernetes',
+    slug: 'self-healing',
+    title: 'What happens when a Kubernetes node fails?',
+    summary: 'Watch Kubernetes notice a lost node and schedule pods somewhere else.',
+    level: 'intermediate',
+    minutes: 30,
+    prerequisites: ['docker-image-vs-container', 'load-balancing'],
+    tags: ['self-healing', 'pods', 'deployment', 'replicaset', 'scheduler', 'node', 'k8s'],
+  },
+  {
+    id: 'how-llms-work',
+    topic: 'ai',
+    slug: 'how-llms-work',
+    title: 'How an LLM writes a reply',
+    summary: 'Tokens in, probabilities out, one word at a time. Turn the temperature dial and overflow the context window.',
+    level: 'beginner',
+    minutes: 30,
+    prerequisites: [],
+    tags: ['llm', 'tokens', 'temperature', 'context window', 'gpt', 'claude', 'transformer', 'sampling'],
+  },
+  {
+    id: 'rag',
+    topic: 'ai',
+    slug: 'rag',
+    title: 'RAG: answers from your own documents',
+    summary: 'Retrieve the right chunks, then let the model answer. See what goes wrong with no retrieval or a stale index.',
+    level: 'intermediate',
+    minutes: 30,
+    prerequisites: ['how-llms-work'],
+    tags: ['retrieval augmented generation', 'embeddings', 'vector database', 'chunking', 'top-k', 'hallucination'],
+  },
+  {
+    id: 'ai-agent-loop',
+    topic: 'ai',
+    slug: 'agent-loop',
+    title: 'The AI agent loop',
+    summary: 'Think, call a tool, read the result, repeat. Watch a failing tool cause a runaway loop and a web page hijack the agent.',
+    level: 'intermediate',
+    minutes: 30,
+    prerequisites: ['how-llms-work'],
+    tags: ['agents', 'tool calling', 'function calling', 'react', 'prompt injection', 'guardrails', 'agentic ai'],
+  },
 ];
 
-/** Categories shown on the home page as "Coming soon" only. */
-export const COMING_SOON_CATEGORIES: readonly CategoryId[] = ['cloud', 'databases', 'security'];
-
-export const categoryKey = (c: CategoryId) => `category.${c}` as MessageKey;
-export const lessonTitleKey = (id: string) => `lessons.${id}.title` as MessageKey;
-export const lessonSummaryKey = (id: string) => `lessons.${id}.summary` as MessageKey;
-
-export function findLesson(slug: string | undefined): LessonEntry | undefined {
-  return LESSONS.find((l) => l.id === slug);
+export function findLesson(id: string | undefined): LessonEntry | undefined {
+  return LESSONS.find((l) => l.id === id);
 }
+
+export function findLessonBySlug(topic: string | undefined, slug: string | undefined): LessonEntry | undefined {
+  return LESSONS.find((l) => l.topic === topic && l.slug === slug);
+}
+
+export const lessonPath = (l: Pick<LessonEntry, 'topic' | 'slug'>) => `/learn/${l.topic}/${l.slug}`;
+
+export const lessonsInTopic = (topic: string) => LESSONS.filter((l) => l.topic === topic);

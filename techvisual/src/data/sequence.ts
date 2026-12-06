@@ -1,0 +1,25 @@
+import { findLesson, type LessonEntry } from '../lessons/registry';
+
+/**
+ * Recommended order through the published lessons, from foundations to
+ * advanced. "Next lesson" follows this order.
+ */
+export const LESSON_SEQUENCE: readonly string[] = [
+  'classes-and-objects',
+  'stack-and-queue',
+  'linked-list',
+  'hashing',
+  'open-a-website',
+  'api-testing',
+  'load-balancing',
+  'docker-image-vs-container',
+  'kubernetes-node-failure',
+  'how-llms-work',
+  'rag',
+  'ai-agent-loop',
+];
+
+export function nextLessonFor(id: string): LessonEntry | undefined {
+  const i = LESSON_SEQUENCE.indexOf(id);
+  return i >= 0 && i + 1 < LESSON_SEQUENCE.length ? findLesson(LESSON_SEQUENCE[i + 1]) : undefined;
+}

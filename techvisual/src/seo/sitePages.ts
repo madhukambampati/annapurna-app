@@ -1,0 +1,159 @@
+/**
+ * Every route of the site, with its head data and a readable no-JavaScript
+ * fallback. Used by the build-time prerender (pages.ts) and checked by tests.
+ * Indexable pages go into the sitemap; noindex pages are still prerendered so
+ * that every real URL returns 200 and unknown URLs can return a real 404.
+ */
+import type { LessonContent } from '../content/schema';
+import { CAREER_PATHS, pathSkills } from '../data/careers';
+import { LEARN_PAGE, VISUAL_PAGE, CAREER_PAGE, SEARCH_PAGE, HOME } from '../data/pages';
+import { findSkill } from '../data/skills';
+import { DOMAINS, TOPICS } from '../data/topics';
+import { UI_MESSAGES } from '../i18n/messages';
+import { LESSONS, lessonPath, lessonsInTopic } from '../lessons/registry';
+import { EXTRA_PAGES } from './extraPages';
+import { homeTitle, lessonOgImage, pageTitle, type Breadcrumb, type HeadData } from './meta';
+
+export interface SitePage {
+  head: HeadData;
+  /** Inner HTML of <noscript> (already escaped). */
+  noscript: string;
+}
+
+const contentFiles = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
+
+export function lessonContent(id: string): LessonContent {
+  const c = contentFiles[`../../content/${id}/en.json`];
+  if (!c) throw new Error(`Missing content ${id}/en`);
+  return c;
+}
+
+export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ui = UI_MESSAGES.en;
+const SITE = ui['site.name'];
+const e = escapeHtml;
+export const h = {
+  p: (s: string) => `<p>${e(s)}</p>`,
+  ps: (xs: readonly string[]) => xs.map((s) => `<p>${e(s)}</p>`).join(''),
+  ul: (xs: readonly string[]) => `<ul>${xs.map((s) => `<li>${e(s)}</li>`).join('')}</ul>`,
+  links: (xs: readonly { href: string; text: string; note?: string }[]) =>
+    `<ul>${xs.map((x) => `<li><a href="${e(x.href)}">${e(x.text)}</a>${x.note ? ` – ${e(x.note)}` : ''}</li>`).join('')}</ul>`,
+  h1: (s: string) => `<h1>${e(s)}</h1>`,
+  h2: (s: string) => `<h2>${e(s)}</h2>`,
+};
+
+const crumbsHtml = (crumbs: readonly Breadcrumb[]) =>
+  crumbs.length > 1 ? `<p>${crumbs.slice(0, -1).map((c) => `<a href="${e(c.path)}">${e(c.name)}</a>`).join(' › ')}</p>` : '';
+
+/** Wrap fallback content: breadcrumbs, body and the "needs JavaScript" note. */
+export const wrap = (crumbs: readonly Breadcrumb[], body: string) => `<main class="noscript">${crumbsHtml(crumbs)}${body}<p>${e(ui['noscript.note'])}</p></main>`;
+
+const HOME_CRUMB: Breadcrumb = { name: ui['nav.home'], path: '/' };
+
+function homePage(): SitePage {
+  return {
+    head: { title: homeTitle(SITE, ui['site.tagline']), description: ui['site.metaDescription'], path: '/', type: 'website' },
+    noscript: wrap(
+      [],
+      h.h1(HOME.title) + h.p(HOME.intro) + h.h2('Career paths') +
+        h.links(CAREER_PATHS.filter((p) => p.focus).map((p) => ({ href: `/career-paths/${p.id}`, text: p.title, note: p.summary }))) +
+        h.h2('Lessons') + h.links(LESSONS.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))),
+    ),
+  };
+}
+
+function learnPage(): SitePage {
+  const crumbs = [HOME_CRUMB, { name: ui['nav.learn'], path: '/learn' }];
+  return {
+    head: { title: pageTitle(LEARN_PAGE.title, SITE), description: LEARN_PAGE.description, path: '/learn', breadcrumbs: crumbs },
+    noscript: wrap(
+      crumbs,
+      h.h1(LEARN_PAGE.title) + h.p(LEARN_PAGE.intro) +
+        DOMAINS.map((d) => h.h2(d.name) + h.links(TOPICS.filter((t) => t.domain === d.id).map((t) => ({ href: `/learn/${t.id}`, text: t.name, note: t.summary })))).join(''),
+    ),
+  };
+}
+
+function topicPages(): SitePage[] {
+  return TOPICS.map((t) => {
+    const crumbs = [HOME_CRUMB, { name: ui['nav.learn'], path: '/learn' }, { name: t.name, path: `/learn/${t.id}` }];
+    const lessons = lessonsInTopic(t.id);
+    return {
+      head: {
+        title: pageTitle(`${t.name} lessons`, SITE),
+        description: `${t.summary} Free interactive lessons with animated diagrams and simulations.`,
+        path: `/learn/${t.id}`,
+        breadcrumbs: crumbs,
+        noindex: lessons.length === 0,
+      },
+      noscript: wrap(
+        crumbs,
+        h.h1(t.name) + h.p(t.summary) + (lessons.length ? h.h2('Available lessons') + h.links(lessons.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) : '') +
+          h.h2('Planned lessons') + h.ul(t.planned.map((p) => p.title)),
+      ),
+    };
+  });
+}
+
+function lessonPages(): SitePage[] {
+  return LESSONS.map((l) => {
+    const c = lessonContent(l.id);
+    const topic = TOPICS.find((t) => t.id === l.topic)!;
+    const crumbs = [HOME_CRUMB, { name: ui['nav.learn'], path: '/learn' }, { name: topic.name, path: `/learn/${topic.id}` }, { name: l.title, path: lessonPath(l) }];
+    return {
+      head: { title: pageTitle(c.title, SITE), description: c.metaDescription, path: lessonPath(l), image: lessonOgImage(l.id), type: 'article', breadcrumbs: crumbs },
+      noscript: wrap(
+        crumbs,
+        `<p>${e(topic.name)}</p>` + h.h1(c.title) +
+          h.h2(ui['section.objectives']) + h.ul(c.objectives ?? []) +
+          h.h2(ui['section.analogy']) + h.ps(c.analogy.paragraphs) +
+          h.h2(ui['section.explanation']) + h.ps(c.explanation.paragraphs) +
+          h.h2(ui['section.summary']) + h.ul(c.summary ?? []),
+      ),
+    };
+  });
+}
+
+function careerPages(): SitePage[] {
+  const indexCrumbs = [HOME_CRUMB, { name: ui['nav.careerPaths'], path: '/career-paths' }];
+  const index: SitePage = {
+    head: { title: pageTitle(CAREER_PAGE.title, SITE), description: CAREER_PAGE.description, path: '/career-paths', breadcrumbs: indexCrumbs },
+    noscript: wrap(indexCrumbs, h.h1(CAREER_PAGE.title) + h.p(CAREER_PAGE.intro) + h.links(CAREER_PATHS.map((p) => ({ href: `/career-paths/${p.id}`, text: p.title, note: p.summary })))),
+  };
+  return [
+    index,
+    ...CAREER_PATHS.map((p) => {
+      const crumbs = [...indexCrumbs, { name: p.title, path: `/career-paths/${p.id}` }];
+      return {
+        head: {
+          title: pageTitle(`${p.title} roadmap`, SITE),
+          description: `${p.summary} Free roadmap with skills in order, tools, projects and interview preparation.`,
+          path: `/career-paths/${p.id}`,
+          breadcrumbs: crumbs,
+          noindex: !p.focus,
+        },
+        noscript: wrap(crumbs, h.h1(p.title) + h.ps(p.intro) + h.h2('Roadmap') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
+      };
+    }),
+  ];
+}
+
+function simplePage(path: string, title: string, description: string, intro: string, navName: string, noindex = false): SitePage {
+  const crumbs = [HOME_CRUMB, { name: navName, path }];
+  return { head: { title: pageTitle(title, SITE), description, path, breadcrumbs: crumbs, noindex }, noscript: wrap(crumbs, h.h1(title) + h.p(intro)) };
+}
+
+/** Every route the app serves. */
+export function sitePages(): SitePage[] {
+  return [
+    homePage(),
+    learnPage(),
+    ...topicPages(),
+    ...lessonPages(),
+    ...careerPages(),
+    simplePage('/visual-learning', VISUAL_PAGE.title, VISUAL_PAGE.description, VISUAL_PAGE.intro, ui['nav.visual']),
+    simplePage('/search', SEARCH_PAGE.title, SEARCH_PAGE.description, SEARCH_PAGE.intro, ui['nav.search'], true),
+    ...EXTRA_PAGES(),
+  ];
+}

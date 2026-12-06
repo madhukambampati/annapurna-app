@@ -4,7 +4,7 @@ import type { Lang } from '../i18n/languages';
  * Lazily import a content file. Vite turns each JSON file into its own chunk,
  * so a learner only downloads the lesson and language they open.
  */
-const files = import.meta.glob<{ default: unknown }>('../../content/*/*.json');
+const files = import.meta.glob<{ default: unknown }>('../../content/*/en.json');
 
 export function hasContent(id: string, lang: Lang): boolean {
   return `../../content/${id}/${lang}.json` in files;

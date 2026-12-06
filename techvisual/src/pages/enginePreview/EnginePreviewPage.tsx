@@ -12,7 +12,7 @@ import { previewDiagram } from './diagram';
 export default function EnginePreviewPage() {
   const { lang, t } = useI18n();
   const [content, setContent] = useState<{ lang: string; data: DiagramContent } | null>(null);
-  useDocumentHead({ title: `${t('preview.title')} – ${t('site.name')}`, description: t('preview.intro'), lang, path: '/engine-preview', noindex: true });
+  useDocumentHead({ title: `${t('preview.title')} – ${t('site.name')}`, description: t('preview.intro'), path: '/engine-preview', noindex: true });
 
   useEffect(() => {
     let alive = true;

@@ -1,0 +1,91 @@
+import type { ItemKey, Level } from './types';
+
+/**
+ * The skill graph shared by every career path. A skill is "available" when it
+ * has at least one published resource (lesson, lab, scenario, project) and
+ * "planned" otherwise. Prerequisites form a DAG (checked by unit tests).
+ * Add resources here as lessons and labs are published.
+ */
+export interface Skill {
+  id: string;
+  name: string;
+  summary: string;
+  level: Level;
+  topic: string;
+  prerequisites: string[];
+  resources: ItemKey[];
+}
+
+const s = (id: string, name: string, topic: string, level: Level, summary: string, prerequisites: string[] = [], resources: ItemKey[] = []): Skill => ({
+  id, name, topic, level, summary, prerequisites, resources,
+});
+
+export const SKILLS: readonly Skill[] = [
+  // Foundations
+  s('computer-basics', 'How computers and the internet work', 'networking', 'beginner', 'Clients, servers, IP addresses, DNS and HTTP: what happens between typing a URL and seeing a page.', [], ['lesson:open-a-website']),
+  s('programming-basics', 'Programming fundamentals', 'programming', 'beginner', 'Variables, control flow, functions, classes and objects in any mainstream language.', [], ['lesson:classes-and-objects']),
+  s('data-structures', 'Core data structures', 'programming', 'beginner', 'Arrays, stacks, queues, linked lists and hash tables, and their trade-offs.', ['programming-basics'], ['lesson:stack-and-queue', 'lesson:linked-list', 'lesson:hashing']),
+  s('linux-basics', 'Linux command line', 'linux', 'beginner', 'Files, permissions, processes, services and logs on the command line.', ['computer-basics']),
+  s('git-basics', 'Git and pull requests', 'git', 'beginner', 'Commit, branch, merge, resolve conflicts and review changes in pull requests.', ['programming-basics']),
+  s('networking-core', 'Networking for engineers', 'networking', 'intermediate', 'TCP/UDP, ports, subnets, TLS, proxies and how to debug a connection that fails.', ['computer-basics'], ['lesson:open-a-website']),
+  s('sql-basics', 'SQL and relational databases', 'databases', 'beginner', 'Tables, keys, joins, indexes and transactions.', ['programming-basics']),
+  // Software & testing
+  s('http-apis', 'HTTP APIs', 'apis', 'beginner', 'Requests, responses, methods, status codes, headers and JSON.', ['computer-basics'], ['lesson:api-testing']),
+  s('testing-fundamentals', 'Testing fundamentals', 'testing', 'beginner', 'SDLC/STLC, test design techniques, defect lifecycle and the test pyramid.', ['computer-basics']),
+  s('api-testing', 'API testing', 'testing', 'beginner', 'Check status, body, headers and contracts; positive and negative cases.', ['http-apis', 'testing-fundamentals'], ['lesson:api-testing']),
+  s('ui-automation', 'UI test automation', 'testing', 'intermediate', 'Playwright or Selenium, stable locators, waits and the Page Object Model.', ['testing-fundamentals', 'programming-basics']),
+  s('automation-frameworks', 'Automation frameworks', 'testing', 'intermediate', 'Structure, test data, reporting, parallel runs and CI integration for a test suite.', ['ui-automation', 'api-testing', 'git-basics']),
+  s('flaky-tests', 'Debugging flaky tests', 'testing', 'advanced', 'Find timing, data and environment causes of intermittent failures.', ['automation-frameworks']),
+  s('performance-testing', 'Performance testing', 'testing', 'intermediate', 'Load, stress and soak tests; latency percentiles and throughput.', ['api-testing', 'load-balancing']),
+  s('load-balancing', 'Load balancing and scaling', 'system-design', 'beginner', 'Spread traffic across servers, health checks and horizontal scaling.', ['computer-basics'], ['lesson:load-balancing']),
+  s('system-design-basics', 'System design fundamentals', 'system-design', 'intermediate', 'Availability, latency, caching, replication and trade-offs.', ['load-balancing', 'sql-basics'], ['lesson:load-balancing']),
+  // DevOps & cloud
+  s('containers', 'Containers and Docker', 'docker', 'beginner', 'Images, containers, Dockerfiles, layers and registries.', ['linux-basics'], ['lesson:docker-image-vs-container']),
+  s('kubernetes-core', 'Kubernetes core objects', 'kubernetes', 'intermediate', 'Pods, Deployments, ReplicaSets, Services and the reconciliation loop.', ['containers', 'load-balancing'], ['lesson:kubernetes-node-failure']),
+  s('kubernetes-operations', 'Operating Kubernetes', 'kubernetes', 'advanced', 'Probes, resources, rollouts, autoscaling and debugging failing pods.', ['kubernetes-core']),
+  s('ci-cd', 'CI/CD pipelines', 'cicd', 'intermediate', 'Build, test and deploy automatically; artifacts and release strategies.', ['git-basics', 'containers']),
+  s('iac', 'Infrastructure as Code', 'iac', 'intermediate', 'Terraform plan/apply, state, modules and drift.', ['cloud-fundamentals', 'git-basics']),
+  s('cloud-fundamentals', 'Cloud fundamentals', 'cloud', 'beginner', 'Regions, zones, compute, storage, networking and IAM on AWS, Azure and Google Cloud.', ['computer-basics', 'linux-basics']),
+  s('cloud-networking', 'Cloud networking and security', 'cloud', 'intermediate', 'Virtual networks, subnets, security groups, load balancers and least-privilege IAM.', ['cloud-fundamentals', 'networking-core']),
+  s('cloud-architecture', 'Cloud architecture', 'cloud', 'advanced', 'High availability, disaster recovery, managed services and cost optimisation.', ['cloud-networking', 'system-design-basics']),
+  s('observability', 'Observability', 'cicd', 'intermediate', 'Logs, metrics, traces, alerts and dashboards for running systems.', ['linux-basics']),
+  s('incident-response', 'Incident response', 'cicd', 'advanced', 'Triage, mitigate, find root cause and write a blameless postmortem.', ['observability']),
+  // Data
+  s('kafka-streaming', 'Event streaming with Kafka', 'kafka', 'intermediate', 'Topics, partitions, consumer groups, offsets and lag.', ['programming-basics', 'networking-core']),
+  // AI
+  s('llm-fundamentals', 'How LLMs work', 'ai', 'beginner', 'Tokens, next-token probabilities, temperature, context windows and hallucinations.', ['programming-basics'], ['lesson:how-llms-work']),
+  s('prompting', 'Prompting and structured output', 'ai', 'intermediate', 'System prompts, examples, JSON output and function calling.', ['llm-fundamentals']),
+  s('rag', 'Retrieval-augmented generation', 'ai', 'intermediate', 'Chunking, embeddings, vector search, top-k and grounded answers.', ['llm-fundamentals', 'http-apis'], ['lesson:rag']),
+  s('ai-agents', 'AI agents and tool calling', 'ai', 'intermediate', 'The agent loop, tool definitions, guards, step limits and human approval.', ['llm-fundamentals', 'http-apis'], ['lesson:ai-agent-loop']),
+  s('ai-evaluation', 'Evaluating AI systems', 'ai', 'advanced', 'Test sets, faithfulness, retrieval recall, LLM-as-judge and regression tracking.', ['rag', 'testing-fundamentals']),
+  s('ai-security', 'AI security and guardrails', 'ai', 'advanced', 'Prompt injection, data leakage, least privilege and approval for risky actions.', ['ai-agents'], ['lesson:ai-agent-loop']),
+  s('ai-production', 'Production AI engineering', 'ai', 'advanced', 'Latency, cost, caching, monitoring, fallbacks and versioning of prompts and models.', ['ai-evaluation', 'observability']),
+  // Other tracks (planned skills until lessons exist)
+  s('web-frontend', 'HTML, CSS and JavaScript', 'programming', 'beginner', 'Semantic HTML, responsive CSS, the DOM and modern JavaScript.', ['programming-basics']),
+  s('frontend-frameworks', 'Frontend frameworks', 'programming', 'intermediate', 'Components, state, routing and data fetching with a framework such as React.', ['web-frontend', 'http-apis']),
+  s('accessibility', 'Web accessibility', 'testing', 'intermediate', 'WCAG, keyboard and screen-reader support, and automated accessibility checks.', ['web-frontend']),
+  s('backend-services', 'Backend services', 'apis', 'intermediate', 'Build REST APIs with authentication, validation, persistence and error handling.', ['http-apis', 'sql-basics', 'programming-basics']),
+  s('api-security', 'API authentication and authorisation', 'apis', 'intermediate', 'API keys, OAuth 2.0, JWT and role-based access.', ['http-apis', 'security-basics']),
+  s('microservices', 'Microservices and distributed systems', 'apis', 'advanced', 'Service boundaries, retries, idempotency, circuit breakers and messaging.', ['backend-services', 'system-design-basics']),
+  s('data-modelling', 'Data modelling', 'databases', 'intermediate', 'Normalisation, star schemas, keys and choosing SQL vs NoSQL.', ['sql-basics']),
+  s('database-performance', 'Database performance', 'databases', 'advanced', 'Query plans, indexes, locks, replication and partitioning.', ['sql-basics', 'data-modelling']),
+  s('data-pipelines', 'Data pipelines', 'data-engineering', 'intermediate', 'ETL/ELT, batch and streaming jobs, orchestration and data quality.', ['sql-basics', 'programming-basics']),
+  s('data-analysis', 'Data analysis and visualisation', 'data-engineering', 'beginner', 'Clean data, aggregate with SQL, and present results with charts.', ['sql-basics']),
+  s('ml-fundamentals', 'Machine learning fundamentals', 'ai', 'intermediate', 'Supervised learning, features, training/validation/test splits and overfitting.', ['programming-basics', 'data-analysis']),
+  s('deep-learning', 'Neural networks and deep learning', 'ai', 'advanced', 'Layers, gradients, training loops and transformers.', ['ml-fundamentals']),
+  s('mlops', 'MLOps', 'ai', 'advanced', 'Versioning data and models, training pipelines, deployment and drift monitoring.', ['ml-fundamentals', 'ci-cd']),
+  s('mobile-dev', 'Mobile app development', 'programming', 'intermediate', 'Native or cross-platform apps, app lifecycle, storage and publishing.', ['programming-basics', 'http-apis']),
+  s('requirements-analysis', 'Requirements and user stories', 'testing', 'beginner', 'Elicit requirements, write user stories and acceptance criteria, map processes.', []),
+  s('network-engineering', 'Routing, switching and network operations', 'networking', 'intermediate', 'VLANs, routing protocols, firewalls, VPNs and network monitoring.', ['networking-core']),
+  s('identity-access', 'Identity and access management', 'security', 'intermediate', 'IAM, RBAC, least privilege, SSO and zero trust.', ['security-basics']),
+  s('appsec', 'Application security', 'security', 'intermediate', 'Common web vulnerabilities, secure coding and dependency scanning.', ['security-basics', 'http-apis']),
+  s('threat-detection', 'Threat detection and response', 'security', 'advanced', 'Logging, SIEM, alert triage and incident handling.', ['observability', 'security-basics']),
+  s('customer-integration', 'Customer-facing technical delivery', 'apis', 'advanced', 'Scope integrations with customers, prototype quickly and debug in their environments.', ['backend-services', 'incident-response']),
+  s('architecture-tradeoffs', 'Architecture trade-offs and communication', 'system-design', 'advanced', 'Compare options against requirements, cost and risk, and document decisions.', ['system-design-basics', 'cloud-fundamentals']),
+  // Security
+  s('security-basics', 'Security fundamentals', 'security', 'beginner', 'Authentication vs authorisation, hashing vs encryption, TLS and secrets.', ['computer-basics'], ['lesson:hashing']),
+];
+
+export function findSkill(id: string): Skill | undefined {
+  return SKILLS.find((x) => x.id === id);
+}

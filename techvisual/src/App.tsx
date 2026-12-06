@@ -1,26 +1,35 @@
 import { lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import LangLayout from './pages/LangLayout';
+import RootLayout from './pages/RootLayout';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
-import RootRedirect from './pages/RootRedirect';
 
+// Every section is its own chunk: the home page loads none of them.
+const LearnPage = lazy(() => import('./pages/learn/LearnPage'));
+const TopicPage = lazy(() => import('./pages/learn/TopicPage'));
 const LessonPage = lazy(() => import('./pages/LessonPage'));
+const CareerPathsPage = lazy(() => import('./pages/careers/CareerPathsPage'));
+const CareerPathPage = lazy(() => import('./pages/careers/CareerPathPage'));
+const VisualLearningPage = lazy(() => import('./pages/VisualLearningPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<RootRedirect />} />
-        <Route path="/:lang" element={<LangLayout />}>
+        <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="learn" element={<LearnPage />} />
+          <Route path="learn/:topicId" element={<TopicPage />} />
+          <Route path="learn/:topicId/:lessonSlug" element={<LessonPage />} />
+          <Route path="career-paths" element={<CareerPathsPage />} />
+          <Route path="career-paths/:pathId" element={<CareerPathPage />} />
+          <Route path="visual-learning" element={<VisualLearningPage />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
-          <Route path="not-found" element={<NotFoundPage />} />
-          <Route path=":slug" element={<LessonPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="*" element={<RootRedirect />} />
       </Routes>
     </BrowserRouter>
   );

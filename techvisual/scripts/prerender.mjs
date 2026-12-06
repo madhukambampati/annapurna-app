@@ -24,10 +24,10 @@ for (const page of pages) {
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, seo.renderPage(template, page));
 }
-await writeFile(join(dist, 'index.html'), seo.renderFallback(template));
+await writeFile(join(dist, '404.html'), seo.renderNotFound(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));
 await writeFile(join(dist, 'robots.txt'), seo.robotsTxt(origin));
 // CSP allows exactly the inline <style> blocks we wrote, by hash.
 const styleHashes = [...new Set([...template.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => `sha256-${createHash('sha256').update(text).digest('base64')}`))];
 await writeFile(join(dist, '_headers'), seo.headersFile(styleHashes));
-console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml, robots.txt and _headers for ${origin}`);
+console.log(`[prerender] wrote ${pages.length} pages (${pages.filter((p) => !p.noindex).length} indexable), 404.html, sitemap.xml, robots.txt and _headers for ${origin}`);

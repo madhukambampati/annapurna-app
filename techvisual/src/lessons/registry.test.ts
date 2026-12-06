@@ -1,46 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import en from '../i18n/ui/en.json';
-import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, findLesson, lessonSummaryKey, lessonTitleKey } from './registry';
+import { hasContent } from '../content/loader';
+import { findTopic } from '../data/topics';
+import { LESSON_SEQUENCE } from '../data/sequence';
+import { LESSON_MODULES } from './modules';
+import { findLesson, findLessonBySlug, LESSONS, lessonPath } from './registry';
 
 describe('lesson registry', () => {
-  it('contains exactly the approved lessons', () => {
-    expect(LESSONS.map((l) => l.id)).toEqual([
-      'how-llms-work',
-      'rag',
-      'ai-agent-loop',
-      'classes-and-objects',
-      'hashing',
-      'stack-and-queue',
-      'linked-list',
-      'load-balancing',
-      'open-a-website',
-      'docker-image-vs-container',
-      'kubernetes-node-failure',
-      'api-testing',
-    ]);
-  });
-
-  it('uses URL-safe ids', () => {
-    for (const l of LESSONS) expect(l.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-  });
-
-  it('has UI strings for every lesson and category', () => {
-    const keys = new Set(Object.keys(en));
+  it('uses unique URL-safe ids and slugs', () => {
+    const ids = LESSONS.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const paths = LESSONS.map(lessonPath);
+    expect(new Set(paths).size).toBe(paths.length);
     for (const l of LESSONS) {
-      expect(keys.has(lessonTitleKey(l.id)), l.id).toBe(true);
-      expect(keys.has(lessonSummaryKey(l.id)), l.id).toBe(true);
-      expect(keys.has(categoryKey(l.category)), l.category).toBe(true);
+      expect(l.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(l.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     }
-    for (const c of COMING_SOON_CATEGORIES) expect(keys.has(categoryKey(c)), c).toBe(true);
   });
 
-  it('does not list a lesson category as coming soon', () => {
-    for (const l of LESSONS) expect(COMING_SOON_CATEGORIES).not.toContain(l.category);
+  it('every lesson belongs to a known topic, has code and English content', () => {
+    for (const l of LESSONS) {
+      expect(findTopic(l.topic), l.id).toBeDefined();
+      expect(LESSON_MODULES[l.id], l.id).toBeDefined();
+      expect(hasContent(l.id, 'en'), l.id).toBe(true);
+      expect(l.minutes).toBeGreaterThan(0);
+      expect(l.title.trim()).not.toBe('');
+      expect(l.summary.length).toBeLessThanOrEqual(160);
+    }
+    for (const id of Object.keys(LESSON_MODULES)) expect(findLesson(id), id).toBeDefined();
   });
 
-  it('finds lessons by slug', () => {
-    expect(findLesson('api-testing')?.category).toBe('testing');
-    expect(findLesson('nope')).toBeUndefined();
-    expect(findLesson(undefined)).toBeUndefined();
+  it('prerequisites exist and come earlier in the learning sequence', () => {
+    for (const l of LESSONS) {
+      for (const p of l.prerequisites) {
+        expect(findLesson(p), `${l.id} -> ${p}`).toBeDefined();
+        expect(LESSON_SEQUENCE.indexOf(p), `${p} before ${l.id}`).toBeLessThan(LESSON_SEQUENCE.indexOf(l.id));
+      }
+    }
+  });
+
+  it('the learning sequence lists every lesson once', () => {
+    expect([...LESSON_SEQUENCE].sort()).toEqual(LESSONS.map((l) => l.id).sort());
+  });
+
+  it('finds lessons by topic and slug', () => {
+    expect(findLessonBySlug('kubernetes', 'self-healing')?.id).toBe('kubernetes-node-failure');
+    expect(findLessonBySlug('ai', 'kubernetes')).toBeUndefined();
+    expect(lessonPath(findLesson('rag')!)).toBe('/learn/ai/rag');
   });
 });

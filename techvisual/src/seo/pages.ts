@@ -1,109 +1,52 @@
-import { PUBLISHED_LANGUAGES, LANGUAGE_TAGS, type Lang } from '../i18n/languages';
-import { UI_MESSAGES, type MessageKey } from '../i18n/messages';
-import type { LessonContent } from '../content/schema';
-import { categoryKey, LESSONS, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
-import { headTags, homeTitle, ogImagePath, pagePath, pageTitle, type HeadTag } from './meta';
+import { UI_MESSAGES } from '../i18n/messages';
+import { LESSONS } from '../lessons/registry';
+import { headTags, type HeadTag } from './meta';
+import { escapeHtml, lessonContent, sitePages } from './sitePages';
+
+export { escapeHtml } from './sitePages';
 
 /** Everything the build needs to write one prerendered HTML file. */
 export interface PrerenderPage {
-  /** URL path, e.g. "/te/api-testing". */
+  /** URL path, e.g. "/learn/kubernetes/self-healing". */
   path: string;
-  /** Output file relative to dist, e.g. "te/api-testing.html". */
+  /** Output file relative to dist, e.g. "learn/kubernetes/self-healing.html". */
   file: string;
-  lang: Lang;
-  htmlLang: string;
   title: string;
+  noindex: boolean;
   tags: HeadTag[];
   /** Readable fallback for visitors without JavaScript (inside <noscript>). */
   noscriptHtml: string;
 }
 
-const contentFiles = import.meta.glob<LessonContent>('../../content/*/*.json', { eager: true, import: 'default' });
+export const fileForPath = (path: string) => (path === '/' ? 'index.html' : `${path.slice(1)}.html`);
 
-export function lessonContent(id: string, lang: Lang): LessonContent {
-  const c = contentFiles[`../../content/${id}/${lang}.json`];
-  if (!c) throw new Error(`Missing content ${id}/${lang}`);
-  return c;
-}
-
-export const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const tx = (lang: Lang, key: MessageKey) => UI_MESSAGES[lang][key];
-const published = () => LESSONS.filter((l) => l.status === 'published');
-
-function lessonLinks(lang: Lang): string {
-  const items = published()
-    .map((l) => `<li><a href="${pagePath(lang, l.id)}">${escapeHtml(tx(lang, lessonTitleKey(l.id)))}</a> – ${escapeHtml(tx(lang, lessonSummaryKey(l.id)))}</li>`)
-    .join('');
-  return `<ul>${items}</ul>`;
-}
-
-const paragraphs = (ps: readonly string[]) => ps.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
-
-function homePage(lang: Lang, origin: string): PrerenderPage {
-  const title = homeTitle(tx(lang, 'site.name'), tx(lang, 'site.tagline'));
-  const description = tx(lang, 'site.metaDescription');
-  return {
-    path: pagePath(lang),
-    file: `${lang}.html`,
-    lang,
-    htmlLang: LANGUAGE_TAGS[lang],
-    title,
-    tags: headTags({ title, description, lang }, origin),
-    noscriptHtml:
-      `<main class="noscript"><h1>${escapeHtml(tx(lang, 'home.title'))}</h1><p>${escapeHtml(tx(lang, 'home.intro'))}</p>` +
-      `<h2>${escapeHtml(tx(lang, 'home.lessonsHeading'))}</h2>${lessonLinks(lang)}<p>${escapeHtml(tx(lang, 'noscript.note'))}</p></main>`,
-  };
-}
-
-function lessonPage(id: string, category: Parameters<typeof categoryKey>[0], lang: Lang, origin: string): PrerenderPage {
-  const c = lessonContent(id, lang);
-  const title = pageTitle(c.title, tx(lang, 'site.name'));
-  return {
-    path: pagePath(lang, id),
-    file: `${lang}/${id}.html`,
-    lang,
-    htmlLang: LANGUAGE_TAGS[lang],
-    title,
-    tags: headTags({ title, description: c.metaDescription, lang, slug: id }, origin),
-    noscriptHtml:
-      `<main class="noscript"><p><a href="${pagePath(lang)}">${escapeHtml(tx(lang, 'lesson.backHome'))}</a></p>` +
-      `<p>${escapeHtml(tx(lang, categoryKey(category)))}</p><h1>${escapeHtml(c.title)}</h1>` +
-      `<h2>${escapeHtml(tx(lang, 'section.analogy'))}</h2>${paragraphs(c.analogy.paragraphs)}` +
-      `<h2>${escapeHtml(tx(lang, 'section.explanation'))}</h2>${paragraphs(c.explanation.paragraphs)}` +
-      `<p>${escapeHtml(tx(lang, 'noscript.note'))}</p></main>`,
-  };
-}
-
-/** All indexable pages: the home page and every published lesson, in each published language. */
+/** Every route, ready to write. */
 export function prerenderPages(origin: string): PrerenderPage[] {
-  return PUBLISHED_LANGUAGES.flatMap((lang) => [
-    homePage(lang, origin),
-    ...published().map((l) => lessonPage(l.id, l.category, lang, origin)),
-  ]);
+  return sitePages().map((p) => ({
+    path: p.head.path,
+    file: fileForPath(p.head.path),
+    title: p.head.title,
+    noindex: !!p.head.noindex,
+    tags: headTags(p.head, origin),
+    noscriptHtml: p.noscript,
+  }));
 }
 
 export function sitemapXml(origin: string): string {
   const urls = prerenderPages(origin)
-    .map((p) => {
-      const alternates =
-        PUBLISHED_LANGUAGES.length < 2
-          ? ''
-          : PUBLISHED_LANGUAGES.map(
-              (l) => `<xhtml:link rel="alternate" hreflang="${LANGUAGE_TAGS[l]}" href="${origin}${p.path.replace(/^\/(en|te)/, `/${l}`)}"/>`,
-            ).join('');
-      return `<url><loc>${origin}${p.path}</loc>${alternates}</url>`;
-    })
+    .filter((p) => !p.noindex)
+    .map((p) => `<url><loc>${origin}${p.path}</loc></url>`)
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 export const robotsTxt = (origin: string) => `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;
 
 export function renderTag(t: HeadTag): string {
   if (t.tag === 'meta') return `<meta data-managed ${t.attr}="${escapeHtml(t.key)}" content="${escapeHtml(t.content)}" />`;
-  return `<link data-managed rel="${t.rel}" href="${escapeHtml(t.href)}"${t.hreflang ? ` hreflang="${t.hreflang}"` : ''} />`;
+  if (t.tag === 'link') return `<link data-managed rel="${t.rel}" href="${escapeHtml(t.href)}" />`;
+  // JSON-LD: escape "<" so the data can never close the script element.
+  return `<script data-managed type="${t.type}">${t.json.replace(/</g, '\\u003c')}</script>`;
 }
 
 /**
@@ -120,24 +63,24 @@ export function inlineStylesheets(html: string, css: Record<string, string>): st
 export function renderPage(template: string, page: PrerenderPage): string {
   const head = page.tags.map(renderTag).join('\n    ');
   return template
-    .replace(/<html lang="[^"]*">/, `<html lang="${page.htmlLang}">`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
     .replace(/\s*<meta data-managed name="description"[^>]*>/, '')
     .replace('</head>', `  ${head}\n  </head>`)
     .replace('<!--noscript-->', `<noscript>${page.noscriptHtml}</noscript>`);
 }
 
-/** The SPA fallback (index.html): generic, not indexed itself. */
-export function renderFallback(template: string): string {
+/** 404.html: served by Cloudflare Pages (with status 404) for unknown paths; the app shows "not found". */
+export function renderNotFound(template: string): string {
   return template
-    .replace('</head>', '  <meta data-managed name="robots" content="noindex,follow" />\n  </head>')
-    .replace('<!--noscript-->', `<noscript>${UI_MESSAGES.en['noscript.note']}</noscript>`);
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(UI_MESSAGES.en['notFound.title'])} – TechVisual</title>`)
+    .replace('</head>', '  <meta data-managed name="robots" content="noindex" />\n  </head>')
+    .replace('<!--noscript-->', `<noscript><main class="noscript"><h1>${escapeHtml(UI_MESSAGES.en['notFound.title'])}</h1><p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a></p></main></noscript>`);
 }
 
 /** Text for each social preview image (scripts/og-images.mjs). */
 export interface OgCard {
   file: string;
-  lang: Lang;
+  lang: 'en';
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -145,35 +88,33 @@ export interface OgCard {
 }
 
 export function ogCards(): OgCard[] {
-  return PUBLISHED_LANGUAGES.flatMap((lang) => [
-    {
-      file: ogImagePath(lang).slice(1),
-      lang,
-      eyebrow: '',
-      title: tx(lang, 'home.title'),
-      subtitle: tx(lang, 'home.intro'),
-      tagline: tx(lang, 'site.tagline'),
-    },
-    ...published().map((l) => ({
-      file: ogImagePath(lang, l.id).slice(1),
-      lang,
-      eyebrow: tx(lang, categoryKey(l.category)),
-      title: lessonContent(l.id, lang).title,
-      subtitle: tx(lang, lessonSummaryKey(l.id)),
-      tagline: tx(lang, 'site.tagline'),
+  const ui = UI_MESSAGES.en;
+  return [
+    { file: 'og/home-en.jpg', lang: 'en', eyebrow: '', title: 'Learn. Visualize. Practice. Get Job Ready.', subtitle: 'Free career paths, animated diagrams, browser labs and production troubleshooting.', tagline: ui['site.name'] },
+    ...LESSONS.map((l) => ({
+      file: `og/${l.id}-en.jpg`,
+      lang: 'en' as const,
+      eyebrow: l.topic,
+      title: lessonContent(l.id).title,
+      subtitle: l.summary,
+      tagline: ui['site.tagline'],
     })),
-  ]);
+  ];
 }
+
+/** Hosts allowed for Cloudflare Web Analytics (DECISIONS.md D-008). */
+export const CF_ANALYTICS = { script: 'https://static.cloudflareinsights.com', beacon: 'https://cloudflareinsights.com' };
 
 /** Content-Security-Policy for the whole site. `styleHashes` allow the inlined stylesheet. */
 export function contentSecurityPolicy(styleHashes: readonly string[]): string {
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self' ${CF_ANALYTICS.script}`,
     `style-src 'self'${styleHashes.map((h) => ` '${h}'`).join('')}`,
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${CF_ANALYTICS.beacon}`,
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",
@@ -190,6 +131,7 @@ export function headersFile(styleHashes: readonly string[]): string {
     '/*',
     `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes)}`,
     '  X-Frame-Options: DENY',
+    '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     '  Cross-Origin-Opener-Policy: same-origin',

@@ -1,0 +1,52 @@
+/** Copy for section index pages (titles, descriptions, intros). */
+
+export interface PageCopy {
+  title: string;
+  description: string;
+  intro: string;
+}
+
+export const LEARN_PAGE: PageCopy = {
+  title: 'Explore technologies',
+  description: 'Browse TechVisual lessons by technology: programming, networking, Docker, Kubernetes, cloud, testing, databases, Kafka, AI and security.',
+  intro:
+    'Pick a technology to see its lessons. Every available lesson has an animated diagram, a hands-on simulation and a knowledge check. Lessons marked "Planned" are on the roadmap and not written yet.',
+};
+
+export const VISUAL_PAGE: PageCopy = {
+  title: 'Visual learning',
+  description: 'Animated, step-by-step diagrams of how technology really works: DNS, load balancing, Docker, Kubernetes self-healing, LLM token generation, RAG and AI agents.',
+  intro:
+    'Every diagram here animates real behaviour, one step at a time, with a written caption for each step. Play, pause, step backwards, change the speed or turn on narration. All diagrams work without sound and respect reduced-motion settings.',
+};
+
+export const SEARCH_PAGE: PageCopy = {
+  title: 'Search',
+  description: 'Search TechVisual lessons, labs, troubleshooting scenarios, projects, comparisons and career paths.',
+  intro: 'Search runs entirely in your browser. Nothing you type is sent anywhere.',
+};
+
+export const CAREER_PAGE: PageCopy = {
+  title: 'Career paths',
+  description: 'Free career roadmaps for QA automation, DevOps, cloud, AI engineering and 18 more IT roles: skills in order, tools, projects, interviews and assessments.',
+  intro:
+    'Choose the job you are aiming for and follow its roadmap from foundations to advanced skills. Each skill links to lessons, labs, troubleshooting scenarios and projects. Nothing assumes you already know Linux, networking or programming: foundations come first.',
+};
+
+export const HOME = {
+  title: 'Understand technology visually, practise real-world scenarios, and prepare for your next career — completely free.',
+  intro:
+    'TechVisual turns complex technology into animated diagrams you can step through, simulations you can break, production incidents you can investigate and career roadmaps you can follow. It runs entirely in your browser.',
+  promises: ['No sign-up', 'No paywalls or credits', 'Progress stays in your browser', 'Works on low-cost phones'],
+  pillars: [
+    { to: '/visual-learning', title: 'See it', text: 'Animated diagrams show what really happens, one captioned step at a time: DNS, Kubernetes, RAG and more.' },
+    { to: '/labs', title: 'Try it', text: 'Browser labs with a simulated terminal: scale a deployment, kill a pod, fail a node and watch the system respond.' },
+    { to: '/troubleshooting', title: 'Fix it', text: 'Investigate realistic production incidents with logs, metrics and commands. Find the root cause, not just the symptom.' },
+    { to: '/interviews', title: 'Get job ready', text: 'Career roadmaps, projects for your portfolio, interview questions with model answers, and assessments.' },
+  ],
+  freeTitle: 'Free, private and honest',
+  free: [
+    'Every lesson, lab and scenario is free. There are no accounts and no adverts. Your progress, quiz answers and notes are stored only in this browser; you can export, import or delete them at any time from My Learning.',
+    'Simulations are labelled as simulations: they are simplified, deterministic models built to teach, not live systems or live AI.',
+  ],
+};

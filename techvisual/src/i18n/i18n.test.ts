@@ -16,12 +16,14 @@ describe('interpolate', () => {
 });
 
 describe('UI message files', () => {
-  it('Telugu has exactly the same keys as English', () => {
-    expect(messageKeys(te).sort()).toEqual(messageKeys(en).sort());
+  // Telugu is unpublished (D-003): it may lag behind English and falls back to it.
+  it('Telugu has no keys that English lacks', () => {
+    const enKeys = new Set(messageKeys(en));
+    expect(messageKeys(te).filter((k) => !enKeys.has(k))).toEqual([]);
   });
 
   it('placeholders match between languages', () => {
-    for (const key of messageKeys(en)) {
+    for (const key of messageKeys(te)) {
       const e = (en as Record<string, unknown>)[key] as string;
       const t = (te as Record<string, unknown>)[key] as string;
       expect(placeholders(t), key).toEqual(placeholders(e));

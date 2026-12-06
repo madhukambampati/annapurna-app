@@ -1,0 +1,212 @@
+import { Link, useParams } from 'react-router-dom';
+import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
+import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
+import { CATALOG, findDoc } from '../../data/catalog';
+import { isItemDone, learnerSkillStatuses } from '../../data/completion';
+import { findSkill, SKILLS } from '../../data/skills';
+import { itemKey } from '../../data/types';
+import { useI18n } from '../../i18n/useI18n';
+import { useDocumentHead } from '../../lib/useDocumentHead';
+import { setCareerPath } from '../../platform/progress/model';
+import { useProgress, useProgressUpdate } from '../../platform/progress/store';
+import { learningOrder, recommendNext, type SkillStatus } from '../../platform/roadmap/roadmap';
+import { pageTitle } from '../../seo/meta';
+import NotFoundPage from '../NotFoundPage';
+
+const STATUS_TEXT: Record<SkillStatus, string> = {
+  done: 'Done',
+  inProgress: 'In progress',
+  available: 'Ready to start',
+  locked: 'Finish the skills before it first',
+  planned: 'Planned: no material yet',
+};
+
+export default function CareerPathPage() {
+  const { pathId } = useParams();
+  const path = findPath(pathId);
+  if (!path) return <NotFoundPage />;
+  return <PathView key={path.id} path={path} />;
+}
+
+function PathView({ path }: { path: CareerPath }) {
+  const { t } = useI18n();
+  const progress = useProgress();
+  const update = useProgressUpdate();
+  const statuses = learnerSkillStatuses(progress);
+  const order = learningOrder(SKILLS, pathSkills(path));
+  const nextSkill = recommendNext(order, statuses);
+  const published = new Set(CATALOG.map((d) => d.key as string));
+  const crumbs = [
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.careerPaths'), path: '/career-paths' },
+    { name: path.title, path: `/career-paths/${path.id}` },
+  ];
+  useDocumentHead({
+    title: pageTitle(`${path.title} roadmap`, t('site.name')),
+    description: `${path.summary} Free roadmap with skills in order, tools, projects and interview preparation.`,
+    path: `/career-paths/${path.id}`,
+    breadcrumbs: crumbs,
+    // Draft paths are mostly planned material: keep them out of search results until they have substance.
+    noindex: !path.focus,
+  });
+  const allSkills = pathSkills(path);
+  const withMaterial = allSkills.filter((s) => statuses[s]?.status !== 'planned').length;
+  const doneSkills = allSkills.filter((s) => statuses[s]?.status === 'done').length;
+  const chosen = progress.careerPath === path.id;
+
+  const stages: [string, string[]][] = [
+    ['Foundations', path.foundations],
+    ['Beginner', path.beginner],
+    ['Intermediate', path.intermediate],
+    ['Advanced', path.advanced],
+  ];
+
+  return (
+    <article className="career-path" data-testid="career-path" data-path-id={path.id}>
+      <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{path.summary}</p>}>
+        <div className="lesson__meta">
+          <span className="meta-chip" data-testid="path-coverage">
+            {withMaterial} of {allSkills.length} skills have material here · {doneSkills} done by you
+          </span>
+          <button type="button" className={`btn${chosen ? '' : ' btn--primary'}`} onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
+            {chosen ? 'Following this path (stop)' : 'Follow this path'}
+          </button>
+          <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
+        </div>
+      </PageHeader>
+
+      {!path.focus && (
+        <p className="notice" role="note" data-testid="draft-path-note">
+          This path is an early draft. Its roadmap is real, but most of its skills do not have TechVisual lessons yet. Planned skills are marked.
+        </p>
+      )}
+
+      <section aria-labelledby="intro-heading">
+        <h2 id="intro-heading">What this job is</h2>
+        {path.intro.map((p, i) => <p key={i}>{p}</p>)}
+        <p><strong>Who it suits:</strong> {path.whoFor}</p>
+        {path.dayToDay.length > 0 && (
+          <>
+            <h3>A typical week</h3>
+            <ul>{path.dayToDay.map((d) => <li key={d}>{d}</li>)}</ul>
+          </>
+        )}
+      </section>
+
+      {nextSkill && (
+        <section className="next-step" aria-labelledby="next-skill-heading" data-testid="next-skill">
+          <h2 id="next-skill-heading">Your next step</h2>
+          <p>
+            <strong>{findSkill(nextSkill)!.name}</strong> — {findSkill(nextSkill)!.summary}
+          </p>
+          <NextResource skillId={nextSkill} />
+        </section>
+      )}
+
+      <section aria-labelledby="roadmap-heading">
+        <h2 id="roadmap-heading">Roadmap</h2>
+        <p className="muted">Skills are listed in learning order. Each skill shows what to learn first and links to the material available now.</p>
+        {stages.map(([name, ids]) => (
+          <div key={name} className="roadmap-stage">
+            <h3>{name}</h3>
+            <ol className="roadmap" data-testid={`stage-${name.toLowerCase()}`}>
+              {ids.map((id) => {
+                const skill = findSkill(id)!;
+                const st = statuses[id]!;
+                const resources = skill.resources.filter((r) => published.has(r));
+                return (
+                  <li key={id} className={`skill skill--${st.status}`} data-skill={id} data-status={st.status}>
+                    <div className="skill__head">
+                      <span className="skill__name">{skill.name}</span>
+                      <LevelBadge level={skill.level} />
+                      {st.status === 'planned' ? <PlannedBadge /> : <span className={`badge badge--status-${st.status}`}>{STATUS_TEXT[st.status]}</span>}
+                    </div>
+                    <p className="skill__summary">{skill.summary}</p>
+                    {skill.prerequisites.length > 0 && (
+                      <p className="skill__prereq">
+                        Learn first: {skill.prerequisites.map((p) => findSkill(p)!.name).join(', ')}
+                      </p>
+                    )}
+                    {resources.length > 0 && (
+                      <ul className="skill__resources">
+                        {resources.map((r) => {
+                          const d = findDoc(r)!;
+                          const done = isItemDone(progress, r);
+                          return (
+                            <li key={r}>
+                              <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
+                              {done && <span className="muted"> — done</span>}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools and technologies</h2>
+        <ul className="chip-list">{path.tools.map((x) => <li key={x}>{x}</li>)}</ul>
+      </section>
+
+      {path.completion.length > 0 && (
+        <section aria-labelledby="completion-heading">
+          <h2 id="completion-heading">Completion criteria</h2>
+          <p className="muted">What "finished" means for this path on TechVisual. It shows readiness to apply, not a qualification.</p>
+          <ul>{path.completion.map((c) => <li key={c}>{c}</li>)}</ul>
+        </section>
+      )}
+
+      {path.portfolio.length > 0 && (
+        <section aria-labelledby="portfolio-heading">
+          <h2 id="portfolio-heading">Portfolio recommendations</h2>
+          <ul>{path.portfolio.map((c) => <li key={c}>{c}</li>)}</ul>
+        </section>
+      )}
+
+      <section aria-labelledby="prepare-heading">
+        <h2 id="prepare-heading">Prepare for interviews</h2>
+        <p>
+          <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> ·{' '}
+          <Link to="/assessments">Assessments</Link>
+        </p>
+      </section>
+
+      {path.related.length > 0 && (
+        <section aria-labelledby="related-heading">
+          <h2 id="related-heading">Related paths</h2>
+          <ul className="link-list">
+            {path.related.map((id) => {
+              const r = CAREER_PATHS.find((p) => p.id === id)!;
+              return (
+                <li key={id}>
+                  <Link to={`/career-paths/${id}`}>{r.title}</Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}
+
+function NextResource({ skillId }: { skillId: string }) {
+  const progress = useProgress();
+  const published = new Set(CATALOG.map((d) => d.key as string));
+  const next = findSkill(skillId)!.resources.find((r) => published.has(r) && !isItemDone(progress, r));
+  const d = next ? findDoc(next) : undefined;
+  if (!d) return null;
+  return (
+    <p>
+      <Link to={d.url} className="btn btn--primary" data-testid="next-resource">
+        Start: {d.title} →
+      </Link>
+    </p>
+  );
+}

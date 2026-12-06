@@ -3,7 +3,16 @@ import { Link } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { AnimatedDiagram } from '../engine/react/AnimatedDiagram';
 import type { LessonContent } from '../content/schema';
+import { BookmarkButton, ExternalLink, LevelBadge, Minutes, PageHeader, ProgressBar } from '../components/ui';
+import { CodeBlock } from '../components/CodeBlock';
+import { Quiz } from '../components/Quiz';
+import { findTopic } from '../data/topics';
+import { itemKey } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
+import { findLesson, lessonPath } from '../lessons/registry';
+import { isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
+import { progressStore, useProgress } from '../platform/progress/store';
+import { nextLessonFor } from '../data/sequence';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
 import { LessonSection } from './LessonSection';
@@ -27,34 +36,106 @@ export interface StandardLessonProps {
   BreakIt: ComponentType<PanelProps>;
 }
 
+/** The order of the lesson's parts, used for the table of contents. */
+const TOC = [
+  ['objectives', 'section.objectives'],
+  ['problem', 'section.problem'],
+  ['analogy', 'section.analogy'],
+  ['explanation', 'section.explanation'],
+  ['diagram', 'section.diagram'],
+  ['experiment', 'section.experiment'],
+  ['config', 'section.config'],
+  ['mistakes', 'section.mistakes'],
+  ['breakIt', 'section.breakIt'],
+  ['troubleshooting', 'section.troubleshooting'],
+  ['workplace', 'section.workplace'],
+  ['interview', 'section.interview'],
+  ['quiz', 'section.quiz'],
+  ['assignment', 'section.assignment'],
+  ['summary', 'section.summary'],
+  ['references', 'section.references'],
+] as const;
+
 /**
- * The fixed six-part lesson structure. A lesson supplies content, a diagram
- * configuration and two panels; everything else is shared.
+ * The fixed lesson structure (see LESSON_SCHEMA.md). A lesson supplies
+ * content, a diagram configuration and two panels; everything else is shared.
  */
 export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt }: StandardLessonProps) {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
+  const entry = findLesson(lessonId)!;
+  const topic = findTopic(entry.topic)!;
   const text = makeText(content.strings);
   const mark = useLessonProgress(lessonId);
+  const progress = useProgress();
   const analogyRef = useSeenOnce(useCallback(() => mark('analogy'), [mark]));
   const explanationRef = useSeenOnce(useCallback(() => mark('explanation'), [mark]));
   const onDiagramDone = useCallback(() => mark('diagram'), [mark]);
+  const ratio = lessonRatio(progress, lessonId);
+  const done = Math.round(ratio * SECTION_IDS.length);
+  const next = nextLessonFor(lessonId);
+  const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
   return (
     <article className="lesson" data-lesson-id={lessonId}>
-      <p className="lesson__back">
-        <Link to={`/${lang}`} className="back-link">← {t('lesson.backHome')}</Link>
-      </p>
-      <h1>{content.title}</h1>
-      <LastReviewed date={content._meta.lastReviewed} />
-      <nav className="lesson__toc" aria-label={content.title}>
+      <PageHeader
+        title={content.title}
+        eyebrow={topic.name}
+        crumbs={[
+          { name: t('nav.home'), path: '/' },
+          { name: t('nav.learn'), path: '/learn' },
+          { name: topic.name, path: `/learn/${topic.id}` },
+          { name: entry.title, path: lessonPath(entry) },
+        ]}
+      >
+        <div className="lesson__meta">
+          <LevelBadge level={entry.level} />
+          <Minutes minutes={entry.minutes} />
+          <LastReviewed date={content._meta.lastReviewed} />
+          <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
+        </div>
+        <div data-testid="lesson-progress-bar">
+          <ProgressBar
+            value={ratio}
+            label={t('lesson.progress', { done, total: SECTION_IDS.length })}
+            text={isLessonComplete(progress, lessonId) ? t('status.completed') : t('lesson.progress', { done, total: SECTION_IDS.length })}
+          />
+        </div>
+      </PageHeader>
+
+      <nav className="lesson__toc" aria-label={`${content.title}: contents`}>
         <ol>
-          {(['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview'] as const).map((s) => (
-            <li key={s}>
-              <a href={`#${s}`}>{t(`section.${s}`)}</a>
+          {TOC.map(([id, key]) => (
+            <li key={id}>
+              <a href={`#${id}`}>{t(key)}</a>
             </li>
           ))}
         </ol>
       </nav>
+
+      <LessonSection id="objectives" heading={t('section.objectives')}>
+        <ul className="lesson__points" data-testid="objectives">
+          {content.objectives.map((o, i) => <li key={i}>{o}</li>)}
+        </ul>
+        <div className="prereqs" data-testid="prerequisites">
+          <h3>{t('meta.prerequisites')}</h3>
+          {prerequisites.length ? (
+            <ul>
+              {prerequisites.map((p) => (
+                <li key={p.id}>
+                  <Link to={lessonPath(p)}>{p.title}</Link>
+                  {isLessonComplete(progress, p.id) && <span className="muted"> — {t('status.completed')}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t('meta.noPrerequisites')}</p>
+          )}
+        </div>
+      </LessonSection>
+
+      <LessonSection id="problem" heading={t('section.problem')}>
+        {content.problem.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      </LessonSection>
 
       <LessonSection
         id="analogy"
@@ -85,7 +166,7 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
       </LessonSection>
 
       <LessonSection id="diagram" heading={t('section.diagram')}>
-        <AnimatedDiagram key={lang} config={diagram} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
+        <AnimatedDiagram config={diagram} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
         <SimulationNote />
       </LessonSection>
 
@@ -97,6 +178,28 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
         <SimulationNote />
       </LessonSection>
 
+      <LessonSection id="config" heading={t('section.config')}>
+        <p>{content.config.intro}</p>
+        {content.config.examples.map((e, i) => (
+          <div key={i} className="config-example">
+            <h3>{e.title}</h3>
+            <CodeBlock code={e.code} language={e.language} />
+            <p>{e.explanation}</p>
+          </div>
+        ))}
+      </LessonSection>
+
+      <LessonSection id="mistakes" heading={t('section.mistakes')}>
+        <ul className="mistakes" data-testid="mistakes">
+          {content.mistakes.map((m, i) => (
+            <li key={i}>
+              <p className="mistakes__wrong"><strong>Mistake:</strong> {m.mistake}</p>
+              <p className="mistakes__fix"><strong>Instead:</strong> {m.fix}</p>
+            </li>
+          ))}
+        </ul>
+      </LessonSection>
+
       <LessonSection id="breakIt" heading={t('section.breakIt')}>
         <p>{content.breakIt.intro}</p>
         <div className="panel" data-testid="break-it">
@@ -105,9 +208,110 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
         <SimulationNote />
       </LessonSection>
 
+      <LessonSection id="troubleshooting" heading={t('section.troubleshooting')}>
+        <div className="table-wrap">
+          <table className="troubleshooting-table" data-testid="troubleshooting">
+            <thead>
+              <tr>
+                <th scope="col">Symptom</th>
+                <th scope="col">Likely cause</th>
+                <th scope="col">How to check</th>
+                <th scope="col">Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              {content.troubleshooting.map((row, i) => (
+                <tr key={i}>
+                  <th scope="row">{row.symptom}</th>
+                  <td>{row.cause}</td>
+                  <td>{row.check}</td>
+                  <td>{row.fix}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </LessonSection>
+
+      <LessonSection id="workplace" heading={t('section.workplace')}>
+        {content.workplace.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      </LessonSection>
+
       <LessonSection id="interview" heading={t('section.interview')}>
         <InterviewPrep items={content.interview} intro={t('interview.intro')} onOpen={() => mark('interview')} />
       </LessonSection>
+
+      <LessonSection id="quiz" heading={t('section.quiz')}>
+        <p>Answer every question, then check. Your best score is saved in this browser. The quiz part counts as done when you score at least 80%.</p>
+        <Quiz
+          questions={content.quiz}
+          onGraded={(r) => {
+            progressStore.update((p) => recordScore(p, `lesson-${lessonId}`, r.score, r.total, new Date()));
+            if (r.score / r.total >= 0.8) mark('quiz');
+          }}
+        />
+      </LessonSection>
+
+      <LessonSection id="assignment" heading={t('section.assignment')}>
+        <p>{content.assignment.task}</p>
+        <ol>
+          {content.assignment.steps.map((s, i) => <li key={i}>{s}</li>)}
+        </ol>
+        <h3>You are done when</h3>
+        <ul>
+          {content.assignment.doneWhen.map((s, i) => <li key={i}>{s}</li>)}
+        </ul>
+      </LessonSection>
+
+      <LessonSection id="summary" heading={t('section.summary')}>
+        <ul className="lesson__points">
+          {content.summary.map((s, i) => <li key={i}>{s}</li>)}
+        </ul>
+        <h3>Simplified here vs real systems</h3>
+        <div className="table-wrap">
+          <table className="simplifications" data-testid="simplifications">
+            <thead>
+              <tr>
+                <th scope="col">{t('lesson.simplified')}</th>
+                <th scope="col">{t('lesson.reality')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {content.simplifications.map((s, i) => (
+                <tr key={i}>
+                  <td>{s.simplified}</td>
+                  <td>{s.reality}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </LessonSection>
+
+      <LessonSection id="references" heading={t('section.references')}>
+        <ul data-testid="references">
+          {content.references.map((r) => (
+            <li key={r.url}>
+              <ExternalLink href={r.url}>{r.title}</ExternalLink>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">
+          Content status: {content._meta.status}. Written from the references above; not reviewed by an external expert.
+        </p>
+      </LessonSection>
+
+      {next && (
+        <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
+          <h2 id="next-heading">{t('section.next')}</h2>
+          <p>
+            <Link to={lessonPath(next)} className="btn btn--primary">
+              {next.title} →
+            </Link>
+          </p>
+          <p className="muted">{next.summary}</p>
+        </aside>
+      )}
     </article>
   );
 }

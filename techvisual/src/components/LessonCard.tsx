@@ -1,0 +1,37 @@
+import { Card, LevelBadge, Minutes, ProgressBar } from './ui';
+import { useI18n } from '../i18n/useI18n';
+import { lessonPath, type LessonEntry } from '../lessons/registry';
+import { isLessonComplete, lessonRatio, SECTION_IDS } from '../platform/progress/model';
+import { useProgress } from '../platform/progress/store';
+import { findTopic } from '../data/topics';
+
+export function LessonCard({ lesson, showTopic }: { lesson: LessonEntry; showTopic?: boolean }) {
+  const { t } = useI18n();
+  const progress = useProgress();
+  const ratio = lessonRatio(progress, lesson.id);
+  const done = Math.round(ratio * SECTION_IDS.length);
+  const complete = isLessonComplete(progress, lesson.id);
+  return (
+    <Card
+      to={lessonPath(lesson)}
+      title={lesson.title}
+      summary={lesson.summary}
+      eyebrow={showTopic ? findTopic(lesson.topic)?.name : undefined}
+      testId={`lesson-card-${lesson.id}`}
+      meta={
+        <>
+          <LevelBadge level={lesson.level} />
+          <Minutes minutes={lesson.minutes} />
+        </>
+      }
+    >
+      <div data-testid="lesson-progress" data-done={done}>
+        <ProgressBar
+          value={ratio}
+          label={lesson.title}
+          text={complete ? t('status.completed') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
+        />
+      </div>
+    </Card>
+  );
+}

@@ -1,40 +1,32 @@
 import { useEffect } from 'react';
-import { LANGUAGE_TAGS, type Lang } from '../i18n/languages';
-import { headTags } from '../seo/meta';
-
-export interface HeadOptions {
-  title: string;
-  description: string;
-  lang: Lang;
-  /** Path without the language prefix, e.g. "/load-balancing" or "" for home. */
-  path: string;
-  noindex?: boolean;
-}
+import { headTags, type HeadData } from '../seo/meta';
 
 /**
  * Client-side head management. The build also prerenders the same tags into
- * static HTML for every route (scripts/prerender.mjs), marked data-managed so
- * they are replaced here rather than duplicated.
+ * static HTML for every indexable route (scripts/prerender.mjs), marked
+ * data-managed so they are replaced here rather than duplicated.
  */
-export function useDocumentHead({ title, description, lang, path, noindex }: HeadOptions) {
+export function useDocumentHead(data: HeadData) {
+  const key = JSON.stringify(data);
   useEffect(() => {
-    document.title = title;
-    document.documentElement.lang = LANGUAGE_TAGS[lang];
-    const slug = path.replace(/^\//, '') || undefined;
-    const tags = headTags({ title, description, lang, slug, noindex }, __SITE_URL__);
+    const d = JSON.parse(key) as HeadData;
+    document.title = d.title;
+    document.documentElement.lang = 'en';
     document.head.querySelectorAll('[data-managed]').forEach((el) => el.remove());
-    for (const tag of tags) {
+    for (const tag of headTags(d, __SITE_URL__)) {
       const el = document.createElement(tag.tag);
       if (tag.tag === 'meta') {
         el.setAttribute(tag.attr, tag.key);
         el.setAttribute('content', tag.content);
-      } else {
+      } else if (tag.tag === 'link') {
         el.setAttribute('rel', tag.rel);
         el.setAttribute('href', tag.href);
-        if (tag.hreflang) el.setAttribute('hreflang', tag.hreflang);
+      } else {
+        el.setAttribute('type', tag.type);
+        el.textContent = tag.json;
       }
       el.dataset.managed = '';
       document.head.appendChild(el);
     }
-  }, [title, description, lang, path, noindex]);
+  }, [key]);
 }

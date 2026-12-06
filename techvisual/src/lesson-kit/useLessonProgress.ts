@@ -1,21 +1,16 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { loadProgress, markSection, markVisited, saveProgress, type SectionId } from '../lib/progress';
+import { itemKey } from '../data/types';
+import { markSection, visit, type SectionId } from '../platform/progress/model';
+import { progressStore } from '../platform/progress/store';
 
-/** Records section completion for a lesson in localStorage (never throws). */
+/** Records the visit and section completion for a lesson in local progress. */
 export function useLessonProgress(lessonId: string): (section: SectionId) => void {
-  const done = useRef(new Set<SectionId>());
-
   useEffect(() => {
-    saveProgress(markVisited(loadProgress(), lessonId, new Date()));
-    done.current = new Set(loadProgress()[lessonId]?.sections ?? []);
+    progressStore.update((p) => visit(p, itemKey('lesson', lessonId), new Date()));
   }, [lessonId]);
 
   return useCallback(
-    (section: SectionId) => {
-      if (done.current.has(section)) return;
-      done.current.add(section);
-      saveProgress(markSection(loadProgress(), lessonId, section));
-    },
+    (section: SectionId) => progressStore.update((p) => markSection(p, lessonId, section, new Date())),
     [lessonId],
   );
 }

@@ -1,13 +1,22 @@
 # AGENTS.md — working on TechVisual
 
-Instructions for AI agents and human contributors.
+Permanent instructions for AI agents and human contributors. These rules
+override convenience. If a session is interrupted or compacted, read this file,
+then `ROADMAP.md`, `ARCHITECTURE.md` and `PROGRESS.md`, and resume from the
+"Next implementation task" in `PROGRESS.md`. Do not regenerate work that is
+already done.
+
+**TechVisual — Learn. Visualize. Practice. Get Job Ready.** A free, static,
+privacy-first technical learning platform for students, graduates,
+career switchers and working IT professionals.
 
 ## Read first
-- `REQUIREMENTS.md` — scope and rules (source of truth)
-- `ARCHITECTURE.md` — code layout and layering rules
-- `CONTENT_GUIDE.md` — how to write lessons in English and Telugu
+- `REQUIREMENTS.md` — scope and functional requirements (source of truth)
+- `ARCHITECTURE.md` — code layout, engines and layering rules
+- `CONTENT_STANDARDS.md` and `LESSON_SCHEMA.md` — how to write lessons
 - `ROADMAP.md` — phases and acceptance criteria
-- `DEPLOYMENT.md` — Cloudflare Pages settings and go-live checklist (never deploy without owner approval)
+- `PROGRESS.md` — current state, real test results, next task
+- `DECISIONS.md` — architectural decisions and why
 
 ## Commands (run from `techvisual/`)
 
@@ -19,33 +28,73 @@ npm run typecheck      # tsc
 npm test               # Vitest unit/component tests
 npm run test:e2e       # Playwright E2E + axe (builds and serves on :4173)
 npm run build          # static build + prerendered routes into dist/ (set SITE_URL)
-npm run og-images      # regenerate public/og/*.jpg after title/summary changes
 ```
 
-All four checks (lint, typecheck, test, test:e2e) must pass before a change is done.
+All four checks (lint, typecheck, test, test:e2e) must pass before a change is
+done. Record the real results in `PROGRESS.md`. Never fabricate test results.
 
-## Hard rules
-- **Scope:** only the 12 lessons in `REQUIREMENTS.md`. Do not add lessons, categories with pages,
-  or features outside `REQUIREMENTS.md` without owner approval.
-- **Phases:** finish one phase, summarise (what was built, test results, open
-  questions), then wait for owner approval. Never deploy without approval.
-- **No spending:** no domains, subscriptions, paid APIs or infrastructure.
-- **No ads, sponsor logos, affiliate links, cookies or third-party scripts.**
-- **No hard-coded user-facing text** in components: use `t('key')` (UI) or the
-  lesson's content file. Add keys to both `en.json` and `te.json`.
-- **Telugu files** stay `"machine-drafted, needs owner review"` until the owner
-  approves them. Never mark Telugu as approved yourself.
-- **Accuracy:** no invented statistics or vendor claims; label simulations as
-  simplified models.
-- **Simulations** are pure TypeScript in `sim.ts`, deterministic, unit-tested,
-  and never import React.
-- **Storage:** only via `src/lib/storage.ts` (never throws). Don't add new keys
-  without updating `STORAGE_KEYS` and ARCHITECTURE.md.
+## Product philosophy (permanent)
+- **Free core learning.** No registration, paywalls, credits or subscriptions.
+- **Zero recurring cost target.** Static hosting (Cloudflare Pages free tier),
+  no application backend, no cloud database, no server-side execution, no paid
+  AI APIs. Production use must not create per-user inference or compute cost.
+  If a feature seems to need paid infrastructure, find a local/free
+  alternative; if none exists, document it and ask the owner first.
+- **Privacy first.** Learning progress, quiz answers, notes, imported files and
+  code stay in the browser. Only approved aggregate analytics (Cloudflare Web
+  Analytics) may run. No cookies for tracking, no fingerprinting, no session
+  recording, no third-party ad trackers, no custom telemetry without owner
+  approval.
+- **Honesty.** Simulations are labelled as simulations. Never present
+  precomputed output as live model inference. Never fabricate visitor counts,
+  sponsors, reviews, rankings, community activity, expert validation or
+  test results. Certificates describe completed TechVisual activities only and
+  never imply accreditation. Virtual workplace work is not real employment.
+- **Original content.** Edufly.dev and other platforms are product research
+  references only: never copy their code, branding, layout, lessons or images.
+- **Sponsorship-ready, not ad-driven.** Sponsors are static, clearly labelled,
+  never influence technical content or assessments. Never invent sponsors.
 
-## Conventions
-- TypeScript strict; prefer small pure functions; no `any`.
-- Accessibility: native elements first (`button`, `details`, `input type=range`),
-  visible focus, 44px touch targets, text alternatives for every animation step,
-  honour `prefers-reduced-motion`.
-- Mobile-first CSS in `src/styles/global.css`; test at 375px.
+## Owner approval required for
+Spending or paid services; public production deployment; major architectural
+deviations; destructive Git operations; external account changes; genuine
+blockers. Routine development phases do not need approval: continue to the
+next incomplete task.
+
+## Engineering rules
+- **Engines are pure TypeScript** (`src/engine`, `src/platform/*`,
+  `src/lessons/<id>/sim.ts`): deterministic (seeded RNG, no `Math.random`,
+  no `Date.now()` inside logic — pass time in), no React, no DOM, unit-tested.
+- **Reuse shared engines** (diagram/animation, simulation, terminal, scenario,
+  quiz, assessment, roadmap, progress, search, narration, gamification) instead
+  of writing per-lesson implementations.
+- **Simulated terminals** only accept commands they implement; unknown
+  commands fail with a clear message. Never execute real shell commands.
+- **Storage:** only via `src/lib/storage.ts` (never throws). Every key is listed
+  in `STORAGE_KEYS` and in `PRIVACY.md`.
+- **Content** is typed data (`src/data/**`) or validated JSON (`content/**`),
+  checked by unit tests (references resolve, no placeholders, required
+  sections present, references listed, last-reviewed date set).
+- **Unfinished work is labelled** "Planned" and is not indexed. Never claim a
+  career path, lab or lesson is complete because its navigation page exists.
+- **UI strings** for chrome live in `src/i18n/ui/en.json`. English is the only
+  published language; `te.json` is kept but dormant (English fallback).
+- TypeScript strict; no `any`; small pure functions.
+- Accessibility: native elements first, visible focus, 44px touch targets, text
+  alternatives for every diagram step, `prefers-reduced-motion` honoured,
+  colour contrast WCAG AA in light and dark themes.
+- Mobile-first CSS in `src/styles/*.css`; test at 375px. Lazy-load routes,
+  labs and heavy engines.
 - E2E selectors: `data-testid` for controls, roles/labels where stable.
+- Security: strict CSP (`src/seo/pages.ts`), no `dangerouslySetInnerHTML` with
+  untrusted input, imported files validated and size-limited, external links
+  `rel="noopener noreferrer"`, no secrets in the bundle.
+
+## Content quality
+- Technical accuracy is mandatory. Use official documentation; list sources in
+  every lesson's references; record a last-reviewed date.
+- Separate simplifications from real production behaviour.
+- Explain why a technology exists, how it works, when to use it, and what
+  happens when it fails. No shallow filler, no placeholder text in published
+  content.
+- Never label content as expert-reviewed unless the owner confirms a review.
