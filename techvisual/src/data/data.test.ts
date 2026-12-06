@@ -13,12 +13,12 @@ describe('skill graph and career paths', () => {
     expect(graphProblems(SKILLS)).toEqual([]);
   });
 
-  it('every skill resource is a valid key and every published one resolves', () => {
+  it('every skill resource is a valid key of a published page', () => {
     const keys = new Set(CATALOG.map((d) => d.key as string));
     for (const s of SKILLS) {
       for (const r of s.resources) {
         expect(parseItemKey(r), `${s.id}: ${r}`).not.toBeNull();
-        if (r.startsWith('lesson:')) expect(keys.has(r), `${s.id}: ${r}`).toBe(true);
+        expect(keys.has(r), `${s.id}: ${r} must be a published page`).toBe(true);
       }
       expect(TOPICS.some((t) => t.id === s.topic), `${s.id} topic`).toBe(true);
     }

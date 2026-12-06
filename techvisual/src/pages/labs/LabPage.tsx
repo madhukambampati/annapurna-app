@@ -1,0 +1,69 @@
+import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
+import { findLab, labPath, type Lab } from '../../data/labs';
+import { findTopic } from '../../data/topics';
+import { itemKey } from '../../data/types';
+import { useI18n } from '../../i18n/useI18n';
+import { findLesson, lessonPath } from '../../lessons/registry';
+import { useDocumentHead } from '../../lib/useDocumentHead';
+import { visit } from '../../platform/progress/model';
+import { useProgressUpdate } from '../../platform/progress/store';
+import { pageTitle } from '../../seo/meta';
+import NotFoundPage from '../NotFoundPage';
+
+const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
+  'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
+};
+
+export default function LabPage() {
+  const { labId } = useParams();
+  const lab = findLab(labId);
+  if (!lab || !LAB_COMPONENTS[lab.id]) return <NotFoundPage />;
+  return <LabView key={lab.id} lab={lab} />;
+}
+
+function LabView({ lab }: { lab: Lab }) {
+  const { t } = useI18n();
+  const update = useProgressUpdate();
+  const Sim = LAB_COMPONENTS[lab.id]!;
+  const crumbs = [
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.labs'), path: '/labs' },
+    { name: lab.title, path: labPath(lab.id) },
+  ];
+  useDocumentHead({ title: pageTitle(lab.title, t('site.name')), description: lab.summary, path: labPath(lab.id), breadcrumbs: crumbs });
+  useEffect(() => update((p) => visit(p, itemKey('lab', lab.id), new Date())), [lab.id, update]);
+
+  return (
+    <article className="lab-page" data-testid="lab-page" data-lab={lab.id}>
+      <PageHeader title={lab.title} eyebrow={`Interactive lab · ${findTopic(lab.topic)?.name ?? ''}`} crumbs={crumbs} intro={lab.intro.map((p) => <p key={p}>{p}</p>)}>
+        <div className="lesson__meta">
+          <LevelBadge level={lab.level} />
+          <Minutes minutes={lab.minutes} />
+          <BookmarkButton itemKey={itemKey('lab', lab.id)} label={lab.title} />
+        </div>
+      </PageHeader>
+      <p className="notice" role="note">
+        Everything here is a simulation running in your browser. No real cluster, server or account is used, and nothing you type leaves your device.
+      </p>
+      {lab.prerequisites.length > 0 && (
+        <p>
+          Read first:{' '}
+          {lab.prerequisites.map((id, i) => {
+            const l = findLesson(id)!;
+            return (
+              <span key={id}>
+                {i > 0 && ', '}
+                <Link to={lessonPath(l)}>{l.title}</Link>
+              </span>
+            );
+          })}
+        </p>
+      )}
+      <Suspense fallback={<p>Loading the simulation…</p>}>
+        <Sim lab={lab} />
+      </Suspense>
+    </article>
+  );
+}

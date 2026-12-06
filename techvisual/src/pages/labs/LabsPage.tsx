@@ -1,0 +1,52 @@
+import { Card, LevelBadge, Minutes, PageHeader } from '../../components/ui';
+import { LABS, labPath, PLANNED_LABS } from '../../data/labs';
+import { LABS_PAGE } from '../../data/pages';
+import { findTopic } from '../../data/topics';
+import { useI18n } from '../../i18n/useI18n';
+import { useDocumentHead } from '../../lib/useDocumentHead';
+import { isLabComplete } from '../../platform/progress/model';
+import { useProgress } from '../../platform/progress/store';
+import { pageTitle } from '../../seo/meta';
+
+export default function LabsPage() {
+  const { t } = useI18n();
+  const progress = useProgress();
+  const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.labs'), path: '/labs' }];
+  useDocumentHead({ title: pageTitle(LABS_PAGE.title, t('site.name')), description: LABS_PAGE.description, path: '/labs', breadcrumbs: crumbs });
+  return (
+    <>
+      <PageHeader title={LABS_PAGE.title} intro={<p>{LABS_PAGE.intro}</p>} crumbs={crumbs} />
+      <ul className="card-grid" data-testid="lab-list">
+        {LABS.map((l) => {
+          const done = progress.labs[l.id]?.tasks.length ?? 0;
+          return (
+            <Card
+              key={l.id}
+              to={labPath(l.id)}
+              title={l.title}
+              summary={l.summary}
+              eyebrow={findTopic(l.topic)?.name}
+              testId={`lab-card-${l.id}`}
+              meta={
+                <>
+                  <LevelBadge level={l.level} />
+                  <Minutes minutes={l.minutes} />
+                  <span className="meta-chip">{isLabComplete(progress, l.id) ? t('status.completed') : `${done} of ${l.tasks.length} tasks`}</span>
+                </>
+              }
+            />
+          );
+        })}
+      </ul>
+      <h2>Planned labs</h2>
+      <p className="muted">These labs are designed but not built yet.</p>
+      <ul className="planned-list">
+        {PLANNED_LABS.map((l) => (
+          <li key={l.title}>
+            <strong>{l.title}</strong> ({findTopic(l.topic)?.name}): {l.summary}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

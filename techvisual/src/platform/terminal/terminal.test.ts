@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { emptyTerminal, historyStep, MAX_LINE_LENGTH, parseArgs, parseCommandLine, runLine, table } from './terminal';
+
+describe('parseCommandLine', () => {
+  it('splits words and honours quotes', () => {
+    expect(parseCommandLine(`kubectl  get pods -o wide`)).toEqual({ ok: true, argv: ['kubectl', 'get', 'pods', '-o', 'wide'] });
+    expect(parseCommandLine(`echo "a b" 'c d' e""f`)).toEqual({ ok: true, argv: ['echo', 'a b', 'c d', 'ef'] });
+    expect(parseCommandLine(`echo ""`)).toEqual({ ok: true, argv: ['echo', ''] });
+  });
+  it('rejects shell features it does not simulate', () => {
+    for (const l of ['a | b', 'a; b', 'a && b', 'a > f', 'echo $HOME', 'echo `x`']) expect(parseCommandLine(l).ok).toBe(false);
+    expect(parseCommandLine('echo "open').ok).toBe(false);
+    expect(parseCommandLine('x'.repeat(MAX_LINE_LENGTH + 1)).ok).toBe(false);
+  });
+});
+
+describe('parseArgs', () => {
+  it('handles = values, spaced values for known flags and booleans', () => {
+    expect(parseArgs(['scale', 'deployment/web', '--replicas=5', '-o', 'wide', '--force'], ['o'])).toEqual({
+      positional: ['scale', 'deployment/web'],
+      flags: { replicas: '5', o: 'wide', force: true },
+    });
+  });
+});
+
+describe('table', () => {
+  it('aligns columns', () => {
+    expect(table([['NAME', 'STATUS'], ['web-1', 'Running']])).toEqual(['NAME    STATUS', 'web-1   Running']);
+  });
+});
+
+describe('runLine', () => {
+  const echo = (argv: string[]) => (argv[0] === 'fail' ? { lines: ['nope'], error: true } : { lines: [argv.join(' ')] });
+  it('records input, output, errors and history; clear empties the screen', () => {
+    let s = runLine(emptyTerminal(['hello']), 'say hi', echo);
+    s = runLine(s, 'fail', echo);
+    s = runLine(s, 'fail', echo);
+    expect(s.lines.map((l) => l.kind)).toEqual(['output', 'input', 'output', 'input', 'error', 'input', 'error']);
+    expect(s.history).toEqual(['say hi', 'fail']);
+    expect(runLine(s, 'clear', echo).lines).toEqual([]);
+  });
+  it('survives a handler that throws', () => {
+    const s = runLine(emptyTerminal(), 'x', () => {
+      throw new Error('boom');
+    });
+    expect(s.lines[1]?.kind).toBe('error');
+  });
+});
+
+describe('historyStep', () => {
+  it('walks up and back down to an empty line', () => {
+    const h = ['a', 'b'];
+    let r = historyStep(h, null, 'up');
+    expect(r).toEqual({ index: 1, value: 'b' });
+    r = historyStep(h, r.index, 'up');
+    expect(r).toEqual({ index: 0, value: 'a' });
+    expect(historyStep(h, 0, 'up')).toEqual({ index: 0, value: 'a' });
+    expect(historyStep(h, 0, 'down')).toEqual({ index: 1, value: 'b' });
+    expect(historyStep(h, 1, 'down')).toEqual({ index: null, value: '' });
+  });
+});

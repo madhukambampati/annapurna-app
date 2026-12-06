@@ -41,8 +41,8 @@ export const SKILLS: readonly Skill[] = [
   s('system-design-basics', 'System design fundamentals', 'system-design', 'intermediate', 'Availability, latency, caching, replication and trade-offs.', ['load-balancing', 'sql-basics'], ['lesson:load-balancing']),
   // DevOps & cloud
   s('containers', 'Containers and Docker', 'docker', 'beginner', 'Images, containers, Dockerfiles, layers and registries.', ['linux-basics'], ['lesson:docker-image-vs-container']),
-  s('kubernetes-core', 'Kubernetes core objects', 'kubernetes', 'intermediate', 'Pods, Deployments, ReplicaSets, Services and the reconciliation loop.', ['containers', 'load-balancing'], ['lesson:kubernetes-node-failure']),
-  s('kubernetes-operations', 'Operating Kubernetes', 'kubernetes', 'advanced', 'Probes, resources, rollouts, autoscaling and debugging failing pods.', ['kubernetes-core']),
+  s('kubernetes-core', 'Kubernetes core objects', 'kubernetes', 'intermediate', 'Pods, Deployments, ReplicaSets, Services and the reconciliation loop.', ['containers', 'load-balancing'], ['lesson:kubernetes-node-failure', 'lab:kubernetes-cluster']),
+  s('kubernetes-operations', 'Operating Kubernetes', 'kubernetes', 'advanced', 'Probes, resources, rollouts, autoscaling and debugging failing pods.', ['kubernetes-core'], ['lab:kubernetes-cluster']),
   s('ci-cd', 'CI/CD pipelines', 'cicd', 'intermediate', 'Build, test and deploy automatically; artifacts and release strategies.', ['git-basics', 'containers']),
   s('iac', 'Infrastructure as Code', 'iac', 'intermediate', 'Terraform plan/apply, state, modules and drift.', ['cloud-fundamentals', 'git-basics']),
   s('cloud-fundamentals', 'Cloud fundamentals', 'cloud', 'beginner', 'Regions, zones, compute, storage, networking and IAM on AWS, Azure and Google Cloud.', ['computer-basics', 'linux-basics']),

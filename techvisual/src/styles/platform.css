@@ -179,3 +179,58 @@
 .search-results p { margin: 0.2rem 0 0; }
 
 .not-found { padding: 2rem 0; }
+
+/* Status badges */
+.badge--bad { background: var(--bad-soft); color: var(--bad-strong); }
+.badge--warn { background: var(--warn-soft); color: var(--warn-strong); }
+.small { font-size: 0.85rem; }
+
+/* Simulated terminal */
+.terminal { border-radius: 8px; overflow: hidden; background: var(--code-bg); color: var(--code-text); border: 1px solid var(--border); }
+.terminal__out { height: 20rem; overflow: auto; padding: 0.6rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-size: 0.8rem; line-height: 1.45; }
+.terminal__out:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.terminal__line { white-space: pre; }
+.terminal__line--input { color: #9cd1ff; }
+.terminal__line--error { color: #ffb4ab; }
+.terminal__form { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.5rem; border-top: 1px solid rgb(255 255 255 / 12%); }
+.terminal__prompt { font-family: ui-monospace, monospace; color: #9cd1ff; }
+.terminal__input { flex: 1; min-width: 0; min-height: 2.25rem; background: transparent; color: inherit; border: 1px solid rgb(255 255 255 / 20%); border-radius: 6px; padding: 0 0.5rem; font: 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.terminal__input:focus { outline: 3px solid var(--focus); outline-offset: 1px; }
+.terminal__suggest { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; padding: 0.4rem 0.5rem 0.55rem; font-size: 0.8rem; }
+.terminal__suggest .muted { color: #c3cad6; }
+.chip-btn { min-height: 2rem; padding: 0 0.55rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 25%); background: transparent; color: inherit; font: 0.78rem ui-monospace, monospace; cursor: pointer; }
+.chip-btn:hover { border-color: #9cd1ff; }
+
+/* Labs */
+.lab__grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) { .lab__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } .lab { max-width: none; } }
+.lab__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.lab__bar h2 { margin: 0; }
+.lab__controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.lab__terminal h2 { margin-top: 0; }
+.deploy-line code { font-size: 0.85rem; }
+.k8s-nodes { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .k8s-nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.k8s-node { border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; background: var(--surface-2); display: flex; flex-direction: column; gap: 0.4rem; }
+.k8s-node--down { border-color: var(--bad); border-style: dashed; }
+.k8s-node--cordoned { border-color: var(--warn); }
+.k8s-node__head { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.k8s-node__cpu { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
+.k8s-node .btn { align-self: flex-start; margin-top: auto; }
+.k8s-pods { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.k8s-pending { margin-top: 0.6rem; padding: 0.5rem; border: 1px dashed var(--warn); border-radius: 8px; }
+.pod-chip { display: flex; flex-direction: column; padding: 0.25rem 0.45rem; border-radius: 6px; border-left: 4px solid var(--border); background: var(--surface); font-size: 0.75rem; }
+.pod-chip__name { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.pod-chip__phase { font-weight: 600; }
+.pod-chip--ok { border-left-color: var(--ok); }
+.pod-chip--ok .pod-chip__phase { color: var(--ok-strong); }
+.pod-chip--warn { border-left-color: var(--warn); }
+.pod-chip--warn .pod-chip__phase { color: var(--warn-strong); }
+.pod-chip--bad { border-left-color: var(--bad); }
+.pod-chip--bad .pod-chip__phase { color: var(--bad-strong); }
+.pod-chip--muted { opacity: 0.85; border-left-style: dashed; }
+.lab-tasks { padding-left: 1.2rem; }
+.lab-task { margin-bottom: 1rem; }
+.lab-task p { margin: 0.25rem 0; }
+.lab-task--done .lab-task__title strong { text-decoration: none; }
+.hint { background: var(--accent-soft); color: var(--text); border-radius: 6px; padding: 0.4rem 0.6rem; }

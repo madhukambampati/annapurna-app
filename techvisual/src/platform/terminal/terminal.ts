@@ -1,0 +1,130 @@
+/**
+ * Simulated terminal engine (pure). It never runs real commands: every line is
+ * parsed here and handed to a simulation's command handler, which returns text
+ * output computed from the simulation state.
+ */
+
+export const MAX_LINE_LENGTH = 300;
+export const MAX_HISTORY = 100;
+export const MAX_OUTPUT_LINES = 400;
+
+export type ParseResult = { ok: true; argv: string[] } | { ok: false; error: string };
+
+/** Split a command line into words, honouring single and double quotes. No variables, globs or pipes. */
+export function parseCommandLine(line: string): ParseResult {
+  if (line.length > MAX_LINE_LENGTH) return { ok: false, error: `line too long (max ${MAX_LINE_LENGTH} characters)` };
+  const argv: string[] = [];
+  let cur = '';
+  let inWord = false;
+  let quote: '"' | "'" | null = null;
+  for (const ch of line) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      inWord = true;
+    } else if (/\s/.test(ch)) {
+      if (inWord) argv.push(cur);
+      cur = '';
+      inWord = false;
+    } else if (ch === '|' || ch === ';' || ch === '&' || ch === '>' || ch === '<' || ch === '`' || ch === '$') {
+      return { ok: false, error: `"${ch}" is not supported in this simulated terminal: run one command at a time` };
+    } else {
+      cur += ch;
+      inWord = true;
+    }
+  }
+  if (quote) return { ok: false, error: 'unterminated quote' };
+  if (inWord) argv.push(cur);
+  return { ok: true, argv };
+}
+
+export interface ParsedArgs {
+  positional: string[];
+  flags: Record<string, string | true>;
+}
+
+/**
+ * Parse flags: --name=value, --name value (for names in `valueFlags`), -x value
+ * (for short names in `valueFlags`) and boolean --name / -x.
+ */
+export function parseArgs(argv: readonly string[], valueFlags: readonly string[] = []): ParsedArgs {
+  const positional: string[] = [];
+  const flags: Record<string, string | true> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    const m = /^--?([A-Za-z][\w-]*)(?:=(.*))?$/.exec(a);
+    if (!m) {
+      positional.push(a);
+      continue;
+    }
+    const name = m[1]!;
+    if (m[2] !== undefined) flags[name] = m[2];
+    else if (valueFlags.includes(name) && i + 1 < argv.length) flags[name] = argv[++i]!;
+    else flags[name] = true;
+  }
+  return { positional, flags };
+}
+
+/** Render rows as left-aligned columns separated by three spaces, like kubectl. */
+export function table(rows: readonly (readonly string[])[]): string[] {
+  const widths: number[] = [];
+  for (const r of rows) r.forEach((c, i) => (widths[i] = Math.max(widths[i] ?? 0, c.length)));
+  return rows.map((r) => r.map((c, i) => (i === r.length - 1 ? c : c.padEnd(widths[i]! + 3))).join('').trimEnd());
+}
+
+export interface TerminalLine {
+  kind: 'input' | 'output' | 'error';
+  text: string;
+}
+
+export interface CommandOutput {
+  lines: string[];
+  error?: boolean;
+}
+
+export type CommandHandler = (argv: string[]) => CommandOutput;
+
+export interface TerminalState {
+  lines: TerminalLine[];
+  history: string[];
+}
+
+export const emptyTerminal = (banner: readonly string[] = []): TerminalState => ({ lines: banner.map((text) => ({ kind: 'output', text })), history: [] });
+
+/** Run one line: parse it, call the handler, append input and output. `clear` empties the screen. */
+export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$'): TerminalState {
+  const trimmed = line.trim();
+  const history = trimmed && state.history[state.history.length - 1] !== trimmed ? [...state.history, trimmed].slice(-MAX_HISTORY) : state.history;
+  if (!trimmed) return { ...state, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ` }]) };
+  if (trimmed === 'clear') return { lines: [], history };
+  const parsed = parseCommandLine(trimmed);
+  const out: CommandOutput = parsed.ok ? safeRun(handler, parsed.argv) : { lines: [parsed.error], error: true };
+  const kind = out.error ? 'error' : 'output';
+  return { history, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ${trimmed}` }, ...out.lines.map((text) => ({ kind, text }) as TerminalLine)]) };
+}
+
+function safeRun(handler: CommandHandler, argv: string[]): CommandOutput {
+  try {
+    return handler(argv);
+  } catch {
+    return { lines: ['internal simulator error: the command could not be simulated'], error: true };
+  }
+}
+
+const cap = (lines: TerminalLine[]) => (lines.length > MAX_OUTPUT_LINES ? lines.slice(-MAX_OUTPUT_LINES) : lines);
+
+/** Arrow-key history navigation. `index` is null when not browsing. */
+export function historyStep(history: readonly string[], index: number | null, dir: 'up' | 'down'): { index: number | null; value: string } {
+  if (history.length === 0) return { index: null, value: '' };
+  if (dir === 'up') {
+    const i = index === null ? history.length - 1 : Math.max(0, index - 1);
+    return { index: i, value: history[i]! };
+  }
+  if (index === null) return { index: null, value: '' };
+  const i = index + 1;
+  return i >= history.length ? { index: null, value: '' } : { index: i, value: history[i]! };
+}

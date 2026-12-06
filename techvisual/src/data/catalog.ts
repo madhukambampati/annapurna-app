@@ -4,12 +4,14 @@
  */
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { SearchDoc } from '../platform/search/search';
+import { LABS, labPath } from './labs';
 import { TOPICS } from './topics';
 import { itemKey, type ItemKind } from './types';
 
 const docs: SearchDoc[] = [
   ...TOPICS.map((t): SearchDoc => ({ key: itemKey('topic', t.id), kind: 'topic', title: t.name, summary: t.summary, tags: t.planned.map((p) => p.title), url: `/learn/${t.id}`, topic: t.id })),
   ...LESSONS.map((l): SearchDoc => ({ key: itemKey('lesson', l.id), kind: 'lesson', title: l.title, summary: l.summary, tags: l.tags, url: lessonPath(l), level: l.level, topic: l.topic })),
+  ...LABS.map((l): SearchDoc => ({ key: itemKey('lab', l.id), kind: 'lab', title: l.title, summary: l.summary, tags: l.tags, url: labPath(l.id), level: l.level, topic: l.topic })),
 ];
 
 export const CATALOG: readonly SearchDoc[] = docs;

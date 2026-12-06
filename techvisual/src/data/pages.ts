@@ -50,3 +50,10 @@ export const HOME = {
     'Simulations are labelled as simulations: they are simplified, deterministic models built to teach, not live systems or live AI.',
   ],
 };
+
+export const LABS_PAGE: PageCopy = {
+  title: 'Interactive labs',
+  description: 'Free hands-on labs with a simulated terminal: run kubectl against a simulated Kubernetes cluster, break things safely and fix them. No sign-up, nothing to install.',
+  intro:
+    'Labs give you a simulated environment and a terminal. You complete realistic tasks, see the system react, and can break things without consequences. Everything runs in your browser; no real servers or accounts are involved.',
+};
