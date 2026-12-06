@@ -25,6 +25,10 @@ const InterviewsPage = lazy(() => import('./pages/interviews/InterviewsPage'));
 const InterviewSetPage = lazy(() => import('./pages/interviews/InterviewSetPage'));
 const AssessmentsPage = lazy(() => import('./pages/assessments/AssessmentsPage'));
 const AssessmentPage = lazy(() => import('./pages/assessments/AssessmentPage'));
+const ProjectsPage = lazy(() => import('./pages/projects/ProjectsPage'));
+const ProjectPage = lazy(() => import('./pages/projects/ProjectPage'));
+const WorkplacePage = lazy(() => import('./pages/workplace/WorkplacePage'));
+const TicketPage = lazy(() => import('./pages/workplace/TicketPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
@@ -54,6 +58,10 @@ export default function App() {
           <Route path="interviews/:pathId" element={<InterviewSetPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
           <Route path="assessments/:assessmentId" element={<AssessmentPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:projectId" element={<ProjectPage />} />
+          <Route path="workplace" element={<WorkplacePage />} />
+          <Route path="workplace/:ticketId" element={<TicketPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
           <Route path="*" element={<NotFoundPage />} />

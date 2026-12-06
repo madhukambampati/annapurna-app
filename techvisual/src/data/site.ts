@@ -7,7 +7,7 @@
  * Cloudflare Web Analytics (cookieless, aggregate page views). It is switched
  * on in the Cloudflare dashboard by the site owner, not in this code; set
  * `enabled` to true only once it is actually active, so the privacy page stays
- * accurate. See docs/ANALYTICS.md.
+ * accurate. See ANALYTICS_SETUP.md.
  */
 export const ANALYTICS = { enabled: false, provider: 'Cloudflare Web Analytics', policyUrl: 'https://www.cloudflare.com/web-analytics/' } as const;
 

@@ -1,0 +1,161 @@
+# TechVisual — Curriculum
+
+> Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
+
+Published lessons: **12**. Planned lessons (not built, shown as "Planned" on the site): **84**. Labs: **1** published, **5** planned.
+
+## Foundations
+
+### Programming foundations (`/learn/programming`)
+
+How programs store data, make decisions and organise code. The base every other topic builds on.
+
+Published:
+
+- [Classes, objects and OOP](/learn/programming/classes-and-objects) — beginner, 25 min
+- [How do hash tables work?](/learn/programming/hashing) — beginner, 25 min
+- [Stacks and queues](/learn/programming/stacks-and-queues) — beginner, 20 min
+- [Linked lists](/learn/programming/linked-lists) — beginner, 20 min
+
+Planned: Variables, types and memory (beginner); Control flow and functions (beginner); Exceptions and error handling (beginner); Asynchronous programming (intermediate); Concurrency and threads (advanced).
+
+### Networking (`/learn/networking`)
+
+How data moves between computers: addresses, names, ports, protocols, and what breaks along the way.
+
+Published:
+
+- [What happens when you open a website?](/learn/networking/what-happens-when-you-open-a-website) — beginner, 25 min
+
+Planned: IP addresses and subnets (beginner); TCP vs UDP (beginner); TLS and HTTPS (intermediate); Reverse proxies and NAT (intermediate); Network troubleshooting (intermediate).
+
+### Linux (`/learn/linux`)
+
+The operating system behind most servers and containers: files, permissions, processes, services and logs.
+
+Planned: Filesystem and paths (beginner); Users, groups and permissions (beginner); Processes and signals (beginner); Services and system logs (intermediate); CPU, memory and disk troubleshooting (intermediate).
+
+### Git & source control (`/learn/git`)
+
+How teams track changes, branch, merge and review code without overwriting each other.
+
+Planned: Commits and history (beginner); Branches and merging (beginner); Rebase, cherry-pick and revert (intermediate); Merge conflicts (intermediate); Pull request workflows (beginner).
+
+## Software engineering & testing
+
+### Software testing & QA (`/learn/testing`)
+
+How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.
+
+Published:
+
+- [How does API testing work?](/learn/testing/api-testing) — beginner, 25 min
+
+Planned: Test case design techniques (beginner); Defect lifecycle and bug reports (beginner); Playwright and the Page Object Model (intermediate); Flaky test debugging (intermediate); Testing LLM and RAG applications (advanced).
+
+### APIs & microservices (`/learn/apis`)
+
+How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.
+
+Planned: HTTP methods, status codes and headers (beginner); Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate); Retries, idempotency and circuit breakers (advanced).
+
+### System design (`/learn/system-design`)
+
+How large systems stay fast and available: scaling, caching, replication and graceful failure.
+
+Published:
+
+- [How does load balancing work?](/learn/system-design/load-balancing) — beginner, 25 min
+
+Planned: Caching and CDNs (intermediate); Replication and consistency (advanced); Rate limiting (intermediate); Message queues and event-driven design (intermediate).
+
+## DevOps, containers & cloud
+
+### Docker & containers (`/learn/docker`)
+
+Package an application with everything it needs and run it the same way everywhere.
+
+Published:
+
+- [Docker image vs container](/learn/docker/images-vs-containers) — beginner, 25 min
+
+Planned: Dockerfiles and image layers (beginner); Volumes and container networking (intermediate); Multi-stage builds and image size (intermediate); Container security basics (intermediate).
+
+### Kubernetes (`/learn/kubernetes`)
+
+Run containers across many machines with automatic scheduling, scaling, healing and rollouts.
+
+Published:
+
+- [What happens when a Kubernetes node fails?](/learn/kubernetes/self-healing) — intermediate, 30 min
+
+Planned: Pods, Deployments and ReplicaSets (beginner); Services and Ingress (intermediate); Probes, requests and limits (intermediate); Rolling updates and rollbacks (intermediate); Horizontal Pod Autoscaler (advanced); RBAC and network policies (advanced).
+
+### Cloud computing (`/learn/cloud`)
+
+Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.
+
+Planned: Regions and availability zones (beginner); Virtual networks, subnets and security groups (beginner); Identity and access management (intermediate); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
+
+### Infrastructure as Code (`/learn/iac`)
+
+Describe infrastructure in files, review it like code, and let tools like Terraform create it.
+
+Planned: Terraform plan and apply (beginner); Terraform state and locking (intermediate); Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
+
+### CI/CD & DevOps (`/learn/cicd`)
+
+Build, test and release software automatically and safely, many times a day.
+
+Planned: Continuous integration pipelines (beginner); Artifacts and container registries (intermediate); Blue-green and canary releases (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
+
+## Data
+
+### Databases (`/learn/databases`)
+
+Store and query data reliably: tables, indexes, transactions, replication and the locks that slow things down.
+
+Planned: Tables, keys and joins (beginner); Indexes and query plans (intermediate); Transactions and ACID (intermediate); Locks and deadlocks (advanced); Replication and sharding (advanced).
+
+### Apache Kafka & streaming (`/learn/kafka`)
+
+Move events between systems in real time with topics, partitions and consumer groups.
+
+Planned: Topics, partitions and offsets (beginner); Consumer groups and rebalancing (intermediate); Consumer lag (intermediate); Delivery guarantees (advanced).
+
+### Data engineering (`/learn/data-engineering`)
+
+Build pipelines that collect, clean and model data for analytics and machine learning.
+
+Planned: ETL vs ELT (beginner); Batch vs stream processing (intermediate); Data lakes, warehouses and lakehouses (intermediate); Data quality and lineage (intermediate).
+
+## AI & Agentic AI
+
+### AI & Agentic AI (`/learn/ai`)
+
+How large language models generate text, how RAG grounds them in your data, and how agents use tools.
+
+Published:
+
+- [How an LLM writes a reply](/learn/ai/how-llms-work) — beginner, 30 min
+- [RAG: answers from your own documents](/learn/ai/rag) — intermediate, 30 min
+- [The AI agent loop](/learn/ai/agent-loop) — intermediate, 30 min
+
+Planned: Tokenization and embeddings (beginner); Attention and transformers (intermediate); Prompt engineering and structured output (intermediate); Evaluating LLM applications (advanced); Model Context Protocol (advanced); Guardrails and AI security (advanced).
+
+## Security
+
+### Cybersecurity (`/learn/security`)
+
+Protect systems and data: identity, encryption, secure coding and the most common vulnerabilities.
+
+Planned: Hashing vs encryption (beginner); Certificates and TLS (intermediate); Authentication vs authorisation (beginner); Common web vulnerabilities (intermediate); Secrets management (intermediate); Software supply chain security (advanced).
+
+## Labs
+
+- **Kubernetes cluster lab** (`/labs/kubernetes-cluster`, Kubernetes): 6 tasks.
+- Planned: **Networking lab** (Networking) — Trace DNS, TCP and HTTP with simulated dig, curl and traceroute, and find a blocked port.
+- Planned: **Kafka lab** (Apache Kafka & streaming) — Produce and consume across partitions, add consumers to a group and watch rebalancing and lag.
+- Planned: **Database lab** (Databases) — Run SQL in the browser, read query plans, add an index and see a slow query get fast.
+- Planned: **API testing lab** (Software testing & QA) — Send requests to a simulated shop API and write assertions that catch seeded bugs.
+- Planned: **AI evaluation lab** (AI & Agentic AI) — Score assistant answers against a rubric and find where retrieval, not the model, failed.

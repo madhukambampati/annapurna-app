@@ -18,7 +18,8 @@ export function isItemDone(p: Progress, key: string): boolean {
     case 'scenario':
       return !!p.scenarios[k.id];
     case 'project':
-    case 'workplace': {
+    case 'workplace':
+    case 'interview': {
       const n = checklistLength(`${k.kind}-${k.id}`);
       return n > 0 && (p.checklists[`${k.kind}-${k.id}`]?.length ?? 0) >= n;
     }

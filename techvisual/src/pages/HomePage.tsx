@@ -1,8 +1,8 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui';
 import { LessonCard } from '../components/LessonCard';
 import { CAREER_PATHS } from '../data/careers';
-import { findDoc } from '../data/catalog';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson } from '../lessons/registry';
 import { useDocumentHead } from '../lib/useDocumentHead';
@@ -10,14 +10,15 @@ import { useProgress } from '../platform/progress/store';
 import { homeTitle } from '../seo/meta';
 import { HOME } from '../data/pages';
 
+const ContinueLearning = lazy(() => import('../components/ContinueLearning'));
+
 const FEATURED_LESSONS = ['open-a-website', 'kubernetes-node-failure', 'rag', 'api-testing'];
 
 export default function HomePage() {
   const { t } = useI18n();
   const progress = useProgress();
   useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), path: '/', type: 'website' });
-  const recent = progress.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined).slice(0, 4);
-  const myPath = CAREER_PATHS.find((p) => p.id === progress.careerPath);
+  const hasHistory = progress.recent.length > 0 || !!progress.careerPath;
 
   return (
     <>
@@ -38,24 +39,10 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {(recent.length > 0 || myPath) && (
-        <section aria-labelledby="continue-heading" data-testid="continue-learning">
-          <h2 id="continue-heading">Continue learning</h2>
-          {myPath && (
-            <p>
-              Your path: <Link to={`/career-paths/${myPath.id}`}>{myPath.title}</Link>
-            </p>
-          )}
-          {recent.length > 0 && (
-            <ul className="link-list">
-              {recent.map((d) => (
-                <li key={d.key}>
-                  <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      {hasHistory && (
+        <Suspense fallback={null}>
+          <ContinueLearning />
+        </Suspense>
       )}
 
       <section aria-labelledby="how-heading">

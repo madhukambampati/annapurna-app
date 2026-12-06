@@ -1,0 +1,67 @@
+# TechVisual — Lesson schema
+
+Every published lesson has the same 20-part structure, rendered by
+`src/lesson-kit/StandardLesson.tsx`. Words live in
+`content/<lesson-id>/en.json` (type `LessonContent`, `src/content/schema.ts`);
+behaviour lives in code (`src/lessons/<lesson-id>/`). `validateLessonContent`
+(`src/content/validate.ts`) enforces the rules below in every lesson's
+`content.test.ts`, so a lesson with a missing part cannot pass CI.
+
+## The 20 parts (page order)
+
+| # | Part | Source | Rule enforced |
+|---|---|---|---|
+| 1 | Title and summary | `title`, i18n `lessons.<id>.summary` | non-empty |
+| 2 | Last reviewed and status | `_meta.lastReviewed`, `_meta.status` | `YYYY-MM-DD`; known status |
+| 3 | Learning objectives | `objectives[]` | ≥ 3 |
+| 4 | Prerequisites | registry `prerequisites` | ids must resolve (`registry.test.ts`) |
+| 5 | Real-world problem | `problem.paragraphs` | ≥ 1 |
+| 6 | Analogy | `analogy.paragraphs` | ≥ 1 |
+| 7 | Technical explanation | `explanation.paragraphs`, `points?` | ≥ 1 |
+| 8 | Animated diagram | `src/lessons/<id>/diagram.ts` + `strings` | `validateDiagram` = []; every key present |
+| 9 | Experiment | `experiment.intro` + `Experiment.tsx`/`sim.ts` | non-empty; sim unit-tested |
+| 10 | Configuration / code | `config.intro`, `config.examples[]` | ≥ 1 complete example |
+| 11 | Common mistakes | `mistakes[]` | ≥ 3, each with a fix |
+| 12 | Break it (failure mode) | `breakIt.intro` + `BreakIt.tsx` | non-empty; failure and recovery tested |
+| 13 | Troubleshooting | `troubleshooting[]` | ≥ 2 (symptom, cause, check, fix) |
+| 14 | In the workplace | `workplace.paragraphs` | ≥ 1 |
+| 15 | Interview questions | `interview[]` | exactly 5 scenario questions with answers |
+| 16 | Quiz | `quiz[]` | ≥ 5; `questionProblems` = [] (valid options, correct indices, explanation) |
+| 17 | Assignment | `assignment.task/steps/doneWhen` | steps ≥ 2, doneWhen ≥ 1 |
+| 18 | Summary | `summary[]` | ≥ 3 |
+| 19 | Simplified vs real | `simplifications[]` | ≥ 1 |
+| 20 | References | `references[]` | ≥ 2, all `https://` |
+
+Followed by "Next lesson" when the registry defines an order.
+
+Also enforced: `metaDescription` ≤ 200 characters, and no placeholder words
+(TODO, TBD, lorem ipsum, placeholder, FIXME, coming soon) anywhere in the file.
+
+## Progress sections
+
+Seven interactive parts count toward lesson completion (`SECTION_IDS` in
+`src/platform/progress/model.ts`): analogy, explanation, diagram, experiment,
+breakIt, interview and quiz. A part is marked when the learner scrolls it into
+view or uses it; the quiz counts when it is submitted. A lesson is complete when
+all seven are marked and the quiz best score reaches the pass ratio (70%).
+
+## Registry entry
+
+`src/lessons/registry.ts` (`LESSONS`) lists every published lesson with `id`,
+`topic`, `slug` (URL `/learn/<topic>/<slug>`), `title`, `summary`, `level`,
+an honest `minutes` estimate, `prerequisites` and search `tags`. Only lessons
+in this registry are routed, indexed, searchable and counted in career paths;
+topics and skills that have no lesson yet are shown as "Planned".
+`modules.ts` maps the id to its lazily loaded `Lesson.tsx`.
+
+## Files for a lesson
+
+```
+content/<id>/en.json
+src/lessons/<id>/diagram.ts      # DiagramConfig
+src/lessons/<id>/sim.ts          # pure, deterministic model
+src/lessons/<id>/sim.test.ts
+src/lessons/<id>/content.test.ts # lessonContentSuite(...)
+src/lessons/<id>/Lesson.tsx      # StandardLesson + Experiment + BreakIt
+e2e/<id>.spec.ts (or a shared lesson spec)
+```

@@ -280,3 +280,11 @@ label.btn { cursor: pointer; }
 .rubric { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.85rem; }
 .rubric legend { font-weight: 600; }
 .quiz__context { background: var(--code-bg, #0f172a); color: var(--code-text, #e2e8f0); padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0 0.5rem; }
+
+/* Workplace tickets */
+.ticket { border: 1px solid var(--border); border-left: 6px solid var(--accent); border-radius: 8px; padding: 0.5rem 1rem 0.8rem; background: var(--surface); }
+.ticket__key { font-family: var(--font-mono, ui-monospace, monospace); color: var(--text-muted); font-size: 0.95rem; }
+.ticket__fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.25rem 0 0.75rem; }
+.ticket__fields dt { font-size: 0.8rem; color: var(--text-muted); }
+.ticket__fields dd { margin: 0; font-weight: 600; }
+.checklist { border: 0; padding: 0; margin: 0.5rem 0 0; }

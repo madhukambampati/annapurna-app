@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "og-images": "node scripts/og-images.mjs"
+    "og-images": "node scripts/og-images.mjs",
+    "docs:catalogue": "node scripts/gen-docs.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-telugu": "^5.3.0",

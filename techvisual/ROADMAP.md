@@ -9,7 +9,7 @@ Repo setup, docs, lesson engine, i18n, layout, CI.
 
 Acceptance criteria:
 - [x] Vite + React + TypeScript project builds to static files (`npm run build`).
-- [x] Docs: AGENTS, PRODUCT_VISION, REQUIREMENTS, ARCHITECTURE, ROADMAP, CONTENT_GUIDE.
+- [x] Docs: AGENTS, PRODUCT_VISION, REQUIREMENTS, ARCHITECTURE, ROADMAP, CONTENT_GUIDE (now CONTENT_STANDARDS).
 - [x] Lesson engine: nodes, connectors, moving packets, node states
       (healthy/degraded/down), timeline steps; play/pause/next/prev/restart;
       text description per step; compact layout for phones; reduced motion.

@@ -1,0 +1,42 @@
+import { Card, LevelBadge, PageHeader } from '../../components/ui';
+import { findPath } from '../../data/careers';
+import { PROJECTS_PAGE } from '../../data/pages';
+import { PROJECTS, projectListId, projectPath } from '../../data/projects';
+import { useI18n } from '../../i18n/useI18n';
+import { useDocumentHead } from '../../lib/useDocumentHead';
+import { useProgress } from '../../platform/progress/store';
+import { pageTitle } from '../../seo/meta';
+
+export default function ProjectsPage() {
+  const { t } = useI18n();
+  const progress = useProgress();
+  const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.projects'), path: '/projects' }];
+  useDocumentHead({ title: pageTitle(PROJECTS_PAGE.title, t('site.name')), description: PROJECTS_PAGE.description, path: '/projects', breadcrumbs: crumbs });
+  return (
+    <>
+      <PageHeader title={PROJECTS_PAGE.title} intro={<p>{PROJECTS_PAGE.intro}</p>} crumbs={crumbs} />
+      <ul className="card-grid" data-testid="project-list">
+        {PROJECTS.map((p) => {
+          const done = progress.checklists[projectListId(p.id)]?.length ?? 0;
+          return (
+            <Card
+              key={p.id}
+              to={projectPath(p.id)}
+              title={p.title}
+              summary={p.summary}
+              eyebrow={p.paths.map((id) => findPath(id)?.title).filter(Boolean).slice(0, 2).join(' · ')}
+              testId={`project-card-${p.id}`}
+              meta={
+                <>
+                  <LevelBadge level={p.level} />
+                  <span className="meta-chip">{p.hours}</span>
+                  {done > 0 && <span className="meta-chip">{done} of {p.steps.length} steps</span>}
+                </>
+              }
+            />
+          );
+        })}
+      </ul>
+    </>
+  );
+}

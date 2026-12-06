@@ -1,7 +1,9 @@
 import { LABS, labPath, PLANNED_LABS } from '../data/labs';
-import { ASSESSMENTS_PAGE, COMPARE_PAGE, INTERVIEWS_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { ASSESSMENTS_PAGE, COMPARE_PAGE, INTERVIEWS_PAGE, PROJECTS_PAGE, WORKPLACE_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
 import { INTERVIEW_SETS, interviewPath } from '../data/interviews';
 import { ASSESSMENTS, assessmentPath } from '../data/assessments';
+import { PROJECTS, projectPath } from '../data/projects';
+import { TICKETS, ticketPath } from '../data/workplace';
 import { findPath } from '../data/careers';
 import { COMPARISONS, comparisonPath } from '../data/comparisons';
 import { SCENARIOS, scenarioPath } from '../data/scenarios';
@@ -100,6 +102,23 @@ function assessmentPages(): SitePage[] {
   ];
 }
 
+function projectAndWorkplacePages(): SitePage[] {
+  const pc = [HOME, { name: ui['nav.projects'], path: '/projects' }];
+  const wc = [HOME, { name: ui['nav.workplace'], path: '/workplace' }];
+  return [
+    { head: { title: pageTitle(PROJECTS_PAGE.title, SITE), description: PROJECTS_PAGE.description, path: '/projects', breadcrumbs: pc }, noscript: wrap(pc, h.h1(PROJECTS_PAGE.title) + h.p(PROJECTS_PAGE.intro) + h.links(PROJECTS.map((p) => ({ href: projectPath(p.id), text: p.title, note: p.summary })))) },
+    ...PROJECTS.map((p) => {
+      const cr = [...pc, { name: p.title, path: projectPath(p.id) }];
+      return { head: { title: pageTitle(`${p.title} (portfolio project)`, SITE), description: p.summary, path: projectPath(p.id), breadcrumbs: cr }, noscript: wrap(cr, h.h1(p.title) + h.ps(p.brief) + h.h2('Requirements') + h.ul(p.requirements) + h.h2('Steps') + h.ul(p.steps.map((s) => s.text))) };
+    }),
+    { head: { title: pageTitle(WORKPLACE_PAGE.title, SITE), description: WORKPLACE_PAGE.description, path: '/workplace', breadcrumbs: wc }, noscript: wrap(wc, h.h1(WORKPLACE_PAGE.title) + h.p(WORKPLACE_PAGE.intro) + h.links(TICKETS.map((t) => ({ href: ticketPath(t.id), text: t.title, note: t.summary })))) },
+    ...TICKETS.map((t) => {
+      const cr = [...wc, { name: t.title, path: ticketPath(t.id) }];
+      return { head: { title: pageTitle(t.title, SITE), description: t.summary, path: ticketPath(t.id), breadcrumbs: cr }, noscript: wrap(cr, h.h1(t.title) + h.ps(t.description) + h.h2('Deliverable') + h.p(t.deliverable)) };
+    }),
+  ];
+}
+
 const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '')).join('');
 
 function sitePages(): SitePage[] {
@@ -121,5 +140,5 @@ function sitePages(): SitePage[] {
 
 /** Routes for the practice and career sections (labs, scenarios, projects, …). */
 export function EXTRA_PAGES(): SitePage[] {
-  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages(), ...interviewPages(), ...assessmentPages()];
+  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages(), ...interviewPages(), ...assessmentPages(), ...projectAndWorkplacePages()];
 }

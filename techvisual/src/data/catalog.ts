@@ -9,6 +9,8 @@ import { findPath } from './careers';
 import { COMPARISONS, comparisonPath } from './comparisons';
 import { INTERVIEW_SETS, interviewPath } from './interviews';
 import { LABS, labPath } from './labs';
+import { PROJECTS, projectPath } from './projects';
+import { TICKETS, ticketPath } from './workplace';
 import { SCENARIOS, scenarioPath } from './scenarios';
 import { TOPICS } from './topics';
 import { itemKey, type ItemKind } from './types';
@@ -21,6 +23,8 @@ const docs: SearchDoc[] = [
   ...COMPARISONS.map((c): SearchDoc => ({ key: itemKey('compare', c.id), kind: 'compare', title: c.title, summary: c.summary, tags: [...c.tags, ...c.options], url: comparisonPath(c.id), level: c.level, topic: c.topic })),
   ...INTERVIEW_SETS.map((s): SearchDoc => ({ key: itemKey('interview', s.pathId), kind: 'interview', title: `${findPath(s.pathId)!.title} interview questions`, summary: s.intro, tags: ['interview', ...s.questions.map((q) => q.question)], url: interviewPath(s.pathId) })),
   ...ASSESSMENTS.map((a): SearchDoc => ({ key: itemKey('assessment', a.id), kind: 'assessment', title: `${a.title} assessment`, summary: a.summary, tags: ['assessment', 'test', 'quiz', ...a.topics], url: assessmentPath(a.id) })),
+  ...PROJECTS.map((p): SearchDoc => ({ key: itemKey('project', p.id), kind: 'project', title: p.title, summary: p.summary, tags: [...p.tags, 'portfolio'], url: projectPath(p.id), level: p.level, topic: p.topic })),
+  ...TICKETS.map((t): SearchDoc => ({ key: itemKey('workplace', t.id), kind: 'workplace', title: t.title, summary: t.summary, tags: [t.role, t.key], url: ticketPath(t.id), level: t.level, topic: t.topic })),
 ];
 
 export const CATALOG: readonly SearchDoc[] = docs;

@@ -1,0 +1,132 @@
+# TechVisual — Technical references
+
+> Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change the `references` in lesson content or `src/data/comparisons.ts`.
+
+Official or primary sources cited on the site. Each lesson also shows its "last reviewed" date.
+
+## Lessons
+
+### Classes, objects and OOP (reviewed 2026-12-06)
+
+- [The Java Tutorials: Classes and Objects](https://docs.oracle.com/javase/tutorial/java/javaOO/index.html)
+- [Python documentation: Classes](https://docs.python.org/3/tutorial/classes.html)
+- [MDN: Classes in JavaScript](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Classes_in_JavaScript)
+
+### How do hash tables work? (reviewed 2026-12-06)
+
+- [Java SE API: HashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html)
+- [Python documentation: Mapping types (dict)](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict)
+- [Python glossary: hashable](https://docs.python.org/3/glossary.html#term-hashable)
+
+### Stacks and queues (reviewed 2026-12-06)
+
+- [Python documentation: collections.deque](https://docs.python.org/3/library/collections.html#collections.deque)
+- [Java SE API: ArrayDeque](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html)
+- [MDN: Call stack](https://developer.mozilla.org/en-US/docs/Glossary/Call_stack)
+
+### Linked lists (reviewed 2026-12-06)
+
+- [Java SE API: LinkedList](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html)
+- [Python documentation: TimeComplexity (wiki)](https://wiki.python.org/moin/TimeComplexity)
+
+### What happens when you open a website? (reviewed 2026-12-06)
+
+- [MDN: How the web works](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works)
+- [Cloudflare Learning Center: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/)
+- [RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [curl documentation: --write-out](https://curl.se/docs/manpage.html#-w)
+
+### How does API testing work? (reviewed 2026-12-06)
+
+- [Playwright docs: API testing](https://playwright.dev/docs/api-testing)
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- [REST Assured usage guide](https://github.com/rest-assured/rest-assured/wiki/Usage)
+- [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
+
+### How does load balancing work? (reviewed 2026-12-06)
+
+- [NGINX documentation: HTTP load balancing](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/)
+- [AWS Elastic Load Balancing: health checks for target groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
+- [Kubernetes documentation: Service](https://kubernetes.io/docs/concepts/services-networking/service/)
+
+### Docker image vs container (reviewed 2026-12-06)
+
+- [Docker docs: What is an image?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/)
+- [Docker docs: Understanding the image layers](https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/)
+- [Docker docs: Volumes](https://docs.docker.com/engine/storage/volumes/)
+- [Docker docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
+
+### What happens when a Kubernetes node fails? (reviewed 2026-12-06)
+
+- [Kubernetes docs: Nodes (node status and heartbeats)](https://kubernetes.io/docs/concepts/architecture/nodes/)
+- [Kubernetes docs: Taints and tolerations (taint-based evictions)](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
+- [Kubernetes docs: Pod topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
+- [Kubernetes docs: Safely drain a node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
+
+### How an LLM writes a reply (reviewed 2026-12-06)
+
+- [Attention Is All You Need (Vaswani et al., 2017)](https://arxiv.org/abs/1706.03762)
+- [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
+- [tiktoken (open-source tokenizer)](https://github.com/openai/tiktoken)
+
+### RAG: answers from your own documents (reviewed 2026-12-06)
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)](https://arxiv.org/abs/2005.11401)
+- [Sentence Transformers documentation](https://www.sbert.net/)
+- [pgvector: open-source vector similarity search for Postgres](https://github.com/pgvector/pgvector)
+
+### The AI agent loop (reviewed 2026-12-06)
+
+- [ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., 2022)](https://arxiv.org/abs/2210.03629)
+- [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [Model Context Protocol specification](https://modelcontextprotocol.io/)
+
+## Comparisons
+
+### Containers vs virtual machines
+
+- [Docker docs: What is a container?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/)
+
+### TCP vs UDP
+
+- [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293)
+- [RFC 768: User Datagram Protocol](https://www.rfc-editor.org/rfc/rfc768)
+
+### SQL vs NoSQL databases
+
+- [PostgreSQL documentation](https://www.postgresql.org/docs/)
+
+### REST vs GraphQL
+
+- [GraphQL: Introduction](https://graphql.org/learn/)
+- [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
+
+### Kafka vs RabbitMQ
+
+- [Apache Kafka documentation](https://kafka.apache.org/documentation/)
+- [RabbitMQ tutorials](https://www.rabbitmq.com/tutorials)
+
+### Terraform vs Ansible
+
+- [Terraform documentation](https://developer.hashicorp.com/terraform/docs)
+- [Ansible documentation](https://docs.ansible.com/)
+
+### Selenium vs Playwright
+
+- [Selenium documentation](https://www.selenium.dev/documentation/)
+- [Playwright documentation](https://playwright.dev/docs/intro)
+
+### RAG vs fine-tuning
+
+- [Lewis et al. (2020): Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+
+### Kubernetes Deployment vs StatefulSet
+
+- [Kubernetes: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Kubernetes: StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
+
+### Monolith vs microservices
+
+- [Martin Fowler: Microservices](https://martinfowler.com/articles/microservices.html)
+- [Martin Fowler: MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html)

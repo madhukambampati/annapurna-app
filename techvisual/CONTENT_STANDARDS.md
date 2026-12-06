@@ -1,6 +1,36 @@
-# TechVisual — Content Guide
+# TechVisual — Content standards
 
-How to write and add a lesson in English and (when Telugu is published) Telugu.
+How to write lessons, labs, incidents, projects, workplace tickets, interview
+sets and comparisons. The lesson structure itself is defined in
+[LESSON_SCHEMA.md](LESSON_SCHEMA.md); this file is about quality and process.
+
+## 0. Rules for all content
+
+- **Accuracy first.** Use official documentation as the source; every lesson
+  lists its references. Every content file records a last-reviewed date.
+- **Never fabricate**: no invented statistics, benchmarks, salaries, market
+  shares, quotes, testimonials, company names presented as real, or claims of
+  expert review the owner has not confirmed.
+- **Explain why, how, when and what breaks.** Each topic says why the
+  technology exists, how it works, when to use it (and when not), and what
+  failure looks like.
+- **Separate simplified from real.** Simulations are labelled as simulations;
+  lessons list their simplifications.
+- **Original.** Never copy text, layouts, diagrams or exercises from other
+  platforms (Edufly.dev and others are research references only).
+- **Unfinished means "Planned".** Planned items are listed as planned, not
+  linked as content, not indexed, not counted toward career-path completion.
+- **Incidents** (`src/data/scenarios/`) have realistic evidence for every
+  command a learner can type, exactly one correct root cause and fix with
+  explanations for every wrong choice, and a prevention section. Every command
+  must be typeable in the simulated terminal (`scenarioProblems` checks this).
+- **Projects and workplace tickets** describe deliverables and acceptance
+  criteria a reviewer could check. Workplace tickets are labelled practice,
+  not real employment.
+- **Interview answers** are model answers plus a rubric of what a strong answer
+  covers; they are never presented as the only correct answer.
+
+## Lessons (detail)
 
 > Telugu is paused for now (owner decision, 2026-12-05). New lessons need only
 > `en.json`; `lessonContentSuite` checks Telugu parity whenever a `te.json` exists.
@@ -8,7 +38,7 @@ How to write and add a lesson in English and (when Telugu is published) Telugu.
 > Only the lessons listed in `REQUIREMENTS.md` and `src/lessons/registry.ts` may be built. Adding a
 > new lesson id requires owner approval.
 
-## 1. Files for a lesson
+### 1. Files for a lesson
 
 ```
 content/<lesson-id>/en.json        # English text
@@ -25,7 +55,7 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
 (`lessons.<id>.title`, `lessons.<id>.summary`) and set its status to
 `published` in the registry when it is ready.
 
-## 2. Content file format
+### 2. Content file format
 
 ```json
 {
@@ -44,6 +74,8 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
     { "question": "Scenario question 1", "answer": "…" }
     // exactly 5 items
   ],
+  // plus objectives, problem, config, mistakes, troubleshooting, workplace,
+  // quiz, assignment, summary, simplifications, references — see LESSON_SCHEMA.md
   "strings": {
     "node.lb": "Load balancer",
     "step.send": "The browser sends a request to the load balancer."
@@ -58,7 +90,7 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
 - `strings`: every label the diagram/experiment references by key. Both
   languages must have exactly the same keys (enforced by tests).
 
-## 3. Writing rules (both languages)
+### 3. Writing rules (both languages)
 
 **Accuracy**
 - Be correct and conservative. Describe common, well-established behaviour.
@@ -86,7 +118,7 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
 - Keep `{placeholders}` exactly as in English.
 - Mark the file `"machine-drafted, needs owner review"` until the owner approves.
 
-## 4. Diagram checklist
+### 4. Diagram checklist
 
 - Each step changes one thing and its description says what changed.
 - Node labels are short (≤ 14 characters in English) so they fit the node box.
@@ -95,14 +127,14 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
 - `validateDiagram(diagram)` returns `[]` and every `diagramContentKeys(diagram)`
   key exists in both content files (put this in `content.test.ts`).
 
-## 5. Simulation checklist (`sim.ts`)
+### 5. Simulation checklist (`sim.ts`)
 
 - Pure functions: same inputs (and seed) → same outputs. No `Math.random`, no
   timers, no DOM. Use `createRng(seed)` from the engine when randomness is needed.
 - Unit-test normal behaviour, edge values of each slider, every failure mode
   and recovery.
 
-## 6. Review workflow
+### 6. Review workflow
 
 1. Write English, run `npm test`.
 2. Draft Telugu with the same keys; status `machine-drafted, needs owner review`.

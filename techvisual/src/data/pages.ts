@@ -82,3 +82,15 @@ export const ASSESSMENTS_PAGE: PageCopy = {
   description: 'Free technical assessments for QA automation, DevOps, cloud and AI engineering. Instant scoring, explanations and weak-area analysis, saved only in your browser.',
   intro: 'Check what you know. Each attempt draws a fresh mix of questions from TechVisual lessons and troubleshooting incidents, scores it instantly, explains every answer and shows your weak areas. 70% is a pass. Results stay in this browser.',
 };
+
+export const PROJECTS_PAGE: PageCopy = {
+  title: 'Portfolio projects',
+  description: 'Free portfolio project briefs for QA automation, DevOps, cloud, AI and data roles: requirements, step checklists, stretch goals and what to show employers.',
+  intro: 'Projects you build yourself, with free tools, to show employers what you can do. Each brief lists requirements, steps you can tick off, stretch goals and what to put in your README. TechVisual does not host or grade your code; your checklist stays in this browser.',
+};
+
+export const WORKPLACE_PAGE: PageCopy = {
+  title: 'Virtual workplace',
+  description: 'Practise real work: write a test plan, review a pull request, handle an on-call alert, answer an access request or design an agent approval flow. Free, with reference approaches.',
+  intro: 'Realistic tickets like the ones you will get in your first months on the job. Read the ticket and attachments, write your deliverable, check it against the acceptance criteria, then compare with a reference approach. Companies, people and systems are fictional.',
+};
