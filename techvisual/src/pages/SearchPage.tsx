@@ -10,7 +10,7 @@ import { search, MAX_QUERY_LENGTH } from '../platform/search/search';
 import { pageTitle } from '../seo/meta';
 import { SEARCH_PAGE } from '../data/pages';
 
-const KINDS: readonly ItemKind[] = ['lesson', 'topic', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'workplace'];
+const KINDS: readonly ItemKind[] = ['lesson', 'topic', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
 
 export default function SearchPage() {
   const { t } = useI18n();

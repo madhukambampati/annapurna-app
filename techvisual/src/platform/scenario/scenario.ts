@@ -3,6 +3,7 @@
  * evidence the learner gathers through a simulated terminal, then a root
  * cause and a fix to choose. Outputs are fixed per scenario: nothing runs.
  */
+import { seededShuffle } from '../quiz/quiz';
 import { parseCommandLine, type CommandOutput } from '../terminal/terminal';
 import type { Level } from '../../data/types';
 
@@ -121,3 +122,20 @@ export function scenarioProblems(s: Scenario, knownLessons: ReadonlySet<string>,
   if (/\b(TODO|TBD|lorem ipsum|placeholder|FIXME|coming soon)\b/i.test(JSON.stringify(s))) p.push('placeholder text');
   return p;
 }
+
+/** Stable numeric hash of a string (FNV-1a), for seeding display order. */
+export function hashString(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Display order of a stage's choices: shuffled, but the same on every visit,
+ * so the correct answer is not always in the same position.
+ */
+export const choiceOrder = (s: Scenario, stage: 'rootCause' | 'fix'): number[] =>
+  seededShuffle(s[stage].map((_, i) => i), hashString(`${s.id}:${stage}`));

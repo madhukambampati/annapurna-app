@@ -1,6 +1,7 @@
 import { LABS, labPath, PLANNED_LABS } from '../data/labs';
-import { COMPARE_PAGE, INTERVIEWS_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
+import { ASSESSMENTS_PAGE, COMPARE_PAGE, INTERVIEWS_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
 import { INTERVIEW_SETS, interviewPath } from '../data/interviews';
+import { ASSESSMENTS, assessmentPath } from '../data/assessments';
 import { findPath } from '../data/careers';
 import { COMPARISONS, comparisonPath } from '../data/comparisons';
 import { SCENARIOS, scenarioPath } from '../data/scenarios';
@@ -88,6 +89,17 @@ function interviewPages(): SitePage[] {
   ];
 }
 
+function assessmentPages(): SitePage[] {
+  const crumbs = [HOME, { name: ui['nav.assessments'], path: '/assessments' }];
+  return [
+    { head: { title: pageTitle(ASSESSMENTS_PAGE.title, SITE), description: ASSESSMENTS_PAGE.description, path: '/assessments', breadcrumbs: crumbs }, noscript: wrap(crumbs, h.h1(ASSESSMENTS_PAGE.title) + h.p(ASSESSMENTS_PAGE.intro) + h.links(ASSESSMENTS.map((a) => ({ href: assessmentPath(a.id), text: a.title, note: a.summary })))) },
+    ...ASSESSMENTS.map((a) => {
+      const cr = [...crumbs, { name: a.title, path: assessmentPath(a.id) }];
+      return { head: { title: pageTitle(`${a.title} assessment`, SITE), description: a.summary, path: assessmentPath(a.id), breadcrumbs: cr }, noscript: wrap(cr, h.h1(`${a.title} assessment`) + h.p(a.summary)) };
+    }),
+  ];
+}
+
 const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '')).join('');
 
 function sitePages(): SitePage[] {
@@ -109,5 +121,5 @@ function sitePages(): SitePage[] {
 
 /** Routes for the practice and career sections (labs, scenarios, projects, …). */
 export function EXTRA_PAGES(): SitePage[] {
-  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages(), ...interviewPages()];
+  return [...labPages(), ...scenarioPages(), ...sitePages(), ...comparePages(), ...interviewPages(), ...assessmentPages()];
 }

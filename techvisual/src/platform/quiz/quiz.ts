@@ -15,6 +15,8 @@ export interface QuizQuestion {
   explanation: string;
   /** Topic id for weak-area analysis. */
   topic?: string;
+  /** Evidence shown with the question (for example command output), as preformatted lines. */
+  context?: string[];
 }
 
 export type Answers = Record<string, number[]>;

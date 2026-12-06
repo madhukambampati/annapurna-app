@@ -76,3 +76,9 @@ export const INTERVIEWS_PAGE: PageCopy = {
   description: 'Free interview practice for QA automation, DevOps, cloud, AI and agentic AI roles: realistic questions, model answers, scoring rubrics and red flags.',
   intro: 'Practise answering out loud or in writing first, then compare with the model answer and score yourself with the rubric. Questions reflect common interview themes; real interviews vary by company.',
 };
+
+export const ASSESSMENTS_PAGE: PageCopy = {
+  title: 'Assessments',
+  description: 'Free technical assessments for QA automation, DevOps, cloud and AI engineering. Instant scoring, explanations and weak-area analysis, saved only in your browser.',
+  intro: 'Check what you know. Each attempt draws a fresh mix of questions from TechVisual lessons and troubleshooting incidents, scores it instantly, explains every answer and shows your weak areas. 70% is a pass. Results stay in this browser.',
+};

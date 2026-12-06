@@ -38,6 +38,7 @@ export function Quiz({
                   {q.prompt}
                   {isMulti(q) && <span className="quiz__hint"> (select all that apply)</span>}
                 </legend>
+                {q.context && <pre className="quiz__context">{q.context.join('\n')}</pre>}
                 {q.options.map((opt, oi) => {
                   const checked = answers[q.id]?.includes(oi) ?? false;
                   const isCorrect = q.correct.includes(oi);

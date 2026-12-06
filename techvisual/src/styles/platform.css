@@ -279,3 +279,4 @@ label.btn { cursor: pointer; }
 .question__answer { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg, var(--surface)); color: var(--text); margin: 0.25rem 0 0.5rem; }
 .rubric { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.85rem; }
 .rubric legend { font-weight: 600; }
+.quiz__context { background: var(--code-bg, #0f172a); color: var(--code-text, #e2e8f0); padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0 0.5rem; }

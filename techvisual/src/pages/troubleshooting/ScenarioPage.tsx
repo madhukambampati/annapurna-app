@@ -10,7 +10,7 @@ import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { solveScenario, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
-import { availableCommands, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
+import { availableCommands, choiceOrder, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
@@ -114,12 +114,13 @@ function ScenarioView({ s }: { s: Scenario }) {
         id="root-cause"
         title="2. What is the root cause?"
         choices={s.rootCause}
+        order={choiceOrder(s, 'rootCause')}
         tried={attempt.tried.rootCause}
         active={attempt.stage === 'rootCause'}
         onChoose={onChoose}
       />
       {attempt.stage !== 'rootCause' && (
-        <ChoiceStep id="fix" title="3. What is the right fix?" choices={s.fix} tried={attempt.tried.fix} active={attempt.stage === 'fix'} onChoose={onChoose} />
+        <ChoiceStep id="fix" title="3. What is the right fix?" choices={s.fix} order={choiceOrder(s, 'fix')} tried={attempt.tried.fix} active={attempt.stage === 'fix'} onChoose={onChoose} />
       )}
 
       {attempt.stage === 'solved' && (
@@ -177,11 +178,13 @@ function ScenarioView({ s }: { s: Scenario }) {
 }
 
 function ChoiceStep({
-  id, title, choices, tried, active, onChoose,
+  id, title, choices, order, tried, active, onChoose,
 }: {
   id: string;
   title: string;
   choices: readonly Choice[];
+  /** Display order (indexes into choices). */
+  order: readonly number[];
   tried: readonly number[];
   active: boolean;
   onChoose: (index: number) => void;
@@ -192,7 +195,8 @@ function ChoiceStep({
     <section aria-labelledby={`${id}-heading`} data-testid={`step-${id}`}>
       <h2 id={`${id}-heading`}>{title}</h2>
       <ul className="choice-list">
-        {choices.map((c, i) => {
+        {order.map((i) => {
+          const c = choices[i]!;
           const wasTried = tried.includes(i);
           const state = wasTried ? (c.correct ? 'correct' : 'wrong') : '';
           return (
