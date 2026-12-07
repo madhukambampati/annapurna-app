@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/api-testing/en.json' with { type: 'json' };
 import te from '../content/api-testing/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/api-testing/beginner';
 import { diagram } from '../src/lessons/api-testing/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('assert-email').click();
       await page.getByTestId('fault-totalBug').click();
@@ -26,17 +28,45 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await page.goto(lessonUrl(ID));
     });
 
-    test('diagram shows a bug being caught and fixed', async ({ page }) => {
-      const t = page.locator('[data-node="test"]');
-      const api = page.locator('[data-node="api"]');
+    test('technical diagram: a 201 with a wrong total is caught; a missing token is refused', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
+      const logic = page.locator('[data-node="logic"]');
+      const check = page.locator('[data-node="assert"]');
+      const auth = page.locator('[data-node="auth"]');
       for (let i = 0; i < 6; i++) await page.getByTestId('ctrl-next').click();
-      await expect(api).toHaveAttribute('data-state', 'degraded');
+      await expect(logic).toHaveAttribute('data-state', 'degraded');
       await page.getByTestId('ctrl-next').click();
-      await expect(t).toHaveAttribute('data-state', 'down');
-      await expect(t.locator('[data-note]')).toHaveText(CONTENT[lang].strings['note.failed']);
+      await expect(check).toHaveAttribute('data-state', 'down');
+      await expect(check.locator('[data-note]')).toHaveText(en.strings['tech.note.fail1']);
       await page.getByTestId('ctrl-next').click();
-      await expect(t).toHaveAttribute('data-state', 'healthy');
-      await expect(api).toHaveAttribute('data-state', 'healthy');
+      await expect(auth).toHaveAttribute('data-state', 'degraded');
+      await expect(check).toHaveAttribute('data-state', 'healthy');
+      await expect(page.getByTestId('step-moving')).toContainText('401');
+    });
+
+    test('request builder sends real requests to the in-browser mock API', async ({ page }) => {
+      const out = page.getByTestId('rb-response');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '200');
+      await expect(page.getByTestId('rb-body-out')).toContainText('"name": "Asha"');
+      await page.getByTestId('rb-auth').click();
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '401');
+      await page.getByTestId('rb-auth').click();
+      await page.getByTestId('rb-method').selectOption('POST');
+      await page.getByTestId('rb-path').fill('/users');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '201');
+      await page.getByTestId('rb-body').fill('{"name": "Ravi"');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '400');
+      await page.getByTestId('rb-method').selectOption('DELETE');
+      await page.getByTestId('rb-path').fill('/users/42');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '204');
+      await page.getByTestId('rb-method').selectOption('GET');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '404');
     });
 
     test('experiment: more assertions catch more bugs; a strict time limit is a false alarm', async ({ page }) => {

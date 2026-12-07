@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/kubernetes-node-failure/en.json' with { type: 'json' };
 import te from '../content/kubernetes-node-failure/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/kubernetes-node-failure/beginner';
 import { diagram } from '../src/lessons/kubernetes-node-failure/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('fail-n2').click();
       await page.getByTestId('exp-spread').click();
@@ -27,18 +29,47 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram shows node 2 failing, its pod replaced and the node returning empty', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const n2 = page.locator('[data-node="n2"]');
       const n3 = page.locator('[data-node="n3"]');
+      const api = page.locator('[data-node="api"]');
       await expect(n2).toHaveAttribute('data-state', 'healthy');
       for (let i = 0; i < 2; i++) await page.getByTestId('ctrl-next').click();
       await expect(n2).toHaveAttribute('data-state', 'degraded');
-      for (let i = 0; i < 2; i++) await page.getByTestId('ctrl-next').click();
+      await page.getByTestId('ctrl-next').click();
       await expect(n2).toHaveAttribute('data-state', 'down');
-      for (let i = 0; i < 3; i++) await page.getByTestId('ctrl-next').click();
+      await expect(api.locator('[data-note]')).toHaveText(en.strings['tech.note.endpoints2']);
+      for (let i = 0; i < 5; i++) await page.getByTestId('ctrl-next').click();
       await expect(n3.locator('[data-note]')).toHaveText(CONTENT[lang].strings['note.web3and4']);
-      for (let i = 0; i < 2; i++) await page.getByTestId('ctrl-next').click();
+      await expect(api.locator('[data-note]')).toHaveText(en.strings['tech.note.endpoints3']);
+      await page.getByTestId('ctrl-next').click();
       await expect(n2).toHaveAttribute('data-state', 'healthy');
       await expect(n2.locator('[data-note]')).toHaveText(CONTENT[lang].strings['note.noPods']);
+    });
+
+    test('break: a container crash restarts in place, a deleted pod is replaced, replicas reconcile', async ({ page }) => {
+      const log = page.getByTestId('break-log');
+      await page.getByTestId('pod-select').selectOption('web-1');
+      await page.getByTestId('crash-container').click();
+      await expect(log.locator('[data-type="containerRestarted"]')).toHaveCount(1);
+      await expect(page.getByTestId('k8s-n1')).toContainText('web-1');
+      await expect(log.locator('[data-type="podCreated"]')).toHaveCount(0);
+      await page.getByTestId('delete-pod').click();
+      await expect(page.getByTestId('break-working')).toHaveAttribute('data-count', '2');
+      await page.getByTestId('break-next').click();
+      await expect(log.locator('[data-type="podCreated"]')).toHaveCount(1);
+      await expect(page.getByTestId('break-working')).toHaveAttribute('data-count', '3');
+      await page.getByTestId('replicas-up').click();
+      await page.getByTestId('replicas-up').click();
+      await page.getByTestId('replicas-up').click();
+      await page.getByTestId('replicas-up').click();
+      await expect(page.getByTestId('break-desired')).toHaveAttribute('data-count', '7');
+      await page.getByTestId('break-next').click();
+      await expect(page.getByTestId('break-working')).toHaveAttribute('data-count', '6');
+      await expect(page.getByTestId('break-pending')).toBeVisible();
+      await page.getByTestId('replicas-down').click();
+      await expect(page.getByTestId('break-pending')).toBeHidden();
+      await expect(page.getByTestId('break-timing')).toBeVisible();
     });
 
     test('experiment: spreading replicas reduces what one node failure takes down', async ({ page }) => {

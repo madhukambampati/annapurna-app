@@ -24,6 +24,8 @@ export function standardLessonTests(opts: {
   lang: 'en' | 'te';
   content: Content;
   diagram: DiagramConfig;
+  /** Simple view, when the lesson has one (it is then shown first). */
+  beginner?: DiagramConfig;
   interact?: (page: Page) => Promise<void>;
 }) {
   const { id, lang, content: c, diagram } = opts;
@@ -43,7 +45,27 @@ export function standardLessonTests(opts: {
       await expect(page.locator('.simulation-note')).toHaveCount(3);
     });
 
+    if (opts.beginner) {
+      const b = opts.beginner;
+      test('simple view is shown first and steps through with explanations', async ({ page }) => {
+        await expect(page.getByTestId('view-beginner')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByTestId('view-intro')).toHaveText(c.strings[b.introKey!]!);
+        const desc = page.getByTestId('step-description');
+        for (let i = 0; i < b.steps.length; i++) {
+          if (i > 0) await page.getByTestId('ctrl-next').click();
+          await expect(desc).toHaveText(c.strings[b.steps[i]!.descriptionKey]!);
+          if (b.steps[i]!.whyKey) await expect(page.getByTestId('step-why')).toHaveText(c.strings[b.steps[i]!.whyKey!]!);
+        }
+        await expect(page.getByTestId('ctrl-next')).toBeDisabled();
+      });
+    }
+
     test('animation steps forward through every step, back and restart', async ({ page }) => {
+      if (opts.beginner) {
+        await page.getByTestId('view-technical').click();
+        await expect(page.getByTestId('view-technical')).toHaveAttribute('aria-pressed', 'true');
+      }
+      await expect(page.getByTestId('step-facts')).toBeVisible();
       const desc = page.getByTestId('step-description');
       const steps = diagram.steps;
       await expect(desc).toHaveText(c.strings[steps[0]!.descriptionKey]!);

@@ -1,10 +1,12 @@
 import en from '../../../content/rag/en.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'rag',
   diagram,
+  beginner,
   en,
   requiredKeys: [
     ...['grounded', 'partial'].map((s) => `exp.status.${s}`),

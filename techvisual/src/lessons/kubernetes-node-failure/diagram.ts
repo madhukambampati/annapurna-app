@@ -25,8 +25,8 @@ export const diagram: DiagramConfig = {
       { id: 'n3', kind: 'server', x: 600, y: 320, labelKey: 'node.n3', noteKey: 'note.web3', stateLabelKeys: workerLabels },
     ],
     connectors: [
-      { id: 'ctrl-api', from: 'ctrl', to: 'api', labelKey: 'tech.conn.watch' },
-      { id: 'sched-api', from: 'sched', to: 'api', labelKey: 'tech.conn.watch' },
+      { id: 'ctrl-api', from: 'ctrl', to: 'api' },
+      { id: 'sched-api', from: 'sched', to: 'api' },
       { id: 'api-n1', from: 'api', to: 'n1' },
       { id: 'api-n2', from: 'api', to: 'n2' },
       { id: 'api-n3', from: 'api', to: 'n3' },

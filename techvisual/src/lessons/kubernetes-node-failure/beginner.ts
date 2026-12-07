@@ -13,12 +13,12 @@ export const beginner: DiagramConfig = {
     height: 400,
     tallNodes: true,
     nodes: [
-      { id: 'plan', kind: 'checklist', x: 200, y: 70, labelKey: 'b.node.plan', noteKey: 'b.note.want3' },
-      { id: 'mgr', kind: 'person', x: 520, y: 70, labelKey: 'b.node.manager', noteKey: 'b.note.count3' },
+      { id: 'plan', kind: 'checklist', x: 120, y: 70, labelKey: 'b.node.plan', noteKey: 'b.note.want3', quiet: true },
+      { id: 'mgr', kind: 'person', x: 360, y: 70, labelKey: 'b.node.manager', noteKey: 'b.note.count3', quiet: true },
       { id: 'w1', kind: 'person', x: 120, y: 320, labelKey: 'b.node.w1', noteKey: 'b.note.cooking', stateLabelKeys: worker },
       { id: 'w2', kind: 'person', x: 360, y: 320, labelKey: 'b.node.w2', noteKey: 'b.note.cooking', stateLabelKeys: worker },
       { id: 'w3', kind: 'person', x: 600, y: 320, labelKey: 'b.node.w3', noteKey: 'b.note.cooking', stateLabelKeys: worker },
-      { id: 'w4', kind: 'person', x: 600, y: 200, labelKey: 'b.node.w4', noteKey: 'b.note.new', hidden: true },
+      { id: 'w4', kind: 'person', x: 600, y: 70, labelKey: 'b.node.w4', noteKey: 'b.note.new', hidden: true, quiet: true },
     ],
     connectors: [
       { id: 'plan-mgr', from: 'plan', to: 'mgr', labelKey: 'b.conn.reads', directed: true },
@@ -31,8 +31,8 @@ export const beginner: DiagramConfig = {
       width: 360,
       height: 640,
       positions: {
-        plan: { x: 82, y: 80 }, mgr: { x: 82, y: 320 },
-        w1: { x: 278, y: 80 }, w2: { x: 278, y: 240 }, w3: { x: 278, y: 400 }, w4: { x: 278, y: 560 },
+        plan: { x: 82, y: 80 }, mgr: { x: 82, y: 320 }, w4: { x: 82, y: 560 },
+        w1: { x: 278, y: 150 }, w2: { x: 278, y: 320 }, w3: { x: 278, y: 490 },
       },
     },
   },

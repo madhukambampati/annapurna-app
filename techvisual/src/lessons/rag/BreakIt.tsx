@@ -22,6 +22,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
 
   return (
     <div className="break-it">
+      <p className="synthetic-note" data-testid="rag-break-synthetic">{text('break.synthetic')}</p>
       <Toggle label={text('break.rag')} checked={s.rag} onChange={(on) => setS((x) => setRag(x, on))} testId="rag-on" />
       <Toggle label={text('break.strict')} checked={s.strict} onChange={(on) => setS((x) => setStrict(x, on))} testId="rag-strict" />
       <div className="break-it__buttons">

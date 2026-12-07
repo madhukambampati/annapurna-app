@@ -561,3 +561,22 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 /* AI-specific components are purple (colour is never the only cue: icons and labels say the same) */
 .node--kind-model .node__box { stroke: var(--ai); }
 .node--kind-model.is-active .node__box { fill: var(--ai-soft); stroke: var(--ai); }
+
+/* Labels synthetic data and simulated AI output (never present a simulation as a real model). */
+.synthetic-note {
+  margin: 0 0 0.75rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 4px solid var(--ai);
+  background: var(--ai-soft);
+  font-size: 0.9rem;
+}
+.synthetic-note::before { content: 'Synthetic · '; font-weight: 700; }
+
+/* API request builder (in-browser mock API) */
+.request-builder { margin-bottom: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.request-builder__line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
+.request-builder__line input { font-size: 1rem; width: 100%; min-width: 0; box-sizing: border-box; font-family: var(--mono, monospace); padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.request-builder__line select { padding: 0.45rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.request-builder__body { width: 100%; box-sizing: border-box; font-family: var(--mono, monospace); font-size: 1rem; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.request-builder__response pre { margin: 0.4rem 0; padding: 0.6rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,0.08)); font-size: 0.85rem; }
+.experiment__part { margin-top: 1rem; }

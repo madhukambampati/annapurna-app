@@ -55,6 +55,8 @@ export interface DiagramNode {
   stateLabelKeys?: Partial<Record<NodeState, string>>;
   /** Start hidden; a step can show it with `nodeVisibility` (e.g. an object being created). */
   hidden?: boolean;
+  /** Hide the state line while healthy (for things where "healthy" means nothing, e.g. a person or a rule card). */
+  quiet?: boolean;
 }
 
 export interface Connector {

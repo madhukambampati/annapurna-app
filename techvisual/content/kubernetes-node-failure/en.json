@@ -111,7 +111,6 @@
     "tech.node.api": "API server",
     "tech.node.ctrl": "Controllers",
     "tech.node.sched": "Scheduler",
-    "tech.conn.watch": "watch",
     "tech.note.have3": "ReplicaSet: 3 of 3",
     "tech.note.have2": "ReplicaSet: 2 of 3",
     "tech.note.waiting": "eviction timer",

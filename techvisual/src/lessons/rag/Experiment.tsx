@@ -29,6 +29,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
         <Slider label={text('exp.k')} value={k} min={1} max={MAX_K} onChange={change(setK)} testId="rag-k" />
       </div>
       <div className="experiment__results">
+        <p className="synthetic-note" data-testid="rag-synthetic">{text('exp.synthetic')}</p>
         <h3>{text('exp.rankHeading')}</h3>
         <ol className="rank-list" data-testid="rag-ranking">
           {r.ranked.map((x) => {

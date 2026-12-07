@@ -25,6 +25,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   const nodeMap = useMemo(() => new Map(scene.nodes.map((n) => [n.id, n] as const)), [scene.nodes]);
   const hh = scene.tallNodes ? TALL_NODE_HALF_HEIGHT : NODE_HALF_HEIGHT;
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
+    if (n.quiet && state === 'healthy') return '';
     const key = n.stateLabelKeys?.[state];
     return key ? text(key) : stateLabel(state);
   };
@@ -139,9 +140,11 @@ function DiagramNodeView({
       <text x="38" y={labelY} className="node__label">
         {label}
       </text>
-      <text x="38" y={labelY + 16} className="node__state">
-        {stateText}
-      </text>
+      {stateText && (
+        <text x="38" y={labelY + 16} className="node__state">
+          {stateText}
+        </text>
+      )}
       {note && (
         <text x="10" y={h - 9} className="node__note" data-note>
           {note}

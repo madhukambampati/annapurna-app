@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lessonUrl } from './urls';
 import en from '../content/rag/en.json' with { type: 'json' };
+import { beginner } from '../src/lessons/rag/beginner';
 import { diagram } from '../src/lessons/rag/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -11,6 +12,7 @@ standardLessonTests({
   lang: 'en',
   content: en,
   diagram,
+  beginner,
   interact: async (page) => {
     await page.getByTestId('rag-q-trip').check();
     await page.getByTestId('rag-update').click();
@@ -23,12 +25,21 @@ test.describe(`${ID} panels`, () => {
     await page.goto(lessonUrl(ID));
   });
 
-  test('diagram retrieves, answers with a source, then shows the no-RAG guess', async ({ page }) => {
-    for (let i = 0; i < 6; i++) await page.getByTestId('ctrl-next').click();
+  test('diagram indexes, retrieves, answers with a source, then shows a stale index and the no-RAG guess', async ({ page }) => {
+    await page.getByTestId('view-technical').click();
+    for (let i = 0; i < 8; i++) await page.getByTestId('ctrl-next').click();
     await expect(page.locator('[data-node="answer"] [data-note]')).toHaveText(en.strings['note.grounded']);
+    await page.getByTestId('ctrl-next').click();
+    await expect(page.locator('[data-node="answer"]')).toHaveAttribute('data-state', 'down');
+    await expect(page.locator('[data-node="db"] [data-note]')).toHaveText(en.strings['tech.note.still18']);
     await page.getByTestId('ctrl-next').click();
     await expect(page.locator('[data-node="answer"]')).toHaveAttribute('data-state', 'degraded');
     await expect(page.locator('[data-node="answer"] [data-note]')).toHaveText(en.strings['note.guess']);
+  });
+
+  test('simulated data and answers are labelled as synthetic', async ({ page }) => {
+    await expect(page.getByTestId('rag-synthetic')).toBeVisible();
+    await expect(page.getByTestId('rag-break-synthetic')).toBeVisible();
   });
 
   test('experiment: top-k decides whether the whole answer is retrieved', async ({ page }) => {

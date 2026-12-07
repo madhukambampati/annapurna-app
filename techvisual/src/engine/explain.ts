@@ -42,6 +42,9 @@ export function stepFacts(
   const changes = [
     ...Object.entries(step.nodeStates ?? {}).map(([id, s]) => `${label(id)}: ${words.state(id, s)}`),
     ...Object.entries(step.nodeVisibility ?? {}).map(([id, shown]) => `${label(id)} ${shown ? words.appears : words.removed}`),
+    ...Object.entries(step.nodeNotes ?? {})
+      .filter(([id, key]) => key && !frame.hiddenNodes.has(id) && !(step.nodeVisibility?.[id]))
+      .map(([id, key]) => `${label(id)}: ${text(key!)}`),
   ];
   const nextStep = config.steps[frame.stepIndex + 1];
   return {

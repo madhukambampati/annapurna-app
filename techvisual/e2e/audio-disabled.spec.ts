@@ -73,9 +73,15 @@ test('navigating to another page cancels any leftover speech', async ({ page }) 
   await page.goto(lessonUrl('load-balancing'));
   await expect(page.getByTestId('step-description')).toBeVisible();
   const before = (await speech(page)).cancels;
-  await page.getByRole('link', { name: 'Learn' }).first().click();
-  await expect(page).toHaveURL(/\/learn$/);
-  expect((await speech(page)).cancels).toBeGreaterThan(before);
+  await page.evaluate(() => ((window as unknown as Record<string, unknown>).__sameDocument = true));
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  const from = page.url();
+  await page.getByRole('link', { name: 'My Learning', exact: true }).first().click();
+  await expect(page).not.toHaveURL(from);
+  const sameDocument = await page.evaluate(() => (window as unknown as Record<string, unknown>).__sameDocument === true);
+  // In-app navigation must cancel again; a full page load starts a fresh count that start-up cancels.
+  await expect.poll(async () => (await speech(page)).cancels).toBeGreaterThan(sameDocument ? before : 0);
 });
 
 test('no audio-related errors in the console', async ({ page }) => {
