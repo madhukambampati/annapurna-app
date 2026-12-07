@@ -280,7 +280,11 @@ export function exportProgress(p: Progress, now: Date): string {
   return JSON.stringify({ format: EXPORT_FORMAT, exportedAt: now.toISOString(), progress: p }, null, 2);
 }
 
-export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: 'tooLarge' | 'notJson' | 'wrongFormat' };
+export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: 'tooLarge' | 'notJson' | 'wrongFormat' | 'incomplete' };
+
+/** Sections every export contains. A file missing one would silently wipe that part of the learner's progress (QA TV-021). */
+const OBJECT_SECTIONS = ['lessons', 'quizzes', 'labs', 'scenarios', 'checklists'] as const;
+const LIST_SECTIONS = ['assessments', 'bookmarks', 'recent', 'activityDays'] as const;
 
 export function importProgress(text: string): ImportResult {
   if (text.length > MAX_IMPORT_BYTES) return { ok: false, error: 'tooLarge' };
@@ -293,5 +297,9 @@ export function importProgress(text: string): ImportResult {
   if (!isObj(data) || data.format !== EXPORT_FORMAT || !isObj(data.progress) || data.progress.version !== 2) {
     return { ok: false, error: 'wrongFormat' };
   }
-  return { ok: true, progress: parseProgress(data.progress) };
+  const raw = data.progress;
+  if (!OBJECT_SECTIONS.every((k) => isObj(raw[k])) || !LIST_SECTIONS.every((k) => Array.isArray(raw[k]))) {
+    return { ok: false, error: 'incomplete' };
+  }
+  return { ok: true, progress: parseProgress(raw) };
 }

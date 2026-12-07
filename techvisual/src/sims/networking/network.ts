@@ -4,7 +4,7 @@
  * behind one symptom: a stale /etc/hosts entry on the laptop and a firewall on
  * the API server that only allows port 80.
  */
-import { parseArgs } from '../../platform/terminal/terminal';
+import { parseArgs, unknownFlagLines } from '../../platform/terminal/terminal';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export type Host = 'laptop' | 'api-server';
@@ -150,7 +150,8 @@ function getent(w: NetWorld, argv: string[]): LabStep<NetWorld> {
 }
 
 function ping(w: NetWorld, argv: string[]): LabStep<NetWorld> {
-  const { positional } = parseArgs(argv.slice(1), ['c']);
+  const { positional, unknown } = parseArgs(argv.slice(1), ['c'], []);
+  if (unknown.length) return fail(w, unknownFlagLines('ping', unknown, ['c']));
   const name = positional[0];
   if (!name) return fail(w, ['usage: ping [-c count] <host>']);
   const r = systemResolve(w, name);
@@ -202,8 +203,11 @@ function parseUrl(raw: string): Url | null {
   return { scheme, host: strip(m[2]!), port: m[3] ? Number(m[3]) : scheme === 'https' ? 443 : 80, path: m[4] ?? '/' };
 }
 
+const CURL_FLAGS = ['v', 'verbose', 'I', 'head', 'k', 'insecure', 's', 'silent', 'L', 'location'];
+
 function curl(w: NetWorld, argv: string[]): LabStep<NetWorld> {
-  const { positional, flags } = parseArgs(argv.slice(1), ['m', 'max-time', 'X']);
+  const { positional, flags, unknown } = parseArgs(argv.slice(1), ['m', 'max-time', 'X'], CURL_FLAGS);
+  if (unknown.length) return fail(w, unknownFlagLines('curl', unknown, ['m', 'max-time', 'X', ...CURL_FLAGS]));
   const verbose = flags.v === true || flags.verbose === true;
   const head = flags.I === true || flags.head === true;
   const raw = positional[0];
@@ -241,7 +245,8 @@ function curl(w: NetWorld, argv: string[]): LabStep<NetWorld> {
 }
 
 function nc(w: NetWorld, argv: string[]): LabStep<NetWorld> {
-  const { positional } = parseArgs(argv.slice(1), ['w']);
+  const { positional, unknown } = parseArgs(argv.slice(1), ['w'], ['v', 'z']);
+  if (unknown.length) return fail(w, unknownFlagLines('nc', unknown, ['v', 'z', 'w']));
   const [name, portRaw] = positional;
   if (!name || !portRaw) return fail(w, ['usage: nc -vz <host> <port>']);
   const port = Number(portRaw);

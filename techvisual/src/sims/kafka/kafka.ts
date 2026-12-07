@@ -4,7 +4,7 @@
  * deterministic. Consumers have a fixed throughput; partitions are assigned
  * with a range-style assignor; a rebalance pauses consumption briefly.
  */
-import { parseArgs } from '../../platform/terminal/terminal';
+import { parseArgs, unknownFlagLines } from '../../platform/terminal/terminal';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export const PARTITIONS = 6;
@@ -132,7 +132,8 @@ function describeGroup(w: KafkaWorld): string[] {
 }
 
 function produce(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
-  const { flags } = parseArgs(argv.slice(1), ['topic', 'key', 'count']);
+  const { flags, unknown } = parseArgs(argv.slice(1), ['topic', 'key', 'count', 'bootstrap-server'], []);
+  if (unknown.length) return fail(w, unknownFlagLines('produce', unknown, ['topic', 'key', 'count']));
   if (flags.topic !== TOPIC) return fail(w, [`usage: produce --topic ${TOPIC} [--key <key>] [--count <n>]`]);
   const count = flags.count === undefined ? 1 : Number(flags.count);
   if (!Number.isInteger(count) || count < 1 || count > 1000) return fail(w, ['--count must be a whole number from 1 to 1000']);
@@ -182,9 +183,12 @@ const HELP = [
   '  sleep <seconds>                    let simulated time pass (max 300)',
 ];
 
+const KAFKA_TOOL_FLAGS = ['list', 'describe'];
+
 export function runKafka(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
   const cmd = argv[0]?.replace(/\.sh$/, '');
-  const { flags } = parseArgs(argv.slice(1), ['topic', 'group', 'bootstrap-server']);
+  const { flags, unknown } = parseArgs(argv.slice(1), ['topic', 'group', 'bootstrap-server'], KAFKA_TOOL_FLAGS);
+  if (unknown.length && cmd?.startsWith('kafka-')) return fail(w, unknownFlagLines(cmd, unknown, ['topic', 'group', 'bootstrap-server', ...KAFKA_TOOL_FLAGS]));
   switch (cmd) {
     case undefined:
       return ok(w, []);

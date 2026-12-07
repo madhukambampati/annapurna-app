@@ -32,12 +32,15 @@ All are unit-tested (`src/engine/*.test.ts`).
 
 ## React layer
 
-- `AnimatedDiagram` renders the scene, the current step description in an
-  `aria-live="polite"` region, and `TimelineControls` (play/pause, previous,
-  next, restart). Narration was removed from the controls (D-017).
-- `useTimeline` drives autoplay on a fixed timer per step; it never waits
-  for speech. `prefers-reduced-motion` disables packet movement; the
-  text description still changes per step.
+- `AnimatedDiagram` renders the caption strip above the canvas (step n of N
+  and the step description in an `aria-live="polite"` region), the scene, and
+  `TimelineControls` (play/pause, previous, next, restart). `ViewControls`
+  holds speed, zoom, full screen and the optional Read aloud toggle (D-020).
+- `useTimeline(total, stepMs, hold)` drives autoplay. Each step lasts its
+  caption's reading time (`readingTimeMs`), divided by the speed. When Read
+  aloud is on, `hold` keeps the step until the sentence ends (30 s at most).
+  `prefers-reduced-motion` disables packet movement; the caption still changes
+  per step.
 
 ## Accessibility contract
 

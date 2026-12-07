@@ -45,15 +45,18 @@ export function parseCommandLine(line: string): ParseResult {
 export interface ParsedArgs {
   positional: string[];
   flags: Record<string, string | true>;
+  /** Flags given but not in `known` (empty when `known` is not passed). */
+  unknown: string[];
 }
 
 /**
  * Parse flags: --name=value, --name value (for names in `valueFlags`), -x value
  * (for short names in `valueFlags`) and boolean --name / -x.
  */
-export function parseArgs(argv: readonly string[], valueFlags: readonly string[] = []): ParsedArgs {
+export function parseArgs(argv: readonly string[], valueFlags: readonly string[] = [], known?: readonly string[]): ParsedArgs {
   const positional: string[] = [];
   const flags: Record<string, string | true> = {};
+  const unknown: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     const m = /^--?([A-Za-z][\w-]*)(?:=(.*))?$/.exec(a);
@@ -62,11 +65,27 @@ export function parseArgs(argv: readonly string[], valueFlags: readonly string[]
       continue;
     }
     const name = m[1]!;
+    const allowed = (n: string) => known!.includes(n) || valueFlags.includes(n);
+    // A bundle of short flags such as -sv is fine when every letter is supported.
+    const bundle = !a.startsWith('--') && name.length > 1 && [...name].every(allowed);
+    if (known && !allowed(name) && !bundle) unknown.push(a.split('=')[0]!);
     if (m[2] !== undefined) flags[name] = m[2];
     else if (valueFlags.includes(name) && i + 1 < argv.length) flags[name] = argv[++i]!;
     else flags[name] = true;
   }
-  return { positional, flags };
+  return { positional, flags, unknown };
+}
+
+/**
+ * The error a simulated command prints for flags it does not model, so a
+ * learner is not misled into thinking an unsupported flag worked (QA TV-013).
+ */
+export function unknownFlagLines(cmd: string, unknown: readonly string[], supported: readonly string[]): string[] {
+  const list = supported.map((f) => (f.length === 1 ? `-${f}` : `--${f}`)).join(', ');
+  return [
+    `${cmd}: unknown flag ${unknown.join(', ')}`,
+    `This simulated ${cmd} supports only: ${list || 'no flags'}. Type "help" for the commands.`,
+  ];
 }
 
 /** Render rows as left-aligned columns separated by three spaces, like kubectl. */

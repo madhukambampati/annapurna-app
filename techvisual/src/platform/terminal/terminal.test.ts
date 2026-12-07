@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyTerminal, historyStep, MAX_LINE_LENGTH, parseArgs, parseCommandLine, runLine, table } from './terminal';
+import { emptyTerminal, historyStep, MAX_LINE_LENGTH, parseArgs, unknownFlagLines, parseCommandLine, runLine, table } from './terminal';
 
 describe('parseCommandLine', () => {
   it('splits words and honours quotes', () => {
@@ -19,7 +19,12 @@ describe('parseArgs', () => {
     expect(parseArgs(['scale', 'deployment/web', '--replicas=5', '-o', 'wide', '--force'], ['o'])).toEqual({
       positional: ['scale', 'deployment/web'],
       flags: { replicas: '5', o: 'wide', force: true },
+      unknown: [],
     });
+  });
+  it('reports flags outside the known list (QA TV-013)', () => {
+    expect(parseArgs(['get', 'pods', '--watch', '-o', 'wide', '--bogus=1'], ['o'], []).unknown).toEqual(['--watch', '--bogus']);
+    expect(unknownFlagLines('kubectl', ['--watch'], ['o', 'replicas'])[0]).toBe('kubectl: unknown flag --watch');
   });
 });
 

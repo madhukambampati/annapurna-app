@@ -46,6 +46,13 @@ test.describe('My Learning', () => {
     await page.getByTestId('import-file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
     await expect(page.getByTestId('data-message')).toContainText('not a TechVisual progress export');
 
+    // A file with a missing section is refused, so it cannot silently erase quiz scores (QA TV-021).
+    const cut = JSON.parse(readFileSync(file, 'utf8'));
+    delete cut.progress.quizzes;
+    await page.getByTestId('import-file').setInputFiles({ name: 'cut.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(cut)) });
+    await expect(page.getByTestId('data-message')).toContainText('Nothing was changed');
+    await expect(page.getByTestId('import-confirm')).toHaveCount(0);
+
     await page.getByTestId('import-file').setInputFiles(file);
     await expect(page.getByTestId('import-confirm')).toContainText('1 incidents');
     await page.getByTestId('import-replace').click();

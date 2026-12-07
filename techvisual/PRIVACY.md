@@ -28,17 +28,22 @@ is the engineering rule set behind it.
 | `techvisual.progress.v2` | lesson sections, quiz best scores, lab tasks, solved incidents, checklists, assessment attempts, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
+| `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |
 | `techvisual.narration` | no longer written; an old narration setting is deleted on every visit | removed by `src/lib/legacyAudio.ts` |
 | `techvisual.lang` | language preference | i18n |
 
 ## Import safety
 
 `importProgress` rejects files over 512 KB, invalid JSON and wrong formats,
+and files missing any section of an export (for example quiz scores), so an
+edited or partial file cannot silently erase progress (QA TV-021). It
 then rebuilds the state with the defensive parser (`parseProgress`): unknown
 fields are dropped, ids must match `^[a-z0-9][a-z0-9-]*$`, counts are bounded.
 
 ## Narration
 
-Voice narration is disabled (DECISIONS.md D-017). The site does not use the
-Web Speech API; it cancels any speech left from earlier versions and deletes the
-old narration setting.
+Read aloud is off by default (DECISIONS.md D-020). When a learner turns it on,
+diagram captions are spoken by the browser's built-in speech engine
+(Web Speech API). Depending on the browser and voice, the operating system or
+browser vendor may process that text; TechVisual sends nothing itself. Speech
+stops on every page change, and the old narration setting is deleted.

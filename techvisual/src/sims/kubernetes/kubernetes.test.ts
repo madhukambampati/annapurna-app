@@ -114,7 +114,7 @@ describe('kubectl output and errors', () => {
 
   it('reports unknown resources, pods and commands as errors without changing state', () => {
     const c = setup();
-    for (const line of ['kubectl get widgets', 'kubectl describe pod nope', 'kubectl delete pod nope', 'kubectl scale deployment web --replicas=-1', 'kubectl frobnicate', 'rm -rf /', 'kubectl set image deployment/web other=x:1']) {
+    for (const line of ['kubectl get widgets', 'kubectl describe pod nope', 'kubectl delete pod nope', 'kubectl scale deployment web --replicas=-1', 'kubectl frobnicate', 'kubectl get pods --watch', 'kubectl delete pod web-1 --grace-period=0', 'rm -rf /', 'kubectl set image deployment/web other=x:1']) {
       const r = run(c, line);
       expect(r.error, line).toBe(true);
       expect(r.cluster).toBe(c);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { loadContent } from '../content/loader';
+import { LoadError } from '../components/LoadError';
 import type { LessonContent } from '../content/schema';
 import { findTopic } from '../data/topics';
 import { useI18n } from '../i18n/useI18n';
@@ -22,10 +23,14 @@ function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
   const { t } = useI18n();
   const Module = LESSON_MODULES[lesson.id]!;
   const [content, setContent] = useState<LessonContent | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    loadContent<LessonContent>(lesson.id, 'en').then((c) => alive && setContent(c));
+    loadContent<LessonContent>(lesson.id, 'en').then(
+      (c) => alive && setContent(c),
+      () => alive && setFailed(true),
+    );
     return () => {
       alive = false;
     };
@@ -46,6 +51,8 @@ function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
     ],
   });
 
+  // Browsers remember a failed module download, so "Try again" reloads the page.
+  if (!content && failed) return <LoadError />;
   if (!content) return <p className="loading">{t('loading')}</p>;
   return <Module content={content} />;
 }

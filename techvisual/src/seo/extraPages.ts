@@ -135,6 +135,11 @@ function sitePages(): SitePage[] {
       head: { title: pageTitle('My Learning', SITE), description: 'Your TechVisual progress, stored only in this browser.', path: '/my-learning', breadcrumbs: myCrumbs, noindex: true },
       noscript: wrap(myCrumbs, h.h1('My Learning') + h.p('Your progress is stored only in this browser. This page needs JavaScript to read it.')),
     },
+    {
+      // Developer page for the diagram engine. Prerendered so it is not a 404, but kept out of search (QA TV-020).
+      head: { title: pageTitle('Diagram engine preview', SITE), description: 'Developer preview of the TechVisual diagram engine.', path: '/engine-preview', breadcrumbs: [HOME, { name: 'Diagram engine preview', path: '/engine-preview' }], noindex: true },
+      noscript: wrap([HOME, { name: 'Diagram engine preview', path: '/engine-preview' }], h.h1('Diagram engine preview') + h.p('A developer page that shows the diagram engine. It needs JavaScript.')),
+    },
   ];
 }
 

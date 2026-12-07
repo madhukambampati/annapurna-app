@@ -9,7 +9,7 @@ import { SCENARIOS } from '../../data/scenarios';
 import { useI18n } from '../../i18n/useI18n';
 import { LESSONS } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
-import { ACHIEVEMENTS, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
+import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
 import { exportProgress, importProgress, isLabComplete, isLessonComplete, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
 import { progressStore, useProgress } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
@@ -18,6 +18,7 @@ const IMPORT_ERRORS = {
   tooLarge: `That file is too large to be a TechVisual export (the limit is ${MAX_IMPORT_BYTES / 1024} KB).`,
   notJson: 'That file is not valid JSON. Choose a file exported from My Learning.',
   wrongFormat: 'That file is not a TechVisual progress export.',
+  incomplete: 'That file is missing part of a TechVisual export (for example quiz scores or labs), so importing it would erase that progress. Nothing was changed. Export again and import the new file.',
   unreadable: 'The file could not be read.',
 } as const;
 
@@ -82,8 +83,9 @@ export default function MyLearningPage() {
         <details className="small">
           <summary>How XP is counted</summary>
           <p>
-            Lessons {xp.lessons} · quizzes {xp.quizzes} · labs {xp.labs} · incidents {xp.scenarios} · checklists {xp.checklists} · assessments {xp.assessments}. XP is calculated from your
-            progress in this browser; there is no leaderboard.
+            Lessons {xp.lessons} · quizzes {xp.quizzes} · labs {xp.labs} · incidents {xp.scenarios} · assessments {xp.assessments}. XP is calculated from your
+            progress in this browser; there is no leaderboard. XP comes only from work the site can check: quiz answers, lab tasks, incidents and
+            assessments. Checklist ticks are your own record and earn no XP ({checklistItemsTicked(p)} ticked).
           </p>
         </details>
       </section>
@@ -190,7 +192,7 @@ function DataControls({ p }: { p: Progress }) {
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace the progress in this browser with it?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace the progress in this browser with it?
           </p>
           <button
             type="button"

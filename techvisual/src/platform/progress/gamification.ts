@@ -16,7 +16,8 @@ export const XP_RULES = {
   scenarioSolved: 80,
   scenarioHintCost: 10,
   scenarioMin: 30,
-  checklistItem: 5,
+  /** Checklists are ticked by the learner with no check, so they earn no XP (QA TV-014). */
+  checklistItem: 0,
   assessmentPassed: 100,
 } as const;
 
@@ -39,6 +40,11 @@ export function xpBreakdown(p: Progress) {
   const passed = new Set(p.assessments.filter((a) => a.total > 0 && a.score / a.total >= PASS_RATIO).map((a) => a.id));
   const assessments = passed.size * XP_RULES.assessmentPassed;
   return { lessons, quizzes, labs, scenarios, checklists, assessments, total: lessons + quizzes + labs + scenarios + checklists + assessments };
+}
+
+/** Checklist items ticked: shown as self-reported progress, not XP. */
+export function checklistItemsTicked(p: Progress) {
+  return Object.values(p.checklists).reduce((s, items) => s + items.length, 0);
 }
 
 export const totalXp = (p: Progress) => xpBreakdown(p).total;

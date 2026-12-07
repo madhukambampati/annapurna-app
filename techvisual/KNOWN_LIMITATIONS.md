@@ -1,10 +1,11 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-06.
+form. Updated 2026-12-07.
 
 ## Content coverage
-- **33 published lessons; 63 planned.** Topic pages list planned lessons as
+- **33 published lessons; 63 planned** (QA TV-006). Linux, Git and SQL
+  lessons, among others, are not written yet. Topic pages list planned lessons as
   "Planned" without links. See CURRICULUM.md. The 12 newer lessons use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
@@ -35,19 +36,25 @@ form. Updated 2026-12-06.
 - **Progress lives in one browser.** Clearing site data, private windows or
   another device lose it; export/import is the only transfer method. There is
   no sync and no account, by design.
-- **XP and badges are local and self-reported** for checklists (projects,
-  workplace, interview rubrics); they prove nothing to an employer.
+- **XP and badges are local**; they prove nothing to an employer. Checklists
+  (projects, workplace, interview rubrics) are self-reported and earn no XP.
+  "Mark section done" on lessons is also self-reported and still earns a
+  small amount.
 - **Full screen** is offered only where the browser supports the Fullscreen API
   (not on iPhone Safari); zoom and speed work everywhere.
-- **No offline mode** (no service worker).
+- **No offline mode** (no service worker). Opening a page offline that was not
+  loaded yet shows "This page could not load" with a Try again button.
 - **Search** is a local keyword index over published items, not full text of
   every lesson section.
-- **No audio.** Narration is disabled (D-017); lessons are read, not heard.
+- **Read aloud uses the browser's voice** (D-020). Quality varies by device and
+  some technical terms are mispronounced; it is off by default and hidden when
+  the browser has no English voice.
 - **Simple views are English-only** (D-018) and their analogies have not yet
   been reviewed by the owner.
 - **In-browser execution** is real only where it is safe and free: the API
   testing request builder sends real requests to an in-page mock API. Other
-  panels are deterministic simulations and say so.
+  panels are deterministic simulations and say so. Lab terminals reject flags
+  they do not model and list the ones they support.
 - **Analytics is off** until the owner enables Cloudflare Web Analytics.
 - **Not deployed to production.** Only a preview deployment exists.
 

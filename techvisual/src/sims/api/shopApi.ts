@@ -4,7 +4,7 @@
  * when an assertion that states the correct behaviour fails on the request
  * that triggers it.
  */
-import { parseArgs } from '../../platform/terminal/terminal';
+import { parseArgs, unknownFlagLines } from '../../platform/terminal/terminal';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export const BASE = 'http://localhost:3000';
@@ -160,7 +160,8 @@ const ok = (world: ApiWorld, lines: string[]): LabStep<ApiWorld> => ({ world, li
 const fail = (world: ApiWorld, lines: string[]): LabStep<ApiWorld> => ({ world, lines, error: true });
 
 function curl(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
-  const { positional, flags } = parseArgs(argv.slice(1), ['X', 'request', 'H', 'header', 'd', 'data']);
+  const { positional, flags, unknown } = parseArgs(argv.slice(1), ['X', 'request', 'H', 'header', 'd', 'data'], ['i', 'include', 'v', 's', 'silent']);
+  if (unknown.length) return fail(w, unknownFlagLines('curl', unknown, ['X', 'request', 'H', 'header', 'd', 'data', 'i', 'include', 'v', 's', 'silent']));
   // parseArgs keeps only the last -H; collect them all.
   const headers: Record<string, string> = {};
   for (let i = 1; i < argv.length; i++) {

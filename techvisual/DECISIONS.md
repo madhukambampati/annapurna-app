@@ -101,7 +101,10 @@ split brings it to 338 KB (109 KB gzipped) so first load stays fast on phones.
 
 ## D-015 Checklists are self-reported (2026-12-06)
 Projects, workplace tickets and interview rubrics are tracked as local
-checklists the learner ticks. They earn XP but are labelled as self-assessment.
+checklists the learner ticks. They are labelled as self-assessment.
+*Changed 2026-12-07 (QA TV-014):* checklist ticks no longer earn XP, because
+the site cannot check them; XP comes only from quiz answers, lab tasks,
+incidents and assessments.
 **Why:** grading free-form work would need a server or paid AI, both excluded
 by the no-backend and zero-cost rules (AGENTS.md).
 
@@ -117,7 +120,7 @@ lesson automatically. The trade-off: panels are less bespoke than the original
 12 (metrics, a table and events rather than custom visuals); the animated
 diagram remains bespoke per lesson.
 
-## D-017 Audio narration disabled (2026-12-07)
+## D-017 Audio narration disabled (2026-12-07) — replaced by D-020
 Narration (browser speech for diagram steps, Listen buttons) is switched off.
 The code is kept, isolated in `src/disabled/narration/`, and is not imported by
 any page. `src/lib/legacyAudio.ts` removes old narration preferences from
@@ -146,3 +149,37 @@ passes through a box it does not connect, in both the wide and phone layouts.
 **Why:** beginners need the idea before the vocabulary, and professionals need
 accuracy; one diagram could not do both. The name stays TechVisual: the visual
 diagrams remain the core of the product after audio was removed.
+
+## D-020 The diagram explains itself; Read aloud is optional (2026-12-07)
+Replaces D-017. The owner pointed out that moving arrows alone teach nothing.
+Every diagram now shows the current step's caption directly above the canvas
+(step n of N, what happens, why), and Play waits long enough to read it:
+about 160 words a minute plus 1.5 s, at least 2.2 s, divided by the speed
+setting (`readingTimeMs` in `src/engine/react/useTimeline.ts`). A Read aloud
+toggle uses the browser's own voice (`src/lib/speech.ts`). It is off by
+default, shown only when the browser has an English voice, and remembered in
+`techvisual.readAloud`. While it is on, Play waits for the sentence to finish
+(at most 30 s). The old `techvisual.narration` setting is still deleted, so
+it cannot turn audio on. Speech stops on every page change.
+**Why:** text is the reliable explanation on every device; browser voices vary,
+so audio is a choice the learner makes, not a default. Paid text-to-speech
+stays excluded by the zero-cost rule.
+
+## D-021 Answers must not be guessable from their shape (2026-12-07, QA TV-001, TV-002)
+Quiz options are shown in a seeded shuffle per question (`optionOrder`), and
+wrong options are written to the same length and detail as the right one.
+`src/content/answerKeys.test.ts` fails when the right answer is clearly the
+longest option, or when the longest option or one display position is right
+too often (more than 40%). Incident root-cause choices stay locked until the
+learner has run the commands that reveal the key evidence (`canDiagnose`).
+**Why:** the audit showed a learner could pass by always picking the longest
+answer and could solve incidents without investigating.
+
+## D-022 Preview builds point canonical URLs at the preview (2026-12-07, QA TV-019)
+`scripts/site-url.mjs` picks the site URL: on a Cloudflare Pages build of a
+branch other than the production branch, `CF_PAGES_URL` (even if `SITE_URL` is
+set, as it is for both environments today); otherwise `SITE_URL`; otherwise
+the default production host. Canonical, Open Graph and sitemap URLs
+therefore resolve on the preview instead of pointing at a host that is not
+live yet.
+**Why:** links to a 404 host break sharing and confuse crawlers.

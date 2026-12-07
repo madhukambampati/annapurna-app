@@ -56,6 +56,10 @@ real pages and fails on any violation.
      for canonical links, hreflang, OG URLs and the sitemap. Without it the
      build uses the placeholder `https://techvisual.pages.dev` and prints a
      warning.
+   - Preview builds (any branch other than `PRODUCTION_BRANCH`, default
+     `main`) always use Cloudflare's `CF_PAGES_URL`, even when `SITE_URL` is
+     set, so their canonical, OG and sitemap URLs work on the preview itself
+     (DECISIONS.md D-022).
    - `NODE_VERSION` = `22` (also pinned in `techvisual/.nvmrc`).
 5. Save and deploy, **only after the owner approves going live**.
 

@@ -4,6 +4,11 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-07 Fix QA audit TV-013, TV-014, TV-020 to TV-022: lab terminals reject unknown flags; checklists earn no XP; /engine-preview is prerendered (noindex); partial imports are refused; offline navigation shows an error
+- 2026-12-07 `704b6b4` Fix search, coverage counts, dark contrast, narrow layouts and small content bugs (QA TV-003 to TV-019)
+- 2026-12-07 `47d0b13` Make quiz and incident answers depend on knowledge, not guessing (QA TV-001, TV-002)
+- 2026-12-07 `26ab6f0` Put the step caption on the diagram, pace Play by reading time, add optional Read aloud
+
 - 2026-12-07 Record the visual learning redesign in the docs; regression results
 - 2026-12-07 `2cbd6fd` Add simple views and step reasons to all lessons; fix technical diagram layouts
 - 2026-12-07 `5d3de9a` Redesign RAG and API testing reference lessons; add in-browser request builder

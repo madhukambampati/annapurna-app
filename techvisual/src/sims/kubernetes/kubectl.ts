@@ -3,7 +3,7 @@
  * state. Output follows real kubectl formats closely, but only the commands
  * and flags listed in KUBECTL_HELP are supported.
  */
-import { parseArgs, table, type CommandOutput } from '../../platform/terminal/terminal';
+import { parseArgs, unknownFlagLines, table, type CommandOutput } from '../../platform/terminal/terminal';
 import {
   advance, age, deletePod, hashOf, drainNode, findDeployment, findNode, findPod, podsOf, readyCount, rollbackDeployment, scaleDeployment, setImage,
   setSchedulable, TICK_SECONDS, usedCpu, type Cluster, type Pod,
@@ -28,6 +28,9 @@ export interface KubectlResult extends CommandOutput {
 }
 
 const ok = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines });
+/** Boolean flags this simulator accepts (and ignores where they change nothing here). */
+const KUBECTL_FLAGS = ['ignore-daemonsets', 'delete-emptydir-data', 'previous'] as const;
+
 const fail = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines, error: true });
 
 const RESOURCE: Record<string, string> = {
@@ -167,7 +170,8 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
   }
   if (cmd !== 'kubectl' && cmd !== 'k') return fail(c, [`${cmd}: command not found in this simulated terminal. Type "help".`]);
 
-  const { positional, flags } = parseArgs(rest, ['o', 'n', 'namespace', 'replicas']);
+  const { positional, flags, unknown } = parseArgs(rest, ['o', 'n', 'namespace', 'replicas'], KUBECTL_FLAGS);
+  if (unknown.length) return fail(c, unknownFlagLines('kubectl', unknown, ['o', 'n', 'namespace', 'replicas', ...KUBECTL_FLAGS]));
   const ns = flags.n ?? flags.namespace;
   if (ns !== undefined && ns !== 'default') return ok(c, [`No resources found in ${String(ns)} namespace.`]);
   const [verb] = positional;

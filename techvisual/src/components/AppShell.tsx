@@ -4,6 +4,7 @@ import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
+import { PageErrorBoundary } from './LoadError';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -94,7 +95,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="container site-main">
-        <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
+        <PageErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
+        </PageErrorBoundary>
       </main>
       <footer className="site-footer">
         <div className="container site-footer__inner">

@@ -78,6 +78,18 @@ describe('progress model', () => {
     expect(importProgress('{"format":"other"}')).toEqual({ ok: false, error: 'wrongFormat' });
     expect(importProgress('x'.repeat(MAX_IMPORT_BYTES + 1))).toEqual({ ok: false, error: 'tooLarge' });
   });
+
+  it('refuses an export with a missing section instead of wiping that progress (QA TV-021)', () => {
+    const full = JSON.parse(exportProgress(recordScore(emptyProgress(), 'hashing', 3, 4, NOW), NOW));
+    for (const k of ['quizzes', 'labs', 'lessons', 'bookmarks']) {
+      const cut = structuredClone(full);
+      delete cut.progress[k];
+      expect(importProgress(JSON.stringify(cut))).toEqual({ ok: false, error: 'incomplete' });
+    }
+    const wrongType = structuredClone(full);
+    wrongType.progress.quizzes = [];
+    expect(importProgress(JSON.stringify(wrongType))).toEqual({ ok: false, error: 'incomplete' });
+  });
 });
 
 describe('gamification', () => {

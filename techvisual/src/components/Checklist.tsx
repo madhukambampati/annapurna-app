@@ -11,6 +11,7 @@ export function Checklist({ listId, items, label, testId }: { listId: string; it
   return (
     <div data-testid={testId}>
       <ProgressBar value={count / items.length} label={label} text={`${count} of ${items.length} done`} />
+      <p className="small muted">Your own record: ticking an item is self-reported, so it earns no XP.</p>
       <fieldset className="checklist">
         <legend className="visually-hidden">{label}</legend>
         {items.map((it) => (
