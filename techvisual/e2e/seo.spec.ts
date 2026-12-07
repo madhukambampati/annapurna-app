@@ -51,7 +51,7 @@ test.describe('without JavaScript', () => {
 
   test('a lesson still shows its title, analogy and explanation', async ({ page }) => {
     await page.goto('/learn/kubernetes/self-healing');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kubernetes node failure');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What happens when a Kubernetes node fails?');
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
     await expect(page.locator('main.noscript p').last()).toContainText('JavaScript');
   });
