@@ -12,9 +12,14 @@ import { modelKeys, modelProblems, type PanelModel } from '../lesson-kit/model';
  * placeholders, and be marked machine-drafted unless approved. Lessons added
  * while Telugu is unpublished may skip it (`te` omitted).
  */
+/** String keys added by the visual redesign; English-only while Telugu is dormant. */
+export const ENGLISH_ONLY = /^(b|why|tech)\./;
+
 export function lessonContentSuite(opts: {
   id: string;
   diagram: DiagramConfig;
+  /** Optional simple (beginner) view; its strings use the `b.` prefix and are English-only. */
+  beginner?: DiagramConfig;
   en: unknown;
   te?: unknown;
   /** Keys the panels build dynamically (e.g. `exp.status.${status}`) and so must exist. */
@@ -31,6 +36,16 @@ export function lessonContentSuite(opts: {
       expect(validateDiagram(opts.diagram)).toEqual([]);
     });
 
+    if (opts.beginner) {
+      const beginner = opts.beginner;
+      it('simple view is valid, introduced and uses only b. strings', () => {
+        expect(validateDiagram(beginner)).toEqual([]);
+        expect(beginner.introKey).toBeTruthy();
+        expect(diagramContentKeys(beginner).filter((k) => !k.startsWith('b.'))).toEqual([]);
+        expect(beginner.steps.length).toBeGreaterThanOrEqual(3);
+      });
+    }
+
     for (const m of opts.models ?? []) {
       it(`panel ${m.testId} is well formed and deterministic`, () => {
         expect(modelProblems(m)).toEqual([]);
@@ -40,17 +55,20 @@ export function lessonContentSuite(opts: {
     for (const [lang, content] of te ? ([['en', en], ['te', te]] as const) : ([['en', en]] as const)) {
       it(`${lang} content is complete`, () => {
         expect(content._meta.language).toBe(lang);
-        expect(
-          validateLessonContent(content, [...diagramContentKeys(opts.diagram), ...panelKeys, ...(opts.requiredKeys ?? [])]),
-        ).toEqual([]);
+        const beginnerKeys = lang === 'en' && opts.beginner ? diagramContentKeys(opts.beginner) : [];
+        const keys = [...diagramContentKeys(opts.diagram), ...beginnerKeys, ...panelKeys, ...(opts.requiredKeys ?? [])];
+        expect(validateLessonContent(content, lang === 'en' ? keys : keys.filter((k) => !ENGLISH_ONLY.test(k)))).toEqual([]);
       });
     }
 
     if (!te) return;
 
     it('both languages have the same string keys and placeholders', () => {
-      expect(stringKeyDiff(en.strings, te.strings)).toEqual([]);
-      for (const key of Object.keys(en.strings)) {
+      // Redesign strings (simple view b.*, step reasons why.*, new technical keys tech.*)
+      // are English-only while Telugu is dormant (DECISIONS.md D-018).
+      const enShared = Object.fromEntries(Object.entries(en.strings).filter(([k]) => !ENGLISH_ONLY.test(k)));
+      expect(stringKeyDiff(enShared, te.strings)).toEqual([]);
+      for (const key of Object.keys(enShared)) {
         expect(placeholders(te.strings[key]!), key).toEqual(placeholders(en.strings[key]!));
       }
     });

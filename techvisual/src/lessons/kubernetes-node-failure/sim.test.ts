@@ -3,6 +3,7 @@ import {
   createCluster, failNode, FAST_EVICTION_SECONDS, GRACE_SECONDS, placePods, readyPods, restartNode, tick, TICK_SECONDS,
   workingPods, type ClusterState,
 } from './sim';
+import { crashContainer, deletePod, freeSlots, setReplicas } from './sim';
 
 describe('placePods', () => {
   it('spreads pods evenly when spreading is on', () => {
@@ -114,5 +115,33 @@ describe('cluster simulation', () => {
     const s = createCluster();
     expect(restartNode(s, 'n1')).toBe(s);
     expect(failNode(s, 'zz')).toBe(s);
+  });
+});
+
+describe('reconciliation actions', () => {
+  it('a container crash is restarted in place: same pod, same node, no new pod', () => {
+    const s = crashContainer(createCluster(), 'web-2');
+    expect(s.pods.find((p) => p.id === 'web-2')).toMatchObject({ node: 'n2', phase: 'running', restarts: 1 });
+    expect(s.pods).toHaveLength(3);
+    expect(tick(s).events.some((e) => e.type === 'podCreated')).toBe(false);
+  });
+  it('a deleted pod is replaced by a new pod with a new name on the next reconciliation', () => {
+    const s = tick(deletePod(createCluster(), 'web-2'));
+    expect(s.pods.map((p) => p.id).sort()).toEqual(['web-1', 'web-3', 'web-4']);
+    expect(s.events.map((e) => e.type)).toEqual(['podDeleted', 'podCreated', 'podScheduled']);
+  });
+  it('scaling beyond capacity leaves pods Pending', () => {
+    const s = tick(setReplicas(createCluster(), 8));
+    expect(s.pods.filter((p) => p.phase === 'pending')).toHaveLength(2);
+    expect(freeSlots(s)).toBe(0);
+  });
+  it('scaling down removes pods immediately and clamps the range', () => {
+    const s = setReplicas(createCluster(), 0);
+    expect(s.replicas).toBe(1);
+    expect(s.pods).toHaveLength(1);
+  });
+  it('a crash on a failed node does nothing: the kubelet there is gone too', () => {
+    const s = failNode(createCluster(), 'n1');
+    expect(crashContainer(s, 'web-1')).toBe(s);
   });
 });

@@ -5,8 +5,8 @@ import { ModelPanel } from './ModelPanel';
 import { StandardLesson, type PanelProps } from './StandardLesson';
 
 /** A lesson whose Experiment and Break-it panels are declarative models (see model.ts). */
-export function ModelLesson({ lessonId, content, diagram, experiment, breakIt }: { lessonId: string; content: LessonContent; diagram: DiagramConfig; experiment: PanelModel; breakIt: PanelModel }) {
+export function ModelLesson({ lessonId, content, diagram, beginner, experiment, breakIt }: { lessonId: string; content: LessonContent; diagram: DiagramConfig; beginner?: DiagramConfig; experiment: PanelModel; breakIt: PanelModel }) {
   const Experiment = (p: PanelProps) => <ModelPanel model={experiment} {...p} />;
   const BreakIt = (p: PanelProps) => <ModelPanel model={breakIt} {...p} />;
-  return <StandardLesson lessonId={lessonId} content={content} diagram={diagram} Experiment={Experiment} BreakIt={BreakIt} />;
+  return <StandardLesson lessonId={lessonId} content={content} diagram={diagram} beginner={beginner} Experiment={Experiment} BreakIt={BreakIt} />;
 }

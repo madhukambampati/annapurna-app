@@ -1,23 +1,16 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
 import { useI18n } from '../../i18n/useI18n';
-import { LANGUAGE_TAGS } from '../../i18n/languages';
-import { speak, useNarrationPref, useSpeaker, useVoice } from '../../lib/narration';
-import { timelineReducer, type TimelineAction } from '../timeline';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
+import { stepFacts } from '../explain';
 import { TimelineControls } from './TimelineControls';
 import { DEFAULT_STEP_MS, useTimeline } from './useTimeline';
 import { ViewControls } from './ViewControls';
 import { ZOOM_LEVELS } from './viewZoom';
-
-/** Pause after a narrated step finishes before autoplay moves on. */
-const AFTER_SPEECH_MS = 600;
-/** Safety net if a browser never reports the end of speech. */
-const maxSpeechMs = (text: string) => 4000 + text.length * 90;
 
 export interface AnimatedDiagramProps {
   config: DiagramConfig;
@@ -32,53 +25,27 @@ export interface AnimatedDiagramProps {
  * description of the current step (the accessible alternative to the animation).
  */
 export function AnimatedDiagram({ config, strings, title, onFinished }: AnimatedDiagramProps) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const compact = useMediaQuery(COMPACT_QUERY);
   const scene = useMemo(() => sceneForLayout(config.scene, compact), [config.scene, compact]);
-  const voice = useVoice(LANGUAGE_TAGS[lang]);
-  const [narrationOn, setNarrationOn] = useNarrationPref();
-  const { id: speakerId, speaking } = useSpeaker();
-  // Speak only after the learner has used this diagram, never on page load.
-  const [armed, setArmed] = useState(false);
-  const narrating = narrationOn && voice !== null && armed;
-  // Index of the last step whose narration finished; autoplay waits until it is the current one.
-  const [spokenIndex, setSpokenIndex] = useState(-1);
-
   const [speed, setSpeed] = useState(1);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
   const figureRef = useRef<HTMLElement>(null);
-  const [state, rawDispatch] = useTimeline(
-    config.steps.length,
-    narrating ? AFTER_SPEECH_MS : Math.round(DEFAULT_STEP_MS / speed),
-    narrating ? spokenIndex : undefined,
-  );
-  const dispatch = useCallback((a: TimelineAction) => {
-    setArmed(true);
-    // Any manual move to a different step must wait for that step's new narration,
-    // even if it was narrated before (the effect below speaks it again).
-    const next = timelineReducer(state, a);
-    if (next.index !== state.index) setSpokenIndex(-1);
-    rawDispatch(a);
-  }, [rawDispatch, state]);
+  // Steps advance on a timer only; they never wait for audio (narration is disabled).
+  const [state, dispatch] = useTimeline(config.steps.length, Math.round(DEFAULT_STEP_MS / speed));
   const frame = useMemo(() => resolveFrame(config, state.index), [config, state.index]);
   const descriptionId = useId();
   const text = (key: string) => strings[key] ?? key;
-  const stepText = text(frame.step.descriptionKey);
-
-  const index = state.index;
-  useEffect(() => {
-    if (!narrating || !voice) return;
-    const done = () => setSpokenIndex(index);
-    const fallback = window.setTimeout(done, maxSpeechMs(stepText));
-    speak(speakerId, stepText, voice, done);
-    return () => window.clearTimeout(fallback);
-  }, [narrating, voice, stepText, speakerId, index]);
-
-  const toggleNarration = () => {
-    setArmed(true);
-    setNarrationOn(!narrationOn);
-  };
+  const nodeById = useMemo(() => new Map(config.scene.nodes.map((n) => [n.id, n])), [config.scene.nodes]);
+  const facts = stepFacts(config, frame, text, {
+    state: (id, s) => {
+      const key = nodeById.get(id)?.stateLabelKeys?.[s];
+      return key ? text(key) : t(`nodeState.${s}`);
+    },
+    appears: t('step.appears'),
+    removed: t('step.removed'),
+  });
 
   const atEnd = state.index === state.total - 1;
   useEffect(() => {
@@ -109,11 +76,8 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           next: t('controls.next'),
           prev: t('controls.prev'),
           restart: t('controls.restart'),
-          narrationOn: t('controls.narrationOn'),
-          narrationOff: t('controls.narrationOff'),
           progress: t('controls.stepOf', { current: state.index + 1, total: state.total }),
         }}
-        narration={voice ? { on: narrationOn, speaking, toggle: toggleNarration } : undefined}
       />
       <ViewControls
         speed={speed}
@@ -121,7 +85,6 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         zoom={zoom}
         onZoom={setZoom}
         target={figureRef}
-        speedDisabled={narrating}
         labels={{
           group: t('controls.view'),
           speed: t('controls.speed'),
@@ -139,6 +102,40 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         <p id={descriptionId} aria-live="polite" aria-atomic="true" data-testid="step-description">
           {text(frame.step.descriptionKey)}
         </p>
+        <dl className="step-facts" data-testid="step-facts">
+          {facts.actors.length > 0 && (
+            <div className="step-facts__row">
+              <dt>{t('step.who')}</dt>
+              <dd>{facts.actors.join(', ')}</dd>
+            </div>
+          )}
+          <div className="step-facts__row">
+            <dt>{t('step.moving')}</dt>
+            <dd data-testid="step-moving">
+              {facts.moving.length ? (
+                <ul>{facts.moving.map((m, i) => <li key={i}>{m}</li>)}</ul>
+              ) : (
+                t('step.nothingMoves')
+              )}
+            </dd>
+          </div>
+          {facts.changes.length > 0 && (
+            <div className="step-facts__row step-facts__row--change">
+              <dt>{t('step.changes')}</dt>
+              <dd data-testid="step-changes">{facts.changes.join('; ')}</dd>
+            </div>
+          )}
+          {facts.why && (
+            <div className="step-facts__row">
+              <dt>{t('step.why')}</dt>
+              <dd data-testid="step-why">{facts.why}</dd>
+            </div>
+          )}
+          <div className="step-facts__row step-facts__row--next">
+            <dt>{t('step.next')}</dt>
+            <dd data-testid="step-next">{facts.next ?? t('step.lastStep')}</dd>
+          </div>
+        </dl>
       </figcaption>
     </figure>
   );

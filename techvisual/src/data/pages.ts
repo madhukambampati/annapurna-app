@@ -17,7 +17,7 @@ export const VISUAL_PAGE: PageCopy = {
   title: 'Visual learning',
   description: 'Animated, step-by-step diagrams of how technology really works: DNS, load balancing, Docker, Kubernetes self-healing, LLM token generation, RAG and AI agents.',
   intro:
-    'Every diagram here animates real behaviour, one step at a time, with a written caption for each step. Play, pause, step backwards, change the speed or turn on narration. All diagrams work without sound and respect reduced-motion settings.',
+    'Every diagram here animates real behaviour, one step at a time, with a written caption for each step. Switch between a simple view for beginners and the technical view, then play, pause, step backwards, change the speed or zoom. Every step is explained in writing, nothing needs sound, and reduced-motion settings are respected.',
 };
 
 export const SEARCH_PAGE: PageCopy = {

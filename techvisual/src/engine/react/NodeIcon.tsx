@@ -4,6 +4,39 @@ import type { NodeKind } from '../types';
 export function NodeIcon({ kind }: { kind: NodeKind }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   switch (kind) {
+    case 'person':
+      return (
+        <g {...common}>
+          <circle cx="12" cy="7.5" r="3.5" />
+          <path d="M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5" />
+        </g>
+      );
+    case 'book':
+      return (
+        <g {...common}>
+          <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
+        </g>
+      );
+    case 'checklist':
+      return (
+        <g {...common}>
+          <rect x="5" y="4" width="14" height="17" rx="1.5" />
+          <path d="M9 4V2.8h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h.5M15 16.5h.5" />
+        </g>
+      );
+    case 'letter':
+      return (
+        <g {...common}>
+          <rect x="3" y="5.5" width="18" height="13" rx="1.5" />
+          <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+        </g>
+      );
+    case 'box':
+      return (
+        <g {...common}>
+          <path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4zM3.5 7.5L12 11.5l8.5-4M12 11.5v9" />
+        </g>
+      );
     case 'client':
       return (
         <g {...common}>

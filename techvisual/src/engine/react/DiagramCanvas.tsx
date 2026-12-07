@@ -127,7 +127,7 @@ function DiagramNodeView({
   const labelY = tall ? h / 2 - 11 : h / 2 - 3;
   return (
     <g
-      className={`node node--${state}${active ? ' is-active' : ''}`}
+      className={`node node--${state} node--kind-${node.kind}${active ? ' is-active' : ''}`}
       transform={`translate(${node.x - NODE_HALF_WIDTH} ${node.y - halfHeight})`}
       data-node={node.id}
       data-state={state}

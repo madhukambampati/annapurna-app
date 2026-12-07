@@ -28,7 +28,7 @@ is the engineering rule set behind it.
 | `techvisual.progress.v2` | lesson sections, quiz best scores, lab tasks, solved incidents, checklists, assessment attempts, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
-| `techvisual.narration` | narration on/off and rate | `src/lib/narration.ts` |
+| `techvisual.narration` | no longer written; an old narration setting is deleted on every visit | removed by `src/lib/legacyAudio.ts` |
 | `techvisual.lang` | language preference | i18n |
 
 ## Import safety
@@ -39,6 +39,6 @@ fields are dropped, ids must match `^[a-z0-9][a-z0-9-]*$`, counts are bounded.
 
 ## Narration
 
-Voice narration uses the browser's Web Speech API. Some browsers use an online
-voice service for some voices; the narration toggle is off by default and the
-lesson text is public content, never personal data.
+Voice narration is disabled (DECISIONS.md D-017). The site does not use the
+Web Speech API; it cancels any speech left from earlier versions and deletes the
+old narration setting.

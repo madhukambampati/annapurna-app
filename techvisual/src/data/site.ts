@@ -72,7 +72,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
-        'Preferences: colour theme and narration settings.',
+        'Preferences: colour theme. (An old voice-narration setting from earlier versions is deleted automatically; narration is no longer offered.)',
       ],
     },
     {

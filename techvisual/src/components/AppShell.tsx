@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
+import { silenceLegacyNarration } from '../lib/legacyAudio';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -13,6 +14,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (menuOpen && openedAt !== pathname) setMenuOpen(false);
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Narration is disabled: cancel any leftover speech on every page change.
+  useEffect(() => {
+    silenceLegacyNarration();
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;

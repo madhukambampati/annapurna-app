@@ -31,6 +31,12 @@ export type NodeKind =
   | 'slot'
   | 'model'
   | 'tool'
+  // Everyday icons for simple (beginner) views
+  | 'person'
+  | 'book'
+  | 'checklist'
+  | 'letter'
+  | 'box'
   | 'generic';
 
 export interface DiagramNode {
@@ -101,6 +107,8 @@ export interface TimelineStep {
   id: string;
   /** Content key: a full-sentence text description of this step (shown and announced). */
   descriptionKey: string;
+  /** Optional content key: why this step is necessary (shown under the caption). */
+  whyKey?: string;
   /** Nodes emphasised during this step. */
   activeNodes?: string[];
   /** Connectors emphasised during this step. */
@@ -123,6 +131,8 @@ export interface TimelineStep {
 export interface DiagramConfig {
   scene: Scene;
   steps: TimelineStep[];
+  /** Optional content key: one or two sentences introducing this view of the diagram. */
+  introKey?: string;
 }
 
 /** Fully-resolved view of the diagram at one step index. */

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { storage, STORAGE_KEYS, type SafeStorage } from './storage';
+import { storage, STORAGE_KEYS, type SafeStorage } from '../../lib/storage';
 
 /**
  * Voice narration with the browser's built-in speech synthesis (Web Speech

@@ -1,7 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
-import { AnimatedDiagram } from '../engine/react/AnimatedDiagram';
+import { DiagramViews } from '../engine/react/DiagramViews';
 import type { LessonContent } from '../content/schema';
 import { BookmarkButton, ExternalLink, LevelBadge, Minutes, PageHeader, ProgressBar } from '../components/ui';
 import { CodeBlock } from '../components/CodeBlock';
@@ -16,7 +16,6 @@ import { nextLessonFor } from '../data/sequence';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
 import { LessonSection } from './LessonSection';
-import { ListenButton } from './ListenButton';
 import { SimulationNote } from './SimulationNote';
 import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
@@ -32,6 +31,8 @@ export interface StandardLessonProps {
   lessonId: string;
   content: LessonContent;
   diagram: DiagramConfig;
+  /** Optional simple view for beginners (everyday picture of the same idea). */
+  beginner?: DiagramConfig;
   Experiment: ComponentType<PanelProps>;
   BreakIt: ComponentType<PanelProps>;
 }
@@ -41,8 +42,8 @@ const TOC = [
   ['objectives', 'section.objectives'],
   ['problem', 'section.problem'],
   ['analogy', 'section.analogy'],
-  ['explanation', 'section.explanation'],
   ['diagram', 'section.diagram'],
+  ['explanation', 'section.explanation'],
   ['experiment', 'section.experiment'],
   ['config', 'section.config'],
   ['mistakes', 'section.mistakes'],
@@ -60,7 +61,7 @@ const TOC = [
  * The fixed lesson structure (see LESSON_SCHEMA.md). A lesson supplies
  * content, a diagram configuration and two panels; everything else is shared.
  */
-export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt }: StandardLessonProps) {
+export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt }: StandardLessonProps) {
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
   const topic = findTopic(entry.topic)!;
@@ -141,21 +142,19 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
         id="analogy"
         heading={t('section.analogy')}
         ref={analogyRef}
-        actions={<ListenButton text={content.analogy.paragraphs.join(' ')} testId="listen-analogy" />}
       >
         {content.analogy.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      </LessonSection>
+
+      <LessonSection id="diagram" heading={t('section.diagram')}>
+        <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
+        <SimulationNote />
       </LessonSection>
 
       <LessonSection
         id="explanation"
         heading={t('section.explanation')}
         ref={explanationRef}
-        actions={
-          <ListenButton
-            text={[...content.explanation.paragraphs, ...(content.explanation.points ?? [])].join(' ')}
-            testId="listen-explanation"
-          />
-        }
       >
         {content.explanation.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
         {content.explanation.points && (
@@ -163,11 +162,6 @@ export function StandardLesson({ lessonId, content, diagram, Experiment, BreakIt
             {content.explanation.points.map((p, i) => <li key={i}>{p}</li>)}
           </ul>
         )}
-      </LessonSection>
-
-      <LessonSection id="diagram" heading={t('section.diagram')}>
-        <AnimatedDiagram config={diagram} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
-        <SimulationNote />
       </LessonSection>
 
       <LessonSection id="experiment" heading={t('section.experiment')}>

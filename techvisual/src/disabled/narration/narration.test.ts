@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getNarrationPref, pickVoice, type VoiceLike } from './narration';
-import { createSafeStorage } from './storage';
+import { createSafeStorage } from '../../lib/storage';
 
 const v = (lang: string, name: string, localService = false, isDefault = false): VoiceLike => ({ lang, name, localService, default: isDefault });
 

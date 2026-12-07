@@ -19,7 +19,7 @@ export interface ViewControlLabels {
  * browser supports it.
  */
 export function ViewControls({
-  speed, onSpeed, zoom, onZoom, target, labels, speedDisabled,
+  speed, onSpeed, zoom, onZoom, target, labels,
 }: {
   speed: number;
   onSpeed: (s: number) => void;
@@ -27,8 +27,6 @@ export function ViewControls({
   onZoom: (z: number) => void;
   target: RefObject<HTMLElement | null>;
   labels: ViewControlLabels;
-  /** While narration is on, steps advance when speech ends, so speed has no effect. */
-  speedDisabled?: boolean;
 }) {
   // Decided once on mount; the browser's support does not change while the page is open.
   const [canFullscreen] = useState(() => typeof document !== 'undefined' && document.fullscreenEnabled === true && typeof HTMLElement.prototype.requestFullscreen === 'function');
@@ -49,7 +47,7 @@ export function ViewControls({
     <div className="view-controls" role="group" aria-label={labels.group}>
       <label className="view-controls__speed">
         <span>{labels.speed}</span>
-        <select value={speed} onChange={(e) => onSpeed(Number(e.target.value))} disabled={speedDisabled} data-testid="ctrl-speed">
+        <select value={speed} onChange={(e) => onSpeed(Number(e.target.value))} data-testid="ctrl-speed">
           {SPEEDS.map((s) => (
             <option key={s} value={s}>
               {s}×

@@ -100,6 +100,8 @@ export interface Pod {
   id: string;
   node: string | null;
   phase: PodPhase;
+  /** Container restarts done by the kubelet in place (same pod, same node). */
+  restarts?: number;
 }
 
 export type ClusterEventType =
@@ -110,7 +112,10 @@ export type ClusterEventType =
   | 'podsEvicted'
   | 'podCreated'
   | 'podScheduled'
-  | 'podPending';
+  | 'podPending'
+  | 'podDeleted'
+  | 'containerRestarted'
+  | 'scaled';
 
 export interface ClusterEvent {
   time: number;
@@ -225,3 +230,57 @@ export function tick(s: ClusterState): ClusterState {
 
   return { ...s, time, nodes, pods, nextPod, events: addEvents(s, events) };
 }
+
+/* ------------------------------------------------------------------ */
+/* Reconciliation actions: desired count, pod deletion, container crash */
+/* ------------------------------------------------------------------ */
+
+export const MIN_REPLICAS = 1;
+export const MAX_REPLICAS = 8;
+
+/**
+ * A container crashes inside a running pod. The kubelet on that node restarts
+ * the container in place: same pod name, same node, restart count + 1. No new
+ * pod is created and the scheduler is not involved.
+ */
+export function crashContainer(s: ClusterState, podId: string): ClusterState {
+  const pod = s.pods.find((p) => p.id === podId);
+  const node = s.nodes.find((n) => n.id === pod?.node);
+  if (!pod || pod.phase !== 'running' || !node?.up) return s;
+  return {
+    ...s,
+    pods: s.pods.map((p) => (p.id === podId ? { ...p, restarts: (p.restarts ?? 0) + 1 } : p)),
+    events: addEvents(s, [{ time: s.time, type: 'containerRestarted', pod: podId, node: node.id }]),
+  };
+}
+
+/**
+ * Someone deletes a pod (kubectl delete pod). It is gone for good; on the next
+ * reconciliation the ReplicaSet sees fewer pods than desired, creates a new pod
+ * with a new name, and the scheduler places it.
+ */
+export function deletePod(s: ClusterState, podId: string): ClusterState {
+  if (!s.pods.some((p) => p.id === podId)) return s;
+  return {
+    ...s,
+    pods: s.pods.filter((p) => p.id !== podId),
+    events: addEvents(s, [{ time: s.time, type: 'podDeleted', pod: podId }]),
+  };
+}
+
+/** Change the desired replica count. Scaling down removes pods now (pending ones first); scaling up creates pods on the next tick. */
+export function setReplicas(s: ClusterState, replicas: number): ClusterState {
+  const n = Math.max(MIN_REPLICAS, Math.min(MAX_REPLICAS, Math.round(replicas)));
+  if (n === s.replicas) return s;
+  let pods = s.pods;
+  if (pods.length > n) {
+    const order = [...pods].sort((a, b) => Number(b.phase === 'pending') - Number(a.phase === 'pending') || Number(b.id.slice(4)) - Number(a.id.slice(4)));
+    const remove = new Set(order.slice(0, pods.length - n).map((p) => p.id));
+    pods = pods.filter((p) => !remove.has(p.id));
+  }
+  return { ...s, replicas: n, pods, events: addEvents(s, [{ time: s.time, type: 'scaled', count: n }]) };
+}
+
+/** Free pod slots on Ready nodes (NODE_CAPACITY stands in for CPU and memory). */
+export const freeSlots = (s: ClusterState) =>
+  s.nodes.filter((n) => n.ready).reduce((free, n) => free + NODE_CAPACITY - s.pods.filter((p) => p.node === n.id).length, 0);

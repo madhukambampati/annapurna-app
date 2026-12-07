@@ -105,8 +105,10 @@ export function diagramContentKeys(config: DiagramConfig): string[] {
     for (const k of Object.values(n.stateLabelKeys ?? {})) if (k) keys.add(k);
   }
   for (const c of config.scene.connectors) if (c.labelKey) keys.add(c.labelKey);
+  if (config.introKey) keys.add(config.introKey);
   for (const s of config.steps) {
     keys.add(s.descriptionKey);
+    if (s.whyKey) keys.add(s.whyKey);
     for (const k of Object.values(s.nodeNotes ?? {})) if (k) keys.add(k);
     for (const p of s.packets ?? []) if (p.labelKey) keys.add(p.labelKey);
   }
