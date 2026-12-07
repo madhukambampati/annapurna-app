@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/linked-list/en.json' with { type: 'json' };
 import te from '../content/linked-list/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/linked-list/beginner';
 import { diagram } from '../src/lessons/linked-list/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('ll-tail').click();
       await page.getByTestId('ll-traverse').click();
@@ -27,6 +29,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram inserts a node by relinking pointers, then deletes one', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const next = page.getByTestId('ctrl-next');
       await expect(page.locator('[data-node="x"]')).toHaveCount(0);
       await expect(page.locator('[data-connector="a-b"]')).toHaveCount(1);

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lessonUrl } from './urls';
 import en from '../content/how-llms-work/en.json' with { type: 'json' };
+import { beginner } from '../src/lessons/how-llms-work/beginner';
 import { diagram } from '../src/lessons/how-llms-work/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -12,6 +13,7 @@ standardLessonTests({
   lang: 'en',
   content: en,
   diagram,
+  beginner,
   interact: async (page) => {
     await page.getByTestId('llm-temperature').fill('15');
     await page.getByTestId('llm-send').click();
@@ -24,6 +26,7 @@ test.describe(`${ID} panels`, () => {
   });
 
   test('diagram goes round the loop and stops at the end token', async ({ page }) => {
+    await page.getByTestId('view-technical').click();
     for (let i = 0; i < 3; i++) await page.getByTestId('ctrl-next').click();
     await expect(page.locator('[data-node="probs"] [data-note]')).toHaveText(en.strings['note.odds']);
     for (let i = 0; i < 4; i++) await page.getByTestId('ctrl-next').click();

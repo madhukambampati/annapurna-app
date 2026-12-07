@@ -12,8 +12,8 @@ export const diagram: DiagramConfig = {
     height: 450,
     tallNodes: true,
     nodes: [
-      { id: 'docs', kind: 'file', x: 100, y: 60, labelKey: 'tech.node.docs', noteKey: 'tech.note.docs18' },
-      { id: 'chunker', kind: 'function', x: 360, y: 60, labelKey: 'tech.node.chunker', noteKey: 'note.idle' },
+      { id: 'docs', kind: 'file', x: 100, y: 60, labelKey: 'tech.node.docs', noteKey: 'tech.note.docs18', quiet: true },
+      { id: 'chunker', kind: 'function', x: 360, y: 60, labelKey: 'tech.node.chunker', noteKey: 'note.idle', quiet: true },
       { id: 'user', kind: 'client', x: 100, y: 225, labelKey: 'node.user', noteKey: 'note.idle', stateLabelKeys: { healthy: 'state.ready' } },
       { id: 'embed', kind: 'model', x: 360, y: 225, labelKey: 'node.embed', noteKey: 'note.idle', stateLabelKeys: { healthy: 'state.ready' } },
       { id: 'db', kind: 'database', x: 620, y: 225, labelKey: 'node.db', noteKey: 'tech.note.empty', stateLabelKeys: { healthy: 'state.ready', degraded: 'tech.state.outdated' } },
@@ -37,9 +37,9 @@ export const diagram: DiagramConfig = {
       height: 620,
       positions: {
         docs: { x: 90, y: 70 }, chunker: { x: 270, y: 70 },
-        user: { x: 90, y: 230 }, embed: { x: 270, y: 230 },
-        llm: { x: 90, y: 390 }, db: { x: 270, y: 390 },
-        answer: { x: 90, y: 550 }, prompt: { x: 270, y: 550 },
+        db: { x: 90, y: 230 }, embed: { x: 270, y: 230 },
+        prompt: { x: 90, y: 390 }, user: { x: 270, y: 390 },
+        llm: { x: 90, y: 550 }, answer: { x: 270, y: 550 },
       },
     },
   },

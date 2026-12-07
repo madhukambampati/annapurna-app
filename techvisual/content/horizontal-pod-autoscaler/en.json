@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Horizontal Pod Autoscaler",
   "metaDescription": "See how the Kubernetes Horizontal Pod Autoscaler turns CPU utilisation into a replica count, and why spikes, missing requests and flapping defeat it.",
   "objectives": [
@@ -58,15 +62,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "No CPU requests on the containers.", "fix": "Set requests; utilisation is a percentage of them." },
-    { "mistake": "Target utilisation of 90% or more.", "fix": "Leave headroom for traffic that arrives while new pods start; 50 to 70% is common." },
-    { "mistake": "maxReplicas set low and forgotten.", "fix": "Alert when the HPA is at its maximum (ScalingLimited) and review limits with capacity planning." },
-    { "mistake": "Setting replicas in the Deployment manifest while an HPA manages it.", "fix": "Every apply resets the replica count. Remove replicas from the manifest, or let GitOps tools ignore it." }
+    {
+      "mistake": "No CPU requests on the containers.",
+      "fix": "Set requests; utilisation is a percentage of them."
+    },
+    {
+      "mistake": "Target utilisation of 90% or more.",
+      "fix": "Leave headroom for traffic that arrives while new pods start; 50 to 70% is common."
+    },
+    {
+      "mistake": "maxReplicas set low and forgotten.",
+      "fix": "Alert when the HPA is at its maximum (ScalingLimited) and review limits with capacity planning."
+    },
+    {
+      "mistake": "Setting replicas in the Deployment manifest while an HPA manages it.",
+      "fix": "Every apply resets the replica count. Remove replicas from the manifest, or let GitOps tools ignore it."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "kubectl get hpa shows <unknown>/60%.", "cause": "metrics-server is missing or unhealthy, or containers have no CPU requests.", "check": "kubectl top pods; kubectl describe hpa for FailedGetResourceMetric.", "fix": "Install or fix metrics-server and set CPU requests on every container." },
-    { "symptom": "Errors during traffic spikes even though the HPA scales.", "cause": "Scale-up lag: new pods take too long to become ready.", "check": "Compare spike start, HPA events and pod ready times.", "fix": "Lower the target, raise minReplicas before known events, speed up start-up, or scale on a leading metric such as request rate." },
-    { "symptom": "Replica count goes up and down every minute.", "cause": "Load oscillates and scale-down is too aggressive.", "check": "kubectl describe hpa events over time.", "fix": "Use a scale-down stabilisation window and rate-limiting policies." }
+    {
+      "symptom": "kubectl get hpa shows <unknown>/60%.",
+      "cause": "metrics-server is missing or unhealthy, or containers have no CPU requests.",
+      "check": "kubectl top pods; kubectl describe hpa for FailedGetResourceMetric.",
+      "fix": "Install or fix metrics-server and set CPU requests on every container."
+    },
+    {
+      "symptom": "Errors during traffic spikes even though the HPA scales.",
+      "cause": "Scale-up lag: new pods take too long to become ready.",
+      "check": "Compare spike start, HPA events and pod ready times.",
+      "fix": "Lower the target, raise minReplicas before known events, speed up start-up, or scale on a leading metric such as request rate."
+    },
+    {
+      "symptom": "Replica count goes up and down every minute.",
+      "cause": "Load oscillates and scale-down is too aggressive.",
+      "check": "kubectl describe hpa events over time.",
+      "fix": "Use a scale-down stabilisation window and rate-limiting policies."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -75,18 +106,98 @@
     ]
   },
   "interview": [
-    { "question": "How does the Horizontal Pod Autoscaler decide how many replicas to run?", "answer": "It reads the metric, usually average CPU utilisation relative to requests, and computes desired replicas = ceil(current replicas × current value / target value), clamped between minReplicas and maxReplicas, every 15 seconds by default." },
-    { "question": "Why does an HPA show <unknown>?", "answer": "It cannot get the metric: metrics-server is missing or failing, or the pods have no CPU requests so utilisation cannot be calculated." },
-    { "question": "What is the difference between the HPA and the cluster autoscaler?", "answer": "The HPA changes the number of pods. The cluster autoscaler adds or removes nodes when pods cannot be scheduled or nodes are underused. They work together." },
-    { "question": "How do you handle sudden traffic spikes?", "answer": "Keep headroom with a lower target or higher minimum, make pods start quickly, allow fast scale-up in the behavior policy, pre-scale before known events, or scale on request rate or queue length, which rise before CPU." },
-    { "question": "What is a stabilisation window?", "answer": "A period over which the HPA considers past recommendations before scaling down (5 minutes by default), using the highest. It prevents flapping when load dips briefly." }
+    {
+      "question": "How does the Horizontal Pod Autoscaler decide how many replicas to run?",
+      "answer": "It reads the metric, usually average CPU utilisation relative to requests, and computes desired replicas = ceil(current replicas × current value / target value), clamped between minReplicas and maxReplicas, every 15 seconds by default."
+    },
+    {
+      "question": "Why does an HPA show <unknown>?",
+      "answer": "It cannot get the metric: metrics-server is missing or failing, or the pods have no CPU requests so utilisation cannot be calculated."
+    },
+    {
+      "question": "What is the difference between the HPA and the cluster autoscaler?",
+      "answer": "The HPA changes the number of pods. The cluster autoscaler adds or removes nodes when pods cannot be scheduled or nodes are underused. They work together."
+    },
+    {
+      "question": "How do you handle sudden traffic spikes?",
+      "answer": "Keep headroom with a lower target or higher minimum, make pods start quickly, allow fast scale-up in the behavior policy, pre-scale before known events, or scale on request rate or queue length, which rise before CPU."
+    },
+    {
+      "question": "What is a stabilisation window?",
+      "answer": "A period over which the HPA considers past recommendations before scaling down (5 minutes by default), using the highest. It prevents flapping when load dips briefly."
+    }
   ],
   "quiz": [
-    { "id": "hpa-formula", "prompt": "3 pods run at 90% CPU with a 60% target. How many replicas does the HPA want?", "options": ["3", "4", "5", "6"], "correct": [2], "explanation": "ceil(3 × 90 / 60) = ceil(4.5) = 5." },
-    { "id": "hpa-requests", "prompt": "What is CPU utilisation measured against?", "options": ["The node's CPUs", "The container's CPU request", "The limit", "The cluster total"], "correct": [1], "explanation": "Utilisation is usage divided by request." },
-    { "id": "hpa-unknown", "prompt": "TARGETS shows <unknown>/60%. What is a likely cause?", "options": ["Too much traffic", "No CPU requests or no metrics-server", "maxReplicas too low", "Readiness probe failing"], "correct": [1], "explanation": "Without requests or metrics, there is nothing to compute." },
-    { "id": "hpa-lag", "prompt": "Why can users see errors during a sudden spike even with an HPA?", "options": ["HPAs only scale down", "New pods take time to be created and become ready", "Services block new pods", "CPU limits are ignored"], "correct": [1], "explanation": "Detection plus start-up time leaves a window of overload." },
-    { "id": "hpa-flap", "prompt": "What stops replicas flapping when load oscillates?", "options": ["A higher maxReplicas", "A scale-down stabilisation window", "Removing requests", "A liveness probe"], "correct": [1], "explanation": "The HPA waits and uses the highest recent recommendation before removing pods." }
+    {
+      "id": "hpa-formula",
+      "prompt": "3 pods run at 90% CPU with a 60% target. How many replicas does the HPA want?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "ceil(3 × 90 / 60) = ceil(4.5) = 5."
+    },
+    {
+      "id": "hpa-requests",
+      "prompt": "What is CPU utilisation measured against?",
+      "options": [
+        "The node's CPUs",
+        "The container's CPU request",
+        "The limit",
+        "The cluster total"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Utilisation is usage divided by request."
+    },
+    {
+      "id": "hpa-unknown",
+      "prompt": "TARGETS shows <unknown>/60%. What is a likely cause?",
+      "options": [
+        "Too much traffic",
+        "No CPU requests or no metrics-server",
+        "maxReplicas too low",
+        "Readiness probe failing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Without requests or metrics, there is nothing to compute."
+    },
+    {
+      "id": "hpa-lag",
+      "prompt": "Why can users see errors during a sudden spike even with an HPA?",
+      "options": [
+        "HPAs only scale down",
+        "New pods take time to be created and become ready",
+        "Services block new pods",
+        "CPU limits are ignored"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Detection plus start-up time leaves a window of overload."
+    },
+    {
+      "id": "hpa-flap",
+      "prompt": "What stops replicas flapping when load oscillates?",
+      "options": [
+        "A higher maxReplicas",
+        "A scale-down stabilisation window",
+        "Removing requests",
+        "A liveness probe"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The HPA waits and uses the highest recent recommendation before removing pods."
+    }
   ],
   "assignment": {
     "task": "Watch an HPA scale on a local cluster.",
@@ -110,13 +221,28 @@
     "Scale-up takes time and scale-down is stabilised; plan headroom for spikes."
   ],
   "simplifications": [
-    { "simplified": "Every pod serves exactly 100 requests per second at 100% CPU, and the HPA jumps straight to the desired count.", "reality": "Load per pod varies, the HPA applies a tolerance (10% by default) and rate limits, and pods that are not ready are treated conservatively." },
-    { "simplified": "Fixed reaction time for spikes.", "reality": "Reaction depends on metrics-server's resolution, the sync period, scheduling, image pulls and whether nodes must be added first." }
+    {
+      "simplified": "Every pod serves exactly 100 requests per second at 100% CPU, and the HPA jumps straight to the desired count.",
+      "reality": "Load per pod varies, the HPA applies a tolerance (10% by default) and rate limits, and pods that are not ready are treated conservatively."
+    },
+    {
+      "simplified": "Fixed reaction time for spikes.",
+      "reality": "Reaction depends on metrics-server's resolution, the sync period, scheduling, image pulls and whether nodes must be added first."
+    }
   ],
   "references": [
-    { "title": "Kubernetes documentation: Horizontal Pod Autoscaling", "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/" },
-    { "title": "Kubernetes documentation: HorizontalPodAutoscaler walkthrough", "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/" },
-    { "title": "metrics-server on GitHub", "url": "https://github.com/kubernetes-sigs/metrics-server" }
+    {
+      "title": "Kubernetes documentation: Horizontal Pod Autoscaling",
+      "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "title": "Kubernetes documentation: HorizontalPodAutoscaler walkthrough",
+      "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/"
+    },
+    {
+      "title": "metrics-server on GitHub",
+      "url": "https://github.com/kubernetes-sigs/metrics-server"
+    }
   ],
   "strings": {
     "node.users": "traffic",
@@ -189,6 +315,42 @@
     "break.event.stable": "The HPA keeps the higher replica count through the short dips.",
     "break.event.flapping": "Each dip removes pods, each rise adds them back; new pods are still starting when the next peak arrives.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.steady": "The target leaves headroom for spikes.",
+    "why.rise": "More traffic means more CPU per pod.",
+    "why.measure": "The HPA can only react to metrics it can read.",
+    "why.compute": "The formula scales pods in proportion to how far usage is from target.",
+    "why.scale": "The HPA changes the replica count; the Deployment does the rest.",
+    "why.start": "New pods take time to start, so scaling lags behind traffic.",
+    "why.balanced": "At target, each pod has room for a small rise.",
+    "why.drop": "The stabilisation window stops flapping up and down.",
+    "why.down": "Scaling down saves resources without going below the minimum.",
+    "b.node.shop": "Shoppers",
+    "b.node.tills": "Open tills",
+    "b.n1": "2 tills, 40% busy",
+    "b.s1": "too busy",
+    "b.node.mgr": "Manager",
+    "b.intro": "Think of a supermarket manager who watches how busy the cashiers are and opens or closes tills to match.",
+    "b.step.0": "Two tills are open. Cashiers are busy about 40% of the time.",
+    "b.why.0": "Some spare time leaves room for a sudden rush.",
+    "b.p1": "shoppers",
+    "b.step.1": "A rush starts. Cashiers are now busy 90% of the time and queues grow.",
+    "b.why.1": "Too busy means long waits.",
+    "b.p2": "more shoppers",
+    "b.n2": "2 tills, 90% busy",
+    "b.step.2": "The manager checks how busy the tills are: 90%.",
+    "b.why.2": "Decisions are based on measurements, not guesses.",
+    "b.p3": "90% busy",
+    "b.step.3": "Aiming for about 60% busy, the manager works out that 3 tills are needed and opens one more.",
+    "b.why.3": "2 tills at 90% is the same work as 3 tills at 60%.",
+    "b.p4": "open 1 more",
+    "b.n3": "needs 3 tills",
+    "b.step.4": "The new cashier takes a few minutes to set up. Then 3 tills share the rush at about 60%.",
+    "b.why.4": "Extra capacity is not instant, so it pays to scale before it gets critical.",
+    "b.n4": "3 tills, 60% busy",
+    "b.step.5": "The rush ends. The manager waits a while before closing a till, in case another rush comes, then goes back to 2.",
+    "b.why.5": "Closing too fast would mean reopening again a moment later.",
+    "b.n5": "waits, then closes 1",
+    "b.n6": "2 tills, 30% busy"
   }
 }

@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Blue-green and canary releases",
   "metaDescription": "Compare big-bang, blue-green and canary releases on the same bad deploy: how many users see the bug, how fast you roll back and what it costs.",
   "objectives": [
@@ -64,15 +68,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Canary analysis on CPU or memory only.", "fix": "Analyse what users experience: error rate, latency percentiles and business metrics, compared with the stable version at the same time." },
-    { "mistake": "Canary weight too small for the traffic.", "fix": "Make sure each analysis window sees enough requests to be significant, or run longer windows at low traffic." },
-    { "mistake": "Dropping or renaming a column in the same release as the code change.", "fix": "Expand and contract: add the new column, deploy code that writes both, migrate data, and remove the old column only in a later release." },
-    { "mistake": "Shutting down blue straight after switching to green.", "fix": "Keep blue running until green has served real traffic long enough; otherwise there is nothing to switch back to." }
+    {
+      "mistake": "Canary analysis on CPU or memory only.",
+      "fix": "Analyse what users experience: error rate, latency percentiles and business metrics, compared with the stable version at the same time."
+    },
+    {
+      "mistake": "Canary weight too small for the traffic.",
+      "fix": "Make sure each analysis window sees enough requests to be significant, or run longer windows at low traffic."
+    },
+    {
+      "mistake": "Dropping or renaming a column in the same release as the code change.",
+      "fix": "Expand and contract: add the new column, deploy code that writes both, migrate data, and remove the old column only in a later release."
+    },
+    {
+      "mistake": "Shutting down blue straight after switching to green.",
+      "fix": "Keep blue running until green has served real traffic long enough; otherwise there is nothing to switch back to."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "The canary analysis passes but users report errors after promotion.", "cause": "The analysis measured the wrong metric, too little traffic, or a code path the canary's users did not hit.", "check": "Compare the analysis queries with the error that users saw, and the number of canary requests per window.", "fix": "Add the missing signal, raise the canary weight or window, and add business metrics." },
-    { "symptom": "The rollback did not fix the errors.", "cause": "A database migration changed the schema and the old version cannot work with it.", "check": "List migrations that ran with the release.", "fix": "Roll forward with a fix; in future make migrations backward compatible and separate from code changes." },
-    { "symptom": "Some users flip between old and new behaviour.", "cause": "Requests from the same user are routed to different versions.", "check": "Check router configuration for session affinity or header-based routing.", "fix": "Route by user id or cookie so each user stays on one version during the canary." }
+    {
+      "symptom": "The canary analysis passes but users report errors after promotion.",
+      "cause": "The analysis measured the wrong metric, too little traffic, or a code path the canary's users did not hit.",
+      "check": "Compare the analysis queries with the error that users saw, and the number of canary requests per window.",
+      "fix": "Add the missing signal, raise the canary weight or window, and add business metrics."
+    },
+    {
+      "symptom": "The rollback did not fix the errors.",
+      "cause": "A database migration changed the schema and the old version cannot work with it.",
+      "check": "List migrations that ran with the release.",
+      "fix": "Roll forward with a fix; in future make migrations backward compatible and separate from code changes."
+    },
+    {
+      "symptom": "Some users flip between old and new behaviour.",
+      "cause": "Requests from the same user are routed to different versions.",
+      "check": "Check router configuration for session affinity or header-based routing.",
+      "fix": "Route by user id or cookie so each user stays on one version during the canary."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -81,18 +112,98 @@
     ]
   },
   "interview": [
-    { "question": "What is the difference between blue-green and canary releases?", "answer": "Blue-green runs two full environments and switches all traffic at once, so rollback is instant but everyone is exposed and capacity doubles. A canary shifts a small, growing share of traffic to the new version and promotes it only if its metrics are healthy, so fewer users are exposed." },
-    { "question": "How do you decide whether a canary is healthy?", "answer": "Compare the canary with the stable version over the same period on user-facing metrics: error rate, latency percentiles and business events. Use enough requests for a significant result, and automate the decision so a bad canary is rolled back without waiting for a human." },
-    { "question": "Why are database migrations a problem for these strategies?", "answer": "During a canary or blue-green switch, old and new code run at once, and a rollback runs old code again. A breaking schema change makes one of them fail. Use expand-and-contract migrations that keep the schema compatible across versions." },
-    { "question": "When would you choose blue-green over a canary?", "answer": "When the change must switch atomically, such as a protocol change between client and server, when traffic is too low for meaningful canary analysis, or when you need an instant, simple rollback and can afford the double capacity." },
-    { "question": "What is a feature flag and how does it relate to canary releases?", "answer": "A feature flag turns code paths on or off at run time without a deploy. It can roll a feature out to a percentage of users like a canary, but at the feature level; teams often combine both." }
+    {
+      "question": "What is the difference between blue-green and canary releases?",
+      "answer": "Blue-green runs two full environments and switches all traffic at once, so rollback is instant but everyone is exposed and capacity doubles. A canary shifts a small, growing share of traffic to the new version and promotes it only if its metrics are healthy, so fewer users are exposed."
+    },
+    {
+      "question": "How do you decide whether a canary is healthy?",
+      "answer": "Compare the canary with the stable version over the same period on user-facing metrics: error rate, latency percentiles and business events. Use enough requests for a significant result, and automate the decision so a bad canary is rolled back without waiting for a human."
+    },
+    {
+      "question": "Why are database migrations a problem for these strategies?",
+      "answer": "During a canary or blue-green switch, old and new code run at once, and a rollback runs old code again. A breaking schema change makes one of them fail. Use expand-and-contract migrations that keep the schema compatible across versions."
+    },
+    {
+      "question": "When would you choose blue-green over a canary?",
+      "answer": "When the change must switch atomically, such as a protocol change between client and server, when traffic is too low for meaningful canary analysis, or when you need an instant, simple rollback and can afford the double capacity."
+    },
+    {
+      "question": "What is a feature flag and how does it relate to canary releases?",
+      "answer": "A feature flag turns code paths on or off at run time without a deploy. It can roll a feature out to a percentage of users like a canary, but at the feature level; teams often combine both."
+    }
   ],
   "quiz": [
-    { "id": "can-bg", "prompt": "What is the main advantage of blue-green deployments?", "options": ["Lower cost", "Instant switch and rollback", "Fewer users ever see the new version", "No need for tests"], "correct": [1], "explanation": "Both environments stay running, so switching back is just a routing change." },
-    { "id": "can-why", "prompt": "Why does a canary limit the impact of a bad release?", "options": ["It runs faster", "Only a small share of traffic reaches the new version until it is proven", "It skips the database", "It uses fewer servers"], "correct": [1], "explanation": "A bug in the canary affects only its share of traffic, and analysis rolls it back early." },
-    { "id": "can-metric", "prompt": "Which metric is best for canary analysis of a checkout service?", "options": ["CPU usage", "Error rate and completed orders compared with stable", "Disk size", "Number of pods"], "correct": [1], "explanation": "User-facing and business signals reveal bugs that resource metrics hide." },
-    { "id": "can-sample", "prompt": "A 1% canary on a low-traffic service gets 8 requests per window. What is the risk?", "options": ["Too much cost", "The analysis cannot reach a reliable decision", "It promotes too slowly", "None"], "correct": [1], "explanation": "Too few samples make the comparison meaningless; raise the weight or the window." },
-    { "id": "can-migrate", "prompt": "Which practice keeps a rollback safe when the schema changes?", "options": ["Drop old columns in the same release", "Expand and contract migrations", "Skip migrations", "Use blue-green only"], "correct": [1], "explanation": "Old and new code both keep working while the schema changes in compatible steps." }
+    {
+      "id": "can-bg",
+      "prompt": "What is the main advantage of blue-green deployments?",
+      "options": [
+        "Lower cost",
+        "Instant switch and rollback",
+        "Fewer users ever see the new version",
+        "No need for tests"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Both environments stay running, so switching back is just a routing change."
+    },
+    {
+      "id": "can-why",
+      "prompt": "Why does a canary limit the impact of a bad release?",
+      "options": [
+        "It runs faster",
+        "Only a small share of traffic reaches the new version until it is proven",
+        "It skips the database",
+        "It uses fewer servers"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A bug in the canary affects only its share of traffic, and analysis rolls it back early."
+    },
+    {
+      "id": "can-metric",
+      "prompt": "Which metric is best for canary analysis of a checkout service?",
+      "options": [
+        "CPU usage",
+        "Error rate and completed orders compared with stable",
+        "Disk size",
+        "Number of pods"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "User-facing and business signals reveal bugs that resource metrics hide."
+    },
+    {
+      "id": "can-sample",
+      "prompt": "A 1% canary on a low-traffic service gets 8 requests per window. What is the risk?",
+      "options": [
+        "Too much cost",
+        "The analysis cannot reach a reliable decision",
+        "It promotes too slowly",
+        "None"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Too few samples make the comparison meaningless; raise the weight or the window."
+    },
+    {
+      "id": "can-migrate",
+      "prompt": "Which practice keeps a rollback safe when the schema changes?",
+      "options": [
+        "Drop old columns in the same release",
+        "Expand and contract migrations",
+        "Skip migrations",
+        "Use blue-green only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Old and new code both keep working while the schema changes in compatible steps."
+    }
   ],
   "assignment": {
     "task": "Design the release plan for a checkout service.",
@@ -116,14 +227,32 @@
     "Analyse user-facing metrics with enough traffic, and keep migrations compatible."
   ],
   "simplifications": [
-    { "simplified": "Fixed detection and rollback times, and a bug that fails a fixed share of requests.", "reality": "Detection depends on alert thresholds and traffic patterns; bugs often affect only some users, regions or code paths." },
-    { "simplified": "A fixed minimum of 50 requests decides the analysis.", "reality": "Analysis tools use statistical tests or thresholds over intervals, and the required sample depends on the baseline error rate and the size of the change." }
+    {
+      "simplified": "Fixed detection and rollback times, and a bug that fails a fixed share of requests.",
+      "reality": "Detection depends on alert thresholds and traffic patterns; bugs often affect only some users, regions or code paths."
+    },
+    {
+      "simplified": "A fixed minimum of 50 requests decides the analysis.",
+      "reality": "Analysis tools use statistical tests or thresholds over intervals, and the required sample depends on the baseline error rate and the size of the change."
+    }
   ],
   "references": [
-    { "title": "Martin Fowler: BlueGreenDeployment", "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html" },
-    { "title": "Martin Fowler: CanaryRelease", "url": "https://martinfowler.com/bliki/CanaryRelease.html" },
-    { "title": "Argo Rollouts documentation: Canary", "url": "https://argo-rollouts.readthedocs.io/en/stable/features/canary/" },
-    { "title": "Google SRE workbook: Canarying releases", "url": "https://sre.google/workbook/canarying-releases/" }
+    {
+      "title": "Martin Fowler: BlueGreenDeployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+    },
+    {
+      "title": "Martin Fowler: CanaryRelease",
+      "url": "https://martinfowler.com/bliki/CanaryRelease.html"
+    },
+    {
+      "title": "Argo Rollouts documentation: Canary",
+      "url": "https://argo-rollouts.readthedocs.io/en/stable/features/canary/"
+    },
+    {
+      "title": "Google SRE workbook: Canarying releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    }
   ],
   "strings": {
     "node.users": "users",
@@ -195,6 +324,49 @@
     "break.event.aborted": "The rollout aborts and the canary's weight returns to 0%.",
     "break.event.migration": "The migration already dropped the column. The previous version queries it and fails, so there is no clean rollback.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.stable": "The stable version is the known-good baseline for comparison.",
+    "why.deploy": "Running the new version beside the old one makes a quick switch possible.",
+    "why.shift5": "A small share of traffic limits how many users a bug can reach.",
+    "why.analyse": "Comparing against stable, at the same time, separates real problems from normal noise.",
+    "why.shift50": "More traffic gives more confidence before the full switch.",
+    "why.promote": "Only a version that passed every check becomes stable.",
+    "why.next": "Every release goes through the same careful path.",
+    "why.bad": "Metrics catch problems that passed every test before release.",
+    "why.abort": "Automatic rollback is faster than any person watching a dashboard.",
+    "b.node.diners": "Diners",
+    "b.node.waiter": "Waiter",
+    "b.node.old": "Old recipe",
+    "b.n1": "all orders",
+    "b.node.new": "New recipe",
+    "b.n2": "no orders",
+    "b.s1": "complaints",
+    "b.s2": "stopped",
+    "b.node.chef": "Head chef",
+    "b.n3": "watching",
+    "b.intro": "A restaurant wants to change a recipe. Instead of serving it to everyone at once, it tries it on a few tables and watches what comes back.",
+    "b.step.0": "Every table gets the old recipe.",
+    "b.why.0": "The old recipe is known to be good. That is the safe starting point.",
+    "b.p1": "orders",
+    "b.step.1": "The chef tries a new recipe, but only 1 table in 20 gets it.",
+    "b.why.1": "If something is wrong, only a few diners notice.",
+    "b.p2": "1 in 20",
+    "b.n4": "5% of orders",
+    "b.step.2": "The chef watches the plates that come back from those tables. They are empty: diners like it.",
+    "b.why.2": "Real diners are the best test, but only if someone watches the results.",
+    "b.p3": "empty plates",
+    "b.n5": "diners happy",
+    "b.step.3": "So more tables get the new dish, then every table. The old recipe is retired.",
+    "b.why.3": "Growing step by step means each step is checked before the next.",
+    "b.n6": "retired",
+    "b.step.4": "Next week another new recipe starts on 1 table in 20. This time plates come back full.",
+    "b.why.4": "A bad change shows up in the results long before everyone is affected.",
+    "b.p4": "full plates",
+    "b.n7": "v3: 5% of orders",
+    "b.n8": "all other orders",
+    "b.n9": "sees complaints",
+    "b.step.5": "The chef stops it at once and everyone gets the recipe that worked. Only a few tables saw the bad dish.",
+    "b.why.5": "Rolling back quickly limits the damage to the small group.",
+    "b.p5": "all orders"
   }
 }

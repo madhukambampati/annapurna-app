@@ -2,66 +2,87 @@
 import type { DiagramConfig } from '../src/engine/types';
 import type { PanelModel } from '../src/lesson-kit/model';
 import * as terraformPlanApply from '../src/lessons/terraform-plan-apply/sim';
+import { beginner as terraformPlanApplyBeginner } from '../src/lessons/terraform-plan-apply/beginner';
 import { diagram as terraformPlanApplyDiagram } from '../src/lessons/terraform-plan-apply/diagram';
 import terraformPlanApplyEn from '../content/terraform-plan-apply/en.json' with { type: 'json' };
 import * as probesRequestsLimits from '../src/lessons/probes-requests-limits/sim';
+import { beginner as probesRequestsLimitsBeginner } from '../src/lessons/probes-requests-limits/beginner';
 import { diagram as probesRequestsLimitsDiagram } from '../src/lessons/probes-requests-limits/diagram';
 import probesRequestsLimitsEn from '../content/probes-requests-limits/en.json' with { type: 'json' };
 import * as rollingUpdates from '../src/lessons/rolling-updates/sim';
+import { beginner as rollingUpdatesBeginner } from '../src/lessons/rolling-updates/beginner';
 import { diagram as rollingUpdatesDiagram } from '../src/lessons/rolling-updates/diagram';
 import rollingUpdatesEn from '../content/rolling-updates/en.json' with { type: 'json' };
 import * as canaryReleases from '../src/lessons/canary-releases/sim';
+import { beginner as canaryReleasesBeginner } from '../src/lessons/canary-releases/beginner';
 import { diagram as canaryReleasesDiagram } from '../src/lessons/canary-releases/diagram';
 import canaryReleasesEn from '../content/canary-releases/en.json' with { type: 'json' };
 import * as flakyTests from '../src/lessons/flaky-tests/sim';
+import { beginner as flakyTestsBeginner } from '../src/lessons/flaky-tests/beginner';
 import { diagram as flakyTestsDiagram } from '../src/lessons/flaky-tests/diagram';
 import flakyTestsEn from '../content/flaky-tests/en.json' with { type: 'json' };
 import * as structuredOutput from '../src/lessons/structured-output/sim';
+import { beginner as structuredOutputBeginner } from '../src/lessons/structured-output/beginner';
 import { diagram as structuredOutputDiagram } from '../src/lessons/structured-output/diagram';
 import structuredOutputEn from '../content/structured-output/en.json' with { type: 'json' };
 import * as retriesCircuitBreakers from '../src/lessons/retries-circuit-breakers/sim';
+import { beginner as retriesCircuitBreakersBeginner } from '../src/lessons/retries-circuit-breakers/beginner';
 import { diagram as retriesCircuitBreakersDiagram } from '../src/lessons/retries-circuit-breakers/diagram';
 import retriesCircuitBreakersEn from '../content/retries-circuit-breakers/en.json' with { type: 'json' };
 import * as regionsAvailabilityZones from '../src/lessons/regions-availability-zones/sim';
+import { beginner as regionsAvailabilityZonesBeginner } from '../src/lessons/regions-availability-zones/beginner';
 import { diagram as regionsAvailabilityZonesDiagram } from '../src/lessons/regions-availability-zones/diagram';
 import regionsAvailabilityZonesEn from '../content/regions-availability-zones/en.json' with { type: 'json' };
 import * as horizontalPodAutoscaler from '../src/lessons/horizontal-pod-autoscaler/sim';
+import { beginner as horizontalPodAutoscalerBeginner } from '../src/lessons/horizontal-pod-autoscaler/beginner';
 import { diagram as horizontalPodAutoscalerDiagram } from '../src/lessons/horizontal-pod-autoscaler/diagram';
 import horizontalPodAutoscalerEn from '../content/horizontal-pod-autoscaler/en.json' with { type: 'json' };
 import * as aiGuardrails from '../src/lessons/ai-guardrails/sim';
+import { beginner as aiGuardrailsBeginner } from '../src/lessons/ai-guardrails/beginner';
 import { diagram as aiGuardrailsDiagram } from '../src/lessons/ai-guardrails/diagram';
 import aiGuardrailsEn from '../content/ai-guardrails/en.json' with { type: 'json' };
 import * as ciPipelines from '../src/lessons/ci-pipelines/sim';
+import { beginner as ciPipelinesBeginner } from '../src/lessons/ci-pipelines/beginner';
 import { diagram as ciPipelinesDiagram } from '../src/lessons/ci-pipelines/diagram';
 import ciPipelinesEn from '../content/ci-pipelines/en.json' with { type: 'json' };
 import * as testDesignTechniques from '../src/lessons/test-design-techniques/sim';
+import { beginner as testDesignTechniquesBeginner } from '../src/lessons/test-design-techniques/beginner';
 import { diagram as testDesignTechniquesDiagram } from '../src/lessons/test-design-techniques/diagram';
 import testDesignTechniquesEn from '../content/test-design-techniques/en.json' with { type: 'json' };
 import * as httpMethodsStatusCodes from '../src/lessons/http-methods-status-codes/sim';
+import { beginner as httpMethodsStatusCodesBeginner } from '../src/lessons/http-methods-status-codes/beginner';
 import { diagram as httpMethodsStatusCodesDiagram } from '../src/lessons/http-methods-status-codes/diagram';
 import httpMethodsStatusCodesEn from '../content/http-methods-status-codes/en.json' with { type: 'json' };
 import * as identityAccessManagement from '../src/lessons/identity-access-management/sim';
+import { beginner as identityAccessManagementBeginner } from '../src/lessons/identity-access-management/beginner';
 import { diagram as identityAccessManagementDiagram } from '../src/lessons/identity-access-management/diagram';
 import identityAccessManagementEn from '../content/identity-access-management/en.json' with { type: 'json' };
 import * as dockerfileLayers from '../src/lessons/dockerfile-layers/sim';
+import { beginner as dockerfileLayersBeginner } from '../src/lessons/dockerfile-layers/beginner';
 import { diagram as dockerfileLayersDiagram } from '../src/lessons/dockerfile-layers/diagram';
 import dockerfileLayersEn from '../content/dockerfile-layers/en.json' with { type: 'json' };
 import * as playwrightPageObjects from '../src/lessons/playwright-page-objects/sim';
+import { beginner as playwrightPageObjectsBeginner } from '../src/lessons/playwright-page-objects/beginner';
 import { diagram as playwrightPageObjectsDiagram } from '../src/lessons/playwright-page-objects/diagram';
 import playwrightPageObjectsEn from '../content/playwright-page-objects/en.json' with { type: 'json' };
 import * as servicesIngress from '../src/lessons/services-ingress/sim';
+import { beginner as servicesIngressBeginner } from '../src/lessons/services-ingress/beginner';
 import { diagram as servicesIngressDiagram } from '../src/lessons/services-ingress/diagram';
 import servicesIngressEn from '../content/services-ingress/en.json' with { type: 'json' };
 import * as tokenizationEmbeddings from '../src/lessons/tokenization-embeddings/sim';
+import { beginner as tokenizationEmbeddingsBeginner } from '../src/lessons/tokenization-embeddings/beginner';
 import { diagram as tokenizationEmbeddingsDiagram } from '../src/lessons/tokenization-embeddings/diagram';
 import tokenizationEmbeddingsEn from '../content/tokenization-embeddings/en.json' with { type: 'json' };
 import * as llmEvaluation from '../src/lessons/llm-evaluation/sim';
+import { beginner as llmEvaluationBeginner } from '../src/lessons/llm-evaluation/beginner';
 import { diagram as llmEvaluationDiagram } from '../src/lessons/llm-evaluation/diagram';
 import llmEvaluationEn from '../content/llm-evaluation/en.json' with { type: 'json' };
 import * as modelContextProtocol from '../src/lessons/model-context-protocol/sim';
+import { beginner as modelContextProtocolBeginner } from '../src/lessons/model-context-protocol/beginner';
 import { diagram as modelContextProtocolDiagram } from '../src/lessons/model-context-protocol/diagram';
 import modelContextProtocolEn from '../content/model-context-protocol/en.json' with { type: 'json' };
 import * as terraformStateLocking from '../src/lessons/terraform-state-locking/sim';
+import { beginner as terraformStateLockingBeginner } from '../src/lessons/terraform-state-locking/beginner';
 import { diagram as terraformStateLockingDiagram } from '../src/lessons/terraform-state-locking/diagram';
 import terraformStateLockingEn from '../content/terraform-state-locking/en.json' with { type: 'json' };
 
@@ -69,29 +90,30 @@ export interface ModelLessonCase {
   id: string;
   content: { title: string; metaDescription: string; _meta: { lastReviewed: string }; interview: { question: string; answer: string }[]; strings: Record<string, string> };
   diagram: DiagramConfig;
+  beginner?: DiagramConfig;
   panels: PanelModel[];
 }
 
 export const MODEL_LESSONS: ModelLessonCase[] = [
-  { id: 'terraform-plan-apply', content: terraformPlanApplyEn, diagram: terraformPlanApplyDiagram, panels: [terraformPlanApply.EXPERIMENT, terraformPlanApply.BREAK_IT] },
-  { id: 'probes-requests-limits', content: probesRequestsLimitsEn, diagram: probesRequestsLimitsDiagram, panels: [probesRequestsLimits.EXPERIMENT, probesRequestsLimits.BREAK_IT] },
-  { id: 'rolling-updates', content: rollingUpdatesEn, diagram: rollingUpdatesDiagram, panels: [rollingUpdates.EXPERIMENT, rollingUpdates.BREAK_IT] },
-  { id: 'canary-releases', content: canaryReleasesEn, diagram: canaryReleasesDiagram, panels: [canaryReleases.EXPERIMENT, canaryReleases.BREAK_IT] },
-  { id: 'flaky-tests', content: flakyTestsEn, diagram: flakyTestsDiagram, panels: [flakyTests.EXPERIMENT, flakyTests.BREAK_IT] },
-  { id: 'structured-output', content: structuredOutputEn, diagram: structuredOutputDiagram, panels: [structuredOutput.EXPERIMENT, structuredOutput.BREAK_IT] },
-  { id: 'retries-circuit-breakers', content: retriesCircuitBreakersEn, diagram: retriesCircuitBreakersDiagram, panels: [retriesCircuitBreakers.EXPERIMENT, retriesCircuitBreakers.BREAK_IT] },
-  { id: 'regions-availability-zones', content: regionsAvailabilityZonesEn, diagram: regionsAvailabilityZonesDiagram, panels: [regionsAvailabilityZones.EXPERIMENT, regionsAvailabilityZones.BREAK_IT] },
-  { id: 'horizontal-pod-autoscaler', content: horizontalPodAutoscalerEn, diagram: horizontalPodAutoscalerDiagram, panels: [horizontalPodAutoscaler.EXPERIMENT, horizontalPodAutoscaler.BREAK_IT] },
-  { id: 'ai-guardrails', content: aiGuardrailsEn, diagram: aiGuardrailsDiagram, panels: [aiGuardrails.EXPERIMENT, aiGuardrails.BREAK_IT] },
-  { id: 'ci-pipelines', content: ciPipelinesEn, diagram: ciPipelinesDiagram, panels: [ciPipelines.EXPERIMENT, ciPipelines.BREAK_IT] },
-  { id: 'test-design-techniques', content: testDesignTechniquesEn, diagram: testDesignTechniquesDiagram, panels: [testDesignTechniques.EXPERIMENT, testDesignTechniques.BREAK_IT] },
-  { id: 'http-methods-status-codes', content: httpMethodsStatusCodesEn, diagram: httpMethodsStatusCodesDiagram, panels: [httpMethodsStatusCodes.EXPERIMENT, httpMethodsStatusCodes.BREAK_IT] },
-  { id: 'identity-access-management', content: identityAccessManagementEn, diagram: identityAccessManagementDiagram, panels: [identityAccessManagement.EXPERIMENT, identityAccessManagement.BREAK_IT] },
-  { id: 'dockerfile-layers', content: dockerfileLayersEn, diagram: dockerfileLayersDiagram, panels: [dockerfileLayers.EXPERIMENT, dockerfileLayers.BREAK_IT] },
-  { id: 'playwright-page-objects', content: playwrightPageObjectsEn, diagram: playwrightPageObjectsDiagram, panels: [playwrightPageObjects.EXPERIMENT, playwrightPageObjects.BREAK_IT] },
-  { id: 'services-ingress', content: servicesIngressEn, diagram: servicesIngressDiagram, panels: [servicesIngress.EXPERIMENT, servicesIngress.BREAK_IT] },
-  { id: 'tokenization-embeddings', content: tokenizationEmbeddingsEn, diagram: tokenizationEmbeddingsDiagram, panels: [tokenizationEmbeddings.EXPERIMENT, tokenizationEmbeddings.BREAK_IT] },
-  { id: 'llm-evaluation', content: llmEvaluationEn, diagram: llmEvaluationDiagram, panels: [llmEvaluation.EXPERIMENT, llmEvaluation.BREAK_IT] },
-  { id: 'model-context-protocol', content: modelContextProtocolEn, diagram: modelContextProtocolDiagram, panels: [modelContextProtocol.EXPERIMENT, modelContextProtocol.BREAK_IT] },
-  { id: 'terraform-state-locking', content: terraformStateLockingEn, diagram: terraformStateLockingDiagram, panels: [terraformStateLocking.EXPERIMENT, terraformStateLocking.BREAK_IT] },
+  { id: 'terraform-plan-apply', content: terraformPlanApplyEn, diagram: terraformPlanApplyDiagram, beginner: terraformPlanApplyBeginner, panels: [terraformPlanApply.EXPERIMENT, terraformPlanApply.BREAK_IT] },
+  { id: 'probes-requests-limits', content: probesRequestsLimitsEn, diagram: probesRequestsLimitsDiagram, beginner: probesRequestsLimitsBeginner, panels: [probesRequestsLimits.EXPERIMENT, probesRequestsLimits.BREAK_IT] },
+  { id: 'rolling-updates', content: rollingUpdatesEn, diagram: rollingUpdatesDiagram, beginner: rollingUpdatesBeginner, panels: [rollingUpdates.EXPERIMENT, rollingUpdates.BREAK_IT] },
+  { id: 'canary-releases', content: canaryReleasesEn, diagram: canaryReleasesDiagram, beginner: canaryReleasesBeginner, panels: [canaryReleases.EXPERIMENT, canaryReleases.BREAK_IT] },
+  { id: 'flaky-tests', content: flakyTestsEn, diagram: flakyTestsDiagram, beginner: flakyTestsBeginner, panels: [flakyTests.EXPERIMENT, flakyTests.BREAK_IT] },
+  { id: 'structured-output', content: structuredOutputEn, diagram: structuredOutputDiagram, beginner: structuredOutputBeginner, panels: [structuredOutput.EXPERIMENT, structuredOutput.BREAK_IT] },
+  { id: 'retries-circuit-breakers', content: retriesCircuitBreakersEn, diagram: retriesCircuitBreakersDiagram, beginner: retriesCircuitBreakersBeginner, panels: [retriesCircuitBreakers.EXPERIMENT, retriesCircuitBreakers.BREAK_IT] },
+  { id: 'regions-availability-zones', content: regionsAvailabilityZonesEn, diagram: regionsAvailabilityZonesDiagram, beginner: regionsAvailabilityZonesBeginner, panels: [regionsAvailabilityZones.EXPERIMENT, regionsAvailabilityZones.BREAK_IT] },
+  { id: 'horizontal-pod-autoscaler', content: horizontalPodAutoscalerEn, diagram: horizontalPodAutoscalerDiagram, beginner: horizontalPodAutoscalerBeginner, panels: [horizontalPodAutoscaler.EXPERIMENT, horizontalPodAutoscaler.BREAK_IT] },
+  { id: 'ai-guardrails', content: aiGuardrailsEn, diagram: aiGuardrailsDiagram, beginner: aiGuardrailsBeginner, panels: [aiGuardrails.EXPERIMENT, aiGuardrails.BREAK_IT] },
+  { id: 'ci-pipelines', content: ciPipelinesEn, diagram: ciPipelinesDiagram, beginner: ciPipelinesBeginner, panels: [ciPipelines.EXPERIMENT, ciPipelines.BREAK_IT] },
+  { id: 'test-design-techniques', content: testDesignTechniquesEn, diagram: testDesignTechniquesDiagram, beginner: testDesignTechniquesBeginner, panels: [testDesignTechniques.EXPERIMENT, testDesignTechniques.BREAK_IT] },
+  { id: 'http-methods-status-codes', content: httpMethodsStatusCodesEn, diagram: httpMethodsStatusCodesDiagram, beginner: httpMethodsStatusCodesBeginner, panels: [httpMethodsStatusCodes.EXPERIMENT, httpMethodsStatusCodes.BREAK_IT] },
+  { id: 'identity-access-management', content: identityAccessManagementEn, diagram: identityAccessManagementDiagram, beginner: identityAccessManagementBeginner, panels: [identityAccessManagement.EXPERIMENT, identityAccessManagement.BREAK_IT] },
+  { id: 'dockerfile-layers', content: dockerfileLayersEn, diagram: dockerfileLayersDiagram, beginner: dockerfileLayersBeginner, panels: [dockerfileLayers.EXPERIMENT, dockerfileLayers.BREAK_IT] },
+  { id: 'playwright-page-objects', content: playwrightPageObjectsEn, diagram: playwrightPageObjectsDiagram, beginner: playwrightPageObjectsBeginner, panels: [playwrightPageObjects.EXPERIMENT, playwrightPageObjects.BREAK_IT] },
+  { id: 'services-ingress', content: servicesIngressEn, diagram: servicesIngressDiagram, beginner: servicesIngressBeginner, panels: [servicesIngress.EXPERIMENT, servicesIngress.BREAK_IT] },
+  { id: 'tokenization-embeddings', content: tokenizationEmbeddingsEn, diagram: tokenizationEmbeddingsDiagram, beginner: tokenizationEmbeddingsBeginner, panels: [tokenizationEmbeddings.EXPERIMENT, tokenizationEmbeddings.BREAK_IT] },
+  { id: 'llm-evaluation', content: llmEvaluationEn, diagram: llmEvaluationDiagram, beginner: llmEvaluationBeginner, panels: [llmEvaluation.EXPERIMENT, llmEvaluation.BREAK_IT] },
+  { id: 'model-context-protocol', content: modelContextProtocolEn, diagram: modelContextProtocolDiagram, beginner: modelContextProtocolBeginner, panels: [modelContextProtocol.EXPERIMENT, modelContextProtocol.BREAK_IT] },
+  { id: 'terraform-state-locking', content: terraformStateLockingEn, diagram: terraformStateLockingDiagram, beginner: terraformStateLockingBeginner, panels: [terraformStateLocking.EXPERIMENT, terraformStateLocking.BREAK_IT] },
 ];

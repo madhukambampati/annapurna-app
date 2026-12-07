@@ -1,11 +1,12 @@
 import en from '../../../content/load-balancing/en.json';
 import te from '../../../content/load-balancing/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'load-balancing',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

@@ -1,10 +1,11 @@
 import en from '../../../content/how-llms-work/en.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'how-llms-work',
-  diagram,
+  diagram, beginner,
   en,
   requiredKeys: [
     ...['greedy', 'focused', 'creative', 'chaotic'].map((s) => `exp.status.${s}`),

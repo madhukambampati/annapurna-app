@@ -36,10 +36,10 @@ export const diagram: DiagramConfig = {
     },
   },
   steps: [
-    { id: 'list', descriptionKey: 'step.list', activeNodes: ['a', 'b', 'c'] },
+    { id: 'list', descriptionKey: 'step.list', whyKey: 'why.list', activeNodes: ['a', 'b', 'c'] },
     {
       id: 'traverse',
-      descriptionKey: 'step.traverse',
+      descriptionKey: 'step.traverse', whyKey: 'why.traverse',
       activeNodes: ['c'],
       packets: [
         { id: 't1', connectorId: 'head-a', direction: 'forward', labelKey: 'packet.visit' },
@@ -47,10 +47,10 @@ export const diagram: DiagramConfig = {
         { id: 't3', connectorId: 'b-c', direction: 'forward', labelKey: 'packet.visit' },
       ],
     },
-    { id: 'newNode', descriptionKey: 'step.newNode', nodeVisibility: { x: true }, activeNodes: ['x'] },
+    { id: 'newNode', descriptionKey: 'step.newNode', whyKey: 'why.newNode', nodeVisibility: { x: true }, activeNodes: ['x'] },
     {
       id: 'linkNew',
-      descriptionKey: 'step.linkNew',
+      descriptionKey: 'step.linkNew', whyKey: 'why.linkNew',
       connectorVisibility: { 'x-b': true },
       activeNodes: ['x'],
       activeConnectors: ['x-b'],
@@ -58,7 +58,7 @@ export const diagram: DiagramConfig = {
     },
     {
       id: 'relink',
-      descriptionKey: 'step.relink',
+      descriptionKey: 'step.relink', whyKey: 'why.relink',
       connectorVisibility: { 'a-b': false, 'a-x': true },
       activeNodes: ['a'],
       activeConnectors: ['a-x'],
@@ -66,14 +66,14 @@ export const diagram: DiagramConfig = {
     },
     {
       id: 'delete',
-      descriptionKey: 'step.delete',
+      descriptionKey: 'step.delete', whyKey: 'why.delete',
       connectorVisibility: { 'x-b': false, 'x-c': true },
       activeNodes: ['x'],
       activeConnectors: ['x-c'],
       nodeStates: { b: 'down' },
       nodeNotes: { x: 'note.xNext30', b: 'note.unreachable' },
     },
-    { id: 'gone', descriptionKey: 'step.gone', nodeVisibility: { b: false }, activeNodes: ['a', 'x', 'c'] },
-    { id: 'cost', descriptionKey: 'step.cost', activeNodes: ['head'] },
+    { id: 'gone', descriptionKey: 'step.gone', whyKey: 'why.gone', nodeVisibility: { b: false }, activeNodes: ['a', 'x', 'c'] },
+    { id: 'cost', descriptionKey: 'step.cost', whyKey: 'why.cost', activeNodes: ['head'] },
   ],
 };

@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/hashing/en.json' with { type: 'json' };
 import te from '../content/hashing/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/hashing/beginner';
 import { diagram } from '../src/lessons/hashing/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('hash-fn-length').check();
       await page.getByTestId('hash-insert').click();
@@ -27,6 +29,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram hashes a key to a bucket and shows a collision', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const slot1 = page.locator('[data-node="slot1"]');
       await page.getByTestId('ctrl-next').click();
       await expect(page.locator('[data-node="hash"] [data-note]')).toHaveText(CONTENT[lang].strings['note.hashAsha']);

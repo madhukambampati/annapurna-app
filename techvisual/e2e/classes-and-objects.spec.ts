@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/classes-and-objects/en.json' with { type: 'json' };
 import te from '../content/classes-and-objects/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/classes-and-objects/beginner';
 import { diagram } from '../src/lessons/classes-and-objects/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('oop-deposit').click();
       await page.getByTestId('oop-action-withdraw').click();
@@ -27,6 +29,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram reveals objects and the subclass step by step', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       await expect(page.locator('[data-node="account"]')).toBeVisible();
       await expect(page.locator('[data-node="a"]')).toHaveCount(0);
       await expect(page.locator('[data-node="savings"]')).toHaveCount(0);

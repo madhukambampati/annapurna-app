@@ -32,6 +32,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('animation controls work and the diagram shows failure and recovery', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const desc = page.getByTestId('step-description');
       await expect(desc).toHaveText(c.strings['step.intro']);
       await next(page);

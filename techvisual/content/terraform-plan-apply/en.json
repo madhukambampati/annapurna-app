@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Terraform plan and apply",
   "metaDescription": "See how Terraform compares your code with its state and the real cloud, prints a plan of creates, updates and destroys, and applies it safely.",
   "objectives": [
@@ -64,15 +68,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Applying without reading the plan.", "fix": "Read every - and -/+ line. Run plan -out and apply the saved file, and review plans in pull requests." },
-    { "mistake": "Keeping terraform.tfstate on a laptop or committing it to Git.", "fix": "Use a remote backend with encryption and locking. State can contain secrets, so restrict who can read it." },
-    { "mistake": "Fixing production by hand in the console.", "fix": "Change the code and apply. If an emergency change is unavoidable, bring it back into code straight away so the next plan does not revert it." },
-    { "mistake": "Renaming resources or moving them into modules without moved blocks.", "fix": "Add a moved block (or use terraform state mv) so Terraform keeps the existing objects." }
+    {
+      "mistake": "Applying without reading the plan.",
+      "fix": "Read every - and -/+ line. Run plan -out and apply the saved file, and review plans in pull requests."
+    },
+    {
+      "mistake": "Keeping terraform.tfstate on a laptop or committing it to Git.",
+      "fix": "Use a remote backend with encryption and locking. State can contain secrets, so restrict who can read it."
+    },
+    {
+      "mistake": "Fixing production by hand in the console.",
+      "fix": "Change the code and apply. If an emergency change is unavoidable, bring it back into code straight away so the next plan does not revert it."
+    },
+    {
+      "mistake": "Renaming resources or moving them into modules without moved blocks.",
+      "fix": "Add a moved block (or use terraform state mv) so Terraform keeps the existing objects."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "terraform plan says Error acquiring the state lock.", "cause": "Another apply is running, or a previous run crashed and left the lock.", "check": "Ask the team or check CI for a running job; the error shows who holds the lock and when.", "fix": "Wait for the other run. Only if you are sure nothing is running, use terraform force-unlock with the lock id." },
-    { "symptom": "The plan wants to create resources that already exist.", "cause": "State is missing or points to the wrong backend or workspace.", "check": "Run terraform state list and check the backend configuration and workspace name.", "fix": "Point to the correct state, or bring existing objects in with import blocks rather than creating duplicates." },
-    { "symptom": "Every plan shows the same change even after apply.", "cause": "A perpetual diff: the API normalises a value differently from the code, or something outside Terraform keeps changing it.", "check": "Compare the planned value with the value in state.", "fix": "Write the value the way the API returns it, or use lifecycle ignore_changes for attributes managed elsewhere." }
+    {
+      "symptom": "terraform plan says Error acquiring the state lock.",
+      "cause": "Another apply is running, or a previous run crashed and left the lock.",
+      "check": "Ask the team or check CI for a running job; the error shows who holds the lock and when.",
+      "fix": "Wait for the other run. Only if you are sure nothing is running, use terraform force-unlock with the lock id."
+    },
+    {
+      "symptom": "The plan wants to create resources that already exist.",
+      "cause": "State is missing or points to the wrong backend or workspace.",
+      "check": "Run terraform state list and check the backend configuration and workspace name.",
+      "fix": "Point to the correct state, or bring existing objects in with import blocks rather than creating duplicates."
+    },
+    {
+      "symptom": "Every plan shows the same change even after apply.",
+      "cause": "A perpetual diff: the API normalises a value differently from the code, or something outside Terraform keeps changing it.",
+      "check": "Compare the planned value with the value in state.",
+      "fix": "Write the value the way the API returns it, or use lifecycle ignore_changes for attributes managed elsewhere."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -81,19 +112,112 @@
     ]
   },
   "interview": [
-    { "question": "What is Terraform state and why is it needed?", "answer": "State maps resource addresses in code to real object ids in the cloud and stores their last known attributes. Terraform uses it to know which objects it manages, to compute diffs, and to order deletes. Without it, Terraform would try to create everything again." },
-    { "question": "What is the difference between an update in place and a replacement?", "answer": "An update in place changes an attribute through the API on the existing object, like resizing an instance. A replacement destroys and re-creates the object because the attribute cannot be changed on a live object, like an instance's image. The plan marks replacements with -/+ and says which attribute forces it." },
-    { "question": "How do you stop two engineers from applying at the same time?", "answer": "Use a remote backend that supports state locking, such as S3 with a lock file or Terraform Cloud. Apply from one pipeline rather than laptops, so changes are serialised and audited." },
-    { "question": "What is drift and how do you handle it?", "answer": "Drift is a difference between the real infrastructure and state or code, usually from manual changes. A plan with refresh shows it. Either revert it by applying the code, or, if the change was right, update the code to match and apply." },
-    { "question": "How would you rename a resource without downtime?", "answer": "Rename it in code and add a moved block from the old address to the new one, or run terraform state mv. The plan should then show no destroy and create, only the address change." }
+    {
+      "question": "What is Terraform state and why is it needed?",
+      "answer": "State maps resource addresses in code to real object ids in the cloud and stores their last known attributes. Terraform uses it to know which objects it manages, to compute diffs, and to order deletes. Without it, Terraform would try to create everything again."
+    },
+    {
+      "question": "What is the difference between an update in place and a replacement?",
+      "answer": "An update in place changes an attribute through the API on the existing object, like resizing an instance. A replacement destroys and re-creates the object because the attribute cannot be changed on a live object, like an instance's image. The plan marks replacements with -/+ and says which attribute forces it."
+    },
+    {
+      "question": "How do you stop two engineers from applying at the same time?",
+      "answer": "Use a remote backend that supports state locking, such as S3 with a lock file or Terraform Cloud. Apply from one pipeline rather than laptops, so changes are serialised and audited."
+    },
+    {
+      "question": "What is drift and how do you handle it?",
+      "answer": "Drift is a difference between the real infrastructure and state or code, usually from manual changes. A plan with refresh shows it. Either revert it by applying the code, or, if the change was right, update the code to match and apply."
+    },
+    {
+      "question": "How would you rename a resource without downtime?",
+      "answer": "Rename it in code and add a moved block from the old address to the new one, or run terraform state mv. The plan should then show no destroy and create, only the address change."
+    }
   ],
   "quiz": [
-    { "id": "tf-plan", "prompt": "What does terraform plan do?", "options": ["Creates the resources", "Shows what would change to make the real infrastructure match the code", "Deletes the state", "Downloads Terraform"], "correct": [1], "explanation": "Plan refreshes state, compares it with the configuration and prints the actions without changing anything." },
-    { "id": "tf-replace", "prompt": "A plan line starts with -/+. What will happen to that resource?", "options": ["It is updated in place", "It is destroyed and re-created", "Nothing", "It is only read"], "correct": [1], "explanation": "-/+ means replace: the resource is destroyed and created again, which can mean downtime or data loss." },
-    { "id": "tf-state", "prompt": "Why should state be stored remotely with locking?", "options": ["It makes plans faster", "So the team shares one source of truth and two applies cannot run at once", "Terraform requires the cloud", "To hide the code"], "correct": [1], "explanation": "Shared remote state avoids lost or diverging copies, and locking prevents concurrent applies that corrupt state." },
-    { "id": "tf-rename", "prompt": "You rename aws_instance.web to aws_instance.app. What prevents the servers from being destroyed?", "options": ["Nothing can", "A moved block", "terraform fmt", "A larger instance type"], "correct": [1], "explanation": "A moved block records that the new address is the same object as the old one." },
-    { "id": "tf-drift", "prompt": "Someone changes a server's type in the console. What does the next plan do by default?", "options": ["Ignores it", "Plans to change it back to what the code says", "Deletes the server", "Fails"], "correct": [1], "explanation": "Refresh sees the real value, and the plan proposes to make it match the code again." },
-    { "id": "tf-saved", "prompt": "Why apply a saved plan file?", "options": ["It is shorter to type", "To apply exactly what was reviewed", "It skips the provider", "It disables locking"], "correct": [1], "explanation": "A saved plan cannot change between review and apply; if state changed meanwhile, Terraform refuses to apply it." }
+    {
+      "id": "tf-plan",
+      "prompt": "What does terraform plan do?",
+      "options": [
+        "Creates the resources",
+        "Shows what would change to make the real infrastructure match the code",
+        "Deletes the state",
+        "Downloads Terraform"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Plan refreshes state, compares it with the configuration and prints the actions without changing anything."
+    },
+    {
+      "id": "tf-replace",
+      "prompt": "A plan line starts with -/+. What will happen to that resource?",
+      "options": [
+        "It is updated in place",
+        "It is destroyed and re-created",
+        "Nothing",
+        "It is only read"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "-/+ means replace: the resource is destroyed and created again, which can mean downtime or data loss."
+    },
+    {
+      "id": "tf-state",
+      "prompt": "Why should state be stored remotely with locking?",
+      "options": [
+        "It makes plans faster",
+        "So the team shares one source of truth and two applies cannot run at once",
+        "Terraform requires the cloud",
+        "To hide the code"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Shared remote state avoids lost or diverging copies, and locking prevents concurrent applies that corrupt state."
+    },
+    {
+      "id": "tf-rename",
+      "prompt": "You rename aws_instance.web to aws_instance.app. What prevents the servers from being destroyed?",
+      "options": [
+        "Nothing can",
+        "A moved block",
+        "terraform fmt",
+        "A larger instance type"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A moved block records that the new address is the same object as the old one."
+    },
+    {
+      "id": "tf-drift",
+      "prompt": "Someone changes a server's type in the console. What does the next plan do by default?",
+      "options": [
+        "Ignores it",
+        "Plans to change it back to what the code says",
+        "Deletes the server",
+        "Fails"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Refresh sees the real value, and the plan proposes to make it match the code again."
+    },
+    {
+      "id": "tf-saved",
+      "prompt": "Why apply a saved plan file?",
+      "options": [
+        "It is shorter to type",
+        "To apply exactly what was reviewed",
+        "It skips the provider",
+        "It disables locking"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A saved plan cannot change between review and apply; if state changed meanwhile, Terraform refuses to apply it."
+    }
   ],
   "assignment": {
     "task": "Practise the plan and apply workflow on something free and local.",
@@ -117,14 +241,32 @@
     "Review saved plans in pull requests, apply from a pipeline, and fix drift in code."
   ],
   "simplifications": [
-    { "simplified": "Two servers with three attributes, and one rule for which changes replace them.", "reality": "Each provider defines per attribute whether a change updates or replaces, resources depend on each other in a graph, and real plans often include data sources, modules and many resource types." },
-    { "simplified": "Concurrent applies either lock or race.", "reality": "Backends differ in how locking works, and long-running applies, crashed runs and manual force-unlock bring their own failure modes." }
+    {
+      "simplified": "Two servers with three attributes, and one rule for which changes replace them.",
+      "reality": "Each provider defines per attribute whether a change updates or replaces, resources depend on each other in a graph, and real plans often include data sources, modules and many resource types."
+    },
+    {
+      "simplified": "Concurrent applies either lock or race.",
+      "reality": "Backends differ in how locking works, and long-running applies, crashed runs and manual force-unlock bring their own failure modes."
+    }
   ],
   "references": [
-    { "title": "Terraform documentation: the core workflow", "url": "https://developer.hashicorp.com/terraform/intro/core-workflow" },
-    { "title": "Terraform documentation: state", "url": "https://developer.hashicorp.com/terraform/language/state" },
-    { "title": "Terraform documentation: refactoring with moved blocks", "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring" },
-    { "title": "OpenTofu documentation", "url": "https://opentofu.org/docs/" }
+    {
+      "title": "Terraform documentation: the core workflow",
+      "url": "https://developer.hashicorp.com/terraform/intro/core-workflow"
+    },
+    {
+      "title": "Terraform documentation: state",
+      "url": "https://developer.hashicorp.com/terraform/language/state"
+    },
+    {
+      "title": "Terraform documentation: refactoring with moved blocks",
+      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+    },
+    {
+      "title": "OpenTofu documentation",
+      "url": "https://opentofu.org/docs/"
+    }
   ],
   "strings": {
     "node.eng": "engineer",
@@ -207,6 +349,45 @@
     "break.event.locked": "The second apply waits: Error acquiring the state lock. Changes are applied one at a time.",
     "break.event.race": "Both applies read the same state and both write it back; the last write wins and the other's changes vanish from state.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.write": "Code describes the desired end state, not the steps.",
+    "why.init": "Providers and the backend must be ready before any plan.",
+    "why.state": "State maps code to real resource ids.",
+    "why.refresh": "Refreshing reads what really exists right now.",
+    "why.diff": "The plan is the exact difference, reviewed before anything changes.",
+    "why.approve": "A human check before apply catches surprises like unexpected destroys.",
+    "why.apply": "Apply makes only the planned changes.",
+    "why.save": "Saving state keeps the next plan accurate.",
+    "why.drift": "Manual changes make code, state and reality disagree.",
+    "why.detect": "Every plan is a chance to spot drift.",
+    "why.fix": "Either revert the manual change, or make the code match it.",
+    "b.node.drawing": "Drawing",
+    "b.n1": "3 windows",
+    "b.node.inv": "Site inventory",
+    "b.n2": "2 windows",
+    "b.node.crew": "Building crew",
+    "b.node.house": "House",
+    "b.s1": "changed by hand",
+    "b.node.you": "You",
+    "b.intro": "Think of an architect's drawing, an inventory of what was built, and a crew that checks the site and writes a work order for you to sign.",
+    "b.step.0": "The drawing now says the house should have three windows.",
+    "b.why.0": "The drawing is what you want. In Terraform this is your code.",
+    "b.step.1": "The crew reads the drawing and the inventory, which says two windows were built last time.",
+    "b.why.1": "The inventory remembers what was built. In Terraform this is the state.",
+    "b.p1": "3 windows",
+    "b.p2": "2 windows",
+    "b.step.2": "The crew walks the site to check: two windows, as recorded.",
+    "b.why.2": "Checking the real house catches changes nobody wrote down.",
+    "b.p3": "check",
+    "b.step.3": "The crew writes a work order: add one window. You read it and sign before any work starts.",
+    "b.why.3": "Seeing the exact changes first is the point of a plan.",
+    "b.p4": "add 1 window",
+    "b.n3": "signed",
+    "b.step.4": "The crew adds the window and updates the inventory.",
+    "b.why.4": "The inventory must match reality, or the next plan will be wrong.",
+    "b.p5": "build",
+    "b.p6": "now 3",
+    "b.step.5": "Later someone bricks up a window without telling anyone. The next site walk spots the difference.",
+    "b.why.5": "A change made outside the plan is called drift."
   }
 }

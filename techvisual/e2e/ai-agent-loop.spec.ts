@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lessonUrl } from './urls';
 import en from '../content/ai-agent-loop/en.json' with { type: 'json' };
+import { beginner } from '../src/lessons/ai-agent-loop/beginner';
 import { diagram } from '../src/lessons/ai-agent-loop/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -11,6 +12,7 @@ standardLessonTests({
   lang: 'en',
   content: en,
   diagram,
+  beginner,
   interact: async (page) => {
     await page.getByTestId('agent-tool-calendar').uncheck();
     await page.getByTestId('agent-weather').click();
@@ -24,6 +26,7 @@ test.describe(`${ID} panels`, () => {
   });
 
   test('diagram calls two tools before answering', async ({ page }) => {
+    await page.getByTestId('view-technical').click();
     for (let i = 0; i < 3; i++) await page.getByTestId('ctrl-next').click();
     await expect(page.locator('[data-node="weather"] [data-note]')).toHaveText(en.strings['note.weatherResult']);
     for (let i = 0; i < 3; i++) await page.getByTestId('ctrl-next').click();

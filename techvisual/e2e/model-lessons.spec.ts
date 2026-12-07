@@ -34,6 +34,7 @@ for (const lesson of MODEL_LESSONS) {
     lang: 'en',
     content: lesson.content,
     diagram: lesson.diagram,
+    beginner: lesson.beginner,
     interact: async (page) => {
       for (const m of lesson.panels) {
         const ch = statusChange(m);

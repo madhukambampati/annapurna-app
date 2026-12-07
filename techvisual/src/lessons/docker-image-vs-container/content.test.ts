@@ -1,11 +1,12 @@
 import en from '../../../content/docker-image-vs-container/en.json';
 import te from '../../../content/docker-image-vs-container/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'docker-image-vs-container',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

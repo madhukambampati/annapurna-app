@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/stack-and-queue/en.json' with { type: 'json' };
 import te from '../content/stack-and-queue/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/stack-and-queue/beginner';
 import { diagram } from '../src/lessons/stack-and-queue/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('sq-add').click();
       await page.getByTestId('cs-call').click();
@@ -27,6 +29,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram pushes and pops call frames, then serves a queue from the front', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const next = page.getByTestId('ctrl-next');
       await expect(page.locator('[data-node="f2"]')).toHaveCount(0);
       await next.click();

@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/open-a-website/en.json' with { type: 'json' };
 import te from '../content/open-a-website/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/open-a-website/beginner';
 import { diagram } from '../src/lessons/open-a-website/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -16,6 +17,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: c,
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('fault-serverDown').check();
       await page.getByTestId('break-load').click();

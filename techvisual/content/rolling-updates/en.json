@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Rolling updates and rollbacks",
   "metaDescription": "Watch a Kubernetes Deployment replace pods wave by wave, tune maxSurge and maxUnavailable, and roll back a bad release before users notice.",
   "objectives": [
@@ -58,15 +62,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Deploying the :latest tag.", "fix": "Use immutable tags or digests. With :latest the template may not change, so no rollout happens, and you cannot tell which version runs." },
-    { "mistake": "No readiness probe.", "fix": "Without it, pods count as ready as soon as they start, so a broken version replaces the working one." },
-    { "mistake": "maxUnavailable too high for the traffic.", "fix": "Check that the remaining pods can carry peak load; prefer surge when capacity matters." },
-    { "mistake": "Database changes that the old version cannot handle.", "fix": "During a rollout both versions run at once. Make schema changes backward compatible (expand, migrate, then contract)." }
+    {
+      "mistake": "Deploying the :latest tag.",
+      "fix": "Use immutable tags or digests. With :latest the template may not change, so no rollout happens, and you cannot tell which version runs."
+    },
+    {
+      "mistake": "No readiness probe.",
+      "fix": "Without it, pods count as ready as soon as they start, so a broken version replaces the working one."
+    },
+    {
+      "mistake": "maxUnavailable too high for the traffic.",
+      "fix": "Check that the remaining pods can carry peak load; prefer surge when capacity matters."
+    },
+    {
+      "mistake": "Database changes that the old version cannot handle.",
+      "fix": "During a rollout both versions run at once. Make schema changes backward compatible (expand, migrate, then contract)."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "kubectl rollout status hangs and then reports ProgressDeadlineExceeded.", "cause": "New pods never become ready: crash, failing readiness probe, or image pull error.", "check": "kubectl get pods for the new ReplicaSet; describe one and read its events and logs.", "fix": "Roll back with kubectl rollout undo, then fix the image or probe." },
-    { "symptom": "Error rate rises during every rollout, then recovers.", "cause": "Pods receive traffic before they are warm, or old pods are killed while handling requests.", "check": "Compare readiness timing with start-up time; check terminationGracePeriodSeconds and preStop behaviour.", "fix": "Make readiness reflect real readiness, add minReadySeconds, and handle SIGTERM gracefully." },
-    { "symptom": "Changing a ConfigMap did not roll out new pods.", "cause": "Only a change to the pod template triggers a rollout.", "check": "kubectl rollout history shows no new revision.", "fix": "Reference the ConfigMap by a versioned name or a checksum annotation in the template, or run kubectl rollout restart." }
+    {
+      "symptom": "kubectl rollout status hangs and then reports ProgressDeadlineExceeded.",
+      "cause": "New pods never become ready: crash, failing readiness probe, or image pull error.",
+      "check": "kubectl get pods for the new ReplicaSet; describe one and read its events and logs.",
+      "fix": "Roll back with kubectl rollout undo, then fix the image or probe."
+    },
+    {
+      "symptom": "Error rate rises during every rollout, then recovers.",
+      "cause": "Pods receive traffic before they are warm, or old pods are killed while handling requests.",
+      "check": "Compare readiness timing with start-up time; check terminationGracePeriodSeconds and preStop behaviour.",
+      "fix": "Make readiness reflect real readiness, add minReadySeconds, and handle SIGTERM gracefully."
+    },
+    {
+      "symptom": "Changing a ConfigMap did not roll out new pods.",
+      "cause": "Only a change to the pod template triggers a rollout.",
+      "check": "kubectl rollout history shows no new revision.",
+      "fix": "Reference the ConfigMap by a versioned name or a checksum annotation in the template, or run kubectl rollout restart."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -75,18 +106,98 @@
     ]
   },
   "interview": [
-    { "question": "How does a Kubernetes rolling update work?", "answer": "Changing the pod template creates a new ReplicaSet. The Deployment scales it up and the old ReplicaSet down step by step, within maxSurge and maxUnavailable, counting new pods only when they are ready." },
-    { "question": "What do maxSurge and maxUnavailable mean?", "answer": "maxSurge is how many pods above the desired count may exist during the rollout; maxUnavailable is how many below it may be unavailable. Surge 1 / unavailable 0 keeps full capacity at the cost of one extra pod." },
-    { "question": "What happens if the new version crashes on start?", "answer": "Its pods never pass readiness, so the rollout stops after the first new pods while old pods keep serving. After progressDeadlineSeconds the Deployment reports failure; you roll back or fix forward." },
-    { "question": "How do you roll back a Deployment?", "answer": "kubectl rollout undo deployment/name, optionally with --to-revision. It scales the previous ReplicaSet back up using the same strategy. In GitOps setups you revert the commit instead." },
-    { "question": "Which problems can a rolling update not catch on its own?", "answer": "A version that starts and passes probes but returns wrong results or errors. Catching it needs monitoring, automated canary analysis or smoke tests, and a fast rollback." }
+    {
+      "question": "How does a Kubernetes rolling update work?",
+      "answer": "Changing the pod template creates a new ReplicaSet. The Deployment scales it up and the old ReplicaSet down step by step, within maxSurge and maxUnavailable, counting new pods only when they are ready."
+    },
+    {
+      "question": "What do maxSurge and maxUnavailable mean?",
+      "answer": "maxSurge is how many pods above the desired count may exist during the rollout; maxUnavailable is how many below it may be unavailable. Surge 1 / unavailable 0 keeps full capacity at the cost of one extra pod."
+    },
+    {
+      "question": "What happens if the new version crashes on start?",
+      "answer": "Its pods never pass readiness, so the rollout stops after the first new pods while old pods keep serving. After progressDeadlineSeconds the Deployment reports failure; you roll back or fix forward."
+    },
+    {
+      "question": "How do you roll back a Deployment?",
+      "answer": "kubectl rollout undo deployment/name, optionally with --to-revision. It scales the previous ReplicaSet back up using the same strategy. In GitOps setups you revert the commit instead."
+    },
+    {
+      "question": "Which problems can a rolling update not catch on its own?",
+      "answer": "A version that starts and passes probes but returns wrong results or errors. Catching it needs monitoring, automated canary analysis or smoke tests, and a fast rollback."
+    }
   ],
   "quiz": [
-    { "id": "roll-rs", "prompt": "What does a Deployment create when you change its image?", "options": ["A new Service", "A new ReplicaSet", "A new namespace", "A new node"], "correct": [1], "explanation": "Each template version has its own ReplicaSet; the Deployment shifts replicas between them." },
-    { "id": "roll-safe", "prompt": "Which setting keeps full serving capacity throughout the rollout?", "options": ["maxUnavailable: 0 with maxSurge: 1", "maxUnavailable: 4", "maxSurge: 0 with maxUnavailable: 2", "Both zero"], "correct": [0], "explanation": "No pod is removed until a new one is ready, so available pods never drop below the desired count." },
-    { "id": "roll-zero", "prompt": "Why can maxSurge and maxUnavailable not both be zero?", "options": ["It is too fast", "The rollout could never add or remove a pod", "It costs more", "It disables probes"], "correct": [1], "explanation": "With no extra pods and no missing pods allowed, nothing can change." },
-    { "id": "roll-ready", "prompt": "What makes a crashing release stop instead of replacing every pod?", "options": ["The Service", "The readiness probe", "The image tag", "The namespace"], "correct": [1], "explanation": "New pods must be ready to count as available; crashing pods never are, so old pods are not removed." },
-    { "id": "roll-undo", "prompt": "Which command returns to the previous version?", "options": ["kubectl delete deployment", "kubectl rollout undo deployment/api", "kubectl scale --replicas=0", "kubectl apply --force"], "correct": [1], "explanation": "rollout undo scales the previous ReplicaSet back up." }
+    {
+      "id": "roll-rs",
+      "prompt": "What does a Deployment create when you change its image?",
+      "options": [
+        "A new Service",
+        "A new ReplicaSet",
+        "A new namespace",
+        "A new node"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Each template version has its own ReplicaSet; the Deployment shifts replicas between them."
+    },
+    {
+      "id": "roll-safe",
+      "prompt": "Which setting keeps full serving capacity throughout the rollout?",
+      "options": [
+        "maxUnavailable: 0 with maxSurge: 1",
+        "maxUnavailable: 4",
+        "maxSurge: 0 with maxUnavailable: 2",
+        "Both zero"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "No pod is removed until a new one is ready, so available pods never drop below the desired count."
+    },
+    {
+      "id": "roll-zero",
+      "prompt": "Why can maxSurge and maxUnavailable not both be zero?",
+      "options": [
+        "It is too fast",
+        "The rollout could never add or remove a pod",
+        "It costs more",
+        "It disables probes"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "With no extra pods and no missing pods allowed, nothing can change."
+    },
+    {
+      "id": "roll-ready",
+      "prompt": "What makes a crashing release stop instead of replacing every pod?",
+      "options": [
+        "The Service",
+        "The readiness probe",
+        "The image tag",
+        "The namespace"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "New pods must be ready to count as available; crashing pods never are, so old pods are not removed."
+    },
+    {
+      "id": "roll-undo",
+      "prompt": "Which command returns to the previous version?",
+      "options": [
+        "kubectl delete deployment",
+        "kubectl rollout undo deployment/api",
+        "kubectl scale --replicas=0",
+        "kubectl apply --force"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "rollout undo scales the previous ReplicaSet back up."
+    }
   ],
   "assignment": {
     "task": "Roll out, break and roll back a Deployment on a local cluster.",
@@ -110,13 +221,28 @@
     "Errors that pass probes need monitoring and kubectl rollout undo."
   ],
   "simplifications": [
-    { "simplified": "Pods start and become ready in one wave each.", "reality": "Pods become ready at different times, and the controller reacts continuously; minReadySeconds, start-up time and percentages for maxSurge and maxUnavailable all change the pace." },
-    { "simplified": "Three kinds of release: good, crashing or erroring.", "reality": "Real regressions are often partial, such as slower responses or errors for some users, which is why teams use canaries with metrics analysis." }
+    {
+      "simplified": "Pods start and become ready in one wave each.",
+      "reality": "Pods become ready at different times, and the controller reacts continuously; minReadySeconds, start-up time and percentages for maxSurge and maxUnavailable all change the pace."
+    },
+    {
+      "simplified": "Three kinds of release: good, crashing or erroring.",
+      "reality": "Real regressions are often partial, such as slower responses or errors for some users, which is why teams use canaries with metrics analysis."
+    }
   ],
   "references": [
-    { "title": "Kubernetes documentation: Deployments", "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" },
-    { "title": "Kubernetes documentation: Performing a rolling update", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/" },
-    { "title": "kubectl rollout reference", "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/" }
+    {
+      "title": "Kubernetes documentation: Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "title": "Kubernetes documentation: Performing a rolling update",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/"
+    },
+    {
+      "title": "kubectl rollout reference",
+      "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/"
+    }
   ],
   "strings": {
     "node.dep": "Deployment",
@@ -181,6 +307,40 @@
     "break.event.errors": "Users get errors: the problem is in the logic, which probes do not test.",
     "break.event.undo": "kubectl rollout undo scales the previous ReplicaSet back up and the new one down.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.steady": "A Deployment manages pods through a ReplicaSet for each version.",
+    "why.change": "Changing the pod template creates a new ReplicaSet; the old one is kept.",
+    "why.surge": "maxSurge adds a new pod before removing an old one.",
+    "why.ready1": "Only ready pods get traffic, so users never hit a pod that is still starting.",
+    "why.down1": "maxUnavailable decides how many old pods may go at once.",
+    "why.repeat": "Both versions serve during the rollout, so they must be compatible.",
+    "why.done": "The old ReplicaSet at zero makes a rollback fast.",
+    "why.bad": "Probes check health, not correctness; monitoring catches wrong behaviour.",
+    "why.undo": "Rollback is just another rolling update, in reverse.",
+    "why.restored": "Users are back on the working version while the fix is made.",
+    "b.node.old": "Old-tyre buses",
+    "b.n1": "4 buses",
+    "b.node.pass": "Passengers",
+    "b.n2": "always served",
+    "b.node.new": "New-tyre buses",
+    "b.n3": "0 buses",
+    "b.s1": "faulty tyres",
+    "b.intro": "Think of changing the tyres on a city bus fleet without cancelling any trips: one bus at a time.",
+    "b.step.0": "Four buses with old tyres carry passengers.",
+    "b.why.0": "The service must keep running the whole time.",
+    "b.p1": "trips",
+    "b.step.1": "One spare bus with new tyres joins the road first.",
+    "b.why.1": "Adding before removing means there are never too few buses.",
+    "b.n4": "1 bus",
+    "b.step.2": "Now one old bus can go to the depot. There are still four buses on the road.",
+    "b.why.2": "Only swap once the new bus is actually running.",
+    "b.n5": "3 buses",
+    "b.step.3": "Repeat, one bus at a time, until every bus has new tyres. The old buses wait in the depot.",
+    "b.why.3": "Small steps keep the risk small, and old buses stay ready.",
+    "b.n6": "0 on the road",
+    "b.step.4": "The new tyres turn out to be faulty.",
+    "b.why.4": "Some problems only show in real service.",
+    "b.step.5": "The old buses go back on the road, one at a time, and the faulty ones come off.",
+    "b.why.5": "Keeping the old version ready makes rolling back quick. This is a rollback."
   }
 }

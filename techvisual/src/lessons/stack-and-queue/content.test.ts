@@ -1,11 +1,12 @@
 import en from '../../../content/stack-and-queue/en.json';
 import te from '../../../content/stack-and-queue/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'stack-and-queue',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

@@ -1,6 +1,7 @@
 import en from '../../../content/open-a-website/en.json';
 import te from '../../../content/open-a-website/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 const stages = ['dns', 'tcp', 'tls', 'http'];
@@ -8,7 +9,7 @@ const outcomes = ['loaded', 'loadedSlowly', 'dnsError', 'connectionError', 'cert
 
 lessonContentSuite({
   id: 'open-a-website',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

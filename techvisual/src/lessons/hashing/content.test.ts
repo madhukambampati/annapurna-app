@@ -1,11 +1,12 @@
 import en from '../../../content/hashing/en.json';
 import te from '../../../content/hashing/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'hashing',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

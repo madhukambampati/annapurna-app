@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "HTTP methods, status codes and headers",
   "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
   "objectives": [
@@ -59,16 +63,46 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Returning 200 with { \"error\": \"…\" } in the body.", "fix": "Use the status code that describes the outcome; clients, monitoring and caches rely on it." },
-    { "mistake": "Returning 500 for invalid input.", "fix": "Validate input and return 400 or 422 with a clear message; 5xx means the server is broken." },
-    { "mistake": "Confusing 401 and 403.", "fix": "401 when credentials are missing or invalid; 403 when the user is known but not allowed." },
-    { "mistake": "Tests that only check the body.", "fix": "Assert status and key headers too; many bugs are visible only there." },
-    { "mistake": "Retrying POST requests automatically.", "fix": "Retry only idempotent requests, or use idempotency keys (see the retries lesson)." }
+    {
+      "mistake": "Returning 200 with { \"error\": \"…\" } in the body.",
+      "fix": "Use the status code that describes the outcome; clients, monitoring and caches rely on it."
+    },
+    {
+      "mistake": "Returning 500 for invalid input.",
+      "fix": "Validate input and return 400 or 422 with a clear message; 5xx means the server is broken."
+    },
+    {
+      "mistake": "Confusing 401 and 403.",
+      "fix": "401 when credentials are missing or invalid; 403 when the user is known but not allowed."
+    },
+    {
+      "mistake": "Tests that only check the body.",
+      "fix": "Assert status and key headers too; many bugs are visible only there."
+    },
+    {
+      "mistake": "Retrying POST requests automatically.",
+      "fix": "Retry only idempotent requests, or use idempotency keys (see the retries lesson)."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "The API works in Postman but the web page gets a CORS error.", "cause": "The response lacks Access-Control-Allow-Origin for the page's origin, so the browser blocks it.", "check": "Browser dev tools, Network tab: the response headers and any preflight OPTIONS request.", "fix": "Configure the API to allow the front-end's origin and the needed methods and headers." },
-    { "symptom": "Users sometimes see someone else's data.", "cause": "A shared cache or CDN stored a personal response because of Cache-Control: public or missing headers.", "check": "Inspect Cache-Control, Vary and any cache status headers on personal endpoints.", "fix": "Send Cache-Control: private or no-store for personal data and purge the cache." },
-    { "symptom": "The client fails to parse a successful response.", "cause": "Wrong Content-Type, or an HTML error page from a proxy instead of JSON.", "check": "curl -i the same request and look at Content-Type and the first bytes of the body.", "fix": "Return the correct Content-Type; make proxies return JSON errors for API paths." }
+    {
+      "symptom": "The API works in Postman but the web page gets a CORS error.",
+      "cause": "The response lacks Access-Control-Allow-Origin for the page's origin, so the browser blocks it.",
+      "check": "Browser dev tools, Network tab: the response headers and any preflight OPTIONS request.",
+      "fix": "Configure the API to allow the front-end's origin and the needed methods and headers."
+    },
+    {
+      "symptom": "Users sometimes see someone else's data.",
+      "cause": "A shared cache or CDN stored a personal response because of Cache-Control: public or missing headers.",
+      "check": "Inspect Cache-Control, Vary and any cache status headers on personal endpoints.",
+      "fix": "Send Cache-Control: private or no-store for personal data and purge the cache."
+    },
+    {
+      "symptom": "The client fails to parse a successful response.",
+      "cause": "Wrong Content-Type, or an HTML error page from a proxy instead of JSON.",
+      "check": "curl -i the same request and look at Content-Type and the first bytes of the body.",
+      "fix": "Return the correct Content-Type; make proxies return JSON errors for API paths."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -77,19 +111,112 @@
     ]
   },
   "interview": [
-    { "question": "What is the difference between PUT and PATCH?", "answer": "PUT replaces the whole resource with the representation sent, and is idempotent. PATCH applies a partial change; it is not guaranteed to be idempotent, for example an 'increment by one' patch." },
-    { "question": "What is the difference between 401 and 403?", "answer": "401 means the request is not authenticated: credentials are missing, expired or invalid. 403 means the server knows who you are but you are not allowed to do this." },
-    { "question": "Which methods are safe and which are idempotent?", "answer": "Safe methods do not change state: GET, HEAD, OPTIONS. Idempotent methods have the same effect however many times they are repeated: the safe ones plus PUT and DELETE. POST is neither, and PATCH is usually not idempotent." },
-    { "question": "What would you check in an API response besides the body?", "answer": "The exact status code, Content-Type, caching headers on personal data, Location after a create, Retry-After on 429 or 503, CORS headers for browser clients, and security headers. Also response time." },
-    { "question": "An API returns 500 when a field is missing. Is that a bug?", "answer": "Yes. Missing or invalid input is a client error and should return 400 or 422 with a helpful message. 500 means unhandled server failure, and it hides the real problem from the client." }
+    {
+      "question": "What is the difference between PUT and PATCH?",
+      "answer": "PUT replaces the whole resource with the representation sent, and is idempotent. PATCH applies a partial change; it is not guaranteed to be idempotent, for example an 'increment by one' patch."
+    },
+    {
+      "question": "What is the difference between 401 and 403?",
+      "answer": "401 means the request is not authenticated: credentials are missing, expired or invalid. 403 means the server knows who you are but you are not allowed to do this."
+    },
+    {
+      "question": "Which methods are safe and which are idempotent?",
+      "answer": "Safe methods do not change state: GET, HEAD, OPTIONS. Idempotent methods have the same effect however many times they are repeated: the safe ones plus PUT and DELETE. POST is neither, and PATCH is usually not idempotent."
+    },
+    {
+      "question": "What would you check in an API response besides the body?",
+      "answer": "The exact status code, Content-Type, caching headers on personal data, Location after a create, Retry-After on 429 or 503, CORS headers for browser clients, and security headers. Also response time."
+    },
+    {
+      "question": "An API returns 500 when a field is missing. Is that a bug?",
+      "answer": "Yes. Missing or invalid input is a client error and should return 400 or 422 with a helpful message. 500 means unhandled server failure, and it hides the real problem from the client."
+    }
   ],
   "quiz": [
-    { "id": "http-201", "prompt": "Which status should a successful POST that creates an order return?", "options": ["200 OK", "201 Created with a Location header", "204 No Content", "302 Found"], "correct": [1], "explanation": "201 says a resource was created, and Location says where." },
-    { "id": "http-idem", "prompt": "Which method is idempotent?", "options": ["POST", "PUT", "Both", "Neither"], "correct": [1], "explanation": "Repeating a PUT leaves the resource in the same state; repeating a POST can create duplicates." },
-    { "id": "http-401", "prompt": "A request has no Authorization header for a protected endpoint. Which status fits?", "options": ["403", "401", "404", "500"], "correct": [1], "explanation": "401: the request is not authenticated." },
-    { "id": "http-5xx", "prompt": "What does a 5xx status mean?", "options": ["The client sent a bad request", "The server failed to handle a valid request", "Success", "Redirect"], "correct": [1], "explanation": "5xx codes are server-side failures." },
-    { "id": "http-retry", "prompt": "A GET returns 503 with Retry-After: 10. What should the client do?", "options": ["Give up", "Retry after about 10 seconds", "Retry immediately in a loop", "Switch to POST"], "correct": [1], "explanation": "GET is idempotent and the server said when to come back." },
-    { "id": "http-cors", "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?", "options": ["The browser is broken", "The server's response is missing CORS headers for that origin", "The status code", "The request body"], "correct": [1], "explanation": "CORS is enforced by browsers based on response headers." }
+    {
+      "id": "http-201",
+      "prompt": "Which status should a successful POST that creates an order return?",
+      "options": [
+        "200 OK",
+        "201 Created with a Location header",
+        "204 No Content",
+        "302 Found"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "201 says a resource was created, and Location says where."
+    },
+    {
+      "id": "http-idem",
+      "prompt": "Which method is idempotent?",
+      "options": [
+        "POST",
+        "PUT",
+        "Both",
+        "Neither"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Repeating a PUT leaves the resource in the same state; repeating a POST can create duplicates."
+    },
+    {
+      "id": "http-401",
+      "prompt": "A request has no Authorization header for a protected endpoint. Which status fits?",
+      "options": [
+        "403",
+        "401",
+        "404",
+        "500"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "401: the request is not authenticated."
+    },
+    {
+      "id": "http-5xx",
+      "prompt": "What does a 5xx status mean?",
+      "options": [
+        "The client sent a bad request",
+        "The server failed to handle a valid request",
+        "Success",
+        "Redirect"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "5xx codes are server-side failures."
+    },
+    {
+      "id": "http-retry",
+      "prompt": "A GET returns 503 with Retry-After: 10. What should the client do?",
+      "options": [
+        "Give up",
+        "Retry after about 10 seconds",
+        "Retry immediately in a loop",
+        "Switch to POST"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "GET is idempotent and the server said when to come back."
+    },
+    {
+      "id": "http-cors",
+      "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?",
+      "options": [
+        "The browser is broken",
+        "The server's response is missing CORS headers for that origin",
+        "The status code",
+        "The request body"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "CORS is enforced by browsers based on response headers."
+    }
   ],
   "assignment": {
     "task": "Explore and test a public API's status codes.",
@@ -113,14 +240,32 @@
     "Good API tests assert status, headers and body."
   ],
   "simplifications": [
-    { "simplified": "One API with one correct code per situation.", "reality": "APIs make reasonable but different choices (for example 404 instead of 403 to hide existence, or 400 instead of 422); what matters is consistency and documentation." },
-    { "simplified": "A handful of headers.", "reality": "Real responses carry many more: security headers, tracing ids, rate-limit counters, compression and conditional-request headers." }
+    {
+      "simplified": "One API with one correct code per situation.",
+      "reality": "APIs make reasonable but different choices (for example 404 instead of 403 to hide existence, or 400 instead of 422); what matters is consistency and documentation."
+    },
+    {
+      "simplified": "A handful of headers.",
+      "reality": "Real responses carry many more: security headers, tracing ids, rate-limit counters, compression and conditional-request headers."
+    }
   ],
   "references": [
-    { "title": "MDN: HTTP request methods", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods" },
-    { "title": "MDN: HTTP response status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" },
-    { "title": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/rfc9110" },
-    { "title": "MDN: Cross-Origin Resource Sharing (CORS)", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" }
+    {
+      "title": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods"
+    },
+    {
+      "title": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+    },
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110"
+    },
+    {
+      "title": "MDN: Cross-Origin Resource Sharing (CORS)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
+    }
   ],
   "strings": {
     "node.client": "client",
@@ -208,6 +353,43 @@
     "break.event.cors": "The browser blocks the response: 'No Access-Control-Allow-Origin header is present'.",
     "break.event.contentType": "The client's JSON parser is skipped or fails; it shows an empty page.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.get": "GET is safe: it only reads, so clients and caches can repeat it freely.",
+    "why.ok": "Headers describe the body and how it may be cached.",
+    "why.missing": "4xx means the request was wrong, so retrying it unchanged will not help.",
+    "why.post": "WWW-Authenticate tells the client how to authenticate.",
+    "why.token": "The same request with credentials gets past the auth check.",
+    "why.created": "Location tells the client where the new resource lives.",
+    "why.invalid": "422 separates \"valid JSON, invalid values\" from \"broken JSON\" (400).",
+    "why.busy": "5xx with Retry-After tells clients a retry later may succeed.",
+    "b.node.reader": "Reader",
+    "b.node.lib": "Librarian",
+    "b.s1": "closing soon",
+    "b.node.shelf": "Shelves",
+    "b.n1": "book 42",
+    "b.intro": "Think of a library desk. You ask in a few standard ways, and the librarian answers with short, standard replies.",
+    "b.step.0": "\"May I see book 42?\" Asking changes nothing in the library. This is like GET.",
+    "b.why.0": "Asking to read must never change anything.",
+    "b.p1": "may I see 42?",
+    "b.step.1": "\"Here it is.\" The answer is like 200 OK.",
+    "b.why.1": "A short standard reply says what happened before you look at the details.",
+    "b.p2": "book 42",
+    "b.n2": "reply: 200",
+    "b.step.2": "\"May I see book 99?\" \"We don't have that.\" Like 404 Not Found.",
+    "b.why.2": "\"Not found\" is a normal answer, not a broken library.",
+    "b.p3": "not here",
+    "b.n3": "reply: 404",
+    "b.step.3": "\"Please add this new book.\" \"Show me your library card first.\" Like 401.",
+    "b.why.3": "Changing things needs proof of who you are.",
+    "b.p4": "add a book",
+    "b.n4": "reply: 401",
+    "b.step.4": "With the card shown, the book is added: \"Done, it's on shelf 1043.\" Like 201 Created, with a location.",
+    "b.why.4": "Adding something new is like POST. The reply tells you where it went.",
+    "b.p5": "new book",
+    "b.n5": "reply: 201",
+    "b.n6": "book 1043 added",
+    "b.step.5": "Just before closing: \"Come back in ten minutes.\" Like 503 with Retry-After.",
+    "b.why.5": "\"Try later\" tells you a retry is safe and when.",
+    "b.n7": "reply: 503, retry later"
   }
 }

@@ -27,6 +27,11 @@ describe('step facts', () => {
     expect(f.why).toBe('Because it needs the page.');
     expect(f.next).toBe('The server answers.');
   });
+  it('a state change and a note change on one node are one line', () => {
+    const c: DiagramConfig = { ...config, steps: [{ ...config.steps[1]!, nodeNotes: { s: 'crashed', c: 'waiting' } }] };
+    const f = stepFacts(c, resolveFrame(c, 0), (k) => k, words);
+    expect(f.changes).toEqual(['Server: down, crashed', 'Client: waiting']);
+  });
   it('reverse packets go back, state changes are listed, and the last step has no next', () => {
     const f = stepFacts(config, resolveFrame(config, 1), (k) => k, words);
     expect(f.moving).toEqual(['Server → Client']);

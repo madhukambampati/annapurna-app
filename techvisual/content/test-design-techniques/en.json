@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Test case design techniques",
   "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
   "objectives": [
@@ -58,15 +62,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Testing only typical valid values.", "fix": "Add the boundaries and invalid input; that is where most input-handling bugs are." },
-    { "mistake": "Testing many values from the same partition.", "fix": "One per partition is enough; spend the effort on boundaries and other partitions." },
-    { "mistake": "Testing only one side of a boundary.", "fix": "Test the last valid and the first invalid value (18 and 17, 65 and 66)." },
-    { "mistake": "Writing expected results from the implementation's behaviour.", "fix": "Derive expected results from the requirement, and ask when it is unclear." }
+    {
+      "mistake": "Testing only typical valid values.",
+      "fix": "Add the boundaries and invalid input; that is where most input-handling bugs are."
+    },
+    {
+      "mistake": "Testing many values from the same partition.",
+      "fix": "One per partition is enough; spend the effort on boundaries and other partitions."
+    },
+    {
+      "mistake": "Testing only one side of a boundary.",
+      "fix": "Test the last valid and the first invalid value (18 and 17, 65 and 66)."
+    },
+    {
+      "mistake": "Writing expected results from the implementation's behaviour.",
+      "fix": "Derive expected results from the requirement, and ask when it is unclear."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "A bug was reported in production for a value at the edge of a range.", "cause": "No boundary value test.", "check": "List the boundaries in the requirement and compare with the test suite.", "fix": "Add on-boundary and off-boundary cases and keep them as regression tests." },
-    { "symptom": "The application crashes on unusual input.", "cause": "Invalid and empty input were never tested.", "check": "Try empty, text, decimals, negative and very long values.", "fix": "Add negative cases and validation tests for every input field." },
-    { "symptom": "The test suite is huge but still misses bugs.", "cause": "Cases are chosen by habit and repeat the same partitions.", "check": "Map tests to partitions and boundaries and look for duplicates and gaps.", "fix": "Remove redundant cases and add the missing partitions and boundaries." }
+    {
+      "symptom": "A bug was reported in production for a value at the edge of a range.",
+      "cause": "No boundary value test.",
+      "check": "List the boundaries in the requirement and compare with the test suite.",
+      "fix": "Add on-boundary and off-boundary cases and keep them as regression tests."
+    },
+    {
+      "symptom": "The application crashes on unusual input.",
+      "cause": "Invalid and empty input were never tested.",
+      "check": "Try empty, text, decimals, negative and very long values.",
+      "fix": "Add negative cases and validation tests for every input field."
+    },
+    {
+      "symptom": "The test suite is huge but still misses bugs.",
+      "cause": "Cases are chosen by habit and repeat the same partitions.",
+      "check": "Map tests to partitions and boundaries and look for duplicates and gaps.",
+      "fix": "Remove redundant cases and add the missing partitions and boundaries."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -75,18 +106,98 @@
     ]
   },
   "interview": [
-    { "question": "What is equivalence partitioning?", "answer": "Dividing input values into groups the system should treat the same way, then testing one representative value from each group, on the assumption that the others behave the same." },
-    { "question": "What is boundary value analysis and why is it effective?", "answer": "Testing values at and just beyond the edges of each partition, such as 17, 18, 65 and 66 for a range of 18 to 65. It is effective because off-by-one mistakes, like using < instead of <=, cluster at boundaries." },
-    { "question": "Which test cases would you write for an age field that accepts 18 to 65?", "answer": "Partitions: 10, 40, 80. Boundaries: 17, 18, 65, 66. Negative: empty, text, decimal, negative and very large numbers, leading spaces. Each with the expected result from the requirement." },
-    { "question": "When would you use a decision table?", "answer": "When the outcome depends on combinations of conditions, such as discounts or permissions. The table lists every combination and its expected result, so combinations nobody thought about are covered." },
-    { "question": "What is pairwise testing?", "answer": "A technique that covers every pair of parameter values at least once instead of every full combination, which catches most interaction bugs with far fewer tests." }
+    {
+      "question": "What is equivalence partitioning?",
+      "answer": "Dividing input values into groups the system should treat the same way, then testing one representative value from each group, on the assumption that the others behave the same."
+    },
+    {
+      "question": "What is boundary value analysis and why is it effective?",
+      "answer": "Testing values at and just beyond the edges of each partition, such as 17, 18, 65 and 66 for a range of 18 to 65. It is effective because off-by-one mistakes, like using < instead of <=, cluster at boundaries."
+    },
+    {
+      "question": "Which test cases would you write for an age field that accepts 18 to 65?",
+      "answer": "Partitions: 10, 40, 80. Boundaries: 17, 18, 65, 66. Negative: empty, text, decimal, negative and very large numbers, leading spaces. Each with the expected result from the requirement."
+    },
+    {
+      "question": "When would you use a decision table?",
+      "answer": "When the outcome depends on combinations of conditions, such as discounts or permissions. The table lists every combination and its expected result, so combinations nobody thought about are covered."
+    },
+    {
+      "question": "What is pairwise testing?",
+      "answer": "A technique that covers every pair of parameter values at least once instead of every full combination, which catches most interaction bugs with far fewer tests."
+    }
   ],
   "quiz": [
-    { "id": "tdt-ep", "prompt": "How many equivalence partitions does 'accepts 18 to 65' have for whole numbers?", "options": ["1", "2", "3", "48"], "correct": [2], "explanation": "Below 18, 18 to 65, and above 65." },
-    { "id": "tdt-bva", "prompt": "Which values does boundary value analysis add for 18 to 65?", "options": ["40 and 41", "17, 18, 65 and 66", "0 and 100", "Only 18"], "correct": [1], "explanation": "The last and first values on each side of both boundaries." },
-    { "id": "tdt-bug", "prompt": "The code checks age < 65. Which test finds the bug?", "options": ["40", "10", "65", "80"], "correct": [2], "explanation": "65 should be accepted but is rejected." },
-    { "id": "tdt-neg", "prompt": "Which is a negative test for the age field?", "options": ["Age 30", "Age 'abc'", "Age 18", "Age 65"], "correct": [1], "explanation": "Text in a number field is invalid input." },
-    { "id": "tdt-dt", "prompt": "Which technique fits 'members get 10%, coupons 15%, the larger applies'?", "options": ["Boundary values", "A decision table", "Random testing", "Load testing"], "correct": [1], "explanation": "The result depends on combinations of conditions." }
+    {
+      "id": "tdt-ep",
+      "prompt": "How many equivalence partitions does 'accepts 18 to 65' have for whole numbers?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "48"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Below 18, 18 to 65, and above 65."
+    },
+    {
+      "id": "tdt-bva",
+      "prompt": "Which values does boundary value analysis add for 18 to 65?",
+      "options": [
+        "40 and 41",
+        "17, 18, 65 and 66",
+        "0 and 100",
+        "Only 18"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The last and first values on each side of both boundaries."
+    },
+    {
+      "id": "tdt-bug",
+      "prompt": "The code checks age < 65. Which test finds the bug?",
+      "options": [
+        "40",
+        "10",
+        "65",
+        "80"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "65 should be accepted but is rejected."
+    },
+    {
+      "id": "tdt-neg",
+      "prompt": "Which is a negative test for the age field?",
+      "options": [
+        "Age 30",
+        "Age 'abc'",
+        "Age 18",
+        "Age 65"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Text in a number field is invalid input."
+    },
+    {
+      "id": "tdt-dt",
+      "prompt": "Which technique fits 'members get 10%, coupons 15%, the larger applies'?",
+      "options": [
+        "Boundary values",
+        "A decision table",
+        "Random testing",
+        "Load testing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The result depends on combinations of conditions."
+    }
   ],
   "assignment": {
     "task": "Design test cases for a real form.",
@@ -110,13 +221,28 @@
     "Decision tables and pairwise testing handle combinations efficiently."
   ],
   "simplifications": [
-    { "simplified": "One field with whole-number input and one seeded bug.", "reality": "Real forms have dependent fields, formats, localisation and server-side rules, and bugs can be anywhere in that chain." },
-    { "simplified": "Random testing shown with a fixed sequence of values.", "reality": "Random and property-based testing are useful when run with many generated inputs and good oracles, but they complement rather than replace designed cases." }
+    {
+      "simplified": "One field with whole-number input and one seeded bug.",
+      "reality": "Real forms have dependent fields, formats, localisation and server-side rules, and bugs can be anywhere in that chain."
+    },
+    {
+      "simplified": "Random testing shown with a fixed sequence of values.",
+      "reality": "Random and property-based testing are useful when run with many generated inputs and good oracles, but they complement rather than replace designed cases."
+    }
   ],
   "references": [
-    { "title": "ISTQB Certified Tester Foundation Level syllabus", "url": "https://www.istqb.org/certifications/certified-tester-foundation-level" },
-    { "title": "Ministry of Testing: Boundary value analysis", "url": "https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis" },
-    { "title": "Playwright documentation: Parameterize tests", "url": "https://playwright.dev/docs/test-parameterize" }
+    {
+      "title": "ISTQB Certified Tester Foundation Level syllabus",
+      "url": "https://www.istqb.org/certifications/certified-tester-foundation-level"
+    },
+    {
+      "title": "Ministry of Testing: Boundary value analysis",
+      "url": "https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis"
+    },
+    {
+      "title": "Playwright documentation: Parameterize tests",
+      "url": "https://playwright.dev/docs/test-parameterize"
+    }
   ],
   "strings": {
     "node.req": "requirement",
@@ -183,6 +309,41 @@
     "break.event.decimal": "18.5: accepted and stored as 18.5, although ages must be whole numbers.",
     "break.event.negative": "-1: correctly rejected with 'Enter an age from 18 to 65'.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.read": "Tests start from the requirement, not the code.",
+    "why.partition": "Values in one partition should behave alike, so one test represents them.",
+    "why.pick": "Three tests cover all ages instead of a hundred.",
+    "why.runEp": "Partition tests alone can miss mistakes at the edges.",
+    "why.boundaries": "Off-by-one errors live exactly on the boundaries.",
+    "why.runBva": "The boundary test found what the partition tests missed.",
+    "why.report": "Exact values make the report reproducible.",
+    "b.node.tester": "Tester",
+    "b.node.lift": "Lift (max 8)",
+    "b.s1": "bug at 8",
+    "b.node.results": "Results",
+    "b.n1": "none yet",
+    "b.intro": "Think of testing a lift rated for 8 people. You cannot try every number of people, so you choose a few smart ones.",
+    "b.step.0": "The lift is rated for 8 people. Testing every number from 1 to 50 would take forever.",
+    "b.why.0": "Good test design finds bugs with few tests.",
+    "b.step.1": "One test with 4 people stands for every normal load. The lift moves.",
+    "b.why.1": "Values the lift should treat the same form a group; one test covers the whole group.",
+    "b.p1": "4 people",
+    "b.p2": "moves",
+    "b.n2": "4: moves",
+    "b.step.2": "One test with 12 people stands for every overload. The lift refuses, as it should.",
+    "b.why.2": "Each group needs only one test.",
+    "b.p3": "12 people",
+    "b.p4": "refuses",
+    "b.n3": "4 and 12: correct",
+    "b.step.3": "Now test exactly at the edge: 8 people, then 9.",
+    "b.why.3": "Edges are where mistakes like \"less than\" instead of \"up to\" hide.",
+    "b.p5": "8 people",
+    "b.step.4": "With exactly 8 people, the lift refuses to move. The sensor was set one too low.",
+    "b.why.4": "Only a test right at the edge could catch this bug.",
+    "b.p6": "refuses at 8",
+    "b.n4": "8: wrongly refused",
+    "b.step.5": "The bug is reported with the exact number, what was expected and what happened.",
+    "b.why.5": "A precise report makes the bug easy to fix.",
+    "b.n5": "bug reported"
   }
 }

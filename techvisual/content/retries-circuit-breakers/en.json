@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Retries, idempotency and circuit breakers",
   "metaDescription": "Retry a payment API safely: backoff, idempotency keys against double charges, timeouts, and circuit breakers that stop one slow service taking everything down.",
   "objectives": [
@@ -64,16 +68,46 @@
     ]
   },
   "mistakes": [
-    { "mistake": "Retrying every error, including 400 and 401.", "fix": "Retry only transient failures; client errors will fail the same way every time." },
-    { "mistake": "Retrying immediately in a tight loop.", "fix": "Use exponential backoff with jitter and a maximum number of attempts or total time." },
-    { "mistake": "Retrying POST requests that create or charge something without an idempotency key.", "fix": "Send a key that stays the same for every attempt, and have the server deduplicate." },
-    { "mistake": "Retries at every layer.", "fix": "If the browser, gateway and service all retry 3 times, one failure becomes 27 calls. Retry at one layer, usually the one closest to the failure." },
-    { "mistake": "No timeout, or the library default of minutes.", "fix": "Set timeouts based on the dependency's normal latency and the caller's own deadline." }
+    {
+      "mistake": "Retrying every error, including 400 and 401.",
+      "fix": "Retry only transient failures; client errors will fail the same way every time."
+    },
+    {
+      "mistake": "Retrying immediately in a tight loop.",
+      "fix": "Use exponential backoff with jitter and a maximum number of attempts or total time."
+    },
+    {
+      "mistake": "Retrying POST requests that create or charge something without an idempotency key.",
+      "fix": "Send a key that stays the same for every attempt, and have the server deduplicate."
+    },
+    {
+      "mistake": "Retries at every layer.",
+      "fix": "If the browser, gateway and service all retry 3 times, one failure becomes 27 calls. Retry at one layer, usually the one closest to the failure."
+    },
+    {
+      "mistake": "No timeout, or the library default of minutes.",
+      "fix": "Set timeouts based on the dependency's normal latency and the caller's own deadline."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "Customers are occasionally charged twice.", "cause": "A request succeeded but the response was lost, and the client retried without an idempotency key.", "check": "Find the duplicate charges and look for client timeouts or retries at the same time.", "fix": "Add idempotency keys end to end and deduplicate on the server." },
-    { "symptom": "A dependency recovers, then falls over again as soon as it starts.", "cause": "Retry storm: all clients retry at once and overload it.", "check": "Compare request rates before and after the outage; look for spikes at fixed intervals.", "fix": "Add jitter, cap retries, use circuit breakers, and let the server return 429 with Retry-After." },
-    { "symptom": "One slow service makes unrelated pages time out.", "cause": "Threads or connections are all held waiting for the slow service.", "check": "Thread pool and connection pool metrics; count requests waiting on the dependency.", "fix": "Shorter timeouts, a circuit breaker, and separate pools (bulkheads) for each dependency." }
+    {
+      "symptom": "Customers are occasionally charged twice.",
+      "cause": "A request succeeded but the response was lost, and the client retried without an idempotency key.",
+      "check": "Find the duplicate charges and look for client timeouts or retries at the same time.",
+      "fix": "Add idempotency keys end to end and deduplicate on the server."
+    },
+    {
+      "symptom": "A dependency recovers, then falls over again as soon as it starts.",
+      "cause": "Retry storm: all clients retry at once and overload it.",
+      "check": "Compare request rates before and after the outage; look for spikes at fixed intervals.",
+      "fix": "Add jitter, cap retries, use circuit breakers, and let the server return 429 with Retry-After."
+    },
+    {
+      "symptom": "One slow service makes unrelated pages time out.",
+      "cause": "Threads or connections are all held waiting for the slow service.",
+      "check": "Thread pool and connection pool metrics; count requests waiting on the dependency.",
+      "fix": "Shorter timeouts, a circuit breaker, and separate pools (bulkheads) for each dependency."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -82,18 +116,98 @@
     ]
   },
   "interview": [
-    { "question": "Which failures should a client retry?", "answer": "Transient ones that may succeed later: timeouts, connection resets, 429, 502, 503 and 504. Not client errors such as 400, 401, 403 or 404, which will fail the same way. Always cap the number of attempts." },
-    { "question": "What is idempotency and how do you make a POST idempotent?", "answer": "An operation is idempotent if doing it twice has the same effect as once. For a POST, the client sends a unique Idempotency-Key that stays the same across retries; the server stores the key with the result and returns the stored result for any repeat." },
-    { "question": "Why use exponential backoff with jitter?", "answer": "Backoff gives a struggling service time to recover, and jitter spreads retries from many clients so they do not arrive together. Without them retries can cause a retry storm." },
-    { "question": "Explain the circuit breaker pattern.", "answer": "A breaker tracks failures to a dependency. In the closed state calls pass through. After too many failures it opens and calls fail immediately or use a fallback. After a timeout it goes half-open and lets a trial call through; success closes it, failure opens it again." },
-    { "question": "How can one slow service bring down another, and how do you prevent it?", "answer": "Callers wait on the slow service and hold threads or connections until their pools are exhausted, so they stop serving everything else. Prevent it with timeouts, circuit breakers, bulkheads (separate pools) and fallbacks." }
+    {
+      "question": "Which failures should a client retry?",
+      "answer": "Transient ones that may succeed later: timeouts, connection resets, 429, 502, 503 and 504. Not client errors such as 400, 401, 403 or 404, which will fail the same way. Always cap the number of attempts."
+    },
+    {
+      "question": "What is idempotency and how do you make a POST idempotent?",
+      "answer": "An operation is idempotent if doing it twice has the same effect as once. For a POST, the client sends a unique Idempotency-Key that stays the same across retries; the server stores the key with the result and returns the stored result for any repeat."
+    },
+    {
+      "question": "Why use exponential backoff with jitter?",
+      "answer": "Backoff gives a struggling service time to recover, and jitter spreads retries from many clients so they do not arrive together. Without them retries can cause a retry storm."
+    },
+    {
+      "question": "Explain the circuit breaker pattern.",
+      "answer": "A breaker tracks failures to a dependency. In the closed state calls pass through. After too many failures it opens and calls fail immediately or use a fallback. After a timeout it goes half-open and lets a trial call through; success closes it, failure opens it again."
+    },
+    {
+      "question": "How can one slow service bring down another, and how do you prevent it?",
+      "answer": "Callers wait on the slow service and hold threads or connections until their pools are exhausted, so they stop serving everything else. Prevent it with timeouts, circuit breakers, bulkheads (separate pools) and fallbacks."
+    }
   ],
   "quiz": [
-    { "id": "rt-which", "prompt": "Which response should a client retry?", "options": ["400 Bad Request", "401 Unauthorized", "503 Service Unavailable", "404 Not Found"], "correct": [2], "explanation": "503 is temporary; the others will fail the same way again." },
-    { "id": "rt-dup", "prompt": "A payment succeeded but the response was lost. The client retries. What prevents a double charge?", "options": ["A longer timeout", "An idempotency key", "More retries", "A circuit breaker"], "correct": [1], "explanation": "The server recognises the key and returns the original result." },
-    { "id": "rt-jitter", "prompt": "Why add random jitter to retry delays?", "options": ["To make requests faster", "So many clients do not retry at the same moment", "To hide errors", "It is required by HTTP"], "correct": [1], "explanation": "Synchronised retries create load spikes that can keep a service down." },
-    { "id": "rt-open", "prompt": "What does an open circuit breaker do?", "options": ["Sends every call", "Fails calls immediately or uses a fallback", "Restarts the dependency", "Doubles the timeout"], "correct": [1], "explanation": "It stops waiting on a failing dependency to protect the caller." },
-    { "id": "rt-layers", "prompt": "Three layers each retry 3 times (4 attempts). How many calls can one failing request cause at the bottom layer?", "options": ["4", "12", "64", "3"], "correct": [2], "explanation": "Attempts multiply: 4 × 4 × 4 = 64. Retry at one layer." }
+    {
+      "id": "rt-which",
+      "prompt": "Which response should a client retry?",
+      "options": [
+        "400 Bad Request",
+        "401 Unauthorized",
+        "503 Service Unavailable",
+        "404 Not Found"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "503 is temporary; the others will fail the same way again."
+    },
+    {
+      "id": "rt-dup",
+      "prompt": "A payment succeeded but the response was lost. The client retries. What prevents a double charge?",
+      "options": [
+        "A longer timeout",
+        "An idempotency key",
+        "More retries",
+        "A circuit breaker"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The server recognises the key and returns the original result."
+    },
+    {
+      "id": "rt-jitter",
+      "prompt": "Why add random jitter to retry delays?",
+      "options": [
+        "To make requests faster",
+        "So many clients do not retry at the same moment",
+        "To hide errors",
+        "It is required by HTTP"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Synchronised retries create load spikes that can keep a service down."
+    },
+    {
+      "id": "rt-open",
+      "prompt": "What does an open circuit breaker do?",
+      "options": [
+        "Sends every call",
+        "Fails calls immediately or uses a fallback",
+        "Restarts the dependency",
+        "Doubles the timeout"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It stops waiting on a failing dependency to protect the caller."
+    },
+    {
+      "id": "rt-layers",
+      "prompt": "Three layers each retry 3 times (4 attempts). How many calls can one failing request cause at the bottom layer?",
+      "options": [
+        "4",
+        "12",
+        "64",
+        "3"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Attempts multiply: 4 × 4 × 4 = 64. Retry at one layer."
+    }
   ],
   "assignment": {
     "task": "Add safe retries to a small client and test them with injected faults.",
@@ -117,14 +231,32 @@
     "Fallbacks and separate pools keep the rest of the system working."
   ],
   "simplifications": [
-    { "simplified": "Fixed failure rates and a fixed number of threads, requests and timeouts.", "reality": "Failures come in bursts, async servers use event loops and connection pools instead of a thread per request, and breakers use sliding windows of recent calls." },
-    { "simplified": "One retry always recovers a lost response.", "reality": "Retries can also fail, keys expire, and two concurrent requests with the same key must be handled with locking or a unique constraint." }
+    {
+      "simplified": "Fixed failure rates and a fixed number of threads, requests and timeouts.",
+      "reality": "Failures come in bursts, async servers use event loops and connection pools instead of a thread per request, and breakers use sliding windows of recent calls."
+    },
+    {
+      "simplified": "One retry always recovers a lost response.",
+      "reality": "Retries can also fail, keys expire, and two concurrent requests with the same key must be handled with locking or a unique constraint."
+    }
   ],
   "references": [
-    { "title": "AWS Builders' Library: Timeouts, retries and backoff with jitter", "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" },
-    { "title": "Stripe API documentation: Idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests" },
-    { "title": "Martin Fowler: CircuitBreaker", "url": "https://martinfowler.com/bliki/CircuitBreaker.html" },
-    { "title": "MDN: HTTP 429 Too Many Requests", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" }
+    {
+      "title": "AWS Builders' Library: Timeouts, retries and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "title": "Stripe API documentation: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "Martin Fowler: CircuitBreaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+    },
+    {
+      "title": "MDN: HTTP 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"
+    }
   ],
   "strings": {
     "node.shop": "shop service",
@@ -201,6 +333,43 @@
     "break.event.fastFail": "Checkout returns 'payment unavailable, try again later' in milliseconds.",
     "break.event.fallback": "Orders are put on a queue and charged when the breaker closes again.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.call": "An idempotency key lets the server recognise a repeat of the same request.",
+    "why.lost": "Timeouts are ambiguous: the work may or may not have happened.",
+    "why.retry": "Backoff spreads retries so a struggling service can recover.",
+    "why.dedupe": "Returning the stored result makes the retry safe.",
+    "why.slow": "Slow is often worse than down: callers pile up waiting.",
+    "why.failures": "Short timeouts stop slow calls from blocking everything.",
+    "why.open": "An open breaker fails fast and protects both sides.",
+    "why.half": "A single trial call tests recovery cheaply.",
+    "why.closed": "Normal flow resumes only after a success.",
+    "b.node.you": "You",
+    "b.node.shop": "Shop",
+    "b.s1": "answering",
+    "b.s2": "not answering",
+    "b.node.book": "Order book",
+    "b.n1": "empty",
+    "b.intro": "Think of ordering a parcel by phone. If the line drops, how do you check without ordering twice, and when should you stop calling?",
+    "b.step.0": "You phone in an order and give your order number, 4821. The shop writes it in the order book.",
+    "b.why.0": "A unique number for the order is what makes checking later safe.",
+    "b.p1": "order 4821",
+    "b.p2": "4821",
+    "b.n2": "4821: 1 parcel",
+    "b.step.1": "The line drops before you hear \"confirmed\". You cannot tell whether it went through.",
+    "b.why.1": "A lost answer does not mean the action failed.",
+    "b.n3": "did it work?",
+    "b.step.2": "You call back and quote the same number: \"Order 4821, did it go through?\"",
+    "b.why.2": "Retrying with the same number is safe. Ordering again would not be.",
+    "b.step.3": "The shop finds 4821 already in the book and confirms it. You get one parcel, not two.",
+    "b.why.3": "The order number is an idempotency key: the same request twice has the effect of once.",
+    "b.p3": "already done",
+    "b.n4": "one parcel",
+    "b.step.4": "Another day the shop keeps not answering. Instead of calling again and again, you stop calling for a while.",
+    "b.why.4": "Calling a broken line nonstop wastes your time and jams theirs. This is a circuit breaker opening.",
+    "b.n5": "waits 10 minutes",
+    "b.step.5": "After a while you try once. It works, so you go back to calling normally.",
+    "b.why.5": "One trial call checks recovery without flooding them.",
+    "b.p4": "one try",
+    "b.n6": "back to normal"
   }
 }

@@ -1,11 +1,12 @@
 import en from '../../../content/ai-agent-loop/en.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 import { TASKS, TOOLS } from './sim';
 
 lessonContentSuite({
   id: 'ai-agent-loop',
-  diagram,
+  diagram, beginner,
   en,
   requiredKeys: [
     ...TASKS.map((t) => `exp.task.${t.id}`),

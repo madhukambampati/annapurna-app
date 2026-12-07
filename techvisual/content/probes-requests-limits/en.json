@@ -1,5 +1,9 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-06" },
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-06"
+  },
   "title": "Kubernetes probes, requests and limits",
   "metaDescription": "See how resource requests decide where a pod fits, how limits cause OOMKilled, and how liveness and readiness probes restart or hide unhealthy pods.",
   "objectives": [
@@ -59,15 +63,42 @@
     ]
   },
   "mistakes": [
-    { "mistake": "No requests at all.", "fix": "Without requests the scheduler packs pods blindly and they become BestEffort, evicted first. Set requests from measured usage." },
-    { "mistake": "Liveness probe that checks the database.", "fix": "Keep liveness to the process itself. Put dependency checks in readiness, so a database outage removes pods from traffic instead of restarting them all." },
-    { "mistake": "Liveness probe with no startup allowance for a slow-starting app.", "fix": "Add a startup probe (or a long enough initial delay) so the container is not killed while it starts." },
-    { "mistake": "Memory limit far below real peak usage.", "fix": "Load-test, watch peak memory, and set the limit with headroom; for JVM and Node.js also align heap settings with the limit." }
+    {
+      "mistake": "No requests at all.",
+      "fix": "Without requests the scheduler packs pods blindly and they become BestEffort, evicted first. Set requests from measured usage."
+    },
+    {
+      "mistake": "Liveness probe that checks the database.",
+      "fix": "Keep liveness to the process itself. Put dependency checks in readiness, so a database outage removes pods from traffic instead of restarting them all."
+    },
+    {
+      "mistake": "Liveness probe with no startup allowance for a slow-starting app.",
+      "fix": "Add a startup probe (or a long enough initial delay) so the container is not killed while it starts."
+    },
+    {
+      "mistake": "Memory limit far below real peak usage.",
+      "fix": "Load-test, watch peak memory, and set the limit with headroom; for JVM and Node.js also align heap settings with the limit."
+    }
   ],
   "troubleshooting": [
-    { "symptom": "Pod stuck in Pending.", "cause": "No node has enough unreserved CPU or memory for the pod's requests (or a taint or affinity rule blocks it).", "check": "kubectl describe pod: look for FailedScheduling and Insufficient memory or cpu.", "fix": "Lower the request to measured usage, free capacity, or add nodes (cluster autoscaler)." },
-    { "symptom": "Container restarts with exit code 137 and reason OOMKilled.", "cause": "Memory use exceeded the container's memory limit.", "check": "kubectl get pod -o yaml and look at lastState; compare kubectl top with the limit.", "fix": "Raise the limit to fit real peak use, or fix the memory leak or heap configuration." },
-    { "symptom": "All pods restart together whenever the database is slow.", "cause": "The liveness probe depends on the database, so every pod fails liveness at once.", "check": "Read the probe endpoints and the events at the time of the restarts.", "fix": "Make liveness check only the process; move dependency checks to readiness." }
+    {
+      "symptom": "Pod stuck in Pending.",
+      "cause": "No node has enough unreserved CPU or memory for the pod's requests (or a taint or affinity rule blocks it).",
+      "check": "kubectl describe pod: look for FailedScheduling and Insufficient memory or cpu.",
+      "fix": "Lower the request to measured usage, free capacity, or add nodes (cluster autoscaler)."
+    },
+    {
+      "symptom": "Container restarts with exit code 137 and reason OOMKilled.",
+      "cause": "Memory use exceeded the container's memory limit.",
+      "check": "kubectl get pod -o yaml and look at lastState; compare kubectl top with the limit.",
+      "fix": "Raise the limit to fit real peak use, or fix the memory leak or heap configuration."
+    },
+    {
+      "symptom": "All pods restart together whenever the database is slow.",
+      "cause": "The liveness probe depends on the database, so every pod fails liveness at once.",
+      "check": "Read the probe endpoints and the events at the time of the restarts.",
+      "fix": "Make liveness check only the process; move dependency checks to readiness."
+    }
   ],
   "workplace": {
     "paragraphs": [
@@ -76,19 +107,112 @@
     ]
   },
   "interview": [
-    { "question": "What is the difference between a resource request and a limit?", "answer": "The request is what the scheduler reserves on a node and guarantees the container. The limit is the maximum it may use. CPU above the limit is throttled; memory above the limit gets the container OOMKilled." },
-    { "question": "What is the difference between liveness and readiness probes?", "answer": "Liveness asks whether the process is stuck; failing it restarts the container. Readiness asks whether the pod can serve right now; failing it removes the pod from Service endpoints without restarting. A startup probe delays both until a slow app has started." },
-    { "question": "A pod is Pending. How do you investigate?", "answer": "kubectl describe pod and read the events: FailedScheduling with Insufficient cpu or memory means requests do not fit any node; other messages point at taints, affinity or volume issues. Then compare requests with node allocatable and real usage." },
-    { "question": "Why should a liveness probe not check the database?", "answer": "If the database is slow, every pod fails liveness at the same moment and Kubernetes restarts all of them, turning a dependency problem into a full outage and adding load on restart. Dependency checks belong in readiness." },
-    { "question": "What are Kubernetes QoS classes?", "answer": "Guaranteed when every container's requests equal its limits, Burstable when some requests are set but lower than limits, and BestEffort when none are set. Under memory pressure BestEffort pods are evicted first and Guaranteed last." }
+    {
+      "question": "What is the difference between a resource request and a limit?",
+      "answer": "The request is what the scheduler reserves on a node and guarantees the container. The limit is the maximum it may use. CPU above the limit is throttled; memory above the limit gets the container OOMKilled."
+    },
+    {
+      "question": "What is the difference between liveness and readiness probes?",
+      "answer": "Liveness asks whether the process is stuck; failing it restarts the container. Readiness asks whether the pod can serve right now; failing it removes the pod from Service endpoints without restarting. A startup probe delays both until a slow app has started."
+    },
+    {
+      "question": "A pod is Pending. How do you investigate?",
+      "answer": "kubectl describe pod and read the events: FailedScheduling with Insufficient cpu or memory means requests do not fit any node; other messages point at taints, affinity or volume issues. Then compare requests with node allocatable and real usage."
+    },
+    {
+      "question": "Why should a liveness probe not check the database?",
+      "answer": "If the database is slow, every pod fails liveness at the same moment and Kubernetes restarts all of them, turning a dependency problem into a full outage and adding load on restart. Dependency checks belong in readiness."
+    },
+    {
+      "question": "What are Kubernetes QoS classes?",
+      "answer": "Guaranteed when every container's requests equal its limits, Burstable when some requests are set but lower than limits, and BestEffort when none are set. Under memory pressure BestEffort pods are evicted first and Guaranteed last."
+    }
   ],
   "quiz": [
-    { "id": "res-sched", "prompt": "What does the scheduler use to decide whether a pod fits on a node?", "options": ["The limits", "The requests", "Actual usage", "The image size"], "correct": [1], "explanation": "Scheduling compares the sum of requests with the node's unreserved allocatable capacity." },
-    { "id": "res-oom", "prompt": "A container uses more memory than its limit. What happens?", "options": ["It is throttled", "It is OOMKilled and restarted", "Nothing", "The node reboots"], "correct": [1], "explanation": "Memory cannot be throttled, so the kernel kills the process; Kubernetes reports OOMKilled." },
-    { "id": "res-cpu", "prompt": "A container hits its CPU limit. What happens?", "options": ["It is killed", "It is throttled and runs slower", "It moves to another node", "Its request is raised"], "correct": [1], "explanation": "CPU is compressible: the container gets less CPU time but keeps running." },
-    { "id": "probe-ready", "prompt": "A failing readiness probe…", "options": ["restarts the container", "removes the pod from Service endpoints", "deletes the Deployment", "raises the limit"], "correct": [1], "explanation": "Readiness controls traffic only; the container keeps running." },
-    { "id": "probe-slow", "prompt": "An app takes 45 seconds to start and is killed every 30 seconds. What is the best fix?", "options": ["Remove the readiness probe", "Add a startup probe that allows enough time", "Lower the memory limit", "Add more replicas"], "correct": [1], "explanation": "A startup probe holds off liveness until the app has started." },
-    { "id": "probe-db", "prompt": "Where should a check that the database is reachable go?", "options": ["Liveness probe", "Readiness probe", "Startup probe only", "Nowhere"], "correct": [1], "explanation": "Readiness takes the pod out of traffic while the dependency is down without restarting every pod." }
+    {
+      "id": "res-sched",
+      "prompt": "What does the scheduler use to decide whether a pod fits on a node?",
+      "options": [
+        "The limits",
+        "The requests",
+        "Actual usage",
+        "The image size"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Scheduling compares the sum of requests with the node's unreserved allocatable capacity."
+    },
+    {
+      "id": "res-oom",
+      "prompt": "A container uses more memory than its limit. What happens?",
+      "options": [
+        "It is throttled",
+        "It is OOMKilled and restarted",
+        "Nothing",
+        "The node reboots"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Memory cannot be throttled, so the kernel kills the process; Kubernetes reports OOMKilled."
+    },
+    {
+      "id": "res-cpu",
+      "prompt": "A container hits its CPU limit. What happens?",
+      "options": [
+        "It is killed",
+        "It is throttled and runs slower",
+        "It moves to another node",
+        "Its request is raised"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "CPU is compressible: the container gets less CPU time but keeps running."
+    },
+    {
+      "id": "probe-ready",
+      "prompt": "A failing readiness probe…",
+      "options": [
+        "restarts the container",
+        "removes the pod from Service endpoints",
+        "deletes the Deployment",
+        "raises the limit"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Readiness controls traffic only; the container keeps running."
+    },
+    {
+      "id": "probe-slow",
+      "prompt": "An app takes 45 seconds to start and is killed every 30 seconds. What is the best fix?",
+      "options": [
+        "Remove the readiness probe",
+        "Add a startup probe that allows enough time",
+        "Lower the memory limit",
+        "Add more replicas"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A startup probe holds off liveness until the app has started."
+    },
+    {
+      "id": "probe-db",
+      "prompt": "Where should a check that the database is reachable go?",
+      "options": [
+        "Liveness probe",
+        "Readiness probe",
+        "Startup probe only",
+        "Nowhere"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Readiness takes the pod out of traffic while the dependency is down without restarting every pod."
+    }
   ],
   "assignment": {
     "task": "Observe requests, limits and probes on a local cluster.",
@@ -112,14 +236,32 @@
     "Keep liveness simple and independent of shared dependencies."
   ],
   "simplifications": [
-    { "simplified": "Memory only, one node and three replicas with whole-number outcomes.", "reality": "Real scheduling also weighs CPU, ephemeral storage, taints, affinity and topology spread, and eviction uses thresholds, priorities and grace periods." },
-    { "simplified": "Probes either pass or fail at once.", "reality": "Probes have periods, timeouts and failure and success thresholds, so reactions take several seconds and can flap." }
+    {
+      "simplified": "Memory only, one node and three replicas with whole-number outcomes.",
+      "reality": "Real scheduling also weighs CPU, ephemeral storage, taints, affinity and topology spread, and eviction uses thresholds, priorities and grace periods."
+    },
+    {
+      "simplified": "Probes either pass or fail at once.",
+      "reality": "Probes have periods, timeouts and failure and success thresholds, so reactions take several seconds and can flap."
+    }
   ],
   "references": [
-    { "title": "Kubernetes documentation: Resource management for pods and containers", "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" },
-    { "title": "Kubernetes documentation: Configure liveness, readiness and startup probes", "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" },
-    { "title": "Kubernetes documentation: Pod quality of service classes", "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/" },
-    { "title": "Kubernetes documentation: Node-pressure eviction", "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/" }
+    {
+      "title": "Kubernetes documentation: Resource management for pods and containers",
+      "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    },
+    {
+      "title": "Kubernetes documentation: Configure liveness, readiness and startup probes",
+      "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+    },
+    {
+      "title": "Kubernetes documentation: Pod quality of service classes",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/"
+    },
+    {
+      "title": "Kubernetes documentation: Node-pressure eviction",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/"
+    }
   ],
   "strings": {
     "node.sched": "scheduler",
@@ -206,6 +348,49 @@
     "break.event.removedFromService": "Readiness fails in every pod: they leave the Service and requests fail fast, but no pod restarts.",
     "break.event.timeouts": "Pods stay in the Service and every request waits for the database to time out.",
     "model.events": "What happens",
-    "model.noEvents": "Nothing happened yet."
+    "model.noEvents": "Nothing happened yet.",
+    "why.request": "Requests are what the scheduler reserves; they decide where a pod fits.",
+    "why.start": "The limit is the hard ceiling the container may not cross.",
+    "why.startup": "A startup probe gives slow apps time before other probes judge them.",
+    "why.ready": "Only ready pods receive traffic.",
+    "why.traffic": "The Service spreads requests over ready endpoints.",
+    "why.notready": "Failing readiness removes traffic without a restart.",
+    "why.back": "Recovery is automatic once the probe passes again.",
+    "why.hang": "A process can run yet do nothing; liveness catches that.",
+    "why.restart": "Restarting the container clears a stuck state.",
+    "why.oom": "Exceeding the memory limit kills the container at once.",
+    "why.backoff": "Growing delays stop a crashing app from overloading the node.",
+    "b.node.callers": "Callers",
+    "b.node.rec": "Receptionist",
+    "b.node.worker": "Worker",
+    "b.s1": "ready",
+    "b.s2": "not ready",
+    "b.s3": "stopped",
+    "b.node.booking": "Desk booking",
+    "b.intro": "Think of a shared office. You book a desk, there is a limit on space, and a receptionist checks whether each person is ready to take calls.",
+    "b.step.0": "The worker books a desk. The building only accepts the booking while a desk is free.",
+    "b.why.0": "Booking guarantees space. In Kubernetes this is the resource request.",
+    "b.p1": "desk 12",
+    "b.n1": "has a desk",
+    "b.step.1": "The receptionist checks: is the worker at their desk and ready for calls? Yes.",
+    "b.why.1": "Only send work to people who are ready for it. This is the readiness probe.",
+    "b.p2": "ready?",
+    "b.n2": "routes calls",
+    "b.step.2": "Calls come in and are put through.",
+    "b.why.2": "Callers never need to know which desk answers.",
+    "b.p3": "call",
+    "b.step.3": "The worker steps out for a moment. The receptionist holds their calls, but nobody panics.",
+    "b.why.3": "\"Not ready\" pauses work without restarting anyone.",
+    "b.n3": "holds calls",
+    "b.step.4": "Later the worker stops responding at all. The receptionist calls for help and they start again fresh.",
+    "b.why.4": "\"Not alive\" means restart. This is the liveness probe.",
+    "b.n4": "unresponsive",
+    "b.n5": "calls for help",
+    "b.step.5": "The worker is back and ready, and calls are put through again.",
+    "b.why.5": "A fresh start often fixes a stuck process.",
+    "b.n6": "fresh start",
+    "b.step.6": "The worker spreads papers over far more space than the room's limit, so they are removed.",
+    "b.why.6": "Going over a hard limit is enforced, not negotiated. For memory, the container is killed.",
+    "b.n7": "over the limit"
   }
 }

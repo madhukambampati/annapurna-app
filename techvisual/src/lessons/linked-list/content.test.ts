@@ -1,12 +1,13 @@
 import en from '../../../content/linked-list/en.json';
 import te from '../../../content/linked-list/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 import { OPERATIONS } from './sim';
 
 lessonContentSuite({
   id: 'linked-list',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

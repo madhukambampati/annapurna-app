@@ -39,12 +39,16 @@ export function stepFacts(
     const what = p.labelKey ? `${text(p.labelKey)}: ` : '';
     return [`${what}${label(from)} → ${label(to)}`];
   });
+  // One line per node: its new state and/or new note, or that it appeared or was removed.
+  const perNode = new Map<string, string[]>();
+  const add = (id: string, part: string) => perNode.set(id, [...(perNode.get(id) ?? []), part]);
+  for (const [id, st] of Object.entries(step.nodeStates ?? {})) add(id, words.state(id, st));
+  for (const [id, key] of Object.entries(step.nodeNotes ?? {})) {
+    if (key && !frame.hiddenNodes.has(id) && !step.nodeVisibility?.[id]) add(id, text(key));
+  }
   const changes = [
-    ...Object.entries(step.nodeStates ?? {}).map(([id, s]) => `${label(id)}: ${words.state(id, s)}`),
+    ...[...perNode].map(([id, parts]) => `${label(id)}: ${parts.join(', ')}`),
     ...Object.entries(step.nodeVisibility ?? {}).map(([id, shown]) => `${label(id)} ${shown ? words.appears : words.removed}`),
-    ...Object.entries(step.nodeNotes ?? {})
-      .filter(([id, key]) => key && !frame.hiddenNodes.has(id) && !(step.nodeVisibility?.[id]))
-      .map(([id, key]) => `${label(id)}: ${text(key!)}`),
   ];
   const nextStep = config.steps[frame.stepIndex + 1];
   return {

@@ -1,11 +1,12 @@
 import en from '../../../content/classes-and-objects/en.json';
 import te from '../../../content/classes-and-objects/te.json';
 import { lessonContentSuite } from '../contentSuite';
+import { beginner } from './beginner';
 import { diagram } from './diagram';
 
 lessonContentSuite({
   id: 'classes-and-objects',
-  diagram,
+  diagram, beginner,
   en,
   te,
   requiredKeys: [

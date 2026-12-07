@@ -3,6 +3,7 @@ import { lessonUrl } from './urls';
 import { PUBLISHED_LANGUAGES } from '../src/i18n/languages';
 import en from '../content/docker-image-vs-container/en.json' with { type: 'json' };
 import te from '../content/docker-image-vs-container/te.json' with { type: 'json' };
+import { beginner } from '../src/lessons/docker-image-vs-container/beginner';
 import { diagram } from '../src/lessons/docker-image-vs-container/diagram';
 import { standardLessonTests } from './lesson-helpers';
 
@@ -15,6 +16,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     lang,
     content: CONTENT[lang],
     diagram,
+    beginner,
     interact: async (page) => {
       await page.getByTestId('write-web-1').click();
       await page.getByTestId('crash-web-1').click();
@@ -28,6 +30,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
     });
 
     test('diagram shows the container being removed and replaced', async ({ page }) => {
+      await page.getByTestId('view-technical').click();
       const c1 = page.locator('[data-node="c1"]');
       await expect(c1).toHaveAttribute('data-state', 'degraded');
       for (let i = 0; i < 8; i++) await page.getByTestId('ctrl-next').click();
