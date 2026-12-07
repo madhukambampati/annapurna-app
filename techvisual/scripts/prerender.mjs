@@ -8,7 +8,7 @@ import { DEFAULT_SITE_URL, siteUrl } from './site-url.mjs';
 
 const dist = join(root, 'dist');
 const origin = siteUrl();
-if (!process.env.SITE_URL) console.warn(`[prerender] SITE_URL not set; using placeholder ${DEFAULT_SITE_URL}`);
+if (!process.env.SITE_URL) console.warn(`[prerender] SITE_URL not set; using ${siteUrl()}${siteUrl() === DEFAULT_SITE_URL ? ' (production placeholder)' : ' (this preview deployment)'}`);
 
 const seo = await loadSeo();
 const built = await readFile(join(dist, 'index.html'), 'utf8');

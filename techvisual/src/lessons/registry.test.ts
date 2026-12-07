@@ -48,3 +48,23 @@ describe('lesson registry', () => {
     expect(lessonPath(findLesson('rag')!)).toBe('/learn/ai/rag');
   });
 });
+
+describe('one title per lesson (QA TV-016)', () => {
+  const content = import.meta.glob<{ title: string }>('../../content/*/en.json', { eager: true, import: 'default' });
+  it('the lesson content title matches the registry title used for cards, search and SEO', () => {
+    for (const l of LESSONS) {
+      const c = content[`../../content/${l.id}/en.json`];
+      if (c) expect(c.title, l.id).toBe(l.title);
+    }
+  });
+});
+
+describe('every lesson ends with a next step (QA TV-018)', () => {
+  it('the last lesson in the sequence has a lab to practise in', async () => {
+    const { LESSON_SEQUENCE, nextLessonFor } = await import('../data/sequence');
+    const { LABS } = await import('../data/labs');
+    for (const id of LESSON_SEQUENCE) {
+      if (!nextLessonFor(id)) expect(LABS.some((l) => l.prerequisites.includes(id)), id).toBe(true);
+    }
+  });
+});

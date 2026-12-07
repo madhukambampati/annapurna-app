@@ -313,7 +313,7 @@ export const LABS: readonly Lab[] = [
       'Acme Travel\'s support assistant answers questions from a handbook using retrieval-augmented generation. Before a release, the AI quality team runs a fixed evaluation set and grades every answer. You will do that grading for eight questions.',
       'You will separate two questions that are easy to mix up: is the answer supported by what was retrieved (faithfulness), and is it right? Then you will find where each failure starts, because the fix for a retrieval failure is different from the fix for a generation failure or a gap in the documents.',
     ],
-    prerequisites: ['rag'],
+    prerequisites: ['rag', 'llm-evaluation'],
     tasks: [
       {
         id: 'inspect',

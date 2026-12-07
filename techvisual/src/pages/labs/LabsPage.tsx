@@ -16,7 +16,8 @@ export default function LabsPage() {
   return (
     <>
       <PageHeader title={LABS_PAGE.title} intro={<p>{LABS_PAGE.intro}</p>} crumbs={crumbs} />
-      <ul className="card-grid" data-testid="lab-list">
+      <h2 id="labs-available">Available labs</h2>
+      <ul className="card-grid" data-testid="lab-list" aria-labelledby="labs-available">
         {LABS.map((l) => {
           const done = progress.labs[l.id]?.tasks.length ?? 0;
           return (

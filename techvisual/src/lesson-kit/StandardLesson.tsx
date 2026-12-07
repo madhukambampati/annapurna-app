@@ -13,6 +13,7 @@ import { findLesson, lessonPath } from '../lessons/registry';
 import { isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
 import { progressStore, useProgress } from '../platform/progress/store';
 import { nextLessonFor } from '../data/sequence';
+import { LABS, labPath } from '../data/labs';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
 import { LessonSection } from './LessonSection';
@@ -74,6 +75,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   const ratio = lessonRatio(progress, lessonId);
   const done = Math.round(ratio * SECTION_IDS.length);
   const next = nextLessonFor(lessonId);
+  const practiceLab = next ? undefined : LABS.find((l) => l.prerequisites.includes(lessonId));
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
   return (
@@ -295,7 +297,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         </p>
       </LessonSection>
 
-      {next && (
+      {next ? (
         <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
           <h2 id="next-heading">{t('section.next')}</h2>
           <p>
@@ -304,6 +306,26 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
             </Link>
           </p>
           <p className="muted">{next.summary}</p>
+        </aside>
+      ) : (
+        // The last lesson in the sequence still gets a next step (QA TV-018): practise it, or choose a path.
+        <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
+          <h2 id="next-heading">{t('section.next')}</h2>
+          <p>This is the last lesson in the current sequence.</p>
+          <p>
+            {practiceLab ? (
+              <Link to={labPath(practiceLab.id)} className="btn btn--primary">
+                Practise it: {practiceLab.title} →
+              </Link>
+            ) : (
+              <Link to="/labs" className="btn btn--primary">
+                Practise in a lab →
+              </Link>
+            )}{' '}
+            <Link to="/career-paths" className="btn">
+              Choose a career path
+            </Link>
+          </p>
         </aside>
       )}
     </article>

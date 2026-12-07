@@ -76,7 +76,7 @@ export function placePods({ nodes, replicas, podsPerNode, spread }: PlacementInp
 
 /** Each simulation step is 10 seconds. */
 export const TICK_SECONDS = 10;
-/** Missing heartbeats for longer than this marks a node NotReady (in this model). */
+/** Missing heartbeats for this long marks a node NotReady (in this model), matching the text. */
 export const GRACE_SECONDS = 40;
 /** Kubernetes' long-standing default wait before evicting pods from a NotReady node. */
 export const DEFAULT_EVICTION_SECONDS = 300;
@@ -187,7 +187,7 @@ export function tick(s: ClusterState): ClusterState {
       }
       return { id: n.id, up: true, ready: true, lastHeartbeat: time };
     }
-    if (n.ready && time - n.lastHeartbeat > GRACE_SECONDS) {
+    if (n.ready && time - n.lastHeartbeat >= GRACE_SECONDS) {
       events.push({ time, type: 'nodeNotReady', node: n.id });
       pods = pods.map((p) => (p.node === n.id ? { ...p, phase: 'unknown' } : p));
       return { ...n, ready: false, notReadySince: time };

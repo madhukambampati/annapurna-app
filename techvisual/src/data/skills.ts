@@ -20,6 +20,14 @@ const s = (id: string, name: string, topic: string, level: Level, summary: strin
   id, name, topic, level, summary, prerequisites, resources,
 });
 
+/**
+ * Whether a skill is taught here: it has a lesson or a lab. Skills with only
+ * incidents, projects or interview questions have practice but no teaching
+ * material yet, and are counted separately (QA audit TV-005).
+ */
+export const isTaught = (skill: Pick<Skill, 'resources'>, published: ReadonlySet<string>) =>
+  skill.resources.some((r) => published.has(r) && (r.startsWith('lesson:') || r.startsWith('lab:')));
+
 export const SKILLS: readonly Skill[] = [
   // Foundations
   s('computer-basics', 'How computers and the internet work', 'networking', 'beginner', 'Clients, servers, IP addresses, DNS and HTTP: what happens between typing a URL and seeing a page.', [], ['lesson:open-a-website']),
@@ -46,7 +54,7 @@ export const SKILLS: readonly Skill[] = [
   s('ci-cd', 'CI/CD pipelines', 'cicd', 'intermediate', 'Build, test and deploy automatically; artifacts and release strategies.', ['git-basics', 'containers'], ['scenario:pipeline-missing-secret', 'lesson:rolling-updates', 'lesson:canary-releases', 'lesson:ci-pipelines']),
   s('iac', 'Infrastructure as Code', 'iac', 'intermediate', 'Terraform plan/apply, state, modules and drift.', ['cloud-fundamentals', 'git-basics'], ['lesson:terraform-plan-apply', 'scenario:terraform-state-lock', 'lesson:terraform-state-locking']),
   s('cloud-fundamentals', 'Cloud fundamentals', 'cloud', 'beginner', 'Regions, zones, compute, storage, networking and IAM on AWS, Azure and Google Cloud.', ['computer-basics', 'linux-basics'], ['scenario:s3-access-denied', 'lesson:regions-availability-zones', 'lesson:identity-access-management']),
-  s('cloud-networking', 'Cloud networking and security', 'cloud', 'intermediate', 'Virtual networks, subnets, security groups, load balancers and least-privilege IAM.', ['cloud-fundamentals', 'networking-core'], ['lesson:identity-access-management']),
+  s('cloud-networking', 'Cloud networking and security', 'cloud', 'intermediate', 'Virtual networks, subnets, security groups, load balancers and least-privilege IAM.', ['cloud-fundamentals', 'networking-core']),
   s('cloud-architecture', 'Cloud architecture', 'cloud', 'advanced', 'High availability, disaster recovery, managed services and cost optimisation.', ['cloud-networking', 'system-design-basics'], ['lesson:regions-availability-zones']),
   s('observability', 'Observability', 'cicd', 'intermediate', 'Logs, metrics, traces, alerts and dashboards for running systems.', ['linux-basics']),
   s('incident-response', 'Incident response', 'cicd', 'advanced', 'Triage, mitigate, find root cause and write a blameless postmortem.', ['observability'], ['scenario:crashloopbackoff', 'scenario:bad-gateway-502', 'scenario:database-deadlock']),
@@ -83,7 +91,7 @@ export const SKILLS: readonly Skill[] = [
   s('customer-integration', 'Customer-facing technical delivery', 'apis', 'advanced', 'Scope integrations with customers, prototype quickly and debug in their environments.', ['backend-services', 'incident-response']),
   s('architecture-tradeoffs', 'Architecture trade-offs and communication', 'system-design', 'advanced', 'Compare options against requirements, cost and risk, and document decisions.', ['system-design-basics', 'cloud-fundamentals']),
   // Security
-  s('security-basics', 'Security fundamentals', 'security', 'beginner', 'Authentication vs authorisation, hashing vs encryption, TLS and secrets.', ['computer-basics'], ['lesson:hashing']),
+  s('security-basics', 'Security fundamentals', 'security', 'beginner', 'Authentication vs authorisation, hashing vs encryption, TLS and secrets.', ['computer-basics']),
 ];
 
 export function findSkill(id: string): Skill | undefined {

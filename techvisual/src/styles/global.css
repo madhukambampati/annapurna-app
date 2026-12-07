@@ -276,6 +276,8 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 
 /* Experiment */
 .experiment { display: grid; gap: 1rem; }
+/* Grid items default to min-width: auto; let long labels wrap instead of widening the page. */
+.experiment > * { min-width: 0; }
 @media (min-width: 768px) { .experiment { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
 .control--radio { border: 0; padding: 0; margin: 0.75rem 0; }
 .control--radio legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
@@ -493,11 +495,11 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 /* AI lessons: retrieval ranking */
 .rank-list { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.3rem; }
 .rank-list li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.15rem 0.5rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: var(--surface); }
-.rank-list li.is-retrieved { border-color: var(--accent); background: #f3f6ff; }
-.rank-list__score { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.rank-list li.is-retrieved { border-color: var(--accent); background: var(--accent-soft); }
+.rank-list__score { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent-strong); }
 .rank-list__tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .rank-list__tags:empty { display: none; }
-.model-answer { margin: 0.75rem 0; padding: 0.6rem 0.8rem; border-left: 4px solid var(--accent); background: #f3f6ff; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+.model-answer { margin: 0.75rem 0; padding: 0.6rem 0.8rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 0.95rem; }
 .model-answer[data-outcome='stale'], .model-answer[data-outcome='hallucinated'] { border-left-color: var(--bad); background: var(--bad-soft); }
 .model-answer[data-outcome='refused'] { border-left-color: var(--warn); background: var(--warn-soft); }
 
@@ -505,7 +507,9 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .control--group { border: 1px solid var(--border); border-radius: 8px; padding: 0.25rem 0.75rem; }
 .control--group legend { font-weight: 600; padding: 0 0.25rem; }
 .agent-trace { list-style: none; counter-reset: call; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.3rem; }
-.agent-trace__step { counter-increment: call; display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.5rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+.agent-trace__step { counter-increment: call; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+.agent-trace__step > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .agent-trace__step { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
 .agent-trace__label { font-weight: 700; }
 .agent-trace__label::before { content: counter(call) '. '; color: var(--text-muted); }
 .agent-trace__step--call .agent-trace__label { color: var(--accent); }
@@ -543,7 +547,8 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .model-table tr.is-ok { background: var(--ok-soft); }
 
 /* Quiz options may contain long code (locators, paths): let them wrap on small screens. */
-.quiz__q fieldset { min-width: 0; }
+/* Fieldsets default to min-width: min-content, which lets long options push past narrow screens. */
+fieldset { min-width: 0; }
 .quiz__q { overflow-wrap: anywhere; }
 
 /* Diagram views: simple (beginner) and technical */

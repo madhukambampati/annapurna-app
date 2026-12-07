@@ -3,19 +3,16 @@ import { CAREER_PATHS, pathSkills } from '../../data/careers';
 import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { pageTitle } from '../../seo/meta';
+import { coverageText, skillCoverage } from '../../data/completion';
 import { useProgress } from '../../platform/progress/store';
-import { learnerSkillStatuses } from '../../data/completion';
 import { CAREER_PAGE } from '../../data/pages';
 
 export default function CareerPathsPage() {
   const { t } = useI18n();
   const progress = useProgress();
-  const statuses = learnerSkillStatuses(progress);
   useDocumentHead({ title: pageTitle(CAREER_PAGE.title, t('site.name')), description: CAREER_PAGE.description, path: '/career-paths' });
   const coverage = (id: string) => {
-    const skills = pathSkills(CAREER_PATHS.find((p) => p.id === id)!);
-    const withMaterial = skills.filter((s) => statuses[s]?.status !== 'planned').length;
-    return `${withMaterial} of ${skills.length} skills have material on TechVisual`;
+    return coverageText(skillCoverage(pathSkills(CAREER_PATHS.find((p) => p.id === id)!)));
   };
   return (
     <>

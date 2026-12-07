@@ -60,9 +60,11 @@ describe('cluster simulation', () => {
     let s = failNode(createCluster(), 'n2');
     expect(workingPods(s)).toBe(2);
     expect(readyPods(s)).toBe(3);
-    s = run(s, GRACE_SECONDS);
+    s = run(s, GRACE_SECONDS - 10);
     expect(node(s, 'n2').ready).toBe(true);
     s = tick(s);
+    // NotReady exactly when the grace period (40 s) has passed, as the lesson text says (QA TV-015).
+    expect(s.time).toBe(GRACE_SECONDS);
     expect(node(s, 'n2').ready).toBe(false);
     expect(readyPods(s)).toBe(2);
     expect(types(s)).toContain('nodeNotReady');

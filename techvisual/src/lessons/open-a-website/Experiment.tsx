@@ -3,6 +3,9 @@ import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { pageTiming, TIMING_LIMITS, type DnsCache, type TlsVersion } from './sim';
 
+
+/** "1 round trip", "3 round trips" (QA TV-017). */
+const roundTrips = (n: number) => `${n} round trip${n === 1 ? '' : 's'}`;
 export function Experiment({ text, onInteract }: PanelProps) {
   const [rttMs, setRtt] = useState(50);
   const [serverMs, setServer] = useState(100);
@@ -68,12 +71,12 @@ export function Experiment({ text, onInteract }: PanelProps) {
             <li key={p.id} className={`phase phase--${p.id}`} data-phase={p.id} data-ms={p.ms}>
               <span className="phase__swatch" aria-hidden="true" />
               <span className="phase__name">{text(`exp.phase.${p.id}`)}</span>
-              <span className="phase__value">{text('exp.phaseValue', { ms: p.ms, trips: p.roundTrips })}</span>
+              <span className="phase__value">{text('exp.phaseValue', { ms: p.ms, trips: roundTrips(p.roundTrips) })}</span>
             </li>
           ))}
         </ul>
         <p className="status-line status-line--ok" role="status" data-testid="exp-total" data-ms={result.totalMs}>
-          {text('exp.total', { ms: result.totalMs, trips: result.roundTrips })}
+          {text('exp.total', { ms: result.totalMs, trips: roundTrips(result.roundTrips) })}
         </p>
       </div>
     </div>

@@ -42,10 +42,30 @@ export function tokenize(text: string): string[] {
 
 const words = (s: string) => new Set(tokenize(s));
 
+/**
+ * Possible base forms of a word, for matching only: "hashing" and "hashes"
+ * match "hash", "tables" matches "table", "queries" matches "query".
+ * Words of 3 letters or fewer are left alone.
+ */
+export function stems(word: string): string[] {
+  const out = [word];
+  if (word.length <= 3) return out;
+  if (word.endsWith('ies') && word.length > 4) out.push(`${word.slice(0, -3)}y`);
+  for (const suffix of ['ing', 'es', 'ed', 's']) {
+    if (word.endsWith(suffix) && word.length - suffix.length >= 3) out.push(word.slice(0, -suffix.length));
+  }
+  return out;
+}
+const sameWord = (a: string, b: string) => {
+  const sa = stems(a);
+  return stems(b).some((x) => sa.includes(x));
+};
+
 function tokenScore(token: string, title: Set<string>, tags: Set<string>, summary: Set<string>): number {
   const match = (set: Set<string>) => {
     if (set.has(token)) return 2;
     for (const w of set) if (w.startsWith(token)) return 1;
+    for (const w of set) if (sameWord(w, token)) return 1;
     return 0;
   };
   return match(title) * 6 + match(tags) * 4 + match(summary) * 1;

@@ -4,7 +4,7 @@
     "status": "draft",
     "lastReviewed": "2026-12-06"
   },
-  "title": "Kubernetes node failure",
+  "title": "What happens when a Kubernetes node fails?",
   "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
   "analogy": {
     "paragraphs": [

@@ -4,7 +4,7 @@
     "status": "draft",
     "lastReviewed": "2026-12-06"
   },
-  "title": "Hashing and hash tables",
+  "title": "How do hash tables work?",
   "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
   "analogy": {
     "paragraphs": [

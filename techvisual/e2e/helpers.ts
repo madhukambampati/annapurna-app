@@ -4,7 +4,9 @@ import { expect, type Page } from '@playwright/test';
 /** Fail on any WCAG 2.1 A/AA violation. */
 export async function expectNoA11yViolations(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  const summary = results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
+  // Heading order is a best-practice rule, not WCAG, but skipped levels confuse screen-reader navigation (QA TV-012).
+  const headings = await new AxeBuilder({ page }).withRules(['heading-order']).analyze();
+  const summary = [...results.violations, ...headings.violations].map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
   expect(summary).toEqual([]);
 }
 

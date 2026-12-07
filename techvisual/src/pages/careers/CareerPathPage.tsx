@@ -3,7 +3,7 @@ import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../comp
 import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
 import { CATALOG, findDoc } from '../../data/catalog';
 import { findInterviewSet } from '../../data/interviews';
-import { isItemDone, learnerSkillStatuses } from '../../data/completion';
+import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
@@ -51,7 +51,7 @@ function PathView({ path }: { path: CareerPath }) {
     noindex: !path.focus,
   });
   const allSkills = pathSkills(path);
-  const withMaterial = allSkills.filter((s) => statuses[s]?.status !== 'planned').length;
+  const coverage = skillCoverage(allSkills);
   const doneSkills = allSkills.filter((s) => statuses[s]?.status === 'done').length;
   const chosen = progress.careerPath === path.id;
 
@@ -67,7 +67,7 @@ function PathView({ path }: { path: CareerPath }) {
       <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{path.summary}</p>}>
         <div className="lesson__meta">
           <span className="meta-chip" data-testid="path-coverage">
-            {withMaterial} of {allSkills.length} skills have material here · {doneSkills} done by you
+            {coverageText(coverage)} · {doneSkills} done by you
           </span>
           <button type="button" className={`btn${chosen ? '' : ' btn--primary'}`} onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}

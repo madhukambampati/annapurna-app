@@ -5,7 +5,7 @@
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { SearchDoc } from '../platform/search/search';
 import { ASSESSMENTS, assessmentPath } from './assessments';
-import { findPath } from './careers';
+import { CAREER_PATHS, findPath } from './careers';
 import { COMPARISONS, comparisonPath } from './comparisons';
 import { INTERVIEW_SETS, interviewPath } from './interviews';
 import { LABS, labPath } from './labs';
@@ -17,6 +17,7 @@ import { itemKey, type ItemKind } from './types';
 
 const docs: SearchDoc[] = [
   ...TOPICS.map((t): SearchDoc => ({ key: itemKey('topic', t.id), kind: 'topic', title: t.name, summary: t.summary, tags: t.planned.map((p) => p.title), url: `/learn/${t.id}`, topic: t.id })),
+  ...CAREER_PATHS.map((p): SearchDoc => ({ key: itemKey('path', p.id), kind: 'path', title: p.title, summary: p.summary, tags: ['career path', 'roadmap', ...p.tools], url: `/career-paths/${p.id}` })),
   ...LESSONS.map((l): SearchDoc => ({ key: itemKey('lesson', l.id), kind: 'lesson', title: l.title, summary: l.summary, tags: l.tags, url: lessonPath(l), level: l.level, topic: l.topic })),
   ...LABS.map((l): SearchDoc => ({ key: itemKey('lab', l.id), kind: 'lab', title: l.title, summary: l.summary, tags: l.tags, url: labPath(l.id), level: l.level, topic: l.topic })),
   ...SCENARIOS.map((s): SearchDoc => ({ key: itemKey('scenario', s.id), kind: 'scenario', title: s.title, summary: s.summary, tags: s.tags, url: scenarioPath(s), level: s.level, topic: s.topic })),
