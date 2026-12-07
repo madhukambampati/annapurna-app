@@ -1,0 +1,355 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-07"
+  },
+  "title": "Variables, types and memory",
+  "metaDescription": "Start programming here: what a variable really is, why a value has a type, why a number can overflow, and why two names can change the same list.",
+  "objectives": [
+    "Explain a variable as a name that refers to a value stored in memory.",
+    "Explain what a type is and why the same bits mean different things in different types.",
+    "Predict when a fixed-size integer overflows, and why Python's int does not.",
+    "Tell when two names share one object, and copy a list when they should not."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Every program keeps track of things: a price, a username, a list of items in a basket. A new programmer quickly meets bugs that look impossible: a total that turns negative after adding a positive number, or a list that changes even though \"nobody touched it\".",
+      "Both bugs come from the same few ideas: what a variable is, what a type is, and how values live in memory. Once you can picture them, the bugs become predictable, and so do test cases that find them."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Picture a warehouse of storage boxes. A value lives in a box. A variable is a name label stuck on a box, so you can find it again. You can stick a second label on the same box, or move a label to a different box.",
+      "Boxes also have shapes. A box made for small whole numbers cannot hold a number that is too big, and a box for text does not accept arithmetic. That shape is the value's type."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A variable is a name your program uses to refer to a value. In Python, age = 42 creates (or finds) an integer object 42 in memory and binds the name age to it. In Java or C, int age = 42 reserves a fixed-size slot named age and writes 42 into it. Either way, reading age later gives you the value.",
+      "Every value has a type, which decides how its bits are read and what you can do with it: add two ints, join two strings, append to a list. Statically typed languages such as Java check types before the program runs; dynamically typed languages such as Python and JavaScript check them as each line runs, so \"1\" + 1 fails only when that line executes.",
+      "Fixed-size types have limits. A signed 8-bit integer holds -128 to 127 and a 32-bit int holds about plus or minus 2.1 billion. Going past the maximum wraps around to the minimum in Java and C# (in C it is undefined behaviour). Python's int grows as needed, so it never overflows, but it uses more memory as it grows.",
+      "Some values can be changed in place (mutable: lists, dictionaries, most objects) and some cannot (immutable: numbers, strings, tuples). b = a never copies anything: it puts a second name on the same object. With a number that is harmless, because b += 1 makes b refer to a new number. With a list, b.append(3) changes the one shared list, so a sees the change. Use a.copy() or list(a) when you need an independent list."
+    ]
+  },
+  "experiment": {
+    "intro": "Start with 100 and add a number to it. Store the result in an 8-, 16- or 32-bit signed integer, or in a Python int, and see what is really stored."
+  },
+  "breakIt": {
+    "intro": "Give a value two names, then change it through the second name. Try a number and a list, with and without making a copy, and watch whether the first name changes too."
+  },
+  "config": {
+    "intro": "The same ideas in Python and Java.",
+    "examples": [
+      {
+        "title": "Names, sharing and copies (Python)",
+        "language": "python",
+        "code": "age = 42\ncount = age          # both names refer to the same 42\ncount += 1           # count now refers to a new int, 43; age is still 42\n\na = [1, 2]\nb = a                # a second name for the same list\nb.append(3)\nprint(a)             # [1, 2, 3]  -- a changed too\nprint(a is b)        # True: one object\n\nc = list(a)          # a new list with the same items\nc.append(4)\nprint(a, c)          # [1, 2, 3] [1, 2, 3, 4]",
+        "explanation": "is checks whether two names refer to the same object; == checks whether two values are equal. list(a), a.copy() and a[:] make a shallow copy: a new list holding the same items."
+      },
+      {
+        "title": "Fixed-size types (Java)",
+        "language": "java",
+        "code": "byte small = 127;\nsmall++;                          // -128: wrapped around\nint total = Integer.MAX_VALUE;    // 2147483647\ntotal = total + 1;                // -2147483648, no error\nlong safe = Integer.MAX_VALUE + 1L; // 2147483648: use a bigger type\nint checked = Math.addExact(2147483647, 1); // throws ArithmeticException",
+        "explanation": "Java does not stop an int from overflowing. Choose a type wide enough for the largest value, or use Math.addExact to turn a silent overflow into an error."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Thinking b = a copies a list or object.",
+      "fix": "It adds a second name for the same object. Copy explicitly with a.copy(), list(a) or copy.deepcopy for nested data."
+    },
+    {
+      "mistake": "Using a mutable default argument, such as def add(item, items=[]).",
+      "fix": "The same list is shared by every call. Use items=None and create a new list inside the function."
+    },
+    {
+      "mistake": "Storing money, counts or ids in a type that is too small.",
+      "fix": "Check the largest possible value; use long or a decimal type, and test the boundary values."
+    },
+    {
+      "mistake": "Comparing with is instead of ==.",
+      "fix": "is asks whether two names refer to the same object; use == to compare values."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A total or counter suddenly becomes a large negative number.",
+      "cause": "Integer overflow in a fixed-size type.",
+      "check": "Compare the expected value with the type's maximum (for example 2147483647 for a Java int).",
+      "fix": "Use a wider type or a checked operation such as Math.addExact."
+    },
+    {
+      "symptom": "A list or dictionary changes in a place that never modified it.",
+      "cause": "Two names refer to the same mutable object, often after b = a or a shared default argument.",
+      "check": "Print id(a) and id(b), or a is b, at the point where they were assigned.",
+      "fix": "Make a copy where the two should be independent."
+    },
+    {
+      "symptom": "TypeError: can only concatenate str (not \"int\") to str.",
+      "cause": "Mixing types that the operator does not support, often input read as text.",
+      "check": "print(type(x)) for each operand.",
+      "fix": "Convert explicitly, for example int(text) or str(number)."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers choose types every day: an id that may pass 2 billion needs a 64-bit type, and money needs a decimal type rather than a float. Code reviews often catch shared mutable state before it ships.",
+      "QA and SDET engineers turn these ideas into test cases: boundary values just below and above a type's limit, inputs of the wrong type, and checks that changing one record does not silently change another."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a variable?",
+      "answer": "A name that refers to a value in memory. In languages like Java it names a fixed-size, typed slot; in Python it is a name bound to an object, and the object carries the type."
+    },
+    {
+      "question": "What is the difference between static and dynamic typing?",
+      "answer": "Static typing checks types before the program runs (Java, C#, TypeScript), catching many errors early. Dynamic typing checks them as the code runs (Python, JavaScript), which is more flexible but finds type errors later."
+    },
+    {
+      "question": "What is integer overflow, and how do you prevent it?",
+      "answer": "A result larger than the type can hold wraps around (or is undefined in C). Prevent it by choosing a wide enough type, using checked arithmetic, or using arbitrary-precision integers, and test the boundaries."
+    },
+    {
+      "question": "What is the difference between mutable and immutable objects?",
+      "answer": "A mutable object (list, dict) can change in place, so every name referring to it sees the change. An immutable object (int, str, tuple) cannot; an operation on it produces a new object."
+    },
+    {
+      "question": "What is the difference between a shallow and a deep copy?",
+      "answer": "A shallow copy creates a new outer container holding the same inner objects; a deep copy also copies every nested object, so no part is shared."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "vars-alias",
+      "prompt": "a = [1, 2]; b = a; b.append(3). What is a now?",
+      "options": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]",
+        "An error"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "b = a gives the same list a second name, so the append changes the list a refers to."
+    },
+    {
+      "id": "vars-num",
+      "prompt": "x = 5; y = x; y += 1. What is x now?",
+      "options": [
+        "5",
+        "6",
+        "1",
+        "None"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Numbers are immutable: y += 1 makes y refer to a new number and leaves x alone."
+    },
+    {
+      "id": "vars-byte",
+      "prompt": "A signed 8-bit integer holds 127. You add 1 in Java. What does it hold?",
+      "options": [
+        "128",
+        "-128",
+        "0",
+        "127"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "127 is the maximum, so it wraps around to the minimum, -128."
+    },
+    {
+      "id": "vars-static",
+      "prompt": "Which statement about typing is true?",
+      "options": [
+        "Python checks types before running",
+        "Java checks types when compiling",
+        "JavaScript has no types",
+        "Types only matter for numbers"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Java is statically typed; Python and JavaScript check types while the code runs."
+    },
+    {
+      "id": "vars-copy",
+      "prompt": "Which line gives b its own independent copy of the list a?",
+      "options": [
+        "b = a",
+        "b is a",
+        "b = list(a)",
+        "b == a"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "list(a) builds a new list with the same items; the other lines share, or compare, the original."
+    }
+  ],
+  "assignment": {
+    "task": "Prove each idea to yourself in a Python shell, then write tests that would catch the bugs.",
+    "steps": [
+      "Run a = [1, 2]; b = a; b.append(3); print(a, a is b) and explain the output.",
+      "Repeat with b = a.copy() and compare.",
+      "Write def add(item, items=[]): items.append(item); return items, call it twice and explain the second result. Fix it.",
+      "In Java (or an online Java runner), add 1 to Integer.MAX_VALUE and print the result; then use Math.addExact.",
+      "List three boundary-value test cases for a field stored as a signed 16-bit integer."
+    ],
+    "doneWhen": [
+      "You can predict each printed value before running the line.",
+      "Your fixed add function returns a fresh list on every call.",
+      "Your boundary cases include 32767 and 32768."
+    ]
+  },
+  "summary": [
+    "A variable is a name that refers to a value in memory.",
+    "A type decides what a value means and what you can do with it.",
+    "Fixed-size integers wrap around past their maximum; Python ints grow instead.",
+    "b = a shares an object; copy mutable data when two names must be independent."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every assignment creates a new number object.",
+      "reality": "CPython caches small integers from -5 to 256, so equal small ints are often the same object; this is an implementation detail you should not rely on."
+    },
+    {
+      "simplified": "Memory is drawn as names on one side and objects on the other.",
+      "reality": "Real programs split memory into a call stack (local variables of each function call) and a heap (objects), and garbage collection frees objects no name refers to."
+    },
+    {
+      "simplified": "Overflow always wraps around.",
+      "reality": "Java and C# wrap (C# can be set to check), signed overflow in C and C++ is undefined behaviour, and floats lose precision rather than wrapping."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation: Data model (objects, values and types)",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    },
+    {
+      "title": "Python documentation: copy — shallow and deep copy",
+      "url": "https://docs.python.org/3/library/copy.html"
+    },
+    {
+      "title": "The Java Tutorials: Primitive data types",
+      "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+    },
+    {
+      "title": "Java SE API: Math.addExact",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#addExact(int,int)"
+    }
+  ],
+  "strings": {
+    "node.code": "Your code",
+    "node.names": "Names",
+    "node.num": "int objects",
+    "node.list": "list object",
+    "node.copy": "list (copy)",
+    "note.line1": "age = 42",
+    "note.line2": "count = age",
+    "note.line3": "count = count + 1",
+    "note.line4": "a = [1, 2]",
+    "note.line5": "b = a",
+    "note.line6": "b.append(3)",
+    "note.line7": "c = list(a)",
+    "note.empty": "none yet",
+    "note.age": "age",
+    "note.ageCount": "age, count",
+    "note.a": "age, count, a",
+    "note.ab": "a and b: one list",
+    "note.aSees": "a sees [1, 2, 3]",
+    "note.abc": "c: its own list",
+    "note.n42": "42",
+    "note.n42n43": "42 (age), 43 (count)",
+    "note.l12": "[1, 2]",
+    "note.l123": "[1, 2, 3]",
+    "packet.age": "age = 42",
+    "packet.count": "count = age",
+    "packet.plus": "count + 1",
+    "packet.a": "a = [1, 2]",
+    "packet.b": "b = a",
+    "packet.c": "c = list(a)",
+    "packet.ref": "refers to",
+    "packet.append": "append 3",
+    "packet.copy": "new list",
+    "step.assign": "age = 42 creates an int object holding 42 and binds the name age to it. Reading age later finds that object.",
+    "step.share": "count = age does not copy anything: count now refers to the same 42. Two names, one object.",
+    "step.rebind": "count = count + 1 cannot change 42, because ints are immutable. Python makes a new int, 43, and moves the name count to it. age still refers to 42.",
+    "step.list": "a = [1, 2] creates a list object. Lists are mutable: their contents can change in place.",
+    "step.alias": "b = a puts a second name on the same list. Nothing is copied, exactly as with count = age.",
+    "step.mutate": "b.append(3) changes the list itself. Because a refers to the same list, a now shows [1, 2, 3] too. This is the bug that 'nobody touched'.",
+    "step.copy": "c = list(a) builds a new list with the same items. Changes to c no longer affect a, and the other way round.",
+    "why.assign": "A name is how your code finds a value again; the value itself lives in memory.",
+    "why.share": "Assignment binds a name; it never duplicates the value.",
+    "why.rebind": "With immutable values, sharing is harmless: any change makes a new value.",
+    "why.list": "The type decides what operations exist: lists have append, ints do not.",
+    "why.alias": "Sharing a mutable object is fine until one of the names changes it.",
+    "why.mutate": "A change made through any name is visible through every name for that object.",
+    "why.copy": "Copy mutable data whenever two parts of a program must not affect each other.",
+    "exp.type": "Store the result in",
+    "exp.type.int8": "8-bit int (Java byte)",
+    "exp.type.int16": "16-bit int (Java short)",
+    "exp.type.int32": "32-bit int (Java int)",
+    "exp.type.python": "Python int",
+    "exp.add": "Add to 100",
+    "exp.m.exact": "Exact result",
+    "exp.m.stored": "Value stored",
+    "exp.m.range": "Range of the type",
+    "exp.m.unbounded": "no fixed limit",
+    "exp.status.fits": "{exact} fits: the type can hold up to {max}.",
+    "exp.status.overflow": "Overflow: {exact} is bigger than the maximum, {max}, so the value wrapped round to {stored}. No error was raised.",
+    "exp.status.grows": "Python ints grow to fit any value, so {exact} is stored exactly.",
+    "break.kind": "Value",
+    "break.kind.number": "a number: a = 5",
+    "break.kind.list": "a list: a = [1, 2]",
+    "break.how": "Second name",
+    "break.how.assign": "b = a",
+    "break.how.copy": "b = a copy of a",
+    "break.change": "Then change it through b",
+    "break.m.a": "a is now",
+    "break.m.b": "b is now",
+    "break.m.same": "One shared object?",
+    "break.yes": "yes",
+    "break.no": "no",
+    "break.status.numberSame": "Nothing changed yet; a and b hold 5.",
+    "break.status.numberSafe": "Safe: b += 1 made b refer to a new number. a is still 5.",
+    "break.status.listSame": "Nothing changed yet; both names show [1, 2].",
+    "break.status.listAliased": "Surprise: b.append(3) changed the one shared list, so a changed too.",
+    "break.status.listCopied": "Safe: b is its own list, so only b changed.",
+    "b.intro": "In a program, a variable is a name label on a storage box, and the value is what is inside the box.",
+    "b.node.label": "Label: age",
+    "b.node.box": "Storage box",
+    "b.node.label2": "Second label",
+    "b.n1": "a name",
+    "b.n2": "holds 42",
+    "b.n3": "same box",
+    "b.n4": "made for whole numbers",
+    "b.n5": "label: basket",
+    "b.n6": "shopping list",
+    "b.n7": "milk added!",
+    "b.n8": "own copied list",
+    "b.s1": "changed",
+    "b.p1": "points to",
+    "b.p2": "points to",
+    "b.p3": "add milk",
+    "b.step.0": "You put the number 42 in a box and stick a label on it saying age. Whenever your program says age, it looks in that box.",
+    "b.step.1": "The box has a shape: this one is made for whole numbers. That shape is the value's type. A small box cannot hold a huge number, and text does not fit a number box.",
+    "b.step.2": "Now the box holds a shopping list, labelled basket. A list can be changed inside its box: items can be added or removed.",
+    "b.step.3": "You stick a second label on the same box. Nothing was copied: two labels, one box.",
+    "b.step.4": "Someone adds milk using the second label. Anyone reading the first label sees milk too, because there is only one list.",
+    "b.step.5": "To keep them apart, photocopy the list into its own box and move the second label there. Now each label has its own list.",
+    "b.why.0": "The label is the variable's name; the box is memory.",
+    "b.why.1": "Types stop you from putting the wrong thing in a box, and limit how big a number can be.",
+    "b.why.2": "Values that can change in place are called mutable.",
+    "b.why.3": "In code this is b = a: a second name, not a second list.",
+    "b.why.4": "This is the most common 'it changed by itself' bug for beginners.",
+    "b.why.5": "In code: b = a.copy() or b = list(a)."
+  }
+}

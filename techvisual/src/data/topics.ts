@@ -38,7 +38,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Programming foundations',
     domain: 'foundations',
     summary: 'How programs store data, make decisions and organise code. The base every other topic builds on.',
-    planned: [p('Variables, types and memory'), p('Control flow and functions'), p('Exceptions and error handling'), p('Asynchronous programming', 'intermediate'), p('Concurrency and threads', 'advanced')],
+    planned: [p('Control flow and functions'), p('Exceptions and error handling'), p('Asynchronous programming', 'intermediate'), p('Concurrency and threads', 'advanced')],
   },
   {
     id: 'networking',
@@ -94,7 +94,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Kubernetes',
     domain: 'infrastructure',
     summary: 'Run containers across many machines with automatic scheduling, scaling, healing and rollouts.',
-    planned: [p('Pods, Deployments and ReplicaSets'), p('RBAC and network policies', 'advanced')],
+    planned: [p('RBAC and network policies', 'advanced')],
   },
   {
     id: 'cloud',

@@ -1,6 +1,14 @@
 /** Lessons built on the declarative ModelLesson kit; model-lessons.spec.ts tests each one. */
 import type { DiagramConfig } from '../src/engine/types';
 import type { PanelModel } from '../src/lesson-kit/model';
+import * as podsDeployments from '../src/lessons/pods-deployments/sim';
+import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
+import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
+import podsDeploymentsEn from '../content/pods-deployments/en.json' with { type: 'json' };
+import * as variablesTypesMemory from '../src/lessons/variables-types-memory/sim';
+import { beginner as variablesTypesMemoryBeginner } from '../src/lessons/variables-types-memory/beginner';
+import { diagram as variablesTypesMemoryDiagram } from '../src/lessons/variables-types-memory/diagram';
+import variablesTypesMemoryEn from '../content/variables-types-memory/en.json' with { type: 'json' };
 import * as terraformPlanApply from '../src/lessons/terraform-plan-apply/sim';
 import { beginner as terraformPlanApplyBeginner } from '../src/lessons/terraform-plan-apply/beginner';
 import { diagram as terraformPlanApplyDiagram } from '../src/lessons/terraform-plan-apply/diagram';
@@ -116,4 +124,6 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'llm-evaluation', content: llmEvaluationEn, diagram: llmEvaluationDiagram, beginner: llmEvaluationBeginner, panels: [llmEvaluation.EXPERIMENT, llmEvaluation.BREAK_IT] },
   { id: 'model-context-protocol', content: modelContextProtocolEn, diagram: modelContextProtocolDiagram, beginner: modelContextProtocolBeginner, panels: [modelContextProtocol.EXPERIMENT, modelContextProtocol.BREAK_IT] },
   { id: 'terraform-state-locking', content: terraformStateLockingEn, diagram: terraformStateLockingDiagram, beginner: terraformStateLockingBeginner, panels: [terraformStateLocking.EXPERIMENT, terraformStateLocking.BREAK_IT] },
+  { id: 'pods-deployments', content: podsDeploymentsEn, diagram: podsDeploymentsDiagram, beginner: podsDeploymentsBeginner, panels: [podsDeployments.EXPERIMENT, podsDeployments.BREAK_IT] },
+  { id: 'variables-types-memory', content: variablesTypesMemoryEn, diagram: variablesTypesMemoryDiagram, beginner: variablesTypesMemoryBeginner, panels: [variablesTypesMemory.EXPERIMENT, variablesTypesMemory.BREAK_IT] },
 ];

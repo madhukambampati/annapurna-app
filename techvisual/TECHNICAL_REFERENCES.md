@@ -6,6 +6,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ## Lessons
 
+### Variables, types and memory (reviewed 2026-12-07)
+
+- [Python documentation: Data model (objects, values and types)](https://docs.python.org/3/reference/datamodel.html)
+- [Python documentation: copy — shallow and deep copy](https://docs.python.org/3/library/copy.html)
+- [The Java Tutorials: Primitive data types](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html)
+- [Java SE API: Math.addExact](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#addExact(int,int))
+
 ### Classes, objects and OOP (reviewed 2026-12-06)
 
 - [The Java Tutorials: Classes and Objects](https://docs.oracle.com/javase/tutorial/java/javaOO/index.html)
@@ -55,6 +62,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Docker docs: Understanding the image layers](https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/)
 - [Docker docs: Volumes](https://docs.docker.com/engine/storage/volumes/)
 - [Docker docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
+
+### Pods, Deployments and ReplicaSets (reviewed 2026-12-07)
+
+- [Kubernetes documentation: Pods](https://kubernetes.io/docs/concepts/workloads/pods/)
+- [Kubernetes documentation: ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
+- [Kubernetes documentation: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Kubernetes documentation: Controllers](https://kubernetes.io/docs/concepts/architecture/controller/)
 
 ### What happens when a Kubernetes node fails? (reviewed 2026-12-06)
 

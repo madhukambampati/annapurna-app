@@ -1,0 +1,360 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-07"
+  },
+  "title": "Pods, Deployments and ReplicaSets",
+  "metaDescription": "Start Kubernetes here: what a pod is, why you almost never create one by hand, and how a Deployment and its ReplicaSet keep the right number running.",
+  "objectives": [
+    "Explain what a pod is and how it relates to a container.",
+    "Describe how a Deployment, a ReplicaSet and pods relate to each other.",
+    "Explain the reconciliation loop: desired state compared with actual state.",
+    "Predict what happens when a pod, or the ReplicaSet itself, is deleted or changed by hand."
+  ],
+  "problem": {
+    "paragraphs": [
+      "You have a container image for a web shop and three servers. You could log in to each server and run the container, but then who restarts it when it crashes at 3 a.m., who notices when a server dies, and who starts a fourth copy on sale day?",
+      "Kubernetes answers this with a simple idea: you write down what you want (\"three copies of this image\") and controllers keep making the cluster match it. This lesson shows the three objects that do that for most applications: pods, ReplicaSets and Deployments."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a restaurant. The owner writes a staffing sheet: \"always three waiters on the floor\". A shift manager walks the floor every few minutes, counts the waiters and compares the count with the sheet.",
+      "If a waiter goes home ill, the manager does not wait for them to come back; they call in a different waiter. If the owner changes the sheet, the manager acts on the new sheet. The waiters are the pods, the manager is the ReplicaSet controller, and the sheet is the Deployment you wrote."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A pod is the smallest thing Kubernetes runs: one or more containers that share a network address and storage, scheduled together onto one node. Pods are disposable. When a pod is deleted or its node fails, that pod is gone for good; a replacement is a new pod with a new name and a new IP address.",
+      "A ReplicaSet keeps a set number of identical pods running. It has a pod template, a replica count and a label selector. Its controller counts the pods that match the selector and creates or deletes pods until the count equals the replica count. This compare-and-act cycle is called reconciliation, and almost every Kubernetes controller works this way.",
+      "A Deployment sits above ReplicaSets. You change the Deployment, never its ReplicaSet: for each version of the pod template it creates a ReplicaSet, and it moves replicas from the old one to the new one during an update (the next lesson, rolling updates). If you edit or scale the ReplicaSet by hand, the Deployment puts it back to match its own spec.",
+      "All of this is declarative. kubectl apply stores your desired state in the API server; controllers watch it and act. You describe the result you want, not the steps to get there."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose how many replicas you want and how many pods to delete. Then switch the owner off to run them as bare pods without a Deployment, and compare who brings them back."
+  },
+  "breakIt": {
+    "intro": "Change things underneath a Deployment the way people do by mistake: delete a pod, scale or delete the ReplicaSet, or edit a running pod. Then try the same with bare pods that no controller owns."
+  },
+  "config": {
+    "intro": "A minimal Deployment and the commands you use to look at what it created.",
+    "examples": [
+      {
+        "title": "Deployment manifest",
+        "language": "yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web            # must match the selector\n    spec:\n      containers:\n        - name: web\n          image: ghcr.io/acme/web:1.4.2\n          ports:\n            - containerPort: 8080",
+        "explanation": "replicas is the desired count. The template describes each pod. The selector tells the ReplicaSet which pods it owns, so the template's labels must match it; the API server rejects a Deployment where they do not."
+      },
+      {
+        "title": "Looking at the result",
+        "language": "bash",
+        "code": "kubectl apply -f web.yaml\nkubectl get deployment web          # READY 3/3\nkubectl get rs -l app=web           # one ReplicaSet, DESIRED 3 CURRENT 3\nkubectl get pods -l app=web -o wide # three pods, their nodes and IPs\nkubectl delete pod <one-of-them>    # watch a new pod appear\nkubectl scale deployment web --replicas=5",
+        "explanation": "Scale the Deployment, not the ReplicaSet. After deleting a pod, kubectl get pods shows a new name: the old pod is not restarted, it is replaced."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Creating bare pods with kubectl run or a Pod manifest for an application.",
+      "fix": "Use a Deployment. Nothing recreates a bare pod when it is deleted or its node fails."
+    },
+    {
+      "mistake": "Scaling or editing the ReplicaSet directly.",
+      "fix": "Change the Deployment. It owns the ReplicaSet and reverts changes made underneath it."
+    },
+    {
+      "mistake": "Fixing a problem by editing one running pod.",
+      "fix": "Change the pod template in the Deployment; the next replacement pod would lose a hand edit."
+    },
+    {
+      "mistake": "Labels in the template that do not match the selector.",
+      "fix": "Keep spec.selector.matchLabels and template.metadata.labels identical; the selector cannot be changed later."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "kubectl get deployment shows READY 2/3 for minutes.",
+      "cause": "One pod cannot start: Pending for lack of resources, crashing, or failing to pull its image.",
+      "check": "kubectl get pods -l app=web, then kubectl describe pod on the one that is not Running and read its events.",
+      "fix": "Fix the cause named in the events (resources, image name, crash); the ReplicaSet keeps retrying on its own."
+    },
+    {
+      "symptom": "You deleted a pod to stop it, and it came straight back.",
+      "cause": "A ReplicaSet owns it and replaced it, as designed.",
+      "check": "kubectl get pod <name> -o yaml and read metadata.ownerReferences.",
+      "fix": "Scale the Deployment down, or delete the Deployment, instead of deleting pods."
+    },
+    {
+      "symptom": "A pod you deleted never came back.",
+      "cause": "It was a bare pod with no owner.",
+      "check": "Its ownerReferences were empty, and no Deployment selects its labels.",
+      "fix": "Recreate it as a Deployment so a controller keeps it running."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and platform engineers write Deployments (often through Helm charts or GitOps repositories) and read kubectl get deploy, rs and pods every day to answer one question: does what is running match what we asked for?",
+      "QA and SDET engineers meet these objects when a test environment misbehaves: a pod that keeps restarting, a deployment stuck at 2/3, or a test that killed a pod and expected it to stay down. Knowing who owns a pod tells you who will bring it back."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a pod, and how is it different from a container?",
+      "answer": "A pod is the unit Kubernetes schedules: one or more containers that share a network namespace and volumes and always run together on one node. A container is one process image inside it."
+    },
+    {
+      "question": "Why do we use Deployments instead of creating pods directly?",
+      "answer": "A bare pod is not recreated when it is deleted or its node fails. A Deployment, through its ReplicaSet, keeps the desired number of pods running and also handles rolling updates and rollbacks."
+    },
+    {
+      "question": "What does a ReplicaSet do?",
+      "answer": "It keeps a set number of pods matching its label selector running, creating or deleting pods from its template until the count matches. Deployments create and manage ReplicaSets for you."
+    },
+    {
+      "question": "What is reconciliation in Kubernetes?",
+      "answer": "A controller repeatedly compares the desired state stored in the API server with the actual state of the cluster and acts to remove the difference. It is level-based, so it recovers even from changes it did not see happen."
+    },
+    {
+      "question": "You delete a pod and it comes back with a different name. Why?",
+      "answer": "Its ReplicaSet saw one pod fewer than desired and created a new pod from the template. Pods are never restarted after deletion; they are replaced, with a new name and IP."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pods-unit",
+      "prompt": "What is the smallest unit Kubernetes schedules onto a node?",
+      "options": [
+        "A container",
+        "A pod",
+        "A ReplicaSet",
+        "A namespace"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Containers run inside pods; the scheduler places whole pods."
+    },
+    {
+      "id": "pods-bare",
+      "prompt": "You delete a pod that you created with a plain Pod manifest. What happens?",
+      "options": [
+        "It is gone until you create it again",
+        "Its ReplicaSet creates a new one",
+        "The kubelet restarts it on the same node",
+        "The Deployment rolls back"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A bare pod has no owner, so nothing recreates it."
+    },
+    {
+      "id": "pods-name",
+      "prompt": "A ReplicaSet replaces a deleted pod. What is true of the new pod?",
+      "options": [
+        "Same name, same IP address",
+        "Same name, new IP address",
+        "New name and usually a new IP",
+        "It reuses the old container"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Replacement pods are new objects; anything that needs a stable address uses a Service."
+    },
+    {
+      "id": "pods-scale",
+      "prompt": "Where should you change the replica count of an application?",
+      "options": [
+        "On its ReplicaSet",
+        "On the Deployment",
+        "On one of the pods",
+        "On the node"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The Deployment owns the ReplicaSet and would reset a change made there."
+    },
+    {
+      "id": "pods-loop",
+      "prompt": "What does a controller compare in the reconciliation loop?",
+      "options": [
+        "CPU and memory use",
+        "Desired state and actual state",
+        "Old and new image tags",
+        "Node names and pod names"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It reads what you asked for, looks at what exists, and acts on the difference."
+    }
+  ],
+  "assignment": {
+    "task": "Watch a Deployment heal itself on a local cluster (kind, minikube or Docker Desktop).",
+    "steps": [
+      "Apply a Deployment of nginx:1.27 with 3 replicas and the label app=web.",
+      "Run kubectl get pods -l app=web -w in one terminal.",
+      "In another terminal delete one pod and note the name of the pod that replaces it.",
+      "Run kubectl get rs, then scale the ReplicaSet to 5 by hand and watch what the Deployment does.",
+      "Create a bare pod with kubectl run lonely --image=nginx:1.27, delete it, and compare."
+    ],
+    "doneWhen": [
+      "You saw a replacement pod with a new name appear within seconds.",
+      "You saw the ReplicaSet go back to 3 after you scaled it by hand.",
+      "You can explain why the bare pod did not come back."
+    ]
+  },
+  "summary": [
+    "A pod is one or more containers scheduled together; pods are disposable and replaced, not restarted.",
+    "A ReplicaSet keeps a set number of pods matching its selector running.",
+    "A Deployment owns ReplicaSets; change the Deployment, never what is under it.",
+    "Controllers reconcile: they compare desired and actual state and act on the difference."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Pods are created and become Running in one step.",
+      "reality": "A new pod is first Pending until the scheduler picks a node, then the kubelet pulls the image and starts the containers; each stage can fail on its own."
+    },
+    {
+      "simplified": "One ReplicaSet per Deployment.",
+      "reality": "A Deployment keeps old ReplicaSets (scaled to zero) for rollbacks, up to revisionHistoryLimit."
+    },
+    {
+      "simplified": "Deleting a ReplicaSet always deletes its pods.",
+      "reality": "That is the default cascading delete; with --cascade=orphan the pods stay and a new ReplicaSet can adopt them if their labels match."
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes documentation: Pods",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+    },
+    {
+      "title": "Kubernetes documentation: ReplicaSet",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+    },
+    {
+      "title": "Kubernetes documentation: Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "title": "Kubernetes documentation: Controllers",
+      "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+    }
+  ],
+  "strings": {
+    "node.you": "You (kubectl)",
+    "node.dep": "Deployment web",
+    "node.rs": "ReplicaSet",
+    "node.p1": "Pod web-1",
+    "node.p2": "Pod web-2",
+    "node.p3": "Pod web-3",
+    "note.apply": "kubectl apply",
+    "note.want3": "wants 3 replicas",
+    "note.none": "not created yet",
+    "note.have0": "has 0 of 3",
+    "note.have2": "has 2 of 3",
+    "note.have3": "has 3 of 3",
+    "note.pending": "Pending",
+    "note.running": "Running",
+    "note.deleted": "deleted",
+    "note.newName": "new pod web-4",
+    "note.runningNew": "web-4 Running",
+    "note.newTemplate": "image 1.4.3: new ReplicaSet",
+    "packet.manifest": "desired state",
+    "packet.template": "template + count",
+    "packet.create": "create pod",
+    "packet.newImage": "new image",
+    "step.apply": "You run kubectl apply with a Deployment that asks for three copies of the web image. The API server stores it as desired state; nothing runs yet.",
+    "step.rs": "The Deployment controller sees a Deployment with no ReplicaSet for this pod template, so it creates one with the template and a count of three.",
+    "step.create": "The ReplicaSet counts the pods that match its selector: zero. It creates three pods from the template. They are Pending until the scheduler places each on a node.",
+    "step.running": "The kubelet on each node starts the containers. The ReplicaSet now sees three running pods, matching what was asked for, so it does nothing.",
+    "step.lost": "Someone deletes pod web-2 (or its node fails). The ReplicaSet counts again and finds two pods where it wants three.",
+    "step.replace": "It creates a new pod from the same template. The new pod gets a new name, web-4, and a new IP address; web-2 is gone for good.",
+    "step.healed": "Three pods run again without anyone touching the cluster. This compare-and-act cycle is reconciliation.",
+    "step.change": "To change the image you edit the Deployment, not the pods. It creates a second ReplicaSet for the new template and moves pods over: that is a rolling update.",
+    "why.apply": "Kubernetes is declarative: you state the result you want and controllers work out the steps.",
+    "why.rs": "A ReplicaSet is tied to one pod template, so a new template needs a new ReplicaSet.",
+    "why.create": "Only the ReplicaSet creates pods here; you never named web-1, web-2 or web-3 yourself.",
+    "why.running": "A controller acts only on a difference; when desired and actual match, it waits.",
+    "why.lost": "The loop does not care why a pod is missing, only that one is.",
+    "why.replace": "Pods are disposable. Anything that needs a stable address talks to a Service, not to one pod.",
+    "why.healed": "The same loop recovers from crashes, deletions and failed nodes alike.",
+    "why.change": "Editing one pod by hand is lost at the next replacement; the template is the single source of truth.",
+    "exp.replicas": "Replicas you want",
+    "exp.deleted": "Pods you delete",
+    "exp.managed": "Owned by a Deployment",
+    "exp.m.desired": "Desired count kept by",
+    "exp.m.nobody": "nobody",
+    "exp.m.during": "Running right after",
+    "exp.m.after": "Running a few seconds later",
+    "exp.m.created": "Replacement pods created",
+    "exp.status.none": "Nothing was deleted, so the controller has nothing to do.",
+    "exp.status.healed": "The ReplicaSet saw the gap and created {created} new pods. Back to the desired count.",
+    "exp.status.lost": "Bare pods: nobody replaces them. {missing} stay missing until you create them by hand.",
+    "exp.status.allGone": "Every bare pod is gone and nothing will bring them back.",
+    "break.action": "What you do",
+    "break.action.deletePod": "Delete one pod",
+    "break.action.scaleRs": "Scale the ReplicaSet to 5",
+    "break.action.deleteRs": "Delete the ReplicaSet",
+    "break.action.editPod": "Change the image of one pod",
+    "break.managed": "Pods owned by a Deployment",
+    "break.m.during": "Pods right after",
+    "break.m.after": "Pods once controllers react",
+    "break.status.healed": "Healed: the ReplicaSet replaced the pod within seconds.",
+    "break.status.reverted": "Reverted: the Deployment set its ReplicaSet back to 3 and the extra pods were removed.",
+    "break.status.recreated": "Outage, then recovery: the pods went with the ReplicaSet, and the Deployment created a new one.",
+    "break.status.drift": "Drift: that pod runs a different image until it is replaced; then the template wins.",
+    "break.status.bareGone": "Lost: a bare pod has no owner, so it stays deleted.",
+    "break.status.bareNoRs": "There is no ReplicaSet to change: bare pods are managed by hand.",
+    "break.status.bareEdited": "The change stays, but nothing records it: the pod no longer matches any manifest.",
+    "break.event.podDeleted": "Pod web-2 is deleted.",
+    "break.event.rsSees": "The ReplicaSet counts 2 of 3.",
+    "break.event.newPod": "It creates web-4 from the template.",
+    "break.event.nobody": "No controller owns it, so no replacement is created.",
+    "break.event.rsScaled": "You scale the ReplicaSet to 5; two extra pods start.",
+    "break.event.depResets": "The Deployment sees its ReplicaSet differ from its own spec and sets it back to 3.",
+    "break.event.extraDeleted": "The ReplicaSet deletes the two extra pods.",
+    "break.event.rsDeleted": "You delete the ReplicaSet.",
+    "break.event.podsCollected": "Its pods are deleted with it (cascading delete): no pods serve.",
+    "break.event.depRecreates": "The Deployment creates a new ReplicaSet, which creates three new pods.",
+    "break.event.podEdited": "You change the image of web-1 by hand.",
+    "break.event.templateWins": "When web-1 is next replaced, the new pod uses the image in the template.",
+    "break.event.bareKeeps": "Nothing reverts it, and no file shows what is really running.",
+    "break.event.noRs": "Bare pods have no ReplicaSet, so there is nothing to scale or delete.",
+    "model.events": "What happened",
+    "model.noEvents": "Nothing happened.",
+    "b.intro": "A restaurant keeps the right number of waiters on the floor. Kubernetes keeps the right number of copies of your app running in the same way.",
+    "b.node.sheet": "Staffing sheet",
+    "b.node.mgr": "Shift manager",
+    "b.node.floor": "Waiters on the floor",
+    "b.n0": "nobody yet",
+    "b.n1": "always 3 waiters",
+    "b.n2": "3 waiters",
+    "b.n3": "2 of 3",
+    "b.n4": "sheet says 3, I see 2",
+    "b.n5": "new uniforms from Monday",
+    "b.n6": "counts every few minutes",
+    "b.s1": "one short",
+    "b.p1": "read the sheet",
+    "b.p2": "call in 3 waiters",
+    "b.p3": "call in a new waiter",
+    "b.p4": "sheet changed",
+    "b.step.0": "The owner writes a staffing sheet: always three waiters on the floor. The shift manager reads it.",
+    "b.step.1": "The manager calls in three waiters. Nobody tells the manager which people to call, only how many are needed.",
+    "b.step.2": "One waiter goes home ill. Now only two are on the floor.",
+    "b.step.3": "On the next round the manager compares the sheet with the floor: three wanted, two there.",
+    "b.step.4": "The manager calls in a different waiter. The floor is back to three, and nobody had to ask.",
+    "b.step.5": "When the owner wants a change, such as new uniforms, they change the sheet, not the waiters. The manager swaps people over to match.",
+    "b.why.0": "The sheet is like the Deployment you write: what you want, not how to get it.",
+    "b.why.1": "The waiters are the pods; the manager is the ReplicaSet controller.",
+    "b.why.2": "Pods disappear too: deleted, crashed, or their server failed.",
+    "b.why.3": "This compare-and-act round is what Kubernetes calls reconciliation.",
+    "b.why.4": "A replacement pod is a new pod with a new name, like a different waiter.",
+    "b.why.5": "Changing the Deployment, never the pods, is how updates roll out in Kubernetes."
+  }
+}

@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **33**. Planned lessons (not built, shown as "Planned" on the site): **63**. Labs: **6** published, **0** planned.
+Published lessons: **35**. Planned lessons (not built, shown as "Planned" on the site): **61**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -12,12 +12,13 @@ How programs store data, make decisions and organise code. The base every other 
 
 Published:
 
+- [Variables, types and memory](/learn/programming/variables-types-and-memory) — beginner, 25 min
 - [Classes, objects and OOP](/learn/programming/classes-and-objects) — beginner, 25 min
 - [How do hash tables work?](/learn/programming/hashing) — beginner, 25 min
 - [Stacks and queues](/learn/programming/stacks-and-queues) — beginner, 20 min
 - [Linked lists](/learn/programming/linked-lists) — beginner, 20 min
 
-Planned: Variables, types and memory (beginner); Control flow and functions (beginner); Exceptions and error handling (beginner); Asynchronous programming (intermediate); Concurrency and threads (advanced).
+Planned: Control flow and functions (beginner); Exceptions and error handling (beginner); Asynchronous programming (intermediate); Concurrency and threads (advanced).
 
 ### Networking (`/learn/networking`)
 
@@ -96,13 +97,14 @@ Run containers across many machines with automatic scheduling, scaling, healing 
 
 Published:
 
+- [Pods, Deployments and ReplicaSets](/learn/kubernetes/pods-deployments-and-replicasets) — beginner, 25 min
 - [What happens when a Kubernetes node fails?](/learn/kubernetes/self-healing) — intermediate, 30 min
 - [Kubernetes probes, requests and limits](/learn/kubernetes/probes-requests-and-limits) — intermediate, 30 min
 - [Rolling updates and rollbacks](/learn/kubernetes/rolling-updates-and-rollbacks) — intermediate, 25 min
 - [Horizontal Pod Autoscaler](/learn/kubernetes/horizontal-pod-autoscaler) — advanced, 25 min
 - [Kubernetes Services and Ingress](/learn/kubernetes/services-and-ingress) — intermediate, 25 min
 
-Planned: Pods, Deployments and ReplicaSets (beginner); RBAC and network policies (advanced).
+Planned: RBAC and network policies (advanced).
 
 ### Cloud computing (`/learn/cloud`)
 

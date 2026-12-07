@@ -4,7 +4,9 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
-- 2026-12-07 Fix QA audit TV-013, TV-014, TV-020 to TV-022: lab terminals reject unknown flags; checklists earn no XP; /engine-preview is prerendered (noindex); partial imports are refused; offline navigation shows an error
+- 2026-12-07 Add beginner lessons "Pods, Deployments and ReplicaSets" and "Variables, types and memory" (QA round 2 TV-026, TV-027)
+- 2026-12-07 `1273608` Fix QA round 2 lab defects TV-023, TV-024, TV-025, TV-028: bare sudo answers; Kafka keys task credits --count 2; API auth bug found with any order id; Start the lab over
+- 2026-12-07 `1abd318` Fix QA audit TV-013, TV-014, TV-020 to TV-022: lab terminals reject unknown flags; checklists earn no XP; /engine-preview is prerendered (noindex); partial imports are refused; offline navigation shows an error
 - 2026-12-07 `704b6b4` Fix search, coverage counts, dark contrast, narrow layouts and small content bugs (QA TV-003 to TV-019)
 - 2026-12-07 `47d0b13` Make quiz and incident answers depend on knowledge, not guessing (QA TV-001, TV-002)
 - 2026-12-07 `26ab6f0` Put the step caption on the diagram, pace Play by reading time, add optional Read aloud

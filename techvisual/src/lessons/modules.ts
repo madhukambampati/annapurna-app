@@ -38,4 +38,6 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'llm-evaluation': lazy(() => import('./llm-evaluation/Lesson')),
   'model-context-protocol': lazy(() => import('./model-context-protocol/Lesson')),
   'terraform-state-locking': lazy(() => import('./terraform-state-locking/Lesson')),
+  'pods-deployments': lazy(() => import('./pods-deployments/Lesson')),
+  'variables-types-memory': lazy(() => import('./variables-types-memory/Lesson')),
 };

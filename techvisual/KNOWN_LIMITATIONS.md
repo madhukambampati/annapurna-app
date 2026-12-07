@@ -4,9 +4,12 @@ Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-07.
 
 ## Content coverage
-- **33 published lessons; 63 planned** (QA TV-006). Linux, Git and SQL
-  lessons, among others, are not written yet. Topic pages list planned lessons as
-  "Planned" without links. See CURRICULUM.md. The 12 newer lessons use
+- **35 published lessons; 61 planned** (QA TV-006). Linux, Git and SQL
+  lessons, among others, are not written yet. The two beginner on-ramps the
+  round 2 audit asked for (QA TV-026, TV-027) now exist: "Pods, Deployments and
+  ReplicaSets" and "Variables, types and memory"; control flow, functions and
+  the rest of the programming basics are still planned. Topic pages list planned lessons as
+  "Planned" without links. See CURRICULUM.md. The 14 newer lessons use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.

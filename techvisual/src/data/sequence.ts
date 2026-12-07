@@ -5,6 +5,7 @@ import { findLesson, type LessonEntry } from '../lessons/registry';
  * advanced. "Next lesson" follows this order.
  */
 export const LESSON_SEQUENCE: readonly string[] = [
+  'variables-types-memory',
   'classes-and-objects',
   'stack-and-queue',
   'linked-list',
@@ -22,6 +23,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'docker-image-vs-container',
   'dockerfile-layers',
   'ci-pipelines',
+  'pods-deployments',
   'kubernetes-node-failure',
   'probes-requests-limits',
   'services-ingress',

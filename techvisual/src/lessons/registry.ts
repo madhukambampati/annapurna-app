@@ -24,6 +24,17 @@ export interface LessonEntry {
 
 export const LESSONS: readonly LessonEntry[] = [
   {
+    id: 'variables-types-memory',
+    topic: 'programming',
+    slug: 'variables-types-and-memory',
+    title: 'Variables, types and memory',
+    summary: 'Start programming here: what a variable really is, why values have types, why numbers overflow and why two names can change one list.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: [],
+    tags: ['variables', 'types', 'memory', 'integer overflow', 'mutable', 'immutable', 'python', 'java', 'references', 'copy'],
+  },
+  {
     id: 'classes-and-objects',
     topic: 'programming',
     slug: 'classes-and-objects',
@@ -31,7 +42,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: 'See how a class works as a blueprint, how objects keep their own data, and why encapsulation protects it.',
     level: 'beginner',
     minutes: 25,
-    prerequisites: [],
+    prerequisites: ['variables-types-memory'],
     tags: ['oop', 'object-oriented', 'java', 'python', 'encapsulation', 'instance'],
   },
   {
@@ -112,6 +123,17 @@ export const LESSONS: readonly LessonEntry[] = [
     tags: ['dockerfile', 'layers', 'registry', 'containers', 'devops'],
   },
   {
+    id: 'pods-deployments',
+    topic: 'kubernetes',
+    slug: 'pods-deployments-and-replicasets',
+    title: 'Pods, Deployments and ReplicaSets',
+    summary: 'Start Kubernetes here: what a pod is, and how a Deployment and its ReplicaSet keep the right number of pods running.',
+    level: 'beginner',
+    minutes: 25,
+    prerequisites: ['docker-image-vs-container'],
+    tags: ['kubernetes', 'pod', 'deployment', 'replicaset', 'reconciliation', 'controller', 'kubectl', 'k8s'],
+  },
+  {
     id: 'kubernetes-node-failure',
     topic: 'kubernetes',
     slug: 'self-healing',
@@ -119,7 +141,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: 'Watch Kubernetes notice a lost node and schedule pods somewhere else.',
     level: 'intermediate',
     minutes: 30,
-    prerequisites: ['docker-image-vs-container', 'load-balancing'],
+    prerequisites: ['pods-deployments', 'load-balancing'],
     tags: ['self-healing', 'pods', 'deployment', 'replicaset', 'scheduler', 'node', 'k8s'],
   },
   {
