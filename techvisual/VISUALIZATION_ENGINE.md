@@ -34,9 +34,9 @@ All are unit-tested (`src/engine/*.test.ts`).
 
 - `AnimatedDiagram` renders the scene, the current step description in an
   `aria-live="polite"` region, and `TimelineControls` (play/pause, previous,
-  next, restart, narration toggle).
-- `useTimeline` drives autoplay; with narration on, autoplay waits for the
-  step to be spoken. `prefers-reduced-motion` disables packet movement; the
+  next, restart). Narration was removed from the controls (D-017).
+- `useTimeline` drives autoplay on a fixed timer per step; it never waits
+  for speech. `prefers-reduced-motion` disables packet movement; the
   text description still changes per step.
 
 ## Accessibility contract
@@ -48,11 +48,24 @@ Colour is never the only signal (node state labels are drawn as text).
 ## View controls (`ViewControls.tsx`, `viewZoom.ts`)
 
 - **Speed**: 0.5×, 1×, 1.5×, 2× (`ctrl-speed`). Autoplay waits
-  `DEFAULT_STEP_MS / speed` per step; with narration on, the next step waits
-  for the speech to finish, whatever the speed.
+  `DEFAULT_STEP_MS / speed` per step.
 - **Zoom**: 1×, 1.5×, 2×, 3× (`ctrl-zoom-in`, `ctrl-zoom-out`, `ctrl-zoom-reset`).
   The diagram is drawn wider inside a scrollable viewport (`diagram-viewport`,
   `data-zoom`), so it pans with normal scrolling, touch and keyboard.
 - **Full screen**: shown only where the Fullscreen API is available
   (`ctrl-fullscreen`); Escape leaves it.
 - Unit tests: `viewZoom.test.ts`; end-to-end: `e2e/diagram-controls.spec.ts`.
+
+## Simple and technical views (`DiagramViews`, `explain.ts`)
+
+- A lesson passes `diagram` (technical) and `beginner` (simple) configs.
+  `DiagramViews` shows the simple view first and a toggle
+  (`view-beginner`, `view-technical`).
+- `introKey` gives a view a one-line framing; a step's `whyKey` gives its reason.
+- `stepFacts` derives "what moves" (packets), "what changes" (one line per
+  node, state and note combined) and "next" (the next step) from the config, so
+  captions cannot drift from the drawing (`step-facts`, `step-moving`,
+  `step-changes`, `step-why`, `step-next`).
+- Nodes may be `quiet` (no state text while healthy) to keep simple views calm.
+- `src/lessons/layout.test.ts` checks every simple and technical layout, wide
+  and phone, for overlapping boxes and arrows that cross boxes.

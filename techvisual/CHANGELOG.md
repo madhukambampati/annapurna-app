@@ -4,6 +4,10 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-07 Record the visual learning redesign in the docs; regression results
+- 2026-12-07 `2cbd6fd` Add simple views and step reasons to all lessons; fix technical diagram layouts
+- 2026-12-07 `5d3de9a` Redesign RAG and API testing reference lessons; add in-browser request builder
+- 2026-12-07 `0b8236b` Disable audio narration; add step facts, simple/technical views; redesign Kubernetes self-healing lesson
 - 2026-12-06 Fix mobile overflow from long code in quiz options; record test results
 - 2026-12-06 `da12ec0` Add lessons: Playwright and page objects, Services and Ingress, tokenization and embeddings, evaluating LLM applications, MCP, Terraform state and locking
 - 2026-12-06 `30268c3` Add lessons: HTTP methods and status codes, IAM, Dockerfiles and image layers; update docs

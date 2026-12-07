@@ -116,3 +116,33 @@ at least two outcomes, an e2e check that each panel reacts) cover every new
 lesson automatically. The trade-off: panels are less bespoke than the original
 12 (metrics, a table and events rather than custom visuals); the animated
 diagram remains bespoke per lesson.
+
+## D-017 Audio narration disabled (2026-12-07)
+Narration (browser speech for diagram steps, Listen buttons) is switched off.
+The code is kept, isolated in `src/disabled/narration/`, and is not imported by
+any page. `src/lib/legacyAudio.ts` removes old narration preferences from
+storage on start-up and cancels any speech when the page changes, so an old
+setting can never turn audio back on. Autoplay never waits for speech.
+**Why:** browser voices differ by device and often sound robotic or mispronounce
+technical terms; poor audio hurt learning more than it helped. Paid
+text-to-speech is excluded by the zero-cost rule. Audio returns only when its
+quality is acceptable and the owner approves.
+
+## D-018 Simple-view and step-reason strings are English-only (2026-12-07)
+Keys starting `b.`, `why.` and `tech.` (simple view, step reasons, redesigned
+technical labels) are exempt from the Telugu completeness check
+(`ENGLISH_ONLY` in `src/lessons/contentSuite.ts`).
+**Why:** Telugu is not published (English-only since 2026-12-05), and machine drafts of
+new teaching text would need review before publication. The dormant `te.json`
+files fall back to English for these keys.
+
+## D-019 Every diagram has a simple view and a technical view (2026-12-07)
+Each lesson has `beginner.ts` (an everyday analogy with plain-language steps)
+next to `diagram.ts` (real components and terms). The simple view opens first;
+a toggle switches views. Every step in both views states what happens, why,
+what moves, what changes and what comes next (`src/engine/explain.ts`).
+`src/lessons/layout.test.ts` fails if any box overlaps another or an arrow
+passes through a box it does not connect, in both the wide and phone layouts.
+**Why:** beginners need the idea before the vocabulary, and professionals need
+accuracy; one diagram could not do both. The name stays TechVisual: the visual
+diagrams remain the core of the product after audio was removed.

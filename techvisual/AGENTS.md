@@ -55,6 +55,24 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
 - **Sponsorship-ready, not ad-driven.** Sponsors are static, clearly labelled,
   never influence technical content or assessments. Never invent sponsors.
 
+## Permanent product decisions (owner, 2026-12-07)
+- **Audio narration stays disabled** until its quality is acceptable (D-017).
+  Never re-enable it, autoplay speech, or add paid text-to-speech without the
+  owner's approval.
+- **Visual learning is the core.** Every lesson has an animated diagram with a
+  simple view and a technical view (D-019); diagrams must never overlap or draw
+  arrows through boxes (`src/lessons/layout.test.ts`).
+- **Beginner-friendly explanations and technical accuracy are both mandatory.**
+  Each step says what happens, who acts, why, what moves, what changes and what
+  comes next.
+- **Interactives must teach something.** No decorative widgets; every control
+  changes an outcome the learner can see and explain.
+- **Practical learning stays core:** execution in the browser where feasible,
+  experimentation, debugging ("break it") and projects.
+- **Free, private and accessible.** No paid infrastructure without owner approval.
+- **Colours:** blue normal, green success, red failure, amber warning, purple
+  AI, grey inactive, and never colour alone (always a text label too).
+
 ## Owner approval required for
 Spending or paid services; public production deployment; major architectural
 deviations; destructive Git operations; external account changes; genuine
@@ -66,7 +84,7 @@ next incomplete task.
   `src/lessons/<id>/sim.ts`): deterministic (seeded RNG, no `Math.random`,
   no `Date.now()` inside logic — pass time in), no React, no DOM, unit-tested.
 - **Reuse shared engines** (diagram/animation, simulation, terminal, scenario,
-  quiz, assessment, roadmap, progress, search, narration, gamification) instead
+  quiz, assessment, roadmap, progress, search, gamification) instead
   of writing per-lesson implementations.
 - **Simulated terminals** only accept commands they implement; unknown
   commands fail with a clear message. Never execute real shell commands.

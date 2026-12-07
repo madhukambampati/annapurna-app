@@ -3,13 +3,29 @@
 Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
-Platform build — labs, diagram controls and focus-path lessons (2026-12-06).
-Branch `claude/techvisual-master-build-4ulm8o`. The preview
-(https://claude-techvisual-master-bui.techvisual.pages.dev) was redeployed with
-the platform build (`66d8c0a`) on 2026-12-06 at the owner's request.
+Visual learning redesign (owner brief, 2026-12-07): audio narration disabled,
+simple and technical views with step reasons on all 33 lessons, reference
+lessons redesigned. Branch `claude/techvisual-master-build-4ulm8o`. The preview
+(https://claude-techvisual-master-bui.techvisual.pages.dev) still runs the
+platform build (`66d8c0a`); redeploying it with this build needs the owner's go-ahead.
+
+## Visual learning redesign (2026-12-07)
+- Audio: narration controls removed; code isolated in `src/disabled/narration/`;
+  old preferences removed and speech cancelled on start-up and every route change (D-017).
+- Every step shows what moves, what changes (one line per component), why it
+  happens and what comes next (`src/engine/explain.ts`).
+- Simple view ("Explain like I am new") and technical view with a toggle on all
+  33 lessons (D-019); simple view opens first.
+- Reference lessons: Kubernetes self-healing (restaurant analogy, desired vs
+  actual state, break-it controls with restart counts), RAG (open-book exam,
+  indexing vs query time, stale index and no-retrieval steps, synthetic data
+  labelled), API testing (in-browser request builder sending real requests to
+  an in-page mock API with auth, validation and status codes).
+- Layout test for every simple and technical diagram, wide and phone; ten
+  technical diagrams were re-laid out to pass it.
 
 ## Existing functionality retained
-- Diagram/animation engine, narration, lesson kit, 12 lesson simulations.
+- Diagram/animation engine, lesson kit, 12 lesson simulations (narration kept but disabled).
 - Prerendered HTML, sitemap, robots, OG images, strict CSP via `_headers`.
 - Safe storage; v1 progress migrates to v2 automatically.
 - Old `/en/...` and `/te/...` URLs 301 to the new paths.

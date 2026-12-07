@@ -124,8 +124,8 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 
 - [x] Site served in English only; Telugu kept in the repository behind
       `PUBLISHED_LANGUAGES`, old `/te` links redirect to English.
-- [x] Voice narration with the browser's built-in voices: diagram steps read
-      aloud (autoplay waits for each step), Listen buttons on text sections.
+- [x] Voice narration with the browser's built-in voices (disabled on
+      2026-12-07, D-017).
 - [x] New "AI & Agentic AI" category and node icons (model, tool).
 - [x] **how-llms-work**: tokens, next-token probabilities, sampling loop;
       temperature experiment; context-window overflow and summarising.
@@ -179,6 +179,19 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 - [x] Diagram speed control, zoom and fullscreen.
 - [ ] Remaining focus-path lessons, then the other 17 paths' lessons.
 - [ ] Verify AppDoctor and CareerKit URLs with the owner before linking them.
+
+## Visual learning redesign ✅ (owner brief, 2026-12-07)
+
+- [x] Audio narration disabled and isolated; old preferences cleared; speech
+      cancelled on navigation; autoplay never waits for speech (D-017).
+- [x] Step facts on every step: what moves, what changes, why, what is next.
+- [x] Simple and technical views with a toggle, on all 33 lessons (D-019).
+- [x] Reference lessons redesigned: Kubernetes self-healing, RAG, API testing
+      (in-browser request builder against a mock API).
+- [x] Layout test for every diagram (no overlaps, no arrows through boxes).
+- [ ] Owner review of the simple-view analogies.
+- [ ] Owner: enable Cloudflare Web Analytics (still off).
+- [ ] Preview redeploy with this build (needs owner go-ahead).
 
 ## Later (not in MVP, needs owner approval)
 

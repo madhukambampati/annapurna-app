@@ -42,8 +42,12 @@ form. Updated 2026-12-06.
 - **No offline mode** (no service worker).
 - **Search** is a local keyword index over published items, not full text of
   every lesson section.
-- **Narration** depends on the voices installed in the browser/OS; quality
-  and availability vary.
+- **No audio.** Narration is disabled (D-017); lessons are read, not heard.
+- **Simple views are English-only** (D-018) and their analogies have not yet
+  been reviewed by the owner.
+- **In-browser execution** is real only where it is safe and free: the API
+  testing request builder sends real requests to an in-page mock API. Other
+  panels are deterministic simulations and say so.
 - **Analytics is off** until the owner enables Cloudflare Web Analytics.
 - **Not deployed to production.** Only a preview deployment exists.
 
