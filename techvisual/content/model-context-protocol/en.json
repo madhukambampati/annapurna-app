@@ -139,7 +139,7 @@
       "id": "mcp-roles",
       "prompt": "In MCP, what is the host?",
       "options": [
-        "The server that exposes tools",
+        "The server that exposes the tools",
         "The AI application the user works in",
         "The model provider",
         "The database"
@@ -183,7 +183,7 @@
       "options": [
         "A server token scoped to the user's tickets",
         "Human approval for destructive tools",
-        "A longer system prompt only",
+        "A longer system prompt, with nothing else",
         "Trusting tool results as instructions"
       ],
       "correct": [
@@ -196,9 +196,9 @@
       "id": "mcp-desc",
       "prompt": "Why do tool descriptions matter?",
       "options": [
-        "They are shown only to developers",
+        "They are shown only to developers in logs",
         "The model chooses tools and arguments by reading them",
-        "They set the transport",
+        "They choose the transport the client uses",
         "They encrypt calls"
       ],
       "correct": [

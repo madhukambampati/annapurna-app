@@ -3,7 +3,7 @@ import { SCENARIOS, findScenario } from '../../data/scenarios';
 import { TOPICS } from '../../data/topics';
 import { LESSONS } from '../../lessons/registry';
 import { parseCommandLine } from '../terminal/terminal';
-import { availableCommands, choose, newAttempt, scenarioHandler, scenarioProblems, showHint } from './scenario';
+import { availableCommands, canDiagnose, choose, keyEvidence, newAttempt, scenarioHandler, scenarioProblems, showHint } from './scenario';
 
 const lessons = new Set(LESSONS.map((l) => l.id));
 const topics = new Set(TOPICS.map((t) => t.id));
@@ -56,5 +56,18 @@ describe('scenario engine', () => {
     let a = newAttempt();
     for (let i = 0; i < 10; i++) a = showHint(s, a);
     expect(a.hintsShown).toBe(s.hints.length);
+  });
+});
+
+describe('evidence gate (QA audit TV-002)', () => {
+  it('root-cause choices unlock only after every key clue has been seen', () => {
+    for (const s of SCENARIOS) {
+      const keys = keyEvidence(s);
+      expect(keys.length).toBeGreaterThan(0);
+      expect(canDiagnose(s, [])).toBe(false);
+      const nonKey = s.evidence.map((_, i) => i).filter((i) => !keys.includes(i));
+      expect(canDiagnose(s, nonKey)).toBe(false);
+      expect(canDiagnose(s, keys)).toBe(true);
+    }
   });
 });

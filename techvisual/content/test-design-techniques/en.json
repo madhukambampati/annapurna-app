@@ -146,9 +146,9 @@
       "id": "tdt-bva",
       "prompt": "Which values does boundary value analysis add for 18 to 65?",
       "options": [
-        "40 and 41",
+        "40 and 41, the middle values",
         "17, 18, 65 and 66",
-        "0 and 100",
+        "0 and 100, the extremes",
         "Only 18"
       ],
       "correct": [

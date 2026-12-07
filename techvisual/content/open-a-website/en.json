@@ -253,9 +253,9 @@
       "id": "web-dns",
       "prompt": "What does DNS do when you open a website?",
       "options": [
-        "Encrypts the page",
+        "Encrypts the page before it is sent",
         "Turns the host name into an IP address",
-        "Stores the website files",
+        "Stores the website's files for the browser",
         "Renders the HTML"
       ],
       "correct": [
@@ -270,7 +270,7 @@
         "DNS changes need a server restart",
         "Resolvers cached the old answer and keep it until its TTL expires",
         "Browsers never use DNS",
-        "The new record must be approved by the root servers"
+        "The new record must first be approved by the DNS root servers"
       ],
       "correct": [
         1
@@ -295,10 +295,10 @@
       "id": "web-cert",
       "prompt": "A browser shows a certificate error for an otherwise working site. What failed?",
       "options": [
-        "The DNS lookup",
+        "The DNS lookup returned the IP address of a different server",
         "The TLS handshake: the certificate is expired, untrusted or for another name",
-        "The database",
-        "The TCP handshake"
+        "The database behind the site rejected the browser's connection",
+        "The TCP handshake timed out before the page could load"
       ],
       "correct": [
         1
@@ -311,7 +311,7 @@
       "options": [
         "dig",
         "curl -v",
-        "A spreadsheet",
+        "A spreadsheet of past outage times",
         "openssl s_client"
       ],
       "correct": [

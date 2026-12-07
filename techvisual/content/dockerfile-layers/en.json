@@ -139,9 +139,9 @@
       "id": "dl-cache",
       "prompt": "Only a source file changed. With dependencies installed before COPY . ., what is rebuilt?",
       "options": [
-        "Every layer",
+        "Every layer, because any file change invalidates the whole build cache",
         "Only COPY . . and the layers after it",
-        "Only the base image",
+        "Only the base image, which is pulled again",
         "Nothing"
       ],
       "correct": [
@@ -183,7 +183,7 @@
       "options": [
         "A slim base image",
         "A .dockerignore file",
-        "Running as root",
+        "Running as the root user inside the container",
         "A multi-stage build"
       ],
       "correct": [

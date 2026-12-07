@@ -215,9 +215,9 @@
       "id": "oop-class",
       "prompt": "What is the relationship between a class and an object?",
       "options": [
-        "They are the same thing",
+        "They are the same thing, two names used in different languages",
         "A class is a blueprint; an object is one instance created from it",
-        "An object is a blueprint for classes",
+        "An object is a blueprint, and classes are created from it at run time",
         "A class is a running program"
       ],
       "correct": [
@@ -229,10 +229,10 @@
       "id": "oop-ref",
       "prompt": "a and b are Account objects. After b = a; b.deposit(100); what is true?",
       "options": [
-        "a is unchanged",
+        "a is unchanged, because the assignment made b a separate copy of a",
         "a also shows the deposit, because both variables refer to the same object",
         "b is a copy of a",
-        "The program will not compile"
+        "The program will not compile, because an object cannot be assigned to another variable"
       ],
       "correct": [
         1
@@ -243,9 +243,9 @@
       "id": "oop-encap",
       "prompt": "Which practice is encapsulation?",
       "options": [
-        "Making the balance field public",
+        "Making the balance field public so any code can read and change it directly",
         "Keeping balance private and changing it only through deposit and withdraw",
-        "Creating many subclasses",
+        "Creating many subclasses so each kind of account has its own balance field",
         "Writing all code in one function"
       ],
       "correct": [
@@ -271,10 +271,10 @@
       "id": "oop-eq",
       "prompt": "In Java, what does a == b compare for two objects?",
       "options": [
-        "Their field values",
+        "Whether all their field values are equal",
         "Whether they are the same object (same reference)",
         "Their class names",
-        "Their hash codes only"
+        "Whether their hash codes are equal, and nothing else"
       ],
       "correct": [
         1

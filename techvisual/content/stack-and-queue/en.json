@@ -251,9 +251,9 @@
       "id": "sq-call",
       "prompt": "What happens on the call stack when a function returns?",
       "options": [
-        "A new frame is pushed",
+        "A new frame is pushed for the result",
         "Its frame is popped and the caller continues",
-        "The whole stack is cleared",
+        "The whole stack is cleared at once",
         "Nothing"
       ],
       "correct": [
@@ -281,10 +281,10 @@
       "id": "sq-py",
       "prompt": "In Python, why use collections.deque instead of list.pop(0) for a queue?",
       "options": [
-        "deque sorts items",
+        "deque keeps its items sorted automatically",
         "deque.popleft() is O(1); list.pop(0) shifts every element",
         "lists cannot hold strings",
-        "deque uses less memory for one item"
+        "deque uses less memory when it holds a single item"
       ],
       "correct": [
         1

@@ -147,10 +147,10 @@
       "id": "res-oom",
       "prompt": "A container uses more memory than its limit. What happens?",
       "options": [
-        "It is throttled",
+        "It is throttled to the limit",
         "It is OOMKilled and restarted",
         "Nothing",
-        "The node reboots"
+        "The node reboots to free memory"
       ],
       "correct": [
         1
@@ -163,7 +163,7 @@
       "options": [
         "It is killed",
         "It is throttled and runs slower",
-        "It moves to another node",
+        "It is moved to another node",
         "Its request is raised"
       ],
       "correct": [
@@ -175,10 +175,10 @@
       "id": "probe-ready",
       "prompt": "A failing readiness probe…",
       "options": [
-        "restarts the container",
+        "restarts the container straight away",
         "removes the pod from Service endpoints",
         "deletes the Deployment",
-        "raises the limit"
+        "raises the pod's resource limits"
       ],
       "correct": [
         1
@@ -189,9 +189,9 @@
       "id": "probe-slow",
       "prompt": "An app takes 45 seconds to start and is killed every 30 seconds. What is the best fix?",
       "options": [
-        "Remove the readiness probe",
+        "Remove the readiness probe entirely",
         "Add a startup probe that allows enough time",
-        "Lower the memory limit",
+        "Lower the memory limit so it starts faster",
         "Add more replicas"
       ],
       "correct": [

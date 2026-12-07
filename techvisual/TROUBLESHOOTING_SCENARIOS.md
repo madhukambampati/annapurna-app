@@ -48,7 +48,7 @@
 - **Service returns connection refused after a relabel:** The Service still selects app=payments, but the pods now carry app.kubernetes.io/name=payments, so the Service has no endpoints.
 - **Pods Running but never Ready after a health endpoint change:** The readiness probe still calls /healthz, which now returns 404 because the endpoint moved to /internal/ready.
 - **Container exits immediately after docker run:** The Dockerfile copies the code into /app/src, but CMD runs worker.py from /app, so Python cannot find the file and exits.
-- **App works inside the container but not from the browser:** The port is not published to the host (no -p), and the app also listens only on 127.0.0.1 inside the container, so nothing outside the container can reach it.
+- **App works inside the container but not from the browser:** No host port is published (no -p), and the app listens only on 127.0.0.1 inside the container, so nothing outside can reach it.
 - **Writes fail with "No space left on device":** Debug logging left on for three weeks wrote a 35 GB debug.log that log rotation does not cover, filling the root disk.
 - **Nightly backup job fails with "Permission denied":** The script is owned by priya, has no execute bit, and gives no permissions at all to other users such as backup.
 - **Server slow: one process uses all CPU:** A one-off backfill job left in cron runs every morning and uses all four CPUs, starving the web server.
@@ -56,20 +56,20 @@
 - **Connection refused after moving an API to a new port:** The new code reads PORT, but the config still sets INVENTORY_PORT, so the API fell back to its default port 3000 while clients call 8080.
 - **Mobile app cannot connect: certificate expired:** The api.example.com certificate expired at midnight because automatic renewal (certbot timer) was disabled during a migration and never re-enabled.
 - **New service times out from other servers:** The instance's security group only allows SSH (22) inbound, so packets to port 9100 are silently dropped.
-- **Load balancer returns 502 Bad Gateway for half the requests:** Version 5.2 on web-01 and web-02 crashes while handling page requests (a library version mismatch), so the load balancer gets closed connections and returns 502. The health check still passes because /health does not use that code.
-- **Upload service gets AccessDenied from object storage:** The production role only allows s3:GetObject and s3:ListBucket; the new feature needs s3:PutObject, which was never added. The developer laptop used broader personal credentials.
+- **Load balancer returns 502 Bad Gateway for half the requests:** Version 5.2 on web-01 and web-02 crashes on page requests (a library mismatch), so the load balancer gets closed connections; /health still passes.
+- **Upload service gets AccessDenied from object storage:** The production role allows only s3:GetObject and s3:ListBucket; the feature needs s3:PutObject, which was never added (laptops used broader keys).
 - **Terraform apply blocked by a state lock:** Run #410 was cancelled and its runner killed during apply, so Terraform never released the lock; the stale lock blocks every later run.
 - **Deploy job fails only on the main branch:** The deploy job was moved to the "production" environment, which has no REGISTRY_TOKEN secret, so the login step gets an empty password.
-- **A UI test fails one run in five:** The test waits a fixed 2 seconds and reads the status once, but the order API sometimes takes longer, so the page still shows "Processing payment…".
-- **Commits "disappeared" after switching branches:** The commits were made in "detached HEAD" state after checking out the tag v5.1, so no branch pointed to them; switching to main left them unreferenced (but still in the reflog).
+- **A UI test fails one run in five:** The test waits a fixed 2 seconds and reads the status once, but the order API is sometimes slower, so it still shows "Processing payment…".
+- **Commits "disappeared" after switching branches:** The commits were made in detached HEAD after checking out tag v5.1, so no branch pointed to them; switching to main left them unreferenced.
 - **Order history page takes 9 seconds:** There is no index on customer_id, so every request scans all 48 million rows to find one customer's orders.
 - **API times out: "too many clients" in the database:** Each of the 12 pods opens a pool of up to 20 connections (240 total), more than the database's 200 maximum, so new connections are refused.
 - **Random "deadlock detected" errors when transferring stock:** Two transfers in opposite directions lock the same two rows in opposite order (1 then 2, and 2 then 1), so each waits for the other.
 - **Order emails arrive hours late:** A single consumer instance processes all three partitions and is CPU-bound at its limit, so it cannot keep up with six times the normal message rate.
-- **Consumer group keeps rebalancing and makes no progress:** Each poll fetches up to 500 records, and processing them takes about 400 s (slow external API), longer than max.poll.interval.ms of 300 s. Kafka assumes the consumer is dead, rebalances, and the uncommitted batch is processed again.
+- **Consumer group keeps rebalancing and makes no progress:** Each poll takes 500 records that need about 400 s to process (slow API), longer than max.poll.interval.ms (300 s), so Kafka rebalances and replays them.
 - **API test suite fails with 401 halfway through:** The suite gets one access token at the start; it expires after 3600 seconds (1 hour), and tests running after that send an expired token.
-- **New frontend cannot call the API: CORS error:** The API's CORS configuration only allows the old origin https://shop.example.com, so the browser blocks responses for pages on https://app.example.com.
+- **New frontend cannot call the API: CORS error:** The API's CORS settings allow only the old origin https://shop.example.com, so the browser blocks responses for https://app.example.com.
 - **Tests pass alone but fail when run in parallel:** All parallel tests log in as the same shared user, so they change the same server-side cart at the same time and see each other's items.
-- **Support assistant quotes the old refund policy:** The vector index was last built on 2026-10-01, before the policy changed, so retrieval returns the old document and the model faithfully repeats it.
-- **Agent keeps calling the same tool until the budget runs out:** The tool hides the real error: it returns only "error", so the agent never learns the room is taken (409 with free alternatives) and keeps retrying the same call; there is no limit on repeated identical calls.
+- **Support assistant quotes the old refund policy:** The vector index was last built on 2026-10-01, before the policy changed, so retrieval returns the old text and the model repeats it.
+- **Agent keeps calling the same tool until the budget runs out:** The tool returns only "error", so the agent never learns the room is taken (409, with free rooms listed) and keeps retrying; nothing stops repeated identical calls.
 - **Generated JSON reports are randomly invalid:** The output limit (max_tokens 1024) is too small for large batches: the model is stopped mid-answer (stop_reason max_tokens), leaving incomplete JSON.

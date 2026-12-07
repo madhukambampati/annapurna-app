@@ -270,10 +270,10 @@
       "id": "k8s-who",
       "prompt": "Which component creates replacement pods when pods are lost?",
       "options": [
-        "The kubelet on the failed node",
+        "The kubelet on the failed node, which restarts its pods once it can reach the API again",
         "The ReplicaSet controller, driven by the Deployment's desired replica count",
         "The container registry",
-        "The Service"
+        "The Service, which starts new pods when it has fewer endpoints than it needs"
       ],
       "correct": [
         1
@@ -284,10 +284,10 @@
       "id": "k8s-time",
       "prompt": "By default, roughly how long do pods stay bound to an unreachable node before being evicted?",
       "options": [
-        "About 1 second",
+        "About 1 second, as soon as one heartbeat is missed",
         "About 300 seconds (5 minutes) after the node is marked unreachable",
-        "One hour",
-        "They are never evicted"
+        "One hour, so a node can reboot without moving pods",
+        "They are never evicted; they wait for the node to come back online"
       ],
       "correct": [
         1
@@ -298,10 +298,10 @@
       "id": "k8s-traffic",
       "prompt": "Before the pods are evicted, does the Service keep sending them traffic?",
       "options": [
-        "Yes, until eviction",
+        "Yes: a Service keeps routing to every pod that exists until it is evicted from the node",
         "No: pods on a NotReady node are marked not ready and removed from Service endpoints",
         "Only half of the traffic",
-        "Services do not use readiness"
+        "Services do not use readiness, so traffic continues until the pod is deleted"
       ],
       "correct": [
         1
@@ -312,9 +312,9 @@
       "id": "k8s-spread",
       "prompt": "What does a topology spread constraint with topologyKey kubernetes.io/hostname and maxSkew 1 do?",
       "options": [
-        "Places all pods on one node",
+        "Places all pods on one node to keep them close",
         "Keeps pod counts per node within one of each other",
-        "Limits CPU per pod",
+        "Limits the CPU each pod can use on a node",
         "Restarts pods every hour"
       ],
       "correct": [
@@ -326,9 +326,9 @@
       "id": "k8s-pending",
       "prompt": "After a node failure, replacements stay Pending. What is the most likely cause?",
       "options": [
-        "The image was deleted",
+        "The image was deleted from the registry after the first pull",
         "The remaining nodes do not have enough free resources to fit the pods",
-        "The Service is misconfigured",
+        "The Service selector no longer matches the new pods' labels",
         "kubectl is out of date"
       ],
       "correct": [

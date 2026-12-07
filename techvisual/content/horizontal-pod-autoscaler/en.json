@@ -146,9 +146,9 @@
       "id": "hpa-requests",
       "prompt": "What is CPU utilisation measured against?",
       "options": [
-        "The node's CPUs",
+        "The total CPUs of the node the pod runs on",
         "The container's CPU request",
-        "The limit",
+        "The container's CPU limit",
         "The cluster total"
       ],
       "correct": [
@@ -160,9 +160,9 @@
       "id": "hpa-unknown",
       "prompt": "TARGETS shows <unknown>/60%. What is a likely cause?",
       "options": [
-        "Too much traffic",
+        "Too much traffic for the HPA to measure",
         "No CPU requests or no metrics-server",
-        "maxReplicas too low",
+        "maxReplicas is set lower than the current count",
         "Readiness probe failing"
       ],
       "correct": [
@@ -174,9 +174,9 @@
       "id": "hpa-lag",
       "prompt": "Why can users see errors during a sudden spike even with an HPA?",
       "options": [
-        "HPAs only scale down",
+        "HPAs only scale down; scaling up needs a manual step",
         "New pods take time to be created and become ready",
-        "Services block new pods",
+        "The Service blocks traffic to new pods for a few minutes",
         "CPU limits are ignored"
       ],
       "correct": [
@@ -188,9 +188,9 @@
       "id": "hpa-flap",
       "prompt": "What stops replicas flapping when load oscillates?",
       "options": [
-        "A higher maxReplicas",
+        "A higher maxReplicas value",
         "A scale-down stabilisation window",
-        "Removing requests",
+        "Removing CPU requests from the pods",
         "A liveness probe"
       ],
       "correct": [

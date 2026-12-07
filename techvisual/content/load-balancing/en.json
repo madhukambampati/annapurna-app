@@ -237,9 +237,9 @@
       "id": "lb-why",
       "prompt": "What is the main reason to put a load balancer in front of several identical servers?",
       "options": [
-        "To make each request faster on a single server",
+        "To make each request run faster on a single server by caching its results",
         "To spread traffic and keep the service available if one server fails",
-        "To encrypt the database",
+        "To encrypt the data stored in the database",
         "To reduce the size of the application code"
       ],
       "correct": [
@@ -265,10 +265,10 @@
       "id": "lb-health",
       "prompt": "What does a load balancer do when a server fails several health checks in a row?",
       "options": [
-        "Restarts the server",
+        "Restarts the server so it can recover",
         "Stops sending it new traffic until it passes checks again",
-        "Deletes the server",
-        "Sends it more traffic to test it"
+        "Deletes the server and creates a new one to replace it",
+        "Sends it more traffic to test it under load"
       ],
       "correct": [
         1
@@ -293,9 +293,9 @@
       "id": "lb-session",
       "prompt": "Why can storing login sessions in each server's memory cause problems behind a load balancer?",
       "options": [
-        "Memory is too slow",
+        "Server memory is too slow to read sessions on every request",
         "The next request may go to a server that does not know the session",
-        "Load balancers delete cookies",
+        "Load balancers delete cookies before forwarding requests",
         "Sessions cannot be encrypted in memory"
       ],
       "correct": [

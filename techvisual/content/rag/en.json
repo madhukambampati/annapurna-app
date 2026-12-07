@@ -280,10 +280,10 @@
       "id": "rag-why",
       "prompt": "What problem does RAG solve?",
       "options": [
-        "Models are too fast",
+        "Models answer too fast to check their facts",
         "Models do not know private or recent documents",
         "Models cannot write code",
-        "Models need GPUs"
+        "Models need GPUs that most teams do not have"
       ],
       "correct": [
         1
@@ -294,10 +294,10 @@
       "id": "rag-embed",
       "prompt": "What is an embedding?",
       "options": [
-        "A compressed PDF",
+        "A compressed copy of the PDF stored in the index",
         "A vector of numbers that represents the meaning of text",
         "A database password",
-        "A type of prompt"
+        "A special prompt that tells the model which document to use"
       ],
       "correct": [
         1
@@ -308,10 +308,10 @@
       "id": "rag-same",
       "prompt": "Why must questions and chunks use the same embedding model?",
       "options": [
-        "It is cheaper",
+        "It is cheaper to call one model than two",
         "Vectors from different models are not comparable",
         "Vector databases require it by law",
-        "It makes chunks shorter"
+        "It keeps the chunks short enough to embed"
       ],
       "correct": [
         1
@@ -322,10 +322,10 @@
       "id": "rag-debug",
       "prompt": "A RAG answer is wrong. What should you check first?",
       "options": [
-        "The GPU temperature",
+        "The GPU temperature of the model server",
         "Which chunks were retrieved for the question",
         "The font of the documents",
-        "The model's training date only"
+        "Only the model's training cut-off date"
       ],
       "correct": [
         1
@@ -339,7 +339,7 @@
         "Instructing the model to answer only from sources",
         "Requiring citations",
         "Allowing an \"I could not find this\" answer",
-        "Raising temperature"
+        "Raising the temperature so the model explores more sources"
       ],
       "correct": [
         0,

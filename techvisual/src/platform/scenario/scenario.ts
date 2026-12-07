@@ -3,7 +3,9 @@
  * evidence the learner gathers through a simulated terminal, then a root
  * cause and a fix to choose. Outputs are fixed per scenario: nothing runs.
  */
-import { seededShuffle } from '../quiz/quiz';
+import { hashString, seededShuffle } from '../quiz/quiz';
+
+export { hashString };
 import { parseCommandLine, type CommandOutput } from '../terminal/terminal';
 import type { Level } from '../../data/types';
 
@@ -73,6 +75,15 @@ export function scenarioHandler(s: Scenario, onEvidence?: (index: number) => voi
   };
 }
 
+/** Indexes of the evidence that points to the root cause. */
+export const keyEvidence = (s: Scenario): number[] => s.evidence.flatMap((e, i) => (e.key ? [i] : []));
+
+/**
+ * The root-cause choices unlock only after the learner has seen every piece of
+ * key evidence, so the answer comes from investigating, not from guessing.
+ */
+export const canDiagnose = (s: Scenario, seen: readonly number[]): boolean => keyEvidence(s).every((i) => seen.includes(i));
+
 export type Stage = 'rootCause' | 'fix' | 'solved';
 
 export interface Attempt {
@@ -121,16 +132,6 @@ export function scenarioProblems(s: Scenario, knownLessons: ReadonlySet<string>,
   for (const l of s.lessons) if (!knownLessons.has(l)) p.push(`unknown lesson ${l}`);
   if (/\b(TODO|TBD|lorem ipsum|placeholder|FIXME|coming soon)\b/i.test(JSON.stringify(s))) p.push('placeholder text');
   return p;
-}
-
-/** Stable numeric hash of a string (FNV-1a), for seeding display order. */
-export function hashString(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
 }
 
 /**

@@ -139,10 +139,10 @@
       "id": "ev-noise",
       "prompt": "Version 2 scores 6 points higher on 50 cases. What can you conclude?",
       "options": [
-        "It is clearly better",
+        "It is clearly better, since 6 points is a big gain",
         "Not enough: the margin is larger than the difference",
         "It is worse",
-        "The eval is broken"
+        "The eval is broken, as scores should not change"
       ],
       "correct": [
         1
@@ -154,7 +154,7 @@
       "prompt": "Which are good uses of deterministic code checks? Select all that apply.",
       "options": [
         "Output is valid JSON",
-        "The answer is empathetic",
+        "The answer sounds empathetic to the customer",
         "A required field is present",
         "The right tool was called"
       ],
@@ -184,7 +184,7 @@
       "prompt": "Before relying on an LLM judge, you should…",
       "options": [
         "Measure its agreement with human labels",
-        "Use the same model as the app",
+        "Use the same model that the application uses",
         "Remove the rubric",
         "Trust it if it explains its reasons"
       ],

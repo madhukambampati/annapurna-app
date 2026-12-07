@@ -295,10 +295,10 @@
       "id": "api-weak",
       "prompt": "A test only checks that the status code is 200. What can it miss?",
       "options": [
-        "Nothing important",
+        "Nothing important, because 200 already means the response is correct",
         "Missing fields, wrong types and wrong values in the body",
         "Whether the server is running",
-        "Whether the URL is correct"
+        "Whether the request reached the correct URL and HTTP method"
       ],
       "correct": [
         1
@@ -352,9 +352,9 @@
       "id": "api-negative",
       "prompt": "Why add negative tests (invalid input, missing auth)?",
       "options": [
-        "To make the suite slower",
+        "To make the suite run longer, so performance problems show up during the test run",
         "Because real clients send bad requests, and the API must reject them safely and clearly",
-        "They are only needed for UI tests",
+        "They are only needed for UI tests, because the API trusts whatever the front end sends to it",
         "To test the network"
       ],
       "correct": [

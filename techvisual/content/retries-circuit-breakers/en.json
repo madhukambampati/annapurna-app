@@ -142,8 +142,8 @@
       "id": "rt-which",
       "prompt": "Which response should a client retry?",
       "options": [
-        "400 Bad Request",
-        "401 Unauthorized",
+        "400 Bad Request (invalid input)",
+        "401 Unauthorized (expired token)",
         "503 Service Unavailable",
         "404 Not Found"
       ],
@@ -170,10 +170,10 @@
       "id": "rt-jitter",
       "prompt": "Why add random jitter to retry delays?",
       "options": [
-        "To make requests faster",
+        "To make each retry reach the server sooner",
         "So many clients do not retry at the same moment",
         "To hide errors",
-        "It is required by HTTP"
+        "Because the HTTP standard requires it"
       ],
       "correct": [
         1
@@ -184,9 +184,9 @@
       "id": "rt-open",
       "prompt": "What does an open circuit breaker do?",
       "options": [
-        "Sends every call",
+        "Sends every call through without limits",
         "Fails calls immediately or uses a fallback",
-        "Restarts the dependency",
+        "Restarts the failing dependency service",
         "Doubles the timeout"
       ],
       "correct": [

@@ -153,9 +153,9 @@
       "id": "tok-lang",
       "prompt": "Why might a Telugu sentence use more tokens than an English one of the same length?",
       "options": [
-        "Telugu is longer",
+        "Telugu words are longer, and every word is always exactly one token",
         "The tokenizer's vocabulary has fewer pieces for that script, so it is split more",
-        "Models refuse non-English text",
+        "Models translate non-English text to English first, which adds tokens",
         "Tokens are always one character"
       ],
       "correct": [
@@ -169,7 +169,7 @@
       "options": [
         "The texts are unrelated",
         "The texts have very similar meaning",
-        "One text is longer",
+        "One text is much longer",
         "They use different models"
       ],
       "correct": [
@@ -183,7 +183,7 @@
       "options": [
         "Nothing",
         "Re-embed all documents with model B",
-        "Average the vectors",
+        "Average the two vectors",
         "Lower the similarity threshold"
       ],
       "correct": [

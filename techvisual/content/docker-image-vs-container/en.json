@@ -262,7 +262,7 @@
       "id": "dk-diff",
       "prompt": "Which statement is correct?",
       "options": [
-        "An image is a running process; a container is a file on disk",
+        "An image is a running process; a container is the file it was started from on disk",
         "An image is a read-only template; a container is a running instance of it",
         "Images and containers are the same thing",
         "A container contains many images"
@@ -276,9 +276,9 @@
       "id": "dk-many",
       "prompt": "Can several containers run from the same image at the same time?",
       "options": [
-        "No, one image allows one container",
+        "No; one image allows only one running container at a time, so you build a copy per container",
         "Yes; they share the image layers and each gets its own writable layer",
-        "Yes, but each makes a full copy of the image",
+        "Yes, but each container first makes its own full copy of the image",
         "Only on Kubernetes"
       ],
       "correct": [
@@ -290,10 +290,10 @@
       "id": "dk-data",
       "prompt": "A container writes a file, then is removed with docker rm. What happens to the file?",
       "options": [
-        "It is saved into the image",
+        "It is saved into the image, so the next container from that image has it too",
         "It is deleted with the container's writable layer, unless it was in a volume",
         "It moves to the registry",
-        "It is kept forever"
+        "It is kept forever in Docker's data folder until you prune the system"
       ],
       "correct": [
         1
@@ -304,9 +304,9 @@
       "id": "dk-cache",
       "prompt": "Why copy requirements.txt and install dependencies before COPY . . ?",
       "options": [
-        "It makes the image smaller",
+        "It makes the final image smaller because each layer is compressed separately",
         "Code changes then do not invalidate the cached dependency layer",
-        "Docker requires that order",
+        "Docker requires dependency files to be copied before any source code",
         "It hides the source code"
       ],
       "correct": [
@@ -318,10 +318,10 @@
       "id": "dk-secrets",
       "prompt": "Where should database passwords go?",
       "options": [
-        "In the Dockerfile ENV instruction",
+        "In the Dockerfile ENV instruction, so every container from the image has it",
         "In a runtime secret (secret store, mounted file or injected environment variable)",
         "In the image name",
-        "In a comment in the Dockerfile"
+        "In a comment in the Dockerfile, where only people building the image can read it"
       ],
       "correct": [
         1

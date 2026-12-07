@@ -152,10 +152,10 @@
       "id": "can-why",
       "prompt": "Why does a canary limit the impact of a bad release?",
       "options": [
-        "It runs faster",
+        "It deploys faster than a normal rollout, so a bad version is live for less time",
         "Only a small share of traffic reaches the new version until it is proven",
         "It skips the database",
-        "It uses fewer servers"
+        "It uses fewer servers, so a bug can only break the machines that run it"
       ],
       "correct": [
         1
@@ -166,10 +166,10 @@
       "id": "can-metric",
       "prompt": "Which metric is best for canary analysis of a checkout service?",
       "options": [
-        "CPU usage",
+        "CPU and memory usage of the canary pods compared with stable",
         "Error rate and completed orders compared with stable",
         "Disk size",
-        "Number of pods"
+        "Number of canary pods that are Running and Ready"
       ],
       "correct": [
         1
@@ -180,9 +180,9 @@
       "id": "can-sample",
       "prompt": "A 1% canary on a low-traffic service gets 8 requests per window. What is the risk?",
       "options": [
-        "Too much cost",
+        "It costs too much to run a second version for so little traffic",
         "The analysis cannot reach a reliable decision",
-        "It promotes too slowly",
+        "It promotes too slowly, so users wait days for new features",
         "None"
       ],
       "correct": [

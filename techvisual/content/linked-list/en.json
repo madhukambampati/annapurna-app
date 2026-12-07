@@ -215,9 +215,9 @@
       "id": "ll-access",
       "prompt": "What is the cost of reading the k-th item of a singly linked list?",
       "options": [
-        "O(1)",
+        "O(1), because each node stores its position",
         "O(k), because you follow k pointers from the head",
-        "O(log n)",
+        "O(log n), using binary search over the nodes",
         "It is impossible"
       ],
       "correct": [
@@ -243,9 +243,9 @@
       "id": "ll-array",
       "prompt": "Inserting at the front of an array-backed list costs…",
       "options": [
-        "O(1)",
+        "O(1), because arrays allow direct access",
         "O(n), because every element shifts",
-        "O(log n)",
+        "O(log n), finding the spot by halving",
         "Nothing"
       ],
       "correct": [
@@ -257,10 +257,10 @@
       "id": "ll-delete",
       "prompt": "To delete a node in the middle of a singly linked list, you change…",
       "options": [
-        "The head only",
+        "The head pointer only",
         "The previous node's next pointer to skip it",
         "Every node",
-        "The node's value to null"
+        "The node's value, by setting it to null"
       ],
       "correct": [
         1

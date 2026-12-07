@@ -227,7 +227,7 @@
       "id": "hash-why",
       "prompt": "Why is looking up a key in a hash table usually fast?",
       "options": [
-        "It keeps keys sorted and uses binary search",
+        "It keeps keys sorted and uses binary search to find them",
         "The hash picks one bucket, so only that bucket is searched",
         "It compares the key to every stored key in parallel",
         "It stores only one key"
@@ -242,7 +242,7 @@
       "prompt": "What is a collision?",
       "options": [
         "Two different keys landing in the same bucket",
-        "Two equal keys in different buckets",
+        "Two equal keys that end up stored in different buckets",
         "A crash in the hash function",
         "A full array"
       ],
@@ -255,10 +255,10 @@
       "id": "hash-resize",
       "prompt": "Why does a hash table grow when its load factor gets high?",
       "options": [
-        "To use more memory on purpose",
+        "To reserve spare memory in advance for keys added later",
         "To keep buckets short so lookups stay fast",
         "Because keys expire",
-        "To sort the keys"
+        "To re-sort the keys so binary search can be used"
       ],
       "correct": [
         1

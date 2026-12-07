@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { gradeQuiz, isMulti, selectOption, type Answers, type QuizQuestion, type QuizResult } from '../platform/quiz/quiz';
+import { gradeQuiz, isMulti, optionOrder, selectOption, type Answers, type QuizQuestion, type QuizResult } from '../platform/quiz/quiz';
 
 /**
  * Multiple-choice quiz. The learner answers every question, submits, and then
@@ -39,7 +39,8 @@ export function Quiz({
                   {isMulti(q) && <span className="quiz__hint"> (select all that apply)</span>}
                 </legend>
                 {q.context && <pre className="quiz__context">{q.context.join('\n')}</pre>}
-                {q.options.map((opt, oi) => {
+                {optionOrder(q).map((oi) => {
+                  const opt = q.options[oi]!;
                   const checked = answers[q.id]?.includes(oi) ?? false;
                   const isCorrect = q.correct.includes(oi);
                   return (

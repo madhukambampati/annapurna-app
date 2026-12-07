@@ -135,7 +135,7 @@
         "A new Service",
         "A new ReplicaSet",
         "A new namespace",
-        "A new node"
+        "A new node pool"
       ],
       "correct": [
         1
@@ -160,9 +160,9 @@
       "id": "roll-zero",
       "prompt": "Why can maxSurge and maxUnavailable not both be zero?",
       "options": [
-        "It is too fast",
+        "The rollout would be too fast to watch",
         "The rollout could never add or remove a pod",
-        "It costs more",
+        "It costs more because pods are doubled",
         "It disables probes"
       ],
       "correct": [
@@ -174,10 +174,10 @@
       "id": "roll-ready",
       "prompt": "What makes a crashing release stop instead of replacing every pod?",
       "options": [
-        "The Service",
+        "The Service selector",
         "The readiness probe",
         "The image tag",
-        "The namespace"
+        "The namespace quota"
       ],
       "correct": [
         1
@@ -188,10 +188,10 @@
       "id": "roll-undo",
       "prompt": "Which command returns to the previous version?",
       "options": [
-        "kubectl delete deployment",
+        "kubectl delete deployment/api",
         "kubectl rollout undo deployment/api",
         "kubectl scale --replicas=0",
-        "kubectl apply --force"
+        "kubectl apply --force -f old.yaml"
       ],
       "correct": [
         1

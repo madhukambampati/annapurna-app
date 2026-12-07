@@ -142,7 +142,7 @@
         "page.locator('div > div:nth-child(3) > button')",
         "page.getByRole('button', { name: 'Add to cart' })",
         "page.locator('xpath=//div[3]/button')",
-        "page.locator('.btn-primary')"
+        "page.locator('.btn-primary.add-to-cart')"
       ],
       "correct": [
         1
@@ -153,10 +153,10 @@
       "id": "pom-strict",
       "prompt": "A locator matches two 'Add to cart' buttons. What does Playwright do on click?",
       "options": [
-        "Clicks the first one",
+        "Clicks the first matching button",
         "Clicks both",
         "Throws a strict-mode violation",
-        "Picks one at random"
+        "Picks one of them at random"
       ],
       "correct": [
         2
@@ -167,9 +167,9 @@
       "id": "pom-wait",
       "prompt": "What should replace await page.waitForTimeout(3000) before checking an order status?",
       "options": [
-        "A longer timeout",
+        "A longer timeout, such as 10000 ms",
         "await expect(status).toHaveText('Paid')",
-        "A retry loop with sleeps",
+        "A retry loop with short sleeps",
         "Nothing"
       ],
       "correct": [

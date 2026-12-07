@@ -237,9 +237,9 @@
       "id": "llm-token",
       "prompt": "What does a tokenizer do?",
       "options": [
-        "Encrypts the prompt",
+        "Encrypts the prompt before it is sent to the model",
         "Splits text into tokens and maps each to a number",
-        "Chooses the next word",
+        "Chooses the next word the model will write",
         "Stores the conversation"
       ],
       "correct": [
@@ -251,9 +251,9 @@
       "id": "llm-temp",
       "prompt": "What does temperature 0 do?",
       "options": [
-        "Makes replies random",
+        "Makes replies as random as possible",
         "Always picks the most likely next token",
-        "Stops the model from answering",
+        "Stops the model from writing anything new",
         "Doubles the context window"
       ],
       "correct": [
@@ -265,9 +265,9 @@
       "id": "llm-loop",
       "prompt": "How is a long reply produced?",
       "options": [
-        "All at once in one step",
+        "All at once in one step: the model writes the whole reply in a single pass",
         "One token at a time; each chosen token is appended and the model runs again",
-        "By copying a stored answer",
+        "By finding a stored answer to a similar question and copying it",
         "By searching the web"
       ],
       "correct": [
@@ -279,9 +279,9 @@
       "id": "llm-halluc",
       "prompt": "Why can an LLM state false information confidently?",
       "options": [
-        "It is lying on purpose",
+        "It is lying on purpose to keep the conversation going",
         "It generates likely-sounding text and has no built-in fact check",
-        "Its database is corrupted",
+        "Its internal database of facts is corrupted or out of date",
         "Temperature is always too low"
       ],
       "correct": [
@@ -295,7 +295,7 @@
       "options": [
         "Shorter prompts",
         "A lower max output token limit",
-        "Raising temperature",
+        "Raising the temperature setting",
         "Sending fewer retrieved documents"
       ],
       "correct": [

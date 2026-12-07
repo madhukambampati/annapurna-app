@@ -137,9 +137,9 @@
       "id": "http-201",
       "prompt": "Which status should a successful POST that creates an order return?",
       "options": [
-        "200 OK",
+        "200 OK with the order in the body",
         "201 Created with a Location header",
-        "204 No Content",
+        "204 No Content, as nothing to show",
         "302 Found"
       ],
       "correct": [
@@ -179,10 +179,10 @@
       "id": "http-5xx",
       "prompt": "What does a 5xx status mean?",
       "options": [
-        "The client sent a bad request",
+        "The client sent a request the server could not read",
         "The server failed to handle a valid request",
         "Success",
-        "Redirect"
+        "The resource has moved to a new address"
       ],
       "correct": [
         1
@@ -195,7 +195,7 @@
       "options": [
         "Give up",
         "Retry after about 10 seconds",
-        "Retry immediately in a loop",
+        "Retry immediately in a tight loop",
         "Switch to POST"
       ],
       "correct": [
@@ -207,10 +207,10 @@
       "id": "http-cors",
       "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?",
       "options": [
-        "The browser is broken",
+        "The browser is broken and should be updated or reset",
         "The server's response is missing CORS headers for that origin",
         "The status code",
-        "The request body"
+        "The request body is too large for the browser to send"
       ],
       "correct": [
         1

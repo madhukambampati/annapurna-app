@@ -141,7 +141,7 @@
       "options": [
         "Both apply",
         "The second fails or waits for the lock",
-        "State is merged",
+        "Their state files are merged",
         "Terraform picks one at random"
       ],
       "correct": [
@@ -153,10 +153,10 @@
       "id": "tfs-missing",
       "prompt": "A CI runner uses an empty local state for infrastructure that exists. What does plan show?",
       "options": [
-        "No changes",
+        "No changes, as it reads the cloud",
         "Creating everything again",
         "Destroying everything",
-        "An error only"
+        "An error and nothing else"
       ],
       "correct": [
         1
@@ -169,7 +169,7 @@
       "options": [
         "It may contain secrets in plain text",
         "Git has no state locking",
-        "It is too small",
+        "The state file is too small for Git to track well",
         "Concurrent edits cause conflicts and lost updates"
       ],
       "correct": [
@@ -183,10 +183,10 @@
       "id": "tfs-rm",
       "prompt": "What does terraform state rm aws_instance.web do?",
       "options": [
-        "Destroys the instance",
+        "Destroys the instance in the cloud",
         "Forgets the instance without destroying it",
         "Renames it",
-        "Locks the state"
+        "Locks that resource in the state"
       ],
       "correct": [
         1
@@ -197,9 +197,9 @@
       "id": "tfs-drift",
       "prompt": "Someone changed an instance size in the console. What will the next plan show?",
       "options": [
-        "Nothing",
+        "Nothing, the console change wins",
         "A change back to the size in code",
-        "A new instance",
+        "A new instance next to the old one",
         "A lock error"
       ],
       "correct": [

@@ -136,9 +136,9 @@
       "id": "ci-what",
       "prompt": "What does a CI pipeline run on?",
       "options": [
-        "The developer's laptop",
+        "The developer's laptop, using the tools they already have installed",
         "A clean runner for every push or pull request",
-        "Production servers",
+        "Production servers, so tests see the real environment",
         "Only on release day"
       ],
       "correct": [
@@ -150,9 +150,9 @@
       "id": "ci-protect",
       "prompt": "What stops a red pull request from being merged?",
       "options": [
-        "A code review comment",
+        "A reviewer leaving a code review comment that asks for changes",
         "Required status checks with branch protection",
-        "A lockfile",
+        "A lockfile that pins every dependency version",
         "Caching"
       ],
       "correct": [
@@ -164,9 +164,9 @@
       "id": "ci-fast",
       "prompt": "Which change gives developers feedback on a lint error fastest?",
       "options": [
-        "Running lint after e2e tests",
+        "Running lint after the end-to-end tests finish",
         "Running cheap checks such as lint first",
-        "More e2e tests",
+        "Adding more end-to-end tests that cover the change",
         "Disabling cache"
       ],
       "correct": [
@@ -178,9 +178,9 @@
       "id": "ci-lock",
       "prompt": "The build broke overnight with no new commits. What is a likely cause?",
       "options": [
-        "Branch protection",
+        "Branch protection rules were changed by an admin",
         "An unpinned dependency released a breaking version",
-        "Too much caching",
+        "Too much caching kept an old, broken build output",
         "The runner was too fast"
       ],
       "correct": [
@@ -192,9 +192,9 @@
       "id": "ci-artifact",
       "prompt": "Why build the container image once and promote it?",
       "options": [
-        "It is cheaper to store",
+        "It is cheaper to store one image than one per environment",
         "Every environment runs exactly what was tested",
-        "Registries require it",
+        "Container registries require one image per release",
         "It skips tests"
       ],
       "correct": [

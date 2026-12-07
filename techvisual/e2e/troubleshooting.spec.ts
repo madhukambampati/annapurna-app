@@ -25,6 +25,15 @@ test.describe('Troubleshooting scenarios', () => {
     await page.getByTestId('show-hint').click();
     await expect(page.getByTestId('hints').getByRole('listitem')).toHaveCount(1);
 
+    // The choices stay locked until the key evidence has been gathered.
+    await expect(page.getByTestId('root-cause-locked')).toBeVisible();
+    await expect(page.getByTestId('root-cause-choice-0')).toBeDisabled();
+    for (const cmd of ['kubectl get pods', 'kubectl logs orders-7d9f8c6b5-2kqzt --previous', 'kubectl get secrets -n shop']) {
+      await page.getByTestId('terminal-input').fill(cmd);
+      await page.getByTestId('terminal-input').press('Enter');
+    }
+    await expect(page.getByTestId('root-cause-locked')).toHaveCount(0);
+
     // A wrong root cause gives feedback and stays on the step.
     const wrong = page.locator('[data-testid^="root-cause-choice-"]');
     const count = await wrong.count();

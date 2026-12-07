@@ -167,7 +167,7 @@
       "id": "iam-role",
       "prompt": "Why is a role safer than an access key for a CI pipeline?",
       "options": [
-        "Roles have more permissions",
+        "Roles always have more permissions than keys",
         "Roles give short-lived credentials that expire",
         "Roles cannot be used from the internet",
         "Roles do not need policies"
@@ -182,7 +182,7 @@
       "prompt": "Which of these are authentication? Select all that apply.",
       "options": [
         "Signing in with a password and MFA",
-        "A policy allowing s3:GetObject",
+        "A policy that allows s3:GetObject on a bucket",
         "A signed API request",
         "A bucket policy denying deletes"
       ],
@@ -196,10 +196,10 @@
       "id": "iam-least",
       "prompt": "A job only reads files from one bucket. Which policy follows least privilege?",
       "options": [
-        "s3:* on all resources",
+        "s3:* on all resources in the account",
         "s3:GetObject and s3:ListBucket on that bucket",
         "AdministratorAccess",
-        "s3:GetObject on all buckets"
+        "s3:GetObject on every bucket in the account"
       ],
       "correct": [
         1
@@ -210,9 +210,9 @@
       "id": "iam-mfa",
       "prompt": "A long-lived access key leaks. Does requiring MFA for console sign-in stop the attacker?",
       "options": [
-        "Yes, MFA protects everything",
+        "Yes, because MFA protects every way of using the account",
         "No, access keys call the API without MFA unless policies require it",
-        "Yes, keys expire after MFA",
+        "Yes, because existing keys stop working once MFA is on",
         "Only on weekends"
       ],
       "correct": [

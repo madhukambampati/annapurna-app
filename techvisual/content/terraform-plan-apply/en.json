@@ -138,9 +138,9 @@
       "id": "tf-plan",
       "prompt": "What does terraform plan do?",
       "options": [
-        "Creates the resources",
+        "Creates the resources in a test account so you can check them first",
         "Shows what would change to make the real infrastructure match the code",
-        "Deletes the state",
+        "Deletes the state file so the next apply starts from a clean slate",
         "Downloads Terraform"
       ],
       "correct": [
@@ -155,7 +155,7 @@
         "It is updated in place",
         "It is destroyed and re-created",
         "Nothing",
-        "It is only read"
+        "It is only read, not changed"
       ],
       "correct": [
         1
@@ -166,10 +166,10 @@
       "id": "tf-state",
       "prompt": "Why should state be stored remotely with locking?",
       "options": [
-        "It makes plans faster",
+        "It makes plans faster because the cloud caches the state",
         "So the team shares one source of truth and two applies cannot run at once",
-        "Terraform requires the cloud",
-        "To hide the code"
+        "Terraform cannot run at all without a cloud account",
+        "To hide the code and the resource names from people who can read the repository"
       ],
       "correct": [
         1
@@ -194,9 +194,9 @@
       "id": "tf-drift",
       "prompt": "Someone changes a server's type in the console. What does the next plan do by default?",
       "options": [
-        "Ignores it",
+        "Ignores it, because the console change is newer",
         "Plans to change it back to what the code says",
-        "Deletes the server",
+        "Deletes the server and creates a new one",
         "Fails"
       ],
       "correct": [
@@ -208,9 +208,9 @@
       "id": "tf-saved",
       "prompt": "Why apply a saved plan file?",
       "options": [
-        "It is shorter to type",
+        "It is shorter to type in CI",
         "To apply exactly what was reviewed",
-        "It skips the provider",
+        "It skips loading the provider",
         "It disables locking"
       ],
       "correct": [

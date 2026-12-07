@@ -139,10 +139,10 @@
       "id": "flaky-def",
       "prompt": "What makes a test flaky?",
       "options": [
-        "It is slow",
+        "It is slow and sometimes hits the timeout",
         "It passes and fails on the same code",
         "It tests the UI",
-        "It has no assertions"
+        "It has no assertions, so it can never fail"
       ],
       "correct": [
         1
@@ -153,9 +153,9 @@
       "id": "flaky-sleep",
       "prompt": "A test sleeps 1 second before checking a message. It fails on CI. What is the best fix?",
       "options": [
-        "Sleep 5 seconds",
+        "Increase the sleep to 5 seconds so CI has time",
         "Use an assertion that waits for the message",
-        "Add 3 retries",
+        "Add 3 retries so a slow run passes the second time",
         "Run it alone"
       ],
       "correct": [
@@ -167,10 +167,10 @@
       "id": "flaky-parallel",
       "prompt": "A test fails only with 8 parallel workers. What is the likely cause?",
       "options": [
-        "Slow network",
+        "A slow network between the workers and the app",
         "Shared test data between tests",
         "Wrong browser",
-        "Missing sleep"
+        "A missing sleep before the first assertion"
       ],
       "correct": [
         1
@@ -182,8 +182,8 @@
       "prompt": "How can you expose order-dependent tests?",
       "options": [
         "Run tests in random order",
-        "Use fewer assertions",
-        "Increase timeouts",
+        "Use fewer assertions in each test",
+        "Increase every timeout in the suite",
         "Disable parallel runs"
       ],
       "correct": [
@@ -195,9 +195,9 @@
       "id": "flaky-retry",
       "prompt": "With retries on, a suite reports 99.9% passing. What should you also track?",
       "options": [
-        "Nothing",
+        "Nothing more; 99.9% means the suite is healthy",
         "Tests that passed only on retry",
-        "CPU usage",
+        "CPU usage of the test runners during the run",
         "Lines of code"
       ],
       "correct": [

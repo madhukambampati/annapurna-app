@@ -10,7 +10,7 @@ import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { solveScenario, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
-import { availableCommands, choiceOrder, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
+import { availableCommands, canDiagnose, choiceOrder, keyEvidence, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
@@ -43,6 +43,9 @@ function ScenarioView({ s }: { s: Scenario }) {
 
   const handler = useMemo(() => scenarioHandler(s, (i) => setSeen((xs) => (xs.includes(i) ? xs : [...xs, i]))), [s]);
   const solvedBefore = progress.scenarios[s.id];
+  const keys = keyEvidence(s);
+  const keysFound = keys.filter((i) => seen.includes(i)).length;
+  const ready = canDiagnose(s, seen);
 
   const onChoose = (index: number) => {
     const next = choose(s, attempt, index);
@@ -88,7 +91,7 @@ function ScenarioView({ s }: { s: Scenario }) {
           onRun={(line) => setTerm((st) => runLine(st, line, handler, s.prompt))}
         />
         <p className="small muted" data-testid="evidence-count">
-          Evidence collected: {seen.length} of {s.evidence.length} commands
+          Evidence collected: {seen.length} of {s.evidence.length} commands · clues that point to the cause: {keysFound} of {keys.length}
         </p>
       </section>
 
@@ -116,8 +119,13 @@ function ScenarioView({ s }: { s: Scenario }) {
         choices={s.rootCause}
         order={choiceOrder(s, 'rootCause')}
         tried={attempt.tried.rootCause}
-        active={attempt.stage === 'rootCause'}
+        active={attempt.stage === 'rootCause' && ready}
         onChoose={onChoose}
+        locked={
+          attempt.stage === 'rootCause' && !ready
+            ? `Investigate first. The choices unlock when you have found the clues that point to the cause (${keysFound} of ${keys.length} found). Type help to see the commands, or use a hint.`
+            : undefined
+        }
       />
       {attempt.stage !== 'rootCause' && (
         <ChoiceStep id="fix" title="3. What is the right fix?" choices={s.fix} order={choiceOrder(s, 'fix')} tried={attempt.tried.fix} active={attempt.stage === 'fix'} onChoose={onChoose} />
@@ -178,7 +186,7 @@ function ScenarioView({ s }: { s: Scenario }) {
 }
 
 function ChoiceStep({
-  id, title, choices, order, tried, active, onChoose,
+  id, title, choices, order, tried, active, onChoose, locked,
 }: {
   id: string;
   title: string;
@@ -188,12 +196,19 @@ function ChoiceStep({
   tried: readonly number[];
   active: boolean;
   onChoose: (index: number) => void;
+  /** Why the choices cannot be used yet. */
+  locked?: string;
 }) {
   const last = tried[tried.length - 1];
   const lastChoice = last === undefined ? undefined : choices[last];
   return (
     <section aria-labelledby={`${id}-heading`} data-testid={`step-${id}`}>
       <h2 id={`${id}-heading`}>{title}</h2>
+      {locked && (
+        <p className="locked-note" data-testid={`${id}-locked`}>
+          {locked}
+        </p>
+      )}
       <ul className="choice-list">
         {order.map((i) => {
           const c = choices[i]!;

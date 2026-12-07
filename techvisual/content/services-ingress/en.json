@@ -139,10 +139,10 @@
       "id": "svc-endpoints",
       "prompt": "A Service's selector is app: order but the pods are labelled app: orders. What do clients get?",
       "options": [
-        "Traffic to all pods",
+        "Traffic to all pods, because the names are close enough",
         "No endpoints, so connections fail (503 through an Ingress)",
         "A DNS error only",
-        "Traffic to random pods"
+        "Traffic to random pods in the namespace, ignoring labels"
       ],
       "correct": [
         1
@@ -167,9 +167,9 @@
       "id": "svc-502",
       "prompt": "The Ingress returns 502 Bad Gateway. What is a likely cause?",
       "options": [
-        "No Ingress rule",
+        "No Ingress rule matches the host name",
         "The targetPort does not match the container's port",
-        "The domain has expired",
+        "The domain name has expired at the registrar",
         "Too many replicas"
       ],
       "correct": [
@@ -197,7 +197,7 @@
       "options": [
         "One cloud load balancer instead of ten",
         "Central TLS and host/path routing",
-        "Pods start faster",
+        "The pods start faster behind it",
         "It removes the need for Services"
       ],
       "correct": [

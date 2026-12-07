@@ -132,9 +132,9 @@
       "id": "az-what",
       "prompt": "What is an availability zone?",
       "options": [
-        "A country",
+        "A country where the provider has customers",
         "An isolated data centre group within a region",
-        "A virtual machine",
+        "A group of virtual machines in one rack",
         "A pricing tier"
       ],
       "correct": [
@@ -160,10 +160,10 @@
       "id": "az-spof",
       "prompt": "Instances run in 3 zones but the database is in zone a only. Zone a fails. What happens?",
       "options": [
-        "Nothing",
+        "Nothing, because the other zones keep serving traffic",
         "The app is down because it cannot reach its database",
         "Only one third fails",
-        "The database moves automatically"
+        "The database moves automatically to another zone"
       ],
       "correct": [
         1
@@ -175,7 +175,7 @@
       "prompt": "Which failure does running in three zones of one region not protect against?",
       "options": [
         "A failed instance",
-        "A data centre fire",
+        "A fire in one data centre building",
         "A region-wide outage",
         "A failed disk"
       ],
@@ -188,10 +188,10 @@
       "id": "az-rpo",
       "prompt": "What does RPO measure?",
       "options": [
-        "Time to recover",
+        "How long it takes to recover",
         "How much recent data may be lost",
         "Cost per region",
-        "Number of zones"
+        "How many zones must stay up"
       ],
       "correct": [
         1

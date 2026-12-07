@@ -89,3 +89,21 @@ export function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   }
   return out;
 }
+
+/** Stable numeric hash of a string (FNV-1a), for seeding display order. */
+export function hashString(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Display order of a question's options: shuffled, but the same on every
+ * visit (seeded by the question id), so the correct answer's position gives
+ * nothing away. Answers are still stored and graded by original index.
+ */
+export const optionOrder = (q: Pick<QuizQuestion, 'id' | 'options'>): number[] =>
+  seededShuffle(q.options.map((_, i) => i), hashString(`quiz:${q.id}`));
