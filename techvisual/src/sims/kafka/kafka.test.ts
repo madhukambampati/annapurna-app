@@ -78,4 +78,10 @@ describe('kafka lab tasks', () => {
     ]);
     for (const t of lab.tasks) expect(KAFKA_SIM.checks[t.id]!(world, []), t.id).toBe(true);
   });
+
+  it('one produce of two keyed records completes the keys task (QA TV-024)', () => {
+    expect(KAFKA_SIM.checks.keys!(run(['produce --topic orders --key customer-42 --count 2']).world, [])).toBe(true);
+    expect(KAFKA_SIM.checks.keys!(run(['produce --topic orders --key a', 'produce --topic orders --key b']).world, [])).toBe(false);
+    expect(KAFKA_SIM.checks.keys!(run(['produce --topic orders --count 5']).world, [])).toBe(false);
+  });
 });

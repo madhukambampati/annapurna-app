@@ -207,6 +207,8 @@
 .lab__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
 .lab__bar h2 { margin: 0; }
 .lab__controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.lab__reset-note { flex-basis: 100%; margin: 0; }
+.lab__confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .lab__terminal h2 { margin-top: 0; }
 .deploy-line code { font-size: 0.85rem; }
 .k8s-nodes { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); }

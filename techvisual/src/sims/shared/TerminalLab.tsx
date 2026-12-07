@@ -5,6 +5,7 @@ import { completeLabTask } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import type { LabSim } from './labSim';
+import { LabResetControls } from './LabResetControls';
 
 interface State<W> {
   world: W;
@@ -56,9 +57,7 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle }: { lab: Lab; sim:
           </div>
           {panel(state.world)}
           <div className="lab__controls">
-            <button type="button" className="btn btn--small btn--quiet" onClick={() => dispatch({ type: 'reset' })} data-testid="sim-reset">
-              Reset the simulation
-            </button>
+            <LabResetControls labId={lab.id} label="Reset the simulation" onReset={() => dispatch({ type: 'reset' })} hasProgress={done.length > 0} />
           </div>
         </section>
         <section className="lab__terminal" aria-labelledby="terminal-heading">

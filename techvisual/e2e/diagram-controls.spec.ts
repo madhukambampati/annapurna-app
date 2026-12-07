@@ -20,7 +20,7 @@ test('diagram speed and zoom controls', async ({ page }) => {
 
   await page.getByTestId('ctrl-speed').first().selectOption('2');
   await page.getByTestId('ctrl-play').first().click();
-  await expect(page.getByTestId('step-progress').first()).toContainText('Step 2', { timeout: 2000 });
+  await expect(page.getByTestId('step-progress').first()).toContainText('Step 2', { timeout: 10000 });
   await page.getByTestId('ctrl-play').first().click();
   await expectNoA11yViolations(page);
 });

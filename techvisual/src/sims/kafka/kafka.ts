@@ -146,7 +146,9 @@ function produce(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
     const first = logEnd[p]!;
     logEnd[p]! += count;
     lines.push(`${count} record${count > 1 ? 's' : ''} with key "${flags.key}" → partition ${p}, offsets ${first}..${logEnd[p]! - 1}`);
-    world = note(world, `key:${flags.key}:${world.events.filter((e) => e.startsWith(`key:${flags.key}:`)).length + 1}`);
+    // Event key:<key>:<records so far with this key>; one `--count 2` counts the same as two runs (QA TV-024).
+    const before = keyedRecords(w, flags.key);
+    world = note(world, `key:${flags.key}:${before + count}`);
   } else {
     const per: number[] = Array(PARTITIONS).fill(0);
     for (let i = 0; i < count; i++) {
@@ -232,7 +234,17 @@ export function runKafka(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
   }
 }
 
-const keyedTwice = (w: KafkaWorld) => w.events.some((e) => /^key:.+:2$/.test(e));
+/** How many records have been produced with this key so far. */
+function keyedRecords(w: KafkaWorld, key: string): number {
+  let n = 0;
+  for (const e of w.events) {
+    const m = /^key:(.+):(\d+)$/.exec(e);
+    if (m && m[1] === key) n = Math.max(n, Number(m[2]));
+  }
+  return n;
+}
+/** Some key has at least two records, so the learner can see they share a partition. */
+const keyedTwice = (w: KafkaWorld) => w.events.some((e) => { const m = /^key:.+:(\d+)$/.exec(e); return !!m && Number(m[1]) >= 2; });
 
 export const KAFKA_SIM: LabSim<KafkaWorld> = {
   initial: initialKafka,

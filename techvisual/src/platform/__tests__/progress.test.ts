@@ -3,7 +3,7 @@ import { createSafeStorage, STORAGE_KEYS } from '../../lib/storage';
 import { itemKey } from '../../data/types';
 import { currentStreak, earnedAchievements, levelFor, longestStreak, totalXp } from '../progress/gamification';
 import {
-  completeLabTask, emptyProgress, exportProgress, importProgress, isLabComplete, isLessonComplete, loadFromRaw, markSection,
+  clearLab, completeLabTask, emptyProgress, exportProgress, importProgress, isLabComplete, isLessonComplete, loadFromRaw, markSection,
   MAX_IMPORT_BYTES, MAX_RECENT, migrateV1, parseProgress, recordScore, SECTION_IDS, setCareerPath, solveScenario, toggleBookmark, visit,
 } from '../progress/model';
 import { createProgressStore } from '../progress/store';
@@ -66,6 +66,11 @@ describe('progress model', () => {
     expect(isLabComplete(p, 'lab')).toBe(false);
     p = completeLabTask(p, 'lab', 'b', ['a', 'b'], NOW);
     expect(isLabComplete(p, 'lab')).toBe(true);
+    // Start the lab over (QA TV-028).
+    const cleared = clearLab(p, 'lab');
+    expect(cleared.labs.lab).toBeUndefined();
+    expect(isLabComplete(cleared, 'lab')).toBe(false);
+    expect(clearLab(cleared, 'lab')).toBe(cleared);
     p = solveScenario(p, 's', 0, 0, NOW);
     expect(solveScenario(p, 's', 3, 3, NOW).scenarios.s?.hintsUsed).toBe(0);
   });

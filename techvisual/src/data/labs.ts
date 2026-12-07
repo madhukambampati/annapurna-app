@@ -287,9 +287,10 @@ export const LABS: readonly Lab[] = [
       {
         id: 'delete-without-auth',
         title: 'Test authorization',
-        detail: 'Every /orders endpoint must require a bearer token. Check the ones that change data, without a token.',
+        detail: 'Every /orders endpoint must require a bearer token. Check the ones that change data, without a token. Without a token the answer must be 401 whatever the order id; to use a real id, list the orders with the test token shown by help.',
         hints: [
           'GET /orders without a token correctly returns 401. Try the other methods.',
+          'curl -H "Authorization: Bearer test-token" http://localhost:3000/orders lists the order ids.',
           'Run curl -i -X DELETE http://localhost:3000/orders/1001, then expect status 401.',
         ],
       },

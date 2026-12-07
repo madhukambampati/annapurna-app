@@ -3,6 +3,7 @@ import { Terminal } from '../../components/Terminal';
 import type { Lab } from '../../data/labs';
 import { completeLabTask } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
+import { LabResetControls } from '../shared/LabResetControls';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { advance, EVICTION_TICKS, failNode, findDeployment, podsOf, recoverNode, SIMPLIFICATIONS, TICK_SECONDS, usedCpu, type Cluster, type Pod } from './cluster';
 import { kubectl } from './kubectl';
@@ -133,9 +134,7 @@ export default function KubernetesLab({ lab }: { lab: Lab }) {
             <button type="button" className="btn btn--small" onClick={() => dispatch({ type: 'tick' })} data-testid="sim-step">
               Advance {TICK_SECONDS} s
             </button>
-            <button type="button" className="btn btn--small btn--quiet" onClick={() => dispatch({ type: 'reset' })} data-testid="sim-reset">
-              Reset cluster
-            </button>
+            <LabResetControls labId={lab.id} label="Reset cluster" onReset={() => dispatch({ type: 'reset' })} hasProgress={(progress.labs[lab.id]?.tasks.length ?? 0) > 0} />
           </div>
           <p className="muted small">
             Eviction from a failed node starts after {EVICTION_TICKS * TICK_SECONDS} simulated seconds. Time moves on its own every {AUTO_MS / 1000} s unless paused; <code>sleep</code> in the terminal also moves it.

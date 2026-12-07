@@ -41,6 +41,23 @@ test.describe('terminal labs', () => {
     await expectNoA11yViolations(page);
   });
 
+  test('kafka: Reset keeps finished tasks; Start the lab over clears them (QA TV-024, TV-028)', async ({ page }) => {
+    await page.goto('/labs/kafka');
+    await run(page, 'produce --topic orders --key customer-42 --count 2');
+    await expect(task(page, 'keys')).toHaveAttribute('data-done', 'true');
+    await page.getByTestId('sim-reset').click();
+    await expect(task(page, 'keys')).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('lab-reset-note')).toContainText('stay done');
+    await page.getByTestId('lab-start-over').click();
+    await page.getByTestId('lab-start-over-confirm').click();
+    await expect(task(page, 'keys')).toHaveAttribute('data-done', 'false');
+    await expect(page.getByTestId('lab-start-over')).toHaveCount(0);
+    await page.reload();
+    await expect(task(page, 'keys')).toHaveAttribute('data-done', 'false');
+    await run(page, 'sudo');
+    await expect(page.getByTestId('terminal-output')).toContainText('command not found');
+  });
+
   test('database: an index changes the plan', async ({ page }) => {
     await page.goto('/labs/database');
     await run(page, 'EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;');

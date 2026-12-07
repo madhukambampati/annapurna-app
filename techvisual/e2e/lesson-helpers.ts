@@ -78,8 +78,10 @@ export function standardLessonTests(opts: {
       await expect(desc).toHaveText(c.strings[steps[steps.length - 2]!.descriptionKey]!);
       await page.getByTestId('ctrl-restart').click();
       await expect(desc).toHaveText(c.strings[steps[0]!.descriptionKey]!);
+      // Play holds each step for its reading time (D-020), so allow for a long caption at 2x.
+      await page.getByTestId('ctrl-speed').selectOption('2');
       await page.getByTestId('ctrl-play').click();
-      await expect(desc).toHaveText(c.strings[steps[1]!.descriptionKey]!, { timeout: 5000 });
+      await expect(desc).toHaveText(c.strings[steps[1]!.descriptionKey]!, { timeout: 15000 });
       await page.getByTestId('ctrl-play').click();
       await expect(page.getByTestId('ctrl-play')).toHaveAttribute('data-playing', 'false');
     });

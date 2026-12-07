@@ -399,7 +399,8 @@ export function runNet(w: NetWorld, argvIn: string[]): LabStep<NetWorld> {
     case 'vim':
       return fail(w, ["Interactive editors are not available in this simulation. To delete a line use: sudo sed -i '/pattern/d' /etc/hosts"]);
     case undefined:
-      return ok(w, []);
+      // A bare "sudo" must say something, not print nothing (QA TV-023).
+      return sudo ? fail(w, ['usage: sudo <command>   (for example: sudo ufw status)']) : ok(w, []);
     default:
       return fail(w, [`${cmd}: command not found in this simulation. Type help for the supported commands.`]);
   }

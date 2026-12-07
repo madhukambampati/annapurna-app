@@ -229,6 +229,14 @@ export function recordScore(p: Progress, quizId: string, score: number, total: n
   return touchDay({ ...p, quizzes: { ...p.quizzes, [quizId]: rec } }, now);
 }
 
+/** Forget the tasks done in one lab, so it can be worked through again (QA TV-028). */
+export function clearLab(p: Progress, labId: string): Progress {
+  if (!p.labs[labId]) return p;
+  const labs = { ...p.labs };
+  delete labs[labId];
+  return { ...p, labs };
+}
+
 export function completeLabTask(p: Progress, labId: string, taskId: string, allTasks: readonly string[], now: Date): Progress {
   const current = p.labs[labId] ?? { tasks: [] };
   if (current.tasks.includes(taskId)) return p;

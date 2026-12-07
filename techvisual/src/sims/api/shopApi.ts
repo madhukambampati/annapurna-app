@@ -31,7 +31,7 @@ export type BugId = 'negative-quantity' | 'missing-product' | 'delete-without-au
 export const BUGS: Record<BugId, string> = {
   'negative-quantity': 'POST /cart/items accepts a negative quantity (201 instead of 400).',
   'missing-product': 'GET /products/{id} returns 200 with null for an unknown id (instead of 404).',
-  'delete-without-auth': 'DELETE /orders/{id} works without a token (204 instead of 401).',
+  'delete-without-auth': 'DELETE /orders/{id} skips the token check (204 or 404 instead of 401).',
   pagination: 'GET /products?page=2 returns the first page again (the page parameter is ignored).',
 };
 
@@ -138,7 +138,8 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
     if (m === 'DELETE' && id !== undefined) {
       // BUG: DELETE skips the authentication check.
       if (badToken) return { world: w, res: err(401, 'unauthorized', 'Invalid token') };
-      if (!w.orders.includes(id)) return { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
+      // Without a token the answer should be 401 for any id, so a missing order (404) shows the bug too (QA TV-025).
+      if (!w.orders.includes(id)) return { world: w, res: err(404, 'not_found', `Order ${id} not found`), ...(!authed ? { bug: 'delete-without-auth' as const } : {}) };
       return { world: { ...w, orders: w.orders.filter((o) => o !== id) }, res: json(204, null), ...(!authed ? { bug: 'delete-without-auth' as const } : {}) };
     }
     if (!authed) return { world: w, res: err(401, 'unauthorized', badToken ? 'Invalid token' : 'Missing bearer token') };

@@ -78,4 +78,14 @@ describe('api lab tasks', () => {
     ]);
     for (const t of lab.tasks) expect(API_SIM.checks[t.id]!(world, []), t.id).toBe(true);
   });
+
+  it('the authorization bug can be found without knowing a real order id (QA TV-025)', () => {
+    const { world, out } = run(['curl -i -X DELETE http://localhost:3000/orders/42', 'expect status 401']);
+    expect(out.join('\n')).toContain('Bug recorded');
+    expect(API_SIM.checks['delete-without-auth']!(world, [])).toBe(true);
+  });
+  it('with a valid token, a missing order is a correct 404 and records no bug', () => {
+    const { world } = run(['curl -i -X DELETE -H "Authorization: Bearer test-token" http://localhost:3000/orders/42', 'expect status 401']);
+    expect(world.found).toEqual([]);
+  });
 });
