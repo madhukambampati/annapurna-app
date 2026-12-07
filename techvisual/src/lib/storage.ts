@@ -49,6 +49,9 @@ export const STORAGE_KEYS = {
   progress: 'techvisual.progress.v2',
   /** Old format, migrated to v2 on first read and then removed. */
   progressV1: 'techvisual.progress.v1',
+  /** Old narration setting; deleted on start-up (src/lib/legacyAudio.ts). */
   narration: 'techvisual.narration',
+  /** Optional "Read aloud" for diagram steps: 'on' | 'off'. Off unless chosen. */
+  readAloud: 'techvisual.readAloud',
   theme: 'techvisual.theme',
 } as const;

@@ -38,11 +38,11 @@ for (const lang of PUBLISHED_LANGUAGES) {
       const play = page.getByTestId('ctrl-play');
       await play.click();
       await expect(play).toHaveAttribute('data-playing', 'true');
-      await expect(page.getByTestId('step-progress')).toContainText('2', { timeout: 5000 });
+      await expect(page.getByTestId('step-progress')).toContainText('2', { timeout: 12000 });
       await play.click();
       await expect(play).toHaveAttribute('data-playing', 'false');
       const text = await page.getByTestId('step-progress').textContent();
-      await page.waitForTimeout(2600);
+      await page.waitForTimeout(6000);
       await expect(page.getByTestId('step-progress')).toHaveText(text!);
     });
 

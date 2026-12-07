@@ -36,6 +36,8 @@
   "controls.fullscreen": "Show full screen",
   "controls.exitFullscreen": "Exit full screen",
   "controls.panHint": "Scroll or drag inside the diagram to move around.",
+  "controls.readAloud": "Read aloud",
+  "controls.readAloudHint": "Optional: your device reads each step aloud. The written caption has the full explanation.",
   "diagram.label": "Diagram: {title}",
   "diagram.stepsHeading": "What is happening",
   "nodeState.healthy": "healthy",

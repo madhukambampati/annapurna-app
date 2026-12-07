@@ -49,7 +49,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await page.getByTestId('ctrl-restart').click();
       await expect(desc).toHaveText(c.strings['step.intro']);
       await page.getByTestId('ctrl-play').click();
-      await expect(desc).toHaveText(c.strings['step.arrive'], { timeout: 5000 });
+      await expect(desc).toHaveText(c.strings['step.arrive'], { timeout: 12000 });
       await page.getByTestId('ctrl-play').click();
     });
 

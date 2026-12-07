@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { storage, STORAGE_KEYS, type SafeStorage } from '../../lib/storage';
+import { storage, STORAGE_KEYS, type SafeStorage } from './storage';
 
 /**
- * Voice narration with the browser's built-in speech synthesis (Web Speech
- * API). Free, runs on the device, sends nothing anywhere. Where the browser
- * has no voice for the page language, narration is simply not offered.
+ * Optional "Read aloud" for diagram steps, using the browser's built-in speech
+ * synthesis (Web Speech API). Free, runs on the device, sends nothing anywhere.
+ * Off by default (DECISIONS.md D-020): voices differ by device, so every step
+ * must stay understandable from its written caption alone. Where the browser
+ * has no voice for the page language, the toggle is not shown.
  */
 
 export interface VoiceLike {
@@ -88,7 +90,7 @@ export function speak(id: symbol, text: string, voice: SpeechSynthesisVoice, onD
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;
   u.lang = voice.lang;
-  u.rate = 1;
+  u.rate = 0.95;
   const finish = () => {
     if (currentSpeaker !== id) return;
     setSpeaker(null);
@@ -128,16 +130,16 @@ export function useSpeaker() {
   return { id, speaking };
 }
 
-/** Whether the learner turned diagram narration on; remembered on this device. */
-export function getNarrationPref(store: SafeStorage = storage): boolean {
-  return store.get(STORAGE_KEYS.narration) === 'on';
+/** Whether the learner turned "Read aloud" on; remembered on this device. Off by default. */
+export function getReadAloudPref(store: SafeStorage = storage): boolean {
+  return store.get(STORAGE_KEYS.readAloud) === 'on';
 }
 
-export function useNarrationPref(): [boolean, (on: boolean) => void] {
-  const [on, setOn] = useState(() => getNarrationPref());
+export function useReadAloudPref(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => getReadAloudPref());
   const update = useCallback((next: boolean) => {
     setOn(next);
-    storage.set(STORAGE_KEYS.narration, next ? 'on' : 'off');
+    storage.set(STORAGE_KEYS.readAloud, next ? 'on' : 'off');
     if (!next) stopSpeaking();
   }, []);
   return [on, update];

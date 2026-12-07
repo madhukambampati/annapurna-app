@@ -8,7 +8,9 @@ import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
 import { stepFacts } from '../explain';
 import { TimelineControls } from './TimelineControls';
-import { DEFAULT_STEP_MS, useTimeline } from './useTimeline';
+import { readingTimeMs, useTimeline } from './useTimeline';
+import { ReadAloudToggle } from './ReadAloud';
+import { useSpeakStep, useStepReadAloud } from './useReadAloud';
 import { ViewControls } from './ViewControls';
 import { ZOOM_LEVELS } from './viewZoom';
 
@@ -32,11 +34,16 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const [speed, setSpeed] = useState(1);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
   const figureRef = useRef<HTMLElement>(null);
-  // Steps advance on a timer only; they never wait for audio (narration is disabled).
-  const [state, dispatch] = useTimeline(config.steps.length, Math.round(DEFAULT_STEP_MS / speed));
+  const text = (key: string) => strings[key] ?? key;
+  // Reading time comes from the step's own caption so Play never moves on before it can be read.
+  const [index, setIndexForTiming] = useState(0);
+  const timingFrame = useMemo(() => resolveFrame(config, index), [config, index]);
+  const captionFor = (f: typeof timingFrame) => text(f.step.descriptionKey);
+  const readAloud = useStepReadAloud();
+  const [state, dispatch] = useTimeline(config.steps.length, readingTimeMs(captionFor(timingFrame), speed), readAloud.holding);
+  if (index !== state.index) setIndexForTiming(state.index);
   const frame = useMemo(() => resolveFrame(config, state.index), [config, state.index]);
   const descriptionId = useId();
-  const text = (key: string) => strings[key] ?? key;
   const nodeById = useMemo(() => new Map(config.scene.nodes.map((n) => [n.id, n])), [config.scene.nodes]);
   const facts = stepFacts(config, frame, text, {
     state: (id, s) => {
@@ -47,6 +54,9 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
     removed: t('step.removed'),
   });
 
+  const caption = captionFor(frame);
+  useSpeakStep(readAloud, state.index, facts.why ? `${caption} ${facts.why}` : caption);
+
   const atEnd = state.index === state.total - 1;
   useEffect(() => {
     if (atEnd) onFinished?.();
@@ -54,6 +64,10 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
 
   return (
     <figure className="animated-diagram" aria-describedby={descriptionId} ref={figureRef}>
+      <div className="animated-diagram__now">
+        <span className="animated-diagram__now-step" aria-hidden="true">{state.index + 1}/{state.total}</span>
+        <p id={descriptionId} aria-live="polite" aria-atomic="true" data-testid="step-description">{caption}</p>
+      </div>
       <div className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}`} data-testid="diagram-viewport" data-zoom={zoom}>
         <div className="animated-diagram__zoom" style={zoom > 1 ? { width: `${zoom * 100}%` } : undefined}>
         <DiagramCanvas
@@ -96,12 +110,11 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           exitFullscreen: t('controls.exitFullscreen'),
           panHint: t('controls.panHint'),
         }}
-      />
+      >
+        <ReadAloudToggle control={readAloud} label={t('controls.readAloud')} hint={t('controls.readAloudHint')} />
+      </ViewControls>
       <figcaption className="animated-diagram__caption">
-        <span className="visually-hidden">{t('diagram.stepsHeading')}: </span>
-        <p id={descriptionId} aria-live="polite" aria-atomic="true" data-testid="step-description">
-          {text(frame.step.descriptionKey)}
-        </p>
+        <span className="visually-hidden">{t('diagram.stepsHeading')}</span>
         <dl className="step-facts" data-testid="step-facts">
           {facts.actors.length > 0 && (
             <div className="step-facts__row">

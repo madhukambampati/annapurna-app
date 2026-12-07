@@ -4,7 +4,7 @@ import { I18nProvider } from '../../i18n/I18nProvider';
 import { previewDiagram } from '../../pages/enginePreview/diagram';
 import en from '../../../content/engine-preview/en.json';
 import { AnimatedDiagram } from './AnimatedDiagram';
-import { DEFAULT_STEP_MS } from './useTimeline';
+import { DEFAULT_STEP_MS, readingTimeMs } from './useTimeline';
 
 function setup(onFinished?: () => void) {
   render(
@@ -16,6 +16,8 @@ function setup(onFinished?: () => void) {
 
 const description = () => screen.getByTestId('step-description').textContent;
 const total = previewDiagram.steps.length;
+/** Long enough for any preview step's caption at reading pace. */
+const STEP_WAIT = 15_000;
 
 afterEach(() => vi.useRealTimers());
 
@@ -59,8 +61,9 @@ describe('AnimatedDiagram', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
     for (let i = 0; i < total; i++) {
       act(() => {
-        vi.advanceTimersByTime(DEFAULT_STEP_MS);
+        vi.advanceTimersByTime(STEP_WAIT);
       });
+      act(() => {});
     }
     expect(description()).toBe(en.strings['step.success']);
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
@@ -72,12 +75,40 @@ describe('AnimatedDiagram', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     act(() => {
-      vi.advanceTimersByTime(DEFAULT_STEP_MS);
+      vi.advanceTimersByTime(readingTimeMs(en.strings['step.idle']));
     });
+    act(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     act(() => {
-      vi.advanceTimersByTime(DEFAULT_STEP_MS * 3);
+      vi.advanceTimersByTime(STEP_WAIT * 3);
     });
     expect(description()).toBe(en.strings['step.request']);
+  });
+
+  it('does not leave a step before its caption can be read', () => {
+    vi.useFakeTimers();
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    act(() => {
+      vi.advanceTimersByTime(readingTimeMs(en.strings['step.idle']) - 100);
+    });
+    expect(description()).toBe(en.strings['step.idle']);
+  });
+
+  it('shows the caption above the diagram and no Read aloud toggle without a voice', () => {
+    setup();
+    const now = screen.getByTestId('step-description');
+    const svg = screen.getByRole('img', { name: `Diagram: ${en.title}` });
+    expect(now.compareDocumentPosition(svg) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByTestId('ctrl-read-aloud')).toBeNull();
+  });
+});
+
+describe('readingTimeMs', () => {
+  it('gives longer captions more time, never less than the minimum, scaled by speed', () => {
+    expect(readingTimeMs('Short.')).toBe(DEFAULT_STEP_MS);
+    const long = 'word '.repeat(40);
+    expect(readingTimeMs(long)).toBe(Math.round((40 / 160) * 60_000 + 1500));
+    expect(readingTimeMs(long, 2)).toBe(Math.round(readingTimeMs(long) / 2));
   });
 });

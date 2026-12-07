@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { SPEEDS, stepZoom, ZOOM_LEVELS } from './viewZoom';
 
 export interface ViewControlLabels {
@@ -19,7 +19,7 @@ export interface ViewControlLabels {
  * browser supports it.
  */
 export function ViewControls({
-  speed, onSpeed, zoom, onZoom, target, labels,
+  speed, onSpeed, zoom, onZoom, target, labels, children,
 }: {
   speed: number;
   onSpeed: (s: number) => void;
@@ -27,6 +27,8 @@ export function ViewControls({
   onZoom: (z: number) => void;
   target: RefObject<HTMLElement | null>;
   labels: ViewControlLabels;
+  /** Extra controls, such as Read aloud. */
+  children?: ReactNode;
 }) {
   // Decided once on mount; the browser's support does not change while the page is open.
   const [canFullscreen] = useState(() => typeof document !== 'undefined' && document.fullscreenEnabled === true && typeof HTMLElement.prototype.requestFullscreen === 'function');
@@ -90,6 +92,7 @@ export function ViewControls({
           </svg>
         </button>
       )}
+      {children}
       {zoom > 1 && <span className="muted small view-controls__hint">{labels.panHint}</span>}
     </div>
   );

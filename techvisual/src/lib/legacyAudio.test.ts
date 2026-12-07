@@ -4,7 +4,7 @@ import { storage, STORAGE_KEYS } from './storage';
 
 const sources = import.meta.glob<string>('../**/*.{ts,tsx}', { eager: true, query: '?raw', import: 'default' });
 
-describe('narration is disabled', () => {
+describe('old narration is gone; Read aloud is the only speech', () => {
   it('deletes an old preference and cancels speech', () => {
     storage.set(STORAGE_KEYS.narration, JSON.stringify({ on: true }));
     const cancel = vi.fn();
@@ -13,11 +13,16 @@ describe('narration is disabled', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('nothing outside src/disabled imports the narration module or uses speech synthesis', () => {
+  it('only src/lib/speech.ts talks to speech synthesis, and only the diagram Read aloud uses it', () => {
     const offenders = Object.entries(sources)
-      .filter(([p]) => !p.startsWith('../disabled/') && !p.endsWith('legacyAudio.ts') && !p.endsWith('legacyAudio.test.ts'))
-      .filter(([, src]) => /disabled\/narration|lib\/narration|ListenButton|SpeechSynthesisUtterance|speechSynthesis\.speak/.test(src))
+      .filter(([p]) => !/(^|\/)(speech|legacyAudio)(\.test)?\.ts$/.test(p))
+      .filter(([, src]) => /ListenButton|SpeechSynthesisUtterance|speechSynthesis\.speak/.test(src))
       .map(([p]) => p);
+    const importers = Object.entries(sources)
+      .filter(([p]) => !/(^|\/)speech(\.test)?\.ts$/.test(p))
+      .filter(([, src]) => /from '[./]*\/?(lib\/)?speech'/.test(src))
+      .map(([p]) => p);
+    expect(importers).toEqual(['../engine/react/useReadAloud.ts']);
     expect(Object.keys(sources).length).toBeGreaterThan(100);
     expect(offenders).toEqual([]);
   });

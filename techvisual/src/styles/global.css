@@ -219,9 +219,19 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .lesson-section__head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .lesson-section__head h2 { margin-bottom: 0; }
 .lesson-section__head + * { margin-top: 0.75rem; }
-.animated-diagram__caption p {
-  margin: 0.75rem 0 0; padding: 0.75rem; min-height: 3.5rem; background: var(--accent-soft); border-radius: 8px; color: var(--accent-strong);
+/* The current step's caption sits directly above the diagram, so eyes never leave it. */
+.animated-diagram__now {
+  display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 0.5rem; padding: 0.6rem 0.75rem;
+  background: var(--accent-soft); border-radius: 8px; color: var(--accent-strong); min-height: 3.2rem;
 }
+.animated-diagram__now p { margin: 0; font-size: 1.02rem; line-height: 1.45; font-weight: 500; }
+.animated-diagram__now-step {
+  flex: none; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px;
+  background: var(--accent-strong); color: var(--surface); font-variant-numeric: tabular-nums; margin-top: 0.15rem;
+}
+.animated-diagram:fullscreen .animated-diagram__now p { font-size: 1.2rem; }
+.read-aloud-toggle { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
+.read-aloud-toggle svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Experiment controls */
 .control { margin: 0.75rem 0; }

@@ -72,7 +72,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
-        'Preferences: colour theme. (An old voice-narration setting from earlier versions is deleted automatically; narration is no longer offered.)',
+        'Preferences: colour theme, and whether the optional Read aloud for diagrams is on (off unless you turn it on). Read aloud uses your browser\'s built-in voice and TechVisual sends nothing anywhere for it; some browsers use an online voice from the browser maker, which is covered by their privacy policy. An old voice-narration setting from earlier versions is deleted automatically.',
       ],
     },
     {

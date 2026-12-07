@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getNarrationPref, pickVoice, type VoiceLike } from './narration';
-import { createSafeStorage } from '../../lib/storage';
+import { getReadAloudPref, pickVoice, type VoiceLike } from './speech';
+import { createSafeStorage } from './storage';
 
 const v = (lang: string, name: string, localService = false, isDefault = false): VoiceLike => ({ lang, name, localService, default: isDefault });
 
@@ -23,12 +23,16 @@ describe('pickVoice', () => {
   });
 });
 
-describe('narration preference', () => {
+describe('read-aloud preference', () => {
   it('is off unless turned on', () => {
     const store = createSafeStorage(() => window.localStorage);
     window.localStorage.clear();
-    expect(getNarrationPref(store)).toBe(false);
+    expect(getReadAloudPref(store)).toBe(false);
+    window.localStorage.setItem('techvisual.readAloud', 'on');
+    expect(getReadAloudPref(store)).toBe(true);
+    // The old narration setting from earlier versions never turns it on.
+    window.localStorage.clear();
     window.localStorage.setItem('techvisual.narration', 'on');
-    expect(getNarrationPref(store)).toBe(true);
+    expect(getReadAloudPref(store)).toBe(false);
   });
 });
