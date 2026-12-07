@@ -67,7 +67,16 @@ llm-evaluation, model-context-protocol, terraform-state-locking.
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-06, 33 lessons)
+## Test results (real runs, 2026-12-07, visual learning redesign)
+- `npm run lint`: clean. `npm run typecheck`: clean.
+- `npx vitest run`: 769 passed (769), 100 files (includes 67 layout checks).
+- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
+  654 passed, 0 failed, 56 skipped by design (8.4 min).
+- Width check (scripted, Chromium): home, 6 lessons and My Learning at 320,
+  375, 390, 768, 1024 and 1440 px: 48 of 48 with no horizontal scroll and no
+  page errors.
+
+## Earlier test results (2026-12-06, 33 lessons)
 - `npm run lint`: clean. `npm run typecheck`: clean.
 - `npx vitest run`: 652 passed (652), 96 files, including the catalogue-docs checks.
 - `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
