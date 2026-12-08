@@ -107,12 +107,32 @@ baseline and verification tables. The final suite used the exact name and passed
 skips. Firefox and WebKit passed canary rollback and portfolio export at
 375 px. All four new routes loaded offline.
 
+## Production troubleshooting increment
+
+The DevOps path now links five rollout incidents: CrashLoopBackOff,
+ImagePullBackOff, failed readiness, a pending pod and a Service with a
+mismatched selector. Each incident uses read-only synthetic evidence,
+gates the diagnosis on the relevant observation and requires a fresh
+verification after a modeled change. A rollback does not fix the independent
+Service selector. The searchable troubleshooting catalogue links these and
+the existing checkout, canary and node-outage activities. Local backup
+validates the new scenario completion list.
+
+The build generated 39 indexable routes and 142 files, about 3.5 MB
+uncompressed. Lint, type checking and 284 unit tests passed. The full
+Chromium run recorded 308 passes, 63 skips and one failure from a partial
+test locator that also matched the previous page during navigation. The
+corrected catalogue test passed in both desktop and mobile reruns.
+All 12 focused checks in Firefox 155 and WebKit 26.6 passed at 375 px,
+covering the catalogue and five drills in each engine. Chromium also
+reloaded the catalogue and all five drills offline.
+
 ## Pending work and blockers
 
 - The checkout QA path now covers a full release workflow. Expand QA test data,
-  accessibility and performance practice, and continue DevOps with incident
-  restoration and deployment validation. Additional Cloud, AI and Agentic AI
-  depth remains planned.
+  accessibility and performance practice. Continue DevOps with wider failure
+  modes and deployment validation. Additional Cloud, AI and Agentic AI depth
+  remains planned.
 - Phase 13 breadth is pending. Full lesson schema migration, 3D, more
   troubleshooting, non-Kubernetes terminals, deeper workplace scenarios,
   interview and assessment banks, certificates and other tracks remain open.

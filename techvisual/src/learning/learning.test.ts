@@ -30,19 +30,20 @@ describe('local learning backup', () => {
 
   it('round-trips legacy lesson sections and new activity data', () => {
     saveProgress(markSection({}, 'api-testing', 'diagram'));
-    saveLearning({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true });
+    saveLearning({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true, rolloutIncidents: ['crashloopbackoff'] });
     const backup = exportLearning();
     expect(resetLearning()).toBe(true);
     expect(loadProgress()).toEqual({});
     expect(importLearning(backup)).toBe('saved');
     expect(loadProgress()).toEqual({ 'api-testing': { sections: ['diagram'] } });
-    expect(loadLearning()).toEqual({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true });
+    expect(loadLearning()).toEqual({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true, rolloutIncidents: ['crashloopbackoff'] });
   });
 
   it('rejects corrupt, incompatible and unsafe backups before changing data', () => {
     saveLearning({ selected: true, incident: false });
     expect(importLearning('{')).toBe('invalid');
     expect(importLearning('{"version":2}')).toBe('invalid');
+    expect(importLearning('{"version":1,"sections":{},"learning":{"selected":false,"incident":false,"rolloutIncidents":["toString"]}}')).toBe('invalid');
     expect(importLearning('{"version":1,"sections":{"__proto__":{"sections":[]}},"learning":{"selected":false,"incident":true}}')).toBe('invalid');
     expect(loadLearning()).toEqual({ selected: true, incident: false });
   });

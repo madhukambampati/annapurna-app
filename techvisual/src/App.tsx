@@ -19,6 +19,8 @@ const FlakyCheckoutPage = lazy(() => import('./learning/releaseReliability/Flaky
 const PortfolioPage = lazy(() => import('./learning/releaseReliability/PortfolioPage'));
 const TrackPage = lazy(() => import('./learning/TrackPage'));
 const CanaryPage = lazy(() => import('./learning/canary/CanaryPage'));
+const IncidentCatalogue = lazy(() => import('./learning/rolloutIncidents/IncidentCatalogue'));
+const RolloutIncidentPage = lazy(() => import('./learning/rolloutIncidents/RolloutIncidentPage'));
 const ClusterTerminalPage = lazy(() => import('./learning/ClusterTerminalPage'));
 const ComparisonPage = lazy(() => import('./learning/ComparisonPage'));
 const ComparisonCatalogue = lazy(() => import('./learning/ComparisonPage').then(({ ComparisonCatalogue }) => ({ default: ComparisonCatalogue })));
@@ -41,6 +43,8 @@ export default function App() {
           <Route path={LEARNING_PAGES.qaPortfolio.path} element={<PortfolioPage />} />
           <Route path={LEARNING_PAGES.canary.path} element={<CanaryPage />} />
           <Route path={LEARNING_PAGES.terminal.path} element={<ClusterTerminalPage />} />
+          <Route path={LEARNING_PAGES.troubleshooting.path} element={<IncidentCatalogue />} />
+          <Route path="/troubleshooting/:scenario" element={<RolloutIncidentPage />} />
           <Route path={LEARNING_PAGES.comparisons.path} element={<ComparisonCatalogue />} />
           <Route path="/compare/:comparison" element={<ComparisonPage />} />
           <Route path={LEARNING_PAGES.dashboard.path} element={<DashboardPage />} />

@@ -41,3 +41,8 @@ The DevOps path links its introductory release gate exercise to a staged
 canary lab. Learners verify a regression rollback and a healthy release
 through the final traffic window. A comparison explains blue-green routing
 and canary monitoring trade-offs.
+
+The DevOps track also links incident drills on scheduling, images, startup,
+readiness and Service routing. A completed drill requires evidence-supported
+diagnosis and verified repair. A rollback can mitigate an incident while
+the candidate fault still needs investigation.

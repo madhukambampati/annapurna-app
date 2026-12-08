@@ -2,7 +2,7 @@
 
 - QA Automation / SDET covers an introductory checkout release flow with
   API, browser, workplace, timing diagnosis and a portfolio exercise. DevOps
-  includes an introductory gate and a staged canary lab. Cloud, AI and Agentic
+  includes an introductory gate, a staged canary lab and five rollout drills. Cloud, AI and Agentic
   AI each have one introductory lab. Full intermediate and advanced paths,
   other career paths and many domains remain planned.
 - The twelve retained English lessons use the original six-section schema.

@@ -18,3 +18,5 @@
 - Added a version-aware DevOps canary lab and a sourced blue-green vs canary
   comparison. The QA dashboard now follows the same ordered activity
   catalogue as the career page.
+- Added a searchable Production Troubleshooting catalogue and five Kubernetes
+  incident drills with state-aware evidence, recovery verification and local completion.

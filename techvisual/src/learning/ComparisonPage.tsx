@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import comparisons from '../../content/comparisons/en.json';
 import { useI18n } from '../i18n/useI18n';
+import { searchMatcher } from '../lib/search';
 import NotFoundPage from '../pages/NotFoundPage';
 import { COMPARISON_IDS, LEARNING_PAGES } from './catalogue';
 import { useLearningHead } from './useLearningHead';
@@ -10,9 +11,10 @@ export function ComparisonCatalogue() {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   useLearningHead('comparisons');
+  const matchesQuery = searchMatcher(query);
   const matches = COMPARISON_IDS.filter((id) => {
     const page = LEARNING_PAGES[id];
-    return `${t(page.title)} ${t(page.description)}`.toLowerCase().includes(query.trim().toLowerCase());
+    return matchesQuery(t(page.title), t(page.description));
   });
   return <article className="lesson">
     <h1>{t('comparison.title')}</h1>

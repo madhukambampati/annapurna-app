@@ -238,3 +238,17 @@ history. Promotion requires a fresh candidate-specific result at each
 stage. The exercise uses static synthetic counts and makes no network,
 cluster or deployment calls. Both modules store only activity completion
 flags through the existing validated progress backup.
+
+## Production troubleshooting
+
+The troubleshooting catalogue indexes the existing QA and DevOps scenarios
+and the five rollout incidents. The home page, catalogue and comparison
+library share a small case-insensitive matcher over public text.
+
+The rollout fixture checks scheduling capacity, image availability, application
+startup, probe readiness and Service label selection. Intervention changes
+a modeled configuration. Verification produces the next evidence snapshot.
+The allowed command buttons render that snapshot from fixed TypeScript
+functions. Rollback changes the workload revision and preserves the separate
+Service selector. The optional list of completed scenario IDs is validated
+and deduplicated in the existing version-one local progress backup.

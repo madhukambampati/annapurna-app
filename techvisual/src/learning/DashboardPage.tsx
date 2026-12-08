@@ -5,6 +5,7 @@ import { LESSONS, lessonTitleKey } from '../lessons/registry';
 import { isLessonComplete, loadProgress } from '../lib/progress';
 import { LEARNING_PAGES, QA_ACTIVITIES, QA_LESSONS } from './catalogue';
 import { exportLearning, importLearning, loadLearning, MAX_BACKUP_BYTES, resetLearning } from './learningProgress';
+import { ROLLOUT_INCIDENTS } from './rolloutIncidents/catalogue';
 import { OfflinePanel } from './OfflinePanel';
 import { useLearningHead } from './useLearningHead';
 
@@ -73,6 +74,10 @@ export default function DashboardPage() {
         {completed.length > 0 && <ul>{completed.map(({ id }) => <li key={id}><Link to={lessonUrl(id)}>{t(lessonTitleKey(id))}</Link></li>)}</ul>}
         {learning.trackLabs?.map((id) => <p key={id}>{t('track.labComplete')} <Link to={LEARNING_PAGES[id].path}>{t(LEARNING_PAGES[id].title)}</Link></p>)}
         {learning.rollout && <p>{t('track.labComplete')} <Link to={LEARNING_PAGES.canary.path}>{t('canary.title')}</Link></p>}
+        {learning.rolloutIncidents?.map((id) => {
+          const entry = LEARNING_PAGES[ROLLOUT_INCIDENTS[id].page];
+          return <p key={id}>{t('dashboard.flake')} <Link to={entry.path}>{t(entry.title)}</Link></p>;
+        })}
         {QA_ACTIVITIES.filter(({ progress }) => learning[progress]).map(({ page }) =>
           <p key={page}>{t(page === 'qaAssessment' ? 'assessment.saved'
             : page === 'incident' ? 'dashboard.incident'

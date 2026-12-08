@@ -28,7 +28,7 @@ describe('prerendered pages', () => {
 
   it('cover the home, published lessons and public learning pages in English only', () => {
     const published = LESSONS.filter((l) => l.status === 'published');
-    expect(pages).toHaveLength(21 + published.length);
+    expect(pages).toHaveLength(27 + published.length);
     expect(pages.map((p) => p.file)).toContain('en/kubernetes-node-failure.html');
     expect(pages.map((p) => p.file)).toContain('en.html');
     expect(pages.map((p) => p.file)).toContain('career-paths/qa-automation.html');

@@ -1,5 +1,6 @@
 import { LESSONS } from '../lessons/registry';
 import { QA_ACTIVITIES } from './catalogue';
+import { INCIDENT_IDS, isIncidentId, type IncidentId } from './rolloutIncidents/catalogue';
 import { isTrack, type TrackId } from './tracks';
 import { loadProgress, parseProgress, saveProgress, SECTION_IDS } from '../lib/progress';
 import { storage, STORAGE_KEYS } from '../lib/storage';
@@ -11,6 +12,7 @@ interface LearningProgress extends Partial<Record<QaActivity, boolean>> {
   incident: boolean;
   track?: TrackId;
   rollout?: boolean;
+  rolloutIncidents?: IncidentId[];
   trackLabs?: TrackId[];
   bookmarks?: string[];
 }
@@ -25,6 +27,8 @@ function isLearning(value: unknown): value is LearningProgress {
   return isRecord(value) && typeof value.selected === 'boolean' && typeof value.incident === 'boolean' &&
     QA_ACTIVITIES.every(({ progress }) => value[progress] === undefined || typeof value[progress] === 'boolean') &&
     (value.rollout === undefined || typeof value.rollout === 'boolean') &&
+    (value.rolloutIncidents === undefined || (Array.isArray(value.rolloutIncidents) &&
+      value.rolloutIncidents.length <= INCIDENT_IDS.length && value.rolloutIncidents.every(isIncidentId))) &&
     (value.track === undefined || isTrack(value.track)) &&
     (value.trackLabs === undefined || (Array.isArray(value.trackLabs) && value.trackLabs.length <= 4 && value.trackLabs.every(isTrack))) &&
     (value.bookmarks === undefined || (Array.isArray(value.bookmarks) && value.bookmarks.length <= lessonIds.size &&
@@ -36,6 +40,7 @@ function normalizeLearning(data: LearningProgress): LearningProgress {
     selected: data.selected,
     incident: data.incident,
     ...(data.rollout && { rollout: true }),
+    ...(data.rolloutIncidents && { rolloutIncidents: [...new Set(data.rolloutIncidents)] }),
     ...(!data.selected && data.track && { track: data.track }),
     ...(data.trackLabs && { trackLabs: [...new Set(data.trackLabs)] }),
     ...(data.bookmarks && { bookmarks: [...new Set(data.bookmarks)] }),

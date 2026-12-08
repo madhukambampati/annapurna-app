@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/useI18n';
 import { COMING_SOON_CATEGORIES, LESSONS, categoryKey, lessonSummaryKey, lessonTitleKey } from '../lessons/registry';
 import { completionRatio, isLessonComplete, loadProgress, SECTION_IDS } from '../lib/progress';
 import { LEARNING_PAGES, PUBLIC_LEARNING_PAGES } from '../learning/catalogue';
+import { searchMatcher } from '../lib/search';
 import { useDocumentHead } from '../lib/useDocumentHead';
 
 export default function HomePage() {
@@ -14,13 +15,11 @@ export default function HomePage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const categories = [...new Set(LESSONS.map((lesson) => lesson.category))];
-  const words = query.trim().toLowerCase().split(/\s+/);
-  const lessons = LESSONS.filter((lesson) => {
-    const haystack = [t(lessonTitleKey(lesson.id)), t(lessonSummaryKey(lesson.id)), t(categoryKey(lesson.category))].join(' ').toLowerCase();
-    return (!category || category === lesson.category) && words.every((word) => haystack.includes(word));
-  });
+  const matches = searchMatcher(query);
+  const lessons = LESSONS.filter((lesson) => (!category || category === lesson.category) &&
+    matches(t(lessonTitleKey(lesson.id)), t(lessonSummaryKey(lesson.id)), t(categoryKey(lesson.category))));
   const activities = query.trim() && !category ? PUBLIC_LEARNING_PAGES.filter((page) =>
-    words.every((word) => `${t(page.title)} ${t(page.description)}`.toLowerCase().includes(word)),
+    matches(t(page.title), t(page.description)),
   ) : [];
   useDocumentHead({ title: homeTitle(t('site.name'), t('site.tagline')), description: t('site.metaDescription'), lang, path: '' });
 

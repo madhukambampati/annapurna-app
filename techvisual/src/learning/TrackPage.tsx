@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/useI18n';
 import { SimulationNote } from '../lesson-kit/SimulationNote';
 import { lessonTitleKey } from '../lessons/registry';
 import NotFoundPage from '../pages/NotFoundPage';
+import { INCIDENT_IDS, ROLLOUT_INCIDENTS } from './rolloutIncidents/catalogue';
 import { LEARNING_PAGES } from './catalogue';
 import { loadLearning, saveLearning } from './learningProgress';
 import { runTrack } from './trackSim';
@@ -56,7 +57,16 @@ function Track({ track }: { track: TrackId }) {
       <p>{t(result.complete ? 'track.complete' : 'track.tryAgain')}</p>
     </div>}
     {saved === false && <p>{t('dashboard.saveFailed')}</p>}
-    {track === 'devops' && <p><Link to={LEARNING_PAGES.canary.path}>{t('canary.title')}</Link></p>}
+    {track === 'devops' && <>
+      <h2>{t('rolloutLab.practice')}</h2>
+      <ul>
+        <li><Link to={LEARNING_PAGES.canary.path}>{t('canary.title')}</Link></li>
+        {INCIDENT_IDS.map((id) => {
+          const entry = LEARNING_PAGES[ROLLOUT_INCIDENTS[id].page];
+          return <li key={id}><Link to={entry.path}>{t(entry.title)}</Link></li>;
+        })}
+      </ul>
+    </>}
     {(track === 'devops' || track === 'cloud') && <p><Link to={LEARNING_PAGES.terminal.path}>{t('terminal.title')}</Link></p>}
     <h2>{t('track.compare')}</h2>
     <p>{t(`track.${track}.compare`)}</p>

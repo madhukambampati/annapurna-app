@@ -29,3 +29,22 @@ A low-weight candidate regression produces 5% candidate errors and 0.44%
 overall errors. Advance only after a passing version-specific sample,
 observe the full-exposure window, and return traffic to stable on failure.
 The simulated release targets fixed weights and fixed sample counts.
+
+## Deployment failure drills
+
+The Production Troubleshooting catalogue (`/troubleshooting`) brings the drills together
+with text search, technology filtering and local completion status.
+
+| Scenario | Evidence to inspect | Recovery to verify |
+| --- | --- | --- |
+| CrashLoopBackOff | Previous process logs, exit code and restart count | Restore the required setting and verify the candidate becomes Ready |
+| Failed readiness probe | Running process, failed HTTP probe and unready endpoint | Correct the probe path and verify the endpoint can receive traffic |
+| Pending Kubernetes pod | FailedScheduling event and unallocated CPU requests | Add simulated schedulable capacity and verify placement |
+| ImagePullBackOff | Manifest lookup failure with no previous process logs | Select the validated image and verify startup and readiness |
+| Service unreachable | Ready pods, mismatched Service selector and zero endpoints | Align the selector with the release labels and verify eligible endpoints |
+
+The shared exercise has read-only simulated commands, progressive evidence,
+a diagnosis check and a separate verification step. Rolling back the candidate
+can preserve stable traffic while the fault remains. In the Service incident,
+the selector remains mismatched after rollback and no endpoint can serve.
+The evidence is a condensed fixture. The exercises make no cluster calls.
