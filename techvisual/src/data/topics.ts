@@ -45,7 +45,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Networking',
     domain: 'foundations',
     summary: 'How data moves between computers: addresses, names, ports, protocols, and what breaks along the way.',
-    planned: [p('IP addresses and subnets'), p('TCP vs UDP'), p('TLS and HTTPS', 'intermediate'), p('Reverse proxies and NAT', 'intermediate'), p('Network troubleshooting', 'intermediate')],
+    planned: [],
   },
   {
     id: 'linux',

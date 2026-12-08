@@ -373,6 +373,41 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Oracle Java tutorial: Concurrency](https://docs.oracle.com/javase/tutorial/essential/concurrency/)
 - [Go documentation: Data race detector](https://go.dev/doc/articles/race_detector)
 
+### IP addresses and subnets (reviewed 2026-12-08)
+
+- [RFC 4632: Classless Inter-domain Routing (CIDR)](https://www.rfc-editor.org/rfc/rfc4632)
+- [RFC 1918: Address allocation for private internets](https://www.rfc-editor.org/rfc/rfc1918)
+- [Python documentation: ipaddress](https://docs.python.org/3/library/ipaddress.html)
+- [AWS documentation: Subnet CIDR blocks](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)
+
+### TCP and UDP: streams and datagrams (reviewed 2026-12-08)
+
+- [RFC 9293: Transmission Control Protocol (TCP)](https://www.rfc-editor.org/rfc/rfc9293)
+- [RFC 768: User Datagram Protocol](https://www.rfc-editor.org/rfc/rfc768)
+- [MDN: Evolution of HTTP (including HTTP/3 and QUIC)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP)
+- [Cloudflare learning: What is UDP?](https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/)
+
+### TLS and HTTPS (reviewed 2026-12-08)
+
+- [RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [MDN: Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security)
+- [Let's Encrypt: How it works](https://letsencrypt.org/how-it-works/)
+- [Mozilla: Server side TLS recommended configurations](https://wiki.mozilla.org/Security/Server_Side_TLS)
+
+### Reverse proxies and NAT (reviewed 2026-12-08)
+
+- [RFC 7239: Forwarded HTTP extension](https://www.rfc-editor.org/rfc/rfc7239)
+- [MDN: X-Forwarded-For](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For)
+- [nginx documentation: ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+- [AWS documentation: Troubleshoot NAT gateways (port allocation errors)](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)
+
+### Network troubleshooting (reviewed 2026-12-08)
+
+- [curl documentation: Verbose (curl -v)](https://everything.curl.dev/usingcurl/verbose/index.html)
+- [ISC: dig manual page (BIND 9)](https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility)
+- [man7.org: ss(8)](https://man7.org/linux/man-pages/man8/ss.8.html)
+- [Cloudflare learning: What is DNS TTL?](https://www.cloudflare.com/learning/cdn/glossary/time-to-live-ttl/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

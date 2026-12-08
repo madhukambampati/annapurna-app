@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **54**. Planned lessons (not built, shown as "Planned" on the site): **42**. Labs: **6** published, **0** planned.
+Published lessons: **59**. Planned lessons (not built, shown as "Planned" on the site): **37**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -29,8 +29,11 @@ How data moves between computers: addresses, names, ports, protocols, and what b
 Published:
 
 - [What happens when you open a website?](/learn/networking/what-happens-when-you-open-a-website) — beginner, 25 min
-
-Planned: IP addresses and subnets (beginner); TCP vs UDP (beginner); TLS and HTTPS (intermediate); Reverse proxies and NAT (intermediate); Network troubleshooting (intermediate).
+- [IP addresses and subnets](/learn/networking/ip-addresses-and-subnets) — beginner, 25 min
+- [TCP and UDP: streams and datagrams](/learn/networking/tcp-vs-udp) — beginner, 25 min
+- [TLS and HTTPS](/learn/networking/tls-and-https) — intermediate, 25 min
+- [Reverse proxies and NAT](/learn/networking/reverse-proxies-and-nat) — intermediate, 25 min
+- [Network troubleshooting](/learn/networking/network-troubleshooting) — intermediate, 25 min
 
 ### Linux (`/learn/linux`)
 

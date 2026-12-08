@@ -77,6 +77,26 @@ import * as concurrencyThreads from '../src/lessons/concurrency-threads/sim';
 import { beginner as concurrencyThreadsBeginner } from '../src/lessons/concurrency-threads/beginner';
 import { diagram as concurrencyThreadsDiagram } from '../src/lessons/concurrency-threads/diagram';
 import concurrencyThreadsEn from '../content/concurrency-threads/en.json' with { type: 'json' };
+import * as ipSubnets from '../src/lessons/ip-subnets/sim';
+import { beginner as ipSubnetsBeginner } from '../src/lessons/ip-subnets/beginner';
+import { diagram as ipSubnetsDiagram } from '../src/lessons/ip-subnets/diagram';
+import ipSubnetsEn from '../content/ip-subnets/en.json' with { type: 'json' };
+import * as tcpUdp from '../src/lessons/tcp-udp/sim';
+import { beginner as tcpUdpBeginner } from '../src/lessons/tcp-udp/beginner';
+import { diagram as tcpUdpDiagram } from '../src/lessons/tcp-udp/diagram';
+import tcpUdpEn from '../content/tcp-udp/en.json' with { type: 'json' };
+import * as tlsHttps from '../src/lessons/tls-https/sim';
+import { beginner as tlsHttpsBeginner } from '../src/lessons/tls-https/beginner';
+import { diagram as tlsHttpsDiagram } from '../src/lessons/tls-https/diagram';
+import tlsHttpsEn from '../content/tls-https/en.json' with { type: 'json' };
+import * as reverseProxyNat from '../src/lessons/reverse-proxy-nat/sim';
+import { beginner as reverseProxyNatBeginner } from '../src/lessons/reverse-proxy-nat/beginner';
+import { diagram as reverseProxyNatDiagram } from '../src/lessons/reverse-proxy-nat/diagram';
+import reverseProxyNatEn from '../content/reverse-proxy-nat/en.json' with { type: 'json' };
+import * as networkTroubleshooting from '../src/lessons/network-troubleshooting/sim';
+import { beginner as networkTroubleshootingBeginner } from '../src/lessons/network-troubleshooting/beginner';
+import { diagram as networkTroubleshootingDiagram } from '../src/lessons/network-troubleshooting/diagram';
+import networkTroubleshootingEn from '../content/network-troubleshooting/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -221,4 +241,9 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'exceptions-error-handling', content: exceptionsErrorHandlingEn, diagram: exceptionsErrorHandlingDiagram, beginner: exceptionsErrorHandlingBeginner, panels: [exceptionsErrorHandling.EXPERIMENT, exceptionsErrorHandling.BREAK_IT] },
   { id: 'async-programming', content: asyncProgrammingEn, diagram: asyncProgrammingDiagram, beginner: asyncProgrammingBeginner, panels: [asyncProgramming.EXPERIMENT, asyncProgramming.BREAK_IT] },
   { id: 'concurrency-threads', content: concurrencyThreadsEn, diagram: concurrencyThreadsDiagram, beginner: concurrencyThreadsBeginner, panels: [concurrencyThreads.EXPERIMENT, concurrencyThreads.BREAK_IT] },
+  { id: 'ip-subnets', content: ipSubnetsEn, diagram: ipSubnetsDiagram, beginner: ipSubnetsBeginner, panels: [ipSubnets.EXPERIMENT, ipSubnets.BREAK_IT] },
+  { id: 'tcp-udp', content: tcpUdpEn, diagram: tcpUdpDiagram, beginner: tcpUdpBeginner, panels: [tcpUdp.EXPERIMENT, tcpUdp.BREAK_IT] },
+  { id: 'tls-https', content: tlsHttpsEn, diagram: tlsHttpsDiagram, beginner: tlsHttpsBeginner, panels: [tlsHttps.EXPERIMENT, tlsHttps.BREAK_IT] },
+  { id: 'reverse-proxy-nat', content: reverseProxyNatEn, diagram: reverseProxyNatDiagram, beginner: reverseProxyNatBeginner, panels: [reverseProxyNat.EXPERIMENT, reverseProxyNat.BREAK_IT] },
+  { id: 'network-troubleshooting', content: networkTroubleshootingEn, diagram: networkTroubleshootingDiagram, beginner: networkTroubleshootingBeginner, panels: [networkTroubleshooting.EXPERIMENT, networkTroubleshooting.BREAK_IT] },
 ];

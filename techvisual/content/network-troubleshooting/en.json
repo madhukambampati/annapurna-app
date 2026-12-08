@@ -1,0 +1,350 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Network troubleshooting",
+  "metaDescription": "A layer-by-layer method for \"it can't connect\": check DNS with dig, the port with nc, TLS and HTTP with curl -v, and the server with ss, and learn why ping misleads and how DNS TTLs delay changes.",
+  "objectives": [
+    "Work through a connection failure layer by layer: name, route, port, TLS, application.",
+    "Choose the right tool for each layer (dig, ping, traceroute or mtr, nc, curl -v, ss) and read its output.",
+    "Avoid common false leads, such as a failed ping when ICMP is blocked.",
+    "Explain how DNS caching and TTLs delay changes, and plan a migration around them."
+  ],
+  "problem": {
+    "paragraphs": [
+      "\"The API is down\" arrives in the team chat at 2 a.m. Someone pings the server, sees 100% packet loss and starts restarting machines. The server was fine: the firewall simply blocks ping. The real problem, a service that failed to start after a config change, waits another hour.",
+      "A week later the team moves the API to a new server and updates DNS. Half the users still reach the old server for the next hour, because resolvers keep the old answer until its TTL expires."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A parcel does not arrive. You check in order: was the address right? Is the road open? Is the gate unlocked? Is anyone home? Each check rules something out, and you stop guessing.",
+      "Some checks can fool you: a house that does not answer the doorbell (ping) may still accept parcels at the side door (the real service port)."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Debug from the bottom up and change one thing at a time. Name: does the host name resolve to the address you expect? Route: can packets get there? Port: does a TCP connection to the service port succeed? TLS: is the certificate valid for the name? Application: does the HTTP request return what you expect? Each layer depends on the ones below.",
+      "Tools for each layer: dig or nslookup for DNS (check the answer, the TTL, and compare resolvers with dig @8.8.8.8); ping and traceroute or mtr for reachability and where packets stop, remembering that many networks block ICMP; nc -vz host port for the TCP port (succeeded, refused or timed out); curl -v for TLS and HTTP, which prints every stage; and on the server, ss -tlnp to see what is listening and on which address, plus the service's logs.",
+      "Read the error precisely. Could not resolve host: DNS. Connection timed out: packets dropped by a firewall or security group, or a wrong address or route. Connection refused: the host answered but nothing listens on that port. A certificate error: TLS. An HTTP 5xx: the application or something behind it. Test from more than one place (your laptop, the server itself with curl localhost, another server in the same network) to find where the path breaks.",
+      "DNS answers are cached for their TTL by resolvers, operating systems and applications. After a change, clients see the old address until their cached copy expires. Before a migration, lower the TTL (for example to 60 seconds) a day ahead, wait for the old TTL to pass, make the change, then raise it again. Some clients, such as the JVM, cache longer than the TTL unless configured."
+    ]
+  },
+  "experiment": {
+    "intro": "Something is wrong with https://api.example.com. Choose the actual fault, then run one diagnostic tool and see what it tells you."
+  },
+  "breakIt": {
+    "intro": "You moved api.example.com to a new server and updated its DNS record. Choose the record's TTL and how long ago you made the change."
+  },
+  "config": {
+    "intro": "A layer-by-layer checklist with the commands and the outputs to look for.",
+    "examples": [
+      {
+        "title": "From the client: name, port, TLS and HTTP",
+        "language": "bash",
+        "explanation": "Each command checks one layer; the first one that fails points to the problem.",
+        "code": "dig +short api.example.com            # name → address (empty = DNS problem)\ndig api.example.com | grep -A1 'ANSWER SECTION'   # shows the TTL\nnc -vz -w 5 api.example.com 443         # port: succeeded / refused / timed out\ncurl -sv https://api.example.com/health -o /dev/null 2>&1 \\\n  | grep -E 'Connected|SSL|expire|HTTP/'  # TLS details and status line\nmtr -rwc 20 api.example.com             # where packets are lost along the path"
+      },
+      {
+        "title": "On the server",
+        "language": "bash",
+        "explanation": "Is the service running, on which port and address, and does it answer locally?",
+        "code": "systemctl status api                 # running or failed?\nsudo ss -tlnp | grep ':443\\|:8080'   # listening, and on 0.0.0.0 or 127.0.0.1?\ncurl -s localhost:8080/health        # works locally? then look at firewall / proxy\njournalctl -u api -n 50 --no-pager   # why it stopped"
+      },
+      {
+        "title": "Plan a DNS change",
+        "language": "bash",
+        "explanation": "Lower the TTL well before the change, check it took effect, then switch.",
+        "code": "# 1. a day before: set the record TTL to 60 seconds in your DNS provider\n# 2. confirm resolvers see the new TTL (the old TTL must have expired)\ndig +noall +answer api.example.com @1.1.1.1\n#   api.example.com.  60  IN  A  203.0.113.10\n# 3. change the A record to the new server, then watch both servers' traffic\n# 4. raise the TTL again once traffic has moved"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Concluding a server is down because ping fails.",
+      "fix": "Test the real service port with nc or curl; ICMP is often blocked."
+    },
+    {
+      "mistake": "Changing several things at once while debugging.",
+      "fix": "Change one thing, test, and note the result, so you know what fixed it."
+    },
+    {
+      "mistake": "Testing only from your own laptop.",
+      "fix": "Test from the server itself and from a host in the same network to locate where the path breaks."
+    },
+    {
+      "mistake": "Changing DNS for a migration with a long TTL still in place.",
+      "fix": "Lower the TTL in advance and wait for the old TTL to expire before switching."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "\"Could not resolve host\".",
+      "cause": "The name does not exist, is misspelt, or the resolver cannot reach DNS.",
+      "check": "dig the name against your resolver and a public one (dig @1.1.1.1); check /etc/resolv.conf.",
+      "fix": "Fix the record or name, or the resolver configuration."
+    },
+    {
+      "symptom": "Works with curl localhost on the server, fails from outside.",
+      "cause": "The service listens only on 127.0.0.1, or a firewall, security group or proxy blocks the port.",
+      "check": "ss -tlnp for the bind address; security group and firewall rules; nc from another host in the same network.",
+      "fix": "Bind to the right interface and allow the port from the right sources."
+    },
+    {
+      "symptom": "After a DNS change some users reach the old server.",
+      "cause": "Cached DNS answers that have not expired yet.",
+      "check": "dig the record against several public resolvers and look at the remaining TTL.",
+      "fix": "Keep the old server serving (or redirecting) until the old TTL has passed; lower TTLs before the next change."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "On-call engineers, SREs and support engineers use this method every day: the first question in any outage is which layer is failing. Good runbooks list the exact commands and the outputs that mean healthy.",
+      "QA engineers meet network failures in test environments constantly: wrong DNS for a staging host, a blocked port, an expired test certificate. A structured check saves hours and makes bug reports precise (\"nc to port 5432 times out from the CI runner\")."
+    ]
+  },
+  "interview": [
+    {
+      "question": "A user says they cannot reach our website. How do you troubleshoot?",
+      "answer": "Go layer by layer: does the name resolve (dig)? Is the port reachable (nc)? Is TLS valid and what does HTTP return (curl -v)? Then check the server: is the service listening (ss), and what do its logs say? Test from several places to find where it breaks."
+    },
+    {
+      "question": "Ping fails but the website loads. How?",
+      "answer": "ICMP echo is blocked by a firewall or security group while TCP 443 is allowed. Ping tests a different protocol from the service."
+    },
+    {
+      "question": "What is the difference between connection refused and connection timed out?",
+      "answer": "Refused: the host answered with a reset because nothing listens on the port. Timed out: no answer, usually a firewall dropping packets or a routing problem."
+    },
+    {
+      "question": "What does a DNS TTL do?",
+      "answer": "It tells resolvers how long they may cache an answer. Changes are not seen by clients holding a cached answer until it expires, so lower the TTL before planned changes."
+    },
+    {
+      "question": "What does traceroute or mtr show?",
+      "answer": "The routers along the path and the delay or loss at each hop, which helps locate where packets stop. Loss at a middle hop that does not continue to later hops is usually just that router limiting its replies."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "nt-ping",
+      "prompt": "ping shows 100% loss, but curl https://host works. What is most likely?",
+      "options": [
+        "ICMP is blocked by a firewall",
+        "The server is down",
+        "DNS is broken",
+        "The certificate expired"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The service answers over TCP 443; only ping's ICMP packets are filtered."
+    },
+    {
+      "id": "nt-order",
+      "prompt": "Which check should come first when a name-based URL fails?",
+      "options": [
+        "Does the name resolve?",
+        "Is the certificate valid?",
+        "What do app logs say?",
+        "Is the disk full?"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Everything else depends on reaching the right address, so start with DNS."
+    },
+    {
+      "id": "nt-local",
+      "prompt": "curl localhost:8080 works on the server; nc from another host times out. Where is the problem?",
+      "options": [
+        "Bind address or firewall",
+        "The application code",
+        "The client's DNS cache",
+        "The TLS certificate"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The app works locally, so either it listens only on 127.0.0.1 or something in between drops the packets."
+    },
+    {
+      "id": "nt-ttl",
+      "prompt": "A record had a TTL of 3600 s. You changed it 15 minutes ago. Who may still get the old address?",
+      "options": [
+        "Clients with cached answers",
+        "Nobody at all",
+        "Only the DNS provider",
+        "Only new visitors"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Resolvers that cached it up to an hour ago keep using it until their copy expires."
+    },
+    {
+      "id": "nt-tool",
+      "prompt": "Which tool shows the TLS handshake, certificate and HTTP status in one go?",
+      "options": [
+        "curl -v",
+        "dig",
+        "ping",
+        "ss -tlnp"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "curl -v prints the connection, TLS details and the HTTP response headers."
+    }
+  ],
+  "assignment": {
+    "task": "Write and test a layer-by-layer runbook for one of your services.",
+    "steps": [
+      "Pick a service you use (or a public site) and write the five layers with one command each.",
+      "Run each command when the service is healthy and save the outputs as \"expected\".",
+      "In a local Docker setup, break one layer at a time: wrong DNS entry in /etc/hosts, stopped container, firewall rule, expired self-signed certificate.",
+      "Run the runbook for each break and note which command first shows the problem.",
+      "Look up the TTL of three DNS records you use and write how long a change to each would take to reach everyone."
+    ],
+    "doneWhen": [
+      "Your runbook pinpoints each of the four breaks with the first failing command.",
+      "You can explain the expected and failing output of each command."
+    ]
+  },
+  "summary": [
+    "Check name, route, port, TLS and application in order; change one thing at a time.",
+    "dig for DNS, nc for ports, curl -v for TLS and HTTP, ss and logs on the server.",
+    "A failed ping does not mean the service is down.",
+    "DNS changes take up to the old TTL to reach everyone; lower TTLs before migrations."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each fault shows up in exactly one way for each tool.",
+      "reality": "Real faults combine (a firewall that rejects instead of dropping gives refused, IPv6 vs IPv4 paths differ) and outputs vary by tool version and operating system."
+    },
+    {
+      "simplified": "Cached answers expire evenly across the TTL.",
+      "reality": "Some resolvers and applications cache longer than the TTL or keep connections open to the old server, so a few clients can linger much longer."
+    }
+  ],
+  "references": [
+    {
+      "title": "curl documentation: Verbose (curl -v)",
+      "url": "https://everything.curl.dev/usingcurl/verbose/index.html"
+    },
+    {
+      "title": "ISC: dig manual page (BIND 9)",
+      "url": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+    },
+    {
+      "title": "man7.org: ss(8)",
+      "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+    },
+    {
+      "title": "Cloudflare learning: What is DNS TTL?",
+      "url": "https://www.cloudflare.com/learning/cdn/glossary/time-to-live-ttl/"
+    }
+  ],
+  "strings": {
+    "exp.fault": "Actual fault",
+    "exp.fault.pingBlocked": "None (ICMP blocked)",
+    "exp.fault.dns": "DNS record missing",
+    "exp.fault.firewall": "Firewall drops port 443",
+    "exp.fault.serviceDown": "Service not running",
+    "exp.fault.tls": "Certificate expired",
+    "exp.tool": "Tool you run",
+    "exp.tool.dig": "dig api.example.com",
+    "exp.tool.ping": "ping api.example.com",
+    "exp.tool.nc": "nc -vz api.example.com 443",
+    "exp.tool.curl": "curl -v https://api.example.com",
+    "exp.status.found": "This tool shows the fault.",
+    "exp.status.clears": "This tool shows the service is working.",
+    "exp.status.passes": "This layer is fine; the fault is elsewhere.",
+    "exp.status.misleading": "Misleading: it looks broken, but this is not the problem.",
+    "exp.m.output": "Output",
+    "exp.m.verdict": "What it tells you",
+    "exp.out.resolved": "203.0.113.10",
+    "exp.out.nxdomain": "status: NXDOMAIN",
+    "exp.out.loss": "100% packet loss",
+    "exp.out.unknownHost": "unknown host",
+    "exp.out.replies": "64 bytes from 203.0.113.10",
+    "exp.out.open": "succeeded",
+    "exp.out.cantResolve": "could not resolve host",
+    "exp.out.timeout": "timed out",
+    "exp.out.refused": "connection refused",
+    "exp.out.ok200": "HTTP/2 200",
+    "exp.out.certExpired": "certificate has expired",
+    "exp.verdict.found": "found the problem",
+    "exp.verdict.clears": "service is fine",
+    "exp.verdict.passes": "look further",
+    "exp.verdict.misleading": "false alarm",
+    "break.ttl": "TTL of the old record",
+    "break.ttl.60": "60 s",
+    "break.ttl.300": "5 min",
+    "break.ttl.3600": "1 hour",
+    "break.ttl.86400": "1 day",
+    "break.minutes": "Minutes since the change",
+    "break.status.done": "Every cached answer has expired: all clients use the new server.",
+    "break.status.mostly": "Most clients have switched; some still use the old server.",
+    "break.status.mostlyOld": "Most clients still reach the old server from their cache.",
+    "break.m.stale": "Clients on the old server",
+    "break.m.left": "Minutes until all switch",
+    "node.laptop": "Your laptop",
+    "node.dns": "DNS resolver",
+    "node.firewall": "Firewall",
+    "node.server": "api server",
+    "note.laptop": "can't connect",
+    "note.dns": "answers names",
+    "note.firewall": "allows TCP 443",
+    "note.server": "203.0.113.10",
+    "note.dig": "name OK: .113.10",
+    "note.ping": "100% loss",
+    "note.refused": "refused on 443",
+    "note.ss": "nothing on :443",
+    "note.listening": "listening on :443",
+    "note.ok": "HTTP 200",
+    "state.dropsIcmp": "drops ping",
+    "state.notListening": "not listening",
+    "packet.query": "A? api",
+    "packet.answer": "203.0.113.10",
+    "packet.icmp": "ping",
+    "packet.syn": "SYN :443",
+    "packet.rst": "RST",
+    "packet.get": "GET /health",
+    "packet.200": "200 OK",
+    "step.dig": "Layer 1, the name: dig shows api.example.com resolves to the right address. DNS is fine.",
+    "why.dig": "Start at the bottom: nothing else matters if the name points to the wrong place.",
+    "step.ping": "ping shows 100% loss. But the firewall drops ICMP on purpose, so this proves nothing.",
+    "why.ping": "Ping tests a different protocol from the service; do not stop here.",
+    "step.nc": "Layer 3, the port: nc to port 443 gets an immediate RST: connection refused.",
+    "why.nc": "Refused means the packets reached the host and nothing is listening on the port.",
+    "step.server": "On the server, ss -tlnp shows nothing on :443, and journalctl shows the service failed after a config change.",
+    "why.server": "The error told you where to look: the service, not the network.",
+    "step.fixed": "After fixing the config and restarting, curl -v gets HTTP 200 through every layer.",
+    "why.fixed": "Confirm the fix with the same check that failed.",
+    "b.intro": "A visit failed. You check each step on the way, in order.",
+    "b.node.you": "You",
+    "b.node.book": "Address book",
+    "b.node.gate": "Garden gate",
+    "b.node.house": "The house",
+    "b.n0": "visit failed",
+    "b.n1": "addresses",
+    "b.n2": "entrance",
+    "b.n3": "where you're going",
+    "b.n4": "address is right",
+    "b.n5": "gate is open",
+    "b.n6": "nobody home",
+    "b.n7": "someone answers",
+    "b.s1": "empty",
+    "b.step.0": "First check the address book: is the address correct?",
+    "b.why.0": "Like checking DNS: are you even going to the right place?",
+    "b.step.1": "Next, is the garden gate open? Yes. (The doorbell is broken, but that is not the problem.)",
+    "b.why.1": "Like a firewall and ping: one failed check can be a false alarm.",
+    "b.step.2": "You knock on the door: nobody is home.",
+    "b.why.2": "Like \"connection refused\": you got there, but no one is answering.",
+    "b.step.3": "Once someone is back home, you knock again and the door opens.",
+    "b.why.3": "Check again the same way to confirm it is fixed."
+  }
+}

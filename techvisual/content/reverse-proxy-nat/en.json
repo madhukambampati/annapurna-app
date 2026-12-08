@@ -1,0 +1,330 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Reverse proxies and NAT",
+  "metaDescription": "How NAT lets many private machines share one public IP, why busy NAT gateways run out of ports, and how a reverse proxy terminates TLS, routes requests and passes on the client's IP safely.",
+  "objectives": [
+    "Explain how source NAT rewrites private addresses and ports to a public address and maps replies back.",
+    "Estimate NAT port use and recognise port exhaustion.",
+    "Describe what a reverse proxy does: TLS termination, routing, load balancing and header forwarding.",
+    "Get the real client IP behind a proxy without letting clients spoof it."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A fleet of 500 private servers calls one payment API through a cloud NAT gateway. During a traffic peak, new connections start failing at random, while CPU, memory and the API itself look healthy. The NAT gateway has run out of source ports for that destination.",
+      "Behind the company's reverse proxy, every request in the application's logs comes from 10.0.0.5, so the rate limiter blocks everyone together. A quick fix trusts the X-Forwarded-For header, and attackers start rotating fake IPs in it to dodge the limit."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "In an office, everyone's letters leave through one mailroom, stamped with the company's address. The mailroom keeps a log of who sent what, so it can deliver replies to the right desk. That is NAT.",
+      "Visitors coming in meet the reception desk, not the staff directly. Reception checks them in, decides who they need and walks them over, adding a note saying who they are. That is a reverse proxy."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "NAT (network address translation) lets hosts with private addresses reach the internet. A home router or cloud NAT gateway rewrites the source of each outgoing connection from 192.168.1.10:51000 to its own public address and a free port, such as 203.0.113.5:40001, and records the mapping. Replies to that public port are translated back to the private host. Outsiders cannot start connections to private hosts unless a port is forwarded on purpose.",
+      "Each mapping uses one source port on a public IP for a given destination address and port. With about 64,000 ports per IP, many hosts opening many connections to the same API can exhaust them; new connections then fail or time out. Fix it with connection reuse (keep-alive, pooling), more public IPs on the NAT gateway, or private endpoints that avoid NAT.",
+      "A reverse proxy (nginx, HAProxy, Envoy, a cloud load balancer, an ingress controller) sits in front of servers and receives clients' requests for them. It terminates TLS, routes by host and path, balances load across backends, applies limits, caching and compression, and hides the backends' addresses. Forward proxies are the opposite: they act for clients going out, such as a corporate web proxy.",
+      "Because the proxy opens its own connection to the backend, the backend sees the proxy's IP. Proxies pass the original client IP in X-Forwarded-For (or Forwarded, or the PROXY protocol), each proxy appending the address it saw. Clients can write anything into that header, so the application must only trust entries added by its own proxies: take the address appended by the last trusted proxy, not the first value in the list."
+    ]
+  },
+  "experiment": {
+    "intro": "Private servers behind one NAT gateway open connections to the same external API. Choose how many servers, how many connections each keeps open, and how many public IPs the gateway has."
+  },
+  "breakIt": {
+    "intro": "A client at 198.51.100.23 reaches an app through a reverse proxy at 10.0.0.5. Choose whether the proxy sets X-Forwarded-For, which entry the app trusts, and whether the client sends a fake header."
+  },
+  "config": {
+    "intro": "A reverse proxy that forwards client details, an app that trusts it correctly, and a look at NAT.",
+    "examples": [
+      {
+        "title": "nginx as a reverse proxy",
+        "language": "nginx",
+        "explanation": "nginx terminates TLS, balances across two backends and appends the client address to X-Forwarded-For.",
+        "code": "upstream app { server 10.0.1.11:8080; server 10.0.1.12:8080; keepalive 32; }\n\nserver {\n    listen 443 ssl;\n    server_name shop.example.com;\n    location / {\n        proxy_pass http://app;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}"
+      },
+      {
+        "title": "Trust only your proxy (Python, Werkzeug)",
+        "language": "python",
+        "explanation": "ProxyFix with x_for=1 takes the one address appended by the single trusted proxy, so values a client writes earlier in the header are ignored.",
+        "code": "from flask import Flask, request\nfrom werkzeug.middleware.proxy_fix import ProxyFix\n\napp = Flask(__name__)\napp.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # exactly one proxy in front\n\n@app.get('/whoami')\ndef whoami():\n    return {'client_ip': request.remote_addr}"
+      },
+      {
+        "title": "See NAT translations (Linux router)",
+        "language": "bash",
+        "explanation": "conntrack lists active translations: the private source and port, and the public address and port they were mapped to.",
+        "code": "$ sudo conntrack -L -p tcp --dport 443 | head -2\ntcp 6 431999 ESTABLISHED src=192.168.1.10 dst=93.184.216.34 sport=51000 dport=443 \\\n    src=93.184.216.34 dst=203.0.113.5 sport=443 dport=40001 [ASSURED]\n\n$ sudo conntrack -C        # number of tracked connections\n18342"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Taking the first X-Forwarded-For value as the client IP.",
+      "fix": "Trust only entries added by your own proxies; configure the number of trusted hops."
+    },
+    {
+      "mistake": "Opening a new connection per request through NAT.",
+      "fix": "Reuse connections with keep-alive and pools, which also saves TLS handshakes."
+    },
+    {
+      "mistake": "Exposing backends directly as well as through the proxy.",
+      "fix": "Allow backend ports only from the proxy's addresses so headers cannot be forged by going around it."
+    },
+    {
+      "mistake": "Forgetting X-Forwarded-Proto behind a TLS-terminating proxy.",
+      "fix": "Pass and trust the scheme header so the app builds https links and secure cookies."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Outbound connections fail intermittently at peak while targets are healthy.",
+      "cause": "NAT source ports to that destination are exhausted.",
+      "check": "NAT gateway metrics (for example ErrorPortAllocation on AWS) or conntrack counts on a Linux router.",
+      "fix": "Reuse connections, add public IPs to the NAT gateway, or use a private endpoint."
+    },
+    {
+      "symptom": "All requests in the logs come from the proxy's IP.",
+      "cause": "The proxy does not send forwarding headers, or the app ignores them.",
+      "check": "Log the raw X-Forwarded-For header at the app.",
+      "fix": "Set the header in the proxy and configure the app's trusted-proxy setting."
+    },
+    {
+      "symptom": "Redirect loops or http:// links after putting TLS on the proxy.",
+      "cause": "The app thinks requests are plain HTTP because the proxy talks HTTP to it.",
+      "check": "Inspect X-Forwarded-Proto and the app's idea of the request scheme.",
+      "fix": "Send X-Forwarded-Proto from the proxy and trust it in the app."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and DevOps engineers run reverse proxies, ingress controllers and cloud load balancers, and size NAT gateways for outbound traffic. Security engineers rely on correct client IPs for rate limiting, fraud checks and audit logs.",
+      "QA engineers test behaviour behind the proxy: correct client IPs in logs, redirects and HTTPS links, header handling, and that spoofed X-Forwarded-For values do not bypass limits."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is NAT and why is it used?",
+      "answer": "Network address translation rewrites private source addresses and ports to a public address, so many private hosts share one public IP. It saves IPv4 addresses and stops outsiders from starting connections to private hosts."
+    },
+    {
+      "question": "What is NAT port exhaustion?",
+      "answer": "Each outbound connection to the same destination needs a unique source port on a public IP. About 64,000 per IP can run out with many connections, causing new connections to fail. Reuse connections or add public IPs."
+    },
+    {
+      "question": "Forward proxy vs reverse proxy?",
+      "answer": "A forward proxy acts for clients going out to the internet. A reverse proxy sits in front of servers, receives requests for them, and handles TLS, routing, load balancing and caching."
+    },
+    {
+      "question": "How does an app behind a proxy get the client's IP?",
+      "answer": "From X-Forwarded-For, Forwarded or the PROXY protocol set by the proxy, trusting only the entries added by known proxies."
+    },
+    {
+      "question": "Why is trusting X-Forwarded-For blindly dangerous?",
+      "answer": "Clients can send the header themselves, so an attacker can pretend to be any IP to dodge rate limits or IP allow-lists."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "nat-what",
+      "prompt": "What does a NAT gateway change on an outgoing packet?",
+      "options": [
+        "Its source IP and port",
+        "Its destination IP only",
+        "The HTTP request body",
+        "The TLS certificate"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Source NAT replaces the private source address and port with a public address and a free port."
+    },
+    {
+      "id": "nat-exhaust",
+      "prompt": "200 hosts each hold 400 connections to one API through one public IP. What happens?",
+      "options": [
+        "Source ports run out",
+        "The API gets faster",
+        "Nothing, NAT has no limits",
+        "DNS starts failing"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "80,000 connections need more than the roughly 64,500 ports one IP offers for that destination."
+    },
+    {
+      "id": "nat-xff",
+      "prompt": "X-Forwarded-For is \"1.2.3.4, 198.51.100.23\"; your one proxy added the last value. Which is the client?",
+      "options": [
+        "198.51.100.23",
+        "1.2.3.4",
+        "10.0.0.5",
+        "It cannot be known"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The last entry was added by your trusted proxy; anything before it came from the client and can be fake."
+    },
+    {
+      "id": "nat-terminate",
+      "prompt": "What does \"TLS termination at the proxy\" mean?",
+      "options": [
+        "The proxy decrypts HTTPS",
+        "TLS is turned off for users",
+        "The backend handles all TLS",
+        "Certificates are not needed"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Clients connect over HTTPS to the proxy, which decrypts and forwards to backends (optionally re-encrypting)."
+    },
+    {
+      "id": "nat-inbound",
+      "prompt": "Can an internet host start a connection to a private host behind NAT?",
+      "options": [
+        "Not without port forwarding",
+        "Yes, always",
+        "Only over UDP",
+        "Only on port 80"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "NAT only knows mappings for connections started from inside, unless a forward is configured."
+    }
+  ],
+  "assignment": {
+    "task": "Put a reverse proxy in front of a small app and get the client IP right.",
+    "steps": [
+      "Run a tiny app that returns the remote address and all request headers.",
+      "Put nginx in front of it with proxy_pass; note the address the app sees.",
+      "Add X-Forwarded-For and X-Forwarded-Proto in nginx, and configure the app to trust exactly one proxy.",
+      "Send curl -H 'X-Forwarded-For: 1.2.3.4' through the proxy and confirm the app still reports your real address.",
+      "On your home router or a Linux VM, find the NAT translation for an outbound connection (router status page or conntrack)."
+    ],
+    "doneWhen": [
+      "The app reports your real IP through the proxy, and a forged header does not change it.",
+      "You can explain the private and public address and port in one NAT translation."
+    ]
+  },
+  "summary": [
+    "NAT maps private address:port to a public address:port and maps replies back.",
+    "Each connection uses a source port; busy NAT gateways can run out.",
+    "Reverse proxies terminate TLS, route and balance requests in front of servers.",
+    "Pass the client IP in X-Forwarded-For and trust only your own proxies' entries."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every public IP offers exactly 64,512 ports and every connection holds one until it ends.",
+      "reality": "Gateways differ: some reuse ports across different destinations, reserve ranges, and keep mappings for a while after connections close (TIME_WAIT and idle timeouts)."
+    },
+    {
+      "simplified": "There is one proxy and the app either trusts the first or the last header entry.",
+      "reality": "Real chains have CDNs, load balancers and ingress controllers; you configure how many hops or which address ranges to trust, or use the PROXY protocol."
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7239: Forwarded HTTP extension",
+      "url": "https://www.rfc-editor.org/rfc/rfc7239"
+    },
+    {
+      "title": "MDN: X-Forwarded-For",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For"
+    },
+    {
+      "title": "nginx documentation: ngx_http_proxy_module",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    },
+    {
+      "title": "AWS documentation: Troubleshoot NAT gateways (port allocation errors)",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html"
+    }
+  ],
+  "strings": {
+    "exp.hosts": "Private servers",
+    "exp.conns": "Open connections per server",
+    "exp.ips": "Public IPs on the NAT gateway",
+    "exp.ips.1": "1",
+    "exp.ips.2": "2",
+    "exp.ips.4": "4",
+    "exp.status.fine": "Plenty of free source ports.",
+    "exp.status.high": "Over 70% of ports in use: one traffic spike from failures.",
+    "exp.status.exhausted": "Port exhaustion: new connections fail.",
+    "exp.m.mappings": "Translations needed",
+    "exp.m.available": "Ports available",
+    "exp.m.usage": "Ports in use",
+    "exp.m.failed": "Connections refused",
+    "break.header": "The proxy",
+    "break.header.none": "Sends no forwarding header",
+    "break.header.xff": "Appends X-Forwarded-For",
+    "break.trust": "The app takes",
+    "break.trust.leftmost": "The first entry",
+    "break.trust.rightmost": "The entry our proxy added",
+    "break.spoof": "Client sends X-Forwarded-For: 1.2.3.4",
+    "break.status.proxyIp": "Every request seems to come from the proxy; rate limits hit all users at once.",
+    "break.status.real": "The app sees the real client IP, and a fake header cannot change it.",
+    "break.status.fragile": "Correct for now, but any client can choose the IP the app sees.",
+    "break.status.spoofed": "Spoofed: the app believes the client is 1.2.3.4.",
+    "break.m.seen": "IP the app logs",
+    "node.laptop": "Laptop",
+    "node.nat": "Home router (NAT)",
+    "node.proxy": "Reverse proxy",
+    "node.app1": "App server 1",
+    "node.app2": "App server 2",
+    "note.laptop": "192.168.1.10",
+    "note.nat": "public 203.0.113.5",
+    "note.proxy": "shop.example.com",
+    "note.app1": "10.0.1.11",
+    "note.app2": "10.0.1.12",
+    "note.mapping": ":40001 → .1.10:51000",
+    "note.terminates": "decrypts TLS",
+    "note.realIp": "client 203.0.113.5",
+    "note.roundRobin": "next request: app 2",
+    "packet.private": "from .1.10:51000",
+    "packet.public": "from 203.0.113.5:40001",
+    "packet.xff": "X-Forwarded-For",
+    "packet.resp": "200 OK",
+    "packet.toPublic": "to :40001",
+    "packet.toPrivate": "to .1.10:51000",
+    "packet.next": "next request",
+    "step.send": "The laptop (private address 192.168.1.10) opens an HTTPS connection to shop.example.com from port 51000.",
+    "why.send": "Private addresses are not routed on the internet, so it cannot go out as it is.",
+    "step.snat": "The home router rewrites the source to its public address 203.0.113.5, port 40001, and records the mapping.",
+    "why.snat": "Source NAT lets every device in the house share one public IP.",
+    "step.proxy": "The reverse proxy decrypts TLS, picks app server 1 and forwards the request, adding X-Forwarded-For: 203.0.113.5.",
+    "why.proxy": "The backend's own connection comes from the proxy, so the header carries the client's address.",
+    "step.app": "App server 1 handles the request, logs client 203.0.113.5 and replies to the proxy.",
+    "why.app": "The app trusts the address its own proxy added, not anything the client wrote.",
+    "step.back": "The proxy replies to 203.0.113.5:40001; the router finds the mapping and delivers it to 192.168.1.10:51000.",
+    "why.back": "The NAT table is what lets replies find the right private device.",
+    "step.next": "The next request is sent to app server 2: the proxy spreads load across backends.",
+    "why.next": "One public entry point, many servers behind it, and none of them exposed directly.",
+    "b.intro": "An office mailroom sends everyone's letters out; a reception desk handles visitors coming in.",
+    "b.node.worker": "Employee",
+    "b.node.mailroom": "Mailroom",
+    "b.node.reception": "Reception desk",
+    "b.node.staff1": "Expert A",
+    "b.node.staff2": "Expert B",
+    "b.n0": "desk 10",
+    "b.n1": "company address",
+    "b.n2": "front door",
+    "b.n3": "answers questions",
+    "b.n4": "log: desk 10 sent no. 401",
+    "b.n5": "writes visitor's name",
+    "b.step.0": "An employee sends a letter. It goes to the mailroom, not straight out.",
+    "b.why.0": "Inside addresses mean nothing to the outside world.",
+    "b.step.1": "The mailroom stamps the company's address on it and notes in its log who sent it.",
+    "b.why.1": "That is NAT: one public address for everyone, plus a log for replies.",
+    "b.step.2": "At the other company, reception receives it, notes who it is from and passes it to the right expert.",
+    "b.why.2": "That is a reverse proxy: one front door that routes to the right person.",
+    "b.step.3": "The reply comes back through reception and the mailroom, which uses its log to find the right desk.",
+    "b.why.3": "Without the log, the mailroom would not know who should get the reply."
+  }
+}

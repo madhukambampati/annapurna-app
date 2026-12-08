@@ -1,0 +1,338 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "TCP and UDP: streams and datagrams",
+  "metaDescription": "How TCP's handshake, acknowledgements and retransmissions give reliable ordered delivery, why UDP is used for calls, games and DNS, and what refused and timed-out connections mean.",
+  "objectives": [
+    "Describe the TCP three-way handshake and how acknowledgements and retransmission make delivery reliable and ordered.",
+    "Explain what UDP leaves out and why real-time apps, DNS and QUIC still choose it.",
+    "Predict how packet loss affects a TCP stream and a UDP stream.",
+    "Tell \"connection refused\" from \"connection timed out\" and say what each means."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A video call over a busy hotel network freezes for a second, then jumps ahead. A large file download over the same network arrives complete but slowly. Both see the same packet loss; they react differently because they use different transport protocols.",
+      "Meanwhile a deployment check reports \"connection timed out\" for one service and \"connection refused\" for another. One means a firewall is silently dropping packets; the other means nothing is listening on that port. Knowing which saves an hour of guessing."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "TCP is a signed-for parcel service: the receiver signs for every parcel, and if a signature does not come back, the sender sends another copy. Parcels are numbered, so they are unpacked in order.",
+      "UDP is postcards: quick and cheap, no signatures. Most arrive; a few get lost, and nobody resends them. For a live commentary that is fine: an old postcard is useless by the time it would be resent."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "TCP and UDP sit on top of IP and add port numbers, so one machine can run many services (HTTPS on 443, PostgreSQL on 5432, DNS on 53). TCP is connection-oriented: the client sends SYN, the server replies SYN-ACK, the client sends ACK. This three-way handshake costs one round trip before any data flows.",
+      "TCP numbers every byte. The receiver acknowledges what it has received, and the sender retransmits anything not acknowledged in time. Data reaches the application complete and in order, and flow and congestion control slow the sender when the receiver or network is overwhelmed. The price: a lost segment holds up everything behind it (head-of-line blocking), so loss shows up as stalls.",
+      "UDP just sends datagrams: no handshake, no acknowledgements, no ordering, no retransmission. Lost data stays lost, and the application decides what to do. That suits voice and video calls, online games and live streams (late data is useless), DNS lookups (one small question and answer) and QUIC, the protocol under HTTP/3, which builds its own reliability and encryption on UDP to avoid TCP's head-of-line blocking.",
+      "Connection errors tell you where the problem is. Connection refused means a TCP RST came back at once: the host is reachable but nothing is listening on that port (or a firewall rejects actively). Connection timed out means no answer at all: a firewall or security group dropping packets, a wrong address or a routing problem. With UDP there is no handshake, so a sender often cannot tell whether anything received its data."
+    ]
+  },
+  "experiment": {
+    "intro": "Send a video call or a file over a network that loses some packets. Choose TCP or UDP and the loss rate."
+  },
+  "breakIt": {
+    "intro": "A client connects to port 443 on a server. Choose whether the port is open, closed (nothing listening) or filtered (a firewall drops packets), and the protocol."
+  },
+  "config": {
+    "intro": "Checking ports and watching TCP and UDP on Linux.",
+    "examples": [
+      {
+        "title": "Test a TCP port",
+        "language": "bash",
+        "explanation": "nc -vz tries a TCP handshake: \"succeeded\", \"refused\" or a timeout tell you open, closed or filtered.",
+        "code": "$ nc -vz -w 5 api.example.com 443\nConnection to api.example.com 443 port [tcp/https] succeeded!\n\n$ nc -vz -w 5 db.internal 5432\nnc: connect to db.internal port 5432 (tcp) failed: Connection refused\n\n$ nc -vz -w 5 10.0.3.7 6379\nnc: connect to 10.0.3.7 port 6379 (tcp) timed out: Operation now in progress"
+      },
+      {
+        "title": "What is listening (Linux)",
+        "language": "bash",
+        "explanation": "ss lists listening TCP (-t) and UDP (-u) sockets with the owning process (-p), so you can see whether a service is actually on its port.",
+        "code": "$ sudo ss -tulpn\nNetid State  Local Address:Port  Process\nudp   UNCONN 127.0.0.53%lo:53    users:((\"systemd-resolve\",pid=612))\ntcp   LISTEN 0.0.0.0:443         users:((\"nginx\",pid=1180))\ntcp   LISTEN 127.0.0.1:5432      users:((\"postgres\",pid=901))"
+      },
+      {
+        "title": "Watch a handshake and DNS over UDP",
+        "language": "bash",
+        "explanation": "tcpdump shows the SYN, SYN-ACK and ACK flags of a new connection, and a DNS question and answer as single UDP datagrams.",
+        "code": "$ sudo tcpdump -ni eth0 'tcp port 443 and tcp[tcpflags] & (tcp-syn) != 0'\n10.0.0.5.51544 > 93.184.216.34.443: Flags [S]\n93.184.216.34.443 > 10.0.0.5.51544: Flags [S.]\n\n$ sudo tcpdump -ni eth0 udp port 53\n10.0.0.5.40012 > 10.0.0.2.53: A? example.com.\n10.0.0.2.53 > 10.0.0.5.40012: A 93.184.216.34"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Treating \"refused\" and \"timed out\" as the same error.",
+      "fix": "Refused: the host answered, check the service and port. Timed out: check firewalls, security groups and routing."
+    },
+    {
+      "mistake": "Assuming UDP data always arrives, or arrives in order.",
+      "fix": "Design UDP protocols to tolerate loss and reordering, or use TCP or QUIC."
+    },
+    {
+      "mistake": "Binding a service to 127.0.0.1 and expecting other machines to reach it.",
+      "fix": "Listen on 0.0.0.0 (or the right interface) and check with ss -tlnp."
+    },
+    {
+      "mistake": "Opening only TCP in a firewall for a service that also uses UDP (DNS, QUIC, VPNs).",
+      "fix": "Check which protocols the service needs and open both where required."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "\"Connection refused\" immediately.",
+      "cause": "Nothing is listening on that port, or the service listens only on localhost.",
+      "check": "On the server, ss -tlnp | grep <port>; check the service status and its bind address.",
+      "fix": "Start the service or fix its port or bind address."
+    },
+    {
+      "symptom": "\"Connection timed out\" after several seconds.",
+      "cause": "Packets are dropped: a firewall or security group, a wrong IP, or no route.",
+      "check": "Check security groups and firewall rules for the port, and whether other ports on the host answer.",
+      "fix": "Allow the port from the right source, or correct the address or route."
+    },
+    {
+      "symptom": "Video calls freeze while downloads are only slower.",
+      "cause": "Packet loss on the network: TCP traffic stalls and retransmits, UDP media drops frames.",
+      "check": "Measure loss with mtr or ping -c 100 and check Wi-Fi signal or link errors.",
+      "fix": "Fix the lossy link (cable, Wi-Fi channel, congested uplink) or prioritise real-time traffic."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend, DevOps and SRE engineers choose ports and protocols, write firewall and security-group rules, and debug connection errors daily. Knowing what refused and timed out mean is basic on-call knowledge.",
+      "QA engineers test how applications behave on poor networks, using tools such as tc netem or browser network throttling to add loss and latency and checking timeouts, retries and error messages."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between TCP and UDP?",
+      "answer": "TCP is connection-based and reliable: handshake, acknowledgements, retransmission, ordering and congestion control. UDP sends independent datagrams with none of that, so it is faster to start and never stalls, but data can be lost or reordered."
+    },
+    {
+      "question": "Describe the TCP three-way handshake.",
+      "answer": "The client sends SYN, the server answers SYN-ACK, and the client replies ACK. Both sides agree starting sequence numbers, and data can then flow. It costs one round trip."
+    },
+    {
+      "question": "Why do video calls and games often use UDP?",
+      "answer": "Late data is useless for them. TCP would pause everything to resend a lost packet; with UDP the app skips the gap and keeps latency low."
+    },
+    {
+      "question": "What does \"connection refused\" tell you, compared with a timeout?",
+      "answer": "Refused means the host replied with a reset: reachable, but nothing listening on the port. A timeout means no reply at all, usually a firewall dropping packets or a routing problem."
+    },
+    {
+      "question": "Why is HTTP/3 built on UDP?",
+      "answer": "QUIC runs over UDP and implements its own reliability per stream, so one lost packet does not block other streams, and it combines the transport and TLS handshakes to connect faster."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tcp-handshake",
+      "prompt": "What is the order of the TCP handshake?",
+      "options": [
+        "SYN, SYN-ACK, ACK",
+        "ACK, SYN, FIN",
+        "SYN, ACK, SYN-ACK",
+        "HELLO, ACK, DONE"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The client sends SYN, the server SYN-ACK, the client ACK."
+    },
+    {
+      "id": "tcp-loss",
+      "prompt": "A TCP segment is lost. What happens?",
+      "options": [
+        "It is resent; later data waits",
+        "It is skipped and never sent",
+        "The whole connection ends",
+        "The receiver guesses the data"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Missing acknowledgement triggers retransmission, and the receiver holds later data until the gap is filled."
+    },
+    {
+      "id": "tcp-udp-use",
+      "prompt": "Which usually uses UDP?",
+      "options": [
+        "A DNS lookup",
+        "An SSH session",
+        "A database query",
+        "Downloading a file"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A DNS query and answer usually fit in one UDP datagram each; the others need reliable streams."
+    },
+    {
+      "id": "tcp-refused",
+      "prompt": "nc reports \"Connection refused\" at once. What is most likely?",
+      "options": [
+        "Nothing listens on the port",
+        "A firewall drops packets",
+        "DNS cannot find the name",
+        "The network is very slow"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A reset came straight back from the host, so it is reachable but no process accepted the connection."
+    },
+    {
+      "id": "tcp-timeout",
+      "prompt": "nc waits and then reports a timeout. What should you check first?",
+      "options": [
+        "Firewall and security group rules",
+        "Whether the disk is full",
+        "The service's log level",
+        "The TLS certificate"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Silence usually means packets are being dropped on the way: firewall, security group or routing."
+    }
+  ],
+  "assignment": {
+    "task": "See TCP and UDP behave differently, and diagnose ports.",
+    "steps": [
+      "Start a listener with nc -l 9000 and connect from another terminal; then stop it and connect again. Note the errors.",
+      "Block the port with a firewall rule that drops packets (iptables or ufw deny) and connect again; note the difference.",
+      "Capture the handshake with tcpdump while connecting.",
+      "Send UDP messages with nc -u to a port with and without a listener; note what the sender can tell.",
+      "Optional: add 5% loss with tc qdisc add dev lo root netem loss 5% and compare a TCP file copy and a UDP stream."
+    ],
+    "doneWhen": [
+      "You have outputs for open, closed and filtered TCP ports and can explain each.",
+      "You can explain why the UDP sender could not tell whether its messages arrived."
+    ]
+  },
+  "summary": [
+    "TCP: handshake, acknowledgements, retransmission and ordering; reliable but stalls on loss.",
+    "UDP: independent datagrams, no guarantees; fast and used for real-time, DNS and QUIC.",
+    "Refused means reachable but nothing listening; timed out means packets are dropped.",
+    "Ports let one host run many services; check them with ss and nc."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A TCP stall is a fixed 200 ms plus 20 ms per percent of loss.",
+      "reality": "Retransmission timing adapts to measured round-trip times, fast retransmit often recovers within one round trip, and congestion control also reduces throughput."
+    },
+    {
+      "simplified": "UDP to a closed port always returns an error, and to an open or filtered port always silence.",
+      "reality": "Hosts may or may not send ICMP port unreachable, firewalls often block it, and applications built on UDP add their own replies."
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9293: Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293"
+    },
+    {
+      "title": "RFC 768: User Datagram Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc768"
+    },
+    {
+      "title": "MDN: Evolution of HTTP (including HTTP/3 and QUIC)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP"
+    },
+    {
+      "title": "Cloudflare learning: What is UDP?",
+      "url": "https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/"
+    }
+  ],
+  "strings": {
+    "exp.app": "Application",
+    "exp.app.call": "Video call",
+    "exp.app.file": "File download",
+    "exp.protocol": "Transport",
+    "exp.protocol.tcp": "TCP",
+    "exp.protocol.udp": "UDP",
+    "exp.loss": "Packet loss",
+    "exp.percent": "%",
+    "exp.status.fileOk": "The file arrives complete.",
+    "exp.status.fileSlow": "Complete, but retransmissions make the download much slower.",
+    "exp.status.fileCorrupt": "Pieces are missing: the file is corrupt.",
+    "exp.status.callOk": "The call stays smooth; a few lost frames are barely noticed.",
+    "exp.status.callChoppy": "Choppy: so many frames are lost that audio and video break up.",
+    "exp.status.callFrozen": "Freezes: the call waits for retransmitted data, then jumps ahead.",
+    "exp.m.delivered": "Data delivered",
+    "exp.m.stall": "Worst stall (ms)",
+    "break.port": "Port 443 on the server",
+    "break.port.open": "Open (service listening)",
+    "break.port.closed": "Closed (nothing listening)",
+    "break.port.filtered": "Filtered (firewall drops)",
+    "break.protocol": "Protocol",
+    "break.status.connected": "Handshake complete in one round trip: connected.",
+    "break.status.refused": "Connection refused at once: the host is up but nothing listens on the port.",
+    "break.status.timeout": "Connection timed out: packets are silently dropped.",
+    "break.status.udpUnknown": "UDP has no handshake: the sender cannot be sure anyone received it.",
+    "break.m.result": "Client sees",
+    "break.m.time": "Time to know (ms)",
+    "break.result.connected": "connected",
+    "break.result.refused": "connection refused",
+    "break.result.timeout": "timed out",
+    "break.result.icmp": "maybe port unreachable",
+    "break.result.silence": "nothing",
+    "node.client": "Client",
+    "node.net": "Network",
+    "node.server": "Server :443",
+    "note.client": "port 51544",
+    "note.net": "routers and links",
+    "note.server": "listening",
+    "note.established": "established",
+    "note.dropped": "segment 2 lost",
+    "note.noAck": "no ACK for 2",
+    "note.resend": "resends 2",
+    "note.inOrder": "1, 2 in order",
+    "note.udp": "sends, no ACK",
+    "note.gap": "frame missing",
+    "state.lossy": "losing packets",
+    "packet.syn": "SYN",
+    "packet.synack": "SYN-ACK",
+    "packet.ackData": "ACK + data",
+    "packet.seg1": "segment 1",
+    "packet.seg2": "segment 2",
+    "packet.ack": "ACK 2",
+    "packet.dgram": "datagram",
+    "step.syn": "The client opens a TCP connection to port 443 by sending SYN.",
+    "why.syn": "TCP agrees a connection before any data flows.",
+    "step.synack": "The server answers SYN-ACK: it is listening and agrees.",
+    "why.synack": "If nothing were listening, the server would answer with a reset: connection refused.",
+    "step.data": "The client sends ACK and its first data. The connection is established after one round trip.",
+    "why.data": "Every byte is numbered so the receiver can acknowledge it and put it in order.",
+    "step.lost": "Segment 2 is lost in the network. No acknowledgement comes back for it.",
+    "why.lost": "Packets get lost on busy or poor links; TCP notices missing acknowledgements.",
+    "step.resend": "The client resends segment 2. The server delivers 1 and 2 in order and acknowledges.",
+    "why.resend": "Reliable, ordered delivery, at the cost of a pause while waiting.",
+    "step.udp": "With UDP the client just sends datagrams. A lost one is simply missing; nothing is resent.",
+    "why.udp": "No handshake and no waiting: good for live calls and games, bad for files.",
+    "b.intro": "Two ways to send things: signed-for parcels and postcards.",
+    "b.node.sender": "Sender",
+    "b.node.post": "Postal service",
+    "b.node.receiver": "Receiver",
+    "b.n0": "sends in order",
+    "b.n1": "sometimes loses items",
+    "b.n2": "receives",
+    "b.n3": "signs for it",
+    "b.n4": "no signature yet",
+    "b.n5": "sends a copy",
+    "b.n6": "posts postcards",
+    "b.n7": "one card missing",
+    "b.s1": "lost one",
+    "b.step.0": "Signed-for parcels: the receiver signs for each one, and the signature comes back.",
+    "b.why.0": "TCP works like this: every piece is acknowledged.",
+    "b.step.1": "One parcel gets lost. No signature comes back for it.",
+    "b.why.1": "The sender notices because the acknowledgement is missing.",
+    "b.step.2": "The sender sends a copy. It arrives and is signed for, and everything is in order.",
+    "b.why.2": "Reliable, but the receiver had to wait for the copy.",
+    "b.step.3": "Postcards: quick and cheap, nobody signs. A lost card is simply gone.",
+    "b.why.3": "UDP works like this: fast, no waiting, but nothing is resent."
+  }
+}

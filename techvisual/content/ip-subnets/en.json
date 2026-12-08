@@ -1,0 +1,323 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "IP addresses and subnets",
+  "metaDescription": "What an IPv4 address and a CIDR prefix such as /24 mean, how many hosts a subnet holds, private ranges, and how a host decides to send directly or through its default gateway.",
+  "objectives": [
+    "Read an IPv4 address with a CIDR prefix (10.0.1.0/24) and work out its subnet mask and size.",
+    "Choose a subnet size for a number of hosts, remembering the addresses that cannot be used.",
+    "Explain how a host uses its prefix to send directly on the local network or through the default gateway.",
+    "Recognise private address ranges and the symptoms of a wrong mask or missing gateway."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A cloud team creates a subnet of 10.0.1.0/26 for an application that later scales to 100 instances. At 60 instances, new ones fail to start: \"no free IP addresses in subnet\". Changing the size means rebuilding the network.",
+      "Elsewhere, a server can reach machines in its own rack but nothing else. Its IP address is correct; its subnet mask is wrong, so it thinks distant machines are next door and never sends traffic to the router."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "An IP address is like a postal address: the first part names the street, the rest names the house. Neighbours on the same street walk letters over themselves.",
+      "For any other street they drop the letter at the post office (the default gateway), which knows the way. The prefix says how much of the address is the street name."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An IPv4 address is 32 bits, written as four numbers from 0 to 255, such as 192.168.1.10. A CIDR prefix such as /24 says how many leading bits identify the network; the rest identify hosts. /24 is the mask 255.255.255.0: the network is 192.168.1.0 and hosts are .1 to .254.",
+      "A subnet with prefix p has 2^(32 − p) addresses: /24 has 256, /26 has 64, /16 has 65,536. The first (network) and last (broadcast) addresses are not given to hosts, and cloud providers reserve a few more (AWS reserves 5 per subnet). Every extra bit halves the size, so plan for growth: subnets are hard to resize later.",
+      "Private ranges (RFC 1918) are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are used inside homes, offices and cloud networks and are not routed on the internet; NAT translates them to public addresses. Networks that will be connected (VPNs, VPC peering) must not overlap.",
+      "To send a packet, a host compares the destination with its own network using its prefix. If it is in the same subnet, the host finds the destination's hardware address with ARP and sends it directly. Otherwise it sends it to its default gateway (a router), which forwards it using its routing table. A wrong prefix or a missing gateway breaks this even when the IP address itself is right. IPv6 uses 128-bit addresses with the same prefix idea (usually /64 per subnet)."
+    ]
+  },
+  "experiment": {
+    "intro": "Plan a subnet starting at 10.0.0.0. Choose the prefix length and how many hosts it must hold."
+  },
+  "breakIt": {
+    "intro": "Host A is 192.168.1.10 on the 192.168.1.0/24 LAN. It sends to a host on the same LAN or on another LAN behind the router. Change A's configured prefix and whether it has a default gateway."
+  },
+  "config": {
+    "intro": "Inspecting addresses and routes, and calculating subnets.",
+    "examples": [
+      {
+        "title": "Show addresses and routes (Linux)",
+        "language": "bash",
+        "explanation": "ip addr shows each address with its prefix; ip route shows the local subnet and the default gateway; ip route get shows which way a destination goes.",
+        "code": "$ ip -brief addr\neth0   UP   192.168.1.10/24\n\n$ ip route\ndefault via 192.168.1.1 dev eth0\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10\n\n$ ip route get 192.168.2.20\n192.168.2.20 via 192.168.1.1 dev eth0 src 192.168.1.10"
+      },
+      {
+        "title": "Subnet maths (Python)",
+        "language": "python",
+        "explanation": "The ipaddress module answers size, mask and membership questions without mental arithmetic.",
+        "code": "import ipaddress\n\nnet = ipaddress.ip_network('10.0.1.0/26')\nprint(net.netmask, net.num_addresses)        # 255.255.255.192 64\nprint(ipaddress.ip_address('10.0.1.70') in net)   # False\nprint(list(ipaddress.ip_network('10.0.0.0/24').subnets(new_prefix=26)))"
+      },
+      {
+        "title": "Plan a VPC (Terraform)",
+        "language": "hcl",
+        "explanation": "A /16 VPC split into /20 subnets leaves room for thousands of hosts per subnet and for more subnets later.",
+        "code": "resource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.20.0.0/16\"\n}\n\nresource \"aws_subnet\" \"app_a\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 4, 0) # 10.20.0.0/20\n  availability_zone = \"eu-west-1a\"\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Making subnets just big enough for today.",
+      "fix": "Size for several times the expected hosts, plus cloud reserved addresses and scaling."
+    },
+    {
+      "mistake": "Reusing the same private range in networks that will later be connected.",
+      "fix": "Keep a central address plan so VPCs, offices and VPNs never overlap."
+    },
+    {
+      "mistake": "Typing the wrong mask (/16 instead of /24) on a static address.",
+      "fix": "Use DHCP or infrastructure code, and check ip route after changes."
+    },
+    {
+      "mistake": "Thinking a private address can be reached from the internet.",
+      "fix": "Private ranges need NAT or a load balancer with a public address."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A host reaches machines on its own subnet but nothing beyond.",
+      "cause": "No default gateway, or the wrong one.",
+      "check": "ip route: is there a default via line pointing to the router?",
+      "fix": "Set the correct default gateway (in DHCP, netplan or the cloud route table)."
+    },
+    {
+      "symptom": "Some remote hosts are unreachable while others work.",
+      "cause": "The prefix is too short, so the host treats remote addresses as local and ARPs for them.",
+      "check": "Compare the prefix in ip addr with the network plan; ip route get <address> shows whether it goes direct or via the gateway.",
+      "fix": "Correct the prefix length."
+    },
+    {
+      "symptom": "New instances fail with \"insufficient free addresses\".",
+      "cause": "The subnet is full.",
+      "check": "Count used addresses in the subnet against its size minus reserved addresses.",
+      "fix": "Add a new, larger subnet and move workloads, or add a secondary CIDR range."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Cloud and platform engineers design address plans for VPCs, Kubernetes pod and service ranges, and VPN connections. Network engineers manage routing between them.",
+      "QA and support engineers use the same basics to debug environments: checking a test machine's address and gateway, confirming two services are on reachable subnets, and reading firewall rules written in CIDR notation."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does /24 mean in 10.0.1.0/24?",
+      "answer": "The first 24 bits are the network part, so the mask is 255.255.255.0. The subnet has 256 addresses, 10.0.1.0 to 10.0.1.255, of which 254 can be hosts."
+    },
+    {
+      "question": "How many addresses are in a /28?",
+      "answer": "2^(32 − 28) = 16 addresses, 14 usable by hosts (fewer in clouds that reserve extra addresses)."
+    },
+    {
+      "question": "What are the private IPv4 ranges?",
+      "answer": "10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are not routed on the public internet."
+    },
+    {
+      "question": "How does a host decide whether to use the default gateway?",
+      "answer": "It applies its prefix to the destination. If the destination is in its own subnet it delivers directly using ARP; otherwise it sends the packet to the default gateway."
+    },
+    {
+      "question": "Why should network ranges not overlap?",
+      "answer": "When networks are connected by peering or VPN, overlapping ranges make routing ambiguous: a destination address could be in either network, so traffic fails or goes to the wrong place."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ip-size",
+      "prompt": "How many addresses does 10.0.0.0/26 contain?",
+      "options": [
+        "64",
+        "256",
+        "26",
+        "128"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "2^(32 − 26) = 2^6 = 64."
+    },
+    {
+      "id": "ip-mask",
+      "prompt": "Which subnet mask matches /24?",
+      "options": [
+        "255.255.255.0",
+        "255.255.0.0",
+        "255.255.255.255",
+        "255.0.0.0"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "24 one-bits: three full octets of 255 and a final 0."
+    },
+    {
+      "id": "ip-private",
+      "prompt": "Which address is private (not routed on the internet)?",
+      "options": [
+        "172.20.5.9",
+        "8.8.8.8",
+        "172.40.5.9",
+        "203.0.113.5"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "172.16.0.0/12 covers 172.16.0.0 to 172.31.255.255; 172.40.x is outside it."
+    },
+    {
+      "id": "ip-gateway",
+      "prompt": "192.168.1.10/24 sends to 192.168.5.7. Where does the packet go first?",
+      "options": [
+        "To the default gateway",
+        "Directly to 192.168.5.7",
+        "To the DNS server",
+        "Back to the sender"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "192.168.5.7 is outside 192.168.1.0/24, so the host hands it to its router."
+    },
+    {
+      "id": "ip-fit",
+      "prompt": "You need 100 hosts in one subnet. What is the smallest prefix that fits?",
+      "options": [
+        "/25",
+        "/26",
+        "/27",
+        "/24"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "/25 has 128 addresses (126 usable); /26 has only 62 usable."
+    }
+  ],
+  "assignment": {
+    "task": "Inspect your own network and design an address plan.",
+    "steps": [
+      "Run ip addr and ip route (or ipconfig on Windows) and write down your address, prefix and default gateway.",
+      "Use ip route get (or tracert) for an address on your network and one on the internet; note which goes via the gateway.",
+      "Design a VPC of 10.30.0.0/16 with public and private subnets in three zones, each big enough for 1,000 hosts.",
+      "Check your plan with Python's ipaddress module: no overlaps and the right sizes.",
+      "Explain what would break if a server in one subnet had a /16 mask by mistake."
+    ],
+    "doneWhen": [
+      "Your plan lists six non-overlapping subnets with their CIDR ranges and usable sizes.",
+      "You can predict for any address whether a host sends it directly or via its gateway."
+    ]
+  },
+  "summary": [
+    "An IPv4 address is 32 bits; the prefix says how many bits name the network.",
+    "A /p subnet has 2^(32 − p) addresses, minus reserved ones.",
+    "Private ranges are 10/8, 172.16/12 and 192.168/16; they need NAT to reach the internet.",
+    "Same subnet: deliver directly. Different subnet: send to the default gateway."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every subnet loses exactly two addresses.",
+      "reality": "Clouds reserve more (AWS 5, Azure 5, Google Cloud 4), and /31 and /32 have special rules for point-to-point links and single hosts."
+    },
+    {
+      "simplified": "The other LAN simply does not answer when the mask is wrong.",
+      "reality": "Some routers answer ARP on behalf of other networks (proxy ARP), which can hide a wrong mask until the network changes."
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 4632: Classless Inter-domain Routing (CIDR)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4632"
+    },
+    {
+      "title": "RFC 1918: Address allocation for private internets",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918"
+    },
+    {
+      "title": "Python documentation: ipaddress",
+      "url": "https://docs.python.org/3/library/ipaddress.html"
+    },
+    {
+      "title": "AWS documentation: Subnet CIDR blocks",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+    }
+  ],
+  "strings": {
+    "exp.prefix": "Prefix length (/n)",
+    "exp.hosts": "Hosts it must hold",
+    "exp.status.fits": "The subnet has room for all hosts.",
+    "exp.status.tooSmall": "Too small: some hosts will not get an address.",
+    "exp.m.mask": "Subnet mask",
+    "exp.m.total": "Addresses",
+    "exp.m.usable": "Usable by hosts",
+    "exp.m.range": "Range",
+    "break.target": "A sends to",
+    "break.target.same": "192.168.1.20 (same LAN)",
+    "break.target.other": "192.168.2.20 (other LAN)",
+    "break.prefix": "A's configured prefix",
+    "break.prefix.24": "/24 (correct)",
+    "break.prefix.16": "/16 (wrong)",
+    "break.gateway": "Default gateway 192.168.1.1 set",
+    "break.status.direct": "Same subnet: A finds B with ARP and sends directly.",
+    "break.status.routed": "Different subnet: A sends to the gateway, which forwards it.",
+    "break.status.noGateway": "Network is unreachable: A has no gateway for other subnets.",
+    "break.status.wrongMask": "With /16, A thinks 192.168.2.20 is local and ARPs for it; nobody answers.",
+    "break.m.path": "A sends it",
+    "break.m.reached": "Reached",
+    "break.yes": "Yes",
+    "break.no": "No",
+    "break.path.direct": "directly",
+    "break.path.gateway": "via the gateway",
+    "break.path.none": "nowhere",
+    "node.hostA": "Host A",
+    "node.hostB": "Host B",
+    "node.router": "Router (gateway)",
+    "node.hostC": "Host C",
+    "note.hostA": "192.168.1.10/24",
+    "note.hostB": "192.168.1.20",
+    "note.router": "192.168.1.1",
+    "note.hostC": "192.168.2.20",
+    "note.prefix": "network 192.168.1.0",
+    "note.sameNet": "same /24: direct",
+    "note.otherNet": "other net: gateway",
+    "note.table": "route to 192.168.2.0/24",
+    "packet.direct": "to .1.20",
+    "packet.toC": "to .2.20",
+    "packet.reply": "reply",
+    "step.address": "Host A has address 192.168.1.10 with prefix /24, so its network is 192.168.1.0 to 192.168.1.255.",
+    "why.address": "The prefix says which part of the address names the network.",
+    "step.local": "A sends to 192.168.1.20. It is inside A's network, so A finds B with ARP and sends directly.",
+    "why.local": "Hosts on the same subnet talk without a router.",
+    "step.remote": "A sends to 192.168.2.20. That is outside its network, so A hands the packet to its default gateway.",
+    "why.remote": "The gateway is the way out of the local subnet.",
+    "step.forward": "The router looks up 192.168.2.0/24 in its routing table and forwards the packet to C.",
+    "why.forward": "Routers connect subnets and know where each network is.",
+    "step.reply": "C replies to A; the router carries the reply back.",
+    "why.reply": "C makes the same decision: A is not on its subnet, so it uses its own gateway.",
+    "b.intro": "Houses on streets, and a post office for letters to other streets.",
+    "b.node.house1": "No. 10 Oak Street",
+    "b.node.house2": "No. 20 Oak Street",
+    "b.node.post": "Post office",
+    "b.node.house3": "No. 20 Elm Street",
+    "b.n0": "you live here",
+    "b.n1": "neighbour",
+    "b.n2": "knows all streets",
+    "b.n3": "another street",
+    "b.n4": "same street: walk it",
+    "b.n5": "other street: post it",
+    "b.n6": "sends it on",
+    "b.step.0": "Every house has an address: a street name and a house number.",
+    "b.why.0": "An IP address is the same: a network part and a host part.",
+    "b.step.1": "A letter for No. 20 on your own street? You walk it over yourself.",
+    "b.why.1": "Same subnet: computers deliver directly.",
+    "b.step.2": "A letter for Elm Street? You do not know the way, so you take it to the post office.",
+    "b.why.2": "Different subnet: the computer sends it to its default gateway.",
+    "b.step.3": "The post office knows every street and delivers it.",
+    "b.why.3": "The router uses its routing table to forward the packet."
+  }
+}
