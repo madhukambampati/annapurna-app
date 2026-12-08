@@ -60,7 +60,13 @@ review by a person: pending.
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-07, visual learning redesign)
+## Test results (real runs, 2026-12-08, 38 lessons)
+- `npm run lint`: clean. `npm run typecheck`: clean.
+- `npx vitest run`: 867 passed (867), 114 files.
+- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
+  759 passed, 0 failed, 61 skipped by design (11.5 min).
+
+## Earlier test results (2026-12-07, visual learning redesign)
 - `npm run lint`: clean. `npm run typecheck`: clean.
 - `npx vitest run`: 769 passed (769), 100 files (includes 67 layout checks).
 - `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
