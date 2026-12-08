@@ -161,6 +161,30 @@ import * as cloudCostOptimisation from '../src/lessons/cloud-cost-optimisation/s
 import { beginner as cloudCostOptimisationBeginner } from '../src/lessons/cloud-cost-optimisation/beginner';
 import { diagram as cloudCostOptimisationDiagram } from '../src/lessons/cloud-cost-optimisation/diagram';
 import cloudCostOptimisationEn from '../content/cloud-cost-optimisation/en.json' with { type: 'json' };
+import * as terraformModulesVariables from '../src/lessons/terraform-modules-variables/sim';
+import { beginner as terraformModulesVariablesBeginner } from '../src/lessons/terraform-modules-variables/beginner';
+import { diagram as terraformModulesVariablesDiagram } from '../src/lessons/terraform-modules-variables/diagram';
+import terraformModulesVariablesEn from '../content/terraform-modules-variables/en.json' with { type: 'json' };
+import * as infrastructureDrift from '../src/lessons/infrastructure-drift/sim';
+import { beginner as infrastructureDriftBeginner } from '../src/lessons/infrastructure-drift/beginner';
+import { diagram as infrastructureDriftDiagram } from '../src/lessons/infrastructure-drift/diagram';
+import infrastructureDriftEn from '../content/infrastructure-drift/en.json' with { type: 'json' };
+import * as ansibleConfigManagement from '../src/lessons/ansible-config-management/sim';
+import { beginner as ansibleConfigManagementBeginner } from '../src/lessons/ansible-config-management/beginner';
+import { diagram as ansibleConfigManagementDiagram } from '../src/lessons/ansible-config-management/diagram';
+import ansibleConfigManagementEn from '../content/ansible-config-management/en.json' with { type: 'json' };
+import * as artifactsRegistries from '../src/lessons/artifacts-registries/sim';
+import { beginner as artifactsRegistriesBeginner } from '../src/lessons/artifacts-registries/beginner';
+import { diagram as artifactsRegistriesDiagram } from '../src/lessons/artifacts-registries/diagram';
+import artifactsRegistriesEn from '../content/artifacts-registries/en.json' with { type: 'json' };
+import * as gitopsArgocd from '../src/lessons/gitops-argocd/sim';
+import { beginner as gitopsArgocdBeginner } from '../src/lessons/gitops-argocd/beginner';
+import { diagram as gitopsArgocdDiagram } from '../src/lessons/gitops-argocd/diagram';
+import gitopsArgocdEn from '../content/gitops-argocd/en.json' with { type: 'json' };
+import * as pipelineSecurity from '../src/lessons/pipeline-security/sim';
+import { beginner as pipelineSecurityBeginner } from '../src/lessons/pipeline-security/beginner';
+import { diagram as pipelineSecurityDiagram } from '../src/lessons/pipeline-security/diagram';
+import pipelineSecurityEn from '../content/pipeline-security/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -326,4 +350,10 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'cloud-storage-types', content: cloudStorageTypesEn, diagram: cloudStorageTypesDiagram, beginner: cloudStorageTypesBeginner, panels: [cloudStorageTypes.EXPERIMENT, cloudStorageTypes.BREAK_IT] },
   { id: 'ha-disaster-recovery', content: haDisasterRecoveryEn, diagram: haDisasterRecoveryDiagram, beginner: haDisasterRecoveryBeginner, panels: [haDisasterRecovery.EXPERIMENT, haDisasterRecovery.BREAK_IT] },
   { id: 'cloud-cost-optimisation', content: cloudCostOptimisationEn, diagram: cloudCostOptimisationDiagram, beginner: cloudCostOptimisationBeginner, panels: [cloudCostOptimisation.EXPERIMENT, cloudCostOptimisation.BREAK_IT] },
+  { id: 'terraform-modules-variables', content: terraformModulesVariablesEn, diagram: terraformModulesVariablesDiagram, beginner: terraformModulesVariablesBeginner, panels: [terraformModulesVariables.EXPERIMENT, terraformModulesVariables.BREAK_IT] },
+  { id: 'infrastructure-drift', content: infrastructureDriftEn, diagram: infrastructureDriftDiagram, beginner: infrastructureDriftBeginner, panels: [infrastructureDrift.EXPERIMENT, infrastructureDrift.BREAK_IT] },
+  { id: 'ansible-config-management', content: ansibleConfigManagementEn, diagram: ansibleConfigManagementDiagram, beginner: ansibleConfigManagementBeginner, panels: [ansibleConfigManagement.EXPERIMENT, ansibleConfigManagement.BREAK_IT] },
+  { id: 'artifacts-registries', content: artifactsRegistriesEn, diagram: artifactsRegistriesDiagram, beginner: artifactsRegistriesBeginner, panels: [artifactsRegistries.EXPERIMENT, artifactsRegistries.BREAK_IT] },
+  { id: 'gitops-argocd', content: gitopsArgocdEn, diagram: gitopsArgocdDiagram, beginner: gitopsArgocdBeginner, panels: [gitopsArgocd.EXPERIMENT, gitopsArgocd.BREAK_IT] },
+  { id: 'pipeline-security', content: pipelineSecurityEn, diagram: pipelineSecurityDiagram, beginner: pipelineSecurityBeginner, panels: [pipelineSecurity.EXPERIMENT, pipelineSecurity.BREAK_IT] },
 ];

@@ -1,0 +1,312 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Artifacts and container registries",
+  "metaDescription": "Build once and promote the same artifact through every environment: versioning, immutable tags, image digests, registries, signing, retention policies and pull-through caches.",
+  "objectives": [
+    "Explain artifacts and why to build once and promote the same artifact.",
+    "Version artifacts with semantic versions, commit SHAs and digests.",
+    "Configure registries with immutable tags, scanning, retention and access control.",
+    "Deploy by immutable reference and roll back to a known version."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The pipeline rebuilds the app separately for staging and production. One Friday a dependency released a new patch between the two builds; production received code that staging never tested, and checkout broke.",
+      "To roll back, the team redeployed :latest, which pointed to the broken build, and nobody could say which image had been running before."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A bakery bakes one batch, labels it \"batch 83\", has it taste-tested and sends the very same boxes to every shop.",
+      "If batch 84 has a problem, shops go back to batch 83, still in the store with its label unchanged."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An artifact is the output of a build: a container image, a JAR, an npm or Python package, a binary or a Helm chart. Artifact repositories (Nexus, Artifactory, GitHub Packages, cloud artifact registries) and container registries (Docker Hub, ECR, ACR, Artifact Registry, GHCR, Harbor) store, version and serve them.",
+      "Build once, promote everywhere: create the artifact once in CI, test it, and deploy that same artifact to staging and production, changing only configuration. Rebuilding per environment risks different dependency versions, compilers or base images, so production runs something untested.",
+      "Version every artifact uniquely and traceably: a semantic version (1.8.3) and the commit SHA, plus build metadata. Container images also have a digest (sha256:...), a hash of the content. Make tags immutable in the registry so a tag cannot be overwritten, and avoid deploying :latest. Pinning by digest guarantees the exact bytes.",
+      "Registries need care: scan images on push and continuously, store SBOMs and signatures (for example with Cosign), restrict who can push, use retention policies to delete old untagged images while keeping released versions, and use pull-through caches or mirrors so builds do not depend on public registries' availability and rate limits.",
+      "Rollback becomes deploying a previous version that is still in the registry. Record which artifact version is deployed where, often in Git for GitOps setups."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose whether each environment rebuilds from source or receives the artifact built once in CI, and how many releases happen in a year."
+  },
+  "breakIt": {
+    "intro": "Choose how the production manifest refers to the API image."
+  },
+  "config": {
+    "intro": "Tagging and pushing in CI, an immutable registry and a retention rule.",
+    "examples": [
+      {
+        "title": "Build once and push with traceable tags (GitHub Actions)",
+        "language": "yaml",
+        "explanation": "The image is built once and tagged with the version and commit SHA; later jobs deploy this image, never rebuild it.",
+        "code": "- name: Build and push\n  uses: docker/build-push-action@v6\n  with:\n    push: true\n    tags: |\n      ghcr.io/acme/api:${{ github.ref_name }}\n      ghcr.io/acme/api:sha-${{ github.sha }}\n    labels: org.opencontainers.image.revision=${{ github.sha }}"
+      },
+      {
+        "title": "Immutable tags and scanning (Terraform, ECR)",
+        "language": "hcl",
+        "explanation": "Tags cannot be overwritten and every push is scanned.",
+        "code": "resource \"aws_ecr_repository\" \"api\" {\n  name                 = \"api\"\n  image_tag_mutability = \"IMMUTABLE\"\n  image_scanning_configuration { scan_on_push = true }\n}"
+      },
+      {
+        "title": "Deploy by digest and roll back",
+        "language": "bash",
+        "explanation": "Look up the digest of the tested version and deploy that exact image; roll back by deploying the previous one.",
+        "code": "docker buildx imagetools inspect ghcr.io/acme/api:1.8.3 --format \"{{json .Manifest.Digest}}\"\nkubectl set image deploy/api api=ghcr.io/acme/api@sha256:9f2c...\nkubectl set image deploy/api api=ghcr.io/acme/api:1.8.2   # roll back"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Rebuilding for each environment.",
+      "fix": "Build once in CI and promote the same artifact; vary only configuration."
+    },
+    {
+      "mistake": "Deploying :latest or other mutable tags.",
+      "fix": "Deploy immutable version tags or digests, and enable tag immutability."
+    },
+    {
+      "mistake": "Retention rules that delete released versions.",
+      "fix": "Keep released and deployed versions; expire only untagged or old pre-release images."
+    },
+    {
+      "mistake": "Pulling base images straight from public registries in every build.",
+      "fix": "Use a pull-through cache or mirror to avoid rate limits and outages."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Production behaves differently from staging with the \"same\" version.",
+      "cause": "Separate builds produced different artifacts.",
+      "check": "Compare image digests running in each environment.",
+      "fix": "Promote one artifact; deploy by digest."
+    },
+    {
+      "symptom": "Pods fail with ErrImagePull: toomanyrequests.",
+      "cause": "Public registry rate limits.",
+      "check": "The pull error message and which registry the image comes from.",
+      "fix": "Authenticate pulls and use a mirror or pull-through cache."
+    },
+    {
+      "symptom": "Rollback fails because the image is gone.",
+      "cause": "A retention policy deleted it.",
+      "check": "Registry lifecycle rules and audit logs.",
+      "fix": "Exclude released tags from deletion and keep the last N production versions."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and platform engineers run registries and artifact repositories and define versioning, retention and access; release managers track which versions are where.",
+      "QA engineers should record the exact artifact version or digest they tested, so a sign-off applies to what ships, and check that production runs that same digest."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does build once, deploy many mean?",
+      "answer": "Create one artifact in CI and promote that same artifact through test, staging and production, so production runs what was tested."
+    },
+    {
+      "question": "Tag versus digest?",
+      "answer": "A tag is a human-friendly, possibly mutable name; a digest is a content hash that always identifies the same image."
+    },
+    {
+      "question": "Why avoid :latest in production?",
+      "answer": "It can point to different images over time, so restarts may change versions and you cannot tell or reproduce what ran."
+    },
+    {
+      "question": "What would you configure on a registry?",
+      "answer": "Immutable tags, scanning, signing, access control for push, retention for old images and replication or caching."
+    },
+    {
+      "question": "How do you roll back a deployment?",
+      "answer": "Deploy the previous known-good version, which must still exist in the registry; GitOps does this by reverting the version change in Git."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ar-once",
+      "prompt": "Why promote one artifact instead of rebuilding?",
+      "options": [
+        "Prod runs what was tested",
+        "Builds become much faster",
+        "Registries need it",
+        "Tags stay shorter"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Rebuilds can pull different dependencies."
+    },
+    {
+      "id": "ar-digest",
+      "prompt": "What always identifies the exact same image content?",
+      "options": [
+        "The sha256 digest",
+        "The :latest tag",
+        "The repository name",
+        "The build number"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A digest is a hash of the content."
+    },
+    {
+      "id": "ar-immutable",
+      "prompt": "What do immutable tags prevent?",
+      "options": [
+        "Overwriting a pushed tag",
+        "Pulling images at all",
+        "Deleting old images",
+        "Scanning on push"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "1.8.3 always means the same image."
+    },
+    {
+      "id": "ar-retention",
+      "prompt": "Which images can retention rules safely delete?",
+      "options": [
+        "Old untagged images",
+        "All released versions",
+        "The running version",
+        "Signed images"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Keep anything you may need to deploy or roll back."
+    },
+    {
+      "id": "ar-rate",
+      "prompt": "Builds fail with \"toomanyrequests\" from a public registry. Fix?",
+      "options": [
+        "Use a pull-through cache",
+        "Use the latest tag",
+        "Disable image scanning",
+        "Rebuild more often"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A cache or mirror avoids rate limits."
+    }
+  ],
+  "assignment": {
+    "task": "Set up build-once promotion for a small service.",
+    "steps": [
+      "Build an image in CI and push it with a version tag and the commit SHA to a registry (GHCR is free for public repos).",
+      "Deploy that image to a local staging cluster by digest and run a smoke test.",
+      "Promote the same digest to a \"production\" namespace without rebuilding.",
+      "Enable tag immutability or show that re-pushing a tag fails.",
+      "Roll back to the previous version and record both digests."
+    ],
+    "doneWhen": [
+      "Staging and production show the same digest.",
+      "You rolled back to a previous version by its tag or digest."
+    ]
+  },
+  "summary": [
+    "Build once, promote the same artifact everywhere.",
+    "Version uniquely; tags immutable; deploy by version or digest.",
+    "Registries: scanning, signing, access control, retention, caching.",
+    "Rollback means redeploying a known previous version."
+  ],
+  "simplifications": [
+    {
+      "simplified": "8% of rebuilds differ from the tested build.",
+      "reality": "It depends on how tightly dependencies and base images are pinned; even with lock files, base images and tools can change."
+    },
+    {
+      "simplified": "Semantic version tags are always immutable.",
+      "reality": "Only if the registry enforces immutability; otherwise a tag can be overwritten."
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker docs: Image tags and digests",
+      "url": "https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier"
+    },
+    {
+      "title": "Amazon ECR: Image tag mutability",
+      "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+    },
+    {
+      "title": "Semantic Versioning 2.0.0",
+      "url": "https://semver.org/"
+    }
+  ],
+  "strings": {
+    "exp.strategy": "Release strategy",
+    "exp.strategy.rebuild": "Rebuild from source for each environment",
+    "exp.strategy.promote": "Build once, promote the same artifact",
+    "exp.releases": "Releases per year",
+    "exp.status.identical": "Identical: production runs exactly the bytes that passed testing.",
+    "exp.status.occasional": "Occasionally production runs something slightly different from what was tested.",
+    "exp.status.untested": "Untested releases: several production builds differed from the tested ones.",
+    "exp.m.mismatch": "Releases where prod differs from tested",
+    "break.ref": "Image reference in the production manifest",
+    "break.ref.latest": "api:latest",
+    "break.ref.semver": "api:1.8.3 (immutable tag)",
+    "break.ref.digest": "api@sha256:9f2c…",
+    "break.status.moving": "Moving target: a restart can pull a different image, and you cannot tell which version ran.",
+    "break.status.versioned": "Versioned: an immutable tag always points to the same image.",
+    "break.status.pinned": "Pinned: the digest identifies the exact image content.",
+    "break.m.repro": "Same image on every pull",
+    "break.m.rollback": "Easy to roll back to a known version",
+    "node.ci": "CI pipeline",
+    "note.ci": "build and test",
+    "node.reg": "Registry",
+    "note.reg": "api:1.8.3",
+    "node.stage": "Staging",
+    "note.stage": "tests pass",
+    "node.prod": "Production",
+    "note.prod": "same digest",
+    "step.build": "CI builds the image once from commit 4e1a, tags it 1.8.3 and the commit SHA, and pushes it to the registry.",
+    "why.build": "Every artifact has a unique, traceable version.",
+    "n.build.reg": "sha256:9f2c…",
+    "p.build.0": "push 1.8.3",
+    "step.scan": "The registry scans the image and stores its SBOM and signature next to it. Tags are immutable: 1.8.3 can never be overwritten.",
+    "why.scan": "Immutable tags make a version mean one thing forever.",
+    "n.scan.reg": "scanned, signed",
+    "step.staging": "Staging deploys that exact image. Integration and end-to-end tests pass against it.",
+    "why.staging": "You test the artifact, not the source code.",
+    "n.staging.stage": "tests pass",
+    "p.staging.0": "deploy 1.8.3",
+    "step.promote": "Production deploys the same digest. Nothing is rebuilt, so what runs is what was tested; rolling back means deploying 1.8.2 again.",
+    "why.promote": "Build once, promote everywhere.",
+    "n.promote.prod": "sha256:9f2c…",
+    "p.promote.0": "pull by digest",
+    "b.node.bakery": "Bakery",
+    "b.note.bakery": "bakes",
+    "b.node.store": "Numbered store",
+    "b.note.store": "boxes by batch",
+    "b.node.taster": "Taste test",
+    "b.note.taster": "checks batch 83",
+    "b.node.shops": "Shops",
+    "b.note.shops": "sell it",
+    "b.step.s0": "The bakery bakes a batch and labels every box \"batch 83\". The label never changes.",
+    "b.why.s0": "Each build gets a permanent version.",
+    "b.n.s0.store": "batch 83",
+    "b.step.s1": "A taster checks samples from batch 83.",
+    "b.why.s1": "Test the actual product.",
+    "b.n.s1.taster": "tastes good",
+    "b.step.s2": "The shops receive boxes from the same batch 83, not a new bake.",
+    "b.why.s2": "Ship exactly what was tested.",
+    "b.n.s2.shops": "batch 83",
+    "b.step.s3": "If batch 84 has a problem, shops go back to batch 83, which is still in the store.",
+    "b.why.s3": "Old versions make roll-back easy.",
+    "b.n.s3.shops": "back to 83",
+    "b.intro": "A bakery that bakes one batch, checks it, and sends the very same boxes to every shop.",
+    "break.yes": "Yes",
+    "break.no": "No"
+  }
+}

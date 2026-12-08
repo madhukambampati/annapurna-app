@@ -508,6 +508,42 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [FinOps Foundation: What is FinOps](https://www.finops.org/introduction/what-is-finops/)
 - [Google Cloud: Cost optimization framework](https://cloud.google.com/architecture/framework/cost-optimization)
 
+### Terraform modules and variables (reviewed 2026-12-08)
+
+- [Terraform: Modules overview](https://developer.hashicorp.com/terraform/language/modules)
+- [Terraform: Input variables](https://developer.hashicorp.com/terraform/language/values/variables)
+- [Terraform: Refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+
+### Infrastructure drift (reviewed 2026-12-08)
+
+- [Terraform: Manage resource drift](https://developer.hashicorp.com/terraform/tutorials/state/resource-drift)
+- [Terraform: Import blocks](https://developer.hashicorp.com/terraform/language/import)
+- [Terraform: The lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)
+
+### Ansible and configuration management (reviewed 2026-12-08)
+
+- [Ansible docs: Getting started](https://docs.ansible.com/ansible/latest/getting_started/index.html)
+- [Ansible docs: Handlers](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html)
+- [Ansible docs: Controlling playbook execution (serial)](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html)
+
+### Artifacts and container registries (reviewed 2026-12-08)
+
+- [Docker docs: Image tags and digests](https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier)
+- [Amazon ECR: Image tag mutability](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html)
+- [Semantic Versioning 2.0.0](https://semver.org/)
+
+### GitOps with Argo CD (reviewed 2026-12-08)
+
+- [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
+- [Argo CD: Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
+- [OpenGitOps principles](https://opengitops.dev/)
+
+### Pipeline security (reviewed 2026-12-08)
+
+- [GitHub: Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+- [GitHub: About security hardening with OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [OWASP: Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

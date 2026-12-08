@@ -1,0 +1,312 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Infrastructure drift",
+  "metaDescription": "Infrastructure drift happens when real resources stop matching their code. Learn how console changes cause it, how to detect it with scheduled plans, and how to reconcile it.",
+  "objectives": [
+    "Explain what infrastructure drift is and its common causes.",
+    "Detect drift with scheduled terraform plan and refresh-only runs.",
+    "Reconcile drift safely: revert, codify or import.",
+    "Prevent drift with permissions, pipelines and policy."
+  ],
+  "problem": {
+    "paragraphs": [
+      "During an outage, an engineer opened SSH to the internet and raised an instance size in the console. Three months later, a routine Terraform apply silently shrank the instance back and the service fell over under load.",
+      "Nobody knew the change existed, and the SSH rule was still open: the code said one thing and the cloud another."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "An office has a floor plan. Over time, people move desks and block a fire exit without updating the plan, until nobody knows what the room really looks like.",
+      "A caretaker who compares the room to the plan each night finds changes while they are small, and the manager decides whether to move things back or update the plan."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Drift is any difference between the desired state in code and the actual state of infrastructure. Causes include manual console or CLI changes, scripts and other tools changing the same resources, cloud services changing defaults, and resources created outside Terraform entirely.",
+      "Terraform detects drift when it refreshes: terraform plan compares code, state and real resources and shows what it would change. terraform plan -refresh-only shows only differences between state and reality without proposing code changes. Running plans on a schedule (nightly in CI, or with platform tools) and alerting on non-empty results makes drift visible quickly.",
+      "Reconciling drift is a decision, not a reflex. If the manual change was wrong, apply to revert it. If it was right, change the code to match and apply (which then shows no changes). For resources created outside Terraform, use import blocks to bring them under management. Never apply without reading a plan that contains unexpected changes.",
+      "Some attributes change legitimately outside Terraform, such as autoscaling desired counts or tags added by other systems. Use lifecycle ignore_changes for those, sparingly and with a comment explaining why.",
+      "Prevent drift by making the pipeline the normal way to change infrastructure: limit console write permissions in production, use break-glass roles for emergencies with alerts and follow-up tickets, and enforce policies (for example with OPA or Sentinel) in the pipeline."
+    ]
+  },
+  "experiment": {
+    "intro": "People make manual console changes every week. Choose how many, how long since the last apply, and whether a nightly plan detects drift."
+  },
+  "breakIt": {
+    "intro": "During an incident someone opened port 22 to the internet in the console. The next pipeline run shows the difference. Choose what the team does."
+  },
+  "config": {
+    "intro": "Commands and pipeline steps to find and fix drift.",
+    "examples": [
+      {
+        "title": "Detect drift",
+        "language": "bash",
+        "explanation": "-detailed-exitcode returns 2 when there are changes, which a scheduled job can turn into an alert.",
+        "code": "terraform plan -refresh-only           # only differences between state and reality\nterraform plan -detailed-exitcode -lock=false\n# exit code 0 = no changes, 1 = error, 2 = changes (drift or pending code changes)"
+      },
+      {
+        "title": "Nightly drift check (GitHub Actions)",
+        "language": "yaml",
+        "explanation": "Plan every night and fail the job if anything differs, so the team is notified.",
+        "code": "on:\n  schedule: [{ cron: \"0 2 * * *\" }]\njobs:\n  drift:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: hashicorp/setup-terraform@v3\n      - run: terraform init -input=false\n      - run: terraform plan -detailed-exitcode -input=false -lock=false"
+      },
+      {
+        "title": "Codify or import instead of reverting",
+        "language": "hcl",
+        "explanation": "Bring a manually created bucket under Terraform, and ignore an attribute another system manages.",
+        "code": "import {\n  to = aws_s3_bucket.reports\n  id = \"acme-reports-2026\"\n}\n\nresource \"aws_autoscaling_group\" \"web\" {\n  # ...\n  lifecycle {\n    ignore_changes = [desired_capacity]  # managed by the autoscaler\n  }\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Applying a plan with unexpected changes without reading it.",
+      "fix": "Stop, find out why the difference exists, then revert or codify on purpose."
+    },
+    {
+      "mistake": "Making emergency console changes with no follow-up.",
+      "fix": "Use a break-glass role, log it, and open a ticket to codify or revert."
+    },
+    {
+      "mistake": "Using ignore_changes to silence every difference.",
+      "fix": "Ignore only attributes legitimately managed elsewhere, with a comment."
+    },
+    {
+      "mistake": "Letting several tools manage the same resource.",
+      "fix": "One owner per resource: Terraform, or the other tool, not both."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A plan shows changes nobody made in code.",
+      "cause": "Manual or external changes to the resources.",
+      "check": "Run plan -refresh-only, and check cloud audit logs (CloudTrail, Activity Log) for who changed what.",
+      "fix": "Decide with the owner: revert with apply, or update code to match."
+    },
+    {
+      "symptom": "Every plan shows the same change that never goes away.",
+      "cause": "Another system keeps changing the attribute, or the provider normalises a value differently.",
+      "check": "Compare the attribute value in code, state and the console.",
+      "fix": "Remove the other writer, match the normalised value, or use ignore_changes for that attribute."
+    },
+    {
+      "symptom": "Resources exist in the cloud but not in state.",
+      "cause": "They were created outside Terraform.",
+      "check": "Search for them by tags or names; compare with terraform state list.",
+      "fix": "Import them with import blocks, or delete them if unneeded."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and DevOps teams run drift detection and own the process for emergency changes; security teams watch audit logs for manual changes to sensitive resources.",
+      "QA engineers see drift as environment inconsistency: a test that passes in staging but fails in production may be caused by drift. Including drift checks before releases avoids chasing ghosts."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is infrastructure drift?",
+      "answer": "A difference between the infrastructure defined in code and what is actually deployed, usually from manual or external changes."
+    },
+    {
+      "question": "How do you detect drift with Terraform?",
+      "answer": "Run terraform plan (or plan -refresh-only) regularly, for example nightly in CI with -detailed-exitcode, and alert on differences."
+    },
+    {
+      "question": "How do you fix drift?",
+      "answer": "Decide whether reality or code is right: apply to revert reality, or change the code to match. Import resources created outside Terraform."
+    },
+    {
+      "question": "When is ignore_changes appropriate?",
+      "answer": "For attributes legitimately managed by another system, such as an autoscaler's desired capacity, documented with a reason."
+    },
+    {
+      "question": "How do you prevent drift?",
+      "answer": "Make the pipeline the only normal path for changes, restrict console write access, use logged break-glass access and enforce policy checks."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dr-what",
+      "prompt": "What is drift?",
+      "options": [
+        "Reality differs from the code",
+        "Terraform runs too slowly",
+        "The state file is encrypted",
+        "A provider version change"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Desired and actual state no longer match."
+    },
+    {
+      "id": "dr-detect",
+      "prompt": "Which command shows only differences between state and reality?",
+      "options": [
+        "terraform plan -refresh-only",
+        "terraform fmt",
+        "terraform validate",
+        "terraform output"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It refreshes without proposing code changes."
+    },
+    {
+      "id": "dr-exit",
+      "prompt": "With -detailed-exitcode, what does exit code 2 mean?",
+      "options": [
+        "There are changes",
+        "There was an error",
+        "There are no changes",
+        "The state is locked"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "0 means none, 1 error, 2 changes."
+    },
+    {
+      "id": "dr-right",
+      "prompt": "A manual change was correct. What should you do?",
+      "options": [
+        "Update the code to match",
+        "Apply to revert it anyway",
+        "Delete the state file",
+        "Ignore all its attributes"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Make the code describe the desired reality."
+    },
+    {
+      "id": "dr-import",
+      "prompt": "A bucket was created by hand and should be managed. How?",
+      "options": [
+        "Use an import block",
+        "Recreate it with a new name",
+        "Add ignore_changes to it",
+        "Copy its state by hand"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Import brings the existing resource into state."
+    }
+  ],
+  "assignment": {
+    "task": "Create drift and handle it properly.",
+    "steps": [
+      "Apply a small Terraform configuration (a bucket or security group) in a sandbox.",
+      "Change it manually in the console, then run plan -refresh-only and plan and read both.",
+      "Revert once with apply; next time, codify the change instead.",
+      "Create a resource by hand and import it with an import block.",
+      "Add a scheduled CI job that fails when drift is found."
+    ],
+    "doneWhen": [
+      "Your scheduled job detects a manual change.",
+      "You have reconciled drift both ways: revert and codify."
+    ]
+  },
+  "summary": [
+    "Drift: real infrastructure no longer matches the code.",
+    "Detect it with scheduled plans and audit logs.",
+    "Reconcile deliberately: revert, codify or import.",
+    "Prevent it by making the pipeline the normal path for changes."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every manual change creates exactly one difference, and nightly detection leaves one week of changes at most undetected.",
+      "reality": "One console action can change several attributes; detection finds differences within a day but someone still has to act on them."
+    },
+    {
+      "simplified": "Three possible responses to drift.",
+      "reality": "Teams also use targeted applies, temporary ignore rules and imports, each with trade-offs."
+    }
+  ],
+  "references": [
+    {
+      "title": "Terraform: Manage resource drift",
+      "url": "https://developer.hashicorp.com/terraform/tutorials/state/resource-drift"
+    },
+    {
+      "title": "Terraform: Import blocks",
+      "url": "https://developer.hashicorp.com/terraform/language/import"
+    },
+    {
+      "title": "Terraform: The lifecycle meta-argument",
+      "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+    }
+  ],
+  "strings": {
+    "exp.cpw": "Manual console changes",
+    "exp.cpw.unit": "/week",
+    "exp.weeks": "Weeks since the last apply",
+    "exp.detect": "Nightly drift detection (terraform plan) with alerts",
+    "exp.status.inSync": "In sync: the code describes what is really running.",
+    "exp.status.smallDrift": "Small drift: found within a day and easy to reconcile.",
+    "exp.status.unknownState": "Unknown state: nobody knows what differs from the code.",
+    "exp.m.total": "Manual changes made",
+    "exp.m.unknown": "Undetected differences",
+    "break.action": "When the plan shows the console change",
+    "break.action.applyBlind": "Apply without reading the plan",
+    "break.action.ignore": "Ignore the difference",
+    "break.action.review": "Read the plan, then update code or revert",
+    "break.status.surpriseRevert": "Surprise revert: apply silently undid a change someone relied on.",
+    "break.status.stillOpen": "Still open: SSH stays exposed to the internet and the code is wrong.",
+    "break.status.reviewed": "Reviewed: the team decides, then code and reality match again.",
+    "break.m.open": "Port 22 open to the internet",
+    "break.m.lost": "A needed change was reverted by surprise",
+    "node.code": "Terraform code",
+    "note.code": "desired state",
+    "node.state": "State file",
+    "note.state": "last known",
+    "node.human": "Console user",
+    "note.human": "quick fix",
+    "node.cloud": "Real cloud",
+    "note.cloud": "actual state",
+    "step.match": "After an apply, the code, the state file and the real cloud resources all agree.",
+    "why.match": "Infrastructure as code works when code is the only way changes are made.",
+    "n.match.state": "in sync",
+    "step.click": "During an incident, an engineer opens SSH to the world on a security group in the console.",
+    "why.click": "Manual changes are fast, but the code and state do not know about them.",
+    "n.click.cloud": "port 22: 0.0.0.0/0",
+    "p.click.0": "edit rule",
+    "step.detect": "A nightly terraform plan refreshes from the cloud and finds the difference, and posts it to the team channel.",
+    "why.detect": "Drift detection turns hidden changes into a visible, owned task.",
+    "n.detect.state": "~ 1 to change",
+    "p.detect.0": "refresh",
+    "step.fix": "The team reviews: the rule was a mistake, so the next apply reverts it. If it had been needed, they would have added it to the code instead.",
+    "why.fix": "Either the code wins or the code is updated; never leave them disagreeing.",
+    "n.fix.cloud": "rule removed",
+    "b.node.plan": "Floor plan",
+    "b.note.plan": "how it should be",
+    "b.node.list": "Last check",
+    "b.note.list": "what we saw",
+    "b.node.staff": "Staff",
+    "b.note.staff": "move things",
+    "b.node.office": "Real office",
+    "b.note.office": "how it is",
+    "b.step.s0": "After the move-in, the office matches the floor plan exactly.",
+    "b.why.s0": "The plan describes reality.",
+    "b.n.s0.list": "matches",
+    "b.step.s1": "Over time, people move desks and block a fire exit without updating the plan.",
+    "b.why.s1": "Small changes add up unseen.",
+    "b.n.s1.office": "exit blocked",
+    "b.step.s2": "Every night a caretaker compares the room to the plan and reports differences.",
+    "b.why.s2": "Regular checks find changes early.",
+    "b.n.s2.list": "1 difference",
+    "b.step.s3": "The manager decides: move the desk back, or update the plan if the change was good.",
+    "b.why.s3": "Make the plan and the room agree again.",
+    "b.n.s3.office": "fixed",
+    "b.intro": "A floor plan of an office, and people who move furniture without updating the plan.",
+    "break.yes": "Yes",
+    "break.no": "No"
+  }
+}

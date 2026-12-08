@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "GitOps with Argo CD",
+  "metaDescription": "GitOps keeps deployments in Git. Learn how Argo CD pulls and syncs manifests, detects and self-heals drift, promotes by pull request and rolls back by git revert.",
+  "objectives": [
+    "Explain GitOps principles: declarative config, Git as source of truth, pull-based reconciliation.",
+    "Describe how Argo CD applications sync, report health and self-heal.",
+    "Promote releases between environments with pull requests and roll back with git revert.",
+    "Compare push-based CI deployments with pull-based GitOps."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Deployments run kubectl apply from CI jobs that hold admin credentials for every cluster. Engineers also patch things by hand during incidents, so nobody knows whether production matches the repository.",
+      "When a release breaks, the team cannot easily see what changed, and rolling back means rerunning an old pipeline and hoping it still works."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A shop keeps an approved photo of how its window display should look. A manager regularly compares the window with the photo and puts back anything that was moved.",
+      "To change the display, you update the approved photo first; to go back, you bring back last month's photo."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "GitOps manages deployments declaratively from Git. The desired state of each environment (Kubernetes manifests, Helm values or Kustomize overlays) lives in a repository. Changes are pull requests; merging is deploying. An agent in the cluster continuously reconciles the live state to match Git.",
+      "Argo CD (and Flux, a similar tool) runs inside the cluster. An Application points at a repo path, revision and target cluster and namespace. Argo CD compares the rendered manifests with live resources and reports Synced or OutOfSync, plus health such as Healthy, Progressing or Degraded.",
+      "Sync policies decide what happens next: manual sync waits for a person; automated sync applies changes from Git; prune deletes resources removed from Git; self-heal reverts manual changes in the cluster. Sync waves and hooks order resources, for example running database migrations before the Deployment.",
+      "Pull-based delivery improves security: CI builds and pushes images and then updates the config repo, but it holds no cluster credentials. Each cluster pulls its own config. Git history gives an audit trail of who changed what, and rollback is a git revert.",
+      "Common practices: keep application code and environment config in separate repos or folders, promote between environments by pull requests that change image versions (often automated by Argo CD Image Updater or CI), use ApplicationSets for many clusters, and keep secrets out of Git (sealed secrets, External Secrets Operator)."
+    ]
+  },
+  "experiment": {
+    "intro": "During an incident someone scales the API Deployment to one replica with kubectl. Choose the deployment model."
+  },
+  "breakIt": {
+    "intro": "Choose how releases reach your clusters and how many clusters there are, and see how many admin credentials CI must hold."
+  },
+  "config": {
+    "intro": "An Argo CD Application with automated sync, and a promotion pull request.",
+    "examples": [
+      {
+        "title": "Argo CD Application",
+        "language": "yaml",
+        "explanation": "Sync the production overlay of the config repo automatically, prune removed resources and self-heal manual changes.",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: api-prod\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/acme/deploy-config.git\n    targetRevision: main\n    path: apps/api/overlays/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: api\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true\n    syncOptions: [CreateNamespace=true]"
+      },
+      {
+        "title": "Promotion is a one-line change",
+        "language": "yaml",
+        "explanation": "A pull request to the config repo changes the image tag in the production overlay.",
+        "code": "# apps/api/overlays/prod/kustomization.yaml\nimages:\n  - name: ghcr.io/acme/api\n    newTag: \"1.8.3\"    # was 1.8.2"
+      },
+      {
+        "title": "Inspect and roll back",
+        "language": "bash",
+        "explanation": "See sync status and differences, and roll back by reverting the commit.",
+        "code": "argocd app get api-prod\nargocd app diff api-prod\ngit revert 4e1a9c2 && git push    # Argo CD syncs the previous version"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Mixing manual kubectl changes with GitOps.",
+      "fix": "Make Git the only path; use self-heal and restrict write access to the cluster."
+    },
+    {
+      "mistake": "Committing plain Kubernetes Secrets to the config repo.",
+      "fix": "Use Sealed Secrets, SOPS or External Secrets Operator."
+    },
+    {
+      "mistake": "Automated prune without review on shared resources.",
+      "fix": "Review diffs in pull requests and protect critical resources from pruning."
+    },
+    {
+      "mistake": "Pointing production at a moving branch of app code.",
+      "fix": "Pin environment config to specific image versions changed by pull request."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The application stays OutOfSync after every sync.",
+      "cause": "A field is changed by a controller or mutating webhook after apply, such as replicas set by an autoscaler.",
+      "check": "argocd app diff to see which field differs.",
+      "fix": "Remove the field from Git or configure ignoreDifferences for it."
+    },
+    {
+      "symptom": "Health shows Degraded after sync.",
+      "cause": "The new pods are failing (image pull, crash, failed probes).",
+      "check": "Open the resource tree in Argo CD; kubectl describe the failing pods.",
+      "fix": "Fix the release or revert the commit to roll back."
+    },
+    {
+      "symptom": "Argo CD cannot pull the repo.",
+      "cause": "Missing or expired repository credentials.",
+      "check": "argocd repo list and the application's conditions.",
+      "fix": "Update the repository credentials (deploy key or token) in Argo CD."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform teams run Argo CD and define projects, permissions and ApplicationSets; application teams own their config folders and promote releases through pull requests.",
+      "QA engineers can gate promotion pull requests on test results and use the Git history to know exactly which version each environment ran during a test cycle."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is GitOps?",
+      "answer": "Operating infrastructure and deployments declaratively from Git, with an automated agent reconciling the live system to the state in Git."
+    },
+    {
+      "question": "How does Argo CD work?",
+      "answer": "It watches Git repos, renders manifests, compares them with the live cluster, reports sync and health status, and applies changes manually or automatically."
+    },
+    {
+      "question": "Push versus pull deployments?",
+      "answer": "Push: CI applies changes and holds cluster credentials. Pull: an agent in the cluster fetches from Git, so CI needs no cluster access and drift is corrected continuously."
+    },
+    {
+      "question": "How do you roll back with GitOps?",
+      "answer": "Revert the commit in the config repo; the agent syncs the previous state."
+    },
+    {
+      "question": "How do you handle secrets in GitOps?",
+      "answer": "Never plain in Git: use Sealed Secrets or SOPS for encrypted secrets, or External Secrets Operator to fetch from a secret manager."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "go-truth",
+      "prompt": "In GitOps, what is the source of truth?",
+      "options": [
+        "The Git repository",
+        "The live cluster",
+        "The CI server",
+        "The registry"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The cluster is made to match Git."
+    },
+    {
+      "id": "go-heal",
+      "prompt": "What does self-heal do?",
+      "options": [
+        "Reverts manual cluster changes",
+        "Restarts crashed nodes",
+        "Fixes failing unit tests",
+        "Renews TLS certificates"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Live state is put back to match Git."
+    },
+    {
+      "id": "go-rollback",
+      "prompt": "How do you roll back a release?",
+      "options": [
+        "git revert the change",
+        "kubectl delete the pods",
+        "Rebuild an old image",
+        "Restart Argo CD"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The agent syncs the previous state."
+    },
+    {
+      "id": "go-pull",
+      "prompt": "Main security benefit of pull-based delivery?",
+      "options": [
+        "CI holds no cluster keys",
+        "Builds run faster",
+        "Images get smaller",
+        "Git needs no access control"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Clusters fetch their own config."
+    },
+    {
+      "id": "go-secret",
+      "prompt": "How should Secrets be stored for GitOps?",
+      "options": [
+        "Encrypted or externalised",
+        "Plain YAML in Git",
+        "In the image layers",
+        "In commit messages"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Sealed Secrets, SOPS or External Secrets."
+    }
+  ],
+  "assignment": {
+    "task": "Run GitOps on a local cluster.",
+    "steps": [
+      "Install Argo CD on kind or minikube.",
+      "Create a config repo with a Deployment and point an Application at it.",
+      "Change the image tag by pull request and watch Argo CD sync.",
+      "Scale the Deployment by hand with self-heal off, then on, and compare.",
+      "Roll back with git revert and confirm the previous version runs."
+    ],
+    "doneWhen": [
+      "A merge deploys and a revert rolls back without kubectl apply.",
+      "Manual changes are reverted with self-heal on."
+    ]
+  },
+  "summary": [
+    "GitOps: desired state in Git, reconciled by an agent.",
+    "Argo CD reports Synced/OutOfSync and health, and can self-heal.",
+    "Promote by pull request; roll back by git revert.",
+    "Pull-based delivery keeps cluster credentials out of CI."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Argo CD notices every change exactly 3 minutes later.",
+      "reality": "The default polling interval is about 3 minutes; webhooks make it near-instant, and large apps take longer to compare."
+    },
+    {
+      "simplified": "Push models store one admin credential per cluster in CI.",
+      "reality": "Credentials can be scoped and short-lived, which reduces but does not remove the risk."
+    }
+  ],
+  "references": [
+    {
+      "title": "Argo CD documentation",
+      "url": "https://argo-cd.readthedocs.io/en/stable/"
+    },
+    {
+      "title": "Argo CD: Automated sync policy",
+      "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/"
+    },
+    {
+      "title": "OpenGitOps principles",
+      "url": "https://opengitops.dev/"
+    }
+  ],
+  "strings": {
+    "exp.sync": "Deployment model",
+    "exp.sync.none": "No GitOps agent",
+    "exp.sync.auto": "Argo CD with manual sync",
+    "exp.sync.selfHeal": "Automated sync with self-heal",
+    "exp.status.silentDrift": "Silent drift: the cluster now differs from Git and nobody is told.",
+    "exp.status.outOfSync": "OutOfSync is shown in Argo CD; a person decides whether to sync.",
+    "exp.status.healed": "Healed: Argo CD restores the replicas defined in Git.",
+    "exp.m.detect": "Minutes until the difference is shown",
+    "exp.m.revert": "Minutes until reverted",
+    "break.model": "Delivery model",
+    "break.model.push": "Push: CI runs kubectl apply",
+    "break.model.pull": "Pull: Argo CD in each cluster reads Git",
+    "break.clusters": "Clusters",
+    "break.status.pull": "Pull: CI holds no cluster credentials; each cluster pulls its own config.",
+    "break.status.someKeys": "CI holds admin credentials for a few clusters.",
+    "break.status.manyKeys": "A leaked CI secret would give admin access to many clusters.",
+    "break.m.exposed": "Cluster admin credentials stored in CI",
+    "node.dev": "Engineer",
+    "note.dev": "opens a PR",
+    "node.git": "Config repo",
+    "note.git": "source of truth",
+    "node.k8s": "Cluster",
+    "note.k8s": "running state",
+    "node.argo": "Argo CD",
+    "note.argo": "in the cluster",
+    "step.pr": "CI built api 1.8.3. A pull request changes the image tag in the config repo from 1.8.2 to 1.8.3; a teammate reviews and merges it.",
+    "why.pr": "Every deployment is a reviewed, auditable Git commit.",
+    "n.pr.git": "tag: 1.8.3",
+    "p.pr.0": "merge PR",
+    "step.pull": "Argo CD, running inside the cluster, polls the repo, sees the new commit and marks the application OutOfSync.",
+    "why.pull": "Pull-based: the cluster fetches its config; CI needs no cluster credentials.",
+    "n.pull.argo": "OutOfSync",
+    "p.pull.0": "watch repo",
+    "step.sync": "Argo CD applies the manifests. The Deployment rolls out 1.8.3 and the application becomes Synced and Healthy.",
+    "why.sync": "The cluster converges on what Git says.",
+    "n.sync.k8s": "1.8.3 running",
+    "p.sync.0": "apply",
+    "step.heal": "Someone scales the Deployment by hand. Argo CD detects the difference and, with self-heal on, puts it back.",
+    "why.heal": "Manual changes do not survive; changes go through Git.",
+    "n.heal.k8s": "replicas restored",
+    "p.heal.0": "revert drift",
+    "step.rollback": "To roll back, revert the commit in Git. Argo CD syncs the previous version.",
+    "why.rollback": "Rollback is just another reviewed change with history.",
+    "n.rollback.git": "revert 1.8.3",
+    "b.node.designer": "Designer",
+    "b.note.designer": "proposes changes",
+    "b.node.photo": "Approved photo",
+    "b.note.photo": "how it should look",
+    "b.node.window": "Shop window",
+    "b.note.window": "the real display",
+    "b.node.manager": "Store manager",
+    "b.note.manager": "checks the window",
+    "b.step.s0": "A designer suggests a new display. Once approved, the official photo is updated.",
+    "b.why.s0": "Changes are agreed and recorded first.",
+    "b.n.s0.photo": "new version",
+    "b.step.s1": "The store manager regularly compares the window with the latest approved photo.",
+    "b.why.s1": "Someone keeps checking reality against the record.",
+    "b.n.s1.manager": "checks often",
+    "b.step.s2": "If someone moves an item, the manager puts it back to match the photo.",
+    "b.why.s2": "Unapproved changes are undone.",
+    "b.n.s2.window": "restored",
+    "b.step.s3": "To go back to last month's display, you just bring back last month's photo.",
+    "b.why.s3": "Going back is easy because every version is kept.",
+    "b.n.s3.photo": "previous version",
+    "b.intro": "A shop window display that a manager keeps exactly like the approved photo."
+  }
+}

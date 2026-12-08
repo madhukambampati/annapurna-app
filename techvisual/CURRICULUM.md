@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **75**. Planned lessons (not built, shown as "Planned" on the site): **21**. Labs: **6** published, **0** planned.
+Published lessons: **81**. Planned lessons (not built, shown as "Planned" on the site): **15**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -146,8 +146,9 @@ Published:
 
 - [Terraform plan and apply](/learn/iac/terraform-plan-apply) — beginner, 25 min
 - [Terraform state and locking](/learn/iac/terraform-state-and-locking) — intermediate, 25 min
-
-Planned: Modules and variables (intermediate); Infrastructure drift (intermediate); Ansible and configuration management (intermediate).
+- [Terraform modules and variables](/learn/iac/terraform-modules-and-variables) — intermediate, 25 min
+- [Infrastructure drift](/learn/iac/infrastructure-drift) — intermediate, 20 min
+- [Ansible and configuration management](/learn/iac/ansible-and-configuration-management) — intermediate, 25 min
 
 ### CI/CD & DevOps (`/learn/cicd`)
 
@@ -157,8 +158,9 @@ Published:
 
 - [Blue-green and canary releases](/learn/cicd/blue-green-and-canary-releases) — intermediate, 25 min
 - [Continuous integration pipelines](/learn/cicd/continuous-integration-pipelines) — beginner, 25 min
-
-Planned: Artifacts and container registries (intermediate); GitOps with Argo CD (advanced); Pipeline security (advanced).
+- [Artifacts and container registries](/learn/cicd/artifacts-and-container-registries) — intermediate, 20 min
+- [GitOps with Argo CD](/learn/cicd/gitops-with-argo-cd) — advanced, 25 min
+- [Pipeline security](/learn/cicd/pipeline-security) — advanced, 25 min
 
 ## Data
 

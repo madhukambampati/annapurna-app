@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Ansible and configuration management",
+  "metaDescription": "Configure fleets of servers with Ansible: inventories, playbooks, idempotent modules, handlers, roles, check mode and rolling batches, and how it complements Terraform.",
+  "objectives": [
+    "Explain configuration management and how it complements provisioning tools such as Terraform.",
+    "Write idempotent playbooks with modules, variables and handlers.",
+    "Organise code with inventories, group variables and roles.",
+    "Roll out changes safely with check mode, diff mode and serial batches."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team manages 100 web servers with a shell script run over SSH in a loop. Each run appends the same line to nginx.conf again and restarts nginx on every server, and servers that missed a run months ago are configured differently from the rest.",
+      "One bad edit to the script broke all 100 servers in under a minute."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A head chef keeps a list of branch kitchens and a setup checklist for how each should be. In each kitchen, items already right are ticked, and only wrong things are changed.",
+      "New rules are tried in a few kitchens before all of them."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Configuration management keeps servers in a desired state: packages, files, users, services and settings. Terraform usually provisions infrastructure (networks, VMs, managed services); Ansible configures what runs on servers. Many teams use both, while container-based platforms move much configuration into images.",
+      "Ansible is agentless: a control node connects over SSH (or WinRM) using an inventory of hosts grouped into web, db and so on, with group_vars and host_vars for settings. Playbooks map groups to tasks and roles. Each task calls a module such as apt, template, lineinfile, user or service.",
+      "Modules are idempotent: they check the current state and change it only if needed, reporting ok or changed. Rerunning a playbook is therefore safe and becomes a way to correct drift. Shell and command tasks are not idempotent by default; avoid them or add creates, removes or changed_when conditions.",
+      "Handlers run once at the end of a play, only when notified by a changed task, for example restarting nginx after its config changed. Roles package tasks, templates, handlers and defaults for reuse, and can be shared via Ansible Galaxy or collections. Ansible Vault encrypts secrets in the repository.",
+      "Roll out carefully: --check --diff shows what would change without changing it; serial runs hosts in batches; max_fail_percentage stops the play when a batch fails; and running in CI or AWX/Ansible Automation Platform gives an audit trail."
+    ]
+  },
+  "experiment": {
+    "intro": "A playbook adds a setting to nginx.conf and restarts nginx. Choose how the task is written and how many times the playbook runs."
+  },
+  "breakIt": {
+    "intro": "A change with a typo in the nginx config is pushed to 100 web servers. Choose the batch size and whether the play stops when a batch fails."
+  },
+  "config": {
+    "intro": "An inventory, a playbook with a handler, and safe run commands.",
+    "examples": [
+      {
+        "title": "inventory.ini",
+        "language": "ini",
+        "explanation": "Hosts grouped by role, with a group variable.",
+        "code": "[web]\nweb[01:20].example.internal\n\n[db]\ndb01.example.internal\n\n[web:vars]\nnginx_worker_connections=2048"
+      },
+      {
+        "title": "site.yml",
+        "language": "yaml",
+        "explanation": "Idempotent tasks with a template and a handler, rolled out ten servers at a time and stopped on failure.",
+        "code": "- hosts: web\n  become: true\n  serial: 10\n  max_fail_percentage: 0\n  tasks:\n    - name: Install nginx\n      ansible.builtin.apt:\n        name: nginx\n        state: present\n        update_cache: true\n    - name: Configure nginx\n      ansible.builtin.template:\n        src: nginx.conf.j2\n        dest: /etc/nginx/nginx.conf\n        validate: nginx -t -c %s\n      notify: Restart nginx\n  handlers:\n    - name: Restart nginx\n      ansible.builtin.service:\n        name: nginx\n        state: restarted"
+      },
+      {
+        "title": "Run safely",
+        "language": "bash",
+        "explanation": "Preview changes, limit to one host, then run for real.",
+        "code": "ansible-playbook -i inventory.ini site.yml --check --diff\nansible-playbook -i inventory.ini site.yml --limit web01.example.internal\nansible-playbook -i inventory.ini site.yml\nansible-vault encrypt group_vars/db/secrets.yml"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Using shell or command for everything.",
+      "fix": "Use the matching module, or add creates or changed_when so reruns are safe."
+    },
+    {
+      "mistake": "Restarting services in every run.",
+      "fix": "Notify a handler from tasks that change configuration."
+    },
+    {
+      "mistake": "Pushing a change to every server at once.",
+      "fix": "Use serial batches, max_fail_percentage and validate config before replacing it."
+    },
+    {
+      "mistake": "Committing plain-text secrets in group_vars.",
+      "fix": "Encrypt with Ansible Vault or read from a secret manager."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Every run shows tasks as changed.",
+      "cause": "Non-idempotent shell or command tasks, or templates with changing content such as timestamps.",
+      "check": "Run twice with --diff and see what changes the second time.",
+      "fix": "Replace with modules or add changed_when; remove volatile content from templates."
+    },
+    {
+      "symptom": "UNREACHABLE for some hosts.",
+      "cause": "SSH connectivity, keys or host names.",
+      "check": "ansible web -m ping and ssh to the host directly.",
+      "fix": "Fix keys, users, firewall rules or inventory names."
+    },
+    {
+      "symptom": "A config change broke a service.",
+      "cause": "The new file was invalid and was applied without validation.",
+      "check": "The service logs and the --diff of the change.",
+      "fix": "Use the template module's validate option and roll out in serial batches."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Operations and DevOps engineers use Ansible for server fleets, network devices and one-off orchestration such as rolling restarts; platform teams publish shared roles.",
+      "QA engineers use Ansible to build consistent test machines and environments, and test playbooks themselves with Molecule, checking that a second run reports no changes."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does idempotent mean in Ansible?",
+      "answer": "Running a task again when the system is already in the desired state changes nothing and reports ok."
+    },
+    {
+      "question": "Ansible versus Terraform?",
+      "answer": "Terraform declares and provisions infrastructure with state; Ansible configures systems procedurally through idempotent modules over SSH without state files. They are often used together."
+    },
+    {
+      "question": "What is a handler?",
+      "answer": "A task that runs once at the end of a play, only if notified by a changed task, typically to restart a service."
+    },
+    {
+      "question": "What are roles for?",
+      "answer": "Packaging tasks, templates, files, handlers and defaults into reusable units with a standard layout."
+    },
+    {
+      "question": "How do you roll out a risky change?",
+      "answer": "Run with --check --diff, then on one host with --limit, then in serial batches with max_fail_percentage and config validation."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "an-idem",
+      "prompt": "A second run of an idempotent playbook should report...",
+      "options": [
+        "ok, no changes",
+        "changed for every task",
+        "failed for every host",
+        "skipped for all tasks"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Nothing needs changing if the state already matches."
+    },
+    {
+      "id": "an-handler",
+      "prompt": "When does a notified handler run?",
+      "options": [
+        "Once, if a task changed",
+        "Before every single task",
+        "Only in check mode",
+        "Every run, always"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Handlers run at the end of the play when notified."
+    },
+    {
+      "id": "an-check",
+      "prompt": "Which flags preview changes without making them?",
+      "options": [
+        "--check --diff",
+        "--limit --tags",
+        "--become --ask",
+        "--forks 50"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Check mode with diff shows what would change."
+    },
+    {
+      "id": "an-serial",
+      "prompt": "What does serial: 10 do?",
+      "options": [
+        "Runs 10 hosts per batch",
+        "Retries each task 10 times",
+        "Waits 10 s per task",
+        "Limits to 10 tasks"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Hosts are processed in batches, limiting impact."
+    },
+    {
+      "id": "an-agent",
+      "prompt": "How does Ansible reach Linux servers by default?",
+      "options": [
+        "SSH, with no agent",
+        "A daemon on each server",
+        "A message queue",
+        "Kubernetes API calls"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Ansible is agentless."
+    }
+  ],
+  "assignment": {
+    "task": "Configure two servers and prove idempotency.",
+    "steps": [
+      "Start two Linux containers or VMs reachable by SSH and write an inventory.",
+      "Write a playbook that installs nginx, deploys a template and restarts via a handler.",
+      "Run it twice and confirm the second run reports no changes.",
+      "Replace a module task with a shell task and show the second run now changes things; fix it.",
+      "Run with --check --diff after editing the template, then apply with serial: 1."
+    ],
+    "doneWhen": [
+      "The second run reports changed=0.",
+      "You can show the diff before applying a change."
+    ]
+  },
+  "summary": [
+    "Configuration management keeps servers in a desired state.",
+    "Inventories target hosts; playbooks and roles describe state.",
+    "Idempotent modules make reruns safe; handlers restart only on change.",
+    "Preview with check and diff; roll out in serial batches."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Shell tasks always append a line and restart; modules always change exactly once.",
+      "reality": "Shell tasks can be made idempotent with conditions, and modules can still report changes if inputs vary."
+    },
+    {
+      "simplified": "A broken batch always stops the run immediately.",
+      "reality": "Some failures only appear after the play, such as performance problems; combine batches with health checks and monitoring."
+    }
+  ],
+  "references": [
+    {
+      "title": "Ansible docs: Getting started",
+      "url": "https://docs.ansible.com/ansible/latest/getting_started/index.html"
+    },
+    {
+      "title": "Ansible docs: Handlers",
+      "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html"
+    },
+    {
+      "title": "Ansible docs: Controlling playbook execution (serial)",
+      "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html"
+    }
+  ],
+  "strings": {
+    "exp.style": "How the task is written",
+    "exp.style.shell": "shell: echo ... >> nginx.conf && systemctl restart nginx",
+    "exp.style.module": "lineinfile + a handler that restarts on change",
+    "exp.runs": "Times the playbook runs",
+    "exp.status.idempotent": "Idempotent: the first run changes the file; later runs report \"ok\" and change nothing.",
+    "exp.status.firstRunOnly": "Fine on the first run, but every rerun will repeat the work.",
+    "exp.status.notIdempotent": "Not idempotent: duplicate lines and a needless restart on every run.",
+    "exp.m.restarts": "nginx restarts",
+    "exp.m.dupes": "Duplicate config lines",
+    "break.serial": "Batch size (serial)",
+    "break.serial.unit": "servers",
+    "break.maxfail": "Stop the play when a batch fails (max_fail_percentage: 0)",
+    "break.status.contained": "Contained: the first small batch failed and the run stopped.",
+    "break.status.partial": "Partial outage: a sizeable batch broke before the run stopped.",
+    "break.status.outage": "Outage: the broken config reached most or all servers at once.",
+    "break.m.broken": "Servers with the broken config",
+    "node.control": "Control node",
+    "note.control": "ansible-playbook",
+    "node.inv": "Inventory",
+    "note.inv": "web, db groups",
+    "node.play": "Playbook + roles",
+    "note.play": "desired config",
+    "node.hosts": "Servers",
+    "note.hosts": "over SSH",
+    "step.inventory": "Ansible reads the inventory: which hosts exist and which groups they belong to, with group variables.",
+    "why.inventory": "Targets and their settings live in one place.",
+    "n.inventory.inv": "web: 100 hosts",
+    "p.inventory.0": "read",
+    "step.play": "The playbook says which roles apply to which group: the web group gets the nginx role.",
+    "why.play": "Playbooks describe the desired state, not a list of shell commands.",
+    "n.play.play": "hosts: web",
+    "step.push": "Ansible connects over SSH, runs each task through a module and reports \"ok\" when a host already matches, \"changed\" when it fixed something.",
+    "why.push": "Idempotent modules make reruns safe and show exactly what changed.",
+    "n.push.hosts": "ok=12 changed=1",
+    "p.push.0": "SSH + modules",
+    "step.handler": "Because the nginx config changed, a handler restarts nginx once at the end, in batches of 10 servers.",
+    "why.handler": "Handlers run only on change; serial limits the blast radius of a bad change.",
+    "n.handler.hosts": "restart, 10 at a time",
+    "p.handler.0": "notify restart",
+    "b.node.chef": "Head chef",
+    "b.note.chef": "visits kitchens",
+    "b.node.list": "Branch list",
+    "b.note.list": "which kitchens",
+    "b.node.check": "Setup checklist",
+    "b.note.check": "how each should be",
+    "b.node.kitchens": "Branch kitchens",
+    "b.note.kitchens": "many of them",
+    "b.step.s0": "The head chef has a list of all branch kitchens.",
+    "b.why.s0": "Know which places to look after.",
+    "b.n.s0.list": "100 kitchens",
+    "b.step.s1": "A setup checklist says how each kitchen should be: knives here, oven at this temperature.",
+    "b.why.s1": "Describe how things should be, not every action.",
+    "b.n.s1.check": "oven: 180°C",
+    "b.step.s2": "In each kitchen, items already right are ticked; only wrong things are changed.",
+    "b.why.s2": "Checking twice changes nothing the second time.",
+    "b.n.s2.kitchens": "1 fix, 11 already ok",
+    "b.step.s3": "A new rule is tried in a few kitchens first before all of them.",
+    "b.why.s3": "Small batches limit mistakes.",
+    "b.n.s3.kitchens": "10 at a time",
+    "b.intro": "A head chef with a checklist making sure every branch kitchen is set up the same way."
+  }
+}

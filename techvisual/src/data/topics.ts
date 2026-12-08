@@ -108,14 +108,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Infrastructure as Code',
     domain: 'infrastructure',
     summary: 'Describe infrastructure in files, review it like code, and let tools like Terraform create it.',
-    planned: [p('Modules and variables', 'intermediate'), p('Infrastructure drift', 'intermediate'), p('Ansible and configuration management', 'intermediate')],
+    planned: [],
   },
   {
     id: 'cicd',
     name: 'CI/CD & DevOps',
     domain: 'infrastructure',
     summary: 'Build, test and release software automatically and safely, many times a day.',
-    planned: [p('Artifacts and container registries', 'intermediate'), p('GitOps with Argo CD', 'advanced'), p('Pipeline security', 'advanced')],
+    planned: [],
   },
   {
     id: 'databases',

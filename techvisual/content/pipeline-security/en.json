@@ -1,0 +1,315 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Pipeline security",
+  "metaDescription": "Secure CI/CD pipelines: keep secrets out of logs, use short-lived OIDC credentials, least-privilege tokens, safe handling of fork pull requests, pinned actions and security gates.",
+  "objectives": [
+    "Explain why CI/CD pipelines are high-value targets.",
+    "Replace long-lived secrets with short-lived OIDC credentials and least-privilege roles.",
+    "Run untrusted pull request code safely and pin third-party actions.",
+    "Add security gates: dependency, static and secret scanning, and protected environments."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A CI workflow used pull_request_target to label pull requests, and also checked out and ran the pull request's code. An attacker opened a pull request whose test script printed every secret to a remote server, including a long-lived cloud key with admin rights.",
+      "The key had not been rotated in two years. The attacker used it for weeks before anyone noticed the bill."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "On a building site, visitors can look around the yard but get no keys, and every delivery is checked at the gate.",
+      "Workers borrow a key for one job, it opens only their room, and it must be returned within the hour."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Pipelines have write access to code, artifacts and production, and hold secrets, so attackers target them: through malicious pull requests, compromised third-party actions or dependencies, leaked logs and over-privileged tokens.",
+      "Secrets: store them in the CI system's secret store or a secret manager, never in the repository; scope them to environments; make sure they are masked in logs; and prefer no secrets at all. With OIDC federation, the CI job presents a signed identity token (repository, branch, environment) and the cloud exchanges it for short-lived credentials limited by a trust policy, so there are no stored cloud keys to leak.",
+      "Least privilege: set the default GITHUB_TOKEN (or equivalent) to read-only and grant write permissions per job; give deploy roles access only to their service; protect production environments with required reviewers and branch restrictions.",
+      "Untrusted code: pull requests from forks must run without secrets and with read-only tokens (the pull_request trigger does this). Never check out and execute fork code in pull_request_target or similar privileged contexts. Treat build caches and artifacts from untrusted runs as untrusted too.",
+      "Supply chain inside the pipeline: pin third-party actions and images to commit SHAs or digests, keep runners ephemeral, and add gates for dependency vulnerabilities (SCA), static analysis (SAST), secret scanning and container scanning. Sign artifacts and record provenance so deployments can verify where they came from."
+    ]
+  },
+  "experiment": {
+    "intro": "A deploy credential leaks in a build log. Choose the kind of credential and how often long-lived keys are rotated."
+  },
+  "breakIt": {
+    "intro": "An attacker opens a pull request from a fork that changes the test script to send secrets to their server. Choose the workflow trigger and token permissions."
+  },
+  "config": {
+    "intro": "A hardened GitHub Actions workflow and a cloud trust policy.",
+    "examples": [
+      {
+        "title": "Least privilege and pinned actions",
+        "language": "yaml",
+        "explanation": "Read-only by default, write only where needed, actions pinned to full commit SHAs, and OIDC for cloud access.",
+        "code": "on:\n  pull_request:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2\n      - run: npm ci && npm test\n  deploy:\n    if: github.ref == 'refs/heads/main'\n    needs: test\n    environment: production\n    permissions:\n      contents: read\n      id-token: write\n    runs-on: ubuntu-latest\n    steps:\n      - uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502  # v4.0.2\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/deploy-api\n          aws-region: eu-west-1"
+      },
+      {
+        "title": "Cloud trust policy for OIDC",
+        "language": "json",
+        "explanation": "Only the main branch of one repository, in the production environment, can assume the deploy role.",
+        "code": "{\n  \"Effect\": \"Allow\",\n  \"Principal\": { \"Federated\": \"arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com\" },\n  \"Action\": \"sts:AssumeRoleWithWebIdentity\",\n  \"Condition\": {\n    \"StringEquals\": {\n      \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",\n      \"token.actions.githubusercontent.com:sub\": \"repo:acme/api:environment:production\"\n    }\n  }\n}"
+      },
+      {
+        "title": "Security gates",
+        "language": "bash",
+        "explanation": "Fail the build on leaked secrets, vulnerable dependencies and critical image vulnerabilities.",
+        "code": "gitleaks detect --source . --exit-code 1\nnpm audit --audit-level=high\ntrivy image --exit-code 1 --severity CRITICAL ghcr.io/acme/api:sha-$GITHUB_SHA"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Long-lived cloud keys stored as CI secrets.",
+      "fix": "Use OIDC federation with tightly scoped trust conditions."
+    },
+    {
+      "mistake": "Running fork code in pull_request_target.",
+      "fix": "Use pull_request for untrusted code; keep privileged workflows away from fork code."
+    },
+    {
+      "mistake": "Default write permissions for every job.",
+      "fix": "Set permissions: contents: read at the top and grant more per job."
+    },
+    {
+      "mistake": "Referencing third-party actions by tag.",
+      "fix": "Pin to a full commit SHA and update with a bot that reviews changes."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A secret appeared in a build log.",
+      "cause": "It was echoed, transformed (for example base64) so masking missed it, or printed by a tool in debug mode.",
+      "check": "Search logs for the value and its encodings; find the step that printed it.",
+      "fix": "Revoke and rotate it immediately, delete the logs, and stop printing it."
+    },
+    {
+      "symptom": "OIDC role assumption fails with \"Not authorized\".",
+      "cause": "The token's subject or audience does not match the trust policy conditions.",
+      "check": "Print the token claims (not the token) and compare with the policy.",
+      "fix": "Adjust the condition to the exact repo, branch or environment, without widening it to wildcards."
+    },
+    {
+      "symptom": "A dependency scan blocks every build.",
+      "cause": "Many existing findings without triage.",
+      "check": "Group findings by severity and fix availability.",
+      "fix": "Block on new high and critical findings, triage the backlog with owners and dates."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevSecOps and platform teams set pipeline standards: permissions, OIDC roles, required checks and protected environments. Developers own fixing findings in their services.",
+      "QA engineers often maintain test pipelines and test credentials, so the same rules apply: no shared long-lived passwords, test accounts with minimal rights, and no secrets in test logs or reports."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why are CI/CD pipelines attractive to attackers?",
+      "answer": "They hold secrets and have write access to code, artifacts and production, so compromising one gives a path to everything they deploy."
+    },
+    {
+      "question": "What is OIDC federation in CI?",
+      "answer": "The CI job presents a signed identity token to the cloud, which exchanges it for short-lived credentials if the token matches a trust policy, removing stored cloud keys."
+    },
+    {
+      "question": "How do you safely run tests for pull requests from forks?",
+      "answer": "Run them without secrets and with a read-only token (pull_request trigger), and never execute fork code in privileged workflows."
+    },
+    {
+      "question": "Why pin actions to commit SHAs?",
+      "answer": "Tags can be moved; if an action's repository is compromised, a SHA pin keeps running the reviewed code."
+    },
+    {
+      "question": "Which security gates would you add?",
+      "answer": "Secret scanning, dependency (SCA) and static analysis, container scanning, plus protected environments with approvals for production."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ps-oidc",
+      "prompt": "Main benefit of OIDC for deployments?",
+      "options": [
+        "No long-lived cloud keys",
+        "Faster test execution",
+        "Smaller container images",
+        "No need for IAM roles"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Credentials are short-lived and issued per job."
+    },
+    {
+      "id": "ps-fork",
+      "prompt": "Fork pull request code should run with...",
+      "options": [
+        "No secrets, read-only token",
+        "All secrets available",
+        "Admin cloud credentials",
+        "Write access to main"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Treat fork code as untrusted."
+    },
+    {
+      "id": "ps-pin",
+      "prompt": "Safest way to reference a third-party action?",
+      "options": [
+        "A full commit SHA",
+        "The @main branch",
+        "The @latest tag",
+        "A copied zip file"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A SHA cannot be moved to new code."
+    },
+    {
+      "id": "ps-perm",
+      "prompt": "What should the default token permission be?",
+      "options": [
+        "contents: read",
+        "write-all",
+        "admin",
+        "packages: write"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Grant more only to jobs that need it."
+    },
+    {
+      "id": "ps-leak",
+      "prompt": "A secret leaked in a log. First action?",
+      "options": [
+        "Revoke and rotate it",
+        "Hide the log line",
+        "Rename the variable",
+        "Wait for the next build"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Assume it is compromised the moment it was exposed."
+    }
+  ],
+  "assignment": {
+    "task": "Harden a real workflow.",
+    "steps": [
+      "Take a repository with a GitHub Actions workflow (your own or a fork).",
+      "Set default permissions to read and grant write per job only where needed.",
+      "Pin all third-party actions to commit SHAs.",
+      "Replace a stored cloud key with OIDC to a sandbox account role restricted to the main branch.",
+      "Add secret scanning and dependency scanning and make them required checks."
+    ],
+    "doneWhen": [
+      "No long-lived cloud keys remain in CI secrets.",
+      "A fork pull request run shows no secrets and a read-only token."
+    ]
+  },
+  "summary": [
+    "Pipelines hold the keys to production; protect them like production.",
+    "Prefer OIDC short-lived credentials; scope roles tightly.",
+    "Run untrusted code without secrets; pin third-party actions.",
+    "Add gates: secrets, dependencies, code and images; protect environments."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A leaked long-lived key stays valid exactly until the next rotation.",
+      "reality": "Attackers act within minutes; detection, revocation and monitoring matter as much as rotation."
+    },
+    {
+      "simplified": "Two triggers and two permission settings.",
+      "reality": "Risk also depends on caches, artifacts, self-hosted runners, environment protections and which steps run."
+    }
+  ],
+  "references": [
+    {
+      "title": "GitHub: Security hardening for GitHub Actions",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions"
+    },
+    {
+      "title": "GitHub: About security hardening with OpenID Connect",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect"
+    },
+    {
+      "title": "OWASP: Top 10 CI/CD Security Risks",
+      "url": "https://owasp.org/www-project-top-10-ci-cd-security-risks/"
+    }
+  ],
+  "strings": {
+    "exp.cred": "Deploy credential",
+    "exp.cred.static": "Long-lived cloud access key in CI secrets",
+    "exp.cred.oidc": "OIDC federation: short-lived token per job",
+    "exp.rotate": "Key rotation interval",
+    "exp.rotate.unit": "days",
+    "exp.status.shortLived": "Short-lived: a leaked token expires within the hour.",
+    "exp.status.exposedDays": "A leaked key stays usable for days.",
+    "exp.status.exposedMonths": "A leaked key stays usable for months, with full deploy rights.",
+    "exp.m.hours": "Hours a leaked credential stays valid",
+    "break.trigger": "Workflow trigger for fork pull requests",
+    "break.trigger.pr": "pull_request (fork code, no secrets)",
+    "break.trigger.target": "pull_request_target running the fork's code",
+    "break.perms": "Token permissions",
+    "break.perms.write": "GITHUB_TOKEN default write permissions",
+    "break.perms.read": "permissions: contents: read",
+    "break.status.sandboxed": "Sandboxed: fork code runs without secrets and with a read-only token.",
+    "break.status.secretTheft": "Secrets exposed: the fork's script can read repository secrets.",
+    "break.status.repoTakeover": "Repository takeover: the fork's script can read secrets and push code.",
+    "break.m.secrets": "Fork code can read secrets",
+    "break.m.push": "Fork code can push to the repo",
+    "node.pr": "Pull request",
+    "note.pr": "possibly untrusted",
+    "node.ci": "CI job",
+    "note.ci": "pinned actions",
+    "node.idp": "Cloud IAM (OIDC)",
+    "note.idp": "trust policy",
+    "node.cloud": "Cloud account",
+    "note.cloud": "deploy target",
+    "step.untrusted": "A pull request from a fork runs tests with a read-only token and no secrets.",
+    "why.untrusted": "Untrusted code must never run where secrets or write tokens are available.",
+    "n.untrusted.ci": "contents: read",
+    "p.untrusted.0": "run tests",
+    "step.gates": "The job runs dependency scanning, static analysis and secret detection; third-party actions are pinned to commit SHAs.",
+    "why.gates": "Pinning stops a compromised action release from running in your pipeline.",
+    "n.gates.ci": "SCA, SAST, secret scan",
+    "step.oidc": "After merge, the deploy job asks the cloud for credentials using an OIDC token that says \"repo acme/api, branch main, environment prod\".",
+    "why.oidc": "No stored cloud keys: the cloud trusts a signed, short-lived identity from the CI system.",
+    "n.oidc.idp": "checks repo + branch",
+    "p.oidc.0": "OIDC token",
+    "step.deploy": "The cloud issues a one-hour role session limited to deploying this service. The job deploys and the credential expires.",
+    "why.deploy": "Least privilege and short lifetimes limit what a leak can do.",
+    "n.deploy.cloud": "deploy-only role, 1 h",
+    "p.deploy.0": "assume role",
+    "b.node.visitor": "Visitor",
+    "b.note.visitor": "wants to help",
+    "b.node.gate": "Site gate",
+    "b.note.gate": "checks everyone",
+    "b.node.desk": "Key desk",
+    "b.note.desk": "lends keys briefly",
+    "b.node.site": "Building",
+    "b.note.site": "valuable work",
+    "b.step.s0": "Visitors can look around the yard but are not given any keys.",
+    "b.why.s0": "Untrusted helpers get no access to valuables.",
+    "b.n.s0.gate": "no keys",
+    "b.step.s1": "Every delivery is checked at the gate against the order list.",
+    "b.why.s1": "Check what comes in before using it.",
+    "b.n.s1.gate": "inspected",
+    "b.step.s2": "Workers borrow a key for one job and must return it within the hour.",
+    "b.why.s2": "Short-lived access instead of permanent keys.",
+    "b.n.s2.desk": "back in 1 hour",
+    "b.step.s3": "That key opens only the room they are working in.",
+    "b.why.s3": "Each job gets only the access it needs.",
+    "b.n.s3.site": "one room only",
+    "b.intro": "A building site where visitors, keys and deliveries are all checked.",
+    "break.yes": "Yes",
+    "break.no": "No"
+  }
+}

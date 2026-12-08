@@ -1,0 +1,311 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Terraform modules and variables",
+  "metaDescription": "Reuse Terraform with modules: input variables with types and validation, outputs, locals, per-environment tfvars files, and pinned module versions that avoid surprise plans.",
+  "objectives": [
+    "Write a Terraform module with typed, validated variables and outputs.",
+    "Call one module from several environments with different variable files.",
+    "Use locals to avoid repetition and outputs to connect modules.",
+    "Pin module and provider versions and update them deliberately."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The team has dev, staging and prod folders, each a copy of the same 400 lines of Terraform. A security fix to the network rules was applied to prod and staging but missed in dev, and the three environments now differ in ways nobody can list.",
+      "Elsewhere, a shared module referenced by git branch picked up a breaking release, and the next production plan wanted to replace the database subnets."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Three kitchens use one recipe card with different quantities: small for the café, large for the canteen. The dish is the same, at the right size.",
+      "When the recipe changes, the card gets a new edition, and each kitchen switches when it is ready."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Terraform module is a folder of .tf files. Every configuration is a root module; it can call child modules with a module block giving a source and inputs. Modules package a pattern (a network, a service, a database) so it is written, reviewed and fixed once.",
+      "Input variables declare what a module needs: type (string, number, list, map, object), description, optional default, validation rules and sensitive = true for secrets. Values come from .tfvars files, -var flags, environment variables (TF_VAR_name) or the calling module. Outputs return values, such as IDs, for other modules or people.",
+      "Locals name intermediate expressions, such as common tags or computed CIDR ranges, to avoid repetition. Keep modules focused, avoid hard-coded IDs and regions, and expose only the inputs callers genuinely need to change.",
+      "Pin versions. Registry modules take a version constraint (~> 1.4 allows 1.4.x and later 1.x minor versions); git sources take ?ref= a tag, never a branch. Providers are pinned in required_providers and recorded in the lock file (.terraform.lock.hcl), which should be committed. Upgrade deliberately and read the plan.",
+      "Environments are commonly separate root configurations (or workspaces in some tools) calling the same modules with different tfvars and separate state. Test modules with terraform validate, plan in CI, and terraform test or Terratest for important ones."
+    ]
+  },
+  "experiment": {
+    "intro": "Each environment needs the same 120-line network setup. Choose whether environments are copied folders or one module with variable files, and how many environments there are."
+  },
+  "breakIt": {
+    "intro": "A shared network module publishes version 2.0.0 with breaking changes. Choose how production references the module."
+  },
+  "config": {
+    "intro": "A small module with variables and outputs, and a root configuration that calls it.",
+    "examples": [
+      {
+        "title": "modules/network/variables.tf and outputs.tf",
+        "language": "hcl",
+        "explanation": "Typed, validated inputs and the outputs callers need.",
+        "code": "variable \"cidr\" {\n  type        = string\n  description = \"VPC CIDR, for example 10.20.0.0/16\"\n  validation {\n    condition     = can(cidrhost(var.cidr, 0))\n    error_message = \"cidr must be a valid CIDR block.\"\n  }\n}\n\nvariable \"azs\" {\n  type = list(string)\n}\n\nlocals {\n  private_cidrs = [for i, az in var.azs : cidrsubnet(var.cidr, 8, i + 10)]\n}\n\noutput \"private_subnet_ids\" {\n  value = aws_subnet.private[*].id\n}"
+      },
+      {
+        "title": "envs/prod/main.tf and prod.tfvars",
+        "language": "hcl",
+        "explanation": "The root module calls a pinned module version and passes environment values.",
+        "code": "module \"network\" {\n  source  = \"app.terraform.io/acme/network/aws\"\n  version = \"~> 1.4\"\n  cidr    = var.cidr\n  azs     = var.azs\n}\n\nmodule \"db\" {\n  source     = \"../../modules/postgres\"\n  subnet_ids = module.network.private_subnet_ids\n}\n\n# prod.tfvars\ncidr = \"10.20.0.0/16\"\nazs  = [\"eu-west-1a\", \"eu-west-1b\", \"eu-west-1c\"]"
+      },
+      {
+        "title": "Plan per environment",
+        "language": "bash",
+        "explanation": "Each environment has its own folder, state and variable file.",
+        "code": "cd envs/prod\nterraform init\nterraform plan -var-file=prod.tfvars -out=plan.tfplan\nterraform apply plan.tfplan"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Copying folders per environment.",
+      "fix": "Put shared logic in modules; keep only inputs per environment."
+    },
+    {
+      "mistake": "Referencing modules by branch.",
+      "fix": "Use version constraints or git tags, and commit the lock file."
+    },
+    {
+      "mistake": "Exposing every attribute as a variable.",
+      "fix": "Offer only the inputs callers need; keep sensible defaults inside."
+    },
+    {
+      "mistake": "Putting secrets in .tfvars committed to git.",
+      "fix": "Mark variables sensitive and pass values from a secret store or CI secrets."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A plan suddenly wants to replace many resources after terraform init.",
+      "cause": "A module or provider version changed.",
+      "check": "terraform init output and git diff of the lock file and module versions.",
+      "fix": "Pin to the previous version, then upgrade deliberately with a reviewed plan, using moved blocks if addresses changed."
+    },
+    {
+      "symptom": "Error: No value for required variable.",
+      "cause": "The variable has no default and no value was passed.",
+      "check": "Which -var-file was used and whether it sets that variable.",
+      "fix": "Add it to the environment's tfvars or give the variable a default."
+    },
+    {
+      "symptom": "Refactoring into a module destroys and recreates resources.",
+      "cause": "Resource addresses changed, so Terraform thinks old ones are gone.",
+      "check": "The plan shows destroy of aws_x.y and create of module.m.aws_x.y.",
+      "fix": "Add moved blocks (or terraform state mv) so state follows the new addresses."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform teams publish approved modules in a private registry; application teams call them with their own variables. Pull requests show the plan for every environment affected.",
+      "QA engineers benefit when test environments are created from the same modules as production, with only variables changed, so environment differences stop causing \"works in staging\" bugs."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a Terraform module?",
+      "answer": "A reusable folder of Terraform configuration with inputs (variables) and outputs, called from other configurations with a module block."
+    },
+    {
+      "question": "How do you manage several environments?",
+      "answer": "Separate root configurations or workspaces with separate state, calling the same modules with environment-specific tfvars."
+    },
+    {
+      "question": "Why pin module and provider versions?",
+      "answer": "So plans are reproducible and upgrades happen deliberately, not when a new release appears."
+    },
+    {
+      "question": "What are locals for?",
+      "answer": "Naming computed values used several times, such as tags or derived CIDRs, to avoid repetition."
+    },
+    {
+      "question": "How do you refactor resources into a module without recreating them?",
+      "answer": "Use moved blocks or terraform state mv so state maps old addresses to the new module addresses."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tm-tfvars",
+      "prompt": "Where do per-environment values usually go?",
+      "options": [
+        "A .tfvars file",
+        "The lock file",
+        "The state file",
+        "The provider binary"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Variable files hold inputs per environment."
+    },
+    {
+      "id": "tm-out",
+      "prompt": "How does one module pass a subnet ID to another?",
+      "options": [
+        "Through an output",
+        "Through a comment",
+        "By hard-coding it",
+        "Through the lock file"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "module.network.private_subnet_ids, for example."
+    },
+    {
+      "id": "tm-pin",
+      "prompt": "Which module reference is safest for production?",
+      "options": [
+        "A pinned version",
+        "The main branch",
+        "A local copy edited",
+        "The latest tag always"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Upgrades happen only when you change it."
+    },
+    {
+      "id": "tm-moved",
+      "prompt": "Refactoring into a module, how do you avoid recreation?",
+      "options": [
+        "Add moved blocks",
+        "Delete the state file",
+        "Rename the provider",
+        "Run apply twice"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "moved tells Terraform the resource only changed address."
+    },
+    {
+      "id": "tm-secret",
+      "prompt": "How should a database password variable be handled?",
+      "options": [
+        "sensitive, from a secret store",
+        "Default value in the module",
+        "Committed in prod.tfvars",
+        "Written in an output"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Keep secrets out of git and redacted in output."
+    }
+  ],
+  "assignment": {
+    "task": "Turn copied environments into a module.",
+    "steps": [
+      "Write a small configuration (for example a bucket with tags and a lifecycle rule) and copy it into dev and prod folders.",
+      "Extract a module with typed, validated variables and an output.",
+      "Call it from both environments with tfvars files and use moved blocks so the plan shows no changes.",
+      "Pin the module version and run terraform validate and plan in CI.",
+      "Make one change in the module and show it applies to both environments."
+    ],
+    "doneWhen": [
+      "Both environments plan with no changes after refactoring.",
+      "A module change shows up in both plans."
+    ]
+  },
+  "summary": [
+    "Modules package infrastructure patterns: inputs, resources, outputs.",
+    "Variables with types and validation; values per environment in tfvars.",
+    "Locals remove repetition; outputs connect modules.",
+    "Pin versions and use moved blocks when refactoring."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each environment adds a fixed 12 lines when using a module.",
+      "reality": "Real environments differ in more than variables, and some differences belong in separate modules or feature flags."
+    },
+    {
+      "simplified": "A breaking release always changes 14 resources.",
+      "reality": "Impact depends on the change; read the release notes and plan in every environment."
+    }
+  ],
+  "references": [
+    {
+      "title": "Terraform: Modules overview",
+      "url": "https://developer.hashicorp.com/terraform/language/modules"
+    },
+    {
+      "title": "Terraform: Input variables",
+      "url": "https://developer.hashicorp.com/terraform/language/values/variables"
+    },
+    {
+      "title": "Terraform: Refactoring with moved blocks",
+      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+    }
+  ],
+  "strings": {
+    "exp.style": "How environments are defined",
+    "exp.style.copy": "Copy the folder per environment",
+    "exp.style.module": "One module, a .tfvars file per environment",
+    "exp.envs": "Environments",
+    "exp.status.reusable": "Reusable: one definition, small per-environment inputs.",
+    "exp.status.manageable": "Manageable for now, but each fix is made more than once.",
+    "exp.status.duplicated": "Duplicated: every fix must be copied, and environments drift apart.",
+    "exp.m.lines": "Lines of Terraform",
+    "exp.m.fix": "Places to change for one fix",
+    "break.source": "Module source in production",
+    "break.source.branch": "git::...?ref=main",
+    "break.source.range": "version = \"~> 1.4\"",
+    "break.source.exact": "version = \"1.4.2\"",
+    "break.status.surprise": "Surprise: the next plan picks up v2.0.0 and wants to replace 14 resources.",
+    "break.status.controlled": "Controlled: patch and minor updates only; v2 needs a deliberate change.",
+    "break.status.locked": "Locked: exactly the reviewed version, updated on purpose.",
+    "break.m.changes": "Unexpected changes in the next plan",
+    "node.root": "Root config",
+    "note.root": "envs/prod",
+    "node.tfvars": "prod.tfvars",
+    "note.tfvars": "inputs",
+    "node.mod": "network module",
+    "note.mod": "v1.4.2",
+    "node.cloud": "Cloud resources",
+    "note.cloud": "VPC, subnets, NAT",
+    "step.inputs": "The production root configuration reads its values from prod.tfvars: CIDR, zones and instance sizes.",
+    "why.inputs": "Variables separate what differs between environments from what stays the same.",
+    "n.inputs.tfvars": "cidr = 10.20.0.0/16",
+    "p.inputs.0": "var.cidr",
+    "step.call": "It calls the network module, pinned to version 1.4.2, passing those variables as inputs.",
+    "why.call": "A module is a function for infrastructure: inputs in, resources and outputs out.",
+    "n.call.mod": "source + version",
+    "p.call.0": "cidr, azs",
+    "step.create": "The module creates the VPC, subnets and NAT gateways. Locals inside compute subnet ranges from the CIDR.",
+    "why.create": "Logic lives once in the module, tested and reviewed.",
+    "n.create.cloud": "planned: 9 to add",
+    "p.create.0": "create",
+    "step.outputs": "The module returns outputs such as private subnet IDs, which the root passes to the database and cluster modules.",
+    "why.outputs": "Outputs connect modules without hard-coding IDs.",
+    "n.outputs.root": "module.network.private_subnet_ids",
+    "p.outputs.0": "outputs",
+    "b.node.cook": "Cook",
+    "b.note.cook": "in each kitchen",
+    "b.node.card": "Recipe card",
+    "b.note.card": "written once",
+    "b.node.amounts": "Quantities",
+    "b.note.amounts": "per kitchen",
+    "b.node.dish": "Finished dish",
+    "b.note.dish": "same every time",
+    "b.step.s0": "Each kitchen uses the same recipe card instead of writing its own.",
+    "b.why.s0": "Write it once, use it everywhere.",
+    "b.n.s0.card": "one recipe",
+    "b.step.s1": "Each kitchen fills in its own quantities: small for the café, large for the canteen.",
+    "b.why.s1": "Variables change what differs.",
+    "b.n.s1.amounts": "serves 200",
+    "b.step.s2": "Following the card with those quantities makes the same dish at the right size.",
+    "b.why.s2": "Same structure, different scale.",
+    "b.n.s2.dish": "consistent",
+    "b.step.s3": "When the recipe is improved, the card gets a new edition number, and kitchens switch when they are ready.",
+    "b.why.s3": "Versions stop surprise changes.",
+    "b.n.s3.dish": "edition 1.4",
+    "b.intro": "A recipe card used in three kitchens: same recipe, different quantities."
+  }
+}
