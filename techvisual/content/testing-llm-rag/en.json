@@ -1,0 +1,342 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Testing LLM and RAG applications",
+  "metaDescription": "How to test applications built on language models: golden datasets, deterministic checks, retrieval metrics, LLM-as-judge, handling non-determinism, prompt-injection suites and quality gates in CI.",
+  "objectives": [
+    "Build a golden dataset of questions with expected facts and sources for an LLM or RAG feature.",
+    "Combine layers of checks: deterministic (schema, citations), retrieval metrics, LLM-as-judge and adversarial suites.",
+    "Handle non-determinism with low temperature, repeated runs and thresholds instead of exact string matching.",
+    "Gate releases in CI on quality metrics compared with a baseline."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A support assistant passes its demo. A week later, a document re-index silently fails, the assistant answers from last quarter's policy, and nobody notices for days: the existing tests only checked that the endpoint returned 200.",
+      "Another team writes assertions like expect(answer).toBe(\"You can return items within 30 days.\"). The tests fail on every run because the model phrases things differently each time, so the team starts ignoring red builds, and a real regression slips through."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Marking an open-book exam is not checking the answers word for word. The marker has a list of facts each answer must contain and checks the student quoted the right pages of the book.",
+      "Some questions are marked twice by different teachers, some trick questions check the student does not make things up, and the results are compared with last term's to see whether things are getting better or worse."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Start with a golden dataset: realistic questions (from logs where possible, with personal data removed), the facts a good answer must contain, the documents that should be retrieved, and cases where the right answer is \"I don't know\". 50 to 200 cases catch most regressions; grow the set from every production bug.",
+      "Test in layers. Deterministic checks are cheap and exact: valid JSON against a schema, required fields, citations that point to real documents, length limits, no forbidden content. Retrieval checks measure the search step on its own: recall@k (did the expected document appear in the top k?) and precision. Generation checks score the answer: required facts present, faithfulness to the retrieved context, and relevance, often with an LLM-as-judge using a written rubric, calibrated against human labels.",
+      "Models are non-deterministic, so a single run is weak evidence. Use temperature 0 where the product allows, assert on properties instead of exact text, run important cases several times and use majority or average scores, and compare aggregate metrics with thresholds (\"faithfulness at least 0.9\") rather than single answers. Pin model versions in tests, because a provider update changes behaviour.",
+      "Add adversarial suites: prompt injection (in the question and inside retrieved documents), requests outside policy, and attempts to leak the system prompt or personal data. Run the suite in CI on every change to prompts, models, retrieval settings or the index, store results per run, and fail the build when metrics drop below the baseline by more than an agreed margin. Keep monitoring in production too: sampled answers, user feedback and drift in retrieval scores."
+    ]
+  },
+  "experiment": {
+    "intro": "A correct RAG app is tested with 200 test cases on every CI run. Choose the model temperature and how many times each case runs (passing on a majority), and see how many tests fail by chance."
+  },
+  "breakIt": {
+    "intro": "A change introduces one regression. Choose the regression and the single check your pipeline runs, and see whether the build catches it."
+  },
+  "config": {
+    "intro": "A golden test case, layered checks in pytest and a CI quality gate.",
+    "examples": [
+      {
+        "title": "A golden test case (JSONL)",
+        "language": "json",
+        "explanation": "Each case names the facts a correct answer must contain and the documents retrieval should find, not an exact answer string.",
+        "code": "{\"id\": \"returns-01\",\n \"question\": \"How long do I have to return shoes?\",\n \"must_contain\": [\"30 days\", \"unworn\"],\n \"expected_sources\": [\"policies/returns-2026.md\"],\n \"must_not_contain\": [\"60 days\"],\n \"tags\": [\"returns\", \"policy\"]}"
+      },
+      {
+        "title": "Layered checks (pytest)",
+        "language": "python",
+        "explanation": "Schema and citation checks are exact; recall is measured on retrieval alone; the judge scores faithfulness with a rubric, over three runs.",
+        "code": "import json, pytest\nfrom app import answer, retrieve\nfrom evals import judge_faithfulness, load_cases\n\nCASES = load_cases('golden.jsonl')\n\n@pytest.mark.parametrize('case', CASES, ids=lambda c: c['id'])\ndef test_case(case):\n    docs = retrieve(case['question'], k=5)\n    assert set(case['expected_sources']) <= {d.path for d in docs}   # recall@5\n\n    runs = [answer(case['question'], temperature=0) for _ in range(3)]\n    for out in runs:\n        data = json.loads(out)                                        # valid JSON\n        assert all(s in {d.path for d in docs} for s in data['sources'])\n    scores = [judge_faithfulness(r, docs) for r in runs]\n    assert sum(scores) / len(scores) >= 0.9"
+      },
+      {
+        "title": "Quality gate in CI (GitHub Actions)",
+        "language": "yaml",
+        "explanation": "The eval job runs when prompts, retrieval code or the index change and fails if metrics fall below the stored baseline.",
+        "code": "name: llm-evals\non:\n  pull_request:\n    paths: ['prompts/**', 'retrieval/**', 'index/**', 'evals/**']\njobs:\n  evals:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt\n      - run: python -m evals.run --cases evals/golden.jsonl --out results.json\n      - run: python -m evals.compare results.json evals/baseline.json --max-drop 0.03"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Asserting exact answer strings.",
+      "fix": "Check required facts, sources, structure and judged scores, with thresholds."
+    },
+    {
+      "mistake": "Testing only the final answer.",
+      "fix": "Measure retrieval separately so you know whether search or generation broke."
+    },
+    {
+      "mistake": "Trusting an LLM judge without checking it.",
+      "fix": "Calibrate the judge on human-labelled examples and re-check when you change its model or rubric."
+    },
+    {
+      "mistake": "Running evals only before launch.",
+      "fix": "Run them on every change to prompts, models, retrieval or the index, and monitor production."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "LLM tests fail randomly on unchanged code.",
+      "cause": "Single runs at non-zero temperature, or exact-match assertions.",
+      "check": "Rerun the failing case ten times and count passes; look at how the assertion compares text.",
+      "fix": "Lower temperature, assert on properties, and use repeated runs with a majority or average."
+    },
+    {
+      "symptom": "Answers got worse but every test is green.",
+      "cause": "The tests check only status codes or format, not content or retrieval.",
+      "check": "Do the tests measure recall, required facts or faithfulness?",
+      "fix": "Add golden cases with expected facts and sources, and a judged faithfulness score."
+    },
+    {
+      "symptom": "Quality dropped after a model provider update.",
+      "cause": "Model behaviour changed under an unpinned model alias.",
+      "check": "Compare the model version in recent eval runs with the baseline.",
+      "fix": "Pin model versions, and rerun evals before switching to a new version."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "AI engineers and QA engineers working on LLM features build and maintain eval datasets, judges and CI gates. Many teams now treat evals as the main test suite for AI features, alongside normal API and UI tests.",
+      "Product managers and domain experts help write golden cases and review judge rubrics, because they know what a good answer looks like. Production feedback and incidents feed new cases back into the set."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How do you test an LLM feature when the output changes every run?",
+      "answer": "Test properties instead of exact text: schema, required facts, sources and judged scores. Use low temperature, run important cases several times with a majority or average, and compare aggregate metrics with thresholds."
+    },
+    {
+      "question": "How do you test a RAG system?",
+      "answer": "Separately test retrieval (recall@k against expected documents, precision) and generation (faithfulness to retrieved context, required facts, refusing when the answer is not in the documents), plus end-to-end golden cases and injection tests."
+    },
+    {
+      "question": "What is LLM-as-judge and what are its risks?",
+      "answer": "Another model scores answers against a rubric. It scales well but can be biased (towards longer answers or its own style) and inconsistent, so calibrate it on human-labelled examples and keep the rubric specific."
+    },
+    {
+      "question": "What goes in a golden dataset?",
+      "answer": "Realistic questions, the facts a correct answer must contain, expected source documents, edge cases, out-of-scope questions where the right answer is a refusal, and every bug found in production."
+    },
+    {
+      "question": "How do you stop quality regressions reaching production?",
+      "answer": "Run the eval suite in CI whenever prompts, models, retrieval or the index change, compare results with a stored baseline, fail the build when metrics drop beyond an agreed margin, and monitor sampled production answers."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "llmt-exact",
+      "prompt": "Why are exact-match assertions a poor fit for LLM answers?",
+      "options": [
+        "Correct answers vary in wording",
+        "Exact matching is too slow",
+        "LLMs never repeat words",
+        "Test frameworks forbid it"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The same correct answer can be phrased many ways, so exact checks fail on harmless rewording."
+    },
+    {
+      "id": "llmt-recall",
+      "prompt": "After a re-index, answers use last quarter's policy. Which check catches this best?",
+      "options": [
+        "Recall@k on expected sources",
+        "JSON schema validation",
+        "Response time under 2 s",
+        "HTTP status code is 200"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Retrieval no longer returns the expected current document, which recall@k detects directly."
+    },
+    {
+      "id": "llmt-flaky",
+      "prompt": "A correct app passes a case 80% of the time per run. How do you make the test reliable?",
+      "options": [
+        "Several runs, pass on majority",
+        "Run it once, retry on failure",
+        "Delete the flaky test case",
+        "Raise the model temperature"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With several runs the chance a majority fails is much lower than for a single run."
+    },
+    {
+      "id": "llmt-judge",
+      "prompt": "What should you do before trusting an LLM judge's scores?",
+      "options": [
+        "Compare it with human labels",
+        "Use the biggest model you can",
+        "Ask it to explain itself once",
+        "Nothing, judges are objective"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Calibration against human-labelled examples shows whether the judge agrees with people."
+    },
+    {
+      "id": "llmt-when",
+      "prompt": "When should the eval suite run?",
+      "options": [
+        "On prompt, model or index changes",
+        "Only once, before launch",
+        "Only after customer complaints",
+        "Once a year at audit time"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Any of these changes can alter quality, so the gate must run whenever they change."
+    }
+  ],
+  "assignment": {
+    "task": "Build a small eval suite for a RAG question-answering app and gate it in CI.",
+    "steps": [
+      "Write 30 golden cases for a document set you know, with required facts and expected sources, including 5 that should be refused.",
+      "Measure recall@5 for retrieval alone and record the baseline.",
+      "Add checks for JSON format and valid citations, and an LLM-judged faithfulness score with a written rubric.",
+      "Run each case 3 times at temperature 0 and at 0.8, and compare how often tests fail.",
+      "Break something on purpose (remove a document from the index) and confirm your gate fails."
+    ],
+    "doneWhen": [
+      "The suite is stable on an unchanged app (no failures across three full runs).",
+      "Removing a document makes the gate fail with a clear message about which metric dropped."
+    ]
+  },
+  "summary": [
+    "Golden datasets hold questions, required facts and expected sources, not exact answers.",
+    "Layer checks: deterministic, retrieval metrics, judged quality and adversarial suites.",
+    "Handle non-determinism with low temperature, repeated runs and thresholds.",
+    "Gate every prompt, model, retrieval or index change against a baseline in CI."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A correct app passes a run with probability 0.95 − 0.25 × temperature, the same for every case.",
+      "reality": "Pass rates vary per case and model; some cases are always stable, others need rubric changes rather than more runs."
+    },
+    {
+      "simplified": "Each check catches exactly one kind of regression.",
+      "reality": "Checks overlap: a judge may notice some stale answers, and an injection can also break JSON. Layering is what gives good coverage."
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenAI Cookbook: Getting started with evals",
+      "url": "https://cookbook.openai.com/examples/evaluation/getting_started_with_openai_evals"
+    },
+    {
+      "title": "Anthropic documentation: Define success criteria and build evaluations",
+      "url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Ragas documentation: Metrics",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/"
+    },
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "strings": {
+    "exp.temp": "Model temperature",
+    "exp.runs": "Runs per test case",
+    "exp.runs.1": "1",
+    "exp.runs.3": "3",
+    "exp.runs.5": "5",
+    "exp.runs.9": "9",
+    "exp.status.stable": "Stable: chance failures are rare, so a red build means something.",
+    "exp.status.noisy": "Noisy: a few chance failures per run.",
+    "exp.status.flaky": "Flaky: many tests fail by chance and the team learns to ignore red builds.",
+    "exp.m.single": "One run passes",
+    "exp.m.suite": "Chance failures per CI run",
+    "exp.m.calls": "Model calls per CI run",
+    "break.bug": "Regression introduced",
+    "break.bug.staleIndex": "Index not refreshed: old policy retrieved",
+    "break.bug.brokenJson": "Prompt edit breaks the JSON format",
+    "break.bug.hallucination": "Answers add facts not in the sources",
+    "break.bug.injection": "Document text can override instructions",
+    "break.check": "The pipeline runs",
+    "break.check.exactMatch": "Exact match on answer text",
+    "break.check.schema": "JSON schema validation",
+    "break.check.recall": "Recall@5 on expected sources",
+    "break.check.judge": "LLM judge: faithfulness",
+    "break.check.injectionSuite": "Prompt-injection suite",
+    "break.status.caught": "Caught: the build fails and the regression never ships.",
+    "break.status.missed": "Missed: this check cannot see this kind of regression.",
+    "break.status.noisy": "Fails all the time anyway, so nobody can tell this failure from noise.",
+    "break.m.caught": "Regression caught",
+    "break.yes": "Yes",
+    "break.no": "No",
+    "node.dataset": "Golden dataset",
+    "node.app": "RAG app",
+    "node.checks": "Checks",
+    "node.judge": "LLM judge",
+    "node.ci": "CI quality gate",
+    "note.dataset": "questions + facts",
+    "note.app": "retrieve + answer",
+    "note.checks": "schema, recall",
+    "note.judge": "rubric scoring",
+    "note.ci": "vs baseline",
+    "note.cases": "120 cases",
+    "note.records": "answers, sources",
+    "note.recall71": "recall@5 0.71",
+    "note.scores": "faithful 0.94",
+    "note.blocked": "merge blocked",
+    "note.recall93": "recall@5 0.93",
+    "note.passed": "passed",
+    "state.failed": "failed",
+    "packet.questions": "questions",
+    "packet.outputs": "answers + sources",
+    "packet.sample": "answers",
+    "packet.score": "scores",
+    "packet.belowBaseline": "recall dropped",
+    "packet.pass": "all above baseline",
+    "step.golden": "The golden dataset holds 120 questions, each with required facts, expected source documents and some that must be refused.",
+    "why.golden": "Tests check what an answer must contain, not its exact words.",
+    "step.run": "CI runs every question through the RAG app and records the retrieved documents and the answers.",
+    "why.run": "Recording retrieval separately shows whether search or generation broke.",
+    "step.deterministic": "Cheap exact checks run first: valid JSON, citations to real documents, and recall@5. Recall has fallen to 0.71.",
+    "why.deterministic": "Exact checks are fast and never flaky.",
+    "step.judge": "An LLM judge scores a sample of answers for faithfulness with a written rubric. Answers are faithful to what was retrieved.",
+    "why.judge": "A judge scales human-style review, but here it cannot see that the sources were outdated.",
+    "step.gate": "The gate compares with the baseline: recall dropped from 0.93 to 0.71, beyond the allowed margin. The merge is blocked.",
+    "why.gate": "Comparing with a baseline turns quality into a clear pass or fail.",
+    "step.fixed": "The index refresh is fixed, recall is back at 0.93 and every metric is above baseline. The gate passes.",
+    "why.fixed": "The same suite confirms the fix and guards against the next regression.",
+    "b.intro": "Marking an open-book exam fairly, every term.",
+    "b.node.paper": "Exam paper",
+    "b.node.student": "Student",
+    "b.node.marker": "Marking checklist",
+    "b.node.second": "Second marker",
+    "b.node.report": "Report card",
+    "b.n0": "the questions",
+    "b.n1": "uses the book",
+    "b.n2": "facts to look for",
+    "b.n3": "checks the marking",
+    "b.n4": "compared with last term",
+    "b.n5": "includes trick questions",
+    "b.n6": "facts and page numbers",
+    "b.n7": "agrees with marks",
+    "b.n8": "better or worse?",
+    "b.step.0": "The teacher writes questions, including a few trick ones where the answer is not in the book.",
+    "b.why.0": "Test cases should cover hard and tricky questions, not just easy ones.",
+    "b.step.1": "The student answers, using the open book.",
+    "b.why.1": "Like a RAG app looking things up before answering.",
+    "b.step.2": "The marker checks each answer has the key facts and quotes the right pages, whatever the wording.",
+    "b.why.2": "Check what matters, not the exact words.",
+    "b.step.3": "A second marker checks a sample, to make sure the marking is fair.",
+    "b.why.3": "Like checking an automatic judge against people.",
+    "b.step.4": "Results go on the report card next to last term's, so a drop is noticed straight away.",
+    "b.why.4": "Comparing with a baseline catches things getting worse."
+  }
+}

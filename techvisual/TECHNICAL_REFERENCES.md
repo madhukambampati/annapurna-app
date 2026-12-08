@@ -408,6 +408,34 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [man7.org: ss(8)](https://man7.org/linux/man-pages/man8/ss.8.html)
 - [Cloudflare learning: What is DNS TTL?](https://www.cloudflare.com/learning/cdn/glossary/time-to-live-ttl/)
 
+### Defect lifecycle and bug reports (reviewed 2026-12-08)
+
+- [ISTQB Glossary: defect, severity, priority](https://glossary.istqb.org/)
+- [GitHub Docs: Syntax for issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms)
+- [Atlassian: Jira workflows explained](https://www.atlassian.com/software/jira/guides/workflows/overview)
+- [Mozilla: Bug writing guidelines](https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html)
+
+### Testing LLM and RAG applications (reviewed 2026-12-08)
+
+- [OpenAI Cookbook: Getting started with evals](https://cookbook.openai.com/examples/evaluation/getting_started_with_openai_evals)
+- [Anthropic documentation: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests)
+- [Ragas documentation: Metrics](https://docs.ragas.io/en/stable/concepts/metrics/)
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
+
+### Authentication: API keys, OAuth and JWT (reviewed 2026-12-08)
+
+- [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749)
+- [RFC 7636: Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636)
+- [RFC 8725: JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
+- [OWASP: REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+
+### REST vs GraphQL vs gRPC (reviewed 2026-12-08)
+
+- [GraphQL: Learn (queries, schemas, best practices)](https://graphql.org/learn/)
+- [gRPC: Introduction to gRPC](https://grpc.io/docs/what-is-grpc/introduction/)
+- [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
+- [GraphQL DataLoader (GitHub)](https://github.com/graphql/dataloader)
+
 ## Comparisons
 
 ### Containers vs virtual machines

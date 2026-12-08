@@ -97,6 +97,22 @@ import * as networkTroubleshooting from '../src/lessons/network-troubleshooting/
 import { beginner as networkTroubleshootingBeginner } from '../src/lessons/network-troubleshooting/beginner';
 import { diagram as networkTroubleshootingDiagram } from '../src/lessons/network-troubleshooting/diagram';
 import networkTroubleshootingEn from '../content/network-troubleshooting/en.json' with { type: 'json' };
+import * as defectLifecycle from '../src/lessons/defect-lifecycle/sim';
+import { beginner as defectLifecycleBeginner } from '../src/lessons/defect-lifecycle/beginner';
+import { diagram as defectLifecycleDiagram } from '../src/lessons/defect-lifecycle/diagram';
+import defectLifecycleEn from '../content/defect-lifecycle/en.json' with { type: 'json' };
+import * as testingLlmRag from '../src/lessons/testing-llm-rag/sim';
+import { beginner as testingLlmRagBeginner } from '../src/lessons/testing-llm-rag/beginner';
+import { diagram as testingLlmRagDiagram } from '../src/lessons/testing-llm-rag/diagram';
+import testingLlmRagEn from '../content/testing-llm-rag/en.json' with { type: 'json' };
+import * as apiAuth from '../src/lessons/api-auth/sim';
+import { beginner as apiAuthBeginner } from '../src/lessons/api-auth/beginner';
+import { diagram as apiAuthDiagram } from '../src/lessons/api-auth/diagram';
+import apiAuthEn from '../content/api-auth/en.json' with { type: 'json' };
+import * as restGraphqlGrpc from '../src/lessons/rest-graphql-grpc/sim';
+import { beginner as restGraphqlGrpcBeginner } from '../src/lessons/rest-graphql-grpc/beginner';
+import { diagram as restGraphqlGrpcDiagram } from '../src/lessons/rest-graphql-grpc/diagram';
+import restGraphqlGrpcEn from '../content/rest-graphql-grpc/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -246,4 +262,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'tls-https', content: tlsHttpsEn, diagram: tlsHttpsDiagram, beginner: tlsHttpsBeginner, panels: [tlsHttps.EXPERIMENT, tlsHttps.BREAK_IT] },
   { id: 'reverse-proxy-nat', content: reverseProxyNatEn, diagram: reverseProxyNatDiagram, beginner: reverseProxyNatBeginner, panels: [reverseProxyNat.EXPERIMENT, reverseProxyNat.BREAK_IT] },
   { id: 'network-troubleshooting', content: networkTroubleshootingEn, diagram: networkTroubleshootingDiagram, beginner: networkTroubleshootingBeginner, panels: [networkTroubleshooting.EXPERIMENT, networkTroubleshooting.BREAK_IT] },
+  { id: 'defect-lifecycle', content: defectLifecycleEn, diagram: defectLifecycleDiagram, beginner: defectLifecycleBeginner, panels: [defectLifecycle.EXPERIMENT, defectLifecycle.BREAK_IT] },
+  { id: 'testing-llm-rag', content: testingLlmRagEn, diagram: testingLlmRagDiagram, beginner: testingLlmRagBeginner, panels: [testingLlmRag.EXPERIMENT, testingLlmRag.BREAK_IT] },
+  { id: 'api-auth', content: apiAuthEn, diagram: apiAuthDiagram, beginner: apiAuthBeginner, panels: [apiAuth.EXPERIMENT, apiAuth.BREAK_IT] },
+  { id: 'rest-graphql-grpc', content: restGraphqlGrpcEn, diagram: restGraphqlGrpcDiagram, beginner: restGraphqlGrpcBeginner, panels: [restGraphqlGrpc.EXPERIMENT, restGraphqlGrpc.BREAK_IT] },
 ];

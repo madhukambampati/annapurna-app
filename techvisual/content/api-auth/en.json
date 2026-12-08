@@ -1,0 +1,336 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Authentication: API keys, OAuth and JWT",
+  "metaDescription": "How APIs know who is calling: API keys, OAuth 2.0 with the authorization code flow and PKCE, access and refresh tokens, and how to validate a JWT's signature, expiry, audience and scopes.",
+  "objectives": [
+    "Choose between API keys, OAuth 2.0 and session cookies for a given kind of client.",
+    "Follow the OAuth authorization code flow with PKCE and explain each redirect and token.",
+    "Validate a JWT properly: signature with the issuer's key, expiry, issuer, audience and scopes.",
+    "Pick token lifetimes and handle expiry, refresh and revocation."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team's API reads the user ID out of the JWT in each request without checking the signature, because \"the token comes from our login page\". An attacker edits the token's payload in their browser, changes \"sub\" to another user's ID and reads that user's orders.",
+      "Another service issues access tokens valid for 30 days. When a laptop is stolen, there is no way to cut off the tokens stored on it until they expire a month later."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "At a hotel, you show your ID at reception once and get a key card for room 12 that works until checkout. The door does not phone reception each time; it reads the card and checks it is genuine, for this room and not expired.",
+      "When the card stops working at checkout you go back to reception for a new one. A card that worked for a month would be a problem if you lost it on day two."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Authentication answers \"who is calling?\"; authorisation answers \"what may they do?\". An API key is a long random secret that identifies a calling application or account. It is simple for server-to-server use, but it usually has broad permissions and no expiry, so store it in a secrets manager, send it only over HTTPS in a header, scope it narrowly and rotate it. Never put API keys in mobile apps or browser code.",
+      "OAuth 2.0 lets a user grant an application limited access without sharing their password. In the authorization code flow with PKCE, the app redirects the user to the authorization server with a code challenge; the user logs in and consents; the server redirects back with a short-lived code; the app exchanges the code plus the code verifier for an access token (and usually a refresh token). OpenID Connect adds an ID token that tells the app who logged in. For service-to-service calls, the client credentials flow gives a token to the service itself.",
+      "Access tokens are often JWTs: base64url-encoded header and claims (sub, iss, aud, exp, scope) plus a signature. Anyone can decode a JWT, so it must never hold secrets, and the API must verify it: check the signature with the issuer's public key (from its JWKS endpoint), allow only the expected algorithms (never \"none\"), and check exp, iss and aud, then the scopes or roles for the requested action. Unauthenticated requests get 401; authenticated but not allowed get 403.",
+      "Keep access tokens short-lived (minutes) because self-contained JWTs cannot easily be revoked; use refresh tokens, stored securely and rotated on use, to get new ones, and revoke refresh tokens on logout or compromise. In browsers, prefer HttpOnly, Secure, SameSite cookies or a backend-for-frontend over storing tokens in localStorage, where any injected script can read them."
+    ]
+  },
+  "experiment": {
+    "intro": "An API receives a JWT in the Authorization header. Choose the token it receives and whether the API fully validates it or only decodes the claims."
+  },
+  "breakIt": {
+    "intro": "Choose how long access tokens stay valid and how many users are active. A stolen token works until it expires; shorter tokens mean more refresh calls."
+  },
+  "config": {
+    "intro": "Calling an API with a key and a token, validating a JWT, and a client credentials request.",
+    "examples": [
+      {
+        "title": "API key and Bearer token requests",
+        "language": "bash",
+        "explanation": "Keys and tokens go in headers over HTTPS, never in the URL, where they end up in logs.",
+        "code": "# API key (server-to-server)\ncurl -H \"X-API-Key: $PAYMENTS_API_KEY\" https://api.example.com/v1/charges\n\n# OAuth access token\ncurl -H \"Authorization: Bearer $ACCESS_TOKEN\" https://api.example.com/v1/orders\n\n# client credentials: a service gets its own token\ncurl -X POST https://auth.example.com/oauth/token \\\n  -d grant_type=client_credentials -d scope=orders:read \\\n  -u \"$CLIENT_ID:$CLIENT_SECRET\""
+      },
+      {
+        "title": "Validate a JWT properly (Python, PyJWT)",
+        "language": "python",
+        "explanation": "The signature is checked with the issuer's published key, only RS256 is allowed, and expiry, issuer and audience are verified before the scope check.",
+        "code": "import jwt\nfrom jwt import PyJWKClient\n\njwks = PyJWKClient('https://auth.example.com/.well-known/jwks.json')\n\ndef authenticate(auth_header: str, needed_scope: str) -> dict:\n    token = auth_header.removeprefix('Bearer ')\n    key = jwks.get_signing_key_from_jwt(token).key\n    claims = jwt.decode(token, key, algorithms=['RS256'],\n                        audience='https://api.example.com',\n                        issuer='https://auth.example.com/')   # raises on bad signature or exp\n    if needed_scope not in claims.get('scope', '').split():\n        raise PermissionError('403: missing scope ' + needed_scope)\n    return claims\n\n# never: jwt.decode(token, options={'verify_signature': False})"
+      },
+      {
+        "title": "A decoded access token",
+        "language": "json",
+        "explanation": "The payload is readable by anyone; the signature, not secrecy, is what makes it trustworthy.",
+        "code": "{\n  \"iss\": \"https://auth.example.com/\",\n  \"sub\": \"user_8123\",\n  \"aud\": \"https://api.example.com\",\n  \"scope\": \"orders:read profile\",\n  \"iat\": 1796630400,\n  \"exp\": 1796631300\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Decoding a JWT without verifying its signature.",
+      "fix": "Verify with the issuer's key and an explicit list of allowed algorithms, then check exp, iss and aud."
+    },
+    {
+      "mistake": "Shipping API keys or client secrets in mobile or browser code.",
+      "fix": "Use OAuth with PKCE for public clients and keep secrets on servers."
+    },
+    {
+      "mistake": "Long-lived access tokens with no revocation.",
+      "fix": "Short access tokens plus rotating refresh tokens that can be revoked."
+    },
+    {
+      "mistake": "Returning 401 for a user who is logged in but not allowed.",
+      "fix": "401 means not authenticated; 403 means authenticated but not permitted."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Every call returns 401 after working for a while.",
+      "cause": "The access token expired and the client does not refresh it.",
+      "check": "Decode the token (jwt.io or a local tool) and compare exp with the current time.",
+      "fix": "Refresh before expiry or on the first 401, then retry once."
+    },
+    {
+      "symptom": "401 \"invalid audience\" from one API but not another.",
+      "cause": "The token was issued for a different API (aud claim).",
+      "check": "Compare the aud claim with the API's expected audience.",
+      "fix": "Request the token with the right audience or resource parameter."
+    },
+    {
+      "symptom": "Signature verification fails after the identity provider rotated keys.",
+      "cause": "The API cached an old public key.",
+      "check": "Compare the token header's kid with the keys the API has loaded.",
+      "fix": "Load keys from the JWKS endpoint and refresh when an unknown kid appears."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers implement token validation and scope checks; platform and security teams run identity providers (Auth0, Okta, Entra ID, Keycloak, Cognito) and set token policies. Mistakes here are among the most common serious security findings.",
+      "QA engineers test authentication on every API: missing, expired, tampered and wrong-audience tokens, tokens with too few scopes, one user's token used on another user's data, and correct 401 and 403 responses."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Authentication vs authorisation?",
+      "answer": "Authentication proves who the caller is; authorisation decides what that caller may do. 401 means not authenticated; 403 means authenticated but not allowed."
+    },
+    {
+      "question": "When would you use an API key instead of OAuth?",
+      "answer": "For simple server-to-server access to your own API where a secret can be stored safely. For users granting access to third-party apps, or for public clients, use OAuth."
+    },
+    {
+      "question": "Explain the authorization code flow with PKCE.",
+      "answer": "The app sends the user to the authorization server with a code challenge; the user logs in and consents; the server redirects back with a code; the app exchanges the code plus the verifier for tokens. PKCE stops a stolen code being used by someone else."
+    },
+    {
+      "question": "How should an API validate a JWT?",
+      "answer": "Verify the signature with the issuer's public key from its JWKS endpoint, allow only expected algorithms, check exp, iss and aud, then check scopes or roles for the action."
+    },
+    {
+      "question": "Why keep access tokens short-lived?",
+      "answer": "A self-contained JWT stays valid until it expires even if stolen or the user logs out. Short lifetimes limit the damage; refresh tokens, which can be revoked, keep users logged in."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "auth-decode",
+      "prompt": "Can anyone read the claims in a JWT?",
+      "options": [
+        "Yes, they are only base64url",
+        "No, they are encrypted",
+        "Only the issuer can read them",
+        "Only with the refresh token"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Standard signed JWTs are encoded, not encrypted; never put secrets in them."
+    },
+    {
+      "id": "auth-tamper",
+      "prompt": "A user edits \"sub\" in their JWT. What stops this at a correct API?",
+      "options": [
+        "Signature check fails",
+        "The exp claim changes",
+        "HTTPS rejects the token",
+        "The browser blocks edits"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Changing the payload invalidates the signature, which the API verifies with the issuer's key."
+    },
+    {
+      "id": "auth-403",
+      "prompt": "A valid token lacks the orders:write scope. What should the API return?",
+      "options": [
+        "403 Forbidden",
+        "401 Unauthorized",
+        "404 Not Found",
+        "500 Server Error"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The caller is authenticated but not permitted to do this."
+    },
+    {
+      "id": "auth-pkce",
+      "prompt": "What does PKCE protect in the authorization code flow?",
+      "options": [
+        "A stolen authorization code",
+        "The user's password at rest",
+        "The API's database",
+        "The JWT's signature key"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only the app holding the code verifier can exchange the code for tokens."
+    },
+    {
+      "id": "auth-mobile",
+      "prompt": "Where should a mobile app keep a third-party API secret key?",
+      "options": [
+        "Nowhere: call via your server",
+        "In the app's source code",
+        "In local storage on the phone",
+        "In the app's settings screen"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Anything shipped in an app can be extracted; keep secrets on a server you control."
+    }
+  ],
+  "assignment": {
+    "task": "Secure a small API with JWTs and test it like an attacker.",
+    "steps": [
+      "Create a free developer tenant in an identity provider (or run Keycloak locally) and register an API and a client.",
+      "Get a token with client credentials and decode it; identify iss, aud, exp and scope.",
+      "Protect one endpoint: verify the signature with JWKS, check iss, aud and exp, and require a scope.",
+      "Send requests with no token, an expired token, a token with an edited payload and a token for another audience; record the status codes.",
+      "Write automated API tests for each case, expecting 401 or 403 as appropriate."
+    ],
+    "doneWhen": [
+      "Only a valid token with the right scope gets 200; every other case gets the correct 401 or 403.",
+      "Your tests run in CI and would fail if signature verification were turned off."
+    ]
+  },
+  "summary": [
+    "API keys identify applications; OAuth lets users grant limited access without passwords.",
+    "Authorization code flow with PKCE: redirect, consent, code, exchange for tokens.",
+    "Always verify a JWT's signature, algorithm, exp, iss, aud and scopes.",
+    "Short-lived access tokens plus revocable, rotating refresh tokens."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The only choices are full validation or decoding without any checks.",
+      "reality": "Real bugs are often partial: checking the signature but not the audience, accepting several algorithms, or trusting a kid header that points to an attacker's key."
+    },
+    {
+      "simplified": "Refresh traffic is users × 60 / lifetime per hour.",
+      "reality": "Clients refresh only while active, often a little before expiry, and identity providers rate-limit token endpoints."
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749"
+    },
+    {
+      "title": "RFC 7636: Proof Key for Code Exchange (PKCE)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7636"
+    },
+    {
+      "title": "RFC 8725: JSON Web Token Best Current Practices",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725"
+    },
+    {
+      "title": "OWASP: REST Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+    }
+  ],
+  "strings": {
+    "exp.token": "Token received",
+    "exp.token.valid": "Valid, for this API",
+    "exp.token.expired": "Expired an hour ago",
+    "exp.token.tampered": "Payload edited (sub changed)",
+    "exp.token.wrongAudience": "Valid, but for another API",
+    "exp.token.algNone": "alg: none, no signature",
+    "exp.mode": "The API",
+    "exp.mode.decodeOnly": "Only decodes the claims",
+    "exp.mode.full": "Verifies signature, exp and aud",
+    "exp.yes": "Yes",
+    "exp.no": "No",
+    "exp.status.accepted": "Valid token: request allowed.",
+    "exp.status.acceptedBad": "Accepted a token it should have rejected: anyone can forge access.",
+    "exp.status.rejected.expired": "Rejected with 401: the token has expired.",
+    "exp.status.rejected.tampered": "Rejected with 401: the signature does not match the edited payload.",
+    "exp.status.rejected.wrongAudience": "Rejected with 401: the token was issued for a different API.",
+    "exp.status.rejected.algNone": "Rejected with 401: unsigned tokens are not allowed.",
+    "exp.m.code": "HTTP status",
+    "exp.m.safe": "Correct decision",
+    "break.minutes": "Access token lifetime (minutes)",
+    "break.users": "Active users",
+    "break.status.short": "Short-lived: a stolen token is useful only for minutes.",
+    "break.status.medium": "A stolen token works for up to an hour.",
+    "break.status.long": "Long-lived: a stolen token works for many hours and cannot easily be revoked.",
+    "break.m.window": "Attacker's window (min)",
+    "break.m.refresh": "Refresh calls per hour",
+    "node.user": "User",
+    "node.auth": "Authorization server",
+    "node.app": "App",
+    "node.api": "Orders API",
+    "note.user": "has an account",
+    "note.auth": "login, tokens, JWKS",
+    "note.app": "public client",
+    "note.api": "needs orders:read",
+    "note.consent": "logs in, consents",
+    "note.tokens": "access + refresh",
+    "note.checks": "signature, exp, aud, scope",
+    "note.refreshing": "refreshing",
+    "state.expired": "token expired",
+    "packet.login": "Log in",
+    "packet.authorize": "/authorize + challenge",
+    "packet.code": "code",
+    "packet.codeVerifier": "code + verifier",
+    "packet.tokens": "tokens",
+    "packet.bearer": "Bearer JWT",
+    "packet.jwks": "public keys",
+    "packet.200": "200 orders",
+    "packet.401": "401",
+    "packet.refresh": "refresh token",
+    "step.redirect": "The user taps Log in. The app sends them to the authorization server with a PKCE code challenge and the scopes it wants.",
+    "why.redirect": "The user types their password only at the authorization server, never in the app.",
+    "step.code": "The user logs in and consents. The server redirects back to the app with a short-lived authorization code.",
+    "why.code": "The code alone is useless without the app's secret code verifier.",
+    "step.exchange": "The app exchanges the code and verifier for an access token (a JWT valid for 15 minutes) and a refresh token.",
+    "why.exchange": "PKCE proves the same app that started the login is finishing it.",
+    "step.call": "The app calls the Orders API with Authorization: Bearer and the access token.",
+    "why.call": "The token carries who the user is and what the app may do (scopes).",
+    "step.verify": "The API checks the signature with the server's public keys (JWKS, cached), then exp, aud and the orders:read scope. It returns 200.",
+    "why.verify": "The API trusts the token only after verifying it; decoding is not enough.",
+    "step.refresh": "Later the token has expired and the API returns 401. The app uses its refresh token to get a new access token and retries.",
+    "why.refresh": "Short access tokens limit damage; refresh tokens keep the user logged in and can be revoked.",
+    "b.intro": "A hotel key card: show ID once, then the card opens your door until checkout.",
+    "b.node.guest": "Guest",
+    "b.node.reception": "Reception",
+    "b.node.door": "Room 12 door",
+    "b.n0": "staying 2 nights",
+    "b.n1": "checks ID",
+    "b.n2": "card reader",
+    "b.n3": "ID checked",
+    "b.n4": "card: room 12, until Fri",
+    "b.n5": "card genuine: opens",
+    "b.n6": "card expired",
+    "b.n7": "new card",
+    "b.s1": "stays locked",
+    "b.step.0": "You show your ID at reception once.",
+    "b.why.0": "Like logging in at the authorization server.",
+    "b.step.1": "Reception gives you a key card for room 12, valid until checkout on Friday.",
+    "b.why.1": "The card is a token: it says what you may open and until when.",
+    "b.step.2": "The door reads the card, checks it is genuine and for this room, and opens. It does not phone reception.",
+    "b.why.2": "An API checks the token's signature and details itself.",
+    "b.step.3": "After checkout the card no longer opens the door.",
+    "b.why.3": "Tokens expire, so a lost card is only useful for a short time.",
+    "b.step.4": "Staying longer? Reception gives you a new card without checking your ID all over again.",
+    "b.why.4": "That is what a refresh token does."
+  }
+}

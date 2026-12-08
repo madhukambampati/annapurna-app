@@ -1,0 +1,327 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "REST vs GraphQL vs gRPC",
+  "metaDescription": "How REST, GraphQL and gRPC differ in round trips, payloads, contracts and caching, why GraphQL resolvers cause N+1 queries, and where gRPC fits between services.",
+  "objectives": [
+    "Describe how REST, GraphQL and gRPC model and transport an API call.",
+    "Estimate requests, round trips and payload size for a screen in each style.",
+    "Recognise the GraphQL N+1 resolver problem and fix it with batching.",
+    "Choose a style for public APIs, mobile and web front ends, and internal service-to-service calls."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A mobile order-history screen makes 12 REST calls: the user, their orders, then one per product. On a slow mobile network it takes over a second, and each response carries fields the screen never shows.",
+      "The team moves the screen to GraphQL. It now makes one request, but the database load rises sharply: for every order in the response, the product resolver runs its own query. And between the backend services, JSON over HTTP is adding latency that a binary protocol would avoid."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "In a food court, you queue at the burger counter, then the drinks counter, then the dessert counter, and each gives you a full set meal whether you want it or not. That is plain REST: one resource per counter.",
+      "In a restaurant, a waiter takes your whole order at once, exactly as you want it, and brings it together. That is GraphQL. Behind the scenes, the waiter talks to the kitchen over a fast, fixed-format intercom: that is gRPC between services."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "REST models resources as URLs and uses HTTP methods and status codes: GET /users/7, POST /orders. It is simple, works with every client, and GET responses can be cached by browsers, CDNs and proxies. The server decides the shape of each response, so clients often over-fetch (fields they do not need) or under-fetch (extra requests for related data). Includes, sparse fieldsets and purpose-built endpoints (\"backend for frontend\") reduce this. OpenAPI documents the contract.",
+      "GraphQL exposes one endpoint and a typed schema. The client sends a query describing exactly the fields and relations it wants and gets that shape back in one response, which suits varied front ends and mobile networks. Costs: HTTP caching is harder (mostly POSTs to one URL), errors come back in a 200 response with an errors array, and the server must guard against expensive queries with depth and cost limits. Each field has a resolver; naive resolvers cause N+1 database queries, which DataLoader-style batching fixes.",
+      "gRPC uses Protocol Buffers: services and messages are defined in .proto files, code is generated for each language, and calls run over HTTP/2 with compact binary messages. It supports streaming in both directions, deadlines and strong typing, which make it a common choice between internal services. Browsers cannot call it directly without a proxy (gRPC-Web), and binary payloads are harder to inspect by hand.",
+      "A common architecture combines them: REST for public and partner APIs, GraphQL or a backend-for-frontend for web and mobile screens, and gRPC (or REST) between internal services. Whatever the style, version the contract carefully, document it, and test it with contract tests."
+    ]
+  },
+  "experiment": {
+    "intro": "A phone screen shows a user, their recent orders and each order's product. Choose the API style, the number of orders and the network round-trip time."
+  },
+  "breakIt": {
+    "intro": "A GraphQL query asks for orders and, for each, its product. Choose how many orders the query returns and whether the product resolver batches its database lookups."
+  },
+  "config": {
+    "intro": "The same data fetched three ways.",
+    "examples": [
+      {
+        "title": "REST",
+        "language": "bash",
+        "explanation": "Several requests, full resources; an include parameter (if the API offers one) cuts round trips.",
+        "code": "GET /users/7\nGET /users/7/orders?limit=10\nGET /products/481     # repeated for every order's product\n\n# with an include parameter\nGET /users/7/orders?limit=10&include=product&fields[product]=name,price"
+      },
+      {
+        "title": "GraphQL query and a batched resolver",
+        "language": "javascript",
+        "explanation": "The client asks for exactly the fields it shows; the DataLoader collects every product id in the request and loads them with one query.",
+        "code": "// client query\nquery OrderHistory {\n  user(id: 7) {\n    name\n    orders(last: 10) { id total product { name price } }\n  }\n}\n\n// server: batch product lookups (DataLoader)\nconst productLoader = new DataLoader(async (ids) => {\n  const rows = await db.query('SELECT * FROM products WHERE id = ANY($1)', [ids]);\n  return ids.map((id) => rows.find((r) => r.id === id));\n});\nconst resolvers = { Order: { product: (order) => productLoader.load(order.productId) } };"
+      },
+      {
+        "title": "gRPC service definition (orders.proto)",
+        "language": "protobuf",
+        "explanation": "The contract is a typed schema; client and server code is generated from it, and server streaming sends results as they are ready.",
+        "code": "syntax = \"proto3\";\npackage orders.v1;\n\nservice OrderService {\n  rpc GetOrder(GetOrderRequest) returns (Order);\n  rpc ListOrders(ListOrdersRequest) returns (stream Order);\n}\n\nmessage GetOrderRequest { string id = 1; }\nmessage ListOrdersRequest { string user_id = 1; int32 limit = 2; }\nmessage Order { string id = 1; int64 total_cents = 2; string product_id = 3; }"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Choosing GraphQL or gRPC because they are newer.",
+      "fix": "Pick by clients and needs: public and cacheable APIs often suit REST; varied front ends suit GraphQL; internal high-volume calls suit gRPC."
+    },
+    {
+      "mistake": "Writing GraphQL resolvers that each query the database.",
+      "fix": "Batch and cache per request with DataLoader or equivalent, and watch query counts."
+    },
+    {
+      "mistake": "Exposing GraphQL with no depth or cost limits.",
+      "fix": "Limit depth and complexity, use persisted queries, and rate-limit by cost."
+    },
+    {
+      "mistake": "Changing protobuf field numbers or reusing them.",
+      "fix": "Never renumber or reuse fields; add new ones and mark removed ones reserved."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A screen makes dozens of REST calls and loads slowly on mobile.",
+      "cause": "Under-fetching: related data needs separate requests.",
+      "check": "Count requests in the browser's network panel or the app's HTTP logs.",
+      "fix": "Add includes or a screen-specific endpoint, or use GraphQL for that client."
+    },
+    {
+      "symptom": "One GraphQL request triggers hundreds of database queries.",
+      "cause": "N+1 resolvers without batching.",
+      "check": "Log queries per request or trace resolvers.",
+      "fix": "Use DataLoader batching, or join the data in the parent resolver."
+    },
+    {
+      "symptom": "A gRPC client gets UNAVAILABLE or DEADLINE_EXCEEDED.",
+      "cause": "The server is unreachable through a proxy that does not support HTTP/2, or calls exceed their deadline.",
+      "check": "Check the load balancer's HTTP/2 support and the deadline set by the client.",
+      "fix": "Use an HTTP/2-capable load balancer and set realistic deadlines with retries."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend and API engineers choose styles and design contracts; front-end and mobile engineers consume them and often drive the move to GraphQL or backend-for-frontend layers. Platform teams run gateways that translate between them.",
+      "QA engineers test all three: REST with tools such as Postman or REST Assured, GraphQL with query-based tests including errors and limits, and gRPC with grpcurl and generated clients. Contract tests catch breaking changes in any style."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Compare REST, GraphQL and gRPC.",
+      "answer": "REST: resources and HTTP verbs, simple and cacheable, but fixed response shapes. GraphQL: one endpoint and a typed schema, clients ask for exact data in one request, harder to cache and needs query limits. gRPC: protobuf contracts over HTTP/2, fast and typed with streaming, mainly for internal services."
+    },
+    {
+      "question": "What are over-fetching and under-fetching?",
+      "answer": "Over-fetching is receiving fields you do not need; under-fetching is needing extra requests for related data. GraphQL addresses both by letting the client specify the shape."
+    },
+    {
+      "question": "What is the N+1 problem in GraphQL?",
+      "answer": "A list field returns N items, and a nested resolver runs one query per item, giving N+1 queries. Batching with DataLoader turns them into one query per field."
+    },
+    {
+      "question": "Why is gRPC popular between microservices?",
+      "answer": "Compact binary messages, HTTP/2 multiplexing, streaming, deadlines and generated typed clients from one .proto contract."
+    },
+    {
+      "question": "How do you handle versioning in each style?",
+      "answer": "REST: version in the path or header and avoid breaking changes. GraphQL: evolve the schema, deprecate fields instead of removing them. gRPC: add fields with new numbers, never reuse or renumber, and use package versions such as orders.v1."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rgg-requests",
+      "prompt": "Plain REST, a user, their 10 orders and each order's product. How many requests?",
+      "options": [
+        "12",
+        "1",
+        "3",
+        "10"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "One for the user, one for the orders and one per product: 1 + 1 + 10."
+    },
+    {
+      "id": "rgg-overfetch",
+      "prompt": "What does GraphQL mainly fix for front ends?",
+      "options": [
+        "Over- and under-fetching",
+        "TLS encryption overhead",
+        "Database indexing",
+        "Browser caching rules"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The client asks for exactly the fields and relations it needs in one request."
+    },
+    {
+      "id": "rgg-nplus1",
+      "prompt": "A GraphQL list of 100 orders runs 101 database queries. What fixes it?",
+      "options": [
+        "Batching with a DataLoader",
+        "Adding more GraphQL types",
+        "Switching to HTTP/1.1",
+        "Increasing query depth"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The loader collects all product ids and fetches them in one query."
+    },
+    {
+      "id": "rgg-grpc",
+      "prompt": "Where is gRPC most commonly used?",
+      "options": [
+        "Between internal services",
+        "Directly from web browsers",
+        "For public static websites",
+        "For sending emails"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Browsers need gRPC-Web and a proxy; between services, gRPC's speed and contracts shine."
+    },
+    {
+      "id": "rgg-cache",
+      "prompt": "Which style benefits most from ordinary HTTP caching (CDNs, browsers)?",
+      "options": [
+        "REST GET requests",
+        "GraphQL POST requests",
+        "gRPC streaming calls",
+        "All of them equally"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "GET requests to distinct URLs are cached by standard HTTP infrastructure out of the box."
+    }
+  ],
+  "assignment": {
+    "task": "Fetch the same data with REST and GraphQL, then call a gRPC service.",
+    "steps": [
+      "Use a public REST API (for example a demo store) to build one screen's data; count requests and total bytes.",
+      "Use a public GraphQL API (for example the GitHub GraphQL API with a token, or a demo) to fetch similar nested data in one query; compare bytes.",
+      "In a small GraphQL server, log database queries for a nested list and add DataLoader; compare the counts.",
+      "Write a .proto for one service, generate code, and call it with grpcurl.",
+      "Write a one-page recommendation of which style you would use for a public API, a mobile app and internal services, with reasons."
+    ],
+    "doneWhen": [
+      "You have request counts and payload sizes for REST and GraphQL for the same screen.",
+      "Your GraphQL server's query count drops from N+1 to 2 with batching."
+    ]
+  },
+  "summary": [
+    "REST: resources and verbs, simple and cacheable, fixed shapes.",
+    "GraphQL: one typed endpoint, client-chosen shape, needs batching and query limits.",
+    "gRPC: protobuf contracts over HTTP/2, fast and typed, mainly internal.",
+    "Many systems combine all three; contracts and versioning matter in every style."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed sizes per resource, six parallel requests and a fixed 30 ms GraphQL overhead.",
+      "reality": "HTTP/2 multiplexes many requests on one connection, payload sizes vary, and GraphQL server time depends on resolvers and data sources."
+    },
+    {
+      "simplified": "Each database query takes 3 ms and batching always produces exactly two queries.",
+      "reality": "Query times vary with load and indexes; batching produces one query per distinct data source and field, and caching can remove some entirely."
+    }
+  ],
+  "references": [
+    {
+      "title": "GraphQL: Learn (queries, schemas, best practices)",
+      "url": "https://graphql.org/learn/"
+    },
+    {
+      "title": "gRPC: Introduction to gRPC",
+      "url": "https://grpc.io/docs/what-is-grpc/introduction/"
+    },
+    {
+      "title": "OpenAPI Specification",
+      "url": "https://spec.openapis.org/oas/latest.html"
+    },
+    {
+      "title": "GraphQL DataLoader (GitHub)",
+      "url": "https://github.com/graphql/dataloader"
+    }
+  ],
+  "strings": {
+    "exp.style": "API style",
+    "exp.style.rest": "Plain REST",
+    "exp.style.restInclude": "REST with ?include=",
+    "exp.style.graphql": "GraphQL",
+    "exp.orders": "Orders on the screen",
+    "exp.rtt": "Round-trip time",
+    "exp.ms": "ms",
+    "exp.status.fast": "Fast: the screen is ready in under half a second.",
+    "exp.status.slow": "Slow: round trips add up on a mobile network.",
+    "exp.status.verySlow": "Very slow: users stare at a spinner.",
+    "exp.m.requests": "HTTP requests",
+    "exp.m.kb": "Data downloaded (KB)",
+    "exp.m.ms": "Time to screen ready (ms)",
+    "break.orders": "Orders in the response",
+    "break.loader": "Batch product lookups (DataLoader)",
+    "break.status.batched": "Batched: a couple of database queries per request.",
+    "break.status.chatty": "Chatty: dozens of queries per request.",
+    "break.status.nPlusOne": "N+1: one query per order, and the database load grows with every item.",
+    "break.m.queries": "Database queries",
+    "break.m.ms": "Database time (ms)",
+    "node.mobile": "Mobile app",
+    "node.rest": "REST API",
+    "node.gql": "GraphQL server",
+    "node.svc": "Order service",
+    "note.mobile": "order history",
+    "note.rest": "/users, /orders",
+    "note.gql": "/graphql",
+    "note.svc": "internal",
+    "note.waiting": "waiting",
+    "note.requests12": "12 requests",
+    "note.fullObjects": "full objects",
+    "note.oneRequest": "1 request",
+    "note.resolvers": "resolvers",
+    "note.proto": "gRPC, protobuf",
+    "note.cacheable": "cacheable GETs",
+    "packet.getUser": "GET /users/7",
+    "packet.getOrders": "GET /orders",
+    "packet.getProducts": "GET /products/…",
+    "packet.bigJson": "large JSON",
+    "packet.query": "query { … }",
+    "packet.exactShape": "exact fields",
+    "packet.rpc": "ListOrders()",
+    "packet.protobuf": "binary reply",
+    "step.rest": "With plain REST, the app first fetches the user, then their orders, one resource per URL.",
+    "why.rest": "Each URL returns a fixed shape chosen by the server.",
+    "step.nplus1": "Then one request per product, each returning the full product with fields the screen never shows.",
+    "why.nplus1": "Under-fetching (extra requests) and over-fetching (extra data) cost time on mobile.",
+    "step.graphql": "With GraphQL, the app sends one query naming exactly the fields it needs and gets that shape back.",
+    "why.graphql": "One round trip and a small payload, at the cost of harder HTTP caching.",
+    "step.grpc": "The GraphQL server's resolvers call the internal order service over gRPC with compact binary messages.",
+    "why.grpc": "Typed contracts and HTTP/2 make service-to-service calls fast and safe to change.",
+    "step.restInternal": "The REST API can use the same gRPC service internally, while offering plain cacheable GETs to partners.",
+    "why.restInternal": "Real systems often combine the three styles, each where it fits.",
+    "b.intro": "Three ways to get a meal: a food court, a waiter, and the kitchen intercom.",
+    "b.node.diner": "You",
+    "b.node.counters": "Food court counters",
+    "b.node.waiter": "Waiter",
+    "b.node.kitchen": "Kitchen",
+    "b.n0": "hungry",
+    "b.n1": "one dish each",
+    "b.n2": "takes your order",
+    "b.n3": "cooks",
+    "b.n4": "three queues",
+    "b.n5": "exactly what you want",
+    "b.n6": "fast intercom",
+    "b.n7": "easy to copy",
+    "b.n8": "flexible",
+    "b.step.0": "At a food court you queue at one counter for the burger, another for the drink, another for dessert.",
+    "b.why.0": "That is REST: one thing per place, many trips.",
+    "b.step.1": "In a restaurant, a waiter takes your whole order at once, exactly how you want it.",
+    "b.why.1": "That is GraphQL: one request, shaped by you.",
+    "b.step.2": "The waiter passes the order to the kitchen over a fast intercom with a fixed format.",
+    "b.why.2": "That is gRPC: quick, strict messages between staff, not for customers.",
+    "b.step.3": "Food courts are simple and easy to copy everywhere; waiters are flexible but need training.",
+    "b.why.3": "Each style has strengths; many places use all three."
+  }
+}

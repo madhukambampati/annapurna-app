@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **59**. Planned lessons (not built, shown as "Planned" on the site): **37**. Labs: **6** published, **0** planned.
+Published lessons: **63**. Planned lessons (not built, shown as "Planned" on the site): **33**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -71,8 +71,8 @@ Published:
 - [Debugging flaky tests](/learn/testing/flaky-test-debugging) — intermediate, 25 min
 - [Test case design techniques](/learn/testing/test-case-design-techniques) — beginner, 20 min
 - [Playwright and the Page Object Model](/learn/testing/playwright-and-the-page-object-model) — intermediate, 25 min
-
-Planned: Defect lifecycle and bug reports (beginner); Testing LLM and RAG applications (advanced).
+- [Defect lifecycle and bug reports](/learn/testing/defect-lifecycle-and-bug-reports) — beginner, 20 min
+- [Testing LLM and RAG applications](/learn/testing/testing-llm-and-rag-applications) — advanced, 30 min
 
 ### APIs & microservices (`/learn/apis`)
 
@@ -82,8 +82,8 @@ Published:
 
 - [Retries, idempotency and circuit breakers](/learn/apis/retries-idempotency-and-circuit-breakers) — advanced, 30 min
 - [HTTP methods, status codes and headers](/learn/apis/http-methods-status-codes-and-headers) — beginner, 25 min
-
-Planned: Authentication: API keys, OAuth and JWT (intermediate); REST vs GraphQL vs gRPC (intermediate).
+- [Authentication: API keys, OAuth and JWT](/learn/apis/authentication-api-keys-oauth-jwt) — intermediate, 30 min
+- [REST vs GraphQL vs gRPC](/learn/apis/rest-vs-graphql-vs-grpc) — intermediate, 25 min
 
 ### System design (`/learn/system-design`)
 

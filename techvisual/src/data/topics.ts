@@ -66,14 +66,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Software testing & QA',
     domain: 'software',
     summary: 'How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.',
-    planned: [p('Defect lifecycle and bug reports'), p('Testing LLM and RAG applications', 'advanced')],
+    planned: [],
   },
   {
     id: 'apis',
     name: 'APIs & microservices',
     domain: 'software',
     summary: 'How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.',
-    planned: [p('Authentication: API keys, OAuth and JWT', 'intermediate'), p('REST vs GraphQL vs gRPC', 'intermediate')],
+    planned: [],
   },
   {
     id: 'system-design',

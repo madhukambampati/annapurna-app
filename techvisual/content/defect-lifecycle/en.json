@@ -1,0 +1,336 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Defect lifecycle and bug reports",
+  "metaDescription": "How a bug moves from New to Closed, what a bug report needs so developers can reproduce it first time, and how severity differs from priority.",
+  "objectives": [
+    "Write a bug report that a developer can reproduce without asking questions.",
+    "Follow a defect through its lifecycle: new, triaged, in progress, ready for test, reopened or verified, closed.",
+    "Tell severity (impact) from priority (urgency) and set both with reasons.",
+    "Verify fixes properly and add regression tests so the bug stays fixed."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A tester files \"Checkout broken, please fix ASAP\". The developer cannot reproduce it, marks it \"Cannot reproduce\" and moves on. Two days later customers hit the same bug in production: it only happens with a saved card in Safari, which the report never mentioned.",
+      "In the same sprint, a crash in an admin export used by two people is marked P1 and pulls the team off a release, while a typo on the payment button seen by every customer waits as P4."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Reporting a broken heater to your building manager works the same way. \"It's broken\" gets a shrug. \"Flat 4B, the bedroom heater, it clicks but stays cold since Monday; the others work; here is a video\" gets the right repairer with the right part.",
+      "The manager decides how urgent it is: no heating in winter for the whole building comes before one squeaky door, even though both are real problems."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A good bug report has a short, specific title; exact steps to reproduce from a known starting point; expected and actual results; the environment (build or version, browser or device, account type, test data); evidence (screenshots, video, logs, request IDs, HAR files); and how often it happens. One bug per report. Check for duplicates first.",
+      "A typical lifecycle: New → Triaged (severity and priority set, owner assigned) → In progress → Ready for test (fix merged and deployed to a test environment) → Verified and Closed, or Reopened if it still fails. Other endings are Duplicate, Cannot reproduce (needs more information), Won't fix (accepted risk, with a reason) and Deferred. Tools such as Jira, GitHub Issues or Azure Boards name the states differently, but the flow is similar.",
+      "Severity is the technical impact: a crash, data loss or a blocked flow is high severity; a cosmetic issue is low. Priority is how soon the team should fix it, which also depends on how many users are affected, business impact, workarounds and deadlines. They often differ: a typo in the company name on the home page is low severity but high priority; a crash in a rarely used admin report with a workaround is high severity but lower priority.",
+      "Verifying a fix means re-running the original steps on the build that contains it, checking nearby scenarios the change could affect, and adding an automated regression test where possible. Root cause notes on the ticket (what broke, why tests missed it) help the team prevent the same class of bug."
+    ]
+  },
+  "experiment": {
+    "intro": "You found a bug in checkout. Choose what your report includes, and see how likely a developer is to reproduce it on the first try."
+  },
+  "breakIt": {
+    "intro": "Triage a bug: choose its severity, how many users it affects, and whether there is a workaround. See the priority it gets."
+  },
+  "config": {
+    "intro": "A bug report template, a GitHub issue form and a regression test for a fixed bug.",
+    "examples": [
+      {
+        "title": "Bug report template",
+        "language": "markdown",
+        "explanation": "Every heading answers a question the developer would otherwise ask.",
+        "code": "**Title:** Checkout: \"Pay\" does nothing with a saved card in Safari 18\n\n**Environment:** staging build 2026.12.07-3, Safari 18.1 on macOS 15, user qa+saved@example.com\n**Steps to reproduce:**\n1. Log in as the user above (has one saved Visa card)\n2. Add any item to the cart and open /checkout\n3. Choose the saved card and click Pay\n\n**Expected:** order confirmation page\n**Actual:** button spinner stops after 2 s, no navigation; console shows TypeError in payment.js:212\n**Frequency:** 5/5 in Safari, 0/5 in Chrome\n**Evidence:** video.mp4, console.log, request id 7f3c2a\n**Severity:** major (payment blocked) **Suggested priority:** P1 (all Safari users)"
+      },
+      {
+        "title": "GitHub issue form (.github/ISSUE_TEMPLATE/bug.yml)",
+        "language": "yaml",
+        "explanation": "Required fields make reporters include steps, expected and actual results, and the version.",
+        "code": "name: Bug report\ndescription: Something does not work as expected\nlabels: [bug, needs-triage]\nbody:\n  - type: textarea\n    id: steps\n    attributes: { label: Steps to reproduce }\n    validations: { required: true }\n  - type: textarea\n    id: expected-actual\n    attributes: { label: Expected and actual result }\n    validations: { required: true }\n  - type: input\n    id: version\n    attributes: { label: Build or version, description: For example 2026.12.07-3 }\n    validations: { required: true }"
+      },
+      {
+        "title": "Regression test for the fixed bug (Playwright)",
+        "language": "typescript",
+        "explanation": "The test reproduces the report's steps, so the bug cannot come back unnoticed.",
+        "code": "import { test, expect } from '@playwright/test';\n\n// BUG-1432: Pay did nothing with a saved card in Safari\ntest('pays with a saved card', async ({ page }) => {\n  await page.goto('/login');\n  await loginAs(page, 'qa+saved@example.com');\n  await addAnyItemToCart(page);\n  await page.goto('/checkout');\n  await page.getByLabel('Visa ending 4242').check();\n  await page.getByRole('button', { name: 'Pay' }).click();\n  await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();\n});"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Vague titles and no steps (\"Checkout broken\").",
+      "fix": "Name the feature, the action and the symptom, and list numbered steps from a known start."
+    },
+    {
+      "mistake": "Leaving out the environment and test data.",
+      "fix": "Always give the build, browser or device, and the account or data used."
+    },
+    {
+      "mistake": "Treating severity and priority as the same thing.",
+      "fix": "Set severity from impact and priority from urgency, and explain the reasoning."
+    },
+    {
+      "mistake": "Closing a bug after checking only the exact original steps.",
+      "fix": "Retest nearby paths and add a regression test before closing."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Many bugs come back as \"Cannot reproduce\".",
+      "cause": "Reports lack steps, environment or data, or the bug depends on state the reporter did not notice.",
+      "check": "Compare the returned reports with the template: which fields were missing?",
+      "fix": "Use a required template, attach logs and request IDs, and reproduce once more from a clean state before filing."
+    },
+    {
+      "symptom": "Fixed bugs reappear a few releases later.",
+      "cause": "No regression test, or the fix covered one path only.",
+      "check": "Look for an automated test linked to each closed bug.",
+      "fix": "Make a regression test part of the definition of done for bug fixes."
+    },
+    {
+      "symptom": "The backlog is full of P1 bugs and none feel urgent.",
+      "cause": "Priority inflation: everything is marked urgent.",
+      "check": "Review how many open bugs have each priority and who set them.",
+      "fix": "Agree written priority rules (reach, impact, workaround) and triage together regularly."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA engineers write most bug reports and verify fixes; developers, product managers and team leads triage them together, often in a short daily or weekly meeting. Support engineers turn customer complaints into reproducible reports.",
+      "Bug quality is visible to everyone: a clear report with a video and request ID gets fixed quickly, and is one of the fastest ways for a new QA engineer to earn the team's trust."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What makes a good bug report?",
+      "answer": "A specific title, exact steps from a known start, expected vs actual result, environment and test data, evidence such as screenshots, logs or request IDs, frequency, and severity. One bug per report."
+    },
+    {
+      "question": "What is the difference between severity and priority?",
+      "answer": "Severity is technical impact; priority is how soon to fix. A typo in the company name on the home page is low severity, high priority; a crash in a rarely used admin report with a workaround is high severity, lower priority."
+    },
+    {
+      "question": "Describe a defect lifecycle.",
+      "answer": "New, triaged (severity, priority, owner), in progress, ready for test, then verified and closed or reopened if it still fails. Other outcomes include duplicate, cannot reproduce, won't fix and deferred."
+    },
+    {
+      "question": "A developer says they cannot reproduce your bug. What do you do?",
+      "answer": "Reproduce it again from a clean state, record a video, add environment details, data, logs and request IDs, check for timing or data dependencies, and offer to pair on reproducing it."
+    },
+    {
+      "question": "How do you verify a fix?",
+      "answer": "Run the original steps on the build containing the fix, test related scenarios the change might affect, and add or confirm an automated regression test."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "bug-sevpri",
+      "prompt": "The company name is misspelt on the home page. Severity and priority?",
+      "options": [
+        "Low severity, high priority",
+        "High severity, low priority",
+        "High severity, high priority",
+        "Low severity, low priority"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Nothing is broken technically, but every visitor sees it, so it should be fixed soon."
+    },
+    {
+      "id": "bug-missing",
+      "prompt": "Which is most important to include so a developer can reproduce a bug?",
+      "options": [
+        "Exact steps and environment",
+        "How annoyed users are",
+        "Who wrote the code",
+        "A suggested code fix"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without steps and environment the developer has to guess how to see the problem."
+    },
+    {
+      "id": "bug-reopen",
+      "prompt": "Retesting a \"fixed\" bug, it still fails. What should happen?",
+      "options": [
+        "Reopen it with new details",
+        "Close it and file a new one",
+        "Lower its priority",
+        "Mark it as a duplicate"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Reopening keeps the history; add the build tested and what still fails."
+    },
+    {
+      "id": "bug-close",
+      "prompt": "What should be done before closing a fixed bug?",
+      "options": [
+        "Retest and add a regression test",
+        "Delete the original report",
+        "Lower its severity first",
+        "Wait for a customer to confirm"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Verification plus an automated test stops the bug from quietly returning."
+    },
+    {
+      "id": "bug-one",
+      "prompt": "You found three different problems on one page. How many reports?",
+      "options": [
+        "Three separate reports",
+        "One report for all three",
+        "None until they get worse",
+        "Two, grouped by severity"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "One bug per report so each can be triaged, assigned, fixed and verified on its own."
+    }
+  ],
+  "assignment": {
+    "task": "Find, report, triage and verify real bugs in a practice application.",
+    "steps": [
+      "Pick a public practice site for testers (for example a demo shop) and explore one flow for 30 minutes.",
+      "Write reports for three bugs using the template, with evidence for each.",
+      "Assign each a severity and a priority and write one sentence of reasoning.",
+      "Swap reports with a colleague and try to reproduce theirs using only the report; note what was missing.",
+      "Write an automated regression test for one bug that would fail until it is fixed."
+    ],
+    "doneWhen": [
+      "Your colleague reproduces all three of your bugs without asking questions.",
+      "Each report has a justified severity and priority, and one has a regression test."
+    ]
+  },
+  "summary": [
+    "Good reports: specific title, steps, expected vs actual, environment, evidence.",
+    "Lifecycle: new, triaged, in progress, ready for test, verified/closed or reopened.",
+    "Severity is impact; priority is urgency; they often differ.",
+    "Verify fixes around the original path and add regression tests."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each part of a report adds a fixed amount to the chance of reproduction.",
+      "reality": "Some bugs need special data, timing or devices; even perfect reports can need pairing, logs from production or extra instrumentation."
+    },
+    {
+      "simplified": "Priority is a simple sum of severity, reach and workaround.",
+      "reality": "Teams also weigh revenue, legal or security risk, release dates and customer commitments, and priority scales differ between companies."
+    }
+  ],
+  "references": [
+    {
+      "title": "ISTQB Glossary: defect, severity, priority",
+      "url": "https://glossary.istqb.org/"
+    },
+    {
+      "title": "GitHub Docs: Syntax for issue forms",
+      "url": "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms"
+    },
+    {
+      "title": "Atlassian: Jira workflows explained",
+      "url": "https://www.atlassian.com/software/jira/guides/workflows/overview"
+    },
+    {
+      "title": "Mozilla: Bug writing guidelines",
+      "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html"
+    }
+  ],
+  "strings": {
+    "exp.steps": "Numbered steps to reproduce",
+    "exp.expected": "Expected vs actual result",
+    "exp.env": "Build, browser and test account",
+    "exp.evidence": "Video, console log and request ID",
+    "exp.status.clear": "Clear report: the developer reproduces it first time.",
+    "exp.status.questions": "Usable, but the developer has questions first.",
+    "exp.status.bounced": "Likely sent back as \"Cannot reproduce\".",
+    "exp.m.chance": "Reproduced first time",
+    "exp.m.minutes": "Minutes before fixing starts",
+    "break.severity": "Severity (impact)",
+    "break.severity.blocker": "Blocker: flow impossible",
+    "break.severity.major": "Major: wrong result",
+    "break.severity.minor": "Minor: awkward",
+    "break.severity.trivial": "Trivial: cosmetic",
+    "break.reach": "Users affected",
+    "break.reach.all": "Everyone",
+    "break.reach.some": "Some users",
+    "break.reach.few": "A few admins",
+    "break.workaround": "A workaround exists",
+    "break.status.P1": "P1: drop other work and fix now, perhaps with a hotfix.",
+    "break.status.P2": "P2: fix in the current sprint.",
+    "break.status.P3": "P3: schedule it soon.",
+    "break.status.P4": "P4: fix when convenient.",
+    "break.m.severity": "Severity",
+    "break.m.priority": "Priority",
+    "node.tester": "Tester",
+    "node.tracker": "Bug tracker",
+    "node.lead": "Triage (lead, PM)",
+    "node.dev": "Developer",
+    "note.tester": "finds the bug",
+    "note.new": "status: New",
+    "note.lead": "sets severity, priority",
+    "note.dev": "owns the fix",
+    "note.triaged": "Major, P1, assigned",
+    "note.inProgress": "In progress",
+    "note.fixing": "reproduces, fixes",
+    "note.readyTest": "Ready for test",
+    "note.build": "fix in build 3",
+    "note.reopened": "Reopened",
+    "note.stillFails": "fails in Safari",
+    "note.closed": "Verified, closed",
+    "note.regression": "test added",
+    "state.reopened": "reopened",
+    "packet.report": "bug report",
+    "packet.sevPri": "severity + priority",
+    "packet.assigned": "assigned",
+    "packet.fixed": "fixed in build 3",
+    "packet.retestFail": "still fails",
+    "packet.back": "reopened",
+    "packet.verified": "verified",
+    "step.new": "The tester files a report with steps, expected and actual results, environment and a video. Status: New.",
+    "why.new": "Everything the developer needs to see the bug is in the report.",
+    "step.triage": "In triage, the lead and product manager set severity Major and priority P1 and assign a developer.",
+    "why.triage": "Triage decides what gets fixed first, based on impact and reach.",
+    "step.fix": "The developer reproduces the bug from the steps, finds the cause and works on a fix.",
+    "why.fix": "A reproducible report saves hours of guessing.",
+    "step.ready": "The fix is merged and deployed to the test environment. Status: Ready for test, with the build number.",
+    "why.ready": "The tester needs to know which build contains the fix.",
+    "step.reopen": "Retesting in build 3, the bug still happens in Safari. The tester reopens it with the new details.",
+    "why.reopen": "Reopening keeps the history in one place.",
+    "step.closed": "Build 4 passes the original steps and related checks. A regression test is added and the bug is closed.",
+    "why.closed": "The regression test keeps the bug from coming back.",
+    "b.intro": "The bedroom heater in flat 4B is broken. Here is how it gets fixed.",
+    "b.node.tenant": "Tenant",
+    "b.node.form": "Repair request",
+    "b.node.manager": "Building manager",
+    "b.node.repairer": "Repairer",
+    "b.n0": "cold bedroom",
+    "b.n1": "the form",
+    "b.n2": "decides urgency",
+    "b.n3": "fixes things",
+    "b.n4": "which heater, what happens",
+    "b.n5": "urgent: it's winter",
+    "b.n6": "brings the right part",
+    "b.n7": "done and checked",
+    "b.n8": "warm again",
+    "b.step.0": "The tenant fills in a repair request: flat 4B, bedroom heater, clicks but stays cold since Monday, with a video.",
+    "b.why.0": "A clear description is a good bug report: what, where and how to see it.",
+    "b.step.1": "The manager reads it and decides it is urgent: it is winter and the room is cold.",
+    "b.why.1": "Deciding what to fix first is triage: impact and urgency.",
+    "b.step.2": "The repairer knows exactly which heater and what to expect, and brings the right part.",
+    "b.why.2": "Detail saves a wasted visit, like a developer reproducing the bug first time.",
+    "b.step.3": "The tenant checks the heater works before the request is closed.",
+    "b.why.3": "Verifying the fix is the tester's last step."
+  }
+}
