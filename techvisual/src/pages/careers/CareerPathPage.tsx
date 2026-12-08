@@ -3,6 +3,7 @@ import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../comp
 import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
 import { CATALOG, findDoc } from '../../data/catalog';
 import { findInterviewSet } from '../../data/interviews';
+import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
@@ -50,6 +51,7 @@ function PathView({ path }: { path: CareerPath }) {
     // Draft paths are mostly planned material: keep them out of search results until they have substance.
     noindex: !path.focus,
   });
+  const pathAssessment = ASSESSMENTS.find((a) => a.pathId === path.id);
   const allSkills = pathSkills(path);
   const coverage = skillCoverage(allSkills);
   const doneSkills = allSkills.filter((s) => statuses[s]?.status === 'done').length;
@@ -174,7 +176,7 @@ function PathView({ path }: { path: CareerPath }) {
         <h2 id="prepare-heading">Prepare for interviews</h2>
         <p>
           {findInterviewSet(path.id) ? <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> : <Link to="/interviews">Interview preparation</Link>} ·{' '}
-          <Link to="/assessments">Assessments</Link>
+          {pathAssessment ? <Link to={assessmentPath(pathAssessment.id)}>{pathAssessment.title} assessment</Link> : <Link to="/assessments">Assessments</Link>}
         </p>
       </section>
 

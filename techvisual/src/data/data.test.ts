@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { graphProblems } from '../platform/roadmap/roadmap';
-import { CAREER_PATHS, pathSkills } from './careers';
+import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from './careers';
 import { CATALOG } from './catalog';
 import { NAV_ITEMS } from './nav';
 import { SKILLS } from './skills';
@@ -36,13 +36,14 @@ describe('skill graph and career paths', () => {
     }
   });
 
-  it('priority paths are focus paths with full prose', () => {
-    for (const id of ['qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai']) {
-      const p = CAREER_PATHS.find((x) => x.id === id)!;
+  it('every path is a focus path with full prose, and featured paths exist', () => {
+    for (const id of FEATURED_PATH_IDS) expect(CAREER_PATHS.some((x) => x.id === id), id).toBe(true);
+    for (const p of CAREER_PATHS) {
       expect(p.focus).toBe(true);
       expect(p.intro.length).toBeGreaterThanOrEqual(2);
       expect(p.completion.length).toBeGreaterThan(0);
       expect(p.portfolio.length).toBeGreaterThan(0);
+      expect(p.dayToDay.length).toBeGreaterThan(0);
     }
   });
 });

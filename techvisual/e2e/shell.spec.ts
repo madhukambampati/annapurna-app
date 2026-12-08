@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CAREER_PATHS } from '../src/data/careers';
+import { CAREER_PATHS, FEATURED_PATH_IDS } from '../src/data/careers';
 import { LESSONS } from '../src/lessons/registry';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 import { lessonUrl } from './urls';
@@ -9,7 +9,7 @@ test.describe('home page', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    for (const p of CAREER_PATHS.filter((x) => x.focus)) await expect(page.locator(`a[href="/career-paths/${p.id}"]`).first()).toBeVisible();
+    for (const p of CAREER_PATHS.filter((x) => FEATURED_PATH_IDS.includes(x.id))) await expect(page.locator(`a[href="/career-paths/${p.id}"]`).first()).toBeVisible();
     await expect(page.getByTestId('lesson-list').locator('[data-testid^="lesson-card-"]')).toHaveCount(4);
     await expectNoHorizontalOverflow(page);
   });

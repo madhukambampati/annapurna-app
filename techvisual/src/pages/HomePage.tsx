@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui';
 import { LessonCard } from '../components/LessonCard';
-import { CAREER_PATHS } from '../data/careers';
+import { CAREER_PATHS, FEATURED_PATH_IDS } from '../data/careers';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson } from '../lessons/registry';
 import { useDocumentHead } from '../lib/useDocumentHead';
@@ -57,7 +57,7 @@ export default function HomePage() {
       <section aria-labelledby="paths-heading">
         <h2 id="paths-heading">Start with a career goal</h2>
         <ul className="card-grid">
-          {CAREER_PATHS.filter((p) => p.focus).map((p) => (
+          {CAREER_PATHS.filter((p) => FEATURED_PATH_IDS.includes(p.id)).map((p) => (
             <Card key={p.id} to={`/career-paths/${p.id}`} title={p.title} summary={p.summary} />
           ))}
         </ul>

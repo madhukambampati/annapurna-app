@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { ASSESSMENTS } from '../src/data/assessments';
+import { CAREER_PATHS } from '../src/data/careers';
+import { INTERVIEW_SETS } from '../src/data/interviews';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 test('interview practice: reveal, rubric score and mark as practised', async ({ page }) => {
   await page.goto('/interviews');
-  await expect(page.getByTestId('interview-sets').getByRole('listitem')).toHaveCount(5);
+  await expect(page.getByTestId('interview-sets').getByRole('listitem')).toHaveCount(INTERVIEW_SETS.length);
   await page.getByTestId('interview-card-devops').getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DevOps Engineer interview questions');
 
@@ -21,7 +24,26 @@ test('interview practice: reveal, rubric score and mark as practised', async ({ 
   await expect(page.locator('[data-testid^="question-"]')).toHaveCount(1);
 });
 
-test('draft career paths link to the interview index, not a missing page', async ({ page }) => {
+test('every career path links to its own interview set', async ({ page }) => {
   await page.goto('/career-paths/sre');
-  await expect(page.getByRole('link', { name: 'Interview preparation', exact: true }).last()).toHaveAttribute('href', '/interviews');
+  await expect(page.getByRole('link', { name: 'Interview questions for Site Reliability Engineer' })).toHaveAttribute('href', '/interviews/sre');
+  await expect(page.getByRole('link', { name: 'Site reliability engineering assessment' })).toHaveAttribute('href', '/assessments/sre');
+  await page.getByRole('link', { name: 'Interview questions for Site Reliability Engineer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Site Reliability Engineer interview questions');
+});
+
+test('every career path page, interview set and assessment renders without accessibility violations', async ({ page }) => {
+  test.setTimeout(30_000 + CAREER_PATHS.length * 6_000);
+  for (const p of CAREER_PATHS) {
+    await page.goto(`/career-paths/${p.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.title);
+    await expect(page.getByTestId('draft-path-note')).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await page.getByRole('link', { name: `Interview questions for ${p.title}` }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${p.title} interview questions`);
+    await expectNoA11yViolations(page);
+    const a = ASSESSMENTS.find((x) => x.pathId === p.id)!;
+    await page.goto(`/assessments/${a.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(a.title);
+  }
 });

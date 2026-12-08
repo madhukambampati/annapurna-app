@@ -18,8 +18,8 @@ export default function CareerPathsPage() {
     <>
       <PageHeader title={CAREER_PAGE.title} intro={<p>{CAREER_PAGE.intro}</p>} crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.careerPaths'), path: '/career-paths' }]} />
       <section aria-labelledby="focus-heading">
-        <h2 id="focus-heading">Focus paths</h2>
-        <p className="muted">The first paths being completed, with full guidance, roadmaps and practice.</p>
+        <h2 id="focus-heading">All career paths</h2>
+        <p className="muted">Each path has full guidance, a skill roadmap, interview questions and an assessment. The badge shows how much of the roadmap has TechVisual material today.</p>
         <ul className="card-grid">
           {CAREER_PATHS.filter((p) => p.focus).map((p) => (
             <Card
@@ -35,15 +35,17 @@ export default function CareerPathsPage() {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="more-heading">
-        <h2 id="more-heading">More career paths (early drafts)</h2>
-        <p className="muted">These have a roadmap of skills; most of their lessons are still planned.</p>
-        <ul className="card-grid card-grid--compact">
-          {CAREER_PATHS.filter((p) => !p.focus).map((p) => (
-            <Card key={p.id} to={`/career-paths/${p.id}`} title={p.title} summary={p.summary} testId={`path-${p.id}`} meta={<span className="meta-chip">{coverage(p.id)}</span>} />
-          ))}
-        </ul>
-      </section>
+      {CAREER_PATHS.some((p) => !p.focus) && (
+        <section aria-labelledby="more-heading">
+          <h2 id="more-heading">More career paths (early drafts)</h2>
+          <p className="muted">These have a roadmap of skills; most of their lessons are still planned.</p>
+          <ul className="card-grid card-grid--compact">
+            {CAREER_PATHS.filter((p) => !p.focus).map((p) => (
+              <Card key={p.id} to={`/career-paths/${p.id}`} title={p.title} summary={p.summary} testId={`path-${p.id}`} meta={<span className="meta-chip">{coverage(p.id)}</span>} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

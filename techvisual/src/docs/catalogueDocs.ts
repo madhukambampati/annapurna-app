@@ -6,7 +6,7 @@
  * when the committed files are out of date.
  */
 import type { LessonContent } from '../content/schema';
-import { CAREER_PATHS, pathSkills } from '../data/careers';
+import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from '../data/careers';
 import { COMPARISONS } from '../data/comparisons';
 import { INTERVIEW_SETS } from '../data/interviews';
 import { LABS, PLANNED_LABS } from '../data/labs';
@@ -51,11 +51,11 @@ function curriculum(): string {
 function careerPaths(): string {
   const out = [HEADER('Career paths', 'change `src/data/careers.ts` or `src/data/skills.ts`.')];
   const focus = CAREER_PATHS.filter((p) => p.focus);
-  out.push(`${CAREER_PATHS.length} career paths. **${focus.length} focus paths** have full roadmaps, interview sets and assessments; the others are early drafts, marked as such on the site and excluded from the sitemap.\n`);
+  out.push(`${CAREER_PATHS.length} career paths. **${focus.length}** have full guidance, roadmaps, interview sets and assessments${focus.length < CAREER_PATHS.length ? '; the others are early drafts, marked as such on the site and excluded from the sitemap' : ''}. Featured on the home page: ${FEATURED_PATH_IDS.join(', ')}.\n`);
   out.push('| Path | Status | Skills | Interview questions |\n|---|---|---|---|');
   for (const p of CAREER_PATHS) {
     const iv = INTERVIEW_SETS.find((s) => s.pathId === p.id);
-    out.push(`| [${p.title}](/career-paths/${p.id}) | ${p.focus ? 'Focus' : 'Draft'} | ${pathSkills(p).length} | ${iv ? iv.questions.length : '—'} |`);
+    out.push(`| [${p.title}](/career-paths/${p.id}) | ${p.focus ? 'Full' : 'Draft'} | ${pathSkills(p).length} | ${iv ? iv.questions.length : '—'} |`);
   }
   out.push('');
   for (const p of focus) {

@@ -34,14 +34,14 @@ this branch after each round. Production deployment still needs the owner's go-a
 - Progress v2: sections, quiz scores, lab tasks, incidents, checklists,
   assessment attempts, bookmarks, recents, activity days; derived XP, levels,
   streaks, badges; export, import (validated) and delete-all.
-- 22 career paths with roadmap engine; 5 focus paths with interviews and assessments.
+- 22 career paths with roadmap engine, all with full guidance, an interview set and a path assessment (5 featured on the home page).
 - Lessons upgraded to the 20-part structure (LESSON_SCHEMA.md).
 - Terminal engine; 6 labs on a shared lab framework.
 - Diagram speed (0.5–2×), zoom (1–3×) with panning, and full screen.
 - Declarative ModelLesson kit; 12 new lessons built on it.
 - Scenario engine and 32 incidents.
-- 10 comparisons; 5 interview sets (6 questions each, rubrics);
-  6 assessments with weak-area analysis; 10 projects; 8 workplace tickets.
+- 10 comparisons; 22 interview sets (5 or 6 questions each, rubrics);
+  24 assessments with weak-area analysis; 10 projects; 8 workplace tickets.
 - My Learning dashboard; About, Privacy and Sponsors pages.
 - 28 required docs; 6 catalogue docs generated from data and tested.
 

@@ -10,11 +10,11 @@ form. Updated 2026-12-08.
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
-- **Only 5 of 22 career paths are focus paths** (QA Automation, DevOps, Cloud,
-  AI Engineer, Agentic AI) with interview sets and assessments. The other 17
-  are drafts: roadmaps exist, many skills point to planned lessons, and they are
-  marked draft and not indexed. No path is "complete": a focus path still
-  includes planned skills.
+- **All 22 career paths have full guidance** (what the job is, a typical week,
+  completion criteria, portfolio ideas), an interview set and a path
+  assessment. Some roadmap skills still have no TechVisual lesson or lab; the
+  path page shows how much of each roadmap has material. No path is called
+  "complete" until every skill on it has teaching material.
 - **6 labs published** (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation). Their worlds are small, fixed models: for example a
   20,000-row seeded table, six Kafka partitions, eight evaluation cases.

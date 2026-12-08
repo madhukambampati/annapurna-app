@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { ASSESSMENTS } from '../src/data/assessments';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 test('take an assessment: score, topic breakdown and saved attempt', async ({ page }) => {
   await page.goto('/assessments');
-  await expect(page.getByTestId('assessment-list').getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByTestId('assessment-list').getByRole('listitem')).toHaveCount(ASSESSMENTS.length);
   await page.getByTestId('assessment-card-ai-engineering').getByRole('link').click();
   await page.getByTestId('assessment-begin').click();
   const questions = page.locator('[data-testid^="quiz-q-"][data-testid$="-opt-0"]');

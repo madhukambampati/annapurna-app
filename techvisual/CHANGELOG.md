@@ -4,6 +4,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 Career paths: full guidance, interview sets and assessments for all 22 paths
 - 2026-12-08 changelog
 - 2026-12-08 changelog
 - 2026-12-08 changelog

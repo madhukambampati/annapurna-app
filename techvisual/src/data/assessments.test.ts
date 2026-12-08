@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { questionProblems } from '../platform/quiz/quiz';
 import { ASSESSMENTS } from './assessments';
+import { CAREER_PATHS } from './careers';
 import { assessmentPool, drawQuestions, QUESTION_BANK, shuffleOptions } from './assessmentBank';
 import { TOPICS } from './topics';
 
@@ -30,6 +31,21 @@ describe('assessment question bank', () => {
       const s = shuffleOptions(q, 123);
       expect(s.correct.map((i) => s.options[i]).sort()).toEqual(q.correct.map((i) => q.options[i]).sort());
       expect([...s.options].sort()).toEqual([...q.options].sort());
+    }
+  });
+});
+
+describe('assessments per career path', () => {
+  it('every career path has exactly one assessment, and every pathId is a real path', () => {
+    for (const p of CAREER_PATHS) expect(ASSESSMENTS.filter((a) => a.pathId === p.id).length, p.id).toBe(1);
+    for (const a of ASSESSMENTS) if (a.pathId) expect(CAREER_PATHS.some((p) => p.id === a.pathId), a.id).toBe(true);
+  });
+
+  it('completion criteria name the path assessment by its real title', () => {
+    for (const p of CAREER_PATHS) {
+      const a = ASSESSMENTS.find((x) => x.pathId === p.id)!;
+      const line = p.completion.find((c) => /assessment/i.test(c));
+      if (line) expect(line.toLowerCase(), p.id).toContain(a.title.toLowerCase());
     }
   });
 });
