@@ -24,7 +24,7 @@ export function flakiness(temperature: number, runs: number) {
 export const EXPERIMENT: PanelModel = {
   testId: 'llmtest-exp',
   controls: [
-    { kind: 'slider', id: 'temp', labelKey: 'exp.temp', min: 0, max: 1, step: 0.1, initial: 0.7 },
+    { kind: 'slider', id: 'temp', labelKey: 'exp.temp', min: 0, max: 1, step: 0.1, initial: 0.3 },
     { kind: 'choice', id: 'runs', labelKey: 'exp.runs', options: [{ value: '1', labelKey: 'exp.runs.1' }, { value: '3', labelKey: 'exp.runs.3' }, { value: '5', labelKey: 'exp.runs.5' }, { value: '9', labelKey: 'exp.runs.9' }], initial: '1' },
   ],
   evaluate(x: Inputs): Outcome {

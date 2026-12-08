@@ -40,7 +40,6 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'rest-graphql-grpc',
   'test-design-techniques',
   'defect-lifecycle',
-  'testing-llm-rag',
   'api-testing',
   'flaky-tests',
   'playwright-page-objects',
@@ -67,6 +66,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'ai-agent-loop',
   'model-context-protocol',
   'ai-guardrails',
+  'testing-llm-rag',
   'llm-evaluation',
 ];
 

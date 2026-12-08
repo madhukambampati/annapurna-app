@@ -691,7 +691,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: 'Golden datasets, layered checks, retrieval metrics, LLM-as-judge, handling non-determinism and CI quality gates for AI features.',
     level: 'advanced',
     minutes: 30,
-    prerequisites: ['llm-evaluation', 'rag'],
+    prerequisites: ['rag'],
     tags: ['testing', 'qa', 'llm', 'rag', 'evals', 'golden dataset', 'llm as judge', 'recall@k', 'prompt injection', 'ci'],
   },
   {
