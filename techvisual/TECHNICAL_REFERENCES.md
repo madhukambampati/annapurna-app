@@ -540,8 +540,8 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### Pipeline security (reviewed 2026-12-08)
 
-- [GitHub: Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
-- [GitHub: About security hardening with OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [GitHub Docs: Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use)
+- [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [OWASP: Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)
 
 ### Kafka topics, partitions and offsets (reviewed 2026-12-08)
@@ -572,7 +572,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 - [dbt: What is ELT?](https://www.getdbt.com/blog/extract-load-transform)
 - [dbt docs: Incremental models](https://docs.getdbt.com/docs/build/incremental-models)
-- [Databricks: Medallion architecture](https://www.databricks.com/glossary/medallion-architecture)
+- [Databricks: What is medallion architecture?](https://www.databricks.com/blog/what-is-medallion-architecture)
 
 ### Batch vs stream processing (reviewed 2026-12-08)
 
@@ -626,7 +626,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 ### Secrets management (reviewed 2026-12-08)
 
 - [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [GitHub Docs: About security hardening with OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [HashiCorp Vault: Dynamic secrets](https://developer.hashicorp.com/vault/docs/secrets/databases)
 
 ### Software supply chain security (reviewed 2026-12-08)

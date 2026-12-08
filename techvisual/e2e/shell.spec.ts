@@ -82,7 +82,8 @@ test('header search finds lessons', async ({ page, isMobile }) => {
 });
 
 test('every lesson renders the full structure and is indexable', async ({ page }) => {
-  test.slow();
+  // One page load per lesson: scale the budget with the catalogue (about 2 s each).
+  test.setTimeout(30_000 + LESSONS.length * 2_000);
   for (const l of LESSONS) {
     await page.goto(lessonUrl(l.id));
     for (const s of ['objectives', 'problem', 'analogy', 'explanation', 'diagram', 'experiment', 'config', 'mistakes', 'breakIt', 'troubleshooting', 'workplace', 'interview', 'quiz', 'assignment', 'summary', 'references']) {

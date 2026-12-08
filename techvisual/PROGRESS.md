@@ -58,7 +58,18 @@ Technical review by a person: pending.
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-08, 38 lessons)
+## Test results (real runs, 2026-12-08, 96 lessons, all planned lessons built)
+- `npm run lint`: clean. `npm run typecheck`: clean.
+- `npx vitest run`: 1579 passed (1579), 230 files.
+- `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
+  1627 passed, 2 failed, 119 skipped by design (26.7 min). Both failures were
+  the "every lesson renders" test timing out at 90 s on the last lesson: it
+  loads all 96 lessons in one test. Its budget now scales with the lesson
+  count; re-ran it on desktop and mobile: 2 passed (1.8 min).
+- Reference links of the 21 lessons in batches B10-B13 spot-checked (21
+  deep links): all resolve; three redirected pages updated to their current URLs.
+
+## Earlier test results (2026-12-08, 38 lessons)
 - `npm run lint`: clean. `npm run typecheck`: clean.
 - `npx vitest run`: 867 passed (867), 114 files.
 - `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:
