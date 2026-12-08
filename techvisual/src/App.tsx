@@ -15,7 +15,10 @@ const ReleasePage = lazy(() => import('./learning/ReleasePage'));
 const ProjectPage = lazy(() => import('./learning/ProjectPage'));
 const BrowserCheckoutPage = lazy(() => import('./learning/BrowserCheckoutPage'));
 const QaAssessmentPage = lazy(() => import('./learning/QaAssessmentPage'));
+const FlakyCheckoutPage = lazy(() => import('./learning/releaseReliability/FlakyCheckoutPage'));
+const PortfolioPage = lazy(() => import('./learning/releaseReliability/PortfolioPage'));
 const TrackPage = lazy(() => import('./learning/TrackPage'));
+const CanaryPage = lazy(() => import('./learning/canary/CanaryPage'));
 const ClusterTerminalPage = lazy(() => import('./learning/ClusterTerminalPage'));
 const ComparisonPage = lazy(() => import('./learning/ComparisonPage'));
 const ComparisonCatalogue = lazy(() => import('./learning/ComparisonPage').then(({ ComparisonCatalogue }) => ({ default: ComparisonCatalogue })));
@@ -34,6 +37,9 @@ export default function App() {
           <Route path={LEARNING_PAGES.project.path} element={<ProjectPage />} />
           <Route path={LEARNING_PAGES.browser.path} element={<BrowserCheckoutPage />} />
           <Route path={LEARNING_PAGES.qaAssessment.path} element={<QaAssessmentPage />} />
+          <Route path={LEARNING_PAGES.flakyCheckout.path} element={<FlakyCheckoutPage />} />
+          <Route path={LEARNING_PAGES.qaPortfolio.path} element={<PortfolioPage />} />
+          <Route path={LEARNING_PAGES.canary.path} element={<CanaryPage />} />
           <Route path={LEARNING_PAGES.terminal.path} element={<ClusterTerminalPage />} />
           <Route path={LEARNING_PAGES.comparisons.path} element={<ComparisonCatalogue />} />
           <Route path="/compare/:comparison" element={<ComparisonPage />} />

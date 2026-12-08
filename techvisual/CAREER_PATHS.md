@@ -28,3 +28,16 @@ outcomes across beginner, intermediate and advanced stages.
 
 Additional foundation, intermediate and advanced material is still required
 for each career. Completion labels refer to the listed activity.
+
+## Checkout release and canary progression
+
+The QA Automation path now has a single ordered sequence from prerequisites
+through API contract verification, browser automation, a workplace release
+review, flaky-test diagnosis and a downloadable release portfolio. The
+dashboard advances to the first unfinished item and records completion for
+this learning path when all steps are done.
+
+The DevOps path links its introductory release gate exercise to a staged
+canary lab. Learners verify a regression rollback and a healthy release
+through the final traffic window. A comparison explains blue-green routing
+and canary monitoring trade-offs.

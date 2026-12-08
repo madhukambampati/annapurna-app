@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+test('uses version-level evidence to roll back a regression and complete a healthy rollout', async ({ page }) => {
+  await page.goto('/labs/canary-deployment');
+  const advance = page.getByRole('button', { name: 'Advance to next stage' });
+  const launch = page.getByRole('button', { name: 'Route 5% to candidate' });
+  const observe = page.getByRole('button', { name: 'Collect observation window' });
+  const selector = page.getByLabel('Release candidate');
+  await launch.click();
+  await expect(advance).toBeDisabled();
+  await expect(selector).toBeDisabled();
+  await observe.click();
+  await expect(page.getByText(/candidate errors 5.00% · overall errors 0.44%/)).toBeVisible();
+  await expect(advance).toBeDisabled();
+  await page.getByRole('button', { name: 'Roll back to stable' }).click();
+  await expect(page.getByText('Regression rollback verified.')).toBeVisible();
+  await expect(page.getByText('Stable receives 100% · candidate receives 0%')).toBeVisible();
+  await selector.selectOption('healthy');
+  await launch.click();
+  await observe.click();
+  await advance.click();
+  await expect(advance).toBeDisabled();
+  await observe.click();
+  await advance.click();
+  await expect(page.getByText('Stable receives 0% · candidate receives 100%')).toBeVisible();
+  await expect(page.getByText('Full-traffic healthy release verified.')).toHaveCount(0);
+  await observe.click();
+  await expect(page.getByText(/Canary lab complete/)).toBeVisible();
+  await page.getByText('Observation history for this candidate').click();
+  await expect(page.getByText(/100% stage · candidate 20 errors out of 10000/)).toBeVisible();
+  await expectNoA11yViolations(page);
+  await expectNoHorizontalOverflow(page);
+  await page.goto('/my-learning');
+  await expect(page.getByRole('link', { name: 'Promote or roll back a canary release' })).toBeVisible();
+});

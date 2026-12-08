@@ -11,7 +11,8 @@ const csp = headers.match(/Content-Security-Policy: (.+)/)?.[1];
 
 const PAGES = ['/en', '/en/load-balancing', '/en/open-a-website', '/en/docker-image-vs-container', '/en/kubernetes-node-failure', '/en/api-testing', '/en/hashing',
   '/projects/checkout-browser-automation', '/assessments/checkout-release', '/career-paths/cloud',
-  '/troubleshooting/kubernetes-node-outage', '/compare/terraform-vs-ansible', '/my-learning'];
+  '/troubleshooting/kubernetes-node-outage', '/compare/terraform-vs-ansible', '/my-learning',
+  '/troubleshooting/flaky-checkout-test', '/projects/qa-release-evidence', '/labs/canary-deployment'];
 
 test.describe('Content-Security-Policy from _headers', () => {
   test.skip(({ isMobile }) => isMobile, 'runs once');

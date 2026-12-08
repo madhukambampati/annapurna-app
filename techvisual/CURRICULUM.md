@@ -27,3 +27,7 @@ DevOps, Cloud, AI and Agentic AI now each have an introductory module with
 existing prerequisite lessons, one practical lab, a decision comparison, a
 worked interview prompt and a portfolio assignment. These modules do not
 represent complete multi-level tracks.
+
+The QA release learning path now ends with a seeded timing investigation and
+a portfolio release gate. The DevOps module adds measured canary promotion
+and rollback as a separate lab. The existing 12 full lessons are retained.

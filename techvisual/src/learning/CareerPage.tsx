@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/useI18n';
 import { lessonTitleKey } from '../lessons/registry';
 import { isLessonComplete, loadProgress } from '../lib/progress';
 import { loadLearning, saveLearning } from './learningProgress';
-import { LEARNING_PAGES, QA_LESSONS } from './catalogue';
+import { LEARNING_PAGES, QA_ACTIVITIES, QA_LESSONS } from './catalogue';
 import { TRACK_IDS } from './tracks';
 import { useLearningHead } from './useLearningHead';
 
@@ -58,26 +58,11 @@ export default function CareerPage() {
             <p>{t((['qa.http', 'qa.oop', 'qa.api'] as const)[index]!)}</p>
           </li>
         ))}
-        <li>
-          <Link to={LEARNING_PAGES.incident.path}>{t('release.title')}</Link>
-          {learning.incident && <span className="badge">{t('status.completed')}</span>}
-          <p>{t('qa.incident')}</p>
-        </li>
-        <li>
-          <Link to={LEARNING_PAGES.project.path}>{t('project.title')}</Link>
-          {learning.project && <span className="badge">{t('status.completed')}</span>}
-          <p>{t('project.description')}</p>
-        </li>
-        <li>
-          <Link to={LEARNING_PAGES.browser.path}>{t('browser.title')}</Link>
-          {learning.browser && <span className="badge">{t('status.completed')}</span>}
-          <p>{t('browser.description')}</p>
-        </li>
-        <li>
-          <Link to={LEARNING_PAGES.qaAssessment.path}>{t('assessment.title')}</Link>
-          {learning.assessment && <span className="badge">{t('status.completed')}</span>}
-          <p>{t('assessment.description')}</p>
-        </li>
+        {QA_ACTIVITIES.map(({ page, progress }) => <li key={page}>
+          <Link to={LEARNING_PAGES[page].path}>{t(LEARNING_PAGES[page].title)}</Link>
+          {learning[progress] && <span className="badge">{t('status.completed')}</span>}
+          <p>{t(page === 'incident' ? 'qa.incident' : LEARNING_PAGES[page].description)}</p>
+        </li>)}
       </ol>
       <h2>{t('qa.portfolioTitle')}</h2>
       <p>{t('qa.portfolio')}</p>

@@ -85,11 +85,34 @@ The optional AI evaluation compared runtime documentation and the upstream
 MiniLM model card. It does not claim model downloads, performance or device
 measurements.
 
+## Release reliability increment
+
+The QA checkout learning path now runs through a reproducible flaky-test
+incident and a release evidence project. Students compare a one-time
+checkpoint with a readiness-aware assertion, verify both the corrected
+and seeded candidates, and download a synthetic report after a supported
+release decision. The dashboard and career page share one ordered activity
+catalogue. Its validated backup includes the new completion flags.
+
+The DevOps learning path adds a stateful canary lab and a sourced blue-green
+vs canary comparison. The lab requires a fresh candidate-level window for
+each stage, records a rollback of the regressed candidate and verifies the
+healthy candidate at full traffic. No infrastructure is provisioned.
+
+Lint and type checking passed. All 273 unit tests passed across 42 files.
+The downloadable checkout-readiness specification passed all nine checks
+across Chromium, Firefox and WebKit at a 375 px viewport. The first Chromium
+run had two test failures because a partial accessible name matched both the
+baseline and verification tables. The final suite used the exact name and passed 286 Chromium checks with 52
+skips. Firefox and WebKit passed canary rollback and portfolio export at
+375 px. All four new routes loaded offline.
+
 ## Pending work and blockers
 
-- Continue the initial QA track with flaky-test diagnosis and a larger release
-  project before broad catalogue expansion. The available introductory
-  modules are the current verified depth for the other four priority tracks.
+- The checkout QA path now covers a full release workflow. Expand QA test data,
+  accessibility and performance practice, and continue DevOps with incident
+  restoration and deployment validation. Additional Cloud, AI and Agentic AI
+  depth remains planned.
 - Phase 13 breadth is pending. Full lesson schema migration, 3D, more
   troubleshooting, non-Kubernetes terminals, deeper workplace scenarios,
   interview and assessment banks, certificates and other tracks remain open.

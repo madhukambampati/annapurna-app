@@ -536,3 +536,10 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .animated-diagram[data-speed='2'] .packet { animation-duration: 0.7s; }
 .lesson-actions { display: flex; justify-content: flex-end; margin-block-start: 1rem; }
 .lesson-actions + .lesson { margin-block-start: 0; }
+.quote-fixture { display: grid; gap: 0.6rem; justify-items: start; margin-block: 1rem; }
+.quote-fixture label { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; min-height: 2.75rem; }
+.quote-fixture select { min-height: 2.75rem; }
+.quote-results caption { text-align: start; font-weight: 700; margin-bottom: 0.5rem; }
+.canary-meter { width: min(100%, 28rem); }
+.canary-meter meter { width: 100%; }
+.canary-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

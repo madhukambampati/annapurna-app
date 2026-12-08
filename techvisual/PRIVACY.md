@@ -20,3 +20,7 @@ Offline learning is opt-in. Its service worker caches a public snapshot of
 lessons, activities, application assets and downloadable starters. It never
 caches private session state or user input. Offline removal and progress
 reset are separate controls.
+
+The release portfolio evidence download contains synthetic fixture results
+and the selected release decision. The browser generates it locally. Only
+activity completion flags go into learning progress.

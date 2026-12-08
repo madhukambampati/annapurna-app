@@ -52,5 +52,48 @@
       { "label": "Original retrieval-augmented generation paper", "url": "https://arxiv.org/abs/2005.11401" },
       { "label": "Hugging Face Transformers training guide", "url": "https://huggingface.co/docs/transformers/training" }
     ]
+  },
+  "blue-green-vs-canary": {
+    "options": [
+      {
+        "name": "Blue-green deployment",
+        "flow": [
+          "Active environment serves traffic",
+          "Preview environment verifies the new version",
+          "Switch routing to the verified environment"
+        ],
+        "purpose": "Prepare an environment for the new version before moving production traffic to it.",
+        "strength": "Verification can happen against the preview environment, and switching back can be fast while the prior environment remains healthy.",
+        "limit": "Parallel environments cost capacity. Both versions may share a database, and incompatible data writes can prevent a safe switch back."
+      },
+      {
+        "name": "Canary deployment",
+        "flow": [
+          "Route a small traffic share to the candidate",
+          "Measure candidate and stable separately",
+          "Increase traffic or roll back"
+        ],
+        "purpose": "Evaluate a candidate using a limited share of traffic and expand the exposure after each gate.",
+        "strength": "Real traffic can uncover defects missed by prerelease tests while exposure is still limited.",
+        "limit": "Low request volumes make results noisy. Aggregate monitoring can hide a candidate regression, and a safe rollback still depends on compatible state."
+      }
+    ],
+    "decision": "Choose blue-green when you can fund temporary duplicate capacity and want a clear traffic switch after environment verification. Choose canary when you can route by version, collect representative samples and evaluate every stage. Plan data compatibility and rollback before either rollout.",
+    "question": "A 5% canary produces 5% errors, but overall errors stay under 1%. Should you advance?",
+    "answer": "The candidate failed a 1% candidate-specific gate. Stop increasing exposure and follow the rollback plan. Overall alerts can remain green because most requests still go to stable.",
+    "references": [
+      {
+        "label": "Argo Rollouts blue-green strategy",
+        "url": "https://argo-rollouts.readthedocs.io/en/stable/features/bluegreen/"
+      },
+      {
+        "label": "Argo Rollouts canary strategy",
+        "url": "https://argo-rollouts.readthedocs.io/en/stable/features/canary/"
+      },
+      {
+        "label": "Argo Rollouts analysis",
+        "url": "https://argo-rollouts.readthedocs.io/en/stable/features/analysis/"
+      }
+    ]
   }
 }

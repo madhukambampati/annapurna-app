@@ -56,6 +56,7 @@ function Track({ track }: { track: TrackId }) {
       <p>{t(result.complete ? 'track.complete' : 'track.tryAgain')}</p>
     </div>}
     {saved === false && <p>{t('dashboard.saveFailed')}</p>}
+    {track === 'devops' && <p><Link to={LEARNING_PAGES.canary.path}>{t('canary.title')}</Link></p>}
     {(track === 'devops' || track === 'cloud') && <p><Link to={LEARNING_PAGES.terminal.path}>{t('terminal.title')}</Link></p>}
     <h2>{t('track.compare')}</h2>
     <p>{t(`track.${track}.compare`)}</p>

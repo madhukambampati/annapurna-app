@@ -1,15 +1,16 @@
 import { LESSONS } from '../lessons/registry';
+import { QA_ACTIVITIES } from './catalogue';
 import { isTrack, type TrackId } from './tracks';
 import { loadProgress, parseProgress, saveProgress, SECTION_IDS } from '../lib/progress';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 
-interface LearningProgress {
+type QaActivity = typeof QA_ACTIVITIES[number]['progress'];
+
+interface LearningProgress extends Partial<Record<QaActivity, boolean>> {
   selected: boolean;
   incident: boolean;
-  project?: boolean;
-  browser?: boolean;
-  assessment?: boolean;
   track?: TrackId;
+  rollout?: boolean;
   trackLabs?: TrackId[];
   bookmarks?: string[];
 }
@@ -22,7 +23,8 @@ const lessonIds = new Set(LESSONS.filter((lesson) => lesson.status === 'publishe
 
 function isLearning(value: unknown): value is LearningProgress {
   return isRecord(value) && typeof value.selected === 'boolean' && typeof value.incident === 'boolean' &&
-    (['project', 'browser', 'assessment'] as const).every((key) => value[key] === undefined || typeof value[key] === 'boolean') &&
+    QA_ACTIVITIES.every(({ progress }) => value[progress] === undefined || typeof value[progress] === 'boolean') &&
+    (value.rollout === undefined || typeof value.rollout === 'boolean') &&
     (value.track === undefined || isTrack(value.track)) &&
     (value.trackLabs === undefined || (Array.isArray(value.trackLabs) && value.trackLabs.length <= 4 && value.trackLabs.every(isTrack))) &&
     (value.bookmarks === undefined || (Array.isArray(value.bookmarks) && value.bookmarks.length <= lessonIds.size &&
@@ -30,16 +32,18 @@ function isLearning(value: unknown): value is LearningProgress {
 }
 
 function normalizeLearning(data: LearningProgress): LearningProgress {
-  return {
+  const normalized: LearningProgress = {
     selected: data.selected,
     incident: data.incident,
-    ...(data.project && { project: true }),
-    ...(data.browser && { browser: true }),
-    ...(data.assessment && { assessment: true }),
+    ...(data.rollout && { rollout: true }),
     ...(!data.selected && data.track && { track: data.track }),
     ...(data.trackLabs && { trackLabs: [...new Set(data.trackLabs)] }),
     ...(data.bookmarks && { bookmarks: [...new Set(data.bookmarks)] }),
   };
+  for (const { progress } of QA_ACTIVITIES) {
+    if (data[progress]) normalized[progress] = true;
+  }
+  return normalized;
 }
 
 export function loadLearning(): LearningProgress {

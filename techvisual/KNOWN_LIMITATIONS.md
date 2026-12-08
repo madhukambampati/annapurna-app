@@ -1,8 +1,9 @@
 # Known limitations
 
 - QA Automation / SDET covers an introductory checkout release flow with
-  API, browser and workplace activities. DevOps, Cloud, AI and Agentic AI
-  each have one introductory lab. Full intermediate and advanced paths,
+  API, browser, workplace, timing diagnosis and a portfolio exercise. DevOps
+  includes an introductory gate and a staged canary lab. Cloud, AI and Agentic
+  AI each have one introductory lab. Full intermediate and advanced paths,
   other career paths and many domains remain planned.
 - The twelve retained English lessons use the original six-section schema.
   Telugu drafts are unpublished. Lesson interaction completion and graded

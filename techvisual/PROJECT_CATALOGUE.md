@@ -28,3 +28,13 @@ checkout, compare the seeded and fixed candidates, and run the quantity and
 fresh-cart assertions in the simulation. Download the actual Playwright
 specification to automate the visible browser fixture. The QA workplace
 assessment also offers an optional starter GitHub Actions configuration.
+
+## Checkout release evidence pack
+
+In `/projects/qa-release-evidence`, test fresh one- and two-item orders in
+three deterministic timing profiles. The learner must demonstrate required
+coverage, a passing corrected candidate and detection of the seeded pricing
+regression. Simulate a latency-budget failure to review a hold decision.
+Once the evidence supports release, download a Markdown report with the
+fixture inputs, observations, outcomes and a review rubric. The report is
+generated on-device from synthetic data.

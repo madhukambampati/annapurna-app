@@ -30,13 +30,13 @@ describe('local learning backup', () => {
 
   it('round-trips legacy lesson sections and new activity data', () => {
     saveProgress(markSection({}, 'api-testing', 'diagram'));
-    saveLearning({ selected: true, incident: true, project: true });
+    saveLearning({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true });
     const backup = exportLearning();
     expect(resetLearning()).toBe(true);
     expect(loadProgress()).toEqual({});
     expect(importLearning(backup)).toBe('saved');
     expect(loadProgress()).toEqual({ 'api-testing': { sections: ['diagram'] } });
-    expect(loadLearning()).toEqual({ selected: true, incident: true, project: true });
+    expect(loadLearning()).toEqual({ selected: true, incident: true, project: true, flake: true, portfolio: true, rollout: true });
   });
 
   it('rejects corrupt, incompatible and unsafe backups before changing data', () => {

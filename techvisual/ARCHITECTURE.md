@@ -223,3 +223,18 @@ the worker only when asked. Navigations prefer the network and fall back to
 the public snapshot. The worker ignores non-GET and cross-origin requests,
 and does not store learner inputs. Removing the offline snapshot leaves
 progress available locally.
+
+## Release reliability exercises
+
+The checkout model shares the existing cents-based pricing fixture. It models
+one-time and readiness-aware assertions with bounded repeatable timings.
+A timer-driven UI fixture is separate from the model and lets the same
+scenario be tested with actual Playwright assertions. Portfolio evaluation
+requires profile coverage, correct-candidate checks and seeded-defect
+detection before accepting release evidence.
+
+Canary state stores the selected candidate, traffic weight and observation
+history. Promotion requires a fresh candidate-specific result at each
+stage. The exercise uses static synthetic counts and makes no network,
+cluster or deployment calls. Both modules store only activity completion
+flags through the existing validated progress backup.
