@@ -217,6 +217,34 @@ import * as dataQualityLineage from '../src/lessons/data-quality-lineage/sim';
 import { beginner as dataQualityLineageBeginner } from '../src/lessons/data-quality-lineage/beginner';
 import { diagram as dataQualityLineageDiagram } from '../src/lessons/data-quality-lineage/diagram';
 import dataQualityLineageEn from '../content/data-quality-lineage/en.json' with { type: 'json' };
+import * as attentionTransformers from '../src/lessons/attention-transformers/sim';
+import { beginner as attentionTransformersBeginner } from '../src/lessons/attention-transformers/beginner';
+import { diagram as attentionTransformersDiagram } from '../src/lessons/attention-transformers/diagram';
+import attentionTransformersEn from '../content/attention-transformers/en.json' with { type: 'json' };
+import * as hashingVsEncryption from '../src/lessons/hashing-vs-encryption/sim';
+import { beginner as hashingVsEncryptionBeginner } from '../src/lessons/hashing-vs-encryption/beginner';
+import { diagram as hashingVsEncryptionDiagram } from '../src/lessons/hashing-vs-encryption/diagram';
+import hashingVsEncryptionEn from '../content/hashing-vs-encryption/en.json' with { type: 'json' };
+import * as authnVsAuthz from '../src/lessons/authn-vs-authz/sim';
+import { beginner as authnVsAuthzBeginner } from '../src/lessons/authn-vs-authz/beginner';
+import { diagram as authnVsAuthzDiagram } from '../src/lessons/authn-vs-authz/diagram';
+import authnVsAuthzEn from '../content/authn-vs-authz/en.json' with { type: 'json' };
+import * as webVulnerabilities from '../src/lessons/web-vulnerabilities/sim';
+import { beginner as webVulnerabilitiesBeginner } from '../src/lessons/web-vulnerabilities/beginner';
+import { diagram as webVulnerabilitiesDiagram } from '../src/lessons/web-vulnerabilities/diagram';
+import webVulnerabilitiesEn from '../content/web-vulnerabilities/en.json' with { type: 'json' };
+import * as certificatesTls from '../src/lessons/certificates-tls/sim';
+import { beginner as certificatesTlsBeginner } from '../src/lessons/certificates-tls/beginner';
+import { diagram as certificatesTlsDiagram } from '../src/lessons/certificates-tls/diagram';
+import certificatesTlsEn from '../content/certificates-tls/en.json' with { type: 'json' };
+import * as secretsManagement from '../src/lessons/secrets-management/sim';
+import { beginner as secretsManagementBeginner } from '../src/lessons/secrets-management/beginner';
+import { diagram as secretsManagementDiagram } from '../src/lessons/secrets-management/diagram';
+import secretsManagementEn from '../content/secrets-management/en.json' with { type: 'json' };
+import * as supplyChainSecurity from '../src/lessons/supply-chain-security/sim';
+import { beginner as supplyChainSecurityBeginner } from '../src/lessons/supply-chain-security/beginner';
+import { diagram as supplyChainSecurityDiagram } from '../src/lessons/supply-chain-security/diagram';
+import supplyChainSecurityEn from '../content/supply-chain-security/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -396,4 +424,11 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'batch-vs-stream', content: batchVsStreamEn, diagram: batchVsStreamDiagram, beginner: batchVsStreamBeginner, panels: [batchVsStream.EXPERIMENT, batchVsStream.BREAK_IT] },
   { id: 'data-lakes-warehouses', content: dataLakesWarehousesEn, diagram: dataLakesWarehousesDiagram, beginner: dataLakesWarehousesBeginner, panels: [dataLakesWarehouses.EXPERIMENT, dataLakesWarehouses.BREAK_IT] },
   { id: 'data-quality-lineage', content: dataQualityLineageEn, diagram: dataQualityLineageDiagram, beginner: dataQualityLineageBeginner, panels: [dataQualityLineage.EXPERIMENT, dataQualityLineage.BREAK_IT] },
+  { id: 'attention-transformers', content: attentionTransformersEn, diagram: attentionTransformersDiagram, beginner: attentionTransformersBeginner, panels: [attentionTransformers.EXPERIMENT, attentionTransformers.BREAK_IT] },
+  { id: 'hashing-vs-encryption', content: hashingVsEncryptionEn, diagram: hashingVsEncryptionDiagram, beginner: hashingVsEncryptionBeginner, panels: [hashingVsEncryption.EXPERIMENT, hashingVsEncryption.BREAK_IT] },
+  { id: 'authn-vs-authz', content: authnVsAuthzEn, diagram: authnVsAuthzDiagram, beginner: authnVsAuthzBeginner, panels: [authnVsAuthz.EXPERIMENT, authnVsAuthz.BREAK_IT] },
+  { id: 'web-vulnerabilities', content: webVulnerabilitiesEn, diagram: webVulnerabilitiesDiagram, beginner: webVulnerabilitiesBeginner, panels: [webVulnerabilities.EXPERIMENT, webVulnerabilities.BREAK_IT] },
+  { id: 'certificates-tls', content: certificatesTlsEn, diagram: certificatesTlsDiagram, beginner: certificatesTlsBeginner, panels: [certificatesTls.EXPERIMENT, certificatesTls.BREAK_IT] },
+  { id: 'secrets-management', content: secretsManagementEn, diagram: secretsManagementDiagram, beginner: secretsManagementBeginner, panels: [secretsManagement.EXPERIMENT, secretsManagement.BREAK_IT] },
+  { id: 'supply-chain-security', content: supplyChainSecurityEn, diagram: supplyChainSecurityDiagram, beginner: supplyChainSecurityBeginner, panels: [supplyChainSecurity.EXPERIMENT, supplyChainSecurity.BREAK_IT] },
 ];

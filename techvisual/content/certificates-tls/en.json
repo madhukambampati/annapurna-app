@@ -1,0 +1,304 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Certificates and TLS",
+  "metaDescription": "Run TLS certificates in production: chains of trust, intermediates, private CAs, ACME and cert-manager renewals, expiry monitoring and mutual TLS between services.",
+  "objectives": [
+    "Explain how certificate chains create trust.",
+    "Diagnose missing intermediates and name mismatches.",
+    "Automate renewal with ACME and cert-manager.",
+    "Explain mutual TLS and private CAs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "At 09:00 on a Monday, the mobile app cannot reach the API. The certificate expired overnight; the person who renewed it by hand left the company.",
+      "After an emergency renewal, browsers work but Android clients and a partner's integration still fail: the new certificate was installed without its intermediate."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A border officer accepts a passport because a known passport office issued it and the name matches the person holding it.",
+      "Passports expire, so sensible travellers renew well in advance rather than discovering it at the airport."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An X.509 certificate binds a public key to names (Subject Alternative Names) and is signed by a certificate authority (CA). Clients ship with a trust store of root CAs. Roots sign intermediates, and intermediates sign leaf certificates; the server must send the leaf plus intermediates so clients can build the chain.",
+      "Clients check that the hostname matches a SAN, the dates are valid, each signature verifies up the chain to a trusted root, and the certificate is not revoked. Common failures are missing intermediates, name mismatches (www vs apex, internal names), expired certificates and wrong system clocks.",
+      "Public certificates are getting shorter-lived, with maximum lifetimes being reduced over the coming years, so manual renewal does not scale. ACME (used by Let's Encrypt and others) automates issuance by proving domain control via HTTP-01 or DNS-01 challenges. In Kubernetes, cert-manager watches Certificate resources and renews them automatically. Monitor expiry anyway: automation can fail due to DNS changes or rate limits.",
+      "Private CAs (Vault PKI, AWS Private CA, step-ca) issue certificates for internal services. Mutual TLS (mTLS) requires clients to present certificates too, authenticating service to service; service meshes like Istio and Linkerd issue and rotate these automatically.",
+      "Protect private keys: generate them where they are used, restrict access, never commit them, and rotate them if exposed. Use openssl s_client or online checkers to inspect what a server actually sends."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose what the server sends during the TLS handshake and whether the certificate name matches the hostname."
+  },
+  "breakIt": {
+    "intro": "Certificates last 90 days. Choose how they are renewed and whether expiry is monitored."
+  },
+  "config": {
+    "intro": "Inspect a chain, and automate certificates with cert-manager.",
+    "examples": [
+      {
+        "title": "Inspect what a server sends",
+        "language": "bash",
+        "explanation": "Shows the chain, names and expiry dates.",
+        "code": "openssl s_client -connect api.example.com:443 -servername api.example.com -showcerts </dev/null\necho | openssl s_client -connect api.example.com:443 -servername api.example.com 2>/dev/null \\\n  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName"
+      },
+      {
+        "title": "cert-manager Certificate with Let's Encrypt",
+        "language": "yaml",
+        "explanation": "Renews automatically before expiry and stores the result in a Secret used by the Ingress.",
+        "code": "apiVersion: cert-manager.io/v1\nkind: ClusterIssuer\nmetadata:\n  name: letsencrypt\nspec:\n  acme:\n    server: https://acme-v02.api.letsencrypt.org/directory\n    privateKeySecretRef:\n      name: letsencrypt-account\n    solvers:\n      - http01:\n          ingress:\n            ingressClassName: nginx\n---\napiVersion: cert-manager.io/v1\nkind: Certificate\nmetadata:\n  name: api-tls\nspec:\n  secretName: api-tls\n  dnsNames: [api.example.com]\n  issuerRef:\n    name: letsencrypt\n    kind: ClusterIssuer"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Installing the leaf certificate without intermediates.",
+      "fix": "Serve the full chain (fullchain.pem)."
+    },
+    {
+      "mistake": "Renewing certificates by hand.",
+      "fix": "Automate with ACME or your cloud's certificate manager."
+    },
+    {
+      "mistake": "No expiry monitoring because \"it is automated\".",
+      "fix": "Alert at 14-21 days remaining on every endpoint."
+    },
+    {
+      "mistake": "Disabling certificate verification in clients to \"fix\" errors.",
+      "fix": "Fix the chain or trust the right private CA instead."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Works in browsers, fails in curl or mobile apps.",
+      "cause": "Missing intermediate certificate.",
+      "check": "openssl s_client -showcerts and count certificates.",
+      "fix": "Serve the full chain."
+    },
+    {
+      "symptom": "Hostname mismatch errors.",
+      "cause": "Certificate SANs do not include the requested name.",
+      "check": "Inspect subjectAltName.",
+      "fix": "Reissue with all required names."
+    },
+    {
+      "symptom": "cert-manager certificate stuck not ready.",
+      "cause": "ACME challenge fails: DNS, ingress or firewall.",
+      "check": "kubectl describe certificate, order and challenge.",
+      "fix": "Fix the challenge path or switch to DNS-01."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform teams run certificate automation and private CAs; incidents caused by expired certificates are common enough that most teams track certificate expiry as a standard monitoring check.",
+      "Testers verify TLS on every environment: chain completeness, names, protocol versions and that clients reject bad certificates."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a certificate chain?",
+      "answer": "Leaf, intermediate and root certificates linked by signatures, ending at a root in the client's trust store."
+    },
+    {
+      "question": "Why do some clients fail when browsers work?",
+      "answer": "The server omits the intermediate; browsers may fetch or cache it, other clients do not."
+    },
+    {
+      "question": "How does ACME work?",
+      "answer": "A client proves domain control through a challenge, and the CA issues a certificate automatically."
+    },
+    {
+      "question": "What is mutual TLS?",
+      "answer": "Both client and server present certificates, so each authenticates the other."
+    },
+    {
+      "question": "How do you prevent expiry outages?",
+      "answer": "Automate renewal and alert well before expiry."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ct-chain",
+      "prompt": "What must a server send?",
+      "options": [
+        "Leaf plus intermediates",
+        "Only the root",
+        "Only the private key",
+        "Nothing extra"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Clients need the chain to reach a trusted root."
+    },
+    {
+      "id": "ct-san",
+      "prompt": "A name mismatch means...",
+      "options": [
+        "The SANs lack the hostname",
+        "The certificate is too long",
+        "The key is too strong",
+        "The CA is offline"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The certificate is for other names."
+    },
+    {
+      "id": "ct-acme",
+      "prompt": "ACME automates...",
+      "options": [
+        "Certificate issuance and renewal",
+        "Database backup scheduling",
+        "Load balancer health check settings",
+        "Password reset emails"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Used by Let's Encrypt and cert-manager."
+    },
+    {
+      "id": "ct-mtls",
+      "prompt": "In mTLS, who presents a certificate?",
+      "options": [
+        "Both client and server",
+        "Only the server",
+        "Only the client",
+        "Neither"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Both sides authenticate."
+    },
+    {
+      "id": "ct-verify",
+      "prompt": "Fixing a TLS error by disabling verification is...",
+      "options": [
+        "Unsafe",
+        "Best practice",
+        "Required for mTLS",
+        "Faster and safe"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It allows impersonation."
+    }
+  ],
+  "assignment": {
+    "task": "Automate certificates in a test cluster.",
+    "steps": [
+      "Inspect a public site with openssl and draw its chain.",
+      "Install cert-manager in a local cluster.",
+      "Create a self-signed ClusterIssuer and a private CA issuer.",
+      "Issue a certificate for a test service and watch it renew with a short duration.",
+      "Add an alert or script that reports days until expiry."
+    ],
+    "doneWhen": [
+      "A certificate renews automatically.",
+      "You can explain each link of a chain."
+    ]
+  },
+  "summary": [
+    "Trust flows along a chain to a root.",
+    "Serve the full chain and the right names.",
+    "Automate renewal with ACME and monitor expiry.",
+    "mTLS authenticates both sides."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed outage percentages per renewal method.",
+      "reality": "Risk depends on the number of certificates, people and processes."
+    },
+    {
+      "simplified": "30% of clients fail with a missing intermediate.",
+      "reality": "It depends on which clients cache or fetch intermediates."
+    }
+  ],
+  "references": [
+    {
+      "title": "Let's Encrypt: Chain of trust",
+      "url": "https://letsencrypt.org/certificates/"
+    },
+    {
+      "title": "cert-manager documentation",
+      "url": "https://cert-manager.io/docs/"
+    },
+    {
+      "title": "RFC 8555: ACME",
+      "url": "https://www.rfc-editor.org/rfc/rfc8555"
+    }
+  ],
+  "strings": {
+    "exp.chain": "What the server sends",
+    "exp.chain.self": "Self-signed certificate",
+    "exp.chain.leaf": "Leaf only, intermediate missing",
+    "exp.chain.full": "Leaf plus intermediate chain",
+    "exp.name": "Certificate name matches the hostname",
+    "exp.status.trusted": "Trusted: the chain leads to a root in the client's trust store and the name matches.",
+    "exp.status.incomplete": "Incomplete chain: browsers may fetch the intermediate, but many API clients and phones fail.",
+    "exp.status.mismatch": "Name mismatch: the certificate is valid but for a different hostname.",
+    "exp.status.untrusted": "Untrusted: no public CA vouches for this certificate.",
+    "exp.m.fail": "Clients that reject the connection (%)",
+    "break.renewal": "How certificates are renewed",
+    "break.renewal.manual": "Renewed by hand from a calendar reminder",
+    "break.renewal.cron": "A cron script on one server",
+    "break.renewal.acme": "ACME automation (cert-manager)",
+    "break.mon": "Alert when a certificate has under 14 days left",
+    "break.status.likely": "Outage likely: someone will miss a renewal.",
+    "break.status.risky": "Risky: automation can fail silently.",
+    "break.status.safe": "Safe: renewal is automatic and failures are alerted well before expiry.",
+    "break.m.risk": "Chance of an expiry outage this year (%)",
+    "node.client": "Client",
+    "note.client": "trust store of roots",
+    "node.server": "Server",
+    "note.server": "leaf + intermediate",
+    "node.ca": "Certificate authority",
+    "note.ca": "root and intermediate",
+    "node.cm": "cert-manager",
+    "note.cm": "ACME renewals",
+    "step.chain": "The server sends its leaf certificate and the intermediate. The client follows the signatures up to a root it already trusts.",
+    "why.chain": "Trust comes from a chain of signatures, not the certificate alone.",
+    "n.chain.server": "api.example.com -> R11 -> ISRG Root X1",
+    "p.chain.0": "ClientHello",
+    "p.chain.1": "certificate chain",
+    "step.verify": "The client checks the hostname, validity dates, signatures and revocation status, then completes the handshake.",
+    "why.verify": "Any failed check means no connection.",
+    "n.verify.client": "name OK, expires in 61 days",
+    "step.renew": "cert-manager requests a new certificate from an ACME CA such as Let's Encrypt, proving control of the domain with an HTTP or DNS challenge, about 30 days before expiry.",
+    "why.renew": "Short-lived, automatically renewed certificates avoid forgotten renewals.",
+    "n.renew.cm": "renew at 60 days",
+    "p.renew.0": "new certificate",
+    "step.mtls": "For mutual TLS between services, a private CA issues client certificates too, so both sides prove their identity. Service meshes automate this.",
+    "why.mtls": "mTLS authenticates services, not just servers.",
+    "n.mtls.ca": "private CA for services",
+    "p.mtls.0": "signed certificates",
+    "b.node.officer": "Border officer",
+    "b.note.officer": "trusts known offices",
+    "b.node.traveller": "Traveller",
+    "b.note.traveller": "shows a passport",
+    "b.node.office": "Passport office",
+    "b.note.office": "issues passports",
+    "b.node.reminder": "Renewal reminder",
+    "b.note.reminder": "before expiry",
+    "b.step.s0": "The officer accepts a passport because a known passport office issued it, and the name matches the traveller.",
+    "b.why.s0": "Trust comes from who issued it.",
+    "b.n.s0.officer": "issuer known, name matches",
+    "b.step.s1": "The passport office issues passports and can cancel stolen ones.",
+    "b.why.s1": "A trusted issuer vouches for identity.",
+    "b.n.s1.office": "issuer",
+    "b.step.s2": "A reminder renews the passport well before it expires, so trips are not cancelled.",
+    "b.why.s2": "Automate renewals so nothing expires by surprise.",
+    "b.n.s2.reminder": "renew in time",
+    "b.intro": "Passports: issued by a trusted office, checked at the border, and renewed before they expire."
+  }
+}

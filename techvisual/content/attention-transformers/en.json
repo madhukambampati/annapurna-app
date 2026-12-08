@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Attention and transformers",
+  "metaDescription": "How self-attention works with queries, keys and values, why transformers replaced RNNs, multi-head attention, positional encoding, context windows and the KV cache.",
+  "objectives": [
+    "Explain self-attention with queries, keys and values.",
+    "Describe the parts of a transformer block.",
+    "Explain why attention cost grows with context length.",
+    "Describe how the KV cache speeds up generation."
+  ],
+  "problem": {
+    "paragraphs": [
+      "In \"The trophy did not fit in the suitcase because it was too big\", what is \"it\"? Change \"big\" to \"small\" and the answer flips. Older recurrent models read word by word and often lost track over long distances.",
+      "Your team also notices that doubling the prompt length makes responses much slower and more expensive, and nobody can explain why."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "When you read \"it\", you glance back over the sentence and ask which earlier word fits. \"Big\" makes \"trophy\" the obvious match.",
+      "Attention does this for every word at once: each word scores every other word for relevance and mixes in their meaning."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Each token embedding is projected into three vectors: a query, a key and a value. The attention score between two tokens is the dot product of one's query and the other's key, scaled and passed through softmax to get weights. Each token's output is the weighted sum of all values.",
+      "Multi-head attention runs several attention operations in parallel, each learning different relations (grammar, coreference, position). A transformer block is attention followed by a feed-forward network, with residual connections and normalisation; models stack dozens of blocks.",
+      "Attention has no built-in sense of order, so positional information (sinusoidal, learned, or rotary embeddings like RoPE) is added. Decoder-only models such as GPT-style LLMs use causal masking so each token sees only earlier tokens, which makes next-token prediction possible.",
+      "Transformers process all positions in parallel during training, unlike RNNs, which made training on huge datasets practical. That is the main reason they replaced recurrent networks.",
+      "The cost: every token attends to every other, so compute and memory grow with the square of context length. During generation, a KV cache stores earlier keys and values so each new token is cheap, but the cache uses a lot of GPU memory. Long-context models use techniques like FlashAttention, sliding windows and grouped-query attention."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the end of the sentence and the number of attention heads, and see what \"it\" attends to."
+  },
+  "breakIt": {
+    "intro": "Increase the context length and turn the KV cache on or off, and watch the time per generated token."
+  },
+  "config": {
+    "intro": "Scaled dot-product attention in a few lines, and inspecting attention weights.",
+    "examples": [
+      {
+        "title": "Scaled dot-product attention (NumPy)",
+        "language": "python",
+        "explanation": "The core formula: softmax(QK^T / sqrt(d)) V, with a causal mask.",
+        "code": "import numpy as np\n\ndef attention(Q, K, V, causal=True):\n    d = Q.shape[-1]\n    scores = Q @ K.T / np.sqrt(d)\n    if causal:\n        scores += np.triu(np.full(scores.shape, -1e9), k=1)\n    w = np.exp(scores - scores.max(axis=-1, keepdims=True))\n    w /= w.sum(axis=-1, keepdims=True)\n    return w @ V, w"
+      },
+      {
+        "title": "Inspect attention weights with Hugging Face",
+        "language": "python",
+        "explanation": "output_attentions returns one tensor per layer, shaped heads x tokens x tokens.",
+        "code": "from transformers import AutoTokenizer, AutoModel\ntok = AutoTokenizer.from_pretrained('bert-base-uncased')\nmodel = AutoModel.from_pretrained('bert-base-uncased', output_attentions=True)\ninputs = tok('The trophy did not fit in the suitcase because it was too big', return_tensors='pt')\nout = model(**inputs)\nprint(len(out.attentions), out.attentions[-1].shape)"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Thinking attention weights fully explain model decisions.",
+      "fix": "Treat them as one signal; use proper interpretability methods for claims."
+    },
+    {
+      "mistake": "Assuming longer prompts are free.",
+      "fix": "Account for quadratic attention cost and KV cache memory; trim context."
+    },
+    {
+      "mistake": "Forgetting that attention needs position information.",
+      "fix": "Remember positional encodings give word order."
+    },
+    {
+      "mistake": "Confusing tokens with words.",
+      "fix": "Context limits and costs are counted in tokens."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Latency grows sharply with prompt length.",
+      "cause": "Attention over long contexts, prefill cost.",
+      "check": "Time to first token versus prompt tokens.",
+      "fix": "Shorten context, retrieve less, or use prompt caching."
+    },
+    {
+      "symptom": "Out-of-memory when serving long conversations.",
+      "cause": "KV cache grows with context and batch size.",
+      "check": "GPU memory per request against context length.",
+      "fix": "Limit context, use paged attention or grouped-query attention models."
+    },
+    {
+      "symptom": "Model ignores facts in the middle of a long prompt.",
+      "cause": "Attention spreads thin; known \"lost in the middle\" behaviour.",
+      "check": "Move the fact to the start or end and compare.",
+      "fix": "Put key instructions and facts near the start or end, and retrieve fewer chunks."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Application engineers rarely implement attention, but they make decisions shaped by it: context length, prompt structure, caching and model choice.",
+      "ML engineers tune serving for KV cache memory and throughput, and evaluate long-context behaviour."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What are queries, keys and values?",
+      "answer": "Projections of each token: the query asks, keys are matched against it, and values are mixed by the resulting weights."
+    },
+    {
+      "question": "Why did transformers replace RNNs?",
+      "answer": "They handle long-range dependencies well and train in parallel across positions."
+    },
+    {
+      "question": "Why does cost grow with context length?",
+      "answer": "Each token attends to every other, so attention is quadratic in length."
+    },
+    {
+      "question": "What is a KV cache?",
+      "answer": "Stored keys and values of earlier tokens, so generation does not recompute them for each new token."
+    },
+    {
+      "question": "What is multi-head attention?",
+      "answer": "Several attention operations in parallel, each learning different relationships."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "at-qk",
+      "prompt": "Attention scores come from comparing...",
+      "options": [
+        "Queries with keys",
+        "Values with values",
+        "Tokens with labels",
+        "Layers with heads"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Dot products of queries and keys, then softmax."
+    },
+    {
+      "id": "at-quad",
+      "prompt": "Doubling context length makes attention compute about...",
+      "options": [
+        "4 times larger",
+        "The same",
+        "Half as large",
+        "Twice as small"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is quadratic in length."
+    },
+    {
+      "id": "at-pos",
+      "prompt": "Why add positional encodings?",
+      "options": [
+        "Attention ignores order",
+        "To compress tokens",
+        "To speed up softmax",
+        "To remove the need for keys"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without them, word order is invisible."
+    },
+    {
+      "id": "at-kv",
+      "prompt": "The KV cache mainly speeds up...",
+      "options": [
+        "Generating each new token",
+        "Training on new data",
+        "Tokenisation",
+        "Downloading models"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Earlier keys and values are reused."
+    },
+    {
+      "id": "at-mask",
+      "prompt": "Causal masking lets each token see...",
+      "options": [
+        "Only earlier tokens",
+        "Only later tokens",
+        "No other tokens",
+        "Only its own value"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It enables next-token prediction."
+    }
+  ],
+  "assignment": {
+    "task": "Look inside attention.",
+    "steps": [
+      "Run the NumPy attention function on small random matrices and check weights sum to 1.",
+      "Use a small Hugging Face model to inspect attention for the trophy sentence.",
+      "Change \"big\" to \"small\" and compare which heads move their weight.",
+      "Time generation with different prompt lengths on a local model.",
+      "Write a short explanation of what you saw."
+    ],
+    "doneWhen": [
+      "You can explain Q, K and V in your own words.",
+      "You measured the effect of context length on latency."
+    ]
+  },
+  "summary": [
+    "Attention lets every token weigh every other token.",
+    "Queries match keys; values are mixed.",
+    "Transformers stack attention and feed-forward blocks.",
+    "Cost grows quadratically; the KV cache helps generation."
+  ],
+  "simplifications": [
+    {
+      "simplified": "More heads always means a clearer answer.",
+      "reality": "Heads learn varied patterns; some are redundant and many layers contribute."
+    },
+    {
+      "simplified": "Timings follow a simple formula.",
+      "reality": "Real latency depends on hardware, batching, kernels such as FlashAttention and model size."
+    }
+  ],
+  "references": [
+    {
+      "title": "Vaswani et al. (2017): Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    {
+      "title": "Jay Alammar: The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/"
+    },
+    {
+      "title": "Hugging Face LLM course: How do transformers work?",
+      "url": "https://huggingface.co/learn/llm-course/chapter1/4"
+    }
+  ],
+  "strings": {
+    "exp.end": "End of the sentence",
+    "exp.end.big": "...because it was too big",
+    "exp.end.small": "...because it was too small",
+    "exp.heads": "Attention heads",
+    "exp.heads.unit": "heads",
+    "exp.status.clear": "Clear: several heads combine grammar and meaning, so \"it\" strongly attends to the right noun.",
+    "exp.status.unsure": "Unsure: one head captures only part of the pattern, so attention is split.",
+    "exp.m.target": "Word \"it\" attends to most",
+    "exp.m.conf": "Attention weight on that word (%)",
+    "break.tokens": "Context length",
+    "break.tokens.unit": "tokens",
+    "break.kv": "Use a KV cache while generating",
+    "break.status.fast": "Fast: generation reuses stored keys and values, so each new token is cheap.",
+    "break.status.slow": "Slow: recomputing attention over the whole context for every new token.",
+    "break.status.tooSlow": "Too slow: quadratic attention over a long context without caching.",
+    "break.m.pairs": "Token pairs compared (millions)",
+    "break.m.ms": "Milliseconds per generated token",
+    "node.tokens": "Token embeddings",
+    "note.tokens": "plus position",
+    "node.qkv": "Query, key, value",
+    "note.qkv": "three projections",
+    "node.scores": "Attention scores",
+    "note.scores": "softmax(Q·K)",
+    "node.out": "Mixed output",
+    "note.out": "weighted sum of values",
+    "step.embed": "Each token becomes an embedding vector, plus position information so word order is known.",
+    "why.embed": "Attention itself ignores order; positions add it back.",
+    "n.embed.tokens": "The trophy ... it ... big",
+    "step.project": "Each embedding is projected into a query (what am I looking for?), a key (what do I contain?) and a value (what do I pass on?).",
+    "why.project": "Separate roles let a token ask and answer at the same time.",
+    "n.project.qkv": "Q, K, V for every token",
+    "p.project.0": "project",
+    "step.score": "The query of \"it\" is compared with every key. Softmax turns the scores into weights that add up to 1: trophy 0.81, suitcase 0.12.",
+    "why.score": "Every token can look at every earlier token in one step, however far away.",
+    "n.score.scores": "trophy 0.81",
+    "p.score.0": "Q·K",
+    "step.mix": "The output for \"it\" is a weighted sum of values, so it now carries the meaning of \"trophy\". Many heads do this in parallel, learning different patterns.",
+    "why.mix": "Stacking layers of attention and feed-forward blocks builds rich context.",
+    "n.mix.out": "it = mostly trophy",
+    "p.mix.0": "weighted values",
+    "step.cache": "When generating, keys and values of earlier tokens are stored in a KV cache, so each new token only computes its own query against them.",
+    "why.cache": "Without the cache, every token would redo the whole context.",
+    "n.cache.out": "KV cache reused",
+    "p.cache.0": "next token",
+    "b.node.words": "Sentence",
+    "b.note.words": "every word",
+    "b.node.ask": "The word \"it\"",
+    "b.note.ask": "asks who am I?",
+    "b.node.look": "Relevance scores",
+    "b.note.look": "how related",
+    "b.node.mean": "Meaning",
+    "b.note.mean": "it = trophy",
+    "b.step.s0": "The word \"it\" asks: which earlier word am I about?",
+    "b.why.s0": "Each word looks for what matters to it.",
+    "b.n.s0.ask": "trophy or suitcase?",
+    "b.step.s1": "It scores every other word for relevance; \"big\" makes \"trophy\" the best match.",
+    "b.why.s1": "Context changes which words matter.",
+    "b.n.s1.look": "trophy: high",
+    "b.step.s2": "It takes on the meaning of the best-matching words.",
+    "b.why.s2": "Meaning comes from mixing in relevant words.",
+    "b.n.s2.mean": "it = trophy",
+    "b.intro": "Reading a sentence and working out which earlier word \"it\" refers to.",
+    "exp.trophy": "trophy",
+    "exp.suitcase": "suitcase"
+  }
+}

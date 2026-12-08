@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Software supply chain security",
+  "metaDescription": "Secure dependencies, builds and artifacts: lockfiles, private registries, dependency confusion, SBOMs, Sigstore signing, SLSA provenance and admission policies.",
+  "objectives": [
+    "Name the main software supply chain attack types.",
+    "Pin and source dependencies safely.",
+    "Produce SBOMs and use them in vulnerability response.",
+    "Sign artifacts and verify signatures and provenance before deploying."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A security researcher publishes a public npm package with the same name as your internal \"billing-utils\", at version 99.0.0. Your CI resolves the higher version and runs its install script, which sends environment variables to an external server.",
+      "Weeks later, a critical vulnerability is announced in a logging library, and nobody can say which services include it."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A careful food factory buys only from approved suppliers, lists every ingredient on the label, and seals each box.",
+      "When an ingredient is recalled, the labels show which products are affected, and shops reject any box with a broken seal."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Supply chain attacks target what your software is built from and with: dependencies (typosquatting, hijacked maintainer accounts, malicious updates, dependency confusion), build systems (compromised CI, as in SolarWinds) and distribution (tampered artifacts or registries).",
+      "Dependencies: commit lockfiles and install with exact versions and hashes (npm ci, pip --require-hashes); proxy public registries through a private one; reserve your internal names or scopes; review new dependencies; and be careful with install scripts. Tools like Dependabot or Renovate keep updates flowing in reviewed pull requests.",
+      "A Software Bill of Materials (SBOM), in SPDX or CycloneDX format, lists every component. Store SBOMs with each release so a new CVE can be matched against them; VEX documents state whether a vulnerability actually affects you.",
+      "Signing and provenance: Sigstore's cosign signs images and artifacts, often \"keyless\" using the CI system's OIDC identity, recording signatures in a public transparency log. Provenance attestations (in-toto/SLSA format) state which source, commit and workflow produced the artifact. SLSA levels describe increasing build integrity, such as hosted, isolated builds with non-forgeable provenance.",
+      "Verification closes the loop: admission controllers such as Kyverno or the Sigstore policy-controller admit only images signed by trusted identities with valid provenance, and deploy images by digest rather than mutable tags. Harden the build itself too: least-privilege CI tokens, pinned actions by commit SHA, and ephemeral runners."
+    ]
+  },
+  "experiment": {
+    "intro": "An attacker publishes a public package with your internal package's name and a higher version. Choose how dependencies are resolved."
+  },
+  "breakIt": {
+    "intro": "An attacker pushes a tampered image with the same tag to your registry. Choose what the cluster checks before deploying."
+  },
+  "config": {
+    "intro": "Scoped registries, SBOM generation, keyless signing and an admission policy.",
+    "examples": [
+      {
+        "title": "Bind an internal scope to a private registry (.npmrc)",
+        "language": "ini",
+        "explanation": "Packages under @acme can only come from the internal registry.",
+        "code": "@acme:registry=https://npm.internal.acme.example/\nregistry=https://npm-proxy.internal.acme.example/\n# CI installs exactly what the lockfile says\n# npm ci --ignore-scripts"
+      },
+      {
+        "title": "Generate an SBOM and sign the image in CI",
+        "language": "bash",
+        "explanation": "Keyless signing uses the CI OIDC identity; the SBOM is attached as an attestation.",
+        "code": "syft ghcr.io/acme/api@${DIGEST} -o cyclonedx-json > sbom.json\ncosign sign --yes ghcr.io/acme/api@${DIGEST}\ncosign attest --yes --type cyclonedx --predicate sbom.json ghcr.io/acme/api@${DIGEST}"
+      },
+      {
+        "title": "Kyverno policy: only run signed images",
+        "language": "yaml",
+        "explanation": "Images must be signed by the release workflow of your repository.",
+        "code": "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: verify-images\nspec:\n  validationFailureAction: Enforce\n  rules:\n    - name: signed-by-ci\n      match:\n        any:\n          - resources:\n              kinds: [Pod]\n      verifyImages:\n        - imageReferences: [\"ghcr.io/acme/*\"]\n          attestors:\n            - entries:\n                - keyless:\n                    issuer: https://token.actions.githubusercontent.com\n                    subject: https://github.com/acme/api/.github/workflows/release.yml@refs/heads/main"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Installing with version ranges in CI.",
+      "fix": "Commit lockfiles and use npm ci or hash-checked installs."
+    },
+    {
+      "mistake": "Internal package names that are free on public registries.",
+      "fix": "Use a reserved scope bound to your private registry."
+    },
+    {
+      "mistake": "Deploying by mutable tags like :latest.",
+      "fix": "Deploy by digest and verify signatures."
+    },
+    {
+      "mistake": "Pinning GitHub Actions by tag.",
+      "fix": "Pin third-party actions to a full commit SHA."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A new critical CVE: which services are affected?",
+      "cause": "No inventory of components.",
+      "check": "Search stored SBOMs for the package and version.",
+      "fix": "Generate SBOMs for every build going forward and patch affected services."
+    },
+    {
+      "symptom": "Admission controller blocks a legitimate deploy.",
+      "cause": "Image signed by a different workflow or not signed.",
+      "check": "cosign verify with the expected identity and issuer.",
+      "fix": "Sign in the release workflow, or correct the policy subject."
+    },
+    {
+      "symptom": "Unexpected outbound connections during builds.",
+      "cause": "A dependency's install script.",
+      "check": "Build logs and egress logs; diff the lockfile.",
+      "fix": "Remove or pin the package, use --ignore-scripts, restrict build egress, and rotate exposed secrets."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Many organisations and governments now require SBOMs and signed artifacts from suppliers. Platform teams build these into shared CI templates so every team gets them by default.",
+      "Security engineers triage dependency alerts using SBOMs and VEX; testers verify that unsigned images are rejected in staging."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is dependency confusion?",
+      "answer": "An attacker publishes a public package with an internal package's name, so builds fetch it instead."
+    },
+    {
+      "question": "What is an SBOM used for?",
+      "answer": "Listing every component in software, so you can find affected systems when vulnerabilities are announced."
+    },
+    {
+      "question": "What does Sigstore keyless signing do?",
+      "answer": "Signs artifacts using a short-lived certificate tied to an OIDC identity, recorded in a transparency log."
+    },
+    {
+      "question": "What is SLSA?",
+      "answer": "A framework of levels for build integrity and provenance of software artifacts."
+    },
+    {
+      "question": "Why deploy by digest instead of tag?",
+      "answer": "Digests are immutable; tags can be moved to a different image."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sc-conf",
+      "prompt": "Best defence against dependency confusion?",
+      "options": [
+        "Scoped names on a private registry",
+        "Bigger CI runners for builds",
+        "More unit tests on every single package",
+        "Longer passwords for developers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The scope can only resolve internally."
+    },
+    {
+      "id": "sc-sbom",
+      "prompt": "An SBOM lists...",
+      "options": [
+        "Components and versions",
+        "User passwords",
+        "Server IP addresses",
+        "Test results"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is an inventory of what is inside."
+    },
+    {
+      "id": "sc-tag",
+      "prompt": "Why are image tags not proof of origin?",
+      "options": [
+        "They are mutable",
+        "They are encrypted",
+        "They expire daily",
+        "They are too long"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Anyone with push access can move a tag."
+    },
+    {
+      "id": "sc-prov",
+      "prompt": "Build provenance states...",
+      "options": [
+        "Which source and workflow built it",
+        "Who wrote the project README",
+        "How fast the artifact runs",
+        "What licence price the package carries"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It links artifacts to their build."
+    },
+    {
+      "id": "sc-actions",
+      "prompt": "How should third-party CI actions be pinned?",
+      "options": [
+        "To a full commit SHA",
+        "To latest",
+        "To a branch name",
+        "Not at all"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "SHAs cannot be moved."
+    }
+  ],
+  "assignment": {
+    "task": "Secure a small project's supply chain.",
+    "steps": [
+      "Commit a lockfile and switch CI to npm ci or hash-checked pip installs.",
+      "Generate an SBOM with Syft for your image.",
+      "Sign the image with cosign in a CI workflow.",
+      "In a local cluster, install Kyverno and enforce signed images.",
+      "Try to run an unsigned image and confirm it is blocked."
+    ],
+    "doneWhen": [
+      "Builds are reproducible from the lockfile.",
+      "Unsigned images are rejected."
+    ]
+  },
+  "summary": [
+    "Dependencies, builds and artifacts are all attack paths.",
+    "Pin dependencies and use private scopes.",
+    "Produce SBOMs and provenance for every build.",
+    "Sign artifacts and verify before deploying."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A lockfile alone keeps you safe from confusion attacks.",
+      "reality": "The next dependency update can still resolve the wrong source unless scopes or registry rules prevent it."
+    },
+    {
+      "simplified": "Signature checks always block tampering.",
+      "reality": "They only help if the signing identity and build system are themselves secure."
+    }
+  ],
+  "references": [
+    {
+      "title": "SLSA: Supply-chain Levels for Software Artifacts",
+      "url": "https://slsa.dev/"
+    },
+    {
+      "title": "Sigstore documentation",
+      "url": "https://docs.sigstore.dev/"
+    },
+    {
+      "title": "CISA: Software Bill of Materials",
+      "url": "https://www.cisa.gov/sbom"
+    },
+    {
+      "title": "OWASP CycloneDX",
+      "url": "https://cyclonedx.org/"
+    }
+  ],
+  "strings": {
+    "exp.pinning": "How dependencies are resolved",
+    "exp.pinning.ranges": "Version ranges, no lockfile in CI",
+    "exp.pinning.lock": "Lockfile with hashes, installed with npm ci",
+    "exp.scoped": "Internal packages use a private scope bound to the internal registry",
+    "exp.status.compromised": "Compromised: the build picked the attacker's higher public version and ran its install script.",
+    "exp.status.pinned": "Safe for now: the lockfile pins the exact version, but the next update could still pick the wrong source.",
+    "exp.status.protected": "Protected: the scope can only resolve from the internal registry.",
+    "exp.m.inst": "Malicious package installed",
+    "break.verify": "Admission check before deploying",
+    "break.verify.none": "No checks",
+    "break.verify.tag": "Trust the image tag",
+    "break.verify.sig": "Verify the signature (cosign)",
+    "break.verify.provenance": "Verify signature and build provenance",
+    "break.status.tampered": "Tampered image runs: tags are mutable and prove nothing about who built it.",
+    "break.status.signed": "Blocked: the image is not signed by your CI identity.",
+    "break.status.provenance": "Blocked, with more assurance: provenance proves which repo, commit and workflow built each image.",
+    "break.m.runs": "Tampered image runs in production",
+    "node.deps": "Dependencies",
+    "note.deps": "npm, PyPI, base images",
+    "node.build": "CI build",
+    "note.build": "isolated, ephemeral",
+    "node.sbom": "SBOM and provenance",
+    "note.sbom": "what and how",
+    "node.cluster": "Production",
+    "note.cluster": "admission policy",
+    "step.deps": "The build pulls dependencies from a private proxy registry, using a lockfile with hashes, and internal packages from a reserved scope.",
+    "why.deps": "Most attacks enter through dependencies: typosquats, hijacked maintainers, dependency confusion.",
+    "n.deps.build": "npm ci (lockfile)",
+    "p.deps.0": "pinned packages",
+    "step.sbom": "The build produces an SBOM listing every component and version, and signed provenance stating the repo, commit and workflow.",
+    "why.sbom": "You can answer \"are we affected?\" in minutes when the next big CVE lands.",
+    "n.sbom.sbom": "CycloneDX SBOM",
+    "p.sbom.0": "component list",
+    "step.sign": "The image is signed with Sigstore cosign using the CI's OIDC identity (keyless), and the signature goes to a transparency log.",
+    "why.sign": "Signatures prove who built it and that it was not changed.",
+    "n.sign.build": "cosign sign (keyless)",
+    "p.sign.0": "signed image",
+    "step.verify": "An admission controller (Kyverno, Sigstore policy-controller) only admits images signed by your CI workflow with valid provenance.",
+    "why.verify": "Unverified or tampered images never run.",
+    "n.verify.cluster": "verify signature + provenance",
+    "p.verify.0": "attestations",
+    "b.node.suppliers": "Suppliers",
+    "b.note.suppliers": "ingredients",
+    "b.node.factory": "Factory",
+    "b.note.factory": "makes products",
+    "b.node.label": "Ingredient label",
+    "b.note.label": "what is inside",
+    "b.node.shop": "Shop",
+    "b.note.shop": "checks the seal",
+    "b.step.s0": "The factory buys only from approved suppliers and records exact batches.",
+    "b.why.s0": "Know where every part comes from.",
+    "b.n.s0.factory": "approved list",
+    "b.step.s1": "Every product carries a list of ingredients.",
+    "b.why.s1": "If one ingredient is recalled, you find affected products fast.",
+    "b.n.s1.label": "full ingredient list",
+    "b.step.s2": "Boxes leave with a tamper-proof seal, and the shop refuses broken seals.",
+    "b.why.s2": "Prove nothing was swapped on the way.",
+    "b.n.s2.shop": "seal checked",
+    "b.intro": "A food factory that checks every supplier, labels every ingredient and seals every box.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

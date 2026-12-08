@@ -61,7 +61,7 @@ export const SKILLS: readonly Skill[] = [
   // Data
   s('kafka-streaming', 'Event streaming with Kafka', 'kafka', 'intermediate', 'Topics, partitions, consumer groups, offsets and lag.', ['programming-basics', 'networking-core'], ['lesson:kafka-delivery-guarantees', 'lesson:kafka-consumer-lag', 'lesson:kafka-consumer-groups', 'lesson:kafka-topics-partitions', 'lab:kafka', 'scenario:kafka-consumer-lag', 'scenario:kafka-rebalance-loop']),
   // AI
-  s('llm-fundamentals', 'How LLMs work', 'ai', 'beginner', 'Tokens, next-token probabilities, temperature, context windows and hallucinations.', ['programming-basics'], ['lesson:how-llms-work', 'lesson:tokenization-embeddings']),
+  s('llm-fundamentals', 'How LLMs work', 'ai', 'beginner', 'Tokens, next-token probabilities, temperature, context windows and hallucinations.', ['programming-basics'], ['lesson:attention-transformers', 'lesson:how-llms-work', 'lesson:tokenization-embeddings']),
   s('prompting', 'Prompting and structured output', 'ai', 'intermediate', 'System prompts, examples, JSON output and function calling.', ['llm-fundamentals'], ['scenario:llm-truncated-output', 'lesson:structured-output']),
   s('rag', 'Retrieval-augmented generation', 'ai', 'intermediate', 'Chunking, embeddings, vector search, top-k and grounded answers.', ['llm-fundamentals', 'http-apis'], ['lesson:rag', 'scenario:rag-wrong-answers', 'lesson:tokenization-embeddings']),
   s('ai-agents', 'AI agents and tool calling', 'ai', 'intermediate', 'The agent loop, tool definitions, guards, step limits and human approval.', ['llm-fundamentals', 'http-apis'], ['lesson:ai-agent-loop', 'scenario:agent-infinite-loop', 'lesson:model-context-protocol']),
@@ -85,13 +85,13 @@ export const SKILLS: readonly Skill[] = [
   s('mobile-dev', 'Mobile app development', 'programming', 'intermediate', 'Native or cross-platform apps, app lifecycle, storage and publishing.', ['programming-basics', 'http-apis']),
   s('requirements-analysis', 'Requirements and user stories', 'testing', 'beginner', 'Elicit requirements, write user stories and acceptance criteria, map processes.', []),
   s('network-engineering', 'Routing, switching and network operations', 'networking', 'intermediate', 'VLANs, routing protocols, firewalls, VPNs and network monitoring.', ['networking-core']),
-  s('identity-access', 'Identity and access management', 'security', 'intermediate', 'IAM, RBAC, least privilege, SSO and zero trust.', ['security-basics'], ['scenario:s3-access-denied', 'lesson:identity-access-management']),
-  s('appsec', 'Application security', 'security', 'intermediate', 'Common web vulnerabilities, secure coding and dependency scanning.', ['security-basics', 'http-apis']),
+  s('identity-access', 'Identity and access management', 'security', 'intermediate', 'IAM, RBAC, least privilege, SSO and zero trust.', ['security-basics'], ['lesson:authn-vs-authz', 'scenario:s3-access-denied', 'lesson:identity-access-management']),
+  s('appsec', 'Application security', 'security', 'intermediate', 'Common web vulnerabilities, secure coding and dependency scanning.', ['security-basics', 'http-apis'], ['lesson:supply-chain-security', 'lesson:secrets-management', 'lesson:web-vulnerabilities']),
   s('threat-detection', 'Threat detection and response', 'security', 'advanced', 'Logging, SIEM, alert triage and incident handling.', ['observability', 'security-basics']),
   s('customer-integration', 'Customer-facing technical delivery', 'apis', 'advanced', 'Scope integrations with customers, prototype quickly and debug in their environments.', ['backend-services', 'incident-response']),
   s('architecture-tradeoffs', 'Architecture trade-offs and communication', 'system-design', 'advanced', 'Compare options against requirements, cost and risk, and document decisions.', ['system-design-basics', 'cloud-fundamentals']),
   // Security
-  s('security-basics', 'Security fundamentals', 'security', 'beginner', 'Authentication vs authorisation, hashing vs encryption, TLS and secrets.', ['computer-basics'], ['lesson:pipeline-security', 'lesson:container-security']),
+  s('security-basics', 'Security fundamentals', 'security', 'beginner', 'Authentication vs authorisation, hashing vs encryption, TLS and secrets.', ['computer-basics'], ['lesson:secrets-management', 'lesson:certificates-tls', 'lesson:authn-vs-authz', 'lesson:hashing-vs-encryption', 'lesson:pipeline-security', 'lesson:container-security']),
 ];
 
 export function findSkill(id: string): Skill | undefined {

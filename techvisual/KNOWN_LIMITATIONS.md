@@ -1,11 +1,12 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-07.
+form. Updated 2026-12-08.
 
 ## Content coverage
-- **89 published lessons; 7 planned** (QA TV-006). Planned lessons are being added in batches by topic; Linux, Git and SQL now have their full planned set, and the beginner on-ramps the round 2 audit asked for (QA TV-026, TV-027) exist. Topic pages list planned lessons as
-  "Planned" without links. See CURRICULUM.md. Lessons built on the ModelLesson kit use
+- **96 published lessons; none planned** (QA TV-006). Every lesson in the
+  planned curriculum is built, including the beginner on-ramps the round 2
+  audit asked for (QA TV-026, TV-027). See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.

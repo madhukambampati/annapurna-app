@@ -592,6 +592,50 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Great Expectations documentation](https://docs.greatexpectations.io/docs/)
 - [OpenLineage](https://openlineage.io/docs/)
 
+### Attention and transformers (reviewed 2026-12-08)
+
+- [Vaswani et al. (2017): Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [Jay Alammar: The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)
+- [Hugging Face LLM course: How do transformers work?](https://huggingface.co/learn/llm-course/chapter1/4)
+
+### Hashing vs encryption (reviewed 2026-12-08)
+
+- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
+- [RFC 9106: Argon2](https://www.rfc-editor.org/rfc/rfc9106)
+
+### Authentication vs authorisation (reviewed 2026-12-08)
+
+- [OWASP API Security Top 10: API1 Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/)
+
+### Common web vulnerabilities (reviewed 2026-12-08)
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP Cheat Sheet: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- [OWASP Cheat Sheet: Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- [MDN: Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP)
+
+### Certificates and TLS (reviewed 2026-12-08)
+
+- [Let's Encrypt: Chain of trust](https://letsencrypt.org/certificates/)
+- [cert-manager documentation](https://cert-manager.io/docs/)
+- [RFC 8555: ACME](https://www.rfc-editor.org/rfc/rfc8555)
+
+### Secrets management (reviewed 2026-12-08)
+
+- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [GitHub Docs: About security hardening with OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [HashiCorp Vault: Dynamic secrets](https://developer.hashicorp.com/vault/docs/secrets/databases)
+
+### Software supply chain security (reviewed 2026-12-08)
+
+- [SLSA: Supply-chain Levels for Software Artifacts](https://slsa.dev/)
+- [Sigstore documentation](https://docs.sigstore.dev/)
+- [CISA: Software Bill of Materials](https://www.cisa.gov/sbom)
+- [OWASP CycloneDX](https://cyclonedx.org/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

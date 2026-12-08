@@ -46,10 +46,10 @@ this branch after each round. Production deployment still needs the owner's go-a
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-89 (all with the full 20-part structure): the 33 built before the QA
-rounds plus lessons added since to fill the planned curriculum (QA TV-006,
-TV-026, TV-027). CURRICULUM.md lists them all. 7 more are planned
-(CURRICULUM.md). Technical review by a person: pending.
+96 (all with the full 20-part structure): the 33 built before the QA
+rounds plus 63 added since to fill the planned curriculum (QA TV-006,
+TV-026, TV-027). CURRICULUM.md lists them all. No lessons remain planned.
+Technical review by a person: pending.
 
 ## Completed labs
 6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
@@ -83,10 +83,6 @@ checklists for learners; TechVisual does not grade submissions.
   re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
-- 7 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
-  databases, programming, networking, testing and APIs, system design,
-  Docker and Kubernetes, cloud, IaC and CI/CD, Kafka, data engineering, AI
-  and security.
 - Lighthouse pass on new page types; manual screen-reader pass.
 
 ## Known defects
@@ -98,6 +94,6 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-AI and security lessons (attention and transformers, hashing vs encryption,
-certificates and TLS, authentication vs authorisation, common web
-vulnerabilities, secrets management, software supply chain security).
+All planned lessons are built. Next: a technical review by a person of the
+lessons added in batches B1-B13, a Lighthouse pass on new page types, and a
+manual screen-reader pass.

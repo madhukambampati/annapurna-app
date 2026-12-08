@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Hashing vs encryption",
+  "metaDescription": "Hashing is one-way and encryption is reversible with a key. Learn when to use each, why passwords need slow salted hashes like Argon2id, and how HMAC and keys fit in.",
+  "objectives": [
+    "Explain the difference between hashing and encryption.",
+    "Store passwords safely with salted, slow password hashes.",
+    "Choose symmetric or asymmetric encryption.",
+    "Use hashes and HMACs for integrity."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A company's user table leaks. Passwords were stored as unsalted SHA-256 hashes, and within an hour most of them appear on a forum.",
+      "Another team \"encrypted\" passwords with AES, but the key was in the same config file that leaked, so every password was decrypted instantly."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A hash is like a fingerprint: it identifies something, but you cannot rebuild the person from it. Encryption is a locked box: the right key opens it again.",
+      "Taping the key to the box makes the lock pointless."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A cryptographic hash (SHA-256, SHA-3, BLAKE2) maps any input to a fixed-size output. It is one-way, deterministic, and a tiny change in input changes the output completely. Hashes check integrity, such as a downloaded file's checksum, and identify content.",
+      "Passwords need special handling. Fast hashes let attackers test billions of guesses per second, and identical passwords produce identical hashes. Use a password hashing function (Argon2id, scrypt or bcrypt) with a unique random salt per password and a tuned work factor. Never encrypt passwords: you never need to read them back, only check them.",
+      "Encryption is reversible with a key. Symmetric encryption (AES-256-GCM, ChaCha20-Poly1305) uses one shared key and is fast. Asymmetric encryption (RSA, elliptic curves) uses a public key to encrypt or verify and a private key to decrypt or sign, which solves key exchange; TLS uses asymmetric crypto to agree a symmetric key.",
+      "An HMAC combines a hash with a secret key, proving a message came from someone with the key and was not changed, as in webhook signatures and JWTs signed with HS256.",
+      "Keys are the real secret. Keep them in a key management service or vault, rotate them, and never store them next to the data. Encoding (Base64) is neither hashing nor encryption: anyone can decode it."
+    ]
+  },
+  "experiment": {
+    "intro": "A database of 1 million passwords leaks. Choose how the passwords were stored and whether each one had its own salt."
+  },
+  "breakIt": {
+    "intro": "Match each job with the right tool."
+  },
+  "config": {
+    "intro": "Password hashing with Argon2id, encryption with AES-GCM, and an HMAC check.",
+    "examples": [
+      {
+        "title": "Hash and verify a password (Python, argon2-cffi)",
+        "language": "python",
+        "explanation": "The salt and parameters are stored inside the hash string.",
+        "code": "from argon2 import PasswordHasher\nph = PasswordHasher()  # Argon2id with safe defaults\nstored = ph.hash('correct horse battery staple')\nph.verify(stored, 'correct horse battery staple')  # raises if wrong\nif ph.check_needs_rehash(stored):\n    stored = ph.hash('correct horse battery staple')"
+      },
+      {
+        "title": "Encrypt and decrypt with AES-GCM",
+        "language": "python",
+        "explanation": "Use a new random nonce for every message; in production the key comes from a KMS.",
+        "code": "import os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nkey = AESGCM.generate_key(bit_length=256)\naes = AESGCM(key)\nnonce = os.urandom(12)\nct = aes.encrypt(nonce, b'4111 1111 1111 1111', b'customer-42')\nassert aes.decrypt(nonce, ct, b'customer-42') == b'4111 1111 1111 1111'"
+      },
+      {
+        "title": "Verify a webhook HMAC signature",
+        "language": "python",
+        "explanation": "compare_digest avoids timing attacks.",
+        "code": "import hmac, hashlib\nexpected = hmac.new(secret, body, hashlib.sha256).hexdigest()\nif not hmac.compare_digest(expected, request.headers['X-Signature']):\n    abort(401)"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Storing passwords with MD5 or SHA-256.",
+      "fix": "Use Argon2id, scrypt or bcrypt with per-password salts."
+    },
+    {
+      "mistake": "Encrypting passwords so they can be \"recovered\".",
+      "fix": "Hash them; offer password reset, never recovery."
+    },
+    {
+      "mistake": "Keeping encryption keys in the code or next to the data.",
+      "fix": "Use a KMS or vault and rotate keys."
+    },
+    {
+      "mistake": "Calling Base64 encryption.",
+      "fix": "Base64 is encoding; anyone can reverse it."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Login becomes slow after switching to Argon2.",
+      "cause": "Work factor set too high for the server.",
+      "check": "Time a single hash on production hardware.",
+      "fix": "Tune parameters to roughly 100-500 ms and rate-limit logins."
+    },
+    {
+      "symptom": "Decryption fails with an authentication error.",
+      "cause": "Wrong key, reused or wrong nonce, or tampered data.",
+      "check": "Key version, nonce storage and associated data.",
+      "fix": "Store nonce and key ID with the ciphertext; investigate tampering."
+    },
+    {
+      "symptom": "Old users still have weak hashes after an upgrade.",
+      "cause": "Hashes only change when users log in.",
+      "check": "Count hashes by algorithm prefix.",
+      "fix": "Rehash on login; wrap old hashes or force resets for inactive accounts."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers use well-known libraries rather than writing crypto, and security reviews check password storage, key handling and algorithm choices.",
+      "Testers verify passwords are never logged or returned, hashes are salted (two users with the same password have different hashes), and sensitive fields are encrypted at rest."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between hashing and encryption?",
+      "answer": "Hashing is one-way; encryption is reversible with the right key."
+    },
+    {
+      "question": "How should passwords be stored?",
+      "answer": "With a slow, salted password hash such as Argon2id, scrypt or bcrypt."
+    },
+    {
+      "question": "What is a salt?",
+      "answer": "A unique random value per password that makes identical passwords hash differently and defeats precomputed tables."
+    },
+    {
+      "question": "Symmetric versus asymmetric encryption?",
+      "answer": "Symmetric uses one shared key and is fast; asymmetric uses a public and private key pair and solves key exchange and signing."
+    },
+    {
+      "question": "What is an HMAC?",
+      "answer": "A keyed hash that proves integrity and authenticity of a message."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "he-pw",
+      "prompt": "Best way to store passwords?",
+      "options": [
+        "Argon2id with a salt",
+        "AES encryption",
+        "SHA-256 once",
+        "Base64 encoding"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Slow, salted hashing resists cracking."
+    },
+    {
+      "id": "he-rev",
+      "prompt": "Which can be reversed with a key?",
+      "options": [
+        "Encryption",
+        "Hashing",
+        "Salting",
+        "Checksums"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Hashes are one-way; encrypted data can be decrypted again with the right key."
+    },
+    {
+      "id": "he-salt",
+      "prompt": "What does a salt prevent?",
+      "options": [
+        "Matching hashes for equal passwords",
+        "Slow logins on busy servers",
+        "Network sniffing of login forms by attackers",
+        "Disk failures on the database"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It also defeats rainbow tables."
+    },
+    {
+      "id": "he-b64",
+      "prompt": "Base64 is...",
+      "options": [
+        "Encoding, not security",
+        "Strong encryption",
+        "A password hash",
+        "A signature"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Anyone can decode it."
+    },
+    {
+      "id": "he-int",
+      "prompt": "To check a file was not altered, use...",
+      "options": [
+        "A hash checksum",
+        "Base64",
+        "A salt",
+        "Compression"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Any change produces a different hash."
+    }
+  ],
+  "assignment": {
+    "task": "Store secrets correctly.",
+    "steps": [
+      "Hash the same password twice with SHA-256 and with Argon2id and compare outputs.",
+      "Time how long each takes.",
+      "Encrypt and decrypt a value with AES-GCM.",
+      "Sign and verify a message with HMAC-SHA256.",
+      "Write a one-page guide for your team on which to use when."
+    ],
+    "doneWhen": [
+      "You can explain why Argon2id outputs differ for the same password.",
+      "Your guide covers passwords, sensitive fields and integrity checks."
+    ]
+  },
+  "summary": [
+    "Hashing: one-way fingerprint.",
+    "Encryption: reversible with a key.",
+    "Passwords: slow, salted password hashes.",
+    "Protect and separate the keys."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Argon2id passwords take ten years to crack.",
+      "reality": "Weak or common passwords can still be guessed quickly; strength depends on the password and parameters."
+    },
+    {
+      "simplified": "Three jobs, three tools.",
+      "reality": "Real systems combine them, such as TLS using hashing, symmetric and asymmetric crypto together."
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Cryptographic Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+    },
+    {
+      "title": "RFC 9106: Argon2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9106"
+    }
+  ],
+  "strings": {
+    "exp.method": "How passwords are stored",
+    "exp.method.plain": "Plain text",
+    "exp.method.aes": "Encrypted with AES (key on same server)",
+    "exp.method.sha256": "SHA-256 hash",
+    "exp.method.argon2": "Argon2id password hash",
+    "exp.salt": "Unique salt per password",
+    "exp.status.cracked": "Cracked: attackers recover most passwords within hours or instantly.",
+    "exp.status.reversible": "Reversible: if the key leaks with the database, every password is revealed at once.",
+    "exp.status.resistant": "Resistant: a slow, salted hash makes cracking each password very expensive.",
+    "exp.m.days": "Days to crack half the passwords",
+    "break.job": "The job",
+    "break.job.passwords": "Store user passwords",
+    "break.job.card": "Store card numbers you must read later",
+    "break.job.download": "Check a download was not altered",
+    "break.tool": "The tool",
+    "break.tool.hash": "Fast hash (SHA-256)",
+    "break.tool.slowhash": "Slow password hash (Argon2id)",
+    "break.tool.encrypt": "Encryption (AES-GCM)",
+    "break.status.right": "Right tool for the job.",
+    "break.status.wrong": "Wrong tool: either the data cannot be read back when needed, or it is too easy to recover.",
+    "break.m.fit": "Good fit",
+    "node.input": "Input",
+    "note.input": "password or data",
+    "node.hash": "Hash function",
+    "note.hash": "one-way",
+    "node.enc": "Encryption",
+    "note.enc": "key in, key out",
+    "node.store": "Database",
+    "note.store": "what gets stored",
+    "step.hash": "A hash turns any input into a fixed-size fingerprint. The same input always gives the same hash, and you cannot reverse it.",
+    "why.hash": "Good for checking, not for getting data back.",
+    "n.hash.hash": "sha256 -> 9f86d0...",
+    "p.hash.0": "hello",
+    "step.password": "For passwords, use a slow, salted password hash (Argon2id, bcrypt, scrypt). The salt makes identical passwords hash differently, and slowness makes guessing expensive.",
+    "why.password": "Fast hashes let GPUs try billions of guesses per second.",
+    "n.password.store": "$argon2id$...salt...hash",
+    "p.password.0": "store hash only",
+    "step.encrypt": "Encryption scrambles data with a key, and the right key turns it back. Symmetric (AES) uses one key; asymmetric (RSA, elliptic curve) uses a public and private key pair.",
+    "why.encrypt": "Use it when you must read the data again later.",
+    "n.encrypt.enc": "AES-256-GCM",
+    "p.encrypt.0": "card number",
+    "step.keys": "Encrypted data is only as safe as its key, so keys live in a key management service, not next to the data.",
+    "why.keys": "A leaked key undoes encryption instantly.",
+    "n.keys.store": "ciphertext; key in KMS",
+    "p.keys.0": "ciphertext",
+    "b.node.thing": "Your secret",
+    "b.note.thing": "password or letter",
+    "b.node.print": "Fingerprint",
+    "b.note.print": "cannot become the person",
+    "b.node.box": "Locked box",
+    "b.note.box": "key opens it",
+    "b.node.keeper": "Keeper",
+    "b.note.keeper": "stores things",
+    "b.step.s0": "A fingerprint identifies a person, but you cannot build the person from it. That is a hash.",
+    "b.why.s0": "Check a match without keeping the original.",
+    "b.n.s0.print": "match or no match",
+    "b.step.s1": "A locked box hides a letter, and the key opens it again. That is encryption.",
+    "b.why.s1": "Use it when you must read the secret later.",
+    "b.n.s1.box": "locked",
+    "b.step.s2": "The keeper never stores the key taped to the box.",
+    "b.why.s2": "Keep keys separate from the data.",
+    "b.n.s2.keeper": "key kept elsewhere",
+    "b.intro": "A fingerprint versus a locked box.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

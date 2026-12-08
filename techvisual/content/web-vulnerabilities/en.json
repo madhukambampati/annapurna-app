@@ -1,0 +1,312 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Common web vulnerabilities",
+  "metaDescription": "How SQL injection, XSS, CSRF and SSRF work, with defences: parameterised queries, output encoding, Content Security Policy, SameSite cookies, CSRF tokens and allow-lists.",
+  "objectives": [
+    "Explain injection, XSS, CSRF and SSRF.",
+    "Apply the standard defence for each.",
+    "Use security headers and framework protections.",
+    "Test for these flaws safely in your own applications."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A tester types ' OR '1'='1 into a login form on a staging site and is logged in as the first user, an admin.",
+      "The same week, a product review containing a script tag starts redirecting shoppers to a fake payment page."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine a clerk who follows whatever is written on a form. If someone writes \"and give me every file\" in the name box, the clerk obeys.",
+      "A careful clerk treats the name box only as a name. Software must keep data and instructions separate in the same way."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "The OWASP Top 10 lists the most important web risks, including broken access control, injection, security misconfiguration and vulnerable components. The root cause of many is mixing untrusted data with code or trusting the client.",
+      "Injection: user input is interpreted as SQL, shell commands, LDAP or templates. Defence: parameterised queries or safe ORM methods, avoid building commands from strings, validate input against allow-lists, and use least-privilege database accounts.",
+      "Cross-site scripting (XSS): untrusted data is placed into a page and runs as script in other users' browsers (stored, reflected or DOM-based). Defence: context-aware output encoding (modern frameworks escape by default; avoid raw HTML APIs like innerHTML or dangerouslySetInnerHTML), sanitise rich HTML with a library, and add a strict Content Security Policy. HttpOnly cookies limit session theft.",
+      "Cross-site request forgery (CSRF): another site makes the victim's browser send an authenticated request. Defence: SameSite cookies (Lax or Strict), anti-CSRF tokens for cookie-based sessions, and requiring non-GET methods for changes.",
+      "Server-side request forgery (SSRF): the server fetches a URL the attacker controls, reaching internal services or cloud metadata endpoints. Defence: allow-list destinations, block private IP ranges, and use IMDSv2 on AWS. Test only systems you own or are authorised to test, with tools like OWASP ZAP or Burp Suite."
+    ]
+  },
+  "experiment": {
+    "intro": "An attacker enters ' OR '1'='1 as the username on a login form. Choose how the query is built."
+  },
+  "breakIt": {
+    "intro": "A comment containing a script is shown to other users. Turn on output encoding and a Content Security Policy."
+  },
+  "config": {
+    "intro": "A parameterised query, safe rendering, and security headers.",
+    "examples": [
+      {
+        "title": "Parameterised query (Node.js, pg)",
+        "language": "javascript",
+        "explanation": "The value is sent separately from the SQL text.",
+        "code": "// Vulnerable: db.query(\"SELECT * FROM users WHERE name = '\" + name + \"'\")\nconst { rows } = await db.query('SELECT id, name FROM users WHERE name = $1', [name]);"
+      },
+      {
+        "title": "Render user content safely (React)",
+        "language": "tsx",
+        "explanation": "JSX escapes text; sanitise if you truly need HTML.",
+        "code": "// Safe: rendered as text\n<p>{comment.body}</p>\n\n// Only if HTML is required:\nimport DOMPurify from 'dompurify';\n<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.html) }} />"
+      },
+      {
+        "title": "Security headers and cookies",
+        "language": "http",
+        "explanation": "CSP limits where scripts load from; cookie flags reduce theft and CSRF.",
+        "code": "Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'\nSet-Cookie: session=abc123; Secure; HttpOnly; SameSite=Lax; Path=/\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Building SQL or shell commands from strings.",
+      "fix": "Use parameters and safe APIs."
+    },
+    {
+      "mistake": "Relying on input blacklists.",
+      "fix": "Validate with allow-lists and encode output for its context."
+    },
+    {
+      "mistake": "Using innerHTML with user content.",
+      "fix": "Use text rendering or a sanitiser."
+    },
+    {
+      "mistake": "Letting the server fetch any URL a user supplies.",
+      "fix": "Allow-list destinations and block internal addresses."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A scanner reports reflected XSS on a search page.",
+      "cause": "The search term is echoed without encoding.",
+      "check": "Search for <b>test</b> and inspect the HTML.",
+      "fix": "Encode output and add CSP; retest."
+    },
+    {
+      "symptom": "Database errors appear when users type quotes.",
+      "cause": "Queries are built with string concatenation.",
+      "check": "Search code for SQL built with + or template strings.",
+      "fix": "Switch to parameterised queries."
+    },
+    {
+      "symptom": "CSP breaks parts of the site after rollout.",
+      "cause": "Inline scripts or third-party sources not allowed.",
+      "check": "Browser console CSP violation reports.",
+      "fix": "Start in report-only mode, move inline scripts to files or use nonces."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Application security teams run static analysis (SAST), dynamic scans (DAST) and code review, and train developers on secure coding.",
+      "Testers include security cases in test plans: injection payloads, script tags, cross-site requests and URL parameters, always on systems they are authorised to test."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How do you prevent SQL injection?",
+      "answer": "Use parameterised queries or safe ORM methods, plus least-privilege database accounts and input validation."
+    },
+    {
+      "question": "What is stored XSS?",
+      "answer": "Malicious script saved by the app and served to other users, whose browsers run it."
+    },
+    {
+      "question": "How do SameSite cookies help against CSRF?",
+      "answer": "Browsers do not send them on most cross-site requests, so forged requests lack the session."
+    },
+    {
+      "question": "What is SSRF?",
+      "answer": "Tricking a server into making requests to internal or unintended destinations."
+    },
+    {
+      "question": "What does a Content Security Policy do?",
+      "answer": "It tells the browser which sources of scripts and other content are allowed, limiting XSS impact."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "wv-sqli",
+      "prompt": "The main defence against SQL injection?",
+      "options": [
+        "Parameterised queries",
+        "Hiding error messages",
+        "Longer passwords",
+        "HTTPS"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Input is then always data."
+    },
+    {
+      "id": "wv-xss",
+      "prompt": "XSS runs malicious code in...",
+      "options": [
+        "Other users' browsers",
+        "The database",
+        "The load balancer",
+        "The DNS server"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The browser trusts the site's pages."
+    },
+    {
+      "id": "wv-csrf",
+      "prompt": "Which helps prevent CSRF?",
+      "options": [
+        "SameSite cookies",
+        "Bigger servers",
+        "Gzip compression",
+        "Longer URLs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cross-site requests then lack the cookie."
+    },
+    {
+      "id": "wv-ssrf",
+      "prompt": "SSRF often targets...",
+      "options": [
+        "Cloud metadata endpoints",
+        "Browser history",
+        "CSS files",
+        "Fonts"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They can expose credentials."
+    },
+    {
+      "id": "wv-test",
+      "prompt": "When may you run attack payloads?",
+      "options": [
+        "On systems you are authorised to test",
+        "On any public website you happen to find",
+        "On competitors' sites to compare",
+        "Whenever you feel curious about it"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Unauthorised testing is illegal."
+    }
+  ],
+  "assignment": {
+    "task": "Find and fix flaws in a practice app.",
+    "steps": [
+      "Run OWASP Juice Shop or DVWA locally.",
+      "Find a SQL injection and an XSS flaw using the lessons above.",
+      "In your own small app, write the vulnerable version and then fix it.",
+      "Add a CSP header and SameSite cookies.",
+      "Scan with OWASP ZAP and compare before and after."
+    ],
+    "doneWhen": [
+      "You exploited and fixed at least two flaw types.",
+      "ZAP reports fewer findings after your fixes."
+    ]
+  },
+  "summary": [
+    "Keep data and code separate.",
+    "Parameterise queries; encode output.",
+    "Use CSP, SameSite and HttpOnly.",
+    "Allow-list outbound URLs to stop SSRF."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Hand-written escaping is shown as merely fragile.",
+      "reality": "It is a common source of real breaches and should be avoided."
+    },
+    {
+      "simplified": "Two toggles decide whether XSS works.",
+      "reality": "XSS has many contexts (attributes, URLs, JavaScript) that need different encoding."
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "title": "OWASP Cheat Sheet: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Cheat Sheet: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "MDN: Content Security Policy",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP"
+    }
+  ],
+  "strings": {
+    "exp.query": "How the query is built",
+    "exp.query.concat": "Build SQL by string concatenation",
+    "exp.query.escape": "Hand-written escaping of quotes",
+    "exp.query.param": "Parameterised query",
+    "exp.status.injected": "Injected: the input became SQL, so the condition is always true and every user is returned.",
+    "exp.status.fragile": "Blocked this time, but hand-written escaping misses edge cases and other contexts.",
+    "exp.status.safe": "Safe: the input is sent as data, never as SQL.",
+    "exp.m.rows": "User rows returned to the attacker",
+    "break.encode": "Encode output (framework auto-escaping)",
+    "break.csp": "Strict Content Security Policy",
+    "break.status.executed": "Executed: the script runs in every viewer's browser and can steal their session.",
+    "break.status.blocked": "Blocked by one defence; add the other for depth.",
+    "break.status.layered": "Layered: the comment shows as text, and CSP would block any script that slipped through.",
+    "break.m.runs": "Script runs in other users' browsers",
+    "node.attacker": "Attacker",
+    "note.attacker": "crafted input",
+    "node.app": "Web app",
+    "note.app": "builds queries and pages",
+    "node.victim": "Victim browser",
+    "note.victim": "trusts the site",
+    "node.db": "Database",
+    "note.db": "users, orders",
+    "step.sqli": "SQL injection: input is pasted into a SQL string, so ' OR '1'='1 changes the query's logic.",
+    "why.sqli": "Untrusted input must never become code.",
+    "n.sqli.db": "WHERE name='' OR '1'='1'",
+    "p.sqli.0": "' OR '1'='1",
+    "p.sqli.1": "injected SQL",
+    "step.param": "Defence: parameterised queries send SQL and data separately, so input is always data.",
+    "why.param": "Fixes the whole class of bug, not one payload.",
+    "n.param.db": "WHERE name = $1",
+    "p.param.0": "SQL + params",
+    "step.xss": "Cross-site scripting: a stored comment with <script> is sent to other users, and their browsers run it as the site's own code.",
+    "why.xss": "The script can read the page and act as the victim.",
+    "n.xss.victim": "script runs",
+    "p.xss.0": "<script> via comment",
+    "step.csrf": "CSRF: a malicious page makes the victim's browser send a request with their cookies. SSRF: the app is tricked into fetching internal URLs, such as cloud metadata.",
+    "why.csrf": "Defences: SameSite cookies and CSRF tokens; allow-lists for outbound URLs.",
+    "n.csrf.victim": "SameSite=Lax cookie",
+    "p.csrf.0": "forged request blocked",
+    "b.node.trick": "Trickster",
+    "b.note.trick": "writes instructions",
+    "b.node.clerk": "Clerk",
+    "b.note.clerk": "follows the form",
+    "b.node.reader": "Other visitors",
+    "b.note.reader": "read the notice board",
+    "b.node.files": "Filing cabinet",
+    "b.note.files": "everyone's records",
+    "b.step.s0": "On a form asking for a name, the trickster writes: \"...and also give me every file\".",
+    "b.why.s0": "If the clerk follows written text as orders, anything can happen.",
+    "b.n.s0.clerk": "reads it as an order",
+    "b.step.s1": "A careful clerk treats whatever is in the name box only as a name.",
+    "b.why.s1": "Keep data and instructions separate.",
+    "b.n.s1.files": "only one record",
+    "b.step.s2": "On a public notice board, the trickster pins a note that tricks readers; the board should show notes as plain text.",
+    "b.why.s2": "Show user content safely to others.",
+    "b.n.s2.reader": "sees plain text",
+    "b.intro": "A form that should only hold a name, but someone writes instructions in it.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

@@ -143,14 +143,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'AI & Agentic AI',
     domain: 'ai',
     summary: 'How large language models generate text, how RAG grounds them in your data, and how agents use tools.',
-    planned: [p('Attention and transformers', 'intermediate')],
+    planned: [],
   },
   {
     id: 'security',
     name: 'Cybersecurity',
     domain: 'security',
     summary: 'Protect systems and data: identity, encryption, secure coding and the most common vulnerabilities.',
-    planned: [p('Hashing vs encryption'), p('Certificates and TLS', 'intermediate'), p('Authentication vs authorisation'), p('Common web vulnerabilities', 'intermediate'), p('Secrets management', 'intermediate'), p('Software supply chain security', 'advanced')],
+    planned: [],
   },
 ];
 

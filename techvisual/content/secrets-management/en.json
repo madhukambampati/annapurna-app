@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Secrets management",
+  "metaDescription": "Keep secrets out of code with secret stores, dynamic credentials, workload identity and OIDC, rotation and secret scanning, plus what to do when a credential leaks.",
+  "objectives": [
+    "Explain why secrets must not live in code, images or logs.",
+    "Use a secret store and inject secrets at runtime.",
+    "Prefer short-lived credentials and workload identity.",
+    "Respond correctly when a secret leaks."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A developer pushes a test script containing the production database password to a public repository. Within minutes, automated scanners find it.",
+      "The team deletes the file in a new commit and considers it fixed, but the password is still in git history and still valid."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A master key under the doormat opens every room for anyone who looks. A hotel instead issues key cards that open one room until checkout, after checking who you are.",
+      "A lost card is cancelled and replaced at once."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Secrets include passwords, API keys, tokens, private keys and connection strings. They must not be stored in source code, container images, CI logs, tickets or chat. Git history is permanent: removing a file later does not remove the secret.",
+      "Use a secret store such as HashiCorp Vault, AWS Secrets Manager, Azure Key Vault or Google Secret Manager. Apps read secrets at runtime or have them injected (for example via the Kubernetes External Secrets Operator or CSI driver), with access controlled per service and logged. Kubernetes Secrets are only base64-encoded by default, so enable encryption at rest and restrict RBAC.",
+      "Better still, remove static secrets. Workload identity lets an app authenticate with its platform identity (Kubernetes service accounts, cloud IAM roles), and CI systems such as GitHub Actions use OIDC to get short-lived cloud credentials without storing keys. Dynamic secrets give each app its own credential that expires automatically.",
+      "For secrets that must stay static, rotate them regularly and automatically, and make apps handle rotation without downtime. Scan for secrets in commits with push protection (GitHub secret scanning, gitleaks, trufflehog) and in images.",
+      "When a secret leaks: revoke or rotate it immediately, then check access logs for misuse, then clean history if needed, and find out how it happened. Rotation first; deleting the commit is not a fix."
+    ]
+  },
+  "experiment": {
+    "intro": "A database password is pushed to a public repository by mistake. Choose where secrets normally live and whether secret scanning is enabled."
+  },
+  "breakIt": {
+    "intro": "An attacker copies a credential from a compromised build runner. Choose the credential type and rotation period."
+  },
+  "config": {
+    "intro": "OIDC from CI to the cloud, and syncing a secret into Kubernetes.",
+    "examples": [
+      {
+        "title": "GitHub Actions to AWS with OIDC (no stored keys)",
+        "language": "yaml",
+        "explanation": "The workflow gets a short-lived role session; no access key is stored in the repository.",
+        "code": "permissions:\n  id-token: write\n  contents: read\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/deploy-prod\n          aws-region: eu-west-2\n      - run: aws s3 sync ./dist s3://my-site"
+      },
+      {
+        "title": "External Secrets Operator",
+        "language": "yaml",
+        "explanation": "Syncs a value from AWS Secrets Manager into a Kubernetes Secret and refreshes it hourly.",
+        "code": "apiVersion: external-secrets.io/v1beta1\nkind: ExternalSecret\nmetadata:\n  name: payments-db\nspec:\n  refreshInterval: 1h\n  secretStoreRef:\n    name: aws-secrets\n    kind: ClusterSecretStore\n  target:\n    name: payments-db\n  data:\n    - secretKey: password\n      remoteRef:\n        key: prod/payments/db\n        property: password"
+      },
+      {
+        "title": "Scan a repository for secrets",
+        "language": "bash",
+        "explanation": "Scans the full git history, not just the current files.",
+        "code": "gitleaks detect --source . --log-opts=\"--all\" --redact"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Deleting a leaked secret from code and not rotating it.",
+      "fix": "Revoke or rotate immediately; history and forks keep the old value."
+    },
+    {
+      "mistake": "Long-lived cloud keys in CI variables.",
+      "fix": "Use OIDC federation for short-lived credentials."
+    },
+    {
+      "mistake": "Printing secrets in logs or error messages.",
+      "fix": "Mask secrets in CI and redact them in logging."
+    },
+    {
+      "mistake": "One shared secret for many services.",
+      "fix": "Give each service its own credential with least privilege."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Secret scanning alert on a merged commit.",
+      "cause": "A credential was committed.",
+      "check": "Identify the secret type and where it is valid.",
+      "fix": "Rotate it now, review access logs, then clean history if needed."
+    },
+    {
+      "symptom": "App fails after a secret rotation.",
+      "cause": "App caches the old value or reads it only at start-up.",
+      "check": "When the app last loaded the secret.",
+      "fix": "Reload on change or overlap old and new values during rotation."
+    },
+    {
+      "symptom": "Pods cannot read secrets from the store.",
+      "cause": "Workload identity or policy misconfigured.",
+      "check": "Store audit logs for denied requests and the identity presented.",
+      "fix": "Bind the service account to the right role or policy path."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform teams run the secret store and identity federation; developers request access per service through code-reviewed policies.",
+      "Security teams track secret scanning alerts and measure time to rotate. Testers check that logs, error pages and images never contain secrets."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why is deleting a leaked secret from the code not enough?",
+      "answer": "It stays in git history and copies; the secret must be revoked or rotated."
+    },
+    {
+      "question": "What is a dynamic secret?",
+      "answer": "A credential created on demand for one client with a short lease, revoked automatically."
+    },
+    {
+      "question": "How can CI deploy to the cloud without stored keys?",
+      "answer": "Use OIDC federation to exchange a CI identity token for short-lived cloud credentials."
+    },
+    {
+      "question": "Are Kubernetes Secrets encrypted?",
+      "answer": "Only base64-encoded by default; enable encryption at rest and restrict access."
+    },
+    {
+      "question": "What are the first steps after a secret leaks?",
+      "answer": "Rotate or revoke it, check logs for misuse, then fix the cause."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sm-leak",
+      "prompt": "First action after a secret leaks?",
+      "options": [
+        "Rotate or revoke it",
+        "Delete the commit",
+        "Make the repo private",
+        "Wait and watch"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only rotation makes the old value useless."
+    },
+    {
+      "id": "sm-oidc",
+      "prompt": "OIDC in CI replaces...",
+      "options": [
+        "Stored long-lived cloud keys",
+        "Unit tests in the pipeline",
+        "Docker images in the container registry",
+        "Git branches"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It issues short-lived credentials instead."
+    },
+    {
+      "id": "sm-k8s",
+      "prompt": "Kubernetes Secrets by default are...",
+      "options": [
+        "Base64-encoded only",
+        "Strongly encrypted",
+        "Hashed with Argon2",
+        "Stored in Git"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Enable encryption at rest."
+    },
+    {
+      "id": "sm-dyn",
+      "prompt": "Benefit of dynamic secrets?",
+      "options": [
+        "They expire automatically",
+        "They never change",
+        "They are shorter to type",
+        "They skip auditing"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Leaks expire on their own."
+    },
+    {
+      "id": "sm-scan",
+      "prompt": "Push protection in secret scanning...",
+      "options": [
+        "Blocks commits with secrets",
+        "Encrypts the repository",
+        "Rotates keys",
+        "Speeds up pushes"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The secret never reaches the remote."
+    }
+  ],
+  "assignment": {
+    "task": "Remove static secrets from a project.",
+    "steps": [
+      "Run gitleaks over a practice repository's full history.",
+      "Move any secrets into a local Vault or a cloud secret store.",
+      "Change the app to read secrets at runtime.",
+      "Replace CI cloud keys with OIDC if you use GitHub Actions.",
+      "Write a short leak-response runbook."
+    ],
+    "doneWhen": [
+      "No secrets remain in code or CI variables you control.",
+      "Your runbook starts with rotation."
+    ]
+  },
+  "summary": [
+    "No secrets in code, images or logs.",
+    "Use a secret store with per-service access.",
+    "Prefer short-lived and identity-based credentials.",
+    "On a leak, rotate first."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Scanning catches a leaked secret within an hour.",
+      "reality": "Push protection can block it before it is public; other scanners vary."
+    },
+    {
+      "simplified": "Exact lifetimes per credential type.",
+      "reality": "Lease and token lifetimes are configurable."
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Secrets Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "GitHub Docs: About security hardening with OpenID Connect",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect"
+    },
+    {
+      "title": "HashiCorp Vault: Dynamic secrets",
+      "url": "https://developer.hashicorp.com/vault/docs/secrets/databases"
+    }
+  ],
+  "strings": {
+    "exp.storage": "Where the password lives",
+    "exp.storage.code": "Hard-coded in the repository",
+    "exp.storage.env": "Injected from a secret store at runtime",
+    "exp.scan": "Secret scanning with push protection",
+    "exp.status.exposed": "Exposed: bots find public secrets within minutes, and this one stays valid for months.",
+    "exp.status.caught": "Caught quickly, but it was in history, so it must still be rotated.",
+    "exp.status.notInCode": "Nothing to leak: the code only references the secret by name.",
+    "exp.m.hours": "Hours the secret is exposed",
+    "break.cred": "Credential type",
+    "break.cred.static": "Static key, rotated on a schedule",
+    "break.cred.dynamic": "Dynamic credential from Vault (8 h lease)",
+    "break.cred.oidc": "Workload identity via OIDC (1 h token)",
+    "break.rotate": "Rotation period for static keys",
+    "break.rotate.unit": "days",
+    "break.status.longLived": "Long-lived: a stolen key works for months.",
+    "break.status.rotated": "Rotated: the window is limited, but still days or weeks.",
+    "break.status.shortLived": "Short-lived: a stolen credential expires within hours, and there is no key to store.",
+    "break.m.hours": "Hours a stolen credential stays usable",
+    "node.app": "Application",
+    "note.app": "needs DB access",
+    "node.id": "Identity",
+    "note.id": "service account / OIDC",
+    "node.vault": "Secret store",
+    "note.vault": "Vault or Secrets Manager",
+    "node.db": "Database",
+    "note.db": "issues short-lived users",
+    "step.identity": "The app proves what it is using its platform identity (a Kubernetes service account token or cloud workload identity), not a stored password.",
+    "why.identity": "No secret is needed to get the first secret.",
+    "n.identity.id": "payments-api in prod",
+    "p.identity.0": "identity token",
+    "step.request": "The app asks the secret store for database credentials. Policy says payments-api may read only its own path.",
+    "why.request": "Least privilege and a full audit log of every access.",
+    "n.request.vault": "policy: payments/db read",
+    "p.request.0": "get creds",
+    "step.dynamic": "The store creates a new database user with an 8-hour lease and returns it. When the lease expires, the user is deleted.",
+    "why.dynamic": "Each app instance has its own short-lived credential; a leak expires on its own.",
+    "n.dynamic.db": "v-payments-8f2a (8 h)",
+    "p.dynamic.0": "CREATE USER ... VALID UNTIL",
+    "step.rotate": "Static secrets that must exist (third-party API keys) are stored centrally, rotated on a schedule and immediately after any suspected leak.",
+    "why.rotate": "Rotation limits how long a leaked secret is useful.",
+    "n.rotate.db": "old credentials revoked",
+    "p.rotate.0": "revoke",
+    "b.node.guest": "Guest",
+    "b.note.guest": "needs a room",
+    "b.node.desk": "Front desk",
+    "b.note.desk": "checks who you are",
+    "b.node.safe": "Key system",
+    "b.note.safe": "makes cards",
+    "b.node.room": "Room",
+    "b.note.room": "opens with a valid card",
+    "b.step.s0": "Instead of a master key under the doormat, the guest shows ID at the desk.",
+    "b.why.s0": "Never leave keys where anyone can find them.",
+    "b.n.s0.desk": "ID checked",
+    "b.step.s1": "The key system makes a card that works only for this room and only until checkout.",
+    "b.why.s1": "Give each person a key that does one thing and expires.",
+    "b.n.s1.safe": "card valid until Friday",
+    "b.step.s2": "If a card is lost, it is cancelled and a new one issued.",
+    "b.why.s2": "Replace leaked keys quickly.",
+    "b.n.s2.room": "old card no longer works",
+    "b.intro": "Hotel key cards instead of a master key under the doormat."
+  }
+}

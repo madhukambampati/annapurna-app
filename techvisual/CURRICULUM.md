@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **89**. Planned lessons (not built, shown as "Planned" on the site): **7**. Labs: **6** published, **0** planned.
+Published lessons: **96**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -214,8 +214,7 @@ Published:
 - [Tokenization and embeddings](/learn/ai/tokenization-and-embeddings) — beginner, 20 min
 - [Evaluating LLM applications](/learn/ai/evaluating-llm-applications) — advanced, 30 min
 - [Model Context Protocol (MCP)](/learn/ai/model-context-protocol) — advanced, 25 min
-
-Planned: Attention and transformers (intermediate).
+- [Attention and transformers](/learn/ai/attention-transformers) — intermediate, 30 min
 
 ## Security
 
@@ -223,7 +222,14 @@ Planned: Attention and transformers (intermediate).
 
 Protect systems and data: identity, encryption, secure coding and the most common vulnerabilities.
 
-Planned: Hashing vs encryption (beginner); Certificates and TLS (intermediate); Authentication vs authorisation (beginner); Common web vulnerabilities (intermediate); Secrets management (intermediate); Software supply chain security (advanced).
+Published:
+
+- [Hashing vs encryption](/learn/security/hashing-vs-encryption) — beginner, 25 min
+- [Authentication vs authorisation](/learn/security/authentication-vs-authorisation) — beginner, 25 min
+- [Common web vulnerabilities](/learn/security/common-web-vulnerabilities) — intermediate, 35 min
+- [Certificates and TLS](/learn/security/certificates-tls) — intermediate, 30 min
+- [Secrets management](/learn/security/secrets-management) — intermediate, 30 min
+- [Software supply chain security](/learn/security/software-supply-chain-security) — advanced, 35 min
 
 ## Labs
 

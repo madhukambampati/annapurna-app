@@ -1,0 +1,304 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Authentication vs authorisation",
+  "metaDescription": "Authentication proves identity; authorisation decides access. Learn MFA and passkeys, sessions and tokens, RBAC and ABAC, and how to prevent broken object-level authorisation.",
+  "objectives": [
+    "Distinguish authentication from authorisation.",
+    "Compare password, MFA and passkey sign-in.",
+    "Explain RBAC, ABAC and least privilege.",
+    "Prevent broken object-level authorisation (IDOR) in APIs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A customer notices that changing /invoices/1042 to /invoices/1043 in the browser shows another company's invoice. The API checked that the user was logged in, and nothing else.",
+      "Separately, several accounts were taken over using passwords leaked from another website."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "In a hotel, the front desk checks your passport: that is authentication. Your key card opens your room and the gym but not other rooms: that is authorisation.",
+      "Being a genuine guest does not mean every door should open."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Authentication (authn) verifies identity: something you know (password), have (phone, security key) or are (biometrics). Multi-factor authentication combines them. SMS codes are better than nothing but can be phished or SIM-swapped; authenticator apps are better; passkeys (FIDO2/WebAuthn) are phishing-resistant because they are bound to the real website.",
+      "After login, the app keeps you signed in with a session cookie or a token (often a JWT). Single sign-on uses an identity provider via OpenID Connect or SAML, so apps never see passwords.",
+      "Authorisation (authz) decides what an authenticated identity may do. Role-based access control (RBAC) grants permissions to roles; attribute-based access control (ABAC) uses attributes such as owner, department, time or resource tags. Relationship-based models (like Google Zanzibar) handle sharing.",
+      "Check authorisation on the server, on every request and for every object. Broken object-level authorisation (BOLA, also called IDOR) is the most common API flaw: an endpoint trusts an ID from the request without checking ownership. Hiding buttons in the UI is not authorisation.",
+      "Follow least privilege: give users and services only what they need, deny by default, and centralise policy (for example with OPA or Cedar) so rules are consistent and testable. Return 401 when authentication is missing or invalid, and 403 when an authenticated user is not allowed."
+    ]
+  },
+  "experiment": {
+    "intro": "Attackers try phished and reused passwords. Choose how users sign in."
+  },
+  "breakIt": {
+    "intro": "A logged-in customer changes the invoice ID in the URL. Choose what the API checks."
+  },
+  "config": {
+    "intro": "An object-level check in an API handler and a policy in Rego.",
+    "examples": [
+      {
+        "title": "Check ownership on every object (Express)",
+        "language": "javascript",
+        "explanation": "Authentication middleware sets req.user; the handler still checks the object.",
+        "code": "app.get('/invoices/:id', requireAuth, async (req, res) => {\n  const invoice = await db.invoices.findById(req.params.id);\n  if (!invoice) return res.sendStatus(404);\n  const allowed = invoice.customerId === req.user.customerId || req.user.roles.includes('finance');\n  if (!allowed) return res.sendStatus(403);\n  res.json(invoice);\n});"
+      },
+      {
+        "title": "Central policy with Open Policy Agent (Rego)",
+        "language": "rego",
+        "explanation": "Deny by default; allow owners and finance staff.",
+        "code": "package invoices\n\ndefault allow := false\n\nallow if {\n  input.action == \"read\"\n  input.resource.customer_id == input.user.customer_id\n}\n\nallow if {\n  input.action == \"read\"\n  \"finance\" in input.user.roles\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Treating \"logged in\" as \"allowed\".",
+      "fix": "Check permission for each action and object."
+    },
+    {
+      "mistake": "Hiding buttons instead of enforcing access on the server.",
+      "fix": "Enforce every rule in the API; the UI is only convenience."
+    },
+    {
+      "mistake": "Returning 401 for permission errors.",
+      "fix": "Use 401 for missing or bad credentials and 403 for forbidden actions."
+    },
+    {
+      "mistake": "Broad admin roles for everyone.",
+      "fix": "Apply least privilege and review access regularly."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users can see other customers' records by changing IDs.",
+      "cause": "Missing object-level authorisation (BOLA/IDOR).",
+      "check": "Request another user's object with your token.",
+      "fix": "Check ownership or policy on every object access; add automated tests."
+    },
+    {
+      "symptom": "Valid users get 403 after a role change.",
+      "cause": "Old token still carries old roles.",
+      "check": "Decode the token and compare claims with the directory.",
+      "fix": "Shorten token lifetime or look up roles at request time."
+    },
+    {
+      "symptom": "Accounts taken over despite strong passwords.",
+      "cause": "Phishing or reused passwords, no MFA.",
+      "check": "Login logs for new devices and locations.",
+      "fix": "Enforce MFA, prefer passkeys, and detect suspicious logins."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Security and platform teams run the identity provider and SSO; product teams own authorisation rules inside their services.",
+      "Testers write negative tests for every endpoint: user A requesting user B's data, expired tokens, and lower roles trying admin actions."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between authentication and authorisation?",
+      "answer": "Authentication proves who you are; authorisation decides what you may do."
+    },
+    {
+      "question": "What is IDOR or BOLA?",
+      "answer": "An API trusts an object ID from the request without checking the caller may access that object."
+    },
+    {
+      "question": "RBAC versus ABAC?",
+      "answer": "RBAC grants permissions to roles; ABAC decides using attributes of user, resource and context."
+    },
+    {
+      "question": "Why are passkeys phishing-resistant?",
+      "answer": "The credential is bound to the real site's domain, so a fake site cannot use it."
+    },
+    {
+      "question": "401 versus 403?",
+      "answer": "401 means not authenticated; 403 means authenticated but not allowed."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "aa-authn",
+      "prompt": "Authentication answers...",
+      "options": [
+        "Who are you?",
+        "What may you do?",
+        "Where are you?",
+        "How fast are you?"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It verifies identity."
+    },
+    {
+      "id": "aa-idor",
+      "prompt": "Changing an ID in the URL shows others' data. This is...",
+      "options": [
+        "Broken access control",
+        "A slow database query",
+        "Weak password hashing",
+        "A DNS lookup error"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The server does not check ownership."
+    },
+    {
+      "id": "aa-403",
+      "prompt": "A logged-in user tries an admin action. Return...",
+      "options": [
+        "403 Forbidden",
+        "401 Unauthorized",
+        "404 Not Found",
+        "200 OK"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They are known but not allowed."
+    },
+    {
+      "id": "aa-mfa",
+      "prompt": "Which sign-in resists phishing best?",
+      "options": [
+        "Passkeys",
+        "SMS codes",
+        "Passwords only",
+        "Security questions"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They are bound to the real domain."
+    },
+    {
+      "id": "aa-ui",
+      "prompt": "Hiding the delete button for non-admins is...",
+      "options": [
+        "Not enough on its own",
+        "Full authorisation",
+        "Authentication",
+        "Encryption"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The API must enforce the rule too."
+    }
+  ],
+  "assignment": {
+    "task": "Test and fix access control.",
+    "steps": [
+      "Build or use a small API with two users and owned records.",
+      "As user A, request user B's record and note the result.",
+      "Add an ownership check and confirm 403.",
+      "Add a role that may read all records and test it.",
+      "Write automated tests for each case."
+    ],
+    "doneWhen": [
+      "Cross-user access returns 403.",
+      "Tests cover owner, other user, and privileged role."
+    ]
+  },
+  "summary": [
+    "Authentication: who you are.",
+    "Authorisation: what you may do.",
+    "Check permission on every request and object.",
+    "Prefer MFA and passkeys; apply least privilege."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed takeover percentages for each sign-in method.",
+      "reality": "Real rates depend on attackers, users and implementation details."
+    },
+    {
+      "simplified": "One endpoint and one policy.",
+      "reality": "Real systems have many resources, sharing rules and inherited permissions."
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP API Security Top 10: API1 Broken Object Level Authorization",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+    },
+    {
+      "title": "OWASP Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    },
+    {
+      "title": "FIDO Alliance: Passkeys",
+      "url": "https://fidoalliance.org/passkeys/"
+    }
+  ],
+  "strings": {
+    "exp.factor": "How users sign in",
+    "exp.factor.password": "Password only",
+    "exp.factor.sms": "Password + SMS code",
+    "exp.factor.totp": "Password + authenticator app",
+    "exp.factor.passkey": "Passkey (FIDO2)",
+    "exp.status.weak": "Weak: a reused or phished password is all an attacker needs.",
+    "exp.status.better": "Better: a second factor blocks most attacks, but codes can still be phished or SIM-swapped.",
+    "exp.status.strong": "Strong: passkeys are bound to the real site, so phishing pages cannot use them.",
+    "exp.m.pct": "Attacks that take over the account (%)",
+    "break.check": "What the API checks",
+    "break.check.login": "Only check the user is logged in",
+    "break.check.owner": "Check the invoice belongs to the user",
+    "break.check.policy": "Central policy: owner or finance role",
+    "break.status.idor": "Broken object-level authorisation: any logged-in user can read every invoice by changing the ID.",
+    "break.status.owner": "Safe: each request checks the invoice belongs to the caller.",
+    "break.status.policy": "Safe and consistent: one policy decides, and finance staff are allowed by role.",
+    "break.m.exposed": "Other customers' invoices readable",
+    "node.user": "User",
+    "note.user": "Priya, finance role",
+    "node.idp": "Identity provider",
+    "note.idp": "login, MFA, SSO",
+    "node.api": "Invoices API",
+    "note.api": "checks the token",
+    "node.policy": "Policy check",
+    "note.policy": "may Priya read invoice 42?",
+    "step.authn": "Authentication: Priya proves who she is with a password and a passkey. The identity provider issues a token saying \"this is Priya, role finance\".",
+    "why.authn": "Authentication answers \"who are you?\"",
+    "n.authn.idp": "MFA passed",
+    "p.authn.0": "password + passkey",
+    "p.authn.1": "token",
+    "step.request": "Priya calls GET /invoices/42 with her token. The API validates the token: signature, expiry and audience.",
+    "why.request": "A valid token only proves identity, not permission.",
+    "n.request.api": "token valid: Priya",
+    "p.request.0": "GET /invoices/42",
+    "step.authz": "Authorisation: the API asks the policy whether Priya may read invoice 42, using her role, the invoice owner and context.",
+    "why.authz": "Authorisation answers \"what may you do?\", checked on every request and every object.",
+    "n.authz.policy": "allow: finance role",
+    "p.authz.0": "can read?",
+    "p.authz.1": "allow",
+    "step.deny": "A customer changes the ID to 43, someone else's invoice. Authenticated, but not authorised: 403 Forbidden.",
+    "why.deny": "Missing this check is the top API vulnerability (BOLA, also called IDOR).",
+    "n.deny.policy": "deny: not owner",
+    "p.deny.0": "roles and claims",
+    "b.node.guest": "Guest",
+    "b.note.guest": "arrives",
+    "b.node.desk": "Front desk",
+    "b.note.desk": "checks ID",
+    "b.node.card": "Key card",
+    "b.note.card": "room 214 only",
+    "b.node.door": "Room doors",
+    "b.note.door": "open or stay shut",
+    "b.step.s0": "The front desk checks your passport. That proves who you are: authentication.",
+    "b.why.s0": "Proving identity comes first.",
+    "b.n.s0.desk": "ID checked",
+    "b.step.s1": "You get a key card that opens only room 214 and the gym.",
+    "b.why.s1": "What you may do is a separate decision.",
+    "b.n.s1.card": "room 214, gym",
+    "b.step.s2": "Your card does not open room 215, even though you are a real guest: authorisation.",
+    "b.why.s2": "Being a guest does not mean every door opens.",
+    "b.n.s2.door": "215 stays locked",
+    "b.intro": "A hotel: the front desk checks who you are, and your key card decides which doors open."
+  }
+}
