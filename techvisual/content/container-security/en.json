@@ -1,0 +1,312 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Container security basics",
+  "metaDescription": "Limit what an attacker can do in a container: run as non-root, drop capabilities, use read-only filesystems, avoid privileged mode and the Docker socket, and scan images.",
+  "objectives": [
+    "Explain why containers are not a strong security boundary by default.",
+    "Apply least privilege: non-root users, dropped capabilities, read-only filesystems.",
+    "Recognise dangerous settings: privileged mode, host mounts and the Docker socket.",
+    "Keep images patched with rebuilds, scanning and minimal bases."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A vulnerable image-upload library lets an attacker run commands in the web container. The container runs as root, has a writable filesystem and, to let a monitoring agent work, the Docker socket is mounted.",
+      "Within minutes the attacker starts a new privileged container, mounts the host's disk and reads secrets for every service on the machine."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A container is like a flat in a building. If a burglar gets into one flat, locked cupboards and no tools lying around limit what they can do.",
+      "But if the flat has the building's master key on the table, the burglar can open every door. Regular inspections fix broken windows before anyone uses them."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Containers are processes on a shared kernel, isolated by namespaces and cgroups. That isolation is good but not as strong as a virtual machine, so settings matter. Assume the app will be compromised one day and limit what an attacker can do.",
+      "Run as a non-root user (USER in the Dockerfile, runAsNonRoot in Kubernetes). Drop all Linux capabilities and add back only what is needed. Use a read-only root filesystem with small writable tmpfs or volume mounts. Set no-new-privileges, and keep the default seccomp and AppArmor or SELinux profiles.",
+      "Avoid settings that remove isolation: --privileged, host namespaces (--pid=host, --network=host), mounting host directories such as / or /etc, and above all mounting /var/run/docker.sock, which gives full control of Docker and therefore the host. Tools that need such access should run in dedicated, controlled places.",
+      "Images carry vulnerabilities in their packages. Use minimal bases, pin versions, rebuild regularly to pick up patches, scan in CI (Trivy, Grype, Docker Scout) and block fixable critical issues. Sign images and pull only from trusted registries.",
+      "Never bake secrets into images or pass them as plain environment variables in shared files; inject them at runtime from a secret store. Limit CPU and memory to reduce denial-of-service impact, and log and monitor container behaviour."
+    ]
+  },
+  "experiment": {
+    "intro": "An attacker gains code execution in the app container. Toggle the runtime settings and see how far they can reach."
+  },
+  "breakIt": {
+    "intro": "New vulnerabilities are published against base image packages every week. Choose how long the image goes without a rebuild and whether CI scans and blocks it."
+  },
+  "config": {
+    "intro": "Least-privilege settings in a Dockerfile, Compose and Kubernetes.",
+    "examples": [
+      {
+        "title": "Non-root user in a Dockerfile",
+        "language": "dockerfile",
+        "explanation": "Create an unprivileged user and switch to it before the app starts.",
+        "code": "FROM python:3.13-slim\nRUN useradd --uid 10001 --no-create-home app\nWORKDIR /app\nCOPY --chown=app:app . .\nRUN pip install --no-cache-dir -r requirements.txt\nUSER 10001\nCMD [\"python\", \"server.py\"]"
+      },
+      {
+        "title": "Hardened container in Compose",
+        "language": "yaml",
+        "explanation": "Read-only filesystem, no capabilities, no privilege escalation, and resource limits.",
+        "code": "services:\n  api:\n    image: registry.example.com/api:1.4.2\n    user: \"10001\"\n    read_only: true\n    tmpfs: [/tmp]\n    cap_drop: [ALL]\n    security_opt: [\"no-new-privileges:true\"]\n    mem_limit: 512m\n    cpus: 1.0"
+      },
+      {
+        "title": "Kubernetes securityContext",
+        "language": "yaml",
+        "explanation": "The same protections in a pod spec; the restricted Pod Security Standard enforces most of them.",
+        "code": "securityContext:\n  runAsNonRoot: true\n  runAsUser: 10001\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\n  capabilities:\n    drop: [\"ALL\"]\n  seccompProfile:\n    type: RuntimeDefault"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running containers as root because it is the default.",
+      "fix": "Add a USER and enforce runAsNonRoot."
+    },
+    {
+      "mistake": "Mounting the Docker socket for convenience.",
+      "fix": "Treat it as root on the host; use rootless builders or dedicated, isolated agents."
+    },
+    {
+      "mistake": "Using --privileged to fix a permissions error.",
+      "fix": "Find the specific capability or device needed and grant only that."
+    },
+    {
+      "mistake": "Scanning images once at build time only.",
+      "fix": "Rebuild and rescan on a schedule; new CVEs appear for old images."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The app fails with \"read-only file system\".",
+      "cause": "It writes to a path inside the image.",
+      "check": "Find which path from the error or strace.",
+      "fix": "Mount a tmpfs or volume at that path only, or configure the app to write elsewhere."
+    },
+    {
+      "symptom": "Permission denied binding to port 80 as non-root.",
+      "cause": "Ports below 1024 need a capability.",
+      "check": "Look at the port the app listens on.",
+      "fix": "Listen on 8080 and map the port, or add only NET_BIND_SERVICE."
+    },
+    {
+      "symptom": "The scanner reports hundreds of vulnerabilities.",
+      "cause": "A large, old base image.",
+      "check": "Group findings by package and whether a fix exists.",
+      "fix": "Switch to a slim or distroless base, rebuild, and fix the remaining fixable criticals first."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and security teams define baselines (Pod Security Standards, admission policies, approved base images); developers and DevOps engineers apply them in Dockerfiles and manifests.",
+      "QA and security testers verify that containers run as non-root, that policies reject privileged pods, and that the pipeline blocks images with critical vulnerabilities, keeping evidence for audits."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why is running a container as root risky?",
+      "answer": "If an attacker exploits the app, they have root inside the container, which makes escaping through kernel bugs or misconfigurations much easier."
+    },
+    {
+      "question": "Why is mounting /var/run/docker.sock dangerous?",
+      "answer": "Anyone with access to the socket can start privileged containers and mount the host filesystem, which is equivalent to root on the host."
+    },
+    {
+      "question": "What are Linux capabilities?",
+      "answer": "Root's powers split into units such as NET_ADMIN or SYS_ADMIN. Drop all and add back only what the app needs."
+    },
+    {
+      "question": "How do you keep container images free of known vulnerabilities?",
+      "answer": "Minimal bases, pinned versions, regular rebuilds, scanning in CI with a gate on fixable criticals, and monitoring running images."
+    },
+    {
+      "question": "Is a container as isolated as a VM?",
+      "answer": "No. Containers share the host kernel; isolation relies on namespaces, cgroups and security profiles, so configuration matters. Sandboxed runtimes such as gVisor or Kata add stronger isolation."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "cs-sock",
+      "prompt": "Mounting the Docker socket into a container gives it...",
+      "options": [
+        "Control of the host",
+        "A faster network",
+        "Read-only access",
+        "Better image caching"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It can start privileged containers that mount the host."
+    },
+    {
+      "id": "cs-user",
+      "prompt": "How do you stop a container running as root?",
+      "options": [
+        "Set USER to a non-root UID",
+        "Use the latest image tag",
+        "Publish fewer ports",
+        "Add more memory"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "USER in the Dockerfile, enforced with runAsNonRoot."
+    },
+    {
+      "id": "cs-caps",
+      "prompt": "What is a good capabilities policy?",
+      "options": [
+        "Drop all, add what is needed",
+        "Add all capabilities",
+        "Keep Docker defaults always",
+        "Use privileged mode instead"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Least privilege applied to root's powers."
+    },
+    {
+      "id": "cs-ro",
+      "prompt": "What does a read-only root filesystem prevent?",
+      "options": [
+        "Changing binaries and installing tools",
+        "Reading environment variables",
+        "Network connections to the database",
+        "Writing to stdout logs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An attacker cannot modify the image contents at runtime."
+    },
+    {
+      "id": "cs-scan",
+      "prompt": "An image scanned clean six months ago. Is it still clean?",
+      "options": [
+        "Probably not, new CVEs appear",
+        "Yes, images never change",
+        "Only if it is distroless",
+        "Only if it runs as root"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "New vulnerabilities are found in existing packages over time."
+    }
+  ],
+  "assignment": {
+    "task": "Harden a container and prove each control works.",
+    "steps": [
+      "Run a small web app as root and list what you can do from a shell inside it.",
+      "Add a non-root user, read-only filesystem, cap_drop ALL and no-new-privileges; fix anything that breaks.",
+      "Try writing to /usr and installing a package; confirm both fail.",
+      "Scan the image with Trivy, switch to a smaller base and compare.",
+      "Write a short checklist your team could use in code review."
+    ],
+    "doneWhen": [
+      "The app runs with all protections on.",
+      "You have before and after scan results."
+    ]
+  },
+  "summary": [
+    "Containers share a kernel; assume compromise and limit damage.",
+    "Non-root, no capabilities, read-only filesystem, no-new-privileges.",
+    "Never use privileged mode or mount the Docker socket casually.",
+    "Rebuild and scan images regularly; keep secrets out of images."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A single blast-radius score adds up fixed points per setting.",
+      "reality": "Risk depends on the kernel version, other host settings, network access and what secrets the container can reach."
+    },
+    {
+      "simplified": "CVEs appear at a steady 1.5 per week and all are equally serious.",
+      "reality": "Rates vary by package and many CVEs are not exploitable in a given app; prioritise by severity, fix availability and reachability."
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker docs: Engine security",
+      "url": "https://docs.docker.com/engine/security/"
+    },
+    {
+      "title": "OWASP: Docker Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "Kubernetes: Pod Security Standards",
+      "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    }
+  ],
+  "strings": {
+    "exp.root": "Runs as root (UID 0)",
+    "exp.priv": "Privileged mode",
+    "exp.ro": "Read-only root filesystem",
+    "exp.sock": "/var/run/docker.sock mounted",
+    "exp.status.contained": "Contained: the attacker is a normal user in a locked-down box.",
+    "exp.status.weakened": "Weakened: the attacker can change files and has more ways to escalate.",
+    "exp.status.hostTakeover": "Host takeover: privileged mode or the Docker socket gives control of the whole machine.",
+    "exp.m.score": "Blast radius (0 to 100)",
+    "exp.m.host": "Attacker can control the host",
+    "break.days": "Time since the image was rebuilt",
+    "break.days.unit": "days",
+    "break.gate": "CI rebuilds and blocks images with fixable critical CVEs",
+    "break.status.patched": "Patched: images are rebuilt and scanned, so known issues do not ship.",
+    "break.status.drifting": "Drifting: a handful of known vulnerabilities are running in production.",
+    "break.status.exposed": "Exposed: dozens of known vulnerabilities, some likely exploitable.",
+    "break.m.cves": "Known CVEs in the base packages",
+    "break.m.shipped": "Known CVEs running in production",
+    "node.attacker": "Attacker",
+    "note.attacker": "exploits the app",
+    "node.app": "App container",
+    "note.app": "non-root, read-only",
+    "node.scan": "CI image scan",
+    "note.scan": "Trivy, Scout",
+    "node.host": "Host / node",
+    "note.host": "kernel, other containers",
+    "step.exploit": "An attacker finds a bug in the app and runs commands inside its container.",
+    "why.exploit": "Assume this will happen one day; security settings decide what happens next.",
+    "n.exploit.app": "code execution",
+    "p.exploit.0": "exploit",
+    "step.limits": "The process runs as a non-root user, with all Linux capabilities dropped and a read-only filesystem. It cannot install tools or change binaries.",
+    "why.limits": "Least privilege limits the blast radius inside the container.",
+    "n.limits.app": "uid 10001, caps: none",
+    "step.escape": "In privileged mode, or with the Docker socket mounted, the same attacker could start a new container that mounts the host's disk: full host takeover.",
+    "why.escape": "Containers share the host kernel; these settings remove the walls.",
+    "n.escape.host": "would be exposed",
+    "p.escape.0": "blocked",
+    "step.scan": "CI rebuilds images regularly and scans them, blocking images with fixable critical vulnerabilities before they ship.",
+    "why.scan": "Fewer known holes means fewer ways in to begin with.",
+    "n.scan.scan": "0 critical",
+    "p.scan.0": "approved image",
+    "b.node.burglar": "Burglar",
+    "b.note.burglar": "gets in a window",
+    "b.node.flat": "One flat",
+    "b.note.flat": "locked cupboards",
+    "b.node.inspect": "Building inspection",
+    "b.note.inspect": "regular checks",
+    "b.node.building": "Whole building",
+    "b.note.building": "every flat",
+    "b.step.s0": "A burglar climbs in through a window of one flat.",
+    "b.why.s0": "Assume someone will get in eventually.",
+    "b.n.s0.flat": "broken in",
+    "b.step.s1": "The cupboards are locked and there are no tools lying around, so they cannot do much.",
+    "b.why.s1": "Fewer permissions inside means less damage.",
+    "b.n.s1.flat": "little to take",
+    "b.step.s2": "If the flat had a master key to the whole building on the table, they could open every door.",
+    "b.why.s2": "Some settings hand over the keys to the whole machine.",
+    "b.n.s2.building": "keep the master key away",
+    "b.step.s3": "Regular inspections fix broken windows before anyone uses them.",
+    "b.why.s3": "Scanning and patching closes known holes.",
+    "b.n.s3.inspect": "windows fixed",
+    "b.intro": "A container is a flat in a building. Good security keeps a burglar inside one flat.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

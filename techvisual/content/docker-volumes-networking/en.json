@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Volumes and container networking",
+  "metaDescription": "Why data inside a container disappears, how named volumes and bind mounts keep it, and how user-defined networks, service-name DNS and published ports connect containers.",
+  "objectives": [
+    "Explain why files in a container's writable layer are lost when it is removed.",
+    "Choose between named volumes, bind mounts and tmpfs.",
+    "Connect containers by name on user-defined networks.",
+    "Publish only the ports that must be reachable from outside."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A developer upgrades the Postgres image with docker rm and docker run. The new container starts cleanly, with an empty database: a week of test data is gone.",
+      "Meanwhile the API container cannot connect to \"db\" at all, and someone fixes it by publishing Postgres on 0.0.0.0:5432, opening the database to the whole office network."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A container is like a hotel room: when you check out, the room is cleaned and anything left behind is thrown away. Valuables go in a locker that stays when you move rooms.",
+      "Guests in the same wing can phone each other by name; visitors from outside come only through the front desk, which forwards them to one room."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Each container gets a thin writable layer on top of its image. Files written there live only as long as that container: docker rm deletes them. Containers are meant to be disposable, so any data that must survive goes somewhere else.",
+      "Named volumes are storage managed by Docker (docker volume create pgdata, or a volumes: section in Compose). They survive container removal, can be shared and backed up, and are the default choice for databases. Bind mounts map a host path into the container; they suit development (live code reload) but depend on host paths and file permissions. tmpfs mounts keep data in memory only.",
+      "Docker networking gives each container its own network namespace. On a user-defined bridge network, which Compose creates by default, containers resolve each other by service or container name through Docker's embedded DNS. On the legacy default bridge, there is no name resolution, so names fail.",
+      "Publishing a port (-p 8080:80 or ports: in Compose) maps a host port to a container port so things outside Docker can connect. Containers on the same network do not need published ports to talk to each other. Publish only what users must reach, and bind to 127.0.0.1 for local-only access.",
+      "In Kubernetes, the same ideas appear as PersistentVolumes and PersistentVolumeClaims for data, and Services with cluster DNS names for reaching pods."
+    ]
+  },
+  "experiment": {
+    "intro": "A Postgres container writes 500 rows. Then the container is removed and re-created from a newer image. Choose where its data directory lives."
+  },
+  "breakIt": {
+    "intro": "An api container connects to the database at \"db:5432\". Choose the network the two containers share, and whether the database port is published on the host."
+  },
+  "config": {
+    "intro": "A Compose file with a volume and a private network, plus useful commands.",
+    "examples": [
+      {
+        "title": "docker-compose.yml",
+        "language": "yaml",
+        "explanation": "The database keeps data in a named volume and is reachable only by name from api; only the web port is published.",
+        "code": "services:\n  api:\n    build: .\n    environment:\n      DATABASE_URL: postgres://app:secret@db:5432/app\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    depends_on: [db]\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nvolumes:\n  pgdata:"
+      },
+      {
+        "title": "Volume and network commands",
+        "language": "bash",
+        "explanation": "Create and inspect volumes and networks, and check name resolution from inside a container.",
+        "code": "docker volume ls\ndocker volume inspect app_pgdata\ndocker network create appnet\ndocker run -d --name db --network appnet -v pgdata:/var/lib/postgresql/data postgres:17\ndocker run --rm --network appnet busybox nslookup db"
+      },
+      {
+        "title": "Back up a named volume",
+        "language": "bash",
+        "explanation": "Mount the volume read-only into a temporary container and archive it to the current folder.",
+        "code": "docker run --rm -v pgdata:/data:ro -v \"$PWD\":/backup busybox \\\n  tar czf /backup/pgdata.tgz -C /data ."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Storing database files in the container's writable layer.",
+      "fix": "Mount a named volume at the data directory."
+    },
+    {
+      "mistake": "Using container IP addresses in configuration.",
+      "fix": "Use service names on a user-defined network; IPs change on restart."
+    },
+    {
+      "mistake": "Publishing database ports on all interfaces.",
+      "fix": "Do not publish them at all, or bind to 127.0.0.1 for local tools."
+    },
+    {
+      "mistake": "Running docker compose down -v without thinking.",
+      "fix": "The -v flag deletes named volumes; back up first."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Data is gone after recreating a container.",
+      "cause": "No volume was mounted at the data directory.",
+      "check": "docker inspect <container> and look at Mounts.",
+      "fix": "Mount a named volume at the path the application writes to, and restore from backup."
+    },
+    {
+      "symptom": "getaddrinfo ENOTFOUND db.",
+      "cause": "Containers are on different networks or the default bridge.",
+      "check": "docker network inspect <network> to see which containers are attached.",
+      "fix": "Put both containers on the same user-defined network (Compose does this per project)."
+    },
+    {
+      "symptom": "Permission denied writing to a bind mount.",
+      "cause": "The container user's UID does not own the host folder.",
+      "check": "Compare id inside the container with ls -ln on the host folder.",
+      "fix": "Change ownership, run with a matching user, or use a named volume."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers use Compose with volumes and networks for local stacks; DevOps engineers define the same in CI and translate them to Kubernetes storage and Services.",
+      "QA engineers rely on repeatable test environments: fresh volumes for clean data, seeded volumes for known data, and networks that mirror production so tests do not pass only because ports are open."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why does data disappear when a container is removed?",
+      "answer": "It was written to the container's writable layer, which is deleted with the container. Persistent data belongs in a volume or bind mount."
+    },
+    {
+      "question": "Volume versus bind mount?",
+      "answer": "A volume is managed by Docker, portable and ideal for databases. A bind mount maps a specific host path, useful for development but tied to the host's layout and permissions."
+    },
+    {
+      "question": "How do containers find each other?",
+      "answer": "On a user-defined network, Docker's embedded DNS resolves container or service names to their current IPs."
+    },
+    {
+      "question": "What does -p 8080:80 do?",
+      "answer": "It publishes container port 80 on host port 8080, so clients outside Docker can connect through the host."
+    },
+    {
+      "question": "Do two containers on the same network need published ports to talk?",
+      "answer": "No. They connect directly on the container port; publishing is only for access from outside Docker."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dv-lost",
+      "prompt": "A database container without volumes is removed. What happens to its data?",
+      "options": [
+        "It is deleted",
+        "It moves to the image",
+        "It goes to a backup",
+        "It stays on the host"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The writable layer is removed with the container."
+    },
+    {
+      "id": "dv-volume",
+      "prompt": "Best default for a Postgres data directory?",
+      "options": [
+        "A named volume",
+        "The image layer",
+        "A tmpfs mount",
+        "An env variable"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Named volumes persist and are managed by Docker."
+    },
+    {
+      "id": "dv-dns",
+      "prompt": "api cannot resolve \"db\" on the default bridge. Fix?",
+      "options": [
+        "Use a user-defined network",
+        "Publish port 5432 widely",
+        "Add the IP to the image",
+        "Restart Docker each time"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "User-defined networks have built-in name resolution."
+    },
+    {
+      "id": "dv-publish",
+      "prompt": "What does -p 8080:80 mean?",
+      "options": [
+        "Host 8080 to container 80",
+        "Container 8080 to host 80",
+        "Limit to 80 requests/s",
+        "Use 8080 MB of memory"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The format is host:container."
+    },
+    {
+      "id": "dv-down",
+      "prompt": "Which command also deletes named volumes?",
+      "options": [
+        "docker compose down -v",
+        "docker compose stop",
+        "docker compose restart",
+        "docker compose ps"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The -v flag removes volumes declared in the file."
+    }
+  ],
+  "assignment": {
+    "task": "Prove where data lives and fix networking in a small Compose stack.",
+    "steps": [
+      "Run Postgres without a volume, insert rows, remove and re-create it, and confirm the data is gone.",
+      "Repeat with a named volume and confirm the data survives an image upgrade.",
+      "Run two containers on the default bridge and show name lookup fails; move them to a user-defined network.",
+      "Remove the published database port and confirm the API still works.",
+      "Back up the volume to a tar file and restore it into a new volume."
+    ],
+    "doneWhen": [
+      "Data survives re-creation with the volume.",
+      "The database is reachable from api by name but not from the host."
+    ]
+  },
+  "summary": [
+    "A container's writable layer dies with the container.",
+    "Use named volumes for data; bind mounts for development.",
+    "User-defined networks give containers name-based DNS.",
+    "Publish only ports that outside clients need."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Data is either kept completely or lost completely.",
+      "reality": "Unclean shutdowns can corrupt data even on volumes; databases need proper shutdown and backups."
+    },
+    {
+      "simplified": "Two network choices: default bridge or user-defined.",
+      "reality": "Docker also has host, none, overlay and macvlan networks, and Kubernetes uses its own networking model."
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    },
+    {
+      "title": "Docker docs: Networking overview",
+      "url": "https://docs.docker.com/engine/network/"
+    },
+    {
+      "title": "Docker docs: Networking in Compose",
+      "url": "https://docs.docker.com/compose/how-tos/networking/"
+    }
+  ],
+  "strings": {
+    "exp.kind": "Where the database writes /var/lib/postgresql/data",
+    "exp.kind.container": "Container filesystem only",
+    "exp.kind.volume": "Named volume",
+    "exp.kind.bind": "Bind mount from the host",
+    "exp.status.lost": "Lost: the writable layer was deleted with the container.",
+    "exp.status.kept": "Kept: the named volume outlives the container and is reattached.",
+    "exp.status.keptHost": "Kept in a host folder: handy for development, tied to that machine's paths and permissions.",
+    "exp.m.rows": "Rows after re-creating the container",
+    "exp.m.survives": "Data survives",
+    "break.net": "Network for api and db",
+    "break.net.default": "Default bridge network",
+    "break.net.userDefined": "User-defined network (Compose default)",
+    "break.publish": "Publish db port 5432 on the host",
+    "break.status.noDns": "api cannot resolve \"db\": the default bridge has no container name DNS.",
+    "break.status.exposed": "api reaches db by name, but the database is also open on the host's network.",
+    "break.status.private": "api reaches db by name, and the database is not reachable from outside.",
+    "break.m.name": "api can reach \"db\" by name",
+    "break.m.host": "Reachable from the host network",
+    "node.browser": "Browser",
+    "note.browser": "localhost:8080",
+    "node.web": "web container",
+    "note.web": "port 80 inside",
+    "node.vol": "Volume pgdata",
+    "note.vol": "managed by Docker",
+    "node.db": "db container",
+    "note.db": "Postgres",
+    "step.publish": "The browser opens localhost:8080. Docker forwards host port 8080 to port 80 inside the web container.",
+    "why.publish": "-p 8080:80 publishes one port; everything else stays inside.",
+    "n.publish.web": "-p 8080:80",
+    "p.publish.0": "GET /",
+    "step.dns": "The web container connects to \"db:5432\". On a user-defined network, Docker's DNS resolves the service name to the db container.",
+    "why.dns": "Containers find each other by name, not by IP addresses that change.",
+    "n.dns.db": "db -> 172.18.0.3",
+    "p.dns.0": "SQL on db:5432",
+    "step.write": "Postgres writes its data files to /var/lib/postgresql/data, which is a mounted volume, not the container's own layer.",
+    "why.write": "The container stays disposable; the data does not.",
+    "n.write.vol": "data files",
+    "p.write.0": "write",
+    "step.recreate": "Upgrading Postgres removes the old container and starts a new one with the same volume attached. The data is still there.",
+    "why.recreate": "Without the volume, removing the container would have deleted the database.",
+    "n.recreate.db": "new container",
+    "n.recreate.vol": "still 500 rows",
+    "b.node.guest": "Guest",
+    "b.note.guest": "visitor",
+    "b.node.room": "Hotel room",
+    "b.note.room": "cleaned after you leave",
+    "b.node.phone": "Room phone",
+    "b.note.phone": "call by room name",
+    "b.node.locker": "Locker",
+    "b.note.locker": "keeps your things",
+    "b.step.s0": "Visitors reach your room only through the front desk, which forwards them to one room number.",
+    "b.why.s0": "Publishing a port is the front desk forwarding visitors.",
+    "b.n.s0.room": "room 80",
+    "b.step.s1": "Anything left in the room is thrown away when you check out.",
+    "b.why.s1": "Files inside a container vanish when it is removed.",
+    "b.n.s1.room": "emptied",
+    "b.step.s2": "Valuables go in a locker that stays when you change rooms.",
+    "b.why.s2": "A volume keeps data outside the container.",
+    "b.n.s2.locker": "still there",
+    "b.step.s3": "Guests in the same wing can phone each other by name, not by room number.",
+    "b.why.s3": "Containers on one network find each other by name.",
+    "b.n.s3.phone": "call \"db\"",
+    "b.intro": "A container is like a hotel room: the room is cleaned out when you leave, so valuables go in a locker.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

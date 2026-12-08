@@ -87,14 +87,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Docker & containers',
     domain: 'infrastructure',
     summary: 'Package an application with everything it needs and run it the same way everywhere.',
-    planned: [p('Volumes and container networking', 'intermediate'), p('Multi-stage builds and image size', 'intermediate'), p('Container security basics', 'intermediate')],
+    planned: [],
   },
   {
     id: 'kubernetes',
     name: 'Kubernetes',
     domain: 'infrastructure',
     summary: 'Run containers across many machines with automatic scheduling, scaling, healing and rollouts.',
-    planned: [p('RBAC and network policies', 'advanced')],
+    planned: [],
   },
   {
     id: 'cloud',

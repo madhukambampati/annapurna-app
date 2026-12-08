@@ -129,6 +129,22 @@ import * as messageQueues from '../src/lessons/message-queues/sim';
 import { beginner as messageQueuesBeginner } from '../src/lessons/message-queues/beginner';
 import { diagram as messageQueuesDiagram } from '../src/lessons/message-queues/diagram';
 import messageQueuesEn from '../content/message-queues/en.json' with { type: 'json' };
+import * as dockerVolumesNetworking from '../src/lessons/docker-volumes-networking/sim';
+import { beginner as dockerVolumesNetworkingBeginner } from '../src/lessons/docker-volumes-networking/beginner';
+import { diagram as dockerVolumesNetworkingDiagram } from '../src/lessons/docker-volumes-networking/diagram';
+import dockerVolumesNetworkingEn from '../content/docker-volumes-networking/en.json' with { type: 'json' };
+import * as multiStageBuilds from '../src/lessons/multi-stage-builds/sim';
+import { beginner as multiStageBuildsBeginner } from '../src/lessons/multi-stage-builds/beginner';
+import { diagram as multiStageBuildsDiagram } from '../src/lessons/multi-stage-builds/diagram';
+import multiStageBuildsEn from '../content/multi-stage-builds/en.json' with { type: 'json' };
+import * as containerSecurity from '../src/lessons/container-security/sim';
+import { beginner as containerSecurityBeginner } from '../src/lessons/container-security/beginner';
+import { diagram as containerSecurityDiagram } from '../src/lessons/container-security/diagram';
+import containerSecurityEn from '../content/container-security/en.json' with { type: 'json' };
+import * as rbacNetworkPolicies from '../src/lessons/rbac-network-policies/sim';
+import { beginner as rbacNetworkPoliciesBeginner } from '../src/lessons/rbac-network-policies/beginner';
+import { diagram as rbacNetworkPoliciesDiagram } from '../src/lessons/rbac-network-policies/diagram';
+import rbacNetworkPoliciesEn from '../content/rbac-network-policies/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -286,4 +302,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'replication-consistency', content: replicationConsistencyEn, diagram: replicationConsistencyDiagram, beginner: replicationConsistencyBeginner, panels: [replicationConsistency.EXPERIMENT, replicationConsistency.BREAK_IT] },
   { id: 'rate-limiting', content: rateLimitingEn, diagram: rateLimitingDiagram, beginner: rateLimitingBeginner, panels: [rateLimiting.EXPERIMENT, rateLimiting.BREAK_IT] },
   { id: 'message-queues', content: messageQueuesEn, diagram: messageQueuesDiagram, beginner: messageQueuesBeginner, panels: [messageQueues.EXPERIMENT, messageQueues.BREAK_IT] },
+  { id: 'docker-volumes-networking', content: dockerVolumesNetworkingEn, diagram: dockerVolumesNetworkingDiagram, beginner: dockerVolumesNetworkingBeginner, panels: [dockerVolumesNetworking.EXPERIMENT, dockerVolumesNetworking.BREAK_IT] },
+  { id: 'multi-stage-builds', content: multiStageBuildsEn, diagram: multiStageBuildsDiagram, beginner: multiStageBuildsBeginner, panels: [multiStageBuilds.EXPERIMENT, multiStageBuilds.BREAK_IT] },
+  { id: 'container-security', content: containerSecurityEn, diagram: containerSecurityDiagram, beginner: containerSecurityBeginner, panels: [containerSecurity.EXPERIMENT, containerSecurity.BREAK_IT] },
+  { id: 'rbac-network-policies', content: rbacNetworkPoliciesEn, diagram: rbacNetworkPoliciesDiagram, beginner: rbacNetworkPoliciesBeginner, panels: [rbacNetworkPolicies.EXPERIMENT, rbacNetworkPolicies.BREAK_IT] },
 ];

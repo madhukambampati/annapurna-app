@@ -1,0 +1,313 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "RBAC and network policies",
+  "metaDescription": "Least privilege in Kubernetes: Roles, ClusterRoles, bindings and service accounts for API access, and default-deny NetworkPolicies that control which pods can talk.",
+  "objectives": [
+    "Explain how Kubernetes authenticates and authorises API requests with RBAC.",
+    "Write Roles and RoleBindings for users and service accounts with least privilege.",
+    "Explain why a flat pod network is risky and how NetworkPolicies segment it.",
+    "Test permissions and policies with kubectl auth can-i and connection checks."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A CI tool was given cluster-admin \"to make deployments work\". When its token leaked in a build log, an attacker used it to read every Secret in the cluster, including database passwords and cloud keys.",
+      "Separately, a vulnerable frontend pod was compromised. With no network policies, it could connect directly to every database and internal admin service in the cluster."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "An office gives each person a key card that opens only the doors they need. A stolen cleaner's card still cannot open the records room.",
+      "Internal corridors have doors too, so a visitor who gets into one room cannot wander everywhere."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Every Kubernetes API request is authenticated (a user, a group or a service account) and then authorised. With RBAC, a Role lists allowed verbs (get, list, create, delete...) on resources (pods, secrets, deployments) in one namespace; a ClusterRole does the same cluster-wide or for reuse. A RoleBinding or ClusterRoleBinding grants a role to subjects. Anything not granted is denied.",
+      "Pods use service accounts. Give each workload its own service account with only the permissions it needs, and set automountServiceAccountToken: false for pods that never call the API. Avoid cluster-admin and wildcard (*) rules; list secrets is especially sensitive because it reveals their contents. Check with kubectl auth can-i --as.",
+      "By default, every pod can reach every other pod in the cluster. A NetworkPolicy selects pods by label and lists allowed ingress and egress sources and ports. Once any policy selects a pod for a direction, everything else in that direction is denied. A common pattern is a default-deny policy per namespace plus explicit allow rules, remembering to allow DNS egress.",
+      "NetworkPolicies are enforced by the network (CNI) plugin, such as Calico or Cilium; on a plugin without support they are silently ignored. Test them by trying connections that should fail as well as ones that should succeed.",
+      "Together these implement least privilege and limit the blast radius of a leaked token or a compromised pod. Review bindings regularly, and use audit logs to see who did what."
+    ]
+  },
+  "experiment": {
+    "intro": "An attacker steals the service account token from a compromised pod. Choose what that service account is allowed to do."
+  },
+  "breakIt": {
+    "intro": "The same frontend pod tries to connect to other pods in the cluster of 40 pods. Choose whether namespaces have default-deny policies and whether the frontend is allowed to reach the database directly."
+  },
+  "config": {
+    "intro": "A least-privilege Role, a default-deny policy and an allow rule.",
+    "examples": [
+      {
+        "title": "Role and RoleBinding for one service account",
+        "language": "yaml",
+        "explanation": "The frontend service account may only read one named ConfigMap in its namespace.",
+        "code": "apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata: { name: read-app-config, namespace: shop }\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"configmaps\"]\n    resourceNames: [\"app\"]\n    verbs: [\"get\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata: { name: frontend-read-config, namespace: shop }\nsubjects:\n  - kind: ServiceAccount\n    name: frontend\n    namespace: shop\nroleRef:\n  kind: Role\n  name: read-app-config\n  apiGroup: rbac.authorization.k8s.io"
+      },
+      {
+        "title": "Default deny and an allow rule",
+        "language": "yaml",
+        "explanation": "Block all ingress in the namespace, then allow only API pods to reach the database on 5432.",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: { name: default-deny-ingress, namespace: shop }\nspec:\n  podSelector: {}\n  policyTypes: [Ingress]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: { name: api-to-db, namespace: shop }\nspec:\n  podSelector: { matchLabels: { app: db } }\n  ingress:\n    - from: [ { podSelector: { matchLabels: { app: api } } } ]\n      ports: [ { protocol: TCP, port: 5432 } ]"
+      },
+      {
+        "title": "Check permissions and connectivity",
+        "language": "bash",
+        "explanation": "Ask the API server what an identity can do, and test a connection that should be blocked.",
+        "code": "kubectl auth can-i list secrets -n shop --as system:serviceaccount:shop:frontend\nkubectl auth can-i --list -n shop --as system:serviceaccount:shop:frontend\nkubectl exec -n shop deploy/frontend -- nc -zv -w 2 db 5432   # should time out"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Granting cluster-admin to CI tools or operators to \"make it work\".",
+      "fix": "Grant namespaced Roles with only the verbs and resources needed."
+    },
+    {
+      "mistake": "Sharing the default service account across workloads.",
+      "fix": "One service account per workload; disable token mounting where the API is not used."
+    },
+    {
+      "mistake": "Writing NetworkPolicies on a CNI that does not enforce them.",
+      "fix": "Confirm the plugin supports policies and test that blocked connections really fail."
+    },
+    {
+      "mistake": "Default-deny egress without allowing DNS.",
+      "fix": "Add an egress rule to kube-dns on port 53 UDP and TCP."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A deployment step fails with \"forbidden: User ... cannot create resource\".",
+      "cause": "The identity lacks that verb on that resource in that namespace.",
+      "check": "kubectl auth can-i create deployments -n <ns> --as <identity>.",
+      "fix": "Add the specific verb and resource to its Role, not a wildcard."
+    },
+    {
+      "symptom": "After adding a policy, pods cannot resolve any names.",
+      "cause": "Egress default deny blocks DNS.",
+      "check": "nslookup from the pod times out.",
+      "fix": "Allow egress to kube-dns pods on port 53."
+    },
+    {
+      "symptom": "A policy has no effect.",
+      "cause": "Labels do not match, it is in another namespace, or the CNI ignores policies.",
+      "check": "Compare podSelector labels with kubectl get pods --show-labels; check the CNI.",
+      "fix": "Fix selectors and namespace, or use a policy-capable CNI."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and security teams define RBAC models and namespace policies; application teams request service accounts and network rules for their workloads, often through pull requests reviewed by the platform team.",
+      "QA and security testers verify that forbidden actions fail (kubectl auth can-i, attempted connections), keep tests for policy regressions, and check audit logs during security reviews."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Role versus ClusterRole?",
+      "answer": "A Role grants permissions within one namespace. A ClusterRole is cluster-scoped: it covers cluster-wide resources or can be bound per namespace with a RoleBinding for reuse."
+    },
+    {
+      "question": "What is a service account?",
+      "answer": "An identity for processes in pods. Pods use its token to call the Kubernetes API, and RBAC decides what it may do."
+    },
+    {
+      "question": "What happens to pod traffic with no NetworkPolicies?",
+      "answer": "All pods can reach all other pods across namespaces. Policies restrict it once they select a pod."
+    },
+    {
+      "question": "How do you implement default deny?",
+      "answer": "A NetworkPolicy with an empty podSelector and policyTypes Ingress (and Egress), then explicit allow policies for needed flows, including DNS."
+    },
+    {
+      "question": "How do you check what an identity can do?",
+      "answer": "kubectl auth can-i <verb> <resource> --as <user or serviceaccount>, or --list to see all allowed actions."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rb-deny",
+      "prompt": "A service account has no Role. Can it list Secrets?",
+      "options": [
+        "No, RBAC denies by default",
+        "Yes, defaults allow reads",
+        "Only in kube-system",
+        "Only with a NetworkPolicy"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Anything not granted is denied."
+    },
+    {
+      "id": "rb-flat",
+      "prompt": "With no NetworkPolicies, which pods can a pod reach?",
+      "options": [
+        "All pods in the cluster",
+        "Only its own namespace",
+        "Only pods on its node",
+        "None until allowed"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The default pod network is flat."
+    },
+    {
+      "id": "rb-check",
+      "prompt": "Which command checks a service account's permissions?",
+      "options": [
+        "kubectl auth can-i --as",
+        "kubectl get netpol -A",
+        "kubectl describe node",
+        "kubectl top pods"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It asks the API server whether the action would be allowed."
+    },
+    {
+      "id": "rb-dns",
+      "prompt": "After default-deny egress, pods cannot resolve names. Why?",
+      "options": [
+        "DNS traffic is also blocked",
+        "CoreDNS was deleted",
+        "RBAC blocks DNS lookups",
+        "Services lost their IPs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Allow egress to kube-dns on port 53."
+    },
+    {
+      "id": "rb-cni",
+      "prompt": "Policies exist but traffic is not blocked. A likely cause?",
+      "options": [
+        "The CNI does not enforce them",
+        "The pods run as non-root",
+        "RBAC is turned off",
+        "The images are too large"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Enforcement depends on the network plugin."
+    }
+  ],
+  "assignment": {
+    "task": "Lock down a namespace and prove it.",
+    "steps": [
+      "Create a kind or minikube cluster with a policy-capable CNI (Calico or Cilium).",
+      "Deploy frontend, api and db in one namespace and confirm every pod can reach every other.",
+      "Create per-workload service accounts with minimal Roles; prove with kubectl auth can-i that forbidden actions fail.",
+      "Apply default deny plus allow rules (frontend to api, api to db, DNS egress) and test allowed and blocked connections.",
+      "Write the results as a short test script your team could run in CI."
+    ],
+    "doneWhen": [
+      "Forbidden API actions and connections fail, and allowed ones succeed.",
+      "No workload uses cluster-admin or the default service account."
+    ]
+  },
+  "summary": [
+    "RBAC: Roles grant verbs on resources; bindings attach them to subjects.",
+    "Give each workload its own minimal service account.",
+    "Pod networks are flat until NetworkPolicies segment them.",
+    "Default deny plus explicit allows, tested both ways."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Three permission levels for the service account.",
+      "reality": "Real roles combine many verbs and resources; some (create pods, escalate, bind, impersonate) allow privilege escalation even without secret access."
+    },
+    {
+      "simplified": "The cluster has 40 pods and policies allow an exact number of them.",
+      "reality": "Reachability depends on labels, namespaces, ports and egress rules, and on the CNI's enforcement."
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes: Using RBAC authorization",
+      "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+    },
+    {
+      "title": "Kubernetes: Network policies",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    },
+    {
+      "title": "Kubernetes: RBAC good practices",
+      "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+    }
+  ],
+  "strings": {
+    "exp.role": "Permissions of the pod's service account",
+    "exp.role.clusterAdmin": "cluster-admin (ClusterRoleBinding)",
+    "exp.role.namespaceEdit": "edit in its namespace",
+    "exp.role.readConfigMaps": "get one ConfigMap only",
+    "exp.status.clusterTakeover": "Cluster takeover: the token can read every secret and run anything anywhere.",
+    "exp.status.namespaceTakeover": "Namespace takeover: the attacker can read secrets and deploy pods in this namespace.",
+    "exp.status.leastPrivilege": "Least privilege: the token can read one ConfigMap and nothing else.",
+    "exp.m.secrets": "Secrets readable",
+    "exp.m.deploy": "Can create pods",
+    "break.deny": "Default-deny NetworkPolicy in each namespace",
+    "break.allowdb": "Allow frontend pods to reach the database directly",
+    "break.status.flat": "Flat network: the compromised frontend can reach every pod in the cluster, including databases.",
+    "break.status.tooOpen": "Segmented, but the frontend can still open connections straight to the database.",
+    "break.status.segmented": "Segmented: the frontend can only reach the API it needs.",
+    "break.m.reach": "Pods reachable from the frontend",
+    "break.m.db": "Frontend can reach the database",
+    "node.dev": "Developer / pod",
+    "note.dev": "calls the API server",
+    "node.api": "API server",
+    "note.api": "checks RBAC",
+    "node.front": "frontend pod",
+    "note.front": "namespace shop",
+    "node.db": "database pod",
+    "note.db": "namespace shop",
+    "step.authn": "A pod calls the Kubernetes API with its service account token. The API server authenticates it as system:serviceaccount:shop:frontend.",
+    "why.authn": "Every request has an identity: a user or a service account.",
+    "n.authn.api": "who are you?",
+    "p.authn.0": "GET configmaps/app",
+    "step.authz": "RBAC checks the RoleBindings for that identity. A Role allows get on the app ConfigMap in namespace shop, so the request is allowed.",
+    "why.authz": "Roles list verbs on resources; bindings attach them to subjects.",
+    "n.authz.api": "allowed: get configmaps",
+    "step.deny": "The same token tries to list Secrets. No rule allows it, so the API server returns 403 Forbidden.",
+    "why.deny": "RBAC is deny by default: anything not granted is refused.",
+    "n.deny.api": "403 Forbidden",
+    "p.deny.0": "list secrets",
+    "step.netpol": "On the network, a default-deny policy blocks all traffic, and an allow rule lets only API pods reach the database on port 5432. The frontend's direct connection is dropped.",
+    "why.netpol": "NetworkPolicies segment pod traffic; they need a CNI plugin that enforces them.",
+    "n.netpol.db": "only from app=api",
+    "p.netpol.0": "blocked",
+    "b.node.staff": "Staff member",
+    "b.note.staff": "has a key card",
+    "b.node.reception": "Card system",
+    "b.note.reception": "checks each door",
+    "b.node.vault": "Records room",
+    "b.note.vault": "restricted",
+    "b.node.office": "Their office",
+    "b.note.office": "allowed",
+    "b.step.s0": "Each person gets a key card that says who they are.",
+    "b.why.s0": "Every request has an identity.",
+    "b.n.s0.reception": "card scanned",
+    "b.step.s1": "The card system opens only the doors listed for that person's role.",
+    "b.why.s1": "Permissions are given by role, and only what is needed.",
+    "b.n.s1.office": "door opens",
+    "b.step.s2": "If someone steals a cleaner's card, it still will not open the records room.",
+    "b.why.s2": "Small permissions limit the damage of a stolen card.",
+    "b.n.s2.vault": "stays locked",
+    "b.step.s3": "Internal corridors also have doors, so people cannot wander from any room to any other.",
+    "b.why.s3": "Network rules decide which rooms connect.",
+    "b.n.s3.vault": "no corridor",
+    "b.intro": "An office building with key cards: each card opens only the doors that person needs.",
+    "exp.yes": "Yes",
+    "exp.no": "No",
+    "break.yes": "Yes",
+    "break.no": "No"
+  }
+}

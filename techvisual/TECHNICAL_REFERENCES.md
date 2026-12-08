@@ -460,6 +460,30 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Amazon SQS: Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
 - [microservices.io: Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)
 
+### Volumes and container networking (reviewed 2026-12-08)
+
+- [Docker docs: Volumes](https://docs.docker.com/engine/storage/volumes/)
+- [Docker docs: Networking overview](https://docs.docker.com/engine/network/)
+- [Docker docs: Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)
+
+### Multi-stage builds and image size (reviewed 2026-12-08)
+
+- [Docker docs: Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
+- [Docker docs: Build context and .dockerignore](https://docs.docker.com/build/concepts/context/)
+- [GoogleContainerTools: Distroless images](https://github.com/GoogleContainerTools/distroless)
+
+### Container security basics (reviewed 2026-12-08)
+
+- [Docker docs: Engine security](https://docs.docker.com/engine/security/)
+- [OWASP: Docker Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+- [Kubernetes: Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
+
+### RBAC and network policies (reviewed 2026-12-08)
+
+- [Kubernetes: Using RBAC authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
+- [Kubernetes: Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [Kubernetes: RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Multi-stage builds and image size",
+  "metaDescription": "Use multi-stage Docker builds to ship only build output: pick slim or distroless bases, add a .dockerignore, cache dependency layers, and cut pull time and CVEs.",
+  "objectives": [
+    "Write a multi-stage Dockerfile that separates build and runtime.",
+    "Choose a runtime base image and explain the trade-offs.",
+    "Use .dockerignore and layer order to speed up builds and avoid leaks.",
+    "Explain how image size affects pull time, scaling and vulnerability count."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The API image is 1.5 GB. New Kubernetes nodes take a minute to pull it before pods can start, so autoscaling lags behind traffic spikes, and the security scanner reports over 200 vulnerabilities, most in compilers the app never uses at runtime.",
+      "Worse, a developer's .env file with production credentials was copied into an image layer and pushed to the registry."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Building furniture needs a workshop full of tools and sawdust. When you move house, you load only the finished furniture into the van.",
+      "Moving the whole workshop every time would make every move slow and give you more to break."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A multi-stage Dockerfile has several FROM lines. Early stages hold compilers, package managers and dev dependencies to build and test. The final stage starts from a small base and uses COPY --from=<stage> to take only what the app needs to run. Only the final stage becomes the image you push.",
+      "Base images trade size against convenience. Full images (node:22, python:3.13) include a whole OS userland. Slim variants remove most of it. Alpine is tiny but uses musl, which can break native modules. Distroless images contain only the runtime and its libraries, with no shell or package manager, which shrinks the attack surface but makes debugging different (use ephemeral debug containers).",
+      "The build context is everything sent to the builder. A .dockerignore keeps out node_modules, .git, build output, logs and .env files, making builds faster and stopping secrets from being copied into layers. Deleting a file in a later layer does not remove it from earlier layers.",
+      "Layer order matters for caching: copy dependency manifests and install first, then copy source. A code change then reuses the cached dependency layer. Pin base image versions (or digests), and rebuild regularly to pick up security patches.",
+      "Smaller images pull faster, so new nodes and pods start sooner and autoscaling reacts faster; they use less registry storage and bandwidth; and they have fewer packages for scanners to flag and teams to patch."
+    ]
+  },
+  "experiment": {
+    "intro": "A Node.js API image. Choose the runtime base, whether the Dockerfile is multi-stage, and the download speed of a new node."
+  },
+  "breakIt": {
+    "intro": "The Dockerfile uses COPY . . to bring in the source. Choose whether a .dockerignore exists and whether there is a .env file with secrets in the project folder."
+  },
+  "config": {
+    "intro": "A multi-stage Dockerfile, a .dockerignore and commands to inspect images.",
+    "examples": [
+      {
+        "title": "Multi-stage Dockerfile (Node.js)",
+        "language": "dockerfile",
+        "explanation": "Dependencies are installed in a cached layer, the app is built with dev tools, and the runtime stage copies only the output and production dependencies onto distroless.",
+        "code": "FROM node:22-slim AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build && npm prune --omit=dev\n\nFROM gcr.io/distroless/nodejs22-debian12\nWORKDIR /app\nCOPY --from=build /app/node_modules ./node_modules\nCOPY --from=build /app/dist ./dist\nUSER nonroot\nCMD [\"dist/server.js\"]"
+      },
+      {
+        "title": ".dockerignore",
+        "language": "text",
+        "explanation": "Keep local dependencies, history, build output and secrets out of the build context.",
+        "code": "node_modules\n.git\ndist\ncoverage\n*.log\n.env\n.env.*"
+      },
+      {
+        "title": "Inspect size and layers",
+        "language": "bash",
+        "explanation": "Compare image sizes, see which instruction added each layer, and scan for vulnerabilities.",
+        "code": "docker images api\ndocker history --no-trunc api:latest\ndocker scout cves api:latest     # or: trivy image api:latest"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Shipping the build stage (compilers, dev dependencies, source).",
+      "fix": "Use a final runtime stage and COPY --from only the output."
+    },
+    {
+      "mistake": "No .dockerignore.",
+      "fix": "Exclude node_modules, .git, build output and secret files."
+    },
+    {
+      "mistake": "Copying all source before installing dependencies.",
+      "fix": "Copy manifests and install first so the dependency layer stays cached."
+    },
+    {
+      "mistake": "Deleting secrets with RUN rm in a later layer.",
+      "fix": "They remain in earlier layers; never copy them in. Use build secrets (--mount=type=secret)."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The image is over 1 GB.",
+      "cause": "Single-stage build on a full base image with dev dependencies.",
+      "check": "docker history shows which layers are large.",
+      "fix": "Multi-stage build, slim or distroless runtime, prune dev dependencies."
+    },
+    {
+      "symptom": "Every build reinstalls all dependencies.",
+      "cause": "Source is copied before the install step, so any change busts the cache.",
+      "check": "Build output shows the install step is not CACHED.",
+      "fix": "Copy package manifests, install, then copy source."
+    },
+    {
+      "symptom": "The distroless container fails and you cannot exec a shell.",
+      "cause": "Distroless images have no shell.",
+      "check": "kubectl exec fails with \"executable not found\".",
+      "fix": "Use kubectl debug with an ephemeral container, or a :debug image variant temporarily."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Developers and DevOps engineers own Dockerfiles; platform and security teams set base image standards, scan images in CI and block images with critical vulnerabilities.",
+      "QA engineers benefit from faster pipelines and should test the final runtime image, not the build stage, because missing files or native modules only show up there."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a multi-stage build?",
+      "answer": "A Dockerfile with several stages; build tools live in early stages, and the final stage copies only the runtime artifacts, producing a smaller image."
+    },
+    {
+      "question": "Why does image size matter?",
+      "answer": "Smaller images pull and start faster, which speeds deployments and autoscaling, cost less to store and transfer, and have fewer vulnerable packages."
+    },
+    {
+      "question": "What is a distroless image?",
+      "answer": "An image with only the application runtime and its libraries, no shell or package manager, reducing size and attack surface."
+    },
+    {
+      "question": "What does .dockerignore do?",
+      "answer": "It excludes files from the build context, speeding builds and preventing things like .env files and .git from entering the image."
+    },
+    {
+      "question": "How do you keep dependency installs cached?",
+      "answer": "Copy only the dependency manifests, install, and copy the rest of the source afterwards, so source changes do not invalidate the install layer."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ms-final",
+      "prompt": "In a multi-stage build, which stage becomes the pushed image?",
+      "options": [
+        "The final stage",
+        "The first stage",
+        "All stages merged",
+        "The largest stage"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Unless you target another, the last stage is the image."
+    },
+    {
+      "id": "ms-copy",
+      "prompt": "How does the runtime stage get the build output?",
+      "options": [
+        "COPY --from=build",
+        "FROM build AS out",
+        "RUN npm run copy",
+        "ADD build.tar.gz"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "COPY --from copies files from an earlier stage."
+    },
+    {
+      "id": "ms-secret",
+      "prompt": "A .env was copied, then removed with RUN rm. Is it gone?",
+      "options": [
+        "No, earlier layers keep it",
+        "Yes, it is fully removed",
+        "Only on Linux hosts",
+        "Only if pushed again"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Layers are additive; the file is still in the earlier layer."
+    },
+    {
+      "id": "ms-order",
+      "prompt": "Which order keeps the install step cached?",
+      "options": [
+        "Copy manifests, install, copy source",
+        "Copy source, install, copy manifests",
+        "Install, then copy everything",
+        "Copy everything, then install"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Source edits then do not invalidate the dependency layer."
+    },
+    {
+      "id": "ms-why",
+      "prompt": "Why do small images help autoscaling?",
+      "options": [
+        "New nodes pull them faster",
+        "They need fewer replicas",
+        "They use less CPU per request",
+        "They skip health checks"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pull time is part of how long a new pod takes to start."
+    }
+  ],
+  "assignment": {
+    "task": "Shrink a real image and measure the gains.",
+    "steps": [
+      "Take a small app with a single-stage Dockerfile; record image size, build time and vulnerability count.",
+      "Add a .dockerignore and reorder layers; measure rebuild time after a one-line code change.",
+      "Convert to multi-stage with a slim runtime; then try distroless.",
+      "Scan each version with Trivy or Docker Scout and compare results.",
+      "Write a short table of size, pull time and vulnerabilities for each version."
+    ],
+    "doneWhen": [
+      "The final image is at least 70% smaller than the original.",
+      "A code change rebuilds without reinstalling dependencies."
+    ]
+  },
+  "summary": [
+    "Build in one stage, ship only output from a small runtime stage.",
+    "Choose slim or distroless bases; know the debugging trade-off.",
+    ".dockerignore and layer order make builds fast and safe.",
+    "Small images pull faster and have fewer vulnerabilities."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed sizes and vulnerability counts per base image.",
+      "reality": "They change with every base image release; scan your own images regularly."
+    },
+    {
+      "simplified": "Pull time is size divided by bandwidth.",
+      "reality": "Layers shared with images already on the node are not downloaded again, and registries and decompression add time."
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker docs: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    },
+    {
+      "title": "Docker docs: Build context and .dockerignore",
+      "url": "https://docs.docker.com/build/concepts/context/"
+    },
+    {
+      "title": "GoogleContainerTools: Distroless images",
+      "url": "https://github.com/GoogleContainerTools/distroless"
+    }
+  ],
+  "strings": {
+    "exp.base": "Runtime base image",
+    "exp.base.full": "node:22 (full Debian)",
+    "exp.base.slim": "node:22-slim",
+    "exp.base.distroless": "Distroless Node",
+    "exp.multi": "Multi-stage build",
+    "exp.mbps": "Node download speed",
+    "exp.mbps.unit": "Mbit/s",
+    "exp.status.lean": "Lean: small, fast to pull, few packages to patch.",
+    "exp.status.okay": "Reasonable, but there is room to shrink.",
+    "exp.status.bloated": "Bloated: build tools and dev dependencies ship to production.",
+    "exp.m.mb": "Image size (MB)",
+    "exp.m.cves": "Known vulnerabilities in packages",
+    "exp.m.pull": "Pull time on a new node (s)",
+    "break.ignore": ".dockerignore excludes node_modules, .git and .env",
+    "break.env": "A .env file with secrets exists in the folder",
+    "break.status.clean": "Clean: only source files are sent to the builder.",
+    "break.status.slowBuild": "Slow builds: hundreds of MB of context and cache-busting changes.",
+    "break.status.secretLeak": "Secret leak: COPY . . puts the .env file into an image layer.",
+    "break.m.ctx": "Build context sent (MB)",
+    "break.m.leak": "Secrets inside the image",
+    "node.src": "Source code",
+    "note.src": "plus .dockerignore",
+    "node.build": "Build stage",
+    "note.build": "node:22 + toolchain",
+    "node.out": "dist/ + prod deps",
+    "note.out": "build output",
+    "node.run": "Runtime image",
+    "note.run": "distroless, 105 MB",
+    "step.context": "docker build sends the build context. The .dockerignore leaves out node_modules, .git and .env.",
+    "why.context": "A small context builds faster and cannot leak local secrets.",
+    "n.context.src": "3 MB sent",
+    "p.context.0": "build context",
+    "step.compile": "The build stage has compilers and dev dependencies. It installs, tests and builds the app.",
+    "why.compile": "Copy package files first so the dependency layer is cached between builds.",
+    "n.compile.build": "npm ci, npm run build",
+    "step.copy": "The runtime stage starts from a small base and copies only the build output and production dependencies from the build stage.",
+    "why.copy": "COPY --from=build takes files, not the whole stage.",
+    "n.copy.run": "COPY --from=build",
+    "p.copy.0": "dist/ only",
+    "step.ship": "Only the final stage is pushed. The toolchain, source and dev dependencies never reach production.",
+    "why.ship": "Fewer packages mean faster pulls, faster scaling and fewer vulnerabilities to patch.",
+    "n.ship.run": "pushed",
+    "b.node.you": "You",
+    "b.note.you": "moving out",
+    "b.node.workshop": "Workshop",
+    "b.note.workshop": "tools and sawdust",
+    "b.node.items": "Finished furniture",
+    "b.note.items": "what you need",
+    "b.node.van": "Moving van",
+    "b.note.van": "small and quick",
+    "b.step.s0": "You build furniture in a workshop full of tools, offcuts and sawdust.",
+    "b.why.s0": "Building needs lots of extra things.",
+    "b.n.s0.workshop": "messy",
+    "b.step.s1": "When you move, you load only the finished furniture into the van.",
+    "b.why.s1": "Ship only the finished product.",
+    "b.n.s1.van": "just the furniture",
+    "b.step.s2": "A small load is quicker to move and has fewer things that can break.",
+    "b.why.s2": "Small images are faster and safer.",
+    "b.n.s2.van": "fast trip",
+    "b.step.s3": "If you moved the whole workshop every time, each move would take all day.",
+    "b.why.s3": "Shipping build tools wastes time and space.",
+    "b.n.s3.you": "pack less",
+    "b.intro": "Moving house: you pack only what you need, not the workshop where you built the furniture.",
+    "break.yes": "Yes",
+    "break.no": "No"
+  }
+}

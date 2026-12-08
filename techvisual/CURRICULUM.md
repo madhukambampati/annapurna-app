@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **67**. Planned lessons (not built, shown as "Planned" on the site): **29**. Labs: **6** published, **0** planned.
+Published lessons: **71**. Planned lessons (not built, shown as "Planned" on the site): **25**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -107,8 +107,9 @@ Published:
 
 - [Docker image vs container](/learn/docker/images-vs-containers) — beginner, 25 min
 - [Dockerfiles and image layers](/learn/docker/dockerfiles-and-image-layers) — beginner, 25 min
-
-Planned: Volumes and container networking (intermediate); Multi-stage builds and image size (intermediate); Container security basics (intermediate).
+- [Volumes and container networking](/learn/docker/volumes-and-container-networking) — intermediate, 25 min
+- [Multi-stage builds and image size](/learn/docker/multi-stage-builds-and-image-size) — intermediate, 20 min
+- [Container security basics](/learn/docker/container-security-basics) — intermediate, 25 min
 
 ### Kubernetes (`/learn/kubernetes`)
 
@@ -122,8 +123,7 @@ Published:
 - [Rolling updates and rollbacks](/learn/kubernetes/rolling-updates-and-rollbacks) — intermediate, 25 min
 - [Horizontal Pod Autoscaler](/learn/kubernetes/horizontal-pod-autoscaler) — advanced, 25 min
 - [Kubernetes Services and Ingress](/learn/kubernetes/services-and-ingress) — intermediate, 25 min
-
-Planned: RBAC and network policies (advanced).
+- [RBAC and network policies](/learn/kubernetes/rbac-and-network-policies) — advanced, 30 min
 
 ### Cloud computing (`/learn/cloud`)
 
