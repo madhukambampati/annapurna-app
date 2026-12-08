@@ -1,0 +1,345 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Git commits and history",
+  "metaDescription": "Start Git here: the working directory, the staging area and commits, how each commit points to its parent, and why rewriting shared history hurts.",
+  "objectives": [
+    "Name Git's three areas (working directory, staging area, repository) and move a change through them with git add and git commit.",
+    "Explain what a commit contains: a snapshot, a message, an author and a link to its parent.",
+    "Read history with git log and see why a commit id depends on everything before it.",
+    "Explain why amending or rebasing commits that others already have causes trouble."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Software is changed by many people, many times a day. Without a record of who changed what and why, a bad change is hard to find and harder to undo, and two people editing the same file overwrite each other's work.",
+      "Git keeps that record. New users often find it confusing because a change goes through three places before it is safely saved, and because commands like git commit --amend quietly create new commits. A clear picture of the three areas and the chain of commits removes most of the confusion."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine keeping a project album. You work on drawings at your desk. When some are ready, you put them in a tray. When the tray holds exactly what you want to keep, you photograph it, glue the photo onto the next numbered page and write a note under it saying what changed.",
+      "Pages are never edited: to fix a mistake you add a new page. Each page says which page came before it, so you can always flip back through the whole story."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A Git repository has three areas. The working directory is the files you edit. The staging area (also called the index) holds the exact changes that will go into the next commit; git add copies a file's current state there. The repository, stored in the hidden .git directory, holds every commit. git status shows which files are modified, which are staged, and which Git is not tracking yet.",
+      "git commit -m \"message\" turns whatever is staged into a commit: a snapshot of all tracked files, the author, a timestamp, the message, and the id of its parent commit. Changes you did not stage stay in your working directory and are not part of the commit. That is how you split unrelated work into separate, focused commits.",
+      "Each commit is identified by a hash of its contents, including its parent's id, shown as a short id such as 28e5239. A branch such as main is just a name pointing at one commit, and HEAD points at the branch you are on. git log starts at HEAD and follows parent links back to the first commit, so history is a chain where each link vouches for everything before it.",
+      "Because the id covers the parent, changing any commit (with git commit --amend, rebase or reset) creates new commits with new ids for it and everything after it. That is fine for commits only you have. Once commits are pushed and others have built on them, rewriting them makes your history disagree with everyone else's: a normal push is rejected and a forced push can throw away teammates' work. For shared history, fix mistakes with a new commit, for example git revert."
+    ]
+  },
+  "experiment": {
+    "intro": "You have edited app.py and README.md. Choose which changes to stage and whether to commit, and see what ends up in the commit and what is left behind."
+  },
+  "breakIt": {
+    "intro": "Your branch has four commits. Edit the message of one of them and watch which commit ids change, then decide whether the commits had already been pushed."
+  },
+  "config": {
+    "intro": "The everyday commands for saving and reading history.",
+    "examples": [
+      {
+        "title": "From an edit to a commit",
+        "language": "bash",
+        "code": "git status                  # app.py and README.md modified\ngit diff                    # what changed but is not staged\ngit add app.py              # stage one file (git add -p stages parts of it)\ngit diff --staged           # exactly what the next commit will contain\ngit commit -m \"Fix login bug when the password has spaces\"\ngit status                  # README.md is still modified, not committed",
+        "explanation": "Stage only what belongs together, check it with git diff --staged, then commit with a message that says why the change was made."
+      },
+      {
+        "title": "Reading and undoing history",
+        "language": "bash",
+        "code": "git log --oneline --graph   # 28e5239 Fix login bug / a790c1a Add tests / ...\ngit show 28e5239            # the full change and message of one commit\ngit log -- app.py           # only commits that touched app.py\ngit blame app.py            # which commit last changed each line\n\n# Fix a commit nobody else has yet\ngit commit --amend\n# Undo a commit that is already shared: add a new commit that reverses it\ngit revert 28e5239",
+        "explanation": "--amend replaces the last commit with a new one (new id). revert keeps history intact and records the undo as its own commit, which is safe on shared branches."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running git commit and assuming every edit was saved.",
+      "fix": "Only staged changes are committed. Check git status before and after, or use git add -A deliberately."
+    },
+    {
+      "mistake": "Writing messages like \"fix\" or \"changes\".",
+      "fix": "Write a short summary of what and why (\"Fix login when password contains spaces\"); future readers rely on it."
+    },
+    {
+      "mistake": "Amending or rebasing commits that are already pushed to a shared branch.",
+      "fix": "Rewrite only local commits; for shared ones, add a new commit or use git revert."
+    },
+    {
+      "mistake": "Committing secrets, build output or huge files.",
+      "fix": "Add them to .gitignore before the first commit; a secret that was ever committed stays in history and must be rotated."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "nothing added to commit but untracked files present, or no changes added to commit.",
+      "cause": "Nothing was staged; git commit only takes staged changes.",
+      "check": "Run git status to see modified and untracked files.",
+      "fix": "Stage what you want with git add <file>, then commit."
+    },
+    {
+      "symptom": "git push is rejected with \"Updates were rejected because the tip of your current branch is behind\".",
+      "cause": "The remote has commits you do not have, often because you amended or rebased commits that were already pushed.",
+      "check": "Compare git log --oneline origin/main with your local log.",
+      "fix": "If you rewrote shared commits, undo that and use git revert instead; otherwise git pull (merge or rebase) and push again."
+    },
+    {
+      "symptom": "A change you committed seems to have disappeared.",
+      "cause": "The commit is on another branch, or HEAD moved away from it after a reset or checkout.",
+      "check": "git reflog lists every commit HEAD has pointed to recently.",
+      "fix": "Check out or cherry-pick the commit id found in the reflog."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Every software team uses Git. Developers commit small, focused changes with clear messages and open pull requests for review; CI pipelines run on every commit; and when production breaks, git log and git blame lead to the change that caused it.",
+      "QA engineers and SDETs keep test code in Git like any other code, review test changes in pull requests, and use history to answer questions such as \"which commit made this test start failing?\", often with git bisect."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What are the working directory, the staging area and the repository?",
+      "answer": "The working directory is the files you edit; the staging area holds the changes chosen for the next commit; the repository (.git) stores all commits. git add moves changes to the staging area and git commit records them in the repository."
+    },
+    {
+      "question": "What does a commit contain?",
+      "answer": "A snapshot of the tracked files, the author and committer, timestamps, a message and the id of its parent commit (or two parents for a merge). Its id is a hash of all of that."
+    },
+    {
+      "question": "What is HEAD?",
+      "answer": "A pointer to the current position, usually the branch you have checked out, which in turn points to its latest commit."
+    },
+    {
+      "question": "What is the difference between git revert and git reset?",
+      "answer": "revert adds a new commit that undoes an earlier one, keeping history intact; reset moves the branch pointer back, removing commits from the branch, which rewrites history and is unsafe on shared branches."
+    },
+    {
+      "question": "Why should you not amend a commit that is already pushed?",
+      "answer": "Amending creates a new commit with a new id, so your branch no longer matches the remote; pushing needs a force push, which can discard others' work."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "git-stage",
+      "prompt": "You edit app.py and README.md, run git add app.py, then git commit. What does the commit contain?",
+      "options": [
+        "Both files",
+        "Only app.py",
+        "Only README.md",
+        "Nothing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Only staged changes are committed; README.md stays modified in the working directory."
+    },
+    {
+      "id": "git-parent",
+      "prompt": "Besides the snapshot and message, what does every commit (except the first) record?",
+      "options": [
+        "The id of its parent commit",
+        "A copy of the whole remote",
+        "The open pull requests",
+        "Your Git password"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The parent link is what makes history a chain that git log can follow."
+    },
+    {
+      "id": "git-amend",
+      "prompt": "You amend the message of the third of five commits. Which commit ids change?",
+      "options": [
+        "Only the third",
+        "Only the fifth",
+        "None, messages are not hashed",
+        "The third, fourth and fifth"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The third gets a new id, and each later commit includes its parent's id, so they change too."
+    },
+    {
+      "id": "git-revert",
+      "prompt": "A bad commit is already on the shared main branch. What is the safest way to undo it?",
+      "options": [
+        "git reset --hard and force push",
+        "git revert <commit>",
+        "Delete the .git directory",
+        "git commit --amend"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "revert adds a new commit that undoes the change without rewriting shared history."
+    },
+    {
+      "id": "git-staged-diff",
+      "prompt": "Which command shows exactly what your next commit will contain?",
+      "options": [
+        "git log",
+        "git diff",
+        "git diff --staged",
+        "git show"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "git diff shows unstaged changes; git diff --staged shows what is staged for the next commit."
+    }
+  ],
+  "assignment": {
+    "task": "Create a small repository and practise the full cycle from edit to history.",
+    "steps": [
+      "Run git init in a new folder, create app.py and README.md, and make a first commit.",
+      "Edit both files, stage only app.py and commit it; confirm with git status that README.md is still modified.",
+      "Commit README.md separately with a clear message, then run git log --oneline.",
+      "Amend the last commit's message and compare the ids in git log before and after.",
+      "Make a commit that introduces a bug, then undo it with git revert and read the log."
+    ],
+    "doneWhen": [
+      "Your log shows separate, clearly described commits for the two files.",
+      "You can explain why the amended commit has a new id and the revert added a commit."
+    ]
+  },
+  "summary": [
+    "Changes go from the working directory, through the staging area, into a commit.",
+    "Only staged changes are committed.",
+    "Each commit points to its parent, and its id covers that parent, so history is a tamper-evident chain.",
+    "Rewrite only commits nobody else has; undo shared commits with git revert."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Commit ids are shown as seven characters from a simple hash.",
+      "reality": "Git uses a SHA-1 (or SHA-256) hash of the commit object, 40 or 64 hex characters long; the short form is a unique prefix."
+    },
+    {
+      "simplified": "Commits are drawn as a straight line.",
+      "reality": "Branches split history and merge commits have two parents, so real history is a graph; git log --graph draws it."
+    }
+  ],
+  "references": [
+    {
+      "title": "Pro Git: Recording Changes to the Repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+    },
+    {
+      "title": "Pro Git: Viewing the Commit History",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History"
+    },
+    {
+      "title": "Pro Git: Git Objects",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+    },
+    {
+      "title": "git-revert documentation",
+      "url": "https://git-scm.com/docs/git-revert"
+    }
+  ],
+  "strings": {
+    "node.work": "Working directory",
+    "node.stage": "Staging area",
+    "node.repo": "Repository (.git)",
+    "node.c1": "Commit 1",
+    "node.c2": "Commit 2",
+    "node.c3": "Commit 3",
+    "state.replaced": "replaced",
+    "note.clean": "no changes",
+    "note.modified": "app.py, README.md edited",
+    "note.readmeLeft": "README.md still edited",
+    "note.empty": "nothing staged",
+    "note.staged": "app.py",
+    "note.headC2": "HEAD → main → a790c1a",
+    "note.headC3": "HEAD → main → 28e5239",
+    "note.headNew": "HEAD → main → 7e9ee7e",
+    "note.c1": "6d42f28 Add login page",
+    "note.c2": "a790c1a Add tests",
+    "note.c3": "28e5239 Fix login bug",
+    "note.amended": "now 7e9ee7e: new commit",
+    "packet.parent": "parent",
+    "packet.add": "git add app.py",
+    "packet.commit": "git commit",
+    "packet.new": "new commit",
+    "packet.log": "git log",
+    "packet.amend": "--amend",
+    "step.history": "The repository already has two commits. Commit 2 (a790c1a) records its parent, commit 1. The branch main points at commit 2, and HEAD points at main.",
+    "step.edit": "You edit app.py and README.md. The changes exist only in your working directory; git status lists both files as modified.",
+    "step.add": "git add app.py copies app.py's current state to the staging area. README.md stays modified but unstaged, so it will not be in the next commit.",
+    "step.commit": "git commit turns what is staged into commit 3 (28e5239), with your message and commit 2 as its parent. main and HEAD move forward to it, and the staging area is empty again.",
+    "step.parent": "Each commit stores its parent's id, and its own id is a hash that covers that parent. Commit 3 therefore vouches for commit 2, and commit 2 for commit 1.",
+    "step.log": "git log starts at HEAD and follows parent links back: 28e5239, a790c1a, 6d42f28. That is the project's history.",
+    "step.amend": "git commit --amend does not edit commit 3. It makes a new commit, 7e9ee7e, and moves main to it. Anyone who already has 28e5239 now has a different history from yours.",
+    "why.history": "History is a chain: each commit knows the one before it.",
+    "why.edit": "Editing a file never changes the repository until you commit.",
+    "why.add": "Staging lets you choose exactly what goes into each commit.",
+    "why.commit": "A commit is a permanent snapshot with a message explaining the change.",
+    "why.parent": "Change anything in an old commit and every later id changes, so tampering is easy to spot.",
+    "why.log": "Following parents is how Git, and you, read history.",
+    "why.amend": "Rewrite only commits nobody else has; for shared ones, add a new commit instead.",
+    "exp.editApp": "You edited app.py",
+    "exp.editReadme": "You edited README.md",
+    "exp.add": "Then you run",
+    "exp.add.none": "nothing (no git add)",
+    "exp.add.app": "git add app.py",
+    "exp.add.all": "git add . (everything)",
+    "exp.commit": "Then git commit",
+    "exp.none": "none",
+    "exp.m.committed": "In the new commit",
+    "exp.m.waiting": "Staged, waiting for a commit",
+    "exp.m.notStaged": "Modified but not staged",
+    "exp.status.noEdits": "Nothing was edited, so there is nothing to stage or commit.",
+    "exp.status.nothing": "\"no changes added to commit\": nothing was staged, so git commit made no commit.",
+    "exp.status.staged": "The staged changes are ready; they become part of history only when you commit.",
+    "exp.status.unstaged": "Your edits exist only in the working directory. Git is not saving them yet.",
+    "exp.status.partial": "Committed, but some edits were left out because they were not staged. That is fine if intended, a surprise if not.",
+    "exp.status.all": "Every edit is now in a commit, and git status reports a clean working tree.",
+    "break.edit": "Edit the message of",
+    "break.edit.none": "no commit",
+    "break.edit.0": "commit 1: Add login page",
+    "break.edit.1": "commit 2: Add tests",
+    "break.edit.2": "commit 3: Fix login bug",
+    "break.edit.3": "commit 4: Update README",
+    "break.pushed": "The commits were already pushed and teammates pulled them",
+    "break.h.commit": "Commit",
+    "break.h.before": "Id before",
+    "break.h.after": "Id after",
+    "break.m.changed": "Commits with a new id",
+    "break.m.push": "git push",
+    "break.push.ok": "nothing to push",
+    "break.push.local": "pushes normally",
+    "break.push.rejected": "rejected (needs --force)",
+    "break.status.same": "No commit changed, so every id is the same.",
+    "break.status.local": "{n} commits got new ids. Nobody else has them yet, so tidying local history like this is fine.",
+    "break.status.shared": "{n} commits got new ids, but teammates have the old ones. Your push is rejected, and forcing it rewrites history under their feet. Use git revert or a new commit instead.",
+    "b.intro": "Git keeps a project album: you choose what is ready, then file it as a numbered page that is never changed.",
+    "b.node.desk": "Your desk",
+    "b.node.tray": "Ready tray",
+    "b.node.album": "Album",
+    "b.n1": "your work",
+    "b.n2": "empty",
+    "b.n3": "pages 1 and 2",
+    "b.n4": "two drawings changed",
+    "b.n5": "one drawing",
+    "b.n6": "page 3 added",
+    "b.n7": "3 → 2 → 1",
+    "b.n8": "page 4 fixes page 3",
+    "b.s1": "changed",
+    "b.p1": "this one is ready",
+    "b.p2": "photo + note",
+    "b.step.0": "You change two drawings at your desk. Nothing is saved in the album yet; the changes are only on your desk.",
+    "b.step.1": "One drawing is finished, so you put it in the ready tray. The other stays on your desk because it is not done.",
+    "b.step.2": "You photograph exactly what is in the tray, glue the photo onto page 3 and write a note: what changed and why. The tray is empty again.",
+    "b.step.3": "Each page says which page came before it. Flip from page 3 back to 2 and 1 and you can read the whole story.",
+    "b.step.4": "Found a mistake on page 3? You do not tear it out or paint over it, especially if others have copies. You add page 4 that fixes it.",
+    "b.why.0": "In Git, your desk is the working directory.",
+    "b.why.1": "The tray is the staging area; git add puts things in it.",
+    "b.why.2": "A page is a commit; the note is the commit message.",
+    "b.why.3": "git log flips back through the pages.",
+    "b.why.4": "git revert adds a fixing page instead of changing history."
+  }
+}

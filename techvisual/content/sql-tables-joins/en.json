@@ -1,0 +1,293 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "SQL tables, keys and joins",
+  "metaDescription": "Start SQL here: tables, rows and columns, primary and foreign keys, and how INNER and LEFT JOIN combine two tables, with the bugs keys prevent.",
+  "objectives": [
+    "Describe a relational table as rows and columns, and explain why each table has a primary key.",
+    "Use a foreign key to link one table to another, and say what it stops you from doing.",
+    "Write an INNER JOIN and a LEFT JOIN and predict exactly which rows each returns.",
+    "Spot three classic join bugs: a missing ON condition, a WHERE that undoes a LEFT JOIN, and duplicated rows from bad keys."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Most business data lives in relational databases: customers, orders, payments, users. It is split into separate tables so that each fact is stored once, and queries put the pieces back together.",
+      "Putting them back together is where reports go wrong: totals that are too high because rows were doubled, customers who silently vanish, or orders that belong to nobody. Understanding keys and joins is how you write correct queries, and how testers find these bugs before finance does."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A teacher keeps a class register: one line per student, each with a unique roll number. Homework sheets do not repeat the student's name and address; each sheet carries only the roll number of whoever wrote it.",
+      "To make a marks list, the teacher matches each sheet to the register by roll number. A rule at the door, \"no sheet with a roll number that is not in the register\", stops sheets that belong to nobody."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A table stores one kind of thing. Each row is one item (one customer) and each column is one attribute (id, name), with a fixed type. A primary key is a column, or set of columns, whose value is unique and never NULL in every row, such as customers.id. It is how you point at exactly one row.",
+      "Related data goes in its own table. orders has its own primary key, id, plus a customer_id column holding the id of the customer who placed it. Declaring customer_id as a foreign key that REFERENCES customers(id) makes the database reject an order for a customer that does not exist, and refuse (or cascade) deleting a customer who still has orders.",
+      "A join combines rows from two tables. SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id = c.id pairs each customer with each of their orders. An INNER JOIN (the default JOIN) returns only pairs where the ON condition is true, so a customer with no orders does not appear. A LEFT JOIN returns every row of the left table, filling the right table's columns with NULL where nothing matched.",
+      "Three bugs are worth remembering. Forget the ON condition (or join on the wrong column) and every customer is paired with every order, a cross join. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high."
+    ]
+  },
+  "experiment": {
+    "intro": "Three customers and three orders. Choose the kind of join and whether to filter with WHERE o.total > 50, and see exactly which rows come back."
+  },
+  "breakIt": {
+    "intro": "Try three risky changes to the data, with and without primary and foreign key constraints, and compare revenue in the orders table with revenue in a joined report."
+  },
+  "config": {
+    "intro": "Creating related tables and joining them (standard SQL, as in PostgreSQL).",
+    "examples": [
+      {
+        "title": "Tables with primary and foreign keys",
+        "language": "sql",
+        "code": "CREATE TABLE customers (\n  id   INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nCREATE TABLE orders (\n  id          INTEGER PRIMARY KEY,\n  customer_id INTEGER NOT NULL REFERENCES customers(id),\n  total       NUMERIC(10, 2) NOT NULL\n);\n\nINSERT INTO customers VALUES (1, 'Asha'), (2, 'Ben'), (3, 'Chen');\nINSERT INTO orders VALUES (101, 1, 250), (102, 1, 90), (103, 2, 40);\n\nINSERT INTO orders VALUES (104, 9, 60);\n-- ERROR: insert or update on table \"orders\" violates foreign key constraint",
+        "explanation": "PRIMARY KEY makes id unique and not null. REFERENCES customers(id) is the foreign key: the last insert fails because customer 9 does not exist."
+      },
+      {
+        "title": "INNER JOIN versus LEFT JOIN",
+        "language": "sql",
+        "code": "-- Customers with their orders: 3 rows, Chen is missing\nSELECT c.name, o.id, o.total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;\n\n-- Every customer: 4 rows, Chen has NULL id and total\nSELECT c.name, o.id, o.total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;\n\n-- Customers who never ordered\nSELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n\n-- Keep every customer but only count big orders: filter in ON, not WHERE\nSELECT c.name, COUNT(o.id) AS big_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.total > 50\nGROUP BY c.name;",
+        "explanation": "LEFT JOIN plus WHERE right.id IS NULL is the standard way to find rows with no match. Conditions on the right-hand table belong in ON when you want to keep unmatched rows."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Leaving out the ON condition or joining on the wrong columns.",
+      "fix": "Always join on the key relationship (o.customer_id = c.id) and check the row count against what you expect."
+    },
+    {
+      "mistake": "Adding WHERE right_table.column = ... after a LEFT JOIN.",
+      "fix": "It removes the NULL rows and turns the LEFT JOIN into an INNER JOIN; move the condition into the ON clause."
+    },
+    {
+      "mistake": "Creating tables without primary and foreign keys \"to keep it simple\".",
+      "fix": "Declare them: the database then rejects duplicates and orphan rows instead of letting them corrupt reports."
+    },
+    {
+      "mistake": "Comparing with = NULL.",
+      "fix": "Nothing equals NULL, not even NULL; use IS NULL or IS NOT NULL."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A report's total is higher than the sum of the orders table.",
+      "cause": "A join matched some rows more than once, through a missing ON condition or a key that is not unique.",
+      "check": "Compare COUNT(*) of the join with COUNT(*) of the main table, and look for duplicate key values with GROUP BY ... HAVING COUNT(*) > 1.",
+      "fix": "Correct the ON condition, deduplicate the data and add a PRIMARY KEY or UNIQUE constraint."
+    },
+    {
+      "symptom": "Some customers or orders are missing from a report.",
+      "cause": "An INNER JOIN drops rows without a match; or a WHERE on the right table removed the NULL rows of a LEFT JOIN.",
+      "check": "Run the same query as a LEFT JOIN and look for NULLs; count orders whose customer_id is not in customers.",
+      "fix": "Use a LEFT JOIN where every row must appear, move right-table filters into ON, and add a foreign key to stop orphans."
+    },
+    {
+      "symptom": "ERROR: violates foreign key constraint on insert or delete.",
+      "cause": "The row refers to a parent that does not exist, or you are deleting a parent that still has children.",
+      "check": "SELECT the referenced id in the parent table, or the children that point to the row you are deleting.",
+      "fix": "Insert the parent first, delete or reassign the children first, or use ON DELETE CASCADE deliberately."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend developers design tables and keys and write the joins behind every page that shows a user with their orders, payments or messages. Data analysts and data engineers write joins all day to build reports and pipelines.",
+      "QA engineers and SDETs query the database to verify what an API or UI really saved: that an order belongs to the right customer, that nothing was duplicated, and that a delete did not leave orphan rows. A quick LEFT JOIN ... WHERE ... IS NULL often finds a bug faster than the UI can."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a primary key and a foreign key?",
+      "answer": "A primary key uniquely identifies each row of its own table and cannot be NULL. A foreign key is a column whose values must match a key in another table, which links the tables and prevents orphan rows."
+    },
+    {
+      "question": "What is the difference between INNER JOIN and LEFT JOIN?",
+      "answer": "INNER JOIN returns only rows that match in both tables. LEFT JOIN returns every row of the left table, with NULLs in the right table's columns where there is no match."
+    },
+    {
+      "question": "How do you find customers who have never placed an order?",
+      "answer": "LEFT JOIN orders on the customer id and keep rows where the order id IS NULL, or use NOT EXISTS with a subquery."
+    },
+    {
+      "question": "Why can a join return more rows than either table has?",
+      "answer": "One row can match many rows in the other table, and with a missing or wrong ON condition every row matches every row, giving a cross join."
+    },
+    {
+      "question": "How would you test that an API saved related data correctly?",
+      "answer": "Query the tables directly: check the new row exists with the right foreign key, join to the parent to verify the relationship, and check no duplicates or orphans were created."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sql-pk",
+      "prompt": "Which statement about a primary key is true?",
+      "options": ["It can repeat in different rows", "It may be left NULL", "It must link to another table", "It is unique for each row"],
+      "correct": [3],
+      "explanation": "A primary key identifies exactly one row, so it must be unique and not NULL."
+    },
+    {
+      "id": "sql-inner",
+      "prompt": "Chen is a customer with no orders. Does Chen appear in customers INNER JOIN orders?",
+      "options": ["No, there is no match", "Yes, with NULL values", "Yes, once per order", "Only with GROUP BY"],
+      "correct": [0],
+      "explanation": "An INNER JOIN returns only pairs where the ON condition is true; Chen has none."
+    },
+    {
+      "id": "sql-cross",
+      "prompt": "3 customers and 4 orders are joined, but the ON condition was forgotten. How many rows come back?",
+      "options": ["3", "4", "7", "12"],
+      "correct": [3],
+      "explanation": "Without a condition every customer is paired with every order: 3 × 4 = 12."
+    },
+    {
+      "id": "sql-fk",
+      "prompt": "orders.customer_id is a foreign key to customers.id. What happens on inserting an order for customer 9, who does not exist?",
+      "options": ["It is saved with a NULL customer", "The database rejects it", "Customer 9 is created", "It is saved and hidden"],
+      "correct": [1],
+      "explanation": "The foreign key constraint refuses rows that point to a parent that does not exist."
+    },
+    {
+      "id": "sql-where",
+      "prompt": "customers LEFT JOIN orders ... WHERE o.total > 50. What happens to customers with no orders?",
+      "options": ["They appear with NULL", "They appear twice", "They are removed", "The query fails"],
+      "correct": [2],
+      "explanation": "Their o.total is NULL, and NULL > 50 is not true, so WHERE drops them; filter in ON to keep them."
+    }
+  ],
+  "assignment": {
+    "task": "Build the two tables in any SQL database (SQLite, PostgreSQL, or an online SQL playground) and prove each idea.",
+    "steps": [
+      "Create customers and orders with the primary and foreign keys from the example, and insert the sample rows.",
+      "Run the INNER JOIN and the LEFT JOIN and explain the row counts (3 and 4).",
+      "Write a query that lists customers who have never ordered.",
+      "Remove the ON condition and explain the new row count.",
+      "Try to insert an order for customer 9 and to delete Asha; read both error messages (in SQLite run PRAGMA foreign_keys = ON first)."
+    ],
+    "doneWhen": [
+      "You can predict each query's rows before running it.",
+      "Both risky changes are rejected by the database with a constraint error."
+    ]
+  },
+  "summary": [
+    "A table holds one kind of thing; a primary key identifies each row.",
+    "A foreign key links a row to its parent and stops orphan rows.",
+    "INNER JOIN keeps only matches; LEFT JOIN keeps every left row, with NULLs for no match.",
+    "Check join row counts: missing ON conditions and bad keys duplicate rows, and WHERE can undo a LEFT JOIN."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The database matches rows by checking every pair.",
+      "reality": "Real databases choose a join algorithm (nested loop, hash join or merge join) and use indexes on the key columns; EXPLAIN shows the plan."
+    },
+    {
+      "simplified": "Only INNER and LEFT joins are shown.",
+      "reality": "SQL also has RIGHT, FULL OUTER and CROSS joins, and self-joins of a table with itself."
+    }
+  ],
+  "references": [
+    { "title": "PostgreSQL documentation: Joins Between Tables", "url": "https://www.postgresql.org/docs/current/tutorial-join.html" },
+    { "title": "PostgreSQL documentation: Constraints (primary and foreign keys)", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" },
+    { "title": "SQLite documentation: Foreign Key Support", "url": "https://www.sqlite.org/foreignkeys.html" },
+    { "title": "PostgreSQL documentation: Comparison Functions and Operators (IS NULL)", "url": "https://www.postgresql.org/docs/current/functions-comparison.html" }
+  ],
+  "strings": {
+    "node.query": "SQL query",
+    "node.engine": "Database engine",
+    "node.customers": "customers",
+    "node.orders": "orders",
+    "node.result": "Result rows",
+    "state.rejected": "rejected",
+    "note.noQuery": "not sent yet",
+    "note.engine": "runs the query",
+    "note.customers": "id | name: 3 rows",
+    "note.orders": "id | customer_id | total",
+    "note.pk": "PK id: 1, 2, 3",
+    "note.fk": "FK customer_id → customers.id",
+    "note.join": "JOIN ... ON",
+    "note.leftJoin": "LEFT JOIN ... ON",
+    "note.match": "o.customer_id = c.id",
+    "note.inner": "Asha 250, Asha 90, Ben 40",
+    "note.left": "... and Chen | NULL",
+    "note.insert": "INSERT order for customer 9",
+    "note.fkError": "foreign key violation",
+    "packet.select": "SELECT ... JOIN",
+    "packet.read": "read rows",
+    "packet.rows3": "3 rows",
+    "packet.left": "LEFT JOIN",
+    "packet.rows4": "4 rows",
+    "packet.insert": "INSERT (…, 9, …)",
+    "packet.error": "ERROR",
+    "step.tables": "Data is split into tables. customers has one row per customer; orders has one row per order. Each column has a name and a type.",
+    "step.pk": "customers.id is the primary key: every row has one, and no two rows share it. It is how anything else points at exactly one customer.",
+    "step.fk": "orders.customer_id holds the id of the customer who placed the order. Declared as a foreign key, it must always match an existing customers.id.",
+    "step.query": "To show names with order totals, you send a query that joins the tables: FROM customers c JOIN orders o ON o.customer_id = c.id.",
+    "step.match": "The engine reads both tables and keeps every pair of rows where the ON condition is true: an order's customer_id equals a customer's id.",
+    "step.inner": "An INNER JOIN returns the matching pairs: Asha with 250, Asha with 90, Ben with 40. Chen has no orders, so Chen is not in the result.",
+    "step.left": "Change it to LEFT JOIN and every customer is kept. Chen now appears once, with NULL in the order columns, because nothing matched.",
+    "step.protect": "Someone tries to insert an order for customer 9, who does not exist. The foreign key makes the engine reject it, so no order can belong to nobody.",
+    "why.tables": "Storing each fact once means a customer's name is changed in one place only.",
+    "why.pk": "Without a unique key, \"customer 2\" could mean two different rows.",
+    "why.fk": "The foreign key is the link that a join follows.",
+    "why.query": "A join puts back together data that was split across tables.",
+    "why.match": "The ON condition decides which rows belong together; forget it and every row matches every row.",
+    "why.inner": "INNER JOIN keeps only matches; rows without a partner disappear silently.",
+    "why.left": "Use LEFT JOIN when every row of the first table must appear.",
+    "why.protect": "Constraints stop bad data at the door instead of in a broken report later.",
+    "exp.kind": "Join",
+    "exp.kind.inner": "INNER JOIN ... ON o.customer_id = c.id",
+    "exp.kind.left": "LEFT JOIN ... ON o.customer_id = c.id",
+    "exp.kind.cross": "JOIN with the ON condition forgotten",
+    "exp.filter": "Add WHERE o.total > 50",
+    "exp.h.name": "c.name",
+    "exp.h.order": "o.id",
+    "exp.h.total": "o.total",
+    "exp.null": "NULL",
+    "exp.none": "none",
+    "exp.m.rows": "Rows returned",
+    "exp.m.missing": "Customers not in the result",
+    "exp.status.inner": "{n} rows: only customers with matching orders. A customer without orders is left out.",
+    "exp.status.left": "{n} rows: every customer, with NULL where there is no matching order.",
+    "exp.status.leftFiltered": "{n} rows: the WHERE removed the NULL rows, so this LEFT JOIN now behaves like an INNER JOIN. Put the condition in ON to keep every customer.",
+    "exp.status.cross": "{n} rows: without ON, every customer is paired with every order. Totals from this would be badly wrong.",
+    "break.change": "Risky change",
+    "break.change.orphan": "INSERT an order (60) for customer 9, who does not exist",
+    "break.change.deleteParent": "DELETE customer Asha, who has two orders",
+    "break.change.dupKey": "INSERT another customer with id 2 (Bina)",
+    "break.constraints": "PRIMARY KEY and FOREIGN KEY constraints declared",
+    "break.m.orphans": "Orders with no customer",
+    "break.m.dups": "Repeated customer ids",
+    "break.m.table": "Revenue in the orders table",
+    "break.m.report": "Revenue in the joined report",
+    "break.status.rejected.orphan": "Rejected: the foreign key does not allow an order for a customer that does not exist. The data is still consistent.",
+    "break.status.rejected.deleteParent": "Rejected: Asha still has orders, so the foreign key blocks the delete. Delete or move the orders first, or use ON DELETE CASCADE deliberately.",
+    "break.status.rejected.dupKey": "Rejected: duplicate key value violates the primary key. Id 2 can only mean one customer.",
+    "break.status.orphan": "Accepted silently. The order belongs to nobody, so the joined report shows {report} while the orders table holds {table}.",
+    "break.status.deleteParent": "Accepted silently. Asha's orders are now orphans: the joined report falls to {report} while the orders table still holds {table}.",
+    "break.status.dupKey": "Accepted silently. Ben's order now matches two customers with id 2, so the report double-counts it: {report} instead of {table}.",
+    "b.intro": "A database keeps related lists apart and matches them by number, like a class register and a pile of homework.",
+    "b.node.register": "Class register",
+    "b.node.sheets": "Homework sheets",
+    "b.node.you": "You",
+    "b.node.list": "Marks list",
+    "b.n1": "roll no. 1 Asha, 2 Ben, 3 Chen",
+    "b.n2": "each shows a roll no.",
+    "b.n3": "matching numbers",
+    "b.n4": "Asha ×2, Ben ×1",
+    "b.n5": "Chen: no sheet",
+    "b.n6": "roll no. 9: nobody!",
+    "b.s1": "turned away",
+    "b.p1": "students",
+    "b.p2": "sheets",
+    "b.p3": "matched",
+    "b.step.0": "The class register lists every student once, each with a unique roll number. No two students ever share a number.",
+    "b.step.1": "Homework sheets do not repeat names and addresses. Each sheet just shows the roll number of whoever wrote it.",
+    "b.step.2": "To make the marks list, you match each sheet to the register by roll number. Asha handed in two sheets and Ben one.",
+    "b.step.3": "Chen handed in nothing. A list of matches only leaves Chen out. A list of every student keeps Chen, with an empty space for marks.",
+    "b.step.4": "A sheet arrives with roll number 9, which nobody in the register has. The rule at the door turns it away, so no sheet ever belongs to nobody.",
+    "b.why.0": "In a database, the register is a table and the roll number is its primary key.",
+    "b.why.1": "The roll number on a sheet is a foreign key: it points at one row of the register.",
+    "b.why.2": "Matching two lists by a shared number is a join.",
+    "b.why.3": "Matches only is an INNER JOIN; everyone, with blanks, is a LEFT JOIN.",
+    "b.why.4": "That rule is a foreign key constraint."
+  }
+}

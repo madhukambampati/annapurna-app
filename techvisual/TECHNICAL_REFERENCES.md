@@ -13,6 +13,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [The Java Tutorials: Primitive data types](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html)
 - [Java SE API: Math.addExact](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#addExact(int,int))
 
+### Linux filesystem and paths (reviewed 2026-12-08)
+
+- [Filesystem Hierarchy Standard 3.0 (Linux Foundation)](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html)
+- [GNU Bash manual: Tilde Expansion](https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html)
+- [path_resolution(7) — Linux manual page](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
+- [realpath(1) — Linux manual page](https://man7.org/linux/man-pages/man1/realpath.1.html)
+
+### Git commits and history (reviewed 2026-12-08)
+
+- [Pro Git: Recording Changes to the Repository](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository)
+- [Pro Git: Viewing the Commit History](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History)
+- [Pro Git: Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
+- [git-revert documentation](https://git-scm.com/docs/git-revert)
+
+### SQL tables, keys and joins (reviewed 2026-12-08)
+
+- [PostgreSQL documentation: Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html)
+- [PostgreSQL documentation: Constraints (primary and foreign keys)](https://www.postgresql.org/docs/current/ddl-constraints.html)
+- [SQLite documentation: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
+- [PostgreSQL documentation: Comparison Functions and Operators (IS NULL)](https://www.postgresql.org/docs/current/functions-comparison.html)
+
 ### Classes, objects and OOP (reviewed 2026-12-06)
 
 - [The Java Tutorials: Classes and Objects](https://docs.oracle.com/javase/tutorial/java/javaOO/index.html)

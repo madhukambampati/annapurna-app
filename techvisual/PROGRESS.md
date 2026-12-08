@@ -3,11 +3,10 @@
 Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
-Visual learning redesign (owner brief, 2026-12-07): audio narration disabled,
-simple and technical views with step reasons on all 33 lessons, reference
-lessons redesigned. Branch `claude/techvisual-master-build-4ulm8o`. The preview
-(https://claude-techvisual-master-bui.techvisual.pages.dev) still runs the
-platform build (`66d8c0a`); redeploying it with this build needs the owner's go-ahead.
+QA audit fixes (rounds 1 and 2, TV-001 to TV-028) and catalogue growth.
+Branch `claude/techvisual-master-build-4ulm8o`; the preview
+(https://claude-techvisual-master-bui.techvisual.pages.dev) is redeployed from
+this branch after each round. Production deployment still needs the owner's go-ahead.
 
 ## Visual learning redesign (2026-12-07)
 - Audio: narration controls removed; code isolated in `src/disabled/narration/`;
@@ -47,18 +46,12 @@ platform build (`66d8c0a`); redeploying it with this build needs the owner's go-
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-33 (all with the full 20-part structure): classes-and-objects, hashing,
-stack-and-queue, linked-list, load-balancing, open-a-website,
-docker-image-vs-container, kubernetes-node-failure, api-testing,
-how-llms-work, rag, ai-agent-loop, and (new, on the ModelLesson kit)
-terraform-plan-apply, probes-requests-limits, rolling-updates,
-canary-releases, horizontal-pod-autoscaler, ci-pipelines,
-regions-availability-zones, retries-circuit-breakers, flaky-tests,
-test-design-techniques, structured-output, ai-guardrails,
-http-methods-status-codes, identity-access-management, dockerfile-layers,
-playwright-page-objects, services-ingress, tokenization-embeddings,
-llm-evaluation, model-context-protocol, terraform-state-locking.
-63 more are planned (CURRICULUM.md). Technical review by a person: pending.
+38 (all with the full 20-part structure). The 33 listed in CURRICULUM.md
+before the QA rounds, plus five beginner on-ramps added for the audits:
+variables-types-memory, pods-deployments (QA TV-026, TV-027), and the first
+Linux, Git and SQL lessons: linux-filesystem-paths, git-commits-history,
+sql-tables-joins (QA TV-006). 58 more are planned (CURRICULUM.md). Technical
+review by a person: pending.
 
 ## Completed labs
 6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
@@ -86,11 +79,10 @@ checklists for learners; TechVisual does not grade submissions.
   re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
-- 63 planned lessons (CURRICULUM.md). Every focus-path skill named in the
-  previous plan now has a lesson. Next candidates on the focus paths:
-  Pods, Deployments and ReplicaSets; RBAC and network policies; artifacts and
-  container registries; GitOps with Argo CD; testing LLM and RAG applications;
-  virtual networks and security groups; authentication (API keys, OAuth, JWT).
+- 58 planned lessons (CURRICULUM.md). Next candidates: the second lesson in
+  Linux (users, groups and permissions), Git (branches and merging) and SQL
+  (indexes and query plans); control flow and functions; testing LLM and RAG
+  applications; authentication (API keys, OAuth, JWT).
 - Lighthouse pass on new page types; manual screen-reader pass.
 
 ## Known defects
@@ -102,5 +94,5 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-Next focus-path lesson on the ModelLesson kit: "Testing LLM and RAG applications"
-(QA Automation / AI Engineer), then "Pods, Deployments and ReplicaSets" (DevOps).
+"Users, groups and permissions" (Linux), then "Branches and merging" (Git), on
+the ModelLesson kit, each with a simple and technical view.

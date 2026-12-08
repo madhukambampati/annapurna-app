@@ -1,0 +1,361 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Linux filesystem and paths",
+  "metaDescription": "Start Linux here: one directory tree from /, your home directory, the current directory, and how absolute and relative paths are resolved.",
+  "objectives": [
+    "Describe the Linux filesystem as one tree that starts at / and name what lives in /etc, /home, /var/log and /tmp.",
+    "Tell an absolute path from a relative one, and resolve ., .. and ~ by hand.",
+    "Use pwd, cd and ls to find out where you are and move around.",
+    "Explain why a script that works in one directory fails when run from cron or another directory, and fix it."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Almost every server, container and cloud VM runs Linux, and on all of them you work with files: configuration, logs, scripts and data. The first error most people meet is \"No such file or directory\" for a file they can see is there.",
+      "The file is there; the path was resolved from somewhere else. Once you understand the directory tree and how a path is turned into a location, that error becomes a quick fix instead of a mystery."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a large building. A full postal address starts from the front door: building, floor, room, shelf. Anyone can follow it from anywhere.",
+      "Directions such as \"the shelf in this room\" only work if you are already standing in the right room. Give the same directions to someone in another room and they find nothing. Full addresses are absolute paths; directions from where you stand are relative paths."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Linux has a single directory tree. It starts at the root directory, written /. Every disk, USB stick or network share is attached (mounted) somewhere inside that tree, so there are no drive letters as on Windows. A path names a place in the tree, with / between directory names: /home/asha/notes.txt.",
+      "A path that starts with / is absolute: it is followed from the root and means the same thing wherever you are. Any other path is relative: it is followed from your current working directory, which pwd prints and cd changes. In a path, . means this directory and .. means the parent directory, so from /var/log the path ../../tmp means /tmp. The shell replaces ~ with your home directory, for example /home/asha.",
+      "The standard directories have fixed jobs: /etc holds system configuration, /home holds users' home directories (root's is /root), /var/log holds logs, /tmp holds temporary files, and /opt or /srv often holds installed applications. Names are case-sensitive, so notes.txt and Notes.txt are different files, and a name starting with a dot, such as .bashrc, is hidden from ls unless you use ls -a.",
+      "Every program has its own current directory, inherited from whatever started it. A script you run after cd /opt/app starts there; the same script run by cron starts in your home directory, and a systemd service starts in /. A relative path inside the script is then looked up in a different place. Scripts that must work from anywhere use absolute paths, or build paths from the script's own location."
+    ]
+  },
+  "experiment": {
+    "intro": "Pick where you are standing (your current directory) and a path to type, and see which absolute path Linux turns it into and whether anything is there."
+  },
+  "breakIt": {
+    "intro": "A script in /opt/app reads config.yml. Change how the script names the file and how it is started, and find out which combinations break."
+  },
+  "config": {
+    "intro": "Moving around and naming files on the command line.",
+    "examples": [
+      {
+        "title": "Where am I, and what is here?",
+        "language": "bash",
+        "code": "pwd                     # /home/asha\nls -la                  # list everything, including hidden dot files\ncd /var/log             # absolute: works from anywhere\ncd ..                   # up one level: /var\ncd log                  # relative: /var/log again\ncd ~                    # home: /home/asha (cd on its own does the same)\ncd -                    # back to the previous directory\nrealpath ../../tmp      # print the absolute path a relative one resolves to",
+        "explanation": "pwd prints the current directory; every relative path you type is resolved from it. realpath (or readlink -f) shows exactly which file a path refers to."
+      },
+      {
+        "title": "A script that works from any directory",
+        "language": "bash",
+        "code": "#!/usr/bin/env bash\nset -euo pipefail\n\n# Fragile: depends on where the script was started from\n# cat config.yml\n\n# Robust: build the path from the script's own location\nSCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\ncat \"$SCRIPT_DIR/config.yml\"",
+        "explanation": "dirname gives the directory part of the script's path, and cd plus pwd turns it into an absolute path. Quote paths so names with spaces still work."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Using a relative path in a script or cron job.",
+      "fix": "Use an absolute path, or build it from the script's directory, because the current directory depends on how the script was started."
+    },
+    {
+      "mistake": "Ignoring case, for example opening Config.yml when the file is config.yml.",
+      "fix": "Linux names are case-sensitive; copy the exact name from ls output or use tab completion."
+    },
+    {
+      "mistake": "Leaving paths with spaces unquoted, such as cat My Notes.txt.",
+      "fix": "Quote the path (\"My Notes.txt\") or escape the space; in scripts always quote variables: \"$file\"."
+    },
+    {
+      "mistake": "Expecting ~ to work everywhere, for example inside quotes or in a config file.",
+      "fix": "Only the shell expands ~, and not inside quotes; write the absolute path or use $HOME."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "No such file or directory, although ls shows the file.",
+      "cause": "The command ran from a different current directory, or the name differs in case.",
+      "check": "Run pwd and realpath <path> in the same place the command runs, and compare with ls output.",
+      "fix": "Use the absolute path, cd to the right directory first, or correct the name."
+    },
+    {
+      "symptom": "A script works when run by hand but fails under cron or systemd.",
+      "cause": "cron starts jobs in the home directory and systemd services in /, so relative paths point elsewhere.",
+      "check": "Log pwd at the top of the script, or set WorkingDirectory in the service file.",
+      "fix": "Use absolute paths or the script's own directory, and do not rely on the current directory."
+    },
+    {
+      "symptom": "A config file you created has no effect.",
+      "cause": "It was written to the wrong place, for example ./app.conf instead of /etc/app/app.conf.",
+      "check": "Find where the program actually reads from in its documentation, or with strace -e trace=openat.",
+      "fix": "Move the file to the expected absolute path."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DevOps and support engineers move around servers and containers every day: reading logs in /var/log, editing configuration in /etc and checking where an application is installed. Fast, confident navigation saves real time during an incident.",
+      "Testers and SDETs meet paths in CI pipelines and test frameworks: test data and fixtures loaded with relative paths that work on a laptop but fail in CI because the job starts in a different directory. Knowing how paths resolve turns that failure into a two-minute fix."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between an absolute and a relative path?",
+      "answer": "An absolute path starts with / and is followed from the root, so it means the same everywhere. A relative path is followed from the current working directory, so its meaning depends on where you are."
+    },
+    {
+      "question": "What do ., .. and ~ mean in a path?",
+      "answer": ". is the current directory, .. is its parent, and ~ is expanded by the shell to your home directory, for example /home/asha."
+    },
+    {
+      "question": "What are /etc, /var/log and /tmp used for?",
+      "answer": "/etc holds system and application configuration, /var/log holds log files, and /tmp holds temporary files that may be deleted on reboot."
+    },
+    {
+      "question": "A script works by hand but not from cron. What do you check first?",
+      "answer": "Relative paths and environment: cron starts in the home directory with a minimal PATH, so I log pwd and the environment, then use absolute paths."
+    },
+    {
+      "question": "How do you see hidden files, and what makes a file hidden?",
+      "answer": "A name that starts with a dot is hidden by convention; ls -a or ls -la shows it."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "fs-abs",
+      "prompt": "Which of these is an absolute path?",
+      "options": [
+        "notes.txt",
+        "./logs/app.log",
+        "/var/log/syslog",
+        "../etc/hosts"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Only a path that starts with / is absolute; the others are resolved from the current directory."
+    },
+    {
+      "id": "fs-dotdot",
+      "prompt": "You are in /home/asha/projects. Where does cd ../.. take you?",
+      "options": [
+        "/home",
+        "/",
+        "/home/asha",
+        "/projects"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each .. goes up one level: projects to asha, then asha to home."
+    },
+    {
+      "id": "fs-case",
+      "prompt": "The directory has config.yml. What does cat Config.yml print?",
+      "options": [
+        "The file's contents",
+        "An empty line",
+        "No such file or directory",
+        "A permission error"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Linux names are case-sensitive, so Config.yml is a different, missing file."
+    },
+    {
+      "id": "fs-etc",
+      "prompt": "Where would you normally look for a service's configuration file?",
+      "options": [
+        "/tmp",
+        "/etc",
+        "/var/log",
+        "/home"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "/etc holds configuration; /var/log holds logs and /tmp temporary files."
+    },
+    {
+      "id": "fs-cron",
+      "prompt": "A cron job runs ./backup.sh and fails, but it works by hand from /opt/app. Why?",
+      "options": [
+        "cron cannot run shell scripts",
+        "The file is hidden from cron",
+        "cron starts in another directory",
+        "The script needs root"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "cron starts jobs in the user's home directory, so ./backup.sh is looked for there."
+    }
+  ],
+  "assignment": {
+    "task": "Explore the tree on any Linux machine, container or online Linux terminal, and make a script path-proof.",
+    "steps": [
+      "Run pwd, then ls -la in your home directory and find at least one hidden file.",
+      "From your home directory, reach /var/log using only relative paths, then return with cd ~.",
+      "Predict, then check with realpath, where ../../tmp resolves from /var/log.",
+      "Write a script that prints the contents of a file next to it using a relative path; run it from another directory and see it fail.",
+      "Fix the script with the SCRIPT_DIR pattern and run it again from two different directories."
+    ],
+    "doneWhen": [
+      "You can predict the absolute path for any relative path before running realpath.",
+      "Your script prints the file whichever directory you run it from."
+    ]
+  },
+  "summary": [
+    "Linux has one directory tree that starts at /.",
+    "Absolute paths start with /; relative paths start from the current directory shown by pwd.",
+    ". is here, .. is the parent and ~ is your home directory.",
+    "Names are case-sensitive, and scripts should not depend on the directory they are started from."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The tree shows only a few directories and files.",
+      "reality": "A real system has many more top-level directories (/usr, /bin, /dev, /proc, /sys, /mnt and others), described by the Filesystem Hierarchy Standard."
+    },
+    {
+      "simplified": "A path leads to exactly one place.",
+      "reality": "Symbolic links can point one path at another location, and mounts can place a different disk at any directory; realpath shows where a path finally leads."
+    }
+  ],
+  "references": [
+    {
+      "title": "Filesystem Hierarchy Standard 3.0 (Linux Foundation)",
+      "url": "https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html"
+    },
+    {
+      "title": "GNU Bash manual: Tilde Expansion",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html"
+    },
+    {
+      "title": "path_resolution(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+    },
+    {
+      "title": "realpath(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/realpath.1.html"
+    }
+  ],
+  "strings": {
+    "node.root": "/ (root)",
+    "node.etc": "/etc",
+    "node.home": "/home",
+    "node.var": "/var",
+    "node.asha": "asha",
+    "node.log": "log",
+    "node.notes": "notes.txt",
+    "note.root": "top of the tree",
+    "note.etc": "configuration",
+    "note.home": "users' homes",
+    "note.var": "changing data",
+    "note.asha": "/home/asha",
+    "note.log": "/var/log",
+    "note.notes": "a file",
+    "note.here": "pwd: you are here",
+    "note.hereNow": "pwd: now here",
+    "note.missing": "no notes.txt here",
+    "packet.tilde": "~ = /home/asha",
+    "packet.home": "home/",
+    "packet.asha": "asha/",
+    "packet.notes": "notes.txt",
+    "packet.cat": "cat notes.txt",
+    "packet.up": "..",
+    "packet.var": "var/",
+    "packet.log": "log",
+    "step.root": "Everything on a Linux machine lives in one tree. Its top is the root directory, written as a single /.",
+    "step.tree": "Directories hold files and other directories. The root contains standard ones: /etc for configuration, /home for users, /var for data that changes, such as logs.",
+    "step.home": "Each user has a home directory. Asha's is /home/asha, and the shell lets her write it as ~.",
+    "step.absolute": "An absolute path starts at / and names every directory on the way: /home/asha/notes.txt. It finds the same file from anywhere.",
+    "step.cwd": "Every shell and program has a current working directory. pwd prints it; here it is /home/asha.",
+    "step.relative": "A path without a leading / is relative: cat notes.txt looks in the current directory, so it means /home/asha/notes.txt.",
+    "step.dotdot": "cd ../../var/log climbs up twice with .. (asha to home, home to /), then goes down into var and log. Now the current directory is /var/log.",
+    "step.missing": "Type cat notes.txt again. It now means /var/log/notes.txt, which does not exist: \"No such file or directory\". The file did not move; you did.",
+    "step.layout": "Knowing the standard places saves time: configuration in /etc, your files under /home, logs in /var/log.",
+    "why.root": "One tree means every file has exactly one full address, starting from /.",
+    "why.tree": "The standard layout is the same on almost every Linux system, so you know where to look.",
+    "why.home": "~ is a shortcut the shell expands; programs receive the full path.",
+    "why.absolute": "Absolute paths do not depend on where you are, which makes them safe in scripts.",
+    "why.cwd": "Relative paths are always resolved from this directory.",
+    "why.relative": "Relative paths are short, but their meaning changes when the current directory changes.",
+    "why.dotdot": ". is this directory and .. is the parent; the parent of / is / itself.",
+    "why.missing": "This is the cause of most \"file not found\" surprises, especially in scripts and cron jobs.",
+    "why.layout": "When something breaks, the logs in /var/log are usually the first place to look.",
+    "exp.cwd": "You are in (pwd)",
+    "exp.cwd.0": "/home/asha",
+    "exp.cwd.1": "/var/log",
+    "exp.cwd.2": "/etc",
+    "exp.typed": "You type the path",
+    "exp.typed.0": "notes.txt",
+    "exp.typed.1": "./notes.txt",
+    "exp.typed.2": "../asha/notes.txt",
+    "exp.typed.3": "~/notes.txt",
+    "exp.typed.4": "/etc/hosts",
+    "exp.typed.5": "hosts",
+    "exp.typed.6": "../../tmp",
+    "exp.typed.7": "Notes.txt",
+    "exp.m.how": "Kind of path",
+    "exp.how.absolute": "absolute (starts with /)",
+    "exp.how.home": "home (~ expands to /home/asha)",
+    "exp.how.relative": "relative (starts from pwd)",
+    "exp.m.abs": "Resolves to",
+    "exp.m.kind": "What is there",
+    "exp.kind.dir": "a directory",
+    "exp.kind.file": "a file",
+    "exp.kind.missing": "nothing",
+    "exp.status.file": "{typed} resolves to {abs}, and that file exists.",
+    "exp.status.dir": "{typed} resolves to {abs}, a directory you could cd into.",
+    "exp.status.missing": "{typed} resolves to {abs}: No such file or directory.",
+    "exp.ev.case": "Names are case-sensitive: Notes.txt is not notes.txt.",
+    "break.ref": "The script opens",
+    "break.ref.relative": "config.yml (relative)",
+    "break.ref.absolute": "/opt/app/config.yml (absolute)",
+    "break.ref.scriptDir": "$SCRIPT_DIR/config.yml",
+    "break.from": "Started",
+    "break.from.appDir": "by hand, after cd /opt/app",
+    "break.from.home": "by hand, from your home directory",
+    "break.from.cron": "by cron at 02:00",
+    "break.m.cwd": "Current directory",
+    "break.m.looked": "Looked for",
+    "break.m.result": "Result",
+    "break.found": "found",
+    "break.missing": "No such file or directory",
+    "break.status.found.relative": "Works, but only because the script was started from {cwd}. Start it anywhere else and it breaks.",
+    "break.status.found.absolute": "Works from anywhere: an absolute path ignores the current directory.",
+    "break.status.found.scriptDir": "Works from anywhere: the path is built from the script's own directory.",
+    "break.status.missing": "Broken: started in {cwd}, the script looked for {looked}, which does not exist.",
+    "b.intro": "A path is an address for a file. You can give a full address from the front door, or directions from where you are standing.",
+    "b.node.door": "Front door",
+    "b.node.room": "Room",
+    "b.node.shelf": "Shelf",
+    "b.node.you": "You",
+    "b.n1": "where every address starts",
+    "b.n2": "a directory",
+    "b.n3": "your file",
+    "b.n4": "standing in the room",
+    "b.n5": "now in another room",
+    "b.n6": "\"not found\"",
+    "b.s1": "not found",
+    "b.p1": "go to the room",
+    "b.p2": "go to the shelf",
+    "b.p3": "\"the shelf here\"",
+    "b.step.0": "Every address in this building starts at the same front door. On Linux, that front door is called / (the root).",
+    "b.step.1": "A full address leads from the front door to the room, then to the shelf. Anyone can follow it from anywhere. This is an absolute path.",
+    "b.step.2": "You are standing inside the room. Linux always remembers where you are standing: it is called the current directory.",
+    "b.step.3": "Because you are already in the room, \"the shelf here\" is enough. Short directions from where you stand are a relative path.",
+    "b.step.4": "Walk into a different room and give the same short directions. There is no such shelf here, so you get \"not found\", even though your file still exists.",
+    "b.step.5": "That is why scripts, which may start in any room, should use the full address from the front door.",
+    "b.why.0": "One starting point means every file has exactly one full address.",
+    "b.why.1": "Full addresses never depend on where you are.",
+    "b.why.2": "The command pwd tells you which room you are in.",
+    "b.why.3": "Relative paths save typing when you know where you are.",
+    "b.why.4": "Most \"No such file or directory\" errors happen exactly like this.",
+    "b.why.5": "Absolute paths make scripts work wherever they are started.",
+    "model.events": "Watch out",
+    "model.noEvents": "Nothing to watch out for."
+  }
+}

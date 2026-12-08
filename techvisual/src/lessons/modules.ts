@@ -40,4 +40,7 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'terraform-state-locking': lazy(() => import('./terraform-state-locking/Lesson')),
   'pods-deployments': lazy(() => import('./pods-deployments/Lesson')),
   'variables-types-memory': lazy(() => import('./variables-types-memory/Lesson')),
+  'linux-filesystem-paths': lazy(() => import('./linux-filesystem-paths/Lesson')),
+  'git-commits-history': lazy(() => import('./git-commits-history/Lesson')),
+  'sql-tables-joins': lazy(() => import('./sql-tables-joins/Lesson')),
 };

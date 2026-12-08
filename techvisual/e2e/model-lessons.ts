@@ -1,6 +1,18 @@
 /** Lessons built on the declarative ModelLesson kit; model-lessons.spec.ts tests each one. */
 import type { DiagramConfig } from '../src/engine/types';
 import type { PanelModel } from '../src/lesson-kit/model';
+import * as linuxFilesystemPaths from '../src/lessons/linux-filesystem-paths/sim';
+import { beginner as linuxFilesystemPathsBeginner } from '../src/lessons/linux-filesystem-paths/beginner';
+import { diagram as linuxFilesystemPathsDiagram } from '../src/lessons/linux-filesystem-paths/diagram';
+import linuxFilesystemPathsEn from '../content/linux-filesystem-paths/en.json' with { type: 'json' };
+import * as gitCommitsHistory from '../src/lessons/git-commits-history/sim';
+import { beginner as gitCommitsHistoryBeginner } from '../src/lessons/git-commits-history/beginner';
+import { diagram as gitCommitsHistoryDiagram } from '../src/lessons/git-commits-history/diagram';
+import gitCommitsHistoryEn from '../content/git-commits-history/en.json' with { type: 'json' };
+import * as sqlTablesJoins from '../src/lessons/sql-tables-joins/sim';
+import { beginner as sqlTablesJoinsBeginner } from '../src/lessons/sql-tables-joins/beginner';
+import { diagram as sqlTablesJoinsDiagram } from '../src/lessons/sql-tables-joins/diagram';
+import sqlTablesJoinsEn from '../content/sql-tables-joins/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -126,4 +138,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'terraform-state-locking', content: terraformStateLockingEn, diagram: terraformStateLockingDiagram, beginner: terraformStateLockingBeginner, panels: [terraformStateLocking.EXPERIMENT, terraformStateLocking.BREAK_IT] },
   { id: 'pods-deployments', content: podsDeploymentsEn, diagram: podsDeploymentsDiagram, beginner: podsDeploymentsBeginner, panels: [podsDeployments.EXPERIMENT, podsDeployments.BREAK_IT] },
   { id: 'variables-types-memory', content: variablesTypesMemoryEn, diagram: variablesTypesMemoryDiagram, beginner: variablesTypesMemoryBeginner, panels: [variablesTypesMemory.EXPERIMENT, variablesTypesMemory.BREAK_IT] },
+  { id: 'linux-filesystem-paths', content: linuxFilesystemPathsEn, diagram: linuxFilesystemPathsDiagram, beginner: linuxFilesystemPathsBeginner, panels: [linuxFilesystemPaths.EXPERIMENT, linuxFilesystemPaths.BREAK_IT] },
+  { id: 'git-commits-history', content: gitCommitsHistoryEn, diagram: gitCommitsHistoryDiagram, beginner: gitCommitsHistoryBeginner, panels: [gitCommitsHistory.EXPERIMENT, gitCommitsHistory.BREAK_IT] },
+  { id: 'sql-tables-joins', content: sqlTablesJoinsEn, diagram: sqlTablesJoinsDiagram, beginner: sqlTablesJoinsBeginner, panels: [sqlTablesJoins.EXPERIMENT, sqlTablesJoins.BREAK_IT] },
 ];
