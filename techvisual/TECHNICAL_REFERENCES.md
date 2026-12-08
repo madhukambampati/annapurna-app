@@ -672,6 +672,36 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Android: Build an offline-first app](https://developer.android.com/topic/architecture/data-layer/offline-first)
 - [Apple: Managing your app's life cycle](https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle)
 
+### Data modelling: normalisation and star schemas (reviewed 2026-12-08)
+
+- [PostgreSQL: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+- [Kimball Group: Dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/)
+- [MongoDB: Data modeling](https://www.mongodb.com/docs/manual/data-modeling/)
+
+### Routing, switching and VLANs (reviewed 2026-12-08)
+
+- [Linux ip-route(8) manual](https://man7.org/linux/man-pages/man8/ip-route.8.html)
+- [Cloudflare: What is routing?](https://www.cloudflare.com/learning/network-layer/what-is-routing/)
+- [Cloudflare: What is BGP?](https://www.cloudflare.com/learning/security/glossary/what-is-bgp/)
+
+### Threat detection with logs and a SIEM (reviewed 2026-12-08)
+
+- [MITRE ATT&CK: Password Spraying (T1110.003)](https://attack.mitre.org/techniques/T1110/003/)
+- [Sigma rules project](https://github.com/SigmaHQ/sigma)
+- [NIST SP 800-61: Incident handling guide](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+
+### Webhooks and customer integrations (reviewed 2026-12-08)
+
+- [Stripe: Receive webhook events](https://docs.stripe.com/webhooks)
+- [GitHub: Validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)
+- [MDN: 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)
+
+### Architecture trade-offs and decision records (reviewed 2026-12-08)
+
+- [Michael Nygard: Documenting architecture decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Martin Fowler: Microservice trade-offs](https://martinfowler.com/articles/microservice-trade-offs.html)
+
 ## Comparisons
 
 ### Containers vs virtual machines

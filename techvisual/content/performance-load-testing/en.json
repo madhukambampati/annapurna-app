@@ -130,7 +130,7 @@
         "95% of requests took 400 ms or less",
         "The average was 400 ms",
         "95 requests took 400 ms",
-        "The slowest request took 400 ms"
+        "The very slowest single request took 400 ms"
       ],
       "correct": [
         0
@@ -170,7 +170,7 @@
       "prompt": "Your laptop CPU hits 100% during a test. What is the risk?",
       "options": [
         "The load generator is the bottleneck",
-        "The server is definitely broken",
+        "The server is definitely broken and must be restarted",
         "The test is extra accurate",
         "Nothing at all"
       ],
@@ -184,7 +184,7 @@
       "prompt": "Thresholds in a load test are used to...",
       "options": [
         "Pass or fail the run automatically",
-        "Slow down virtual users",
+        "Slow down virtual users when the server is busy",
         "Hide errors",
         "Pick the test data"
       ],

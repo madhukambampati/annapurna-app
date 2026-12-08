@@ -129,7 +129,7 @@
       "options": [
         "Inputs passed from the parent",
         "Data the server stores",
-        "CSS rules for a component",
+        "CSS rules that style a component and its children",
         "Global variables"
       ],
       "correct": [
@@ -156,7 +156,7 @@
       "prompt": "Where should state usually live?",
       "options": [
         "Close to the components that use it",
-        "Always at the very top of the app",
+        "Always at the very top of the app, for every value",
         "In a global variable",
         "In the CSS"
       ],
@@ -170,7 +170,7 @@
       "prompt": "Two components each store the basket count. The risk is...",
       "options": [
         "They show different numbers",
-        "The page loads faster",
+        "The page loads faster because less state is shared",
         "Nothing can go wrong",
         "The CSS breaks"
       ],

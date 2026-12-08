@@ -142,7 +142,7 @@
       "prompt": "What does the defer attribute do?",
       "options": [
         "Runs the script after parsing",
-        "Deletes the script",
+        "Downloads the script only after the page is closed",
         "Runs the script twice",
         "Blocks all CSS"
       ],
@@ -156,7 +156,7 @@
       "prompt": "LCP measures...",
       "options": [
         "When the main content appears",
-        "How many links a page has",
+        "How many links and buttons a page contains",
         "Server CPU usage",
         "JavaScript file size"
       ],

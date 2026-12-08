@@ -269,6 +269,26 @@ import * as mobileAppLifecycle from '../src/lessons/mobile-app-lifecycle/sim';
 import { beginner as mobileAppLifecycleBeginner } from '../src/lessons/mobile-app-lifecycle/beginner';
 import { diagram as mobileAppLifecycleDiagram } from '../src/lessons/mobile-app-lifecycle/diagram';
 import mobileAppLifecycleEn from '../content/mobile-app-lifecycle/en.json' with { type: 'json' };
+import * as dataModellingNormalisation from '../src/lessons/data-modelling-normalisation/sim';
+import { beginner as dataModellingNormalisationBeginner } from '../src/lessons/data-modelling-normalisation/beginner';
+import { diagram as dataModellingNormalisationDiagram } from '../src/lessons/data-modelling-normalisation/diagram';
+import dataModellingNormalisationEn from '../content/data-modelling-normalisation/en.json' with { type: 'json' };
+import * as routingVlans from '../src/lessons/routing-vlans/sim';
+import { beginner as routingVlansBeginner } from '../src/lessons/routing-vlans/beginner';
+import { diagram as routingVlansDiagram } from '../src/lessons/routing-vlans/diagram';
+import routingVlansEn from '../content/routing-vlans/en.json' with { type: 'json' };
+import * as threatDetectionSiem from '../src/lessons/threat-detection-siem/sim';
+import { beginner as threatDetectionSiemBeginner } from '../src/lessons/threat-detection-siem/beginner';
+import { diagram as threatDetectionSiemDiagram } from '../src/lessons/threat-detection-siem/diagram';
+import threatDetectionSiemEn from '../content/threat-detection-siem/en.json' with { type: 'json' };
+import * as webhooksIntegrations from '../src/lessons/webhooks-integrations/sim';
+import { beginner as webhooksIntegrationsBeginner } from '../src/lessons/webhooks-integrations/beginner';
+import { diagram as webhooksIntegrationsDiagram } from '../src/lessons/webhooks-integrations/diagram';
+import webhooksIntegrationsEn from '../content/webhooks-integrations/en.json' with { type: 'json' };
+import * as architectureDecisions from '../src/lessons/architecture-decisions/sim';
+import { beginner as architectureDecisionsBeginner } from '../src/lessons/architecture-decisions/beginner';
+import { diagram as architectureDecisionsDiagram } from '../src/lessons/architecture-decisions/diagram';
+import architectureDecisionsEn from '../content/architecture-decisions/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -461,4 +481,9 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'performance-load-testing', content: performanceLoadTestingEn, diagram: performanceLoadTestingDiagram, beginner: performanceLoadTestingBeginner, panels: [performanceLoadTesting.EXPERIMENT, performanceLoadTesting.BREAK_IT] },
   { id: 'components-and-state', content: componentsAndStateEn, diagram: componentsAndStateDiagram, beginner: componentsAndStateBeginner, panels: [componentsAndState.EXPERIMENT, componentsAndState.BREAK_IT] },
   { id: 'mobile-app-lifecycle', content: mobileAppLifecycleEn, diagram: mobileAppLifecycleDiagram, beginner: mobileAppLifecycleBeginner, panels: [mobileAppLifecycle.EXPERIMENT, mobileAppLifecycle.BREAK_IT] },
+  { id: 'data-modelling-normalisation', content: dataModellingNormalisationEn, diagram: dataModellingNormalisationDiagram, beginner: dataModellingNormalisationBeginner, panels: [dataModellingNormalisation.EXPERIMENT, dataModellingNormalisation.BREAK_IT] },
+  { id: 'routing-vlans', content: routingVlansEn, diagram: routingVlansDiagram, beginner: routingVlansBeginner, panels: [routingVlans.EXPERIMENT, routingVlans.BREAK_IT] },
+  { id: 'threat-detection-siem', content: threatDetectionSiemEn, diagram: threatDetectionSiemDiagram, beginner: threatDetectionSiemBeginner, panels: [threatDetectionSiem.EXPERIMENT, threatDetectionSiem.BREAK_IT] },
+  { id: 'webhooks-integrations', content: webhooksIntegrationsEn, diagram: webhooksIntegrationsDiagram, beginner: webhooksIntegrationsBeginner, panels: [webhooksIntegrations.EXPERIMENT, webhooksIntegrations.BREAK_IT] },
+  { id: 'architecture-decisions', content: architectureDecisionsEn, diagram: architectureDecisionsDiagram, beginner: architectureDecisionsBeginner, panels: [architectureDecisions.EXPERIMENT, architectureDecisions.BREAK_IT] },
 ];

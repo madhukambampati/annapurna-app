@@ -1,0 +1,306 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Webhooks and customer integrations",
+  "metaDescription": "Integrate with customer systems using polling or webhooks, verify HMAC signatures, acknowledge fast and process asynchronously, make handlers idempotent, respect rate limits and debug safely.",
+  "objectives": [
+    "Compare full polling, incremental polling and webhooks.",
+    "Verify webhook signatures and prevent replays.",
+    "Make webhook processing idempotent and asynchronous.",
+    "Scope and debug an integration with a customer."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A customer wants their CRM contacts to appear in your product. The first version downloads all 5,000 contacts every ten minutes. It hits the CRM's rate limit by mid-morning and stops syncing.",
+      "The second version uses webhooks, but a timeout makes the CRM retry, and some contacts are created twice. Then someone finds the URL and sends fake events."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Waiting for a parcel, you could check the doorstep every five minutes, or ask the courier to ring the bell. Before opening the door, you check their badge.",
+      "You sign quickly and unpack later, and if they return with the same parcel number, you know it already arrived."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Integrations move data between systems. Polling asks \"what changed?\" on a schedule: full polling downloads everything (simple but wasteful); incremental polling asks for changes since a cursor or updated-at timestamp. Webhooks reverse the direction: the source sends an HTTP POST when something happens.",
+      "Webhook endpoints are public URLs, so verify every request. Most providers sign the body with HMAC-SHA256 using a shared secret; recompute it and compare in constant time. Reject old timestamps to block replays, and use HTTPS only.",
+      "Providers retry when they do not get a 2xx response quickly, and may deliver events out of order. Acknowledge within a few seconds after storing the event, process it asynchronously from a queue, and make processing idempotent using the event ID. Where order matters, compare versions or timestamps, or fetch the latest state from the API.",
+      "Respect partner API limits: read rate-limit headers, back off on 429 responses, and batch requests. Keep a reconciliation job (for example nightly incremental sync) to catch any missed webhooks.",
+      "Customer-facing engineers start by scoping: which events, volumes, latency needs, authentication (OAuth, API keys), data mapping and failure handling. Debug with request logs and replay tools, and never ask customers to send secrets over chat or email."
+    ]
+  },
+  "experiment": {
+    "intro": "Keep 5,000 records in sync with a partner system. Choose polling or webhooks and the polling interval, and compare freshness with API calls."
+  },
+  "breakIt": {
+    "intro": "Your webhook endpoint receives retried events and some forged ones. Turn on signature checks and deduplication."
+  },
+  "config": {
+    "intro": "A webhook handler that verifies, deduplicates and acknowledges quickly.",
+    "examples": [
+      {
+        "title": "Verify an HMAC signature (Python)",
+        "language": "python",
+        "explanation": "Compare in constant time and reject stale timestamps.",
+        "code": "import hmac, hashlib, time\n\ndef verify(body: bytes, signature: str, timestamp: str, secret: bytes) -> bool:\n    if abs(time.time() - int(timestamp)) > 300:\n        return False  # too old: possible replay\n    signed = timestamp.encode() + b\".\" + body\n    expected = \"sha256=\" + hmac.new(secret, signed, hashlib.sha256).hexdigest()\n    return hmac.compare_digest(expected, signature)"
+      },
+      {
+        "title": "Acknowledge fast, process once",
+        "language": "python",
+        "explanation": "Store and return 200; a worker skips event IDs it has seen.",
+        "code": "@app.post(\"/webhooks/crm\")\ndef crm_webhook(request):\n    if not verify(request.body, request.headers[\"X-Signature\"],\n                  request.headers[\"X-Timestamp\"], SECRET):\n        return Response(status=401)\n    event = request.json()\n    queue.enqueue(event)  # slow work happens later\n    return Response(status=200)\n\ndef worker(event):\n    if processed_ids.exists(event[\"id\"]):\n        return  # retry of an event we already handled\n    apply_change(event)\n    processed_ids.add(event[\"id\"])"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Accepting webhooks without checking the signature.",
+      "fix": "Verify HMAC signatures and timestamps on every request."
+    },
+    {
+      "mistake": "Doing slow work before replying.",
+      "fix": "Store the event, reply 2xx, and process asynchronously."
+    },
+    {
+      "mistake": "Assuming each event arrives exactly once and in order.",
+      "fix": "Deduplicate by event ID and handle out-of-order updates."
+    },
+    {
+      "mistake": "Relying on webhooks alone.",
+      "fix": "Add a periodic reconciliation to catch missed events."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Partner dashboard shows many failed deliveries.",
+      "cause": "The endpoint is slow, erroring or rejecting valid signatures.",
+      "check": "Response times and status codes in your logs; the signing secret and body handling.",
+      "fix": "Reply faster, fix errors, and verify the raw body, not re-serialised JSON."
+    },
+    {
+      "symptom": "Duplicate records appear.",
+      "cause": "Retried events processed twice.",
+      "check": "Event IDs in logs for repeats.",
+      "fix": "Make processing idempotent by event ID."
+    },
+    {
+      "symptom": "Sync stops every morning with 429 errors.",
+      "cause": "Polling exceeds the partner rate limit.",
+      "check": "Rate-limit headers and call volume per hour.",
+      "fix": "Switch to incremental sync or webhooks and back off on 429."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Forward deployed and solutions engineers build and debug integrations with customers, often in their environments, and feed missing features back to product teams.",
+      "Clear integration docs, sandbox environments and webhook replay tools make customer onboarding much faster."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Polling versus webhooks?",
+      "answer": "Polling asks for changes on a schedule; webhooks push events when they happen, giving fresher data with fewer calls."
+    },
+    {
+      "question": "How do you secure a webhook endpoint?",
+      "answer": "HTTPS, verify an HMAC signature with a shared secret, check timestamps to block replays, and limit what the endpoint can do."
+    },
+    {
+      "question": "Why reply quickly to a webhook?",
+      "answer": "Providers time out and retry; slow handlers cause duplicates and failed deliveries."
+    },
+    {
+      "question": "How do you handle duplicate webhook deliveries?",
+      "answer": "Record processed event IDs and skip repeats, making the handler idempotent."
+    },
+    {
+      "question": "What do you clarify when scoping a customer integration?",
+      "answer": "Events and data needed, volumes, latency, authentication, field mapping, rate limits and how failures are handled."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "wh-push",
+      "prompt": "A webhook is...",
+      "options": [
+        "An HTTP call sent when an event happens",
+        "A scheduled job that downloads all records",
+        "A database index",
+        "A type of firewall"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The source system pushes an event to your URL instead of you polling."
+    },
+    {
+      "id": "wh-sig",
+      "prompt": "Why verify an HMAC signature on a webhook?",
+      "options": [
+        "To prove who sent it",
+        "To compress the body",
+        "To speed up delivery",
+        "To choose a database"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only a sender with the shared secret can produce a valid signature."
+    },
+    {
+      "id": "wh-ack",
+      "prompt": "Best way to handle slow webhook work?",
+      "options": [
+        "Queue it and reply 200 fast",
+        "Finish everything before replying",
+        "Never reply",
+        "Reply 500 every time"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Quick replies prevent timeouts and retries; a worker does the slow part."
+    },
+    {
+      "id": "wh-dup",
+      "prompt": "A partner retries an event you already processed. You should...",
+      "options": [
+        "Skip it by its event ID",
+        "Process it again in case the first attempt failed",
+        "Delete your database",
+        "Block the partner"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Idempotent handling makes retries harmless."
+    },
+    {
+      "id": "wh-429",
+      "prompt": "The partner API returns 429. What does it mean?",
+      "options": [
+        "Too many requests: slow down",
+        "The resource has moved to a new permanent URL",
+        "Your token is valid",
+        "The server is healthy"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "429 signals rate limiting; back off and respect the limits."
+    }
+  ],
+  "assignment": {
+    "task": "Build a signed webhook receiver.",
+    "steps": [
+      "Create an endpoint in any language.",
+      "Verify an HMAC signature and timestamp; reject bad ones with 401.",
+      "Store events on a queue (a table is fine) and reply 200.",
+      "Process events in a worker that skips repeated IDs.",
+      "Test with a script that sends valid, forged, old and duplicate events."
+    ],
+    "doneWhen": [
+      "Forged and stale events are rejected.",
+      "Duplicate events change nothing."
+    ]
+  },
+  "summary": [
+    "Webhooks push changes; incremental polling is a fallback.",
+    "Verify signatures and timestamps on every webhook.",
+    "Acknowledge fast and process asynchronously.",
+    "Deduplicate by event ID and reconcile regularly."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed numbers of forged and duplicate events.",
+      "reality": "Real volumes depend on the provider, your uptime and who finds the URL."
+    },
+    {
+      "simplified": "Webhooks arrive instantly.",
+      "reality": "Delivery can be delayed, batched or out of order."
+    }
+  ],
+  "references": [
+    {
+      "title": "Stripe: Receive webhook events",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "title": "GitHub: Validating webhook deliveries",
+      "url": "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries"
+    },
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"
+    }
+  ],
+  "strings": {
+    "exp.mode": "How changes reach your product",
+    "exp.mode.full": "Poll and download everything",
+    "exp.mode.incremental": "Poll for changes since last sync",
+    "exp.mode.webhook": "Partner sends webhooks on change",
+    "exp.minutes": "Polling interval",
+    "exp.minutes.unit": "minutes between polls",
+    "exp.status.fresh": "Fresh: changes arrive quickly without wasting API calls.",
+    "exp.status.stale": "Stale: users see data that is up to half an hour old.",
+    "exp.status.wasteful": "Wasteful: hundreds of calls an hour mostly fetch unchanged data and hit rate limits.",
+    "exp.m.delay": "Average delay (minutes)",
+    "exp.m.calls": "API calls per hour",
+    "break.verify": "Verify the HMAC signature on each webhook",
+    "break.dedupe": "Ignore events already processed (by event ID)",
+    "break.status.safe": "Safe: forged requests are rejected and retried events are processed once.",
+    "break.status.duplicates": "Duplicates: the partner retried after timeouts and some orders were created twice.",
+    "break.status.unsafe": "Unsafe: anyone who finds the URL can send fake events that your system trusts.",
+    "break.m.forged": "Forged events accepted",
+    "break.m.dupes": "Duplicate actions",
+    "node.partner": "Customer system",
+    "note.partner": "CRM sends events",
+    "node.hook": "Webhook endpoint",
+    "note.hook": "verify, store, 200",
+    "node.queue": "Event queue",
+    "note.queue": "processed IDs",
+    "node.app": "Your product",
+    "note.app": "records updated",
+    "step.send": "A record changes in the customer's CRM. It POSTs a JSON event with an event ID, a timestamp and an HMAC signature header.",
+    "why.send": "Webhooks push changes instead of you polling for them.",
+    "n.send.hook": "X-Signature: sha256=…",
+    "p.send.0": "POST event",
+    "step.verify": "The endpoint recomputes the HMAC with the shared secret and compares it in constant time, and rejects old timestamps to stop replays.",
+    "why.verify": "Signatures prove the event came from the partner and was not changed.",
+    "n.verify.queue": "signature valid",
+    "p.verify.0": "verify",
+    "step.ack": "It stores the event on a queue and replies 200 within seconds; slow work happens later. If the partner gets no 2xx, it retries.",
+    "why.ack": "Acknowledge fast; process asynchronously.",
+    "n.ack.app": "queued evt_8812",
+    "p.ack.0": "200 OK",
+    "step.process": "A worker processes each event once, skipping IDs it has already handled, and calls the partner API for full details if needed, respecting rate limits.",
+    "why.process": "Retries are normal; idempotency keeps them harmless.",
+    "n.process.app": "contact 4471 updated",
+    "p.process.0": "apply",
+    "b.node.shop": "Shop",
+    "b.note.shop": "sends parcels",
+    "b.node.bell": "Doorbell",
+    "b.note.bell": "rings on delivery",
+    "b.node.book": "Delivery notes",
+    "b.note.book": "parcel numbers",
+    "b.node.home": "You",
+    "b.note.home": "at home",
+    "b.step.s0": "Instead of checking the door every five minutes, you ask the courier to ring the bell.",
+    "b.why.s0": "Being told is better than constantly checking.",
+    "b.n.s0.bell": "ding!",
+    "b.step.s1": "You check the courier's badge before opening the door.",
+    "b.why.s1": "Make sure the message is genuine.",
+    "b.n.s1.book": "badge checked",
+    "b.step.s2": "You sign quickly and unpack later.",
+    "b.why.s2": "Answer fast, do the slow work after.",
+    "b.n.s2.home": "signed",
+    "b.step.s3": "If the courier comes back with the same parcel number, you know it has already arrived.",
+    "b.why.s3": "Numbers stop you handling the same thing twice.",
+    "b.n.s3.book": "parcel 88 already received",
+    "b.intro": "Waiting for a parcel: you can keep checking the doorstep every few minutes, or ask the courier to ring the bell."
+  }
+}

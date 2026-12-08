@@ -1,0 +1,306 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Architecture trade-offs and decision records",
+  "metaDescription": "Make architecture decisions from requirements and quality attributes, compare options on cost, risk and reversibility, choose monolith or microservices wisely, and record choices in ADRs.",
+  "objectives": [
+    "Identify functional requirements and quality attributes that drive a design.",
+    "Compare options on fit, cost, risk and reversibility.",
+    "Decide when a modular monolith or microservices fits better.",
+    "Write an architecture decision record (ADR)."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A startup with six engineers split its app into 14 microservices because \"that is what large companies do\". Half their time now goes on pipelines, service-to-service failures and dashboards.",
+      "Two years later, a new architect asks why a message queue sits in the middle of checkout. Nobody remembers, and the team spends weeks re-arguing it."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Choosing a family car, you list what you need, compare a few models on price, space and running costs, and accept that each has downsides.",
+      "If you write down why you chose it, you will not repeat the whole debate when someone asks in five years."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Architecture is the set of decisions that are expensive to change: how the system is split, how parts communicate, where data lives and how it is deployed. Decisions are driven by functional requirements and, even more, by quality attributes such as availability, latency, scalability, security, cost and how easy it is to change.",
+      "Good decisions compare at least two realistic options against these drivers, including operational effort and reversibility. Prefer reversible choices when uncertain, and prototype the riskiest assumption before committing.",
+      "A modular monolith is one deployable with clear internal module boundaries. It is simple to run, test and change, and suits small teams and young products. Microservices are independently deployable services around business capabilities. They let many teams release independently and scale parts separately, at the cost of network failures, distributed data, observability and platform work.",
+      "Team structure and architecture shape each other (Conway's law). Many teams sharing one deployable become a release bottleneck; one team running many services spends its time on plumbing. Extract services one at a time where there is a clear reason.",
+      "Record significant decisions as architecture decision records (ADRs): short documents kept with the code, stating context, the decision, options considered and consequences. Frameworks such as the AWS Well-Architected Framework provide checklists for reviewing trade-offs."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose an architecture style and how many teams work on the product. Compare deploy frequency and running cost, and see when each style fits."
+  },
+  "breakIt": {
+    "intro": "A year later, a new team asks why the system uses a message queue. Choose how the decision was recorded."
+  },
+  "config": {
+    "intro": "An ADR template and an example.",
+    "examples": [
+      {
+        "title": "ADR: use a message queue for order processing",
+        "language": "markdown",
+        "explanation": "Short, dated, and stored next to the code it describes.",
+        "code": "# 7. Use a message queue between checkout and fulfilment\n\nDate: 2026-03-14\nStatus: Accepted\n\n## Context\nCheckout must stay available when the fulfilment service is slow or down.\nPeak traffic is 20x normal during sales. Team has RabbitMQ experience.\n\n## Options considered\n1. Synchronous HTTP call from checkout to fulfilment\n2. Message queue (RabbitMQ) with at-least-once delivery\n3. Event stream (Kafka)\n\n## Decision\nOption 2. Checkout publishes OrderPlaced; fulfilment consumes it.\n\n## Consequences\n+ Checkout no longer fails when fulfilment is down.\n+ Peaks are absorbed by the queue.\n- Fulfilment must be idempotent (at-least-once delivery).\n- New monitoring needed for queue depth.\nRevisit if we need event replay or many consumers (then consider Kafka)."
+      },
+      {
+        "title": "A simple trade-off table",
+        "language": "text",
+        "explanation": "Score options against the drivers that matter for this system.",
+        "code": "Driver                    Sync HTTP   Queue    Kafka\nCheckout availability     Low         High     High\nOperational effort        Low         Medium   High\nTeam experience           High        High     Low\nReplay of past events     No          No       Yes\nCost (monthly)            $0          $300     $1,200"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Copying the architecture of a much larger company.",
+      "fix": "Design for your own drivers, team size and stage."
+    },
+    {
+      "mistake": "Deciding without written alternatives.",
+      "fix": "Compare at least two options against explicit criteria."
+    },
+    {
+      "mistake": "Ignoring running and operational costs.",
+      "fix": "Include infrastructure, on-call and platform effort in the comparison."
+    },
+    {
+      "mistake": "Decisions that live only in meetings and chat.",
+      "fix": "Write ADRs in the repository and review them like code."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Teams wait for each other to release.",
+      "cause": "Many teams share one deployable with weak module boundaries.",
+      "check": "Release queue time and merge conflicts between teams.",
+      "fix": "Strengthen module boundaries; extract a service where a team needs independence."
+    },
+    {
+      "symptom": "Small team spends most time on infrastructure.",
+      "cause": "More services than the team can run.",
+      "check": "Services per engineer and time spent on pipelines and incidents.",
+      "fix": "Merge services back into a modular monolith or invest in a platform."
+    },
+    {
+      "symptom": "The same design debate keeps returning.",
+      "cause": "No record of context and reasons.",
+      "check": "Is there an ADR for the decision?",
+      "fix": "Write one now, including what would make you revisit it."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Solutions and software architects run design reviews, write ADRs and present trade-offs to engineers and executives in terms of cost, risk and time.",
+      "Senior engineers are expected to write short design documents and ADRs for significant changes, and to review others'."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What drives architecture decisions?",
+      "answer": "Functional requirements and especially quality attributes such as availability, latency, scalability, security, cost and changeability, plus team skills and constraints."
+    },
+    {
+      "question": "Monolith or microservices for a new product with one team?",
+      "answer": "Usually a modular monolith: simpler to build and run; extract services later where there is a clear reason."
+    },
+    {
+      "question": "What is an ADR?",
+      "answer": "A short record of an architecture decision with its context, options considered, the decision and consequences, kept with the code."
+    },
+    {
+      "question": "What is Conway's law?",
+      "answer": "Systems tend to mirror the communication structure of the organisation that builds them."
+    },
+    {
+      "question": "Why consider reversibility?",
+      "answer": "Easily reversible decisions can be made quickly; hard-to-reverse ones deserve more analysis and prototypes."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ad-qa",
+      "prompt": "Which is a quality attribute?",
+      "options": [
+        "99.9% availability",
+        "Users can reset passwords",
+        "Show a basket icon",
+        "Send order emails"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Quality attributes describe how well the system works, not what it does."
+    },
+    {
+      "id": "ad-small",
+      "prompt": "One team of five builds a new product. A good starting point is...",
+      "options": [
+        "A modular monolith",
+        "20 microservices",
+        "A service per developer",
+        "One service per table"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It keeps operations simple while module boundaries allow later extraction."
+    },
+    {
+      "id": "ad-adr",
+      "prompt": "An ADR should include...",
+      "options": [
+        "Context, options and consequences",
+        "Only the final diagram with every service and database",
+        "Team members' salaries",
+        "Production passwords"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Future readers need to know why the choice was made and what it costs."
+    },
+    {
+      "id": "ad-micro",
+      "prompt": "A real cost of microservices is...",
+      "options": [
+        "Network failures and distributed data",
+        "Fewer deployable units to build and release",
+        "No need for monitoring",
+        "Simpler testing"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Calls over the network fail and data spread across services is harder to keep consistent."
+    },
+    {
+      "id": "ad-conway",
+      "prompt": "Conway's law says systems tend to mirror...",
+      "options": [
+        "How the teams communicate",
+        "The database vendor",
+        "The programming language and framework chosen first",
+        "The cloud region"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Team boundaries and communication shape system boundaries."
+    }
+  ],
+  "assignment": {
+    "task": "Write an ADR for a real choice.",
+    "steps": [
+      "Pick a decision from a project: database, queue, hosting or framework.",
+      "List the drivers, including at least three quality attributes.",
+      "Compare at least two options in a table.",
+      "Write the ADR with context, decision and consequences.",
+      "Add a \"revisit when\" line."
+    ],
+    "doneWhen": [
+      "Someone new can understand the decision in five minutes.",
+      "Downsides of the chosen option are stated honestly."
+    ]
+  },
+  "summary": [
+    "Quality attributes drive architecture.",
+    "Compare options on fit, cost, risk and reversibility.",
+    "Match the style to team size and needs.",
+    "Record decisions as ADRs next to the code."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Deploys and costs follow simple formulas.",
+      "reality": "Real figures depend on tooling, automation, domain and team skill."
+    },
+    {
+      "simplified": "Microservices always fit two or more teams.",
+      "reality": "Many larger organisations run successful modular monoliths."
+    }
+  ],
+  "references": [
+    {
+      "title": "Michael Nygard: Documenting architecture decisions",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+    },
+    {
+      "title": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+    },
+    {
+      "title": "Martin Fowler: Microservice trade-offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    }
+  ],
+  "strings": {
+    "exp.style": "Architecture style",
+    "exp.style.monolith": "Modular monolith",
+    "exp.style.microservices": "Microservices",
+    "exp.teams": "Number of teams working on the product",
+    "exp.teams.unit": "teams",
+    "exp.status.fits": "Good fit: the style matches the team size and delivery needs.",
+    "exp.status.overbuilt": "Overbuilt: one small team is running many services, pipelines and dashboards it does not need yet.",
+    "exp.status.bottleneck": "Bottleneck: many teams share one deployable, so releases queue behind each other.",
+    "exp.m.deploys": "Deploys per week",
+    "exp.m.cost": "Monthly running cost ($)",
+    "break.records": "How the original decision was recorded",
+    "break.records.none": "Nothing written down",
+    "break.records.wiki": "A wiki page, last edited two years ago",
+    "break.records.adr": "An ADR in the repository with context and alternatives",
+    "break.status.known": "Known: the ADR explains the context, options and consequences in five minutes.",
+    "break.status.partial": "Partial: the wiki says what was chosen, but not why or what else was considered.",
+    "break.status.forgotten": "Forgotten: people who chose it have left; the team re-argues the decision for weeks.",
+    "break.m.hours": "Hours to understand the decision",
+    "node.req": "Requirements",
+    "note.req": "functional and quality",
+    "node.opts": "Options",
+    "note.opts": "A, B, C",
+    "node.tradeoff": "Trade-off review",
+    "note.tradeoff": "cost, risk, fit",
+    "node.adr": "Decision record",
+    "note.adr": "docs/adr/0007.md",
+    "step.drivers": "List the drivers: what the system must do, and quality attributes such as availability 99.9%, p95 under 300 ms, budget and team skills.",
+    "why.drivers": "Quality attributes drive architecture more than features do.",
+    "n.drivers.opts": "3 options",
+    "p.drivers.0": "constraints",
+    "step.options": "Write down at least two realistic options. For order processing: synchronous calls, a message queue, or an event stream.",
+    "why.options": "Comparing options exposes hidden assumptions.",
+    "n.options.tradeoff": "score each driver",
+    "p.options.0": "criteria",
+    "step.evaluate": "Compare each option against the drivers, including cost, operational effort and reversibility. Prototype the riskiest part if unsure.",
+    "why.evaluate": "There is no best architecture, only the best fit for these drivers.",
+    "n.evaluate.adr": "chosen: message queue",
+    "p.evaluate.0": "decide",
+    "step.record": "Record the decision as an ADR: context, decision, options considered and consequences, reviewed like code.",
+    "why.record": "Future teams can see why, and when to revisit it.",
+    "n.record.adr": "status: accepted",
+    "p.record.0": "record",
+    "b.node.needs": "Needs",
+    "b.note.needs": "5 seats, budget",
+    "b.node.cars": "Car options",
+    "b.note.cars": "three models",
+    "b.node.compare": "Comparison",
+    "b.note.compare": "price, space, running cost",
+    "b.node.note": "Decision note",
+    "b.note.note": "why we chose it",
+    "b.step.s0": "Write what you really need: five seats, a boot for a pushchair, a budget.",
+    "b.why.s0": "Start with needs, not favourite brands.",
+    "b.n.s0.cars": "three that fit",
+    "b.step.s1": "Compare each car on price, space, fuel and repairs.",
+    "b.why.s1": "Every choice gives something up.",
+    "b.n.s1.compare": "hybrid costs more, saves fuel",
+    "b.step.s2": "Pick the one that fits best overall, not the fanciest.",
+    "b.why.s2": "Best fit beats best on paper.",
+    "b.n.s2.note": "chose the estate",
+    "b.step.s3": "Write down why, so in five years you remember what mattered.",
+    "b.why.s3": "Notes stop you re-arguing old choices.",
+    "b.n.s3.note": "saved in the glovebox",
+    "b.intro": "Choosing a family car: list what you need, compare a few models, pick one, and note why so you remember next time."
+  }
+}

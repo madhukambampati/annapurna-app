@@ -128,7 +128,7 @@
       "prompt": "The OS can stop a background app...",
       "options": [
         "At any time without warning",
-        "Only after asking the user",
+        "Only after asking the user for permission first",
         "Never",
         "Only once per day"
       ],
@@ -156,7 +156,7 @@
       "prompt": "Why send a client-generated ID with each change?",
       "options": [
         "So retries do not create duplicates",
-        "To make requests larger",
+        "To make requests larger so the server can cache them",
         "To skip authentication",
         "To speed up the screen"
       ],
@@ -170,7 +170,7 @@
       "prompt": "A good way to test state restoration on Android is...",
       "options": [
         "\"Don't keep activities\" setting",
-        "Restarting the server",
+        "Restarting the backend server during the test run",
         "Clearing the CSS",
         "Using a faster phone"
       ],

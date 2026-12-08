@@ -171,7 +171,7 @@
       "options": [
         "Pages load in under 2 seconds",
         "Users can apply a code",
-        "Admins can create codes",
+        "Admins can create and expire discount codes",
         "The basket shows items"
       ],
       "correct": [

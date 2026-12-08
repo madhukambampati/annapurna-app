@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **102**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
+Published lessons: **107**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -37,6 +37,7 @@ Published:
 - [TLS and HTTPS](/learn/networking/tls-and-https) — intermediate, 25 min
 - [Reverse proxies and NAT](/learn/networking/reverse-proxies-and-nat) — intermediate, 25 min
 - [Network troubleshooting](/learn/networking/network-troubleshooting) — intermediate, 25 min
+- [Routing, switching and VLANs](/learn/networking/routing-vlans) — intermediate, 30 min
 
 ### Linux (`/learn/linux`)
 
@@ -90,6 +91,7 @@ Published:
 - [HTTP methods, status codes and headers](/learn/apis/http-methods-status-codes-and-headers) — beginner, 25 min
 - [Authentication: API keys, OAuth and JWT](/learn/apis/authentication-api-keys-oauth-jwt) — intermediate, 30 min
 - [REST vs GraphQL vs gRPC](/learn/apis/rest-vs-graphql-vs-grpc) — intermediate, 25 min
+- [Webhooks and customer integrations](/learn/apis/webhooks-integrations) — advanced, 30 min
 
 ### System design (`/learn/system-design`)
 
@@ -102,6 +104,7 @@ Published:
 - [Replication and consistency](/learn/system-design/replication-and-consistency) — advanced, 30 min
 - [Rate limiting](/learn/system-design/rate-limiting) — intermediate, 25 min
 - [Message queues and event-driven design](/learn/system-design/message-queues-and-event-driven-design) — intermediate, 25 min
+- [Architecture trade-offs and decision records](/learn/system-design/architecture-decisions) — advanced, 30 min
 
 ## DevOps, containers & cloud
 
@@ -181,6 +184,7 @@ Published:
 - [SQL transactions and ACID](/learn/databases/transactions-and-acid) — intermediate, 25 min
 - [SQL locks and deadlocks](/learn/databases/locks-and-deadlocks) — advanced, 25 min
 - [SQL replication and sharding](/learn/databases/replication-and-sharding) — advanced, 25 min
+- [Data modelling: normalisation and star schemas](/learn/databases/data-modelling-normalisation) — intermediate, 30 min
 
 ### Apache Kafka & streaming (`/learn/kafka`)
 
@@ -236,6 +240,7 @@ Published:
 - [Certificates and TLS](/learn/security/certificates-tls) — intermediate, 30 min
 - [Secrets management](/learn/security/secrets-management) — intermediate, 30 min
 - [Software supply chain security](/learn/security/software-supply-chain-security) — advanced, 35 min
+- [Threat detection with logs and a SIEM](/learn/security/threat-detection-siem) — advanced, 30 min
 
 ## Labs
 

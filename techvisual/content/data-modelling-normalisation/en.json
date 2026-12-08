@@ -1,0 +1,303 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Data modelling: normalisation and star schemas",
+  "metaDescription": "Learn entities, keys and relationships, normalise application tables to avoid update anomalies, design star schemas for analytics, and decide when a document database fits better.",
+  "objectives": [
+    "Identify entities, relationships, primary keys and foreign keys.",
+    "Explain normalisation and the anomalies it prevents.",
+    "Design a star schema with a declared grain.",
+    "Choose between relational and document models for a use case."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An early version of a shop stored every order in one wide table, repeating the customer's name, email and address on each row. When a customer changed email, some rows were updated and some were not.",
+      "Then the finance team ran monthly reports directly on that database, and checkout slowed down every morning."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A school keeps one card per student with their address, and exam papers carry only the student number. When a student moves, only one card changes.",
+      "At the end of term, marks are copied into a report sheet arranged by subject, because the head teacher asks different questions from the office."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A data model starts with entities (customer, order, product) and relationships (one customer has many orders; an order has many products through order lines). Each table has a primary key that uniquely identifies a row; foreign keys link rows to other tables and enforce that the related row exists.",
+      "Normalisation organises tables so each fact is stored once. First normal form: atomic values, no repeating groups. Second: every non-key column depends on the whole key. Third: no column depends on another non-key column. Normalised designs avoid update, insert and delete anomalies and suit transactional (OLTP) applications.",
+      "Analytics (OLAP) has different needs: scanning and aggregating millions of rows. Dimensional modelling uses a star schema: a fact table records events at a declared grain (for example one row per order line) with numeric measures, and dimension tables describe context (date, product, customer, store). Slowly changing dimensions keep history when attributes change.",
+      "Denormalisation deliberately duplicates data for read speed, such as wide pre-joined tables or materialised views, accepting more work on write.",
+      "Document databases such as MongoDB store related data together in one document. They suit data that is read and written as a unit with flexible structure; relational databases suit data with many relationships, strong consistency and ad hoc queries. Model around the queries you need to run."
+    ]
+  },
+  "experiment": {
+    "intro": "A customer changes their email. Choose a table design and see how many rows must change and what goes wrong if one update fails."
+  },
+  "breakIt": {
+    "intro": "Finance needs monthly revenue by category over 50 million order lines. Choose where the report runs."
+  },
+  "config": {
+    "intro": "Normalised tables for an app, and a star schema for reporting.",
+    "examples": [
+      {
+        "title": "Normalised application tables",
+        "language": "sql",
+        "explanation": "Each fact lives once; foreign keys keep relationships valid.",
+        "code": "CREATE TABLE customers (\n  customer_id BIGINT PRIMARY KEY,\n  email       TEXT NOT NULL UNIQUE,\n  name        TEXT NOT NULL\n);\n\nCREATE TABLE orders (\n  order_id    BIGINT PRIMARY KEY,\n  customer_id BIGINT NOT NULL REFERENCES customers(customer_id),\n  ordered_at  TIMESTAMPTZ NOT NULL\n);\n\nCREATE TABLE order_lines (\n  order_id   BIGINT REFERENCES orders(order_id),\n  line_no    INT,\n  product_id BIGINT NOT NULL REFERENCES products(product_id),\n  quantity   INT NOT NULL CHECK (quantity > 0),\n  unit_price NUMERIC(10,2) NOT NULL,\n  PRIMARY KEY (order_id, line_no)\n);"
+      },
+      {
+        "title": "Star schema query",
+        "language": "sql",
+        "explanation": "One fact table joined to a couple of dimensions.",
+        "code": "SELECT d.year_month, p.category, SUM(f.amount) AS revenue\nFROM fact_order_lines f\nJOIN dim_date d    ON d.date_key = f.date_key\nJOIN dim_product p ON p.product_key = f.product_key\nWHERE d.year = 2026\nGROUP BY d.year_month, p.category\nORDER BY d.year_month, revenue DESC;"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Repeating customer details on every order row.",
+      "fix": "Store them once and reference them with a foreign key."
+    },
+    {
+      "mistake": "Building a fact table without declaring its grain.",
+      "fix": "State exactly what one row means before adding columns."
+    },
+    {
+      "mistake": "Running heavy reports on the production app database.",
+      "fix": "Load data into a warehouse or a read replica for analytics."
+    },
+    {
+      "mistake": "Choosing a document database to avoid designing a schema.",
+      "fix": "Design for your queries; document stores still need a deliberate model."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The same customer shows two different emails.",
+      "cause": "Duplicated data updated in some places only.",
+      "check": "Count distinct emails per customer ID.",
+      "fix": "Normalise and backfill one authoritative value."
+    },
+    {
+      "symptom": "Revenue in a report is double the real figure.",
+      "cause": "Joining tables at different grains (fan-out).",
+      "check": "Row counts before and after each join.",
+      "fix": "Aggregate to the same grain before joining."
+    },
+    {
+      "symptom": "Orders reference products that no longer exist.",
+      "cause": "Missing foreign key constraints.",
+      "check": "Left join orders to products and look for nulls.",
+      "fix": "Add constraints and decide on delete rules."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend developers design application schemas and migrations; analytics engineers and data engineers build dimensional models in warehouses with tools such as dbt.",
+      "Database engineers review models for constraints, indexes and growth, and testers check data integrity with SQL."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What problem does normalisation solve?",
+      "answer": "It removes duplicated data so updates, inserts and deletes cannot leave the data inconsistent."
+    },
+    {
+      "question": "Fact table versus dimension table?",
+      "answer": "Facts store measurable events at a declared grain; dimensions store descriptive context such as product or date."
+    },
+    {
+      "question": "What is the grain of a fact table?",
+      "answer": "What one row represents, such as one order line or one daily balance."
+    },
+    {
+      "question": "When would you denormalise?",
+      "answer": "For read-heavy or analytic workloads where speed matters more than extra write work and storage."
+    },
+    {
+      "question": "When does a document database fit well?",
+      "answer": "When data is read and written as a self-contained unit with a flexible shape and few cross-document relationships."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dm-fk",
+      "prompt": "A foreign key...",
+      "options": [
+        "Links a row to a row in another table",
+        "Encrypts a column",
+        "Speeds up every query that reads the table",
+        "Stores a password"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It references another table's primary key and can enforce that the row exists."
+    },
+    {
+      "id": "dm-anomaly",
+      "prompt": "Storing the customer email on every order risks...",
+      "options": [
+        "Update anomalies",
+        "Faster updates",
+        "Smaller tables",
+        "Stronger security"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Some copies may be updated and others not, so the data contradicts itself."
+    },
+    {
+      "id": "dm-grain",
+      "prompt": "\"One row per order line\" describes a fact table's...",
+      "options": [
+        "Grain",
+        "Index",
+        "Primary colour",
+        "Partition key only"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The grain says exactly what a single row represents."
+    },
+    {
+      "id": "dm-star",
+      "prompt": "A star schema is mainly used for...",
+      "options": [
+        "Analytics and reporting",
+        "Storing passwords",
+        "Passing messages between microservices",
+        "Image storage"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Facts and dimensions make aggregation queries simple and fast."
+    },
+    {
+      "id": "dm-fanout",
+      "prompt": "Revenue doubles after adding a join. Likely cause?",
+      "options": [
+        "Joining at a finer grain",
+        "A missing index",
+        "A slow network",
+        "Too much memory"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each fact row matched several rows, so amounts were counted more than once."
+    }
+  ],
+  "assignment": {
+    "task": "Model a small library system twice.",
+    "steps": [
+      "List entities: members, books, copies, loans.",
+      "Design normalised tables with primary and foreign keys.",
+      "Create them in PostgreSQL or SQLite and insert sample data.",
+      "Design a star schema for \"loans per month by genre\" with a declared grain.",
+      "Write the report query against both models and compare."
+    ],
+    "doneWhen": [
+      "No fact is stored twice in the normalised model.",
+      "The star schema query uses at most two joins."
+    ]
+  },
+  "summary": [
+    "Start with entities, relationships and keys.",
+    "Normalise transactional data to avoid anomalies.",
+    "Use star schemas with a declared grain for analytics.",
+    "Model around your queries; choose document or relational accordingly."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Exactly 7 rows end up inconsistent.",
+      "reality": "How many copies go wrong depends on how and when updates fail."
+    },
+    {
+      "simplified": "Query times are fixed per model.",
+      "reality": "Real times depend on data size, indexes, engine and hardware."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "title": "Kimball Group: Dimensional modeling techniques",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/"
+    },
+    {
+      "title": "MongoDB: Data modeling",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/"
+    }
+  ],
+  "strings": {
+    "exp.design": "Table design",
+    "exp.design.flat": "One wide orders table (customer details repeated)",
+    "exp.design.normal": "Customers and orders in separate tables",
+    "exp.status.clean": "Clean: the email lives in one row, so one update fixes it everywhere.",
+    "exp.status.anomaly": "Anomaly: 120 rows hold the email; a failed update left 7 showing the old one.",
+    "exp.m.rows": "Rows to update",
+    "exp.m.bad": "Rows left inconsistent",
+    "break.model": "Where the report runs",
+    "break.model.oltp": "Query the normalised app database",
+    "break.model.star": "Star schema in a warehouse",
+    "break.model.wide": "Pre-joined wide table",
+    "break.status.fast": "Fast: few joins over columns built for analysis.",
+    "break.status.slow": "Slow: six joins across busy application tables, which also slows the app.",
+    "break.m.joins": "Joins in the query",
+    "break.m.secs": "Query time (s)",
+    "node.cust": "customers",
+    "note.cust": "customer_id PK",
+    "node.orders": "orders",
+    "note.orders": "order_id PK, customer_id FK",
+    "node.dim": "dim_product",
+    "note.dim": "category, brand",
+    "node.fact": "fact_order_lines",
+    "note.fact": "qty, amount",
+    "step.entity": "Start from the business: customers place orders, orders contain products. Each becomes a table with a primary key.",
+    "why.entity": "Entities and relationships come before columns.",
+    "n.entity.orders": "customer_id → customers",
+    "p.entity.0": "1 to many",
+    "step.normal": "Normalisation stores each fact once: the customer's email lives only in customers, and orders refer to it with a foreign key.",
+    "why.normal": "One copy means no update anomalies.",
+    "n.normal.cust": "email stored once",
+    "p.normal.0": "no copies",
+    "step.star": "For analytics, data is reshaped into a star schema: a fact table of events at a declared grain, surrounded by dimension tables.",
+    "why.star": "Stars make reporting queries simple and fast.",
+    "n.star.fact": "grain: one row per order line",
+    "p.star.0": "load",
+    "step.query": "A report joins the fact table to one or two dimensions and sums the measures.",
+    "why.query": "Facts hold numbers; dimensions describe them.",
+    "n.query.fact": "SUM(amount) BY category",
+    "p.query.0": "join",
+    "b.node.student": "Student card",
+    "b.note.student": "name, address",
+    "b.node.exam": "Exam papers",
+    "b.note.exam": "student number only",
+    "b.node.summary": "Report sheet",
+    "b.note.summary": "grades by subject",
+    "b.node.head": "Head teacher",
+    "b.note.head": "reads the totals",
+    "b.step.s0": "Each student has one card with their address.",
+    "b.why.s0": "Store each fact once.",
+    "b.n.s0.exam": "student no. 42",
+    "b.step.s1": "When a student moves, only their card changes.",
+    "b.why.s1": "One change, no contradictions.",
+    "b.n.s1.student": "new address",
+    "b.step.s2": "At term end, marks are copied into a report sheet organised by subject.",
+    "b.why.s2": "Reports need a different shape.",
+    "b.n.s2.head": "reads the sheet",
+    "b.step.s3": "The head teacher reads totals by subject at a glance.",
+    "b.why.s3": "The right shape makes questions easy.",
+    "b.n.s3.summary": "maths average 71",
+    "b.intro": "A school keeping one record per student instead of rewriting their address on every exam paper."
+  }
+}

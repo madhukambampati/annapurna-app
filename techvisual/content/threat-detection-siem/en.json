@@ -1,0 +1,310 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Threat detection with logs and a SIEM",
+  "metaDescription": "Collect identity, cloud and endpoint logs into a SIEM, write behaviour-based detection rules mapped to MITRE ATT&CK, tune false positives and triage alerts with enrichment and runbooks.",
+  "objectives": [
+    "Name the log sources most useful for detecting attacks.",
+    "Write a behaviour-based detection rule and map it to MITRE ATT&CK.",
+    "Balance detection coverage against false positives.",
+    "Triage an alert with enrichment and a runbook."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An attacker tried one common password against 300 staff accounts over an hour, and one worked. They signed in, created an access key, and copied files for two weeks before anyone noticed.",
+      "The sign-in logs showed everything. Nobody was looking, and the one alert that fired had been muted because it went off fifty times a day."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A shopping centre has cameras at every entrance feeding one control room. Staff know that someone trying every door handle is suspicious, even if they look ordinary.",
+      "When the alarm sounds, guards get the camera, time and location, and follow a plan."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A SIEM (Security Information and Event Management) system collects logs from many sources, normalises their fields, stores them, and runs searches and detection rules. Examples include Microsoft Sentinel, Splunk, Elastic Security and Google Security Operations.",
+      "High-value sources include identity provider sign-ins (Entra ID, Okta), cloud audit logs (CloudTrail, Azure Activity, GCP Audit Logs), endpoint detection (EDR), DNS, proxy and firewall logs, and application authentication logs.",
+      "Detection engineering writes rules for attacker behaviour rather than single indicators that change daily. MITRE ATT&CK catalogues tactics and techniques, such as password spraying (T1110.003), to measure coverage. Sigma is an open format for sharing rules across SIEMs.",
+      "Every rule balances missed attacks against false positives. Too strict and real attacks slip under the threshold; too loose and analysts drown in alerts and start ignoring them. Tune with allow-lists, baselines and correlation (for example, many failures followed by a success).",
+      "Alerts should arrive enriched with user, asset, location and recent activity, and link to a runbook. Response follows the incident process: contain, investigate, eradicate, recover, and learn, then improve detections. Automation (SOAR) can run safe steps such as disabling an account."
+    ]
+  },
+  "experiment": {
+    "intro": "An attacker sprays passwords across many accounts. Choose which logs reach the SIEM and the alert threshold, and see whether the attack is caught and how noisy the rule is."
+  },
+  "breakIt": {
+    "intro": "The alert fires. Choose how much context the analyst gets, and see how long containment takes."
+  },
+  "config": {
+    "intro": "A Sigma rule for password spraying, and the same idea as a SIEM query.",
+    "examples": [
+      {
+        "title": "Sigma detection rule",
+        "language": "yaml",
+        "explanation": "Portable rule format; converted to each SIEM's query language.",
+        "code": "title: Password spraying from a single source\nid: 4c5a1b8e-2f1d-4f6a-9a3b-7e2d1c0b9f11\nstatus: experimental\ndescription: Many different accounts failing to sign in from one IP address\nreferences:\n  - https://attack.mitre.org/techniques/T1110/003/\ntags:\n  - attack.credential-access\n  - attack.t1110.003\nlogsource:\n  product: azure\n  service: signinlogs\ndetection:\n  selection:\n    ResultType: 50126\n  condition: selection | count(UserPrincipalName) by IPAddress > 20\ntimeframe: 1h\nfalsepositives:\n  - Misconfigured service using old credentials\nlevel: high"
+      },
+      {
+        "title": "Correlate failures followed by success (KQL)",
+        "language": "text",
+        "explanation": "A higher-confidence alert: a spray source that then signs in successfully.",
+        "code": "let spray = SigninLogs\n| where TimeGenerated > ago(1h) and ResultType == \"50126\"\n| summarize users = dcount(UserPrincipalName) by IPAddress\n| where users > 20;\nSigninLogs\n| where TimeGenerated > ago(1h) and ResultType == \"0\"\n| join kind=inner spray on IPAddress\n| project TimeGenerated, UserPrincipalName, IPAddress, users"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Collecting logs but never testing that they arrive.",
+      "fix": "Monitor log source health and alert when a source goes quiet."
+    },
+    {
+      "mistake": "Rules based only on known bad IP addresses.",
+      "fix": "Detect behaviour, such as many failures across accounts, that attackers cannot easily change."
+    },
+    {
+      "mistake": "Muting noisy rules instead of tuning them.",
+      "fix": "Add allow-lists, baselines and correlation, and review rules regularly."
+    },
+    {
+      "mistake": "Alerts with no owner or runbook.",
+      "fix": "Give each rule an owner, a severity and response steps."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A known attack in a test produced no alert.",
+      "cause": "Missing logs, a parsing error or a rule threshold too high.",
+      "check": "Search raw events for the test and run the rule query by hand.",
+      "fix": "Fix ingestion or parsing, then tune and re-test the rule."
+    },
+    {
+      "symptom": "Analysts close most alerts as false positives.",
+      "cause": "Rules too broad or missing context.",
+      "check": "Alert outcomes per rule over a month.",
+      "fix": "Tune or retire low-value rules and add enrichment."
+    },
+    {
+      "symptom": "Events appear hours late.",
+      "cause": "Ingestion delay or wrong time zones.",
+      "check": "Compare event time with ingestion time.",
+      "fix": "Fix the pipeline and normalise timestamps to UTC."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Security operations centre (SOC) analysts triage alerts; detection engineers write and test rules, often as code in Git with CI; incident responders lead investigations.",
+      "Purple-team exercises simulate attacks, such as with Atomic Red Team in a lab you own, to prove detections work."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does a SIEM do?",
+      "answer": "Collects and normalises logs from many sources, stores them for search, and runs detection rules that raise alerts."
+    },
+    {
+      "question": "Which logs matter most for detecting account takeover?",
+      "answer": "Identity provider sign-in logs, plus cloud audit logs and endpoint data to see what happened next."
+    },
+    {
+      "question": "What is MITRE ATT&CK used for?",
+      "answer": "A shared catalogue of attacker tactics and techniques used to design detections and measure coverage."
+    },
+    {
+      "question": "How do you reduce false positives?",
+      "answer": "Tune thresholds, add allow-lists and baselines, correlate events, and retire rules that never lead to action."
+    },
+    {
+      "question": "How do you prove a detection works?",
+      "answer": "Simulate the behaviour safely in a lab or test tenant and confirm the alert fires with useful context."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "siem-what",
+      "prompt": "A SIEM mainly...",
+      "options": [
+        "Collects logs and runs detections",
+        "Encrypts hard drives",
+        "Builds and signs container images for deployment",
+        "Replaces firewalls"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It centralises security logs and turns patterns into alerts."
+    },
+    {
+      "id": "siem-spray",
+      "prompt": "Password spraying looks like...",
+      "options": [
+        "Few attempts on many accounts",
+        "Many attempts on one account until it locks",
+        "One login per day",
+        "A file download"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Attackers try a common password across many accounts to avoid lockouts."
+    },
+    {
+      "id": "siem-noise",
+      "prompt": "A rule fires 50 times a day and is always benign. Best action?",
+      "options": [
+        "Tune it with context",
+        "Delete all logging",
+        "Raise every alert's severity",
+        "Ignore it forever"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Noisy rules hide real attacks; tuning keeps coverage while cutting noise."
+    },
+    {
+      "id": "siem-behav",
+      "prompt": "Why detect behaviour rather than single IP addresses?",
+      "options": [
+        "Attackers change IPs easily",
+        "IP addresses are secret",
+        "Behaviour logs are smaller",
+        "SIEMs cannot store IPs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Techniques are harder for attackers to change than infrastructure."
+    },
+    {
+      "id": "siem-first",
+      "prompt": "After confirming account takeover, the first step is usually...",
+      "options": [
+        "Contain: disable and revoke",
+        "Write the final report",
+        "Delete the logs",
+        "Wait a few days for more evidence to appear"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Containment stops further damage before deeper investigation."
+    }
+  ],
+  "assignment": {
+    "task": "Build and test one detection in a free lab.",
+    "steps": [
+      "Set up Elastic Security or Wazuh locally with Linux auth logs.",
+      "Generate failed SSH logins against your own test VM.",
+      "Write a rule for many failures from one source, mapped to ATT&CK.",
+      "Add a correlation for a success after failures.",
+      "Write a short runbook for the alert."
+    ],
+    "doneWhen": [
+      "The rule fires on your simulated attack.",
+      "Normal activity does not trigger it."
+    ]
+  },
+  "summary": [
+    "Collect identity, cloud, endpoint and network logs.",
+    "Detect behaviour, mapped to MITRE ATT&CK.",
+    "Tune rules to balance misses and false alarms.",
+    "Enrich alerts and follow runbooks for fast response."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The attack is caught whenever the threshold is 20 or lower.",
+      "reality": "Real detection depends on timing, attacker pacing and rule logic."
+    },
+    {
+      "simplified": "False alarms scale simply with the threshold.",
+      "reality": "Noise depends on the organisation's normal behaviour."
+    }
+  ],
+  "references": [
+    {
+      "title": "MITRE ATT&CK: Password Spraying (T1110.003)",
+      "url": "https://attack.mitre.org/techniques/T1110/003/"
+    },
+    {
+      "title": "Sigma rules project",
+      "url": "https://github.com/SigmaHQ/sigma"
+    },
+    {
+      "title": "NIST SP 800-61: Incident handling guide",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+    }
+  ],
+  "strings": {
+    "exp.sources": "Logs sent to the SIEM",
+    "exp.sources.none": "No authentication logs collected",
+    "exp.sources.auth": "Identity provider sign-in logs",
+    "exp.sources.auth-cloud": "Sign-in logs plus cloud audit logs",
+    "exp.threshold": "Alert when failed logins from one source exceed",
+    "exp.threshold.unit": "failed logins per hour",
+    "exp.status.caught": "Caught: the spray triggers an alert, and cloud logs show what the attacker then tried.",
+    "exp.status.partial": "Partly seen: the spray is caught, but without cloud audit logs you cannot see what happened next.",
+    "exp.status.noisy": "Noisy: the rule fires so often that analysts start ignoring it.",
+    "exp.status.missed": "Missed: the attack stays under the rule or the logs never arrive.",
+    "exp.m.fp": "False alarms per week",
+    "exp.m.caught": "Attack detected",
+    "break.context": "What the analyst gets with the alert",
+    "break.context.raw": "Raw log line only",
+    "break.context.enriched": "Enriched with user, asset and geo data",
+    "break.context.playbook": "Enriched plus a runbook and one-click actions",
+    "break.status.fast": "Fast: the analyst confirms and disables the account in minutes.",
+    "break.status.ok": "Reasonable: context helps, but containment steps are worked out by hand.",
+    "break.status.slow": "Slow: the analyst spends hours finding who the user is and what the host does.",
+    "break.m.mins": "Minutes from alert to containment",
+    "node.src": "Log sources",
+    "note.src": "IdP, cloud, endpoints",
+    "node.siem": "SIEM",
+    "note.siem": "stores and searches",
+    "node.rule": "Detection rule",
+    "note.rule": "ATT&CK T1110.003",
+    "node.soc": "Analyst",
+    "note.soc": "triage and respond",
+    "step.collect": "Identity provider sign-ins, cloud audit trails, endpoint and firewall logs are shipped to the SIEM with consistent fields and timestamps.",
+    "why.collect": "You cannot detect what you do not log.",
+    "n.collect.siem": "2.1 million events / hour",
+    "p.collect.0": "logs",
+    "step.rule": "A detection rule looks for password spraying: many failed logins for different users from one source in a short time.",
+    "why.rule": "Good rules describe attacker behaviour, mapped to MITRE ATT&CK.",
+    "n.rule.rule": ">20 users failed from 1 IP in 1 h",
+    "p.rule.0": "match",
+    "step.alert": "The rule fires. The alert is enriched with user details, geolocation and whether any login then succeeded.",
+    "why.alert": "Context turns an alert into a decision.",
+    "n.alert.soc": "success for j.smith after 300 failures",
+    "p.alert.0": "alert",
+    "step.respond": "The analyst follows the runbook: disable the account, revoke sessions, block the IP, then hunt for what the attacker did. The rule is tuned afterwards.",
+    "why.respond": "Every incident should improve detections.",
+    "n.respond.soc": "contained in 15 min",
+    "p.respond.0": "contain",
+    "b.node.cams": "Cameras",
+    "b.note.cams": "every entrance",
+    "b.node.room": "Control room",
+    "b.note.room": "all screens together",
+    "b.node.rules": "What to watch for",
+    "b.note.rules": "trying every door",
+    "b.node.guard": "Guard",
+    "b.note.guard": "goes to check",
+    "b.step.s0": "Cameras at every door send pictures to one control room.",
+    "b.why.s0": "Collect everything in one place.",
+    "b.n.s0.room": "all doors on screen",
+    "b.step.s1": "Staff know what suspicious looks like: someone trying every door handle.",
+    "b.why.s1": "Watch for behaviour, not just faces.",
+    "b.n.s1.rules": "one person, 30 doors",
+    "b.step.s2": "An alarm shows the camera, the time and what doors were tried.",
+    "b.why.s2": "Good alerts come with context.",
+    "b.n.s2.guard": "level 2, east side",
+    "b.step.s3": "The guard follows a plan: lock the area and check what was taken.",
+    "b.why.s3": "A plan makes response fast and calm.",
+    "b.n.s3.guard": "area secured",
+    "b.intro": "A shopping centre security room with cameras, rules about what looks suspicious, and guards who respond.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}
