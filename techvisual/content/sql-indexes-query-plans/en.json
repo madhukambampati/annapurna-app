@@ -1,0 +1,355 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "SQL indexes and query plans",
+  "metaDescription": "Why a query that was fast becomes slow as a table grows, how a B-tree index finds rows, how to read EXPLAIN, and when an index is not used or costs more than it saves.",
+  "objectives": [
+    "Explain what a sequential scan and an index scan do, and why one gets slower as the table grows and the other barely does.",
+    "Create an index, including a composite index whose column order matches the query.",
+    "Read EXPLAIN and EXPLAIN ANALYZE output to see which plan the database chose and how many rows it read.",
+    "Recognise queries that cannot use an index, and the write cost every extra index adds."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A query that returned a customer's orders in 2 milliseconds in testing takes two seconds in production. Nothing in the code changed; the table simply grew from ten thousand rows to ten million, and the database is reading every one of them to find twenty.",
+      "This is the most common performance problem in applications that use SQL. The fix is usually an index, but adding indexes blindly makes writes slower and often does not help at all, because the query is written in a way the index cannot serve. The query plan tells you what is really happening."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine finding every book by one author in a library with no catalogue. You walk every shelf and check every spine. It works for a small library and becomes hopeless for a large one.",
+      "A catalogue sorted by author lets you look the name up in seconds and walk straight to the right shelves. But the catalogue has to be updated every time a book arrives, and if you ask for \"every book with more than 100 pages\" it does not help at all."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Without a suitable index, the database answers WHERE customer_id = 42 with a sequential scan: it reads every row of the table and keeps the ones that match. Its cost grows in step with the table. An index is a separate, sorted structure, usually a B-tree, mapping column values to the rows that hold them. CREATE INDEX idx_orders_customer ON orders (customer_id) builds one. To find customer 42, the database walks down the tree in a few steps, even with millions of rows, then fetches just the matching rows.",
+      "The query planner decides how to run each query, using statistics about the table (row counts, how many distinct values a column has) to estimate the cost of each possible plan and pick the cheapest. EXPLAIN shows the chosen plan; EXPLAIN ANALYZE runs the query and adds the actual rows and time at each step. Read it from the most indented line outwards, and compare estimated rows with actual rows: a large difference means stale statistics, which ANALYZE refreshes.",
+      "An index is not always used, and that is often correct. On a tiny table, or when a query matches most of the table, reading everything in order is cheaper than thousands of index lookups. A composite index on (customer_id, created_at) serves WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 10 directly: the rows are already in order, so the database reads ten entries and stops, with no sort. Column order matters: that index helps queries on customer_id alone, but not queries on created_at alone.",
+      "An index also cannot help when the query hides the indexed column inside an expression, such as CAST(customer_id AS text) = '42' or customer_id + 0 = 42, or when an OR brings in a column without an index. Write the condition on the bare column, or create an expression index that matches it. Finally, every index must be updated on every INSERT, UPDATE and DELETE and takes disk space, so index the queries you actually run, check that each index is used, and drop the ones that are not."
+    ]
+  },
+  "experiment": {
+    "intro": "The orders table holds rows for many customers, about 20 orders each. Grow the table, add an index, and change the query, then see which plan the planner picks, how many rows it reads and roughly how long it takes."
+  },
+  "breakIt": {
+    "intro": "orders has 1,000,000 rows and an index on customer_id. Rewrite the WHERE clause in ways that look harmless and see whether the index can still be used. Then add more indexes and see what each INSERT has to write."
+  },
+  "config": {
+    "intro": "Finding and fixing a slow query in PostgreSQL. Other databases have the same ideas under slightly different syntax.",
+    "examples": [
+      {
+        "title": "Reading a plan before and after an index",
+        "language": "sql",
+        "code": "EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;\n--  Seq Scan on orders  (rows=20) (actual time=0.02..95.4 rows=20 loops=1)\n--    Filter: (customer_id = 42)\n--    Rows Removed by Filter: 999980\n\nCREATE INDEX CONCURRENTLY idx_orders_customer ON orders (customer_id);\n\nEXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;\n--  Index Scan using idx_orders_customer on orders (actual time=0.03..0.11 rows=20 loops=1)\n--    Index Cond: (customer_id = 42)",
+        "explanation": "\"Rows Removed by Filter: 999980\" is the giveaway: almost all the work was wasted. CONCURRENTLY builds the index without blocking writes on a live table."
+      },
+      {
+        "title": "Matching the index to the query",
+        "language": "sql",
+        "code": "-- Latest 10 orders for one customer: no sort needed with this index\nCREATE INDEX idx_orders_customer_created ON orders (customer_id, created_at DESC);\nSELECT * FROM orders WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 10;\n\n-- Cannot use idx_orders_customer: the column is wrapped in an expression\nSELECT * FROM orders WHERE CAST(customer_id AS text) = '42';\n-- Can: compare the bare column with a value of the right type\nSELECT * FROM orders WHERE customer_id = 42;\n\n-- Which indexes are never used?\nSELECT indexrelname, idx_scan FROM pg_stat_user_indexes ORDER BY idx_scan;",
+        "explanation": "Build indexes for the queries you actually run, put equality columns first and the sort or range column after, and periodically remove indexes with idx_scan = 0."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Testing performance only with a small test database.",
+      "fix": "Test with production-like row counts, or at least read EXPLAIN; a sequential scan that takes 1 ms on 10,000 rows takes a second on 10 million."
+    },
+    {
+      "mistake": "Adding an index on every column, just in case.",
+      "fix": "Each index slows every write and uses space. Index the WHERE, JOIN and ORDER BY patterns of real queries, and drop unused indexes."
+    },
+    {
+      "mistake": "Wrapping the indexed column in a function or cast in the WHERE clause.",
+      "fix": "Keep the column bare and convert the value instead, or create an expression index such as ON users (lower(email))."
+    },
+    {
+      "mistake": "Assuming the index is broken because EXPLAIN shows a Seq Scan.",
+      "fix": "Check how many rows the query returns and whether statistics are current (ANALYZE). For a large share of the table, a scan is the right choice."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A query gets slower every week as data grows.",
+      "cause": "It is doing a sequential scan, so its cost grows with the table.",
+      "check": "EXPLAIN ANALYZE the query and look for Seq Scan with a large \"Rows Removed by Filter\".",
+      "fix": "Create an index on the filtered (and sorted) columns, then confirm the new plan uses it."
+    },
+    {
+      "symptom": "An index exists but EXPLAIN never shows it.",
+      "cause": "The query wraps the column in an expression, uses a type that does not match, or matches too many rows; or statistics are stale.",
+      "check": "Compare the WHERE clause with the index definition and estimated rows with actual rows.",
+      "fix": "Rewrite the condition on the bare column, add a matching expression index, or run ANALYZE."
+    },
+    {
+      "symptom": "Inserts and updates became slow after a performance fix.",
+      "cause": "New indexes must be maintained on every write.",
+      "check": "List the table's indexes and their usage in pg_stat_user_indexes.",
+      "fix": "Drop unused or duplicate indexes; combine overlapping ones into a single composite index."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers and DBAs read query plans weekly. Slow-query logs and monitoring flag the worst queries, an engineer runs EXPLAIN ANALYZE, adds or changes an index in a migration, and checks the plan again. Many incidents that look like \"the database is down\" are one query scanning a table that outgrew its index.",
+      "QA engineers and SDETs catch these before release by running performance tests with realistic data volumes, checking plans for the main queries, and watching for tests that only pass because the test database is tiny."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a database index and how does it make a query faster?",
+      "answer": "A separate sorted structure, usually a B-tree, that maps column values to row locations. The database can find matching rows in a few steps instead of reading the whole table."
+    },
+    {
+      "question": "Why might the database not use an index that exists?",
+      "answer": "The query wraps the column in a function or cast, the types differ, the condition matches a large share of rows so a scan is cheaper, the table is tiny, or statistics are out of date."
+    },
+    {
+      "question": "What is the downside of adding many indexes?",
+      "answer": "Every INSERT, UPDATE and DELETE must update each index, which slows writes, and each index uses disk space and memory."
+    },
+    {
+      "question": "Does column order matter in a composite index?",
+      "answer": "Yes. An index on (customer_id, created_at) helps queries filtering on customer_id, and on customer_id with created_at, but not queries on created_at alone."
+    },
+    {
+      "question": "What is the difference between EXPLAIN and EXPLAIN ANALYZE?",
+      "answer": "EXPLAIN shows the planned steps with estimated costs and rows without running the query. EXPLAIN ANALYZE runs it and shows actual rows and timings for each step."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "idx-seq",
+      "prompt": "Without an index, how does the database find WHERE customer_id = 42?",
+      "options": [
+        "It reads every row",
+        "It guesses a row",
+        "It asks the app",
+        "It reads one page"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A sequential scan reads every row and keeps those that match, so it slows down as the table grows."
+    },
+    {
+      "id": "idx-cast",
+      "prompt": "customer_id has an index. Which WHERE clause can use it?",
+      "options": [
+        "CAST(customer_id AS text) = '42'",
+        "customer_id + 0 = 42",
+        "customer_id = 42",
+        "customer_id = 42 OR note LIKE '%x%'"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The index stores customer_id values, so the condition must compare the bare column."
+    },
+    {
+      "id": "idx-big",
+      "prompt": "A query matches 95% of a table's rows. The column is indexed. What does the planner usually choose?",
+      "options": [
+        "Index scan",
+        "Sequential scan",
+        "An error",
+        "A new index"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Reading almost everything in order is cheaper than an index lookup for each of the matching rows."
+    },
+    {
+      "id": "idx-composite",
+      "prompt": "Which single index best serves WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 10?",
+      "options": [
+        "(created_at)",
+        "(created_at, customer_id)",
+        "(customer_id, created_at)",
+        "(total)"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Equality column first, then the sort column: the rows come out already in order, so the query reads ten and stops."
+    },
+    {
+      "id": "idx-cost",
+      "prompt": "A table has 8 indexes. What does each INSERT have to do?",
+      "options": [
+        "Write only the row itself",
+        "Rebuild all 8 indexes from scratch",
+        "Write the row and update 8 indexes",
+        "Lock the whole database first"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Every index must be kept in step with the table, so writes get slower with each index."
+    }
+  ],
+  "assignment": {
+    "task": "Measure a slow query, fix it with an index, and prove the fix with the plan.",
+    "steps": [
+      "In PostgreSQL, create an orders table and fill it with a million rows using generate_series (about 20 orders per customer).",
+      "Run EXPLAIN ANALYZE on SELECT * FROM orders WHERE customer_id = 42 and note the plan, rows removed and time.",
+      "Create an index on customer_id and run the same EXPLAIN ANALYZE again.",
+      "Try WHERE CAST(customer_id AS text) = '42' and WHERE customer_id > 0, and explain each plan.",
+      "Add a composite index for the latest 10 orders query and confirm the plan has no Sort step."
+    ],
+    "doneWhen": [
+      "You have before-and-after plans showing the change from Seq Scan to Index Scan and the time saved.",
+      "You can explain why the two rewritten queries did not use the index."
+    ]
+  },
+  "summary": [
+    "Without an index, the database reads every row; its cost grows with the table.",
+    "A B-tree index finds matching rows in a few steps; EXPLAIN ANALYZE shows whether it was used.",
+    "Indexes are skipped for tiny tables, queries matching most rows, and columns wrapped in expressions.",
+    "Every index slows writes, so index real query patterns and drop unused indexes."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Times are calculated from fixed costs per row.",
+      "reality": "Real costs depend on caching, disk speed, row width and how rows are laid out; the planner uses tunable cost settings and statistics, and can be wrong."
+    },
+    {
+      "simplified": "Only sequential scans and index scans are shown.",
+      "reality": "Databases also use bitmap scans, index-only scans, parallel scans and different join methods, and support other index types such as hash, GIN and BRIN."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL documentation: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Multicolumn Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+    },
+    {
+      "title": "Use The Index, Luke: SQL indexing and tuning",
+      "url": "https://use-the-index-luke.com/"
+    }
+  ],
+  "strings": {
+    "node.query": "Query",
+    "node.planner": "Query planner",
+    "node.table": "orders table",
+    "node.index": "Index on customer_id",
+    "node.result": "Result",
+    "state.scanning": "full scan",
+    "note.query": "WHERE customer_id = 42",
+    "note.planner": "choose a plan",
+    "note.estimate": "1M rows, ~20 match",
+    "note.seqPlan": "Seq Scan",
+    "note.idxPlan": "Index Scan",
+    "note.table": "1,000,000 rows",
+    "note.readAll": "reads 1,000,000 rows",
+    "note.read20": "reads 20 rows",
+    "note.index": "sorted B-tree",
+    "note.found": "42 → 20 row ids",
+    "note.result": "rows returned",
+    "note.rows20": "20 rows",
+    "note.explain": "Index Scan, 0.1 ms",
+    "note.insert": "INSERT 1 row",
+    "note.indexUpdated": "updated too",
+    "packet.sql": "SELECT",
+    "packet.seq": "read every row",
+    "packet.rows": "20 rows",
+    "packet.build": "CREATE INDEX",
+    "packet.lookup": "find 42",
+    "packet.rowIds": "20 row ids",
+    "packet.plan": "EXPLAIN",
+    "packet.update": "index entry",
+    "step.query": "The application sends SELECT * FROM orders WHERE customer_id = 42. Before running it, the query planner decides how.",
+    "step.estimate": "From the table's statistics, the planner estimates 1,000,000 rows, of which about 20 belong to customer 42, and compares the cost of each possible plan.",
+    "step.seq": "There is no index, so the only plan is a sequential scan: read all 1,000,000 rows and keep the 20 that match. Its cost grows with the table.",
+    "step.create": "CREATE INDEX idx_orders_customer ON orders (customer_id) builds a sorted B-tree of customer_id values, each pointing to its row.",
+    "step.lookup": "Now the planner estimates the index is far cheaper. It walks down the B-tree in a few steps and finds the 20 entries for 42.",
+    "step.fetch": "It fetches just those 20 rows from the table. Reading 20 rows instead of 1,000,000 takes a fraction of a millisecond.",
+    "step.explain": "EXPLAIN ANALYZE shows the chosen plan, Index Scan using idx_orders_customer, with the actual rows and time, so you can check instead of guessing.",
+    "step.writes": "The price: every INSERT, UPDATE or DELETE on orders now also updates the index. Each extra index adds work to every write.",
+    "why.query": "SQL says what you want; the planner decides how to get it.",
+    "why.estimate": "Plans are chosen by estimated cost, so statistics matter.",
+    "why.seq": "A full scan is why queries slow down as tables grow.",
+    "why.create": "An index is a separate, sorted copy of one or more columns.",
+    "why.lookup": "A B-tree lookup takes a few steps even for millions of rows.",
+    "why.fetch": "The work now depends on the rows you want, not the table size.",
+    "why.explain": "Always confirm a fix with the plan.",
+    "why.writes": "Indexes speed up reads and slow down writes.",
+    "exp.rows": "Rows in orders",
+    "exp.rowsUnit": "rows",
+    "exp.index": "Index",
+    "exp.index.none": "none",
+    "exp.index.customer": "(customer_id)",
+    "exp.index.customerDate": "(customer_id, created_at)",
+    "exp.query": "Query",
+    "exp.query.eq": "WHERE customer_id = 42",
+    "exp.query.top": "WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 10",
+    "exp.query.big": "WHERE customer_id > 0 (almost every row)",
+    "exp.m.plan": "Plan chosen",
+    "exp.m.read": "Rows read",
+    "exp.m.returned": "Rows returned",
+    "exp.m.ms": "Estimated time (ms)",
+    "exp.plan.seq": "Seq Scan",
+    "exp.plan.idx": "Index Scan",
+    "exp.plan.idxSort": "Index Scan, then Sort",
+    "exp.plan.idxOrdered": "Index Scan (already in order)",
+    "exp.status.seq": "Sequential scan: with no index, every row is read. Grow the table and watch the time grow with it.",
+    "exp.status.seqChosen": "The index exists but the planner chose a sequential scan, correctly: the table is small or the query wants most of it, so reading in order is cheaper.",
+    "exp.status.idx": "Index scan: only the matching rows are read, so the time hardly changes as the table grows.",
+    "exp.status.idxSort": "The index finds the customer's rows, then they are sorted by date. Fine for 20 rows; a composite index would avoid the sort.",
+    "exp.status.idxOrdered": "The composite index returns the rows already in date order, so the database reads ten entries and stops. No sort step.",
+    "break.where": "WHERE clause",
+    "break.where.plain": "customer_id = 42",
+    "break.where.cast": "CAST(customer_id AS text) = '42'",
+    "break.where.func": "customer_id + 0 = 42",
+    "break.where.or": "customer_id = 42 OR note LIKE '%refund%'",
+    "break.indexes": "Indexes on orders",
+    "break.m.plan": "Plan chosen",
+    "break.m.read": "Rows read",
+    "break.m.ms": "Estimated time (ms)",
+    "break.m.writes": "Structures written per INSERT",
+    "break.status.cast": "Seq Scan: the index holds numbers, not text, so a condition on CAST(customer_id AS text) cannot use it. Compare the bare column with a number instead.",
+    "break.status.func": "Seq Scan: customer_id + 0 is a computed value the index does not store. Any expression around the column hides it from the index.",
+    "break.status.or": "Seq Scan: note has no index, so rows matching the OR's second half can only be found by reading everything.",
+    "break.status.fine": "Index Scan: the bare column matches the index, and {n} indexes keep writes reasonable.",
+    "break.status.manyIndexes": "Reads are fast, but every INSERT now updates the table and {n} indexes. Check pg_stat_user_indexes and drop the ones no query uses.",
+    "b.intro": "An index works like a library catalogue: look something up quickly instead of searching every shelf.",
+    "b.node.you": "You",
+    "b.node.catalogue": "Catalogue",
+    "b.node.shelves": "Shelves",
+    "b.n1": "looking for books",
+    "b.n2": "sorted by author",
+    "b.n3": "thousands of books",
+    "b.n4": "all books by one author",
+    "b.n5": "checking every spine",
+    "b.n6": "author → shelf 12",
+    "b.n7": "go straight to shelf 12",
+    "b.n8": "update for each new book",
+    "b.s1": "searching all",
+    "b.p1": "walk every shelf",
+    "b.p2": "look up the author",
+    "b.p3": "shelf 12",
+    "b.step.0": "You want every book by one author in a big library.",
+    "b.step.1": "With no catalogue, you walk every shelf and check every book. The bigger the library, the longer it takes.",
+    "b.step.2": "The library builds a catalogue: author names in alphabetical order, each saying which shelf to go to.",
+    "b.step.3": "Now you look up the author in seconds and walk straight to the right shelf.",
+    "b.step.4": "The catalogue is not free: every new book must be added to it, and it cannot answer questions it is not sorted for.",
+    "b.why.0": "This is a query with a WHERE condition.",
+    "b.why.1": "Checking every shelf is a sequential scan.",
+    "b.why.2": "The catalogue is an index.",
+    "b.why.3": "Looking it up first is an index scan.",
+    "b.why.4": "Indexes slow down writes and only help matching queries."
+  }
+}

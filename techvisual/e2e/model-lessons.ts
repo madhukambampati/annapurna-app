@@ -13,6 +13,18 @@ import * as sqlTablesJoins from '../src/lessons/sql-tables-joins/sim';
 import { beginner as sqlTablesJoinsBeginner } from '../src/lessons/sql-tables-joins/beginner';
 import { diagram as sqlTablesJoinsDiagram } from '../src/lessons/sql-tables-joins/diagram';
 import sqlTablesJoinsEn from '../content/sql-tables-joins/en.json' with { type: 'json' };
+import * as linuxUsersPermissions from '../src/lessons/linux-users-permissions/sim';
+import { beginner as linuxUsersPermissionsBeginner } from '../src/lessons/linux-users-permissions/beginner';
+import { diagram as linuxUsersPermissionsDiagram } from '../src/lessons/linux-users-permissions/diagram';
+import linuxUsersPermissionsEn from '../content/linux-users-permissions/en.json' with { type: 'json' };
+import * as gitBranchesMerging from '../src/lessons/git-branches-merging/sim';
+import { beginner as gitBranchesMergingBeginner } from '../src/lessons/git-branches-merging/beginner';
+import { diagram as gitBranchesMergingDiagram } from '../src/lessons/git-branches-merging/diagram';
+import gitBranchesMergingEn from '../content/git-branches-merging/en.json' with { type: 'json' };
+import * as sqlIndexesQueryPlans from '../src/lessons/sql-indexes-query-plans/sim';
+import { beginner as sqlIndexesQueryPlansBeginner } from '../src/lessons/sql-indexes-query-plans/beginner';
+import { diagram as sqlIndexesQueryPlansDiagram } from '../src/lessons/sql-indexes-query-plans/diagram';
+import sqlIndexesQueryPlansEn from '../content/sql-indexes-query-plans/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -141,4 +153,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'linux-filesystem-paths', content: linuxFilesystemPathsEn, diagram: linuxFilesystemPathsDiagram, beginner: linuxFilesystemPathsBeginner, panels: [linuxFilesystemPaths.EXPERIMENT, linuxFilesystemPaths.BREAK_IT] },
   { id: 'git-commits-history', content: gitCommitsHistoryEn, diagram: gitCommitsHistoryDiagram, beginner: gitCommitsHistoryBeginner, panels: [gitCommitsHistory.EXPERIMENT, gitCommitsHistory.BREAK_IT] },
   { id: 'sql-tables-joins', content: sqlTablesJoinsEn, diagram: sqlTablesJoinsDiagram, beginner: sqlTablesJoinsBeginner, panels: [sqlTablesJoins.EXPERIMENT, sqlTablesJoins.BREAK_IT] },
+  { id: 'linux-users-permissions', content: linuxUsersPermissionsEn, diagram: linuxUsersPermissionsDiagram, beginner: linuxUsersPermissionsBeginner, panels: [linuxUsersPermissions.EXPERIMENT, linuxUsersPermissions.BREAK_IT] },
+  { id: 'git-branches-merging', content: gitBranchesMergingEn, diagram: gitBranchesMergingDiagram, beginner: gitBranchesMergingBeginner, panels: [gitBranchesMerging.EXPERIMENT, gitBranchesMerging.BREAK_IT] },
+  { id: 'sql-indexes-query-plans', content: sqlIndexesQueryPlansEn, diagram: sqlIndexesQueryPlansDiagram, beginner: sqlIndexesQueryPlansBeginner, panels: [sqlIndexesQueryPlans.EXPERIMENT, sqlIndexesQueryPlans.BREAK_IT] },
 ];

@@ -34,6 +34,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [SQLite documentation: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
 - [PostgreSQL documentation: Comparison Functions and Operators (IS NULL)](https://www.postgresql.org/docs/current/functions-comparison.html)
 
+### Linux users, groups and permissions (reviewed 2026-12-08)
+
+- [chmod(1) manual page](https://man7.org/linux/man-pages/man1/chmod.1.html)
+- [path_resolution(7): how the kernel checks permissions](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
+- [credentials(7): users, groups and process ids](https://man7.org/linux/man-pages/man7/credentials.7.html)
+- [Ubuntu documentation: File permissions](https://help.ubuntu.com/community/FilePermissions)
+
+### Git branches and merging (reviewed 2026-12-08)
+
+- [Pro Git: Branches in a Nutshell](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
+- [Pro Git: Basic Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)
+- [git-merge documentation](https://git-scm.com/docs/git-merge)
+- [GitHub Docs: Resolving a merge conflict using the command line](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line)
+
+### SQL indexes and query plans (reviewed 2026-12-08)
+
+- [PostgreSQL documentation: Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
+- [PostgreSQL documentation: Indexes](https://www.postgresql.org/docs/current/indexes.html)
+- [PostgreSQL documentation: Multicolumn Indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+- [Use The Index, Luke: SQL indexing and tuning](https://use-the-index-luke.com/)
+
 ### Classes, objects and OOP (reviewed 2026-12-06)
 
 - [The Java Tutorials: Classes and Objects](https://docs.oracle.com/javase/tutorial/java/javaOO/index.html)

@@ -1,0 +1,364 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Linux users, groups and permissions",
+  "metaDescription": "How Linux decides who may read, write or run a file: users, groups, the rwx bits for owner, group and others, chmod, chown, and what sudo really changes.",
+  "objectives": [
+    "Read the permission string in ls -l output and say what the owner, the group and everyone else may do.",
+    "Explain how Linux picks one class (owner, group or others) and checks only that class's bits.",
+    "Change permissions with chmod (symbolic and octal) and ownership with chown, choosing the least access that works.",
+    "Fix a \"Permission denied\" error safely instead of reaching for chmod 777 or sudo."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A Linux server is shared by many users and programs: people who log in, the web server, the database, the CI agent. Each must be able to touch its own files and nothing it should not, or one mistake or one compromised program could read everyone's secrets or delete the system.",
+      "Linux solves this with a small, strict rule on every file. When the rule says no, you get \"Permission denied\", and the tempting fixes (chmod 777, or putting sudo in front) usually make things worse. Understanding the rule makes the right fix obvious."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Picture a filing cabinet in an office with a sign on it: \"Asha: read and change. QA team: read only. Everyone else: no access.\" A guard checks your badge and reads only the line of the sign that applies to you, starting from the top.",
+      "If you are Asha, the first line decides. If you are on the QA team, the second line decides, even if the third line would have been more generous. The building manager has a master key, which is exactly why it should be used rarely."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Every process runs as a user, identified by a number (uid), and belongs to one or more groups (gids). The id command shows yours, for example uid=1001(ben) groups=1001(ben),1002(qa). Every file has an owner user, an owner group and nine permission bits: read (r), write (w) and execute (x) for the owner, for the group and for others. ls -l shows them as -rw-r----- asha qa report.txt.",
+      "When a process opens a file, the kernel picks exactly one class. If the process's user owns the file, the owner bits apply. Otherwise, if one of its groups is the file's group, the group bits apply. Otherwise the others bits apply. Only that class is checked, so a group member can be denied something that others are allowed. On a directory, r lets you list names, w lets you create and delete files in it, and x lets you enter it and reach files inside.",
+      "chmod changes the bits. Symbolic form adds or removes bits: chmod g+w report.txt, chmod u+x deploy.sh, chmod o-r notes.txt. Octal form sets all nine at once, one digit per class, where r=4, w=2 and x=1: 640 is rw-r-----, 755 is rwxr-xr-x. chown changes the owner and group (sudo chown asha:qa report.txt). New files get their bits from the program's request minus the umask, commonly 022, which is why new files are usually 644 and new directories 755.",
+      "root (uid 0) skips read and write checks entirely, and may execute a file only if at least one x bit is set. sudo runs one command as root, after checking that you are allowed to in /etc/sudoers. That power is why it is not a fix for \"Permission denied\": it hides the real problem, creates files that ordinary users then cannot change, and turns any bug in the command into a system-wide one. Give each user and service the least access it needs, usually through a shared group."
+    ]
+  },
+  "experiment": {
+    "intro": "report.txt is owned by asha, with group qa. ben is in the qa group; chen is not. Pick the file's mode, a user and an action, and see which class Linux checks and whether it allows it."
+  },
+  "breakIt": {
+    "intro": "Asha wrote deploy.sh (mode 644, owner asha, group qa) and ./deploy.sh fails with \"Permission denied\". Try the fixes people reach for and see what each one really does, including whether teammates can run it and whether anyone can now edit it."
+  },
+  "config": {
+    "intro": "The commands you use to inspect and change users, groups and permissions.",
+    "examples": [
+      {
+        "title": "Who am I, and who may use this file?",
+        "language": "bash",
+        "code": "id                        # uid=1001(ben) gid=1001(ben) groups=1001(ben),1002(qa)\nls -l report.txt          # -rw-r----- 1 asha qa 812 Dec  8 10:02 report.txt\nstat -c '%A %a %U:%G' report.txt   # -rw-r----- 640 asha:qa\nnamei -l /srv/app/report.txt       # permissions of every directory on the way",
+        "explanation": "Compare your user and groups from id with the owner, group and bits of the file. namei -l is useful when a directory higher up is missing its x bit."
+      },
+      {
+        "title": "Granting just enough access",
+        "language": "bash",
+        "code": "chmod g+w report.txt               # let the qa group edit it (now 660)\nchmod 750 deploy.sh                # owner rwx, group r-x, others nothing\nsudo chown asha:qa deploy.sh       # set owner and group\nsudo usermod -aG qa chen           # add chen to qa (takes effect at next login)\nchmod -R g+rX shared/              # X: execute only on directories and already-executable files",
+        "explanation": "Prefer adding people to a group and granting the group access over opening a file to everyone. usermod -aG appends; without -a it replaces the user's groups."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running chmod 777 to make an error go away.",
+      "fix": "Work out who needs which access and grant that, usually 750 or 640 plus the right group. 777 lets any user or compromised service change the file."
+    },
+    {
+      "mistake": "Putting sudo in front of a command that says \"Permission denied\".",
+      "fix": "Find which permission is missing (ls -l, id, namei -l) and fix it. sudo hides the cause and leaves root-owned files behind."
+    },
+    {
+      "mistake": "Expecting a new group membership to work immediately.",
+      "fix": "Group membership is read at login. Log out and in again, or start a new shell with newgrp qa, then check with id."
+    },
+    {
+      "mistake": "Fixing the file but not the directories above it.",
+      "fix": "Every directory on the path needs x for you to reach the file. Check the whole path with namei -l."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "bash: ./deploy.sh: Permission denied",
+      "cause": "The script has no execute bit for your class, or the filesystem is mounted noexec.",
+      "check": "ls -l deploy.sh and look for x in your class; mount | grep noexec for the filesystem.",
+      "fix": "chmod u+x deploy.sh (or 750 for a shared group), or run it with bash deploy.sh, which needs only read permission."
+    },
+    {
+      "symptom": "A teammate in the right group still gets \"Permission denied\".",
+      "cause": "They were added to the group after logging in, or the group bits lack the permission, or a parent directory blocks them.",
+      "check": "Run id as that user, ls -l the file and namei -l the full path.",
+      "fix": "Log in again, chmod g+r (or g+w) the file, and give the group x on each directory on the way."
+    },
+    {
+      "symptom": "After running a command with sudo, you can no longer edit files it created.",
+      "cause": "Files created by root are owned by root.",
+      "check": "ls -l shows root as the owner.",
+      "fix": "sudo chown -R you:yourgroup on those files, and run the command without sudo next time."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "On real servers, each service runs as its own user (www-data, postgres, a dedicated app user) so that a bug in one cannot read another's data. Engineers get access through groups and sudo rules, not shared root passwords, and security reviews flag world-writable files and private keys that others can read; ssh refuses to use a key whose mode is too open.",
+      "In containers and CI, permission problems are a daily cause of failed builds: a volume owned by root that the app user cannot write to, a script checked in without its execute bit, a cache directory created by sudo. QA engineers and SDETs who can read ls -l and id fix these in minutes instead of hours."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does -rwxr-x--- mean on a file?",
+      "answer": "It is a regular file. The owner may read, write and execute it, members of its group may read and execute it, and everyone else has no access. In octal that is 750."
+    },
+    {
+      "question": "If you are in the file's group, and the others bits allow reading but the group bits do not, can you read it?",
+      "answer": "No. Linux picks one class, owner then group then others, and checks only that class. As a group member, only the group bits apply."
+    },
+    {
+      "question": "What do read, write and execute mean on a directory?",
+      "answer": "Read lists the names inside, write lets you create, rename and delete entries, and execute lets you enter the directory and access files in it by name."
+    },
+    {
+      "question": "Why is chmod 777 a bad fix?",
+      "answer": "It gives every user and every service write access, so any compromised account can change the file. For a script, that means anyone can make it run their own commands."
+    },
+    {
+      "question": "What is the difference between su and sudo?",
+      "answer": "su switches to another user (by default root) and needs that user's password. sudo runs one command as another user after checking the sudoers rules and your own password, and logs it."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "perm-read-ls",
+      "prompt": "ls -l shows -rw-r----- asha qa report.txt. What may members of group qa do?",
+      "options": [
+        "Read and write it",
+        "Read it only",
+        "Nothing at all",
+        "Read and execute it"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The middle three characters, r--, are the group's bits: read only."
+    },
+    {
+      "id": "perm-octal",
+      "prompt": "Which octal mode gives the owner rwx, the group r-x and others nothing?",
+      "options": [
+        "755",
+        "700",
+        "750",
+        "640"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "7 = 4+2+1 (rwx), 5 = 4+1 (r-x), 0 = nothing."
+    },
+    {
+      "id": "perm-class-order",
+      "prompt": "A file is mode 604, group qa. Ben is in qa. Can Ben read it?",
+      "options": [
+        "No, only the group bits apply",
+        "Yes, others may read it",
+        "Yes, groups get read access",
+        "Only after he logs in again"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Linux checks only the first matching class. Ben matches the group, whose bits are 0, so he is denied."
+    },
+    {
+      "id": "perm-sudo-exec",
+      "prompt": "deploy.sh is mode 644. What does sudo ./deploy.sh do?",
+      "options": [
+        "Runs it as root",
+        "Fails: no x bit is set",
+        "Runs it as Asha",
+        "Makes it executable"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "root skips read and write checks but can only execute a file that has at least one x bit."
+    },
+    {
+      "id": "perm-best-fix",
+      "prompt": "Your team (group qa) needs to run deploy.sh, and nobody else should touch it. Which command fits best?",
+      "options": [
+        "chmod 777 deploy.sh",
+        "sudo ./deploy.sh",
+        "chmod 750 deploy.sh",
+        "chmod o+x deploy.sh"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "750 gives the owner full access, the group read and execute, and others nothing."
+    }
+  ],
+  "assignment": {
+    "task": "Set up a shared folder for a small team with the least access that works.",
+    "steps": [
+      "Create a group qa and two users, or use your own user and one test user (sudo groupadd qa, sudo useradd -m tester).",
+      "Create /srv/qa-shared, set its group to qa and its mode to 2770 so new files inherit the group.",
+      "Create report.txt as one user and check with ls -l, then make it readable and writable by the group with chmod.",
+      "Log in as the other user and confirm with id that they are in qa, then read and edit the file.",
+      "Create deploy.sh without the execute bit, reproduce \"Permission denied\", and fix it with chmod 750."
+    ],
+    "doneWhen": [
+      "Both users can edit report.txt and run deploy.sh, and a third user cannot see either.",
+      "You can explain each permission you set and why none of them is 777."
+    ]
+  },
+  "summary": [
+    "Every file has an owner, a group and rwx bits for owner, group and others.",
+    "Linux checks only one class: owner if you own it, group if you are in its group, otherwise others.",
+    "chmod changes bits (u+x, 750); chown changes owner and group.",
+    "root bypasses read and write checks; sudo and chmod 777 are not fixes for Permission denied."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Permissions are only the nine rwx bits.",
+      "reality": "There are also setuid, setgid and sticky bits, POSIX ACLs (getfacl, setfacl), capabilities, and security modules such as SELinux and AppArmor that can deny access the bits allow."
+    },
+    {
+      "simplified": "root can do anything.",
+      "reality": "root bypasses permission bits through capabilities, which containers usually drop, and SELinux, read-only mounts and immutable files can still stop it."
+    }
+  ],
+  "references": [
+    {
+      "title": "chmod(1) manual page",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+    },
+    {
+      "title": "path_resolution(7): how the kernel checks permissions",
+      "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+    },
+    {
+      "title": "credentials(7): users, groups and process ids",
+      "url": "https://man7.org/linux/man-pages/man7/credentials.7.html"
+    },
+    {
+      "title": "Ubuntu documentation: File permissions",
+      "url": "https://help.ubuntu.com/community/FilePermissions"
+    }
+  ],
+  "strings": {
+    "node.asha": "asha (owner)",
+    "node.ben": "ben (group qa)",
+    "node.chen": "chen (others)",
+    "node.kernel": "Kernel permission check",
+    "node.file": "report.txt",
+    "state.changed": "mode changed",
+    "note.asha": "uid 1000, groups asha qa",
+    "note.ben": "uid 1001, groups ben qa",
+    "note.chen": "uid 1002, groups chen",
+    "note.kernel": "owner? group? others?",
+    "note.mode640": "-rw-r----- asha qa (640)",
+    "note.mode660": "-rw-rw---- asha qa (660)",
+    "note.ownerBits": "owner class: rw-",
+    "note.groupBits": "group class: r--",
+    "note.groupBits2": "group class: rw-",
+    "note.otherBits": "others class: ---",
+    "note.root": "uid 0: read/write checks skipped",
+    "packet.write": "write",
+    "packet.read": "read",
+    "packet.allowed": "allowed",
+    "packet.denied": "Permission denied",
+    "packet.chmod": "chmod g+w",
+    "packet.sudo": "sudo",
+    "step.users": "Three users share the server. Each process runs as a user (a uid) with a list of groups. asha and ben are both in the qa group; chen is not.",
+    "step.file": "report.txt has an owner (asha), a group (qa) and nine bits: rw- for the owner, r-- for the group, --- for others. ls -l shows them as -rw-r-----, octal 640.",
+    "step.owner": "asha opens the file for writing. She owns it, so the kernel checks only the owner bits, rw-. Write is allowed.",
+    "step.group": "ben tries to write. He does not own the file but is in qa, so the kernel checks the group bits, r--. No w bit: Permission denied.",
+    "step.others": "chen tries to read. He is neither the owner nor in qa, so the others bits apply: ---. Permission denied, even for reading.",
+    "step.chmod": "As the owner, asha runs chmod g+w report.txt. The group bits become rw- and the mode becomes 660. Only the owner (or root) may change a file's mode.",
+    "step.groupAgain": "ben tries again. The group bits now include w, so the write is allowed. chen is still denied: the others bits did not change.",
+    "step.root": "A command run with sudo runs as root, uid 0, and the kernel skips read and write checks. That is powerful and dangerous, so it is used rarely and logged.",
+    "why.users": "Permissions are always about which user and which groups a process runs as.",
+    "why.file": "The mode string is the whole rule for this file.",
+    "why.owner": "The owner class is checked first.",
+    "why.group": "Group members get exactly the group bits, no more.",
+    "why.others": "Everyone else falls into others.",
+    "why.chmod": "Grant access to a group rather than to everyone.",
+    "why.groupAgain": "A small, targeted change fixed the problem without opening the file to others.",
+    "why.root": "Least privilege: use root only when nothing else will do.",
+    "exp.mode": "File mode",
+    "exp.mode.640": "640  -rw-r-----",
+    "exp.mode.644": "644  -rw-r--r--",
+    "exp.mode.600": "600  -rw-------",
+    "exp.mode.660": "660  -rw-rw----",
+    "exp.mode.604": "604  -rw----r--",
+    "exp.mode.755": "755  -rwxr-xr-x",
+    "exp.who": "User",
+    "exp.who.asha": "asha (owner)",
+    "exp.who.ben": "ben (in group qa)",
+    "exp.who.chen": "chen (not in qa)",
+    "exp.who.root": "root (via sudo)",
+    "exp.action": "Tries to",
+    "exp.action.r": "read it (cat)",
+    "exp.action.w": "write it (edit)",
+    "exp.action.x": "execute it (./report.txt)",
+    "exp.m.ls": "ls -l shows",
+    "exp.m.class": "Class the kernel checks",
+    "exp.m.result": "Result",
+    "exp.cls.owner": "owner (first three bits)",
+    "exp.cls.group": "group (middle three bits)",
+    "exp.cls.others": "others (last three bits)",
+    "exp.cls.root": "none: root skips read/write checks",
+    "exp.ok": "allowed",
+    "exp.denied": "Permission denied",
+    "exp.status.allowed": "Allowed: the bits for this class are {bits}, which include this action.",
+    "exp.status.denied": "Permission denied: the bits for this class are {bits}, which do not include this action.",
+    "exp.status.shadowed": "Permission denied, even though others are allowed. This user matched an earlier class ({bits}), and Linux checks only that one.",
+    "exp.status.root": "Allowed: root skips read and write checks, and can execute because at least one x bit is set.",
+    "exp.status.rootNoExec": "Denied even for root: a file with no x bit at all cannot be executed by anyone.",
+    "break.fix": "Fix you try",
+    "break.fix.none": "nothing yet (mode 644)",
+    "break.fix.sudo": "sudo ./deploy.sh",
+    "break.fix.chmod777": "chmod 777 deploy.sh",
+    "break.fix.chmodUx": "chmod u+x deploy.sh",
+    "break.fix.chmod750": "chmod 750 deploy.sh",
+    "break.fix.bash": "bash deploy.sh",
+    "break.team": "ben (group qa) also needs to run it",
+    "break.m.mode": "Mode afterwards",
+    "break.m.asha": "Asha can run it",
+    "break.m.ben": "Ben can run it",
+    "break.m.edit": "Anyone on the server can edit it",
+    "break.yes": "yes",
+    "break.no": "no",
+    "break.status.denied": "Still Permission denied: nobody has the execute bit.",
+    "break.status.sudoFails": "Still fails: root skips read and write checks, but cannot execute a file with no x bit at all. sudo was never the fix.",
+    "break.status.unsafe": "It runs, but every user and service on the server can now rewrite the script, and the next person to run it runs their code. Never fix with 777.",
+    "break.status.teamBlocked": "Asha can run it, but ben cannot: u+x added the bit for the owner only. Give the group x too, for example with chmod 750.",
+    "break.status.bash": "It runs: bash reads the file as input, which needs only read permission. Fine for a one-off, but give the script x if it is meant to be run directly.",
+    "break.status.good": "Fixed with the least access that works: the people who should run it can, and nobody else can change it.",
+    "b.intro": "Linux puts a sign on every file saying who may look at it, change it or use it, and checks it every time.",
+    "b.node.person": "Person with a badge",
+    "b.node.guard": "Guard",
+    "b.node.cabinet": "Filing cabinet",
+    "b.n1": "waiting",
+    "b.n2": "reads the sign",
+    "b.n3": "Asha: read, change · QA team: read · others: none",
+    "b.n4": "Asha",
+    "b.n5": "line 1 applies",
+    "b.n6": "Ben, QA team",
+    "b.n7": "line 2: read only",
+    "b.n8": "a visitor",
+    "b.n9": "line 3: no access",
+    "b.n10": "QA team: read, change",
+    "b.s1": "sign updated",
+    "b.p1": "badge",
+    "b.p2": "opens",
+    "b.p3": "wants to change",
+    "b.p4": "not allowed",
+    "b.step.0": "The cabinet has a sign with three lines: one for its owner, Asha, one for the QA team, and one for everyone else.",
+    "b.step.1": "Asha shows her badge. The guard sees she is the owner, reads only the first line, and lets her read and change the files.",
+    "b.step.2": "Ben is on the QA team and wants to change a file. The guard reads the team line: read only. Ben may look but not change.",
+    "b.step.3": "A visitor is neither Asha nor on the team, so the last line applies: no access at all.",
+    "b.step.4": "Asha decides the team should be able to edit too, and updates the team line. She does not open the cabinet to everyone.",
+    "b.why.0": "In Linux, the sign is the file's permissions: owner, group, others.",
+    "b.why.1": "The owner's line is checked first.",
+    "b.why.2": "Team members get exactly the team line.",
+    "b.why.3": "Everyone else is \"others\".",
+    "b.why.4": "chmod changes the sign; give access only to those who need it."
+  }
+}

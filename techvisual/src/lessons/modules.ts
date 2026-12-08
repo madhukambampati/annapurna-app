@@ -42,5 +42,8 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'variables-types-memory': lazy(() => import('./variables-types-memory/Lesson')),
   'linux-filesystem-paths': lazy(() => import('./linux-filesystem-paths/Lesson')),
   'git-commits-history': lazy(() => import('./git-commits-history/Lesson')),
+  'linux-users-permissions': lazy(() => import('./linux-users-permissions/Lesson')),
+  'git-branches-merging': lazy(() => import('./git-branches-merging/Lesson')),
+  'sql-indexes-query-plans': lazy(() => import('./sql-indexes-query-plans/Lesson')),
   'sql-tables-joins': lazy(() => import('./sql-tables-joins/Lesson')),
 };

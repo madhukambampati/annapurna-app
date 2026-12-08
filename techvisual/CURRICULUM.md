@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **38**. Planned lessons (not built, shown as "Planned" on the site): **58**. Labs: **6** published, **0** planned.
+Published lessons: **41**. Planned lessons (not built, shown as "Planned" on the site): **55**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -37,8 +37,9 @@ The operating system behind most servers and containers: files, permissions, pro
 Published:
 
 - [Linux filesystem and paths](/learn/linux/filesystem-and-paths) — beginner, 20 min
+- [Linux users, groups and permissions](/learn/linux/users-groups-and-permissions) — beginner, 25 min
 
-Planned: Users, groups and permissions (beginner); Processes and signals (beginner); Services and system logs (intermediate); CPU, memory and disk troubleshooting (intermediate).
+Planned: Processes and signals (beginner); Services and system logs (intermediate); CPU, memory and disk troubleshooting (intermediate).
 
 ### Git & source control (`/learn/git`)
 
@@ -47,8 +48,9 @@ How teams track changes, branch, merge and review code without overwriting each 
 Published:
 
 - [Git commits and history](/learn/git/commits-and-history) — beginner, 25 min
+- [Git branches and merging](/learn/git/branches-and-merging) — beginner, 25 min
 
-Planned: Branches and merging (beginner); Rebase, cherry-pick and revert (intermediate); Merge conflicts (intermediate); Pull request workflows (beginner).
+Planned: Rebase, cherry-pick and revert (intermediate); Merge conflicts (intermediate); Pull request workflows (beginner).
 
 ## Software engineering & testing
 
@@ -156,8 +158,9 @@ Store and query data reliably: tables, indexes, transactions, replication and th
 Published:
 
 - [SQL tables, keys and joins](/learn/databases/tables-keys-and-joins) — beginner, 25 min
+- [SQL indexes and query plans](/learn/databases/indexes-and-query-plans) — intermediate, 25 min
 
-Planned: Indexes and query plans (intermediate); Transactions and ACID (intermediate); Locks and deadlocks (advanced); Replication and sharding (advanced).
+Planned: Transactions and ACID (intermediate); Locks and deadlocks (advanced); Replication and sharding (advanced).
 
 ### Apache Kafka & streaming (`/learn/kafka`)
 

@@ -1,0 +1,346 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Git branches and merging",
+  "metaDescription": "What a Git branch really is, how to work on one without disturbing main, the difference between a fast-forward and a merge commit, and why merge conflicts happen.",
+  "objectives": [
+    "Explain that a branch is a movable pointer to a commit, and create and switch branches with git switch.",
+    "Predict whether git merge will fast-forward or create a merge commit with two parents.",
+    "Explain how a three-way merge decides each change, and when it stops with a conflict.",
+    "Resolve a simple merge conflict and finish the merge."
+  ],
+  "problem": {
+    "paragraphs": [
+      "On a team, many changes are in progress at once: a new feature, a bug fix, an experiment that may be thrown away. If everyone committed straight to one line of history, half-finished work would break the build for everybody, and nobody could ship a fix without also shipping everyone else's unfinished code.",
+      "Branches let each piece of work grow separately and join main only when it is ready. Merging brings it back. Most of the confusion around Git, and most merge conflicts, come from not knowing what a branch actually is."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a shared recipe book. To try a new version of a recipe, you copy the page into your own draft notebook and experiment there, without disturbing anyone who cooks from the book.",
+      "When your version works, you copy the changes back into the book. If someone else changed a different part of the same recipe meanwhile, both changes fit. If they changed the very same line, say the oven temperature, to something different, someone has to decide which is right."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A branch is a name that points to one commit, stored as a tiny file in .git. git switch -c feature creates the name feature pointing at the current commit and makes it your current branch (HEAD points to it). Nothing is copied. Each new commit you make moves the current branch forward, while main stays where it was. git branch lists branches; git log --oneline --graph --all draws them.",
+      "git merge feature, run while on main, brings feature's commits into main. If main has not moved since feature was created, Git simply moves main forward to feature's latest commit: a fast-forward, with no new commit. If both branches have new commits, Git creates a merge commit with two parents, one from each branch, that combines both. git merge --no-ff always creates a merge commit, which some teams prefer so the history shows where a feature began and ended.",
+      "To combine changes, Git does a three-way merge. It finds the merge base, the last commit both branches share, and compares each side with it. A change made on only one side is taken. The same change made on both sides is fine. When both sides changed the same lines in different ways, Git cannot choose, so it stops and marks the file with a conflict.",
+      "In a conflict, the file contains both versions between <<<<<<<, ======= and >>>>>>> markers, and git status lists it as unmerged. You edit the file to the correct result, remove the markers, git add it and run git commit to finish, or git merge --abort to go back. After merging, delete the branch with git branch -d feature: the commits stay in main's history. Small, short-lived branches that merge often have fewer and smaller conflicts."
+    ]
+  },
+  "experiment": {
+    "intro": "You branched feature from main. Choose how many commits were made on feature and on main since then, and see what git merge feature does on main."
+  },
+  "breakIt": {
+    "intro": "config.yml starts with timeout: 20 and retries: 3. Change one line on main and one on feature, then merge, and see which combinations merge cleanly and which stop with a conflict."
+  },
+  "config": {
+    "intro": "The everyday branch and merge commands.",
+    "examples": [
+      {
+        "title": "Work on a branch and merge it",
+        "language": "bash",
+        "code": "git switch -c feature/login-timeout   # create the branch and switch to it\n# ... edit, git add, git commit ...\ngit log --oneline --graph --all        # see where main and the branch point\n\ngit switch main\ngit pull                               # get teammates' latest commits\ngit merge feature/login-timeout        # fast-forward or merge commit\ngit branch -d feature/login-timeout    # delete the name; the commits stay",
+        "explanation": "git switch -c creates and switches in one step (older guides use git checkout -b). git branch -d refuses to delete a branch whose commits are not merged yet."
+      },
+      {
+        "title": "Resolving a conflict",
+        "language": "text",
+        "code": "$ git merge feature\nAuto-merging config.yml\nCONFLICT (content): Merge conflict in config.yml\n\n# config.yml now contains:\n<<<<<<< HEAD\ntimeout: 10\n=======\ntimeout: 30\n>>>>>>> feature\n\n# edit it to the right value, remove the markers, then:\n$ git add config.yml\n$ git commit                    # finishes the merge\n# or: git merge --abort         # go back to before the merge",
+        "explanation": "HEAD is your current branch's version, the lower part is the branch being merged. Decide with the people involved; do not just pick one side to make the markers go away."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Thinking a branch is a copy of the project.",
+      "fix": "A branch is only a pointer to a commit. Creating one is instant and costs nothing, so make one for every piece of work."
+    },
+    {
+      "mistake": "Keeping a branch open for weeks without merging main into it.",
+      "fix": "Merge often, and bring main into your branch regularly so conflicts stay small."
+    },
+    {
+      "mistake": "Committing files that still contain <<<<<<< conflict markers.",
+      "fix": "Search for the markers before git add, and run the tests after resolving."
+    },
+    {
+      "mistake": "Resolving every conflict by taking your own side.",
+      "fix": "Read both changes; the right result often combines them. Ask the author of the other change if unsure."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Automatic merge failed; fix conflicts and then commit the result.",
+      "cause": "Both branches changed the same lines in different ways since their merge base.",
+      "check": "git status lists the unmerged files; git diff shows the conflict.",
+      "fix": "Edit each file to the correct content, remove the markers, git add the files and git commit; or git merge --abort."
+    },
+    {
+      "symptom": "error: The branch 'feature' is not fully merged.",
+      "cause": "git branch -d protects branches whose commits are not in the current branch yet.",
+      "check": "git log main..feature lists the commits that would be lost.",
+      "fix": "Merge the branch first, or use git branch -D only if you really want to throw those commits away."
+    },
+    {
+      "symptom": "Your commits seem to be missing after switching branches.",
+      "cause": "They are on the other branch; each branch shows only its own history.",
+      "check": "git log --oneline --graph --all shows every branch.",
+      "fix": "Switch back to the branch that has them, or merge it."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Most teams use short-lived feature branches: each change gets its own branch, is reviewed in a pull request, passes CI and is merged into main, often several times a day. Branch protection rules stop anyone from pushing directly to main or merging without review and green tests.",
+      "QA engineers and SDETs review test changes on the same branches, run the suite against a branch before it merges, and are often first to notice a bad merge, for example a test that passed on both branches but fails after they are combined."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a Git branch?",
+      "answer": "A movable named pointer to a commit. New commits on the current branch move it forward. Creating a branch copies nothing, which is why branches are cheap."
+    },
+    {
+      "question": "What is the difference between a fast-forward merge and a merge commit?",
+      "answer": "A fast-forward just moves the branch pointer forward because the target has not diverged; no new commit is made. A merge commit is a new commit with two parents, made when both branches have new commits."
+    },
+    {
+      "question": "When does a merge conflict happen?",
+      "answer": "When both branches changed the same lines (or one edited and the other deleted a file) differently since their merge base, so Git cannot decide which version is right."
+    },
+    {
+      "question": "How do you resolve a merge conflict?",
+      "answer": "Open each conflicted file, edit it to the correct combined result, remove the conflict markers, git add the files and git commit; then run the tests. git merge --abort cancels the merge."
+    },
+    {
+      "question": "What is the merge base?",
+      "answer": "The most recent commit that both branches share. Git compares each branch with it to see what each side changed."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "branch-what",
+      "prompt": "What does git switch -c feature actually create?",
+      "options": [
+        "A copy of every file",
+        "A new remote repository",
+        "A name pointing to a commit",
+        "A new commit"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A branch is a pointer to a commit. No files are copied and no commit is made."
+    },
+    {
+      "id": "branch-ff",
+      "prompt": "feature has 2 new commits and main has none since feature was created. What does git merge feature (on main) do?",
+      "options": [
+        "Creates a merge commit",
+        "Moves main forward",
+        "Reports a conflict",
+        "Deletes feature"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "main has not diverged, so Git fast-forwards: it moves main to feature's latest commit."
+    },
+    {
+      "id": "branch-parents",
+      "prompt": "Both main and feature have new commits. How many parents does the merge commit have?",
+      "options": [
+        "None",
+        "One",
+        "Two",
+        "One per file"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A merge commit has two parents: the tip of each branch."
+    },
+    {
+      "id": "branch-conflict",
+      "prompt": "main changes timeout to 10 and feature changes retries to 5, in the same file. What happens on merge?",
+      "options": [
+        "A conflict on both lines",
+        "Feature's version wins",
+        "Both changes are kept",
+        "main's version wins"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Different lines changed on each side merge cleanly in a three-way merge."
+    },
+    {
+      "id": "branch-finish",
+      "prompt": "You fixed a conflicted file and removed the markers. What finishes the merge?",
+      "options": [
+        "git merge again",
+        "git push --force",
+        "git add, then git commit",
+        "git branch -d"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "git add marks the file resolved; git commit records the merge commit."
+    }
+  ],
+  "assignment": {
+    "task": "Create both kinds of merge and one conflict in a practice repository.",
+    "steps": [
+      "In a repository with a few commits on main, create feature-a, make two commits, switch to main and merge it. Confirm it was a fast-forward.",
+      "Create feature-b, commit on it, then commit something else on main. Merge feature-b and look at the merge commit with git log --graph.",
+      "Create feature-c and change one line of a file; change the same line differently on main. Merge and read the conflict markers.",
+      "Resolve the conflict, finish the merge and delete all three branches with git branch -d."
+    ],
+    "doneWhen": [
+      "git log --oneline --graph shows one fast-forward, one merge commit and one resolved conflict.",
+      "You can explain why each merge behaved the way it did."
+    ]
+  },
+  "summary": [
+    "A branch is a movable pointer to a commit; making one is instant.",
+    "If main has not moved, merging fast-forwards; otherwise Git makes a merge commit with two parents.",
+    "A three-way merge compares each side with the merge base and takes changes made on one side.",
+    "Same lines changed differently on both sides cause a conflict that you resolve, add and commit."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Conflicts are shown per line of one file.",
+      "reality": "Git works on hunks of changed lines and also reports conflicts such as one side editing a file the other deleted or renamed."
+    },
+    {
+      "simplified": "Merging is the only way to combine branches.",
+      "reality": "Many teams rebase or squash-merge to keep a linear history; those rewrite commits and are covered in a later lesson."
+    }
+  ],
+  "references": [
+    {
+      "title": "Pro Git: Branches in a Nutshell",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+    },
+    {
+      "title": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+    },
+    {
+      "title": "git-merge documentation",
+      "url": "https://git-scm.com/docs/git-merge"
+    },
+    {
+      "title": "GitHub Docs: Resolving a merge conflict using the command line",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line"
+    }
+  ],
+  "strings": {
+    "node.c1": "Commit 1",
+    "node.c2": "Commit 2",
+    "node.f1": "Feature commit A",
+    "node.f2": "Feature commit B",
+    "node.m3": "Main commit 3",
+    "node.mm": "Merge commit",
+    "state.conflict": "conflict",
+    "note.c1": "Add login page",
+    "note.main": "← main",
+    "note.both": "← main, feature",
+    "note.base": "merge base",
+    "note.m3": "teammate's fix",
+    "note.f1": "timeout setting",
+    "note.feature": "← feature",
+    "note.featureHead": "← feature (HEAD)",
+    "note.mainHead": "← main (HEAD)",
+    "note.conflict": "config.yml: both changed timeout",
+    "note.resolved": "timeout: 30, agreed",
+    "note.deleted": "feature deleted; commits kept",
+    "packet.parent": "parent",
+    "packet.commit": "new commit",
+    "packet.teammate": "teammate merges",
+    "packet.parent1": "parent 1",
+    "packet.parent2": "parent 2",
+    "packet.timeout10": "timeout: 10",
+    "packet.timeout30": "timeout: 30",
+    "step.start": "main points at commit 2, whose parent is commit 1. You are on main.",
+    "step.branch": "git switch -c feature creates a second name, feature, pointing at the same commit, and makes it your current branch. Nothing is copied.",
+    "step.work": "You commit twice on feature. Each commit moves feature forward. main still points at commit 2, so nobody else sees your unfinished work.",
+    "step.mainMoves": "Meanwhile a teammate merges a fix into main, which moves to commit 3. The branches have diverged; commit 2 is their merge base.",
+    "step.merge": "You switch to main and run git merge feature. Both branches moved, so Git makes a merge commit with two parents, main's commit 3 and feature's commit B, and moves main to it.",
+    "step.conflict": "Had both branches changed the same line differently, say timeout to 10 on main and 30 on feature, Git could not choose. It stops and marks config.yml as conflicted.",
+    "step.resolve": "You edit config.yml to the correct value, remove the markers, git add it and git commit. The merge commit records the agreed result.",
+    "step.delete": "git branch -d feature removes the name. The commits stay, reachable from main through the merge commit's second parent.",
+    "why.start": "A branch is just a name pointing at a commit.",
+    "why.branch": "Branches are cheap, so make one for every piece of work.",
+    "why.work": "Work on a branch is isolated until you merge it.",
+    "why.mainMoves": "On a team, main almost always moves while you work.",
+    "why.merge": "The two parents record where both lines of work came from.",
+    "why.conflict": "Conflicts happen only where both sides changed the same lines.",
+    "why.resolve": "You decide the right result; Git records it.",
+    "why.delete": "Deleting a merged branch loses nothing.",
+    "exp.ahead": "New commits on feature",
+    "exp.behind": "New commits on main since you branched",
+    "exp.noFf": "Use git merge --no-ff",
+    "exp.m.kind": "What git merge does",
+    "exp.m.added": "Commits added to main",
+    "exp.m.mergeCommit": "Merge commit created",
+    "exp.m.main": "Commits in main's history",
+    "exp.kind.upToDate": "Already up to date",
+    "exp.kind.fastForward": "Fast-forward",
+    "exp.kind.mergeCommit": "Merge commit (two parents)",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.status.upToDate": "\"Already up to date\": feature has no commits that main lacks, so there is nothing to merge.",
+    "exp.status.fastForward": "main had not moved, so Git just moved main forward to feature's latest commit. History stays a straight line.",
+    "exp.status.mergeCommit": "Git made a merge commit whose two parents are main's tip and feature's tip, combining {ahead} feature commits with main's history.",
+    "break.main": "On main, change",
+    "break.feature": "On feature, change",
+    "break.edit.none": "nothing",
+    "break.edit.t10": "timeout to 10",
+    "break.edit.t30": "timeout to 30",
+    "break.edit.retries": "retries to 5",
+    "break.h.line": "Line",
+    "break.h.base": "Merge base",
+    "break.h.after": "After merge",
+    "break.conflictCell": "CONFLICT: <<<<<<< ======= >>>>>>>",
+    "break.m.conflicts": "Conflicted lines",
+    "break.m.result": "git merge",
+    "break.r.merged": "merged automatically",
+    "break.r.stopped": "stopped: fix conflicts, add, commit",
+    "break.status.nothing": "Neither branch changed config.yml, so it merges unchanged.",
+    "break.status.clean": "Merged cleanly: each line was changed on at most one side, so Git took that change.",
+    "break.status.same": "Merged cleanly: both sides made the identical change, so there is nothing to choose between.",
+    "break.status.conflict": "Conflict: both branches changed the same line to different values since the merge base. Git stops and asks you to decide.",
+    "b.intro": "A branch is your own draft copy of the work, so you can experiment without disturbing anyone, then bring the changes back.",
+    "b.node.book": "Shared recipe book",
+    "b.node.draft": "Your draft",
+    "b.node.you": "You",
+    "b.n1": "everyone cooks from it",
+    "b.n2": "copy of one recipe",
+    "b.n3": "trying a new version",
+    "b.n4": "less sugar, longer bake",
+    "b.n5": "unchanged",
+    "b.n6": "updated",
+    "b.n7": "oven 180°",
+    "b.n8": "oven 200°",
+    "b.s1": "changes added",
+    "b.p1": "copy the page",
+    "b.p2": "bring changes back",
+    "b.p3": "same line differs",
+    "b.step.0": "Everyone cooks from one shared recipe book, so nobody should scribble experiments straight into it.",
+    "b.step.1": "You copy one recipe into your draft notebook. In Git, that is creating a branch, and it is instant.",
+    "b.step.2": "You try changes in your draft. The book is untouched, so others keep cooking from the working version.",
+    "b.step.3": "The new version works, so you copy your changes back into the book. That is a merge.",
+    "b.step.4": "If someone changed the oven temperature in the book while you changed it in your draft, the two disagree. Someone must decide: that is a merge conflict.",
+    "b.why.0": "The book is the main branch.",
+    "b.why.1": "git switch -c makes your draft.",
+    "b.why.2": "Work on a branch does not affect main.",
+    "b.why.3": "git merge brings the branch's changes into main.",
+    "b.why.4": "Conflicts only happen where both changed the same line."
+  }
+}

@@ -52,14 +52,14 @@ export const TOPICS: readonly Topic[] = [
     name: 'Linux',
     domain: 'foundations',
     summary: 'The operating system behind most servers and containers: files, permissions, processes, services and logs.',
-    planned: [p('Users, groups and permissions'), p('Processes and signals'), p('Services and system logs', 'intermediate'), p('CPU, memory and disk troubleshooting', 'intermediate')],
+    planned: [p('Processes and signals'), p('Services and system logs', 'intermediate'), p('CPU, memory and disk troubleshooting', 'intermediate')],
   },
   {
     id: 'git',
     name: 'Git & source control',
     domain: 'foundations',
     summary: 'How teams track changes, branch, merge and review code without overwriting each other.',
-    planned: [p('Branches and merging'), p('Rebase, cherry-pick and revert', 'intermediate'), p('Merge conflicts', 'intermediate'), p('Pull request workflows')],
+    planned: [p('Rebase, cherry-pick and revert', 'intermediate'), p('Merge conflicts', 'intermediate'), p('Pull request workflows')],
   },
   {
     id: 'testing',
@@ -122,7 +122,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Databases',
     domain: 'data',
     summary: 'Store and query data reliably: tables, indexes, transactions, replication and the locks that slow things down.',
-    planned: [p('Indexes and query plans', 'intermediate'), p('Transactions and ACID', 'intermediate'), p('Locks and deadlocks', 'advanced'), p('Replication and sharding', 'advanced')],
+    planned: [p('Transactions and ACID', 'intermediate'), p('Locks and deadlocks', 'advanced'), p('Replication and sharding', 'advanced')],
   },
   {
     id: 'kafka',

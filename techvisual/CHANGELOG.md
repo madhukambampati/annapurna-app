@@ -4,6 +4,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 Add second lessons for Linux (users, groups and permissions), Git (branches and merging) and SQL (indexes and query plans) (QA TV-006)
 - 2026-12-08 Add first beginner lessons for Linux (filesystem and paths), Git (commits and history) and SQL (tables, keys and joins) (QA TV-006); Docker now builds on the Linux lesson and CI pipelines on the Git lesson
 - 2026-12-07 Add beginner lessons "Pods, Deployments and ReplicaSets" and "Variables, types and memory" (QA round 2 TV-026, TV-027)
 - 2026-12-07 `1273608` Fix QA round 2 lab defects TV-023, TV-024, TV-025, TV-028: bare sudo answers; Kafka keys task credits --count 2; API auth bug found with any order id; Start the lab over
