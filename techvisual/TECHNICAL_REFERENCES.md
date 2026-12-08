@@ -544,6 +544,30 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [GitHub: About security hardening with OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
 - [OWASP: Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)
 
+### Kafka topics, partitions and offsets (reviewed 2026-12-08)
+
+- [Apache Kafka: Introduction](https://kafka.apache.org/intro)
+- [Apache Kafka documentation: Design](https://kafka.apache.org/documentation/#design)
+- [Confluent: Kafka topics and partitions](https://developer.confluent.io/courses/apache-kafka/partitions/)
+
+### Kafka consumer groups and rebalancing (reviewed 2026-12-08)
+
+- [Apache Kafka: Consumer configs](https://kafka.apache.org/documentation/#consumerconfigs)
+- [Confluent: Consumer group protocol](https://developer.confluent.io/courses/architecture/consumer-group-protocol/)
+- [KIP-429: Kafka consumer incremental rebalance protocol](https://cwiki.apache.org/confluence/display/KAFKA/KIP-429%3A+Kafka+Consumer+Incremental+Rebalance+Protocol)
+
+### Kafka consumer lag (reviewed 2026-12-08)
+
+- [Apache Kafka: Monitoring](https://kafka.apache.org/documentation/#monitoring)
+- [KEDA: Apache Kafka scaler](https://keda.sh/docs/latest/scalers/apache-kafka/)
+- [LinkedIn Burrow: Kafka consumer lag checking](https://github.com/linkedin/Burrow)
+
+### Kafka delivery guarantees (reviewed 2026-12-08)
+
+- [Apache Kafka: Message delivery semantics](https://kafka.apache.org/documentation/#semantics)
+- [Confluent: Exactly-once semantics in Kafka](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/)
+- [Apache Kafka: Producer configs](https://kafka.apache.org/documentation/#producerconfigs)
+
 ## Comparisons
 
 ### Containers vs virtual machines

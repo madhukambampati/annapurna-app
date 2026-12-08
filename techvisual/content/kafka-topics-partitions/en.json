@@ -1,0 +1,308 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Kafka topics, partitions and offsets",
+  "metaDescription": "How Apache Kafka stores events: topics split into ordered partitions, message keys that choose the partition, offsets, retention for replay, and replication for durability.",
+  "objectives": [
+    "Explain topics, partitions, records, keys and offsets.",
+    "Choose a key and partition count that balance load and keep needed order.",
+    "Explain retention and how offsets allow replay.",
+    "Describe replication, leaders and in-sync replicas."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An orders topic has one partition. At peak it receives 12,000 events a second and the billing consumers fall hours behind, but adding consumers does not help.",
+      "After adding partitions without keys, a customer's \"order cancelled\" event is sometimes processed before their \"order placed\" event, and refunds go wrong."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A post office sorts letters into numbered lanes by surname, so one family's letters always go to the same lane and stay in order. Each letter gets the next number in its lane.",
+      "Several lanes let several clerks work at once. Clerks note the last number they read, and letters stay in the lanes for a week whether or not they have been read."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Kafka is a distributed log. A topic is a named stream of records, such as orders. Each topic is split into partitions; each partition is an ordered, append-only log stored on brokers. Each record has an offset, its position in that partition.",
+      "Producers choose the partition, normally by hashing the record key. Records with the same key always go to the same partition, so they keep their relative order. Records without a key are spread across partitions, and there is no order guarantee between partitions.",
+      "Partitions are the unit of parallelism: within a consumer group, each partition is read by one consumer at a time, so the partition count caps how many consumers can share the work. Choose enough partitions for future throughput, keys with many values so load is even, and beware of hot keys.",
+      "Reading does not delete records. Retention (by time, size or log compaction by key) decides how long they stay. Consumers track their own position with committed offsets, so a consumer can be reset to an earlier offset to replay events, as long as they are still retained.",
+      "Each partition is replicated to several brokers (replication factor, typically 3). One replica is the leader that handles reads and writes; followers that are caught up form the in-sync replica set (ISR). With acks=all and min.insync.replicas=2, a write is confirmed only when it is safely on at least two brokers."
+    ]
+  },
+  "experiment": {
+    "intro": "An orders topic receives 12,000 events a second from many customers. Each consumer can process 2,000 events a second from one partition. Choose the number of partitions and whether events are keyed by customer."
+  },
+  "breakIt": {
+    "intro": "A bug in a consumer corrupted data for three days before anyone noticed. The fix is to replay those days of events. Choose the topic's retention."
+  },
+  "config": {
+    "intro": "Create a topic, produce with keys and inspect offsets.",
+    "examples": [
+      {
+        "title": "Create and describe a topic",
+        "language": "bash",
+        "explanation": "12 partitions, replicated three times, kept for seven days.",
+        "code": "kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders \\\n  --partitions 12 --replication-factor 3 \\\n  --config retention.ms=604800000 --config min.insync.replicas=2\nkafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders"
+      },
+      {
+        "title": "Produce keyed records (Python, confluent-kafka)",
+        "language": "python",
+        "explanation": "The customer ID is the key, so each customer's events go to one partition in order.",
+        "code": "from confluent_kafka import Producer\np = Producer({'bootstrap.servers': 'localhost:9092', 'acks': 'all'})\n\ndef placed(order):\n    p.produce('orders', key=str(order['customer_id']), value=json.dumps(order))\n\nplaced({'customer_id': 42, 'order_id': 981, 'type': 'OrderPlaced'})\np.flush()"
+      },
+      {
+        "title": "Read from an offset and replay",
+        "language": "bash",
+        "explanation": "Read one partition from a given offset, and reset a consumer group to a time to reprocess.",
+        "code": "kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders \\\n  --partition 1 --offset 980 --property print.key=true\n\nkafka-consumer-groups.sh --bootstrap-server localhost:9092 --group billing \\\n  --topic orders --reset-offsets --to-datetime 2026-12-05T00:00:00.000 --execute"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Expecting order across a whole topic.",
+      "fix": "Order is per partition; key by the entity whose events must stay ordered."
+    },
+    {
+      "mistake": "Too few partitions for future load.",
+      "fix": "Plan for growth; adding partitions later changes which partition a key maps to."
+    },
+    {
+      "mistake": "A key with few values, such as country.",
+      "fix": "Use a high-cardinality key such as customer ID to avoid hot partitions."
+    },
+    {
+      "mistake": "Retention shorter than the time to detect and fix consumer bugs.",
+      "fix": "Keep enough days to replay, or archive to object storage."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Adding consumers does not increase throughput.",
+      "cause": "There are more consumers than partitions; extras sit idle.",
+      "check": "kafka-consumer-groups.sh --describe shows idle members without partitions.",
+      "fix": "Increase partitions, or make each consumer faster."
+    },
+    {
+      "symptom": "One partition is much busier than the others.",
+      "cause": "A hot key sends most traffic to one partition.",
+      "check": "Compare per-partition byte rates and look for dominant keys.",
+      "fix": "Choose a better key or add a suffix to spread a hot key, if order allows."
+    },
+    {
+      "symptom": "Producers get NOT_ENOUGH_REPLICAS errors.",
+      "cause": "Fewer in-sync replicas than min.insync.replicas, with acks=all.",
+      "check": "kafka-topics.sh --describe shows the ISR for each partition.",
+      "fix": "Restore the failed broker or replicas; do not lower durability settings as a quick fix."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform teams run Kafka clusters or managed services (Confluent Cloud, Amazon MSK) and set topic defaults; application teams design topics, keys and schemas for their events.",
+      "QA engineers test event flows by producing test events and consuming outputs, checking ordering per key, duplicates and behaviour after replays, often with Testcontainers running a real broker."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a partition?",
+      "answer": "An ordered, append-only log that holds part of a topic. Partitions allow parallelism and are replicated across brokers."
+    },
+    {
+      "question": "How does Kafka guarantee ordering?",
+      "answer": "Only within a partition. Records with the same key go to the same partition, so per-key order is kept."
+    },
+    {
+      "question": "What is an offset?",
+      "answer": "The position of a record in a partition. Consumers commit offsets to remember where they are and can reset them to replay."
+    },
+    {
+      "question": "Does consuming a message delete it?",
+      "answer": "No. Retention by time, size or compaction controls deletion; many consumer groups can read the same data independently."
+    },
+    {
+      "question": "What do acks=all and min.insync.replicas do?",
+      "answer": "The producer waits until all in-sync replicas have the write, and the broker refuses writes if fewer than min.insync.replicas are in sync, preventing silent data loss."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "kt-order",
+      "prompt": "Where does Kafka guarantee order?",
+      "options": [
+        "Within a partition",
+        "Across the whole topic",
+        "Across all topics",
+        "Only for compacted topics"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each partition is an ordered log."
+    },
+    {
+      "id": "kt-key",
+      "prompt": "What decides a keyed record's partition?",
+      "options": [
+        "A hash of the key",
+        "The consumer count",
+        "The record size",
+        "The time of day"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Same key, same partition."
+    },
+    {
+      "id": "kt-consume",
+      "prompt": "After a consumer reads a record, what happens to it?",
+      "options": [
+        "It stays until retention ends",
+        "It is deleted at once",
+        "It moves to another topic",
+        "It is hidden from others"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Reading does not delete records."
+    },
+    {
+      "id": "kt-parallel",
+      "prompt": "A topic has 4 partitions and a group has 6 consumers. How many are busy?",
+      "options": [
+        "4",
+        "6",
+        "2",
+        "24"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each partition goes to one consumer in a group."
+    },
+    {
+      "id": "kt-replay",
+      "prompt": "How do you reprocess yesterday's events?",
+      "options": [
+        "Reset the group's offsets",
+        "Recreate the topic",
+        "Restart the brokers",
+        "Add more partitions"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "If the data is retained, offsets can move back."
+    }
+  ],
+  "assignment": {
+    "task": "Explore partitions, keys and offsets on a local broker.",
+    "steps": [
+      "Run Kafka with Docker (KRaft mode) and create a topic with 3 partitions.",
+      "Produce 30 keyed records for 5 customers and check which partition each customer lands on.",
+      "Consume one partition from offset 0 and confirm per-key order.",
+      "Reset a consumer group to an earlier offset and replay.",
+      "Change retention to a few minutes and watch old records disappear."
+    ],
+    "doneWhen": [
+      "You can show that each key maps to one partition.",
+      "You replayed records by resetting offsets."
+    ]
+  },
+  "summary": [
+    "Topics are split into partitions: ordered, append-only logs.",
+    "Keys choose partitions; order holds per partition.",
+    "Offsets track position; reading does not delete; retention does.",
+    "Replication with acks=all and min.insync.replicas protects writes."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each partition supports exactly 2,000 events a second for one consumer.",
+      "reality": "Throughput depends on record size, consumer work, batching and hardware."
+    },
+    {
+      "simplified": "Keyed load is spread perfectly evenly across partitions.",
+      "reality": "Real keys are skewed; a few busy customers can create hot partitions."
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/intro"
+    },
+    {
+      "title": "Apache Kafka documentation: Design",
+      "url": "https://kafka.apache.org/documentation/#design"
+    },
+    {
+      "title": "Confluent: Kafka topics and partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    }
+  ],
+  "strings": {
+    "exp.parts": "Partitions in the orders topic",
+    "exp.keyed": "Use customer ID as the message key",
+    "exp.status.tooFew": "Too few partitions: consumers cannot keep up with 12,000 events a second.",
+    "exp.status.unordered": "Fast enough, but one customer's events land on different partitions and can be processed out of order.",
+    "exp.status.balanced": "Balanced: enough partitions, and each customer's events stay in order on one partition.",
+    "exp.m.cap": "Consumer throughput possible (events/s)",
+    "exp.m.order": "Per-customer order kept",
+    "break.ret": "Topic retention",
+    "break.ret.unit": "days",
+    "break.status.replayable": "Replayable: reset the consumer offset three days back and reprocess.",
+    "break.status.partial": "Partial: the oldest days have already been deleted.",
+    "break.status.gone": "Gone: the events were deleted; the data must be rebuilt another way.",
+    "break.m.lost": "Days of events no longer in Kafka",
+    "node.producer": "Order service",
+    "note.producer": "producer",
+    "node.p0": "orders-0",
+    "note.p0": "offsets 0..1041",
+    "node.p1": "orders-1",
+    "note.p1": "offsets 0..987",
+    "node.consumer": "Billing",
+    "note.consumer": "consumer",
+    "step.key": "The producer sends OrderPlaced with key customer-42. Kafka hashes the key to choose a partition: always orders-1 for this customer.",
+    "why.key": "Same key, same partition, so one customer's events stay in order.",
+    "n.key.p1": "key customer-42",
+    "p.key.0": "key=customer-42",
+    "step.append": "The partition appends the event at the end of its log and gives it the next offset, 988.",
+    "why.append": "A partition is an append-only, ordered log; offsets number its records.",
+    "n.append.p1": "offset 988",
+    "step.spread": "Other customers hash to other partitions, so load spreads across partitions and brokers.",
+    "why.spread": "Partitions are the unit of parallelism; order is only guaranteed within a partition.",
+    "n.spread.p0": "key customer-7",
+    "p.spread.0": "key=customer-7",
+    "step.read": "The consumer reads each partition in order and remembers the last offset it processed. Events are not deleted when read.",
+    "why.read": "Retention, not consumption, decides when data is removed, so you can replay from an older offset.",
+    "n.read.consumer": "committed 988",
+    "p.read.0": "fetch from 988",
+    "b.node.sender": "Sender",
+    "b.note.sender": "posts letters",
+    "b.node.lane0": "Lane 0",
+    "b.note.lane0": "surnames A to M",
+    "b.node.lane1": "Lane 1",
+    "b.note.lane1": "surnames N to Z",
+    "b.node.reader": "Clerk",
+    "b.note.reader": "reads in order",
+    "b.step.s0": "Letters go to a lane chosen by the surname, so all letters for one family go to the same lane.",
+    "b.why.s0": "The key decides the lane and keeps a family's letters together.",
+    "b.n.s0.lane1": "Patel family",
+    "b.step.s1": "Each new letter goes to the end of its lane and gets the next number.",
+    "b.why.s1": "Each lane is in order, and every letter has a number.",
+    "b.n.s1.lane1": "letter #988",
+    "b.step.s2": "Two lanes let two clerks work at the same time.",
+    "b.why.s2": "More lanes, more work in parallel.",
+    "b.n.s2.lane0": "Smith family",
+    "b.step.s3": "The clerk notes the last number they read. Letters stay in the lane for a week, so they can be reread.",
+    "b.why.s3": "Reading does not remove letters; they expire after a set time.",
+    "b.n.s3.reader": "read up to #988",
+    "b.intro": "A post office with several numbered sorting lanes, each a queue that keeps its order.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

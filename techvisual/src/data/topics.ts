@@ -129,7 +129,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Apache Kafka & streaming',
     domain: 'data',
     summary: 'Move events between systems in real time with topics, partitions and consumer groups.',
-    planned: [p('Topics, partitions and offsets'), p('Consumer groups and rebalancing', 'intermediate'), p('Consumer lag', 'intermediate'), p('Delivery guarantees', 'advanced')],
+    planned: [],
   },
   {
     id: 'data-engineering',

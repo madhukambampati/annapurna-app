@@ -1,0 +1,312 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Kafka consumer groups and rebalancing",
+  "metaDescription": "How Kafka consumer groups share partitions, what triggers rebalances, why slow processing causes rebalance storms, and how poll settings and cooperative rebalancing help.",
+  "objectives": [
+    "Explain how a consumer group divides partitions among its members.",
+    "Size a group: why consumers beyond the partition count sit idle.",
+    "Explain heartbeats, session timeouts and max.poll.interval.ms.",
+    "Reduce rebalance impact with cooperative rebalancing and static membership."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A billing service runs three consumers on a 12-partition topic and falls behind. The team scales to 16 consumers; lag improves, but four pods show no activity at all.",
+      "Worse, a slow database makes one batch take longer than five minutes. That consumer is kicked out, the whole group stops to rebalance, the batch is processed again by someone else, and the cycle repeats every few minutes."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Packers share 12 conveyor belts; each belt has one packer so no parcel is packed twice. A supervisor assigns belts and reshares them when someone joins or leaves.",
+      "Packers wave every few minutes to show they are working. A packer stuck on one parcel for too long stops waving, and the supervisor gives their belts to others."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Consumers with the same group.id form a consumer group. Kafka assigns each partition of the subscribed topics to exactly one member, so the group shares the work and each record is processed by one member. Different groups read the same topic independently, each with its own offsets.",
+      "Maximum parallelism is the partition count: with 12 partitions, a 13th consumer gets nothing. Throughput then depends on how fast each consumer processes its partitions, so size consumers and partitions together.",
+      "A rebalance reassigns partitions when members join, leave, crash or are considered dead, or when partitions are added. A consumer is considered dead if it stops heartbeating for session.timeout.ms, or if it does not call poll() within max.poll.interval.ms because processing a batch took too long.",
+      "With the classic eager protocol, all consumers give up all partitions during a rebalance, so the whole group pauses. The cooperative sticky assignor moves only the partitions that change owner. Static membership (group.instance.id) lets a restarted consumer rejoin without a rebalance within the session timeout, which helps rolling deploys. Newer Kafka versions also offer a server-side consumer group protocol that makes rebalances incremental by default.",
+      "To avoid rebalance storms: keep processing per poll short (reduce max.poll.records), set max.poll.interval.ms above worst-case batch time, process slow work asynchronously with care for offsets, and commit offsets after processing so reassigned partitions resume at the right place."
+    ]
+  },
+  "experiment": {
+    "intro": "The orders topic has 12 partitions and receives 9,000 events a second. Each consumer can handle up to 1,500 events a second. Choose how many consumers the billing group runs."
+  },
+  "breakIt": {
+    "intro": "A slow downstream database makes each batch take longer. Choose the batch processing time, the poll interval limit and whether cooperative rebalancing is used."
+  },
+  "config": {
+    "intro": "Consumer settings, a group description and a processing loop.",
+    "examples": [
+      {
+        "title": "Consumer configuration (Java properties)",
+        "language": "properties",
+        "explanation": "Small batches, a poll interval above worst-case processing time, cooperative rebalancing and static membership.",
+        "code": "group.id=billing\nenable.auto.commit=false\nmax.poll.records=200\nmax.poll.interval.ms=600000\nsession.timeout.ms=45000\npartition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor\ngroup.instance.id=billing-${HOSTNAME}"
+      },
+      {
+        "title": "Describe a group",
+        "language": "bash",
+        "explanation": "See members, their partitions, current offsets and lag.",
+        "code": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group billing\nkafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group billing --members --verbose"
+      },
+      {
+        "title": "Poll, process, commit (Python)",
+        "language": "python",
+        "explanation": "Commit only after a batch is processed, so a rebalance resumes from the last finished record.",
+        "code": "c = Consumer({'bootstrap.servers': 'localhost:9092', 'group.id': 'billing',\n              'enable.auto.commit': False, 'partition.assignment.strategy': 'cooperative-sticky'})\nc.subscribe(['orders'])\nwhile True:\n    msgs = c.consume(num_messages=200, timeout=1.0)\n    for m in msgs:\n        if m.error(): continue\n        bill(json.loads(m.value()))\n    if msgs:\n        c.commit(asynchronous=False)"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running more consumers than partitions to \"go faster\".",
+      "fix": "Add partitions or speed up processing; extra consumers sit idle."
+    },
+    {
+      "mistake": "Processing huge batches with a default poll interval.",
+      "fix": "Lower max.poll.records or raise max.poll.interval.ms above the worst case."
+    },
+    {
+      "mistake": "Using the eager assignor in large groups.",
+      "fix": "Use cooperative sticky assignment (or the newer consumer protocol) to avoid stop-the-world rebalances."
+    },
+    {
+      "mistake": "Committing offsets before processing.",
+      "fix": "Commit after processing, and make processing idempotent for redelivery after rebalances."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Logs show repeated \"rebalance in progress\" and lag grows.",
+      "cause": "Consumers exceed max.poll.interval.ms or crash and restart.",
+      "check": "Consumer logs for \"leaving group\" and poll timeout messages; processing time per batch.",
+      "fix": "Reduce batch size, speed up processing, raise the poll interval, use cooperative rebalancing."
+    },
+    {
+      "symptom": "Some consumer pods never receive messages.",
+      "cause": "More consumers than partitions.",
+      "check": "kafka-consumer-groups.sh --describe --members shows members with no partitions.",
+      "fix": "Scale consumers to at most the partition count, or add partitions."
+    },
+    {
+      "symptom": "Every deploy causes a pause and duplicate processing.",
+      "cause": "Restarting consumers triggers rebalances.",
+      "check": "Correlate rebalance logs with deploy times.",
+      "fix": "Use static membership, cooperative rebalancing and graceful shutdown that commits offsets."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers write consumers and tune their settings; platform teams monitor groups, lag and rebalances and advise on partition counts.",
+      "QA engineers test what happens during scaling and restarts: no lost events, duplicates handled, and lag recovering, ideally with a real broker in integration tests."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How does a consumer group share work?",
+      "answer": "Each partition is assigned to one consumer in the group, so members split the partitions and each record is processed once per group."
+    },
+    {
+      "question": "What happens with more consumers than partitions?",
+      "answer": "The extra consumers get no partitions and sit idle."
+    },
+    {
+      "question": "What triggers a rebalance?",
+      "answer": "Members joining, leaving, crashing, missing heartbeats or exceeding max.poll.interval.ms, and partition count changes."
+    },
+    {
+      "question": "What is cooperative rebalancing?",
+      "answer": "An incremental protocol where only partitions that move are revoked, so other consumers keep working during a rebalance."
+    },
+    {
+      "question": "Why does slow processing cause rebalances?",
+      "answer": "If poll is not called within max.poll.interval.ms, the consumer is considered failed and removed, and its partitions are reassigned."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "kg-idle",
+      "prompt": "12 partitions, 16 consumers in one group. How many are idle?",
+      "options": [
+        "4",
+        "0",
+        "12",
+        "16"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each partition goes to one consumer."
+    },
+    {
+      "id": "kg-two",
+      "prompt": "Two different groups read the same topic. What happens?",
+      "options": [
+        "Each gets every record",
+        "They split the records",
+        "Only one can subscribe",
+        "Records are deleted twice"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Groups are independent with their own offsets."
+    },
+    {
+      "id": "kg-poll",
+      "prompt": "A batch takes longer than max.poll.interval.ms. Result?",
+      "options": [
+        "The consumer leaves the group",
+        "The batch is skipped",
+        "The topic is paused",
+        "Nothing at all"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is treated as failed and partitions move."
+    },
+    {
+      "id": "kg-coop",
+      "prompt": "What does cooperative sticky assignment reduce?",
+      "options": [
+        "Stop-the-world pauses",
+        "Disk usage on brokers",
+        "Record size limits",
+        "Replication factor"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only moving partitions are revoked."
+    },
+    {
+      "id": "kg-static",
+      "prompt": "What does static membership (group.instance.id) help with?",
+      "options": [
+        "Restarts without rebalances",
+        "Encrypting messages",
+        "Adding partitions",
+        "Deleting old offsets"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A restarted member reclaims its partitions."
+    }
+  ],
+  "assignment": {
+    "task": "Watch groups rebalance on a local cluster.",
+    "steps": [
+      "Create a topic with 6 partitions and start one consumer; describe the group.",
+      "Start consumers one at a time up to 8 and record which partitions each owns.",
+      "Add a sleep longer than max.poll.interval.ms in one consumer and watch it leave the group.",
+      "Switch to cooperative sticky assignment and compare logs during a restart.",
+      "Write down the settings you would use for a slow downstream service."
+    ],
+    "doneWhen": [
+      "You can show idle consumers beyond the partition count.",
+      "You reproduced and fixed a poll-timeout rebalance."
+    ]
+  },
+  "summary": [
+    "A group shares partitions: one owner per partition.",
+    "Consumers beyond the partition count are idle.",
+    "Missed heartbeats or slow polls trigger rebalances.",
+    "Cooperative rebalancing and static membership reduce pauses."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each consumer handles a fixed 500 events per second per partition, up to 1,500.",
+      "reality": "Throughput varies with record size, processing work and downstream latency."
+    },
+    {
+      "simplified": "Eager rebalances pause the group 20 seconds and cooperative ones 2 seconds.",
+      "reality": "Duration depends on group size, timeouts and how quickly members rejoin."
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Kafka: Consumer configs",
+      "url": "https://kafka.apache.org/documentation/#consumerconfigs"
+    },
+    {
+      "title": "Confluent: Consumer group protocol",
+      "url": "https://developer.confluent.io/courses/architecture/consumer-group-protocol/"
+    },
+    {
+      "title": "KIP-429: Kafka consumer incremental rebalance protocol",
+      "url": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-429%3A+Kafka+Consumer+Incremental+Rebalance+Protocol"
+    }
+  ],
+  "strings": {
+    "exp.consumers": "Consumers in the billing group",
+    "exp.status.behind": "Falling behind: the group processes less than arrives.",
+    "exp.status.keepingUp": "Keeping up: every consumer owns some partitions.",
+    "exp.status.idleMembers": "Keeping up, but some consumers own no partition and sit idle.",
+    "exp.m.active": "Consumers with partitions",
+    "exp.m.idle": "Idle consumers",
+    "exp.m.tput": "Group throughput (events/s)",
+    "break.batch": "Time to process one poll's batch",
+    "break.batch.unit": "s",
+    "break.maxpoll": "max.poll.interval.ms",
+    "break.maxpoll.unit": "s",
+    "break.coop": "Cooperative sticky rebalancing",
+    "break.status.stable": "Stable: each batch finishes before the poll deadline.",
+    "break.status.churn": "Churn: the consumer keeps leaving the group, but only its partitions move.",
+    "break.status.storm": "Rebalance storm: the whole group stops again and again, and batches are reprocessed.",
+    "break.m.reb": "Rebalances per hour",
+    "break.m.paused": "Seconds the group is paused per hour",
+    "node.topic": "orders topic",
+    "note.topic": "12 partitions",
+    "node.c1": "billing-1",
+    "note.c1": "partitions 0..5",
+    "node.c2": "billing-2",
+    "note.c2": "partitions 6..11",
+    "node.coord": "Group coordinator",
+    "note.coord": "a broker",
+    "step.assign": "Two consumers join the group billing. The coordinator assigns six partitions to each.",
+    "why.assign": "Each partition is owned by exactly one consumer in a group, so work is shared without duplicates.",
+    "n.assign.c1": "p0..p5",
+    "n.assign.c2": "p6..p11",
+    "step.heartbeat": "Consumers send heartbeats and must call poll again within max.poll.interval.ms to stay in the group.",
+    "why.heartbeat": "This is how the group notices crashed or stuck consumers.",
+    "n.heartbeat.coord": "alive",
+    "p.heartbeat.0": "heartbeat",
+    "step.join": "A third consumer starts. The group rebalances and partitions are redistributed: four each.",
+    "why.join": "Scaling consumers triggers a rebalance; cooperative rebalancing moves only the partitions that change owner.",
+    "n.join.coord": "rebalance",
+    "p.join.0": "revoke p10, p11",
+    "step.stuck": "billing-1 spends longer than the poll interval on one batch. It is removed, its partitions move, and its uncommitted work is redone elsewhere.",
+    "why.stuck": "Slow processing looks like a dead consumer, causing repeated rebalances and duplicates.",
+    "n.stuck.c1": "kicked out",
+    "p.stuck.0": "poll timeout",
+    "b.node.belts": "Conveyor belts",
+    "b.note.belts": "12 belts",
+    "b.node.p1": "Packer A",
+    "b.note.p1": "belts 1 to 6",
+    "b.node.p2": "Packer B",
+    "b.note.p2": "belts 7 to 12",
+    "b.node.boss": "Supervisor",
+    "b.note.boss": "assigns belts",
+    "b.step.s0": "Two packers share 12 belts; each looks after six, so no parcel is packed twice.",
+    "b.why.s0": "Each belt has one owner in the team.",
+    "b.n.s0.p1": "6 belts",
+    "b.n.s0.p2": "6 belts",
+    "b.step.s1": "Every few minutes, each packer waves to the supervisor to show they are still working.",
+    "b.why.s1": "Check-ins show who is still active.",
+    "b.n.s1.boss": "saw A wave",
+    "b.step.s2": "When a third packer arrives, the supervisor reshares the belts: four each.",
+    "b.why.s2": "New members mean the work is shared again.",
+    "b.n.s2.boss": "reassigning",
+    "b.step.s3": "If a packer stops waving because one parcel takes too long, the supervisor gives their belts to others.",
+    "b.why.s3": "Too slow looks the same as gone.",
+    "b.n.s3.p1": "belts taken away",
+    "b.intro": "A team of packers sharing conveyor belts in a warehouse."
+  }
+}

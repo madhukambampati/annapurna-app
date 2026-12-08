@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **81**. Planned lessons (not built, shown as "Planned" on the site): **15**. Labs: **6** published, **0** planned.
+Published lessons: **85**. Planned lessons (not built, shown as "Planned" on the site): **11**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -180,7 +180,12 @@ Published:
 
 Move events between systems in real time with topics, partitions and consumer groups.
 
-Planned: Topics, partitions and offsets (beginner); Consumer groups and rebalancing (intermediate); Consumer lag (intermediate); Delivery guarantees (advanced).
+Published:
+
+- [Kafka topics, partitions and offsets](/learn/kafka/topics-partitions-and-offsets) — beginner, 25 min
+- [Kafka consumer groups and rebalancing](/learn/kafka/consumer-groups-and-rebalancing) — intermediate, 25 min
+- [Kafka consumer lag](/learn/kafka/consumer-lag) — intermediate, 20 min
+- [Kafka delivery guarantees](/learn/kafka/delivery-guarantees) — advanced, 30 min
 
 ### Data engineering (`/learn/data-engineering`)
 

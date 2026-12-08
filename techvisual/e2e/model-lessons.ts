@@ -185,6 +185,22 @@ import * as pipelineSecurity from '../src/lessons/pipeline-security/sim';
 import { beginner as pipelineSecurityBeginner } from '../src/lessons/pipeline-security/beginner';
 import { diagram as pipelineSecurityDiagram } from '../src/lessons/pipeline-security/diagram';
 import pipelineSecurityEn from '../content/pipeline-security/en.json' with { type: 'json' };
+import * as kafkaTopicsPartitions from '../src/lessons/kafka-topics-partitions/sim';
+import { beginner as kafkaTopicsPartitionsBeginner } from '../src/lessons/kafka-topics-partitions/beginner';
+import { diagram as kafkaTopicsPartitionsDiagram } from '../src/lessons/kafka-topics-partitions/diagram';
+import kafkaTopicsPartitionsEn from '../content/kafka-topics-partitions/en.json' with { type: 'json' };
+import * as kafkaConsumerGroups from '../src/lessons/kafka-consumer-groups/sim';
+import { beginner as kafkaConsumerGroupsBeginner } from '../src/lessons/kafka-consumer-groups/beginner';
+import { diagram as kafkaConsumerGroupsDiagram } from '../src/lessons/kafka-consumer-groups/diagram';
+import kafkaConsumerGroupsEn from '../content/kafka-consumer-groups/en.json' with { type: 'json' };
+import * as kafkaConsumerLag from '../src/lessons/kafka-consumer-lag/sim';
+import { beginner as kafkaConsumerLagBeginner } from '../src/lessons/kafka-consumer-lag/beginner';
+import { diagram as kafkaConsumerLagDiagram } from '../src/lessons/kafka-consumer-lag/diagram';
+import kafkaConsumerLagEn from '../content/kafka-consumer-lag/en.json' with { type: 'json' };
+import * as kafkaDeliveryGuarantees from '../src/lessons/kafka-delivery-guarantees/sim';
+import { beginner as kafkaDeliveryGuaranteesBeginner } from '../src/lessons/kafka-delivery-guarantees/beginner';
+import { diagram as kafkaDeliveryGuaranteesDiagram } from '../src/lessons/kafka-delivery-guarantees/diagram';
+import kafkaDeliveryGuaranteesEn from '../content/kafka-delivery-guarantees/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -356,4 +372,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'artifacts-registries', content: artifactsRegistriesEn, diagram: artifactsRegistriesDiagram, beginner: artifactsRegistriesBeginner, panels: [artifactsRegistries.EXPERIMENT, artifactsRegistries.BREAK_IT] },
   { id: 'gitops-argocd', content: gitopsArgocdEn, diagram: gitopsArgocdDiagram, beginner: gitopsArgocdBeginner, panels: [gitopsArgocd.EXPERIMENT, gitopsArgocd.BREAK_IT] },
   { id: 'pipeline-security', content: pipelineSecurityEn, diagram: pipelineSecurityDiagram, beginner: pipelineSecurityBeginner, panels: [pipelineSecurity.EXPERIMENT, pipelineSecurity.BREAK_IT] },
+  { id: 'kafka-topics-partitions', content: kafkaTopicsPartitionsEn, diagram: kafkaTopicsPartitionsDiagram, beginner: kafkaTopicsPartitionsBeginner, panels: [kafkaTopicsPartitions.EXPERIMENT, kafkaTopicsPartitions.BREAK_IT] },
+  { id: 'kafka-consumer-groups', content: kafkaConsumerGroupsEn, diagram: kafkaConsumerGroupsDiagram, beginner: kafkaConsumerGroupsBeginner, panels: [kafkaConsumerGroups.EXPERIMENT, kafkaConsumerGroups.BREAK_IT] },
+  { id: 'kafka-consumer-lag', content: kafkaConsumerLagEn, diagram: kafkaConsumerLagDiagram, beginner: kafkaConsumerLagBeginner, panels: [kafkaConsumerLag.EXPERIMENT, kafkaConsumerLag.BREAK_IT] },
+  { id: 'kafka-delivery-guarantees', content: kafkaDeliveryGuaranteesEn, diagram: kafkaDeliveryGuaranteesDiagram, beginner: kafkaDeliveryGuaranteesBeginner, panels: [kafkaDeliveryGuarantees.EXPERIMENT, kafkaDeliveryGuarantees.BREAK_IT] },
 ];
