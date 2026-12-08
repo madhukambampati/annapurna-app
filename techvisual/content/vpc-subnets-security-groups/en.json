@@ -1,0 +1,313 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Virtual networks, subnets and security groups",
+  "metaDescription": "How cloud networks are built: VPCs and subnets, route tables, internet and NAT gateways, public versus private placement, and stateful security groups versus network ACLs.",
+  "objectives": [
+    "Describe a VPC, its CIDR range and its subnets across availability zones.",
+    "Explain what makes a subnet public or private (route tables, internet and NAT gateways).",
+    "Write security group rules that reference other groups instead of wide CIDRs.",
+    "Compare security groups and network ACLs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A developer creates a test database in the default VPC with a public IP and a security group open to 0.0.0.0/0 on port 5432 \"for a quick test\". Within an hour, logs show thousands of login attempts from unknown addresses.",
+      "In another account, private servers cannot install updates, and someone \"fixes\" it by moving them to a public subnet."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A gated estate has one main gate leading to a reception area, a guard at each building with a list of who may enter, and private houses at the back with no road from outside.",
+      "Residents can leave by a staff exit to go shopping, but nobody can come in that way."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A virtual private cloud (VPC on AWS and Google Cloud, VNet on Azure) is your own isolated network in a region, with a private address range such as 10.0.0.0/16. You divide it into subnets, each in one availability zone, such as 10.0.1.0/24. Use several zones for high availability.",
+      "Each subnet has a route table. A public subnet has a route 0.0.0.0/0 to an internet gateway, so resources with public IPs can be reached from the internet. A private subnet has no such route; its resources cannot be reached from outside. For outbound internet access (patches, external APIs), private subnets route through a NAT gateway in a public subnet. VPC endpoints give private access to cloud services without the internet.",
+      "Security groups are stateful firewalls attached to resources (instances, load balancers, databases). They contain only allow rules; replies to allowed traffic are permitted automatically. Rules can reference other security groups, such as \"allow 5432 from app-sg\", which is clearer and safer than IP ranges. Default inbound is deny.",
+      "Network ACLs are stateless rules on subnets, with allow and deny entries evaluated in order; return traffic needs its own rule. They are useful as a coarse extra layer, for example to block a known bad range, while security groups do most of the work.",
+      "A typical layout: load balancers in public subnets, application and database servers in private subnets, NAT gateways per zone for outbound access, security groups chained from load balancer to app to database, and flow logs to see accepted and rejected traffic."
+    ]
+  },
+  "experiment": {
+    "intro": "Place a database server and choose whether private subnets have outbound internet access through a NAT gateway."
+  },
+  "breakIt": {
+    "intro": "The database security group needs an inbound rule for port 5432. Choose what the rule allows."
+  },
+  "config": {
+    "intro": "A small VPC in Terraform and a quick connectivity check.",
+    "examples": [
+      {
+        "title": "VPC, subnets and routes (Terraform, AWS)",
+        "language": "hcl",
+        "explanation": "One public and one private subnet; the public route table points to the internet gateway, the private one to a NAT gateway.",
+        "code": "resource \"aws_vpc\" \"main\" { cidr_block = \"10.0.0.0/16\" }\n\nresource \"aws_subnet\" \"public_a\"  { vpc_id = aws_vpc.main.id, cidr_block = \"10.0.1.0/24\", availability_zone = \"eu-west-1a\" }\nresource \"aws_subnet\" \"private_a\" { vpc_id = aws_vpc.main.id, cidr_block = \"10.0.11.0/24\", availability_zone = \"eu-west-1a\" }\n\nresource \"aws_internet_gateway\" \"igw\" { vpc_id = aws_vpc.main.id }\nresource \"aws_nat_gateway\" \"nat_a\" {\n  subnet_id     = aws_subnet.public_a.id\n  allocation_id = aws_eip.nat_a.id\n}\n\nresource \"aws_route_table\" \"public\" {\n  vpc_id = aws_vpc.main.id\n  route { cidr_block = \"0.0.0.0/0\", gateway_id = aws_internet_gateway.igw.id }\n}\nresource \"aws_route_table\" \"private\" {\n  vpc_id = aws_vpc.main.id\n  route { cidr_block = \"0.0.0.0/0\", nat_gateway_id = aws_nat_gateway.nat_a.id }\n}"
+      },
+      {
+        "title": "Chained security groups",
+        "language": "hcl",
+        "explanation": "The database accepts 5432 only from instances in the app security group.",
+        "code": "resource \"aws_security_group\" \"db\" {\n  vpc_id = aws_vpc.main.id\n  ingress {\n    from_port       = 5432\n    to_port         = 5432\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.app.id]\n  }\n}"
+      },
+      {
+        "title": "Check reachability",
+        "language": "bash",
+        "explanation": "From an app server, test the database port; from your laptop, the same test should fail.",
+        "code": "nc -zv -w 3 db.internal 5432      # from an app server: succeeded\nnc -zv -w 3 <db-public-ip> 5432   # from the internet: should time out\naws ec2 describe-security-groups --group-ids sg-0abc --query \"SecurityGroups[].IpPermissions\""
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Opening SSH or database ports to 0.0.0.0/0.",
+      "fix": "Reference security groups, use a bastion or Session Manager, and keep databases private."
+    },
+    {
+      "mistake": "Putting servers in public subnets so they can download updates.",
+      "fix": "Keep them private and add a NAT gateway or VPC endpoints for outbound access."
+    },
+    {
+      "mistake": "Overlapping CIDR ranges between VPCs and offices.",
+      "fix": "Plan address space up front so peering and VPNs can work."
+    },
+    {
+      "mistake": "Forgetting return traffic in network ACLs.",
+      "fix": "NACLs are stateless; allow ephemeral ports for replies, or rely on security groups."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The app cannot connect to the database (timeout).",
+      "cause": "The database security group does not allow the app's group, or a NACL blocks it.",
+      "check": "Check the database SG inbound rules and VPC flow logs for REJECT records.",
+      "fix": "Allow the port from the app security group; fix NACL rules."
+    },
+    {
+      "symptom": "Private servers cannot reach the internet.",
+      "cause": "No NAT gateway route, or the NAT is in a private subnet.",
+      "check": "Inspect the private route table and the NAT gateway's subnet route table.",
+      "fix": "Put the NAT in a public subnet and route 0.0.0.0/0 from private subnets to it."
+    },
+    {
+      "symptom": "A public instance is unreachable even though the SG allows it.",
+      "cause": "No public IP, or the subnet has no route to the internet gateway.",
+      "check": "Confirm the public IP and the subnet's route table.",
+      "fix": "Add the route or attach an Elastic IP, or put it behind a load balancer."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Cloud and network engineers design VPC layouts, CIDR plans and connectivity (peering, transit gateways, VPNs). DevOps engineers define them in Terraform; security teams review rules and watch for open ports.",
+      "QA and security testers verify that only intended endpoints are reachable from the internet, using port scans against the test environment, and that private services stay private after changes."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What makes a subnet public?",
+      "answer": "Its route table has a route to an internet gateway, and resources have public IPs. Without that route it is private."
+    },
+    {
+      "question": "What is a NAT gateway for?",
+      "answer": "It lets resources in private subnets start outbound connections to the internet while blocking inbound connections."
+    },
+    {
+      "question": "Security group versus network ACL?",
+      "answer": "Security groups are stateful allow-lists on resources and can reference other groups. NACLs are stateless, ordered allow and deny rules on subnets."
+    },
+    {
+      "question": "How would you lay out a three-tier app?",
+      "answer": "Load balancers in public subnets, app and database servers in private subnets across zones, chained security groups, NAT for outbound and flow logs."
+    },
+    {
+      "question": "Why reference security groups instead of IP ranges?",
+      "answer": "Group membership follows instances as they scale and change IPs, and it limits access to exactly the intended tier."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "vpc-public",
+      "prompt": "What makes a subnet public?",
+      "options": [
+        "A route to an internet gateway",
+        "Its name contains \"public\"",
+        "A security group rule",
+        "A larger CIDR range"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Routing to the internet gateway is what matters."
+    },
+    {
+      "id": "vpc-nat",
+      "prompt": "Private servers need OS updates. Best option?",
+      "options": [
+        "Route through a NAT gateway",
+        "Move them to a public subnet",
+        "Open port 22 to everyone",
+        "Disable the security group"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "NAT allows outbound connections without inbound exposure."
+    },
+    {
+      "id": "vpc-stateful",
+      "prompt": "Security groups are stateful. What does that mean?",
+      "options": [
+        "Replies are allowed automatically",
+        "Rules are saved in a database",
+        "They block all traffic by default",
+        "They only work on subnets"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Return traffic for allowed connections needs no rule."
+    },
+    {
+      "id": "vpc-db",
+      "prompt": "Best source for a database's inbound 5432 rule?",
+      "options": [
+        "The app servers' security group",
+        "0.0.0.0/0 for flexibility",
+        "The office public IP only",
+        "Every subnet in the region"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only the tier that needs access gets it."
+    },
+    {
+      "id": "vpc-nacl",
+      "prompt": "Which statement about network ACLs is true?",
+      "options": [
+        "They are stateless subnet rules",
+        "They attach to instances",
+        "They only allow, never deny",
+        "They replace route tables"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They apply to subnets and need explicit rules both ways."
+    }
+  ],
+  "assignment": {
+    "task": "Build and test a private three-tier network.",
+    "steps": [
+      "In a free-tier or sandbox account, create a VPC with public and private subnets in two zones using Terraform.",
+      "Add a load balancer in public subnets and an instance in a private subnet behind it.",
+      "Chain security groups from load balancer to app; confirm the instance is not reachable directly.",
+      "Add a NAT gateway and confirm the private instance can install updates; then destroy it to avoid charges.",
+      "Enable VPC flow logs and find a rejected connection attempt."
+    ],
+    "doneWhen": [
+      "The app works through the load balancer but not directly.",
+      "You can explain each route table and rule."
+    ]
+  },
+  "summary": [
+    "A VPC is your private network; subnets live in one zone each.",
+    "Public means a route to the internet gateway; private means none.",
+    "NAT gives private servers outbound access only.",
+    "Security groups are stateful allow-lists; reference groups, not 0.0.0.0/0."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Scanners make 4,000 attempts a day against an open port.",
+      "reality": "Rates vary widely; any exposed port is found by automated scanning, often within minutes."
+    },
+    {
+      "simplified": "One NAT gateway and simple route tables.",
+      "reality": "Production uses a NAT per zone for resilience, VPC endpoints to cut NAT cost, and often transit gateways between many VPCs."
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS: How Amazon VPC works",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html"
+    },
+    {
+      "title": "AWS: Security groups",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+    },
+    {
+      "title": "Microsoft Learn: Azure Virtual Network overview",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview"
+    }
+  ],
+  "strings": {
+    "exp.subnet": "Subnet for the database server",
+    "exp.subnet.public": "Public subnet (route to internet gateway)",
+    "exp.subnet.private": "Private subnet",
+    "exp.nat": "Private subnets route outbound traffic through a NAT gateway",
+    "exp.status.exposed": "Exposed: the database has a route to and from the internet.",
+    "exp.status.private": "Private: no inbound path from the internet, but it can still fetch updates outbound.",
+    "exp.status.isolated": "Isolated: safe from inbound traffic, but it cannot download patches or reach cloud APIs.",
+    "exp.m.inbound": "Internet can start connections to it",
+    "exp.m.updates": "It can reach the internet for updates",
+    "break.source": "Inbound rule for port 5432 allows",
+    "break.source.anywhere": "0.0.0.0/0 (anywhere)",
+    "break.source.vpc": "The VPC CIDR 10.0.0.0/16",
+    "break.source.appSg": "The app servers' security group",
+    "break.status.open": "Open to the world: automated scanners find it within minutes.",
+    "break.status.broad": "Broad: any compromised server in the VPC can try to connect.",
+    "break.status.tight": "Tight: only instances in the app security group can connect.",
+    "break.m.from": "Connections allowed from",
+    "break.m.attempts": "Login attempts from strangers per day",
+    "node.user": "Internet user",
+    "note.user": "any address",
+    "node.lb": "Load balancer",
+    "note.lb": "public subnet",
+    "node.nat": "NAT gateway",
+    "note.nat": "public subnet",
+    "node.app": "App + DB servers",
+    "note.app": "private subnets",
+    "step.igw": "The VPC 10.0.0.0/16 has an internet gateway. Public subnets have a route 0.0.0.0/0 to it; the load balancer lives there.",
+    "why.igw": "A subnet is public only because its route table points to the internet gateway.",
+    "n.igw.lb": "route to IGW",
+    "p.igw.0": "HTTPS :443",
+    "step.sg": "The load balancer's security group allows 443 from anywhere. The app servers' group allows 8080 only from the load balancer's group.",
+    "why.sg": "Security groups are stateful allow-lists attached to resources; replies are allowed automatically.",
+    "n.sg.app": "allow 8080 from lb-sg",
+    "p.sg.0": "forward :8080",
+    "step.private": "App and database servers sit in private subnets with no route from the internet. Nobody outside can start a connection to them.",
+    "why.private": "Keeping servers private is the strongest network control.",
+    "n.private.app": "no public IP",
+    "step.natOut": "For patches and API calls, private subnets route outbound traffic through a NAT gateway, which allows replies but no new inbound connections.",
+    "why.natOut": "Outbound access without inbound exposure.",
+    "n.natOut.nat": "outbound only",
+    "p.natOut.0": "apt update",
+    "b.node.visitor": "Visitor",
+    "b.note.visitor": "from outside",
+    "b.node.gate": "Main gate",
+    "b.note.gate": "reception area",
+    "b.node.exit": "Staff exit",
+    "b.note.exit": "out only",
+    "b.node.houses": "Private houses",
+    "b.note.houses": "back of the estate",
+    "b.step.s0": "Visitors can only enter through the main gate to the reception area at the front.",
+    "b.why.s0": "Only the public part of the estate faces the road.",
+    "b.n.s0.gate": "open to visitors",
+    "b.step.s1": "A guard at each house checks a list of who may come in.",
+    "b.why.s1": "Each building has its own allow-list.",
+    "b.n.s1.houses": "guest list",
+    "b.step.s2": "The houses at the back have no road from outside, so strangers cannot walk up to them.",
+    "b.why.s2": "Private areas have no direct path from the street.",
+    "b.n.s2.houses": "no road in",
+    "b.step.s3": "Residents can still go out through a staff exit to shop, but nobody can come in that way.",
+    "b.why.s3": "Going out is allowed; coming in that way is not.",
+    "b.n.s3.exit": "out only",
+    "b.intro": "A gated housing estate: one main gate, a guard at each building, and private houses at the back.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

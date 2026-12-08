@@ -484,6 +484,30 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes: Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 - [Kubernetes: RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)
 
+### Virtual networks, subnets and security groups (reviewed 2026-12-08)
+
+- [AWS: How Amazon VPC works](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html)
+- [AWS: Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
+- [Microsoft Learn: Azure Virtual Network overview](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)
+
+### Object, block and file storage (reviewed 2026-12-08)
+
+- [AWS: Cloud storage on AWS (object, file, block)](https://aws.amazon.com/what-is/cloud-storage/)
+- [Amazon S3: Storage classes](https://aws.amazon.com/s3/storage-classes/)
+- [Microsoft Learn: Introduction to Azure Storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction)
+
+### High availability and disaster recovery (reviewed 2026-12-08)
+
+- [AWS: Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+- [Google Cloud: Disaster recovery planning guide](https://cloud.google.com/architecture/dr-scenarios-planning-guide)
+- [Google SRE book: Embracing risk](https://sre.google/sre-book/embracing-risk/)
+
+### Cloud cost optimisation (reviewed 2026-12-08)
+
+- [AWS Well-Architected: Cost optimization pillar](https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html)
+- [FinOps Foundation: What is FinOps](https://www.finops.org/introduction/what-is-finops/)
+- [Google Cloud: Cost optimization framework](https://cloud.google.com/architecture/framework/cost-optimization)
+
 ## Comparisons
 
 ### Containers vs virtual machines

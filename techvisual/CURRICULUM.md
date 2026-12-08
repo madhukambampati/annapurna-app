@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **71**. Planned lessons (not built, shown as "Planned" on the site): **25**. Labs: **6** published, **0** planned.
+Published lessons: **75**. Planned lessons (not built, shown as "Planned" on the site): **21**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -133,8 +133,10 @@ Published:
 
 - [Regions and availability zones](/learn/cloud/regions-and-availability-zones) — beginner, 25 min
 - [Identity and access management (IAM)](/learn/cloud/identity-and-access-management) — intermediate, 25 min
-
-Planned: Virtual networks, subnets and security groups (beginner); Object, block and file storage (beginner); High availability and disaster recovery (advanced); Cloud cost optimisation (intermediate).
+- [Virtual networks, subnets and security groups](/learn/cloud/virtual-networks-subnets-and-security-groups) — beginner, 25 min
+- [Object, block and file storage](/learn/cloud/object-block-and-file-storage) — beginner, 20 min
+- [High availability and disaster recovery](/learn/cloud/high-availability-and-disaster-recovery) — advanced, 30 min
+- [Cloud cost optimisation](/learn/cloud/cloud-cost-optimisation) — intermediate, 25 min
 
 ### Infrastructure as Code (`/learn/iac`)
 

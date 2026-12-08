@@ -1,0 +1,313 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Object, block and file storage",
+  "metaDescription": "Choose the right cloud storage: object storage for files at scale, block volumes for databases and disks, shared file systems for common folders, plus classes and lifecycle rules.",
+  "objectives": [
+    "Describe object, block and file storage and how applications access each.",
+    "Match workloads to storage types (databases, uploads, shared folders, backups).",
+    "Use storage classes and lifecycle rules to control cost.",
+    "Explain durability, availability and performance settings such as IOPS."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team stores user uploads on the web server's disk. When they add a second server behind the load balancer, half the images return 404, and when a server is replaced the uploads on it are gone.",
+      "Meanwhile the logs bucket holds 100 TB in the standard class, costing thousands a month for data nobody has read since last year."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Your desk drawer is quick but only at your desk. A warehouse holds any number of labelled boxes you fetch whole from anywhere. A shared filing cabinet lets the whole team open the same folders.",
+      "Boxes nobody opens for months move to a cheaper storage unit further away."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Block storage (AWS EBS, Azure managed disks, Google Persistent Disk) provides raw volumes attached to one server, formatted with a file system. It offers low latency and configurable IOPS and throughput, and suits databases, boot disks and anything expecting a local disk. A volume usually lives in one availability zone; snapshots back it up.",
+      "Object storage (Amazon S3, Azure Blob Storage, Google Cloud Storage) stores objects (bytes plus metadata) under keys in buckets, accessed by HTTPS APIs. It scales practically without limit, is very durable (designed for eleven nines), is cheap per GB, and suits uploads, static websites, backups, logs and data lakes. Objects are written whole, not edited in place.",
+      "File storage (Amazon EFS and FSx, Azure Files, Google Filestore) provides shared file systems over NFS or SMB that many servers mount at once. It suits shared content, legacy apps and home directories, and costs more per GB than object storage.",
+      "Storage classes trade price against access speed and retrieval cost: standard for hot data, infrequent access, and archive tiers (Glacier, Archive) that are very cheap but slow and charge to retrieve. Lifecycle rules move or delete objects by age. Versioning, replication and object lock protect against deletion and ransomware.",
+      "Choose by access pattern: random small reads and writes from one server need block; many clients reading and writing whole files over the network suit object; a shared POSIX folder needs file storage. Keep stateless servers stateless by putting user files in object storage."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose a workload and a storage type, and see how well they fit."
+  },
+  "breakIt": {
+    "intro": "You store 100 TB of application logs. Logs are read often in the first month and almost never afterwards. Choose a storage class and whether a lifecycle rule applies."
+  },
+  "config": {
+    "intro": "Upload to object storage, attach a block volume and mount a shared file system.",
+    "examples": [
+      {
+        "title": "Object storage with the AWS CLI",
+        "language": "bash",
+        "explanation": "Upload and list objects, and create a time-limited download link instead of making the bucket public.",
+        "code": "aws s3 cp photo.jpg s3://shop-uploads/users/7/photo.jpg\naws s3 ls s3://shop-uploads/users/7/\naws s3 presign s3://shop-uploads/users/7/photo.jpg --expires-in 600"
+      },
+      {
+        "title": "Lifecycle rule (JSON)",
+        "language": "json",
+        "explanation": "Move logs to archive after 30 days and delete them after a year.",
+        "code": "{\n  \"Rules\": [{\n    \"ID\": \"logs-archive\",\n    \"Filter\": { \"Prefix\": \"logs/\" },\n    \"Status\": \"Enabled\",\n    \"Transitions\": [{ \"Days\": 30, \"StorageClass\": \"GLACIER_IR\" }],\n    \"Expiration\": { \"Days\": 365 }\n  }]\n}"
+      },
+      {
+        "title": "Block volume and shared file system on Linux",
+        "language": "bash",
+        "explanation": "Format and mount a new block device on one server; mount a shared NFS file system on many.",
+        "code": "lsblk                                   # find the new device, e.g. nvme1n1\nsudo mkfs.ext4 /dev/nvme1n1\nsudo mount /dev/nvme1n1 /var/lib/postgresql\n\nsudo mount -t nfs4 fs-0abc.efs.eu-west-1.amazonaws.com:/ /mnt/shared"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Storing user uploads on a web server's local disk.",
+      "fix": "Put them in object storage so every server sees them and servers stay replaceable."
+    },
+    {
+      "mistake": "Running a database on object storage or a slow shared file system.",
+      "fix": "Use block volumes (or a managed database) sized for the needed IOPS."
+    },
+    {
+      "mistake": "Keeping all data in the standard class forever.",
+      "fix": "Use lifecycle rules to move old data to cheaper classes and expire what is not needed."
+    },
+    {
+      "mistake": "Making buckets public to share files.",
+      "fix": "Block public access and use presigned URLs or a CDN with origin access control."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Uploaded files 404 on some requests.",
+      "cause": "Files are on one server's local disk behind a load balancer.",
+      "check": "See which server handled the upload and which handled the failed read.",
+      "fix": "Store uploads in object storage and serve them from there or a CDN."
+    },
+    {
+      "symptom": "The database is slow under load with high disk wait.",
+      "cause": "The volume's IOPS or throughput limit is reached.",
+      "check": "Compare volume metrics (IOPS, queue length, burst balance) with its limits.",
+      "fix": "Increase provisioned IOPS or volume type, or reduce I/O with indexes and caching."
+    },
+    {
+      "symptom": "Restoring archived data takes hours and costs money.",
+      "cause": "Archive classes have retrieval delays and fees.",
+      "check": "Check the object's storage class and retrieval tier.",
+      "fix": "Keep data you may need quickly in an instant-retrieval class; plan restores."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Cloud engineers choose storage for each workload, set encryption, backup and lifecycle policies, and watch costs. Developers use object storage SDKs for uploads and downloads.",
+      "QA engineers test upload and download flows, permissions (no public access, expiring links), large files and behaviour when storage is slow, and verify backups can actually be restored."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Compare object, block and file storage.",
+      "answer": "Block is a raw disk for one server with low latency, used for databases. Object stores whole objects under keys via HTTP APIs, scales cheaply, used for files and backups. File is a shared file system many servers mount, used for shared folders."
+    },
+    {
+      "question": "Where should a web app store user uploads?",
+      "answer": "In object storage, so all servers share them, servers stay stateless, and data is durable; serve through presigned URLs or a CDN."
+    },
+    {
+      "question": "What are storage classes?",
+      "answer": "Tiers with different price, access speed and retrieval cost, such as standard, infrequent access and archive."
+    },
+    {
+      "question": "What is a lifecycle rule?",
+      "answer": "An automatic policy that moves objects to cheaper classes or deletes them based on age or prefix."
+    },
+    {
+      "question": "How do you protect object data from accidental deletion?",
+      "answer": "Versioning, object lock for retention, cross-region replication and restricted delete permissions."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "st-db",
+      "prompt": "Best storage for a self-managed PostgreSQL data directory?",
+      "options": [
+        "A block volume",
+        "An object bucket",
+        "An archive class",
+        "A CDN cache"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Databases need low-latency random I/O."
+    },
+    {
+      "id": "st-uploads",
+      "prompt": "Best storage for millions of user photos?",
+      "options": [
+        "Object storage",
+        "A boot disk",
+        "Server memory",
+        "A local temp folder"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cheap, durable, shared and scalable."
+    },
+    {
+      "id": "st-shared",
+      "prompt": "Ten servers must read and write one folder. Which fits?",
+      "options": [
+        "A shared file system",
+        "One block volume each",
+        "An archive bucket",
+        "Environment variables"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "NFS or SMB file systems support many clients."
+    },
+    {
+      "id": "st-lc",
+      "prompt": "Old logs are rarely read. What reduces cost most?",
+      "options": [
+        "A lifecycle rule to archive",
+        "More provisioned IOPS",
+        "A bigger block volume",
+        "Public bucket access"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Archive classes cost a fraction of standard."
+    },
+    {
+      "id": "st-public",
+      "prompt": "How should you share a private file for ten minutes?",
+      "options": [
+        "A presigned URL",
+        "Make the bucket public",
+        "Email the access key",
+        "Copy it to a server"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The link expires and the bucket stays private."
+    }
+  ],
+  "assignment": {
+    "task": "Move an app's files to the right storage.",
+    "steps": [
+      "Write a small app that accepts uploads and saves them to local disk; run two instances and show the 404 problem.",
+      "Change it to upload to an S3-compatible bucket (MinIO locally is fine) and serve via presigned URLs.",
+      "Add a lifecycle rule for a logs/ prefix and calculate monthly cost for 1 TB with and without it.",
+      "Block all public access and confirm direct object URLs fail.",
+      "Write a one-page storage plan for an app you know."
+    ],
+    "doneWhen": [
+      "Uploads work across instances.",
+      "Public access is blocked and links expire."
+    ]
+  },
+  "summary": [
+    "Block: a fast disk for one server; databases and boot disks.",
+    "Object: whole objects via HTTP; uploads, backups, logs, data lakes.",
+    "File: shared folders mounted by many servers.",
+    "Storage classes and lifecycle rules cut cost for cold data."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fit is a fixed score per workload and storage type.",
+      "reality": "Specific products, sizes and settings change the picture; managed databases hide block storage entirely."
+    },
+    {
+      "simplified": "Flat prices per GB-month for each class.",
+      "reality": "Prices vary by region and provider, and requests, retrieval, minimum storage duration and data transfer add to the bill."
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS: Cloud storage on AWS (object, file, block)",
+      "url": "https://aws.amazon.com/what-is/cloud-storage/"
+    },
+    {
+      "title": "Amazon S3: Storage classes",
+      "url": "https://aws.amazon.com/s3/storage-classes/"
+    },
+    {
+      "title": "Microsoft Learn: Introduction to Azure Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction"
+    }
+  ],
+  "strings": {
+    "exp.workload": "Workload",
+    "exp.workload.db": "PostgreSQL data files",
+    "exp.workload.uploads": "User photo uploads",
+    "exp.workload.shared": "Shared folder for 10 servers",
+    "exp.storage": "Storage type",
+    "exp.storage.object": "Object storage (S3, Blob)",
+    "exp.storage.block": "Block volume (EBS, managed disk)",
+    "exp.storage.file": "File system (EFS, Azure Files)",
+    "exp.status.goodFit": "Good fit: this is what the storage type is designed for.",
+    "exp.status.works": "Works, with compromises in speed, cost or features.",
+    "exp.status.poorFit": "Poor fit: wrong access pattern, likely slow, costly or unsafe.",
+    "exp.m.score": "Fit (0 to 100)",
+    "break.cls": "Storage class for 100 TB of logs",
+    "break.cls.standard": "Standard",
+    "break.cls.infrequent": "Infrequent access",
+    "break.cls.archive": "Archive",
+    "break.lc": "Lifecycle rule: move to archive after 30 days",
+    "break.status.expensive": "Expensive: paying hot-storage prices for data nobody reads.",
+    "break.status.moderate": "Cheaper, but still paying for faster access than you need.",
+    "break.status.cheap": "Cheap: old logs sit in archive storage, recent ones stay quick to read.",
+    "break.m.cost": "Monthly cost (USD)",
+    "node.vm": "App server",
+    "note.vm": "one VM",
+    "node.block": "Block volume",
+    "note.block": "like a disk",
+    "node.obj": "Object bucket",
+    "note.obj": "files over HTTP",
+    "node.fs": "Shared file system",
+    "note.fs": "NFS / SMB",
+    "step.block": "The database writes to a block volume attached to one server. It behaves like a local disk: fast random reads and writes.",
+    "why.block": "Databases and boot disks need low-latency block access.",
+    "n.block.block": "3,000 IOPS",
+    "p.block.0": "write 8 KB pages",
+    "step.object": "User photos go to an object bucket over HTTPS: whole objects with a key, metadata and practically unlimited size.",
+    "why.object": "Object storage is cheap, durable and accessible from anywhere, but you replace whole objects rather than edit them.",
+    "n.object.obj": "photos/7.jpg",
+    "p.object.0": "PUT object",
+    "step.file": "Several servers mount the same shared file system to read and write a common folder.",
+    "why.file": "File storage gives shared POSIX or SMB access, at higher cost per GB.",
+    "n.file.fs": "mounted by 10 servers",
+    "step.lifecycle": "Old objects move automatically to cheaper storage classes by lifecycle rules, and finally to archive.",
+    "why.lifecycle": "Pay hot prices only for data you read often.",
+    "n.lifecycle.obj": "archive after 30 days",
+    "b.node.you": "You",
+    "b.note.you": "need to store things",
+    "b.node.drawer": "Desk drawer",
+    "b.note.drawer": "quick, only yours",
+    "b.node.warehouse": "Warehouse",
+    "b.note.warehouse": "labelled boxes",
+    "b.node.cabinet": "Shared cabinet",
+    "b.note.cabinet": "team folders",
+    "b.step.s0": "Things you use all the time go in your desk drawer: very quick, but only at your desk.",
+    "b.why.s0": "Block storage is a fast disk for one server.",
+    "b.n.s0.drawer": "fast",
+    "b.step.s1": "Lots of items go to a warehouse in labelled boxes you fetch whole, from anywhere.",
+    "b.why.s1": "Object storage holds huge amounts cheaply.",
+    "b.n.s1.warehouse": "box #7",
+    "b.step.s2": "Team documents live in a shared filing cabinet everyone can open.",
+    "b.why.s2": "File storage is shared folders.",
+    "b.n.s2.cabinet": "shared",
+    "b.step.s3": "Boxes nobody has opened for months move to a cheaper storage unit far away.",
+    "b.why.s3": "Rarely used data moves to cheaper storage.",
+    "b.n.s3.warehouse": "old boxes moved",
+    "b.intro": "Three ways to keep things: your desk drawer, a warehouse with labelled boxes, and a shared filing cabinet."
+  }
+}

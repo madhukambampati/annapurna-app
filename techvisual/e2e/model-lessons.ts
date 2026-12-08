@@ -145,6 +145,22 @@ import * as rbacNetworkPolicies from '../src/lessons/rbac-network-policies/sim';
 import { beginner as rbacNetworkPoliciesBeginner } from '../src/lessons/rbac-network-policies/beginner';
 import { diagram as rbacNetworkPoliciesDiagram } from '../src/lessons/rbac-network-policies/diagram';
 import rbacNetworkPoliciesEn from '../content/rbac-network-policies/en.json' with { type: 'json' };
+import * as vpcSubnetsSecurityGroups from '../src/lessons/vpc-subnets-security-groups/sim';
+import { beginner as vpcSubnetsSecurityGroupsBeginner } from '../src/lessons/vpc-subnets-security-groups/beginner';
+import { diagram as vpcSubnetsSecurityGroupsDiagram } from '../src/lessons/vpc-subnets-security-groups/diagram';
+import vpcSubnetsSecurityGroupsEn from '../content/vpc-subnets-security-groups/en.json' with { type: 'json' };
+import * as cloudStorageTypes from '../src/lessons/cloud-storage-types/sim';
+import { beginner as cloudStorageTypesBeginner } from '../src/lessons/cloud-storage-types/beginner';
+import { diagram as cloudStorageTypesDiagram } from '../src/lessons/cloud-storage-types/diagram';
+import cloudStorageTypesEn from '../content/cloud-storage-types/en.json' with { type: 'json' };
+import * as haDisasterRecovery from '../src/lessons/ha-disaster-recovery/sim';
+import { beginner as haDisasterRecoveryBeginner } from '../src/lessons/ha-disaster-recovery/beginner';
+import { diagram as haDisasterRecoveryDiagram } from '../src/lessons/ha-disaster-recovery/diagram';
+import haDisasterRecoveryEn from '../content/ha-disaster-recovery/en.json' with { type: 'json' };
+import * as cloudCostOptimisation from '../src/lessons/cloud-cost-optimisation/sim';
+import { beginner as cloudCostOptimisationBeginner } from '../src/lessons/cloud-cost-optimisation/beginner';
+import { diagram as cloudCostOptimisationDiagram } from '../src/lessons/cloud-cost-optimisation/diagram';
+import cloudCostOptimisationEn from '../content/cloud-cost-optimisation/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -306,4 +322,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'multi-stage-builds', content: multiStageBuildsEn, diagram: multiStageBuildsDiagram, beginner: multiStageBuildsBeginner, panels: [multiStageBuilds.EXPERIMENT, multiStageBuilds.BREAK_IT] },
   { id: 'container-security', content: containerSecurityEn, diagram: containerSecurityDiagram, beginner: containerSecurityBeginner, panels: [containerSecurity.EXPERIMENT, containerSecurity.BREAK_IT] },
   { id: 'rbac-network-policies', content: rbacNetworkPoliciesEn, diagram: rbacNetworkPoliciesDiagram, beginner: rbacNetworkPoliciesBeginner, panels: [rbacNetworkPolicies.EXPERIMENT, rbacNetworkPolicies.BREAK_IT] },
+  { id: 'vpc-subnets-security-groups', content: vpcSubnetsSecurityGroupsEn, diagram: vpcSubnetsSecurityGroupsDiagram, beginner: vpcSubnetsSecurityGroupsBeginner, panels: [vpcSubnetsSecurityGroups.EXPERIMENT, vpcSubnetsSecurityGroups.BREAK_IT] },
+  { id: 'cloud-storage-types', content: cloudStorageTypesEn, diagram: cloudStorageTypesDiagram, beginner: cloudStorageTypesBeginner, panels: [cloudStorageTypes.EXPERIMENT, cloudStorageTypes.BREAK_IT] },
+  { id: 'ha-disaster-recovery', content: haDisasterRecoveryEn, diagram: haDisasterRecoveryDiagram, beginner: haDisasterRecoveryBeginner, panels: [haDisasterRecovery.EXPERIMENT, haDisasterRecovery.BREAK_IT] },
+  { id: 'cloud-cost-optimisation', content: cloudCostOptimisationEn, diagram: cloudCostOptimisationDiagram, beginner: cloudCostOptimisationBeginner, panels: [cloudCostOptimisation.EXPERIMENT, cloudCostOptimisation.BREAK_IT] },
 ];

@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Cloud cost optimisation",
+  "metaDescription": "Cut cloud bills without hurting reliability: cost visibility with tags, rightsizing, autoscaling, savings plans and spot, idle resource clean-up, storage tiers and data transfer.",
+  "objectives": [
+    "Break down a cloud bill by service, owner and environment using tags.",
+    "Reduce compute cost with rightsizing, autoscaling, commitments and spot capacity.",
+    "Find and remove idle resources and cut storage and data transfer costs.",
+    "Build cost awareness into engineering (budgets, alerts, reviews)."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The monthly cloud bill doubled in a year while traffic grew 20%. Nobody can say which team owns half the spend, and finance asks engineering to \"cut 30%\".",
+      "A quick look finds servers averaging 15% CPU around the clock, three test environments from a project that ended last spring, and a large charge for data transfer between zones."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A home energy bill drops when you read the meter to see what uses most, put lights and heating on timers, and unplug the old freezer in the garage that has been running empty for a year.",
+      "For usage you know you will have, a fixed yearly deal is cheaper than paying by the hour."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Cloud bills follow usage: compute hours, storage GB-months, requests and data transfer. Start with visibility: cost explorer views by service and account, consistent tags (team, environment, application, owner), budgets and anomaly alerts. FinOps is the practice of making teams accountable for their spend with this data.",
+      "Compute is usually the largest share. Rightsize instances to measured CPU and memory use, autoscale with demand instead of running peak capacity all day, schedule non-production environments to stop at night and weekends, and choose newer or ARM-based instance types with better price-performance.",
+      "Pricing models: on-demand is flexible but full price. Savings plans or reserved instances give large discounts for committing to steady usage for one or three years. Spot or preemptible capacity is much cheaper but can be reclaimed at short notice, so suit it to stateless, fault-tolerant or batch work.",
+      "Storage and waste: delete unattached volumes, old snapshots, unused IP addresses and idle load balancers; use lifecycle rules and cheaper storage classes; set log retention. Tag-based automated clean-up for temporary environments prevents most leaks.",
+      "Data transfer is easy to miss: traffic leaving the cloud, crossing regions, and crossing zones is charged. Use CDNs, keep chatty services close, prefer VPC endpoints over NAT for cloud services, and compress data. Cost work should never quietly remove redundancy needed for availability targets."
+    ]
+  },
+  "experiment": {
+    "intro": "A web fleet needs 20 vCPUs during 8 busy hours and 6 the rest of the day. Choose how heavily each server is used, whether the fleet autoscales, and the pricing model."
+  },
+  "breakIt": {
+    "intro": "A test project ended, but its three servers, ten disks and two load balancers were never deleted. Choose how long ago that was, and whether tagging and automated clean-up are in place."
+  },
+  "config": {
+    "intro": "Tags, a budget alert and a schedule for non-production environments.",
+    "examples": [
+      {
+        "title": "Default tags for every resource (Terraform)",
+        "language": "hcl",
+        "explanation": "The provider adds owner and environment tags to everything, so costs can be attributed.",
+        "code": "provider \"aws\" {\n  region = \"eu-west-1\"\n  default_tags {\n    tags = {\n      team        = \"payments\"\n      environment = \"staging\"\n      owner       = \"payments-oncall\"\n      expires     = \"2027-03-31\"\n    }\n  }\n}"
+      },
+      {
+        "title": "Monthly budget with an alert (Terraform)",
+        "language": "hcl",
+        "explanation": "Email the team when forecast spend passes 80% of the budget.",
+        "code": "resource \"aws_budgets_budget\" \"staging\" {\n  name         = \"staging-monthly\"\n  budget_type  = \"COST\"\n  limit_amount = \"1500\"\n  limit_unit   = \"USD\"\n  time_unit    = \"MONTHLY\"\n  notification {\n    comparison_operator        = \"GREATER_THAN\"\n    threshold                  = 80\n    threshold_type             = \"PERCENTAGE\"\n    notification_type          = \"FORECASTED\"\n    subscriber_email_addresses = [\"payments-team@example.com\"]\n  }\n}"
+      },
+      {
+        "title": "Find unattached volumes and scale staging down at night",
+        "language": "bash",
+        "explanation": "List disks nobody is using, and stop a staging deployment outside working hours.",
+        "code": "aws ec2 describe-volumes --filters Name=status,Values=available \\\n  --query \"Volumes[].{id:VolumeId,size:Size,created:CreateTime}\"\n\n# cron, 20:00 on weekdays\nkubectl -n staging scale deploy --all --replicas=0"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Sizing servers for peak load and running them 24/7.",
+      "fix": "Autoscale with demand and schedule non-production environments off."
+    },
+    {
+      "mistake": "Buying three-year commitments before rightsizing.",
+      "fix": "Rightsize first, then commit to the steady baseline you actually use."
+    },
+    {
+      "mistake": "Running stateful or critical work on spot capacity.",
+      "fix": "Use spot for interruptible work and keep a stable on-demand or committed baseline."
+    },
+    {
+      "mistake": "Untagged resources with no owner.",
+      "fix": "Enforce tags with policies and clean up untagged or expired resources automatically."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The bill jumped this month.",
+      "cause": "A new service, a scaling loop, a forgotten environment or a data transfer spike.",
+      "check": "Cost explorer grouped by service, then by tag and usage type, day by day.",
+      "fix": "Fix the cause and add an anomaly alert for that service."
+    },
+    {
+      "symptom": "High NAT gateway charges.",
+      "cause": "Private servers pull large amounts of data from cloud services through NAT.",
+      "check": "NAT gateway bytes processed and VPC flow logs by destination.",
+      "fix": "Add VPC gateway or interface endpoints for those services."
+    },
+    {
+      "symptom": "Spot instances keep disappearing and jobs fail.",
+      "cause": "Spot capacity is reclaimed with short notice.",
+      "check": "Interruption events and job retry behaviour.",
+      "fix": "Diversify instance types, handle interruptions with checkpoints and retries, keep critical work on-demand."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "FinOps practitioners, cloud engineers and engineering managers review spend together; teams own budgets for their services, and architecture reviews include a cost estimate.",
+      "QA and test teams often own large non-production environments: schedule them, tear down ephemeral test environments automatically after pipelines, and include cost in performance test reports."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How would you reduce a cloud bill by 30%?",
+      "answer": "Get visibility by service and owner, remove idle resources, rightsize and autoscale compute, schedule non-production, commit to the steady baseline, move cold data to cheaper storage and cut data transfer, while protecting reliability targets."
+    },
+    {
+      "question": "Reserved instances or savings plans versus spot?",
+      "answer": "Commitments discount predictable steady usage in exchange for a one or three year commitment. Spot is deeply discounted spare capacity that can be reclaimed, suitable for interruptible work."
+    },
+    {
+      "question": "Why are tags important for cost?",
+      "answer": "They attribute spend to teams, apps and environments, enable budgets and accountability, and drive automated clean-up."
+    },
+    {
+      "question": "What hidden costs do teams miss?",
+      "answer": "Data transfer between zones and out to the internet, NAT processing, idle load balancers and IPs, old snapshots and log retention."
+    },
+    {
+      "question": "What is rightsizing?",
+      "answer": "Matching instance size and type to measured CPU and memory use so you do not pay for unused capacity."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "co-first",
+      "prompt": "What should you do before buying commitments?",
+      "options": [
+        "Rightsize and remove waste",
+        "Double the instance sizes",
+        "Move everything to spot",
+        "Delete all the backups"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Otherwise you commit to paying for waste."
+    },
+    {
+      "id": "co-spot",
+      "prompt": "Which workload suits spot capacity best?",
+      "options": [
+        "Batch jobs that can retry",
+        "The primary database",
+        "A single legacy server",
+        "Payment processing core"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Interruptible, fault-tolerant work tolerates reclaim."
+    },
+    {
+      "id": "co-tags",
+      "prompt": "Why tag resources with team and environment?",
+      "options": [
+        "To attribute and manage cost",
+        "To make servers faster",
+        "To encrypt their disks",
+        "To avoid using IAM roles"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Tags show who owns spend and enable clean-up."
+    },
+    {
+      "id": "co-transfer",
+      "prompt": "Which is usually charged per GB?",
+      "options": [
+        "Data leaving the cloud",
+        "Traffic within one subnet",
+        "Creating an IAM user",
+        "Reading your own tags"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Egress and cross-zone or cross-region transfer cost money."
+    },
+    {
+      "id": "co-sched",
+      "prompt": "Staging is used 9 to 6 on weekdays. Cheapest safe option?",
+      "options": [
+        "Stop it outside those hours",
+        "Run it on bigger servers",
+        "Make it active-active",
+        "Buy a three-year commit"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It runs about a quarter of the week instead of all of it."
+    }
+  ],
+  "assignment": {
+    "task": "Find savings in a real or sample bill.",
+    "steps": [
+      "Use your cloud account's cost explorer (or a sample cost report) to list the top five services by spend.",
+      "Find idle resources: unattached volumes, old snapshots, unused IPs, stopped instances with disks.",
+      "Pick one service and calculate savings from rightsizing and autoscaling using its utilisation metrics.",
+      "Propose tags and a budget alert, and write them in Terraform.",
+      "Write a one-page savings plan with estimated amounts and any reliability risk."
+    ],
+    "doneWhen": [
+      "You have a ranked list of savings with estimates.",
+      "Each item names an owner and a risk."
+    ]
+  },
+  "summary": [
+    "Visibility first: tags, budgets and anomaly alerts.",
+    "Rightsize, autoscale and schedule compute; then commit to the baseline.",
+    "Use spot for interruptible work; clean up idle resources automatically.",
+    "Watch storage classes and data transfer; never trade away needed reliability."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A single price per vCPU-month and fixed discounts for commitments and spot.",
+      "reality": "Prices vary by instance family, region and term; spot prices change and commitments have specific coverage rules."
+    },
+    {
+      "simplified": "Idle resources cost a fixed amount each month.",
+      "reality": "Idle cost depends on resource sizes and types; snapshots and logs grow over time."
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS Well-Architected: Cost optimization pillar",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html"
+    },
+    {
+      "title": "FinOps Foundation: What is FinOps",
+      "url": "https://www.finops.org/introduction/what-is-finops/"
+    },
+    {
+      "title": "Google Cloud: Cost optimization framework",
+      "url": "https://cloud.google.com/architecture/framework/cost-optimization"
+    }
+  ],
+  "strings": {
+    "exp.util": "Average CPU use of each server",
+    "exp.util.unit": "% CPU",
+    "exp.auto": "Autoscale with demand",
+    "exp.pricing": "Pricing",
+    "exp.pricing.ondemand": "All on-demand",
+    "exp.pricing.commit": "Savings plan for the baseline",
+    "exp.pricing.mix": "Savings plan + spot for burst",
+    "exp.status.efficient": "Efficient: right-sized, scaled with demand and discounted.",
+    "exp.status.improving": "Better, but there is still clear waste.",
+    "exp.status.wasteful": "Wasteful: paying for idle capacity all day at full price.",
+    "exp.m.vcpu": "Average vCPUs running",
+    "exp.m.cost": "Monthly compute cost (USD)",
+    "break.months": "Time since the test project ended",
+    "break.months.unit": "months",
+    "break.cleanup": "Tagged resources with an owner and an automated clean-up job",
+    "break.status.clean": "Clean: unowned and expired resources are found and removed.",
+    "break.status.leaking": "Leaking: forgotten resources are adding up quietly.",
+    "break.status.bleeding": "Bleeding money: idle servers, disks and IPs nobody owns.",
+    "break.m.month": "Idle spend per month (USD)",
+    "break.m.total": "Wasted so far (USD)",
+    "node.bill": "Monthly bill",
+    "note.bill": "by service and tag",
+    "node.compute": "Compute",
+    "note.compute": "largest share",
+    "node.storage": "Storage and data",
+    "note.storage": "disks, snapshots, logs",
+    "node.transfer": "Data transfer",
+    "note.transfer": "between zones and out",
+    "step.visibility": "Start from the bill broken down by service, account and tags such as team and environment.",
+    "why.visibility": "You cannot reduce what you cannot attribute to an owner.",
+    "n.visibility.bill": "tags: team, env",
+    "step.rightsize": "Servers average 20% CPU. Moving to smaller instance types and autoscaling with demand cuts the number of vCPUs running.",
+    "why.rightsize": "Rightsizing and scaling remove capacity you pay for but do not use.",
+    "n.rightsize.compute": "100 -> 18 vCPUs",
+    "step.commit": "The steady baseline is covered by a savings plan; bursty and fault-tolerant work runs on spot capacity.",
+    "why.commit": "Commitments discount predictable use; spot is cheap capacity that can be reclaimed.",
+    "n.commit.compute": "savings plan + spot",
+    "step.storage": "Old snapshots, unattached disks and hot-class logs are cleaned up or moved by lifecycle rules.",
+    "why.storage": "Storage grows silently unless something deletes it.",
+    "n.storage.storage": "unattached disks: 10",
+    "step.transfer": "Data crossing zones and leaving the cloud is charged per GB. Keeping chatty services in one zone and using a CDN reduces it.",
+    "why.transfer": "Architecture choices show up in the bill as transfer costs.",
+    "n.transfer.transfer": "cross-zone GB",
+    "p.transfer.0": "chatty calls",
+    "b.node.family": "Household",
+    "b.note.family": "pays the bill",
+    "b.node.lights": "Lights and heating",
+    "b.note.lights": "on all day?",
+    "b.node.meter": "Meter readings",
+    "b.note.meter": "who uses what",
+    "b.node.garage": "Old freezer in the garage",
+    "b.note.garage": "forgotten",
+    "b.step.s0": "The family checks the meter to see which rooms use the most energy.",
+    "b.why.s0": "Find out where the money goes first.",
+    "b.n.s0.meter": "kitchen: 40%",
+    "b.step.s1": "Lights and heating were on all day in empty rooms. Timers switch them off when nobody is home.",
+    "b.why.s1": "Pay for capacity only when you need it.",
+    "b.n.s1.lights": "timers on",
+    "b.step.s2": "An old freezer in the garage has been running for a year with nothing inside.",
+    "b.why.s2": "Forgotten things keep costing money.",
+    "b.n.s2.garage": "unplug it",
+    "b.step.s3": "A fixed-price yearly energy deal is cheaper for the usage they know they will have.",
+    "b.why.s3": "Commit to steady usage for a discount.",
+    "b.n.s3.lights": "yearly deal",
+    "b.intro": "Cloud costs are like a home energy bill: pay for what is switched on."
+  }
+}

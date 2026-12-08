@@ -101,7 +101,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Cloud computing',
     domain: 'infrastructure',
     summary: 'Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.',
-    planned: [p('Virtual networks, subnets and security groups'), p('Object, block and file storage'), p('High availability and disaster recovery', 'advanced'), p('Cloud cost optimisation', 'intermediate')],
+    planned: [],
   },
   {
     id: 'iac',

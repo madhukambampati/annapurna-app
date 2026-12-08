@@ -1,0 +1,317 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "High availability and disaster recovery",
+  "metaDescription": "Design for failure: availability targets and multi-zone redundancy, RTO and RPO, and when to choose backup and restore, pilot light, warm standby or active-active.",
+  "objectives": [
+    "Explain availability percentages, SLOs and how redundancy improves them.",
+    "Design multi-zone high availability with health checks and automatic failover.",
+    "Define RTO and RPO and choose a disaster recovery strategy to meet them.",
+    "Plan and test backups, failover runbooks and DR drills."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An online shop runs all its servers and its database in one availability zone. A power failure in that zone takes the shop offline for four hours on the busiest day of the year.",
+      "The team had nightly backups to another region, but nobody had tried restoring them; when they did, the restore took nine hours and the newest backup was 20 hours old."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A shop with two tills keeps serving when one breaks. That is availability.",
+      "If the whole shop burns down, a second shop across town with yesterday's records can reopen. How fast it reopens and how much is lost is disaster recovery."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Availability is the share of time a service works: 99.9% allows about 8.8 hours of downtime a year, 99.99% about 53 minutes. Teams set service level objectives (SLOs) based on what users need and what it costs. Redundancy raises availability: if failures are independent, two zones at 99.5% each give about 99.997%.",
+      "High availability (HA) handles common failures automatically: run instances in at least two zones behind a load balancer with health checks, use managed databases with multi-zone standbys, avoid single points of failure (one NAT, one instance, one DNS provider), and design stateless services that can be replaced.",
+      "Disaster recovery (DR) handles rare, large failures: a region outage, data corruption, ransomware or a bad deployment that deletes data. Two targets drive it. RTO (recovery time objective) is how long the business can be down. RPO (recovery point objective) is how much data, in time, it can lose.",
+      "Common DR strategies, from cheapest and slowest to most expensive and fastest: backup and restore (hours of RTO, RPO equal to backup frequency); pilot light (data replicated, minimal core running, scale up on failover); warm standby (a smaller full copy running); and multi-site active-active (all regions serve traffic, near-zero RTO and RPO, but complex data consistency).",
+      "Plans only count if tested. Automate infrastructure with code so it can be recreated, keep backups immutable and in another account or region, write runbooks, and run regular restore tests and failover drills (game days). Remember that replication copies mistakes too: point-in-time backups protect against corruption."
+    ]
+  },
+  "experiment": {
+    "intro": "Each availability zone is up 99.5% of the time and zones fail independently. Choose how many zones run the service, against a 99.99% target."
+  },
+  "breakIt": {
+    "intro": "A whole region fails. Choose a disaster recovery strategy and the business's RTO target. The RPO target is 15 minutes."
+  },
+  "config": {
+    "intro": "A multi-zone database, a cross-region backup copy and a DNS failover record.",
+    "examples": [
+      {
+        "title": "Multi-AZ database (Terraform, AWS)",
+        "language": "hcl",
+        "explanation": "A synchronous standby in another zone with automatic failover, plus automated backups for point-in-time recovery.",
+        "code": "resource \"aws_db_instance\" \"main\" {\n  engine                  = \"postgres\"\n  instance_class          = \"db.m6g.large\"\n  allocated_storage       = 100\n  multi_az                = true\n  backup_retention_period = 14\n  deletion_protection     = true\n}"
+      },
+      {
+        "title": "Copy backups to another region",
+        "language": "bash",
+        "explanation": "Keep a copy of a snapshot in a second region so a regional disaster cannot take both.",
+        "code": "aws rds copy-db-snapshot \\\n  --source-db-snapshot-identifier arn:aws:rds:eu-west-1:123456789012:snapshot:shop-2026-12-08 \\\n  --target-db-snapshot-identifier shop-2026-12-08-dr \\\n  --region eu-central-1"
+      },
+      {
+        "title": "DNS failover record",
+        "language": "hcl",
+        "explanation": "Route 53 sends traffic to the primary while its health check passes, and to the DR region when it fails.",
+        "code": "resource \"aws_route53_record\" \"primary\" {\n  zone_id         = var.zone_id\n  name            = \"shop.example.com\"\n  type            = \"A\"\n  set_identifier  = \"primary\"\n  health_check_id = aws_route53_health_check.primary.id\n  failover_routing_policy { type = \"PRIMARY\" }\n  alias {\n    name                   = aws_lb.primary.dns_name\n    zone_id                = aws_lb.primary.zone_id\n    evaluate_target_health = true\n  }\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running everything in one availability zone.",
+      "fix": "Spread instances and databases across at least two zones behind a load balancer."
+    },
+    {
+      "mistake": "Never testing restores.",
+      "fix": "Restore backups regularly into a test environment and time it against the RTO."
+    },
+    {
+      "mistake": "Treating replication as a backup.",
+      "fix": "Replication copies deletions and corruption; keep point-in-time and immutable backups too."
+    },
+    {
+      "mistake": "Choosing active-active by default.",
+      "fix": "Match the strategy to RTO and RPO; active-active adds cost and data consistency complexity."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A zone outage still caused downtime.",
+      "cause": "A hidden single point of failure (one NAT gateway, a single instance, a zonal volume).",
+      "check": "Map every component on the request path and which zones it runs in.",
+      "fix": "Make each component redundant across zones or use regional managed services."
+    },
+    {
+      "symptom": "Failover worked, but users saw errors for 10 minutes.",
+      "cause": "Long DNS TTLs or clients caching connections and IPs.",
+      "check": "Check record TTLs and client connection reuse.",
+      "fix": "Lower TTLs on failover records and make clients reconnect and retry."
+    },
+    {
+      "symptom": "The DR region could not start the app.",
+      "cause": "Configuration, secrets or images existed only in the primary region.",
+      "check": "Run a DR drill and list everything that failed.",
+      "fix": "Replicate images, secrets and config; define DR infrastructure in code."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Architects and SREs set SLOs, RTO and RPO with the business, design HA and DR, and run game days. Cloud engineers implement multi-zone infrastructure and backups in code.",
+      "QA engineers take part in resilience testing: chaos experiments (terminating instances, blocking a zone), restore tests and failover drills, checking that the application recovers and data stays correct."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What are RTO and RPO?",
+      "answer": "RTO is the maximum acceptable time to restore service. RPO is the maximum acceptable data loss, measured as time since the last recoverable point."
+    },
+    {
+      "question": "High availability versus disaster recovery?",
+      "answer": "HA keeps a service running through common failures automatically, such as a zone outage. DR restores it after large disasters such as region loss or data corruption, often with a runbook."
+    },
+    {
+      "question": "Name the main DR strategies.",
+      "answer": "Backup and restore, pilot light, warm standby and multi-site active-active, trading cost against recovery time and data loss."
+    },
+    {
+      "question": "How does adding a zone improve availability?",
+      "answer": "With independent failures, the service is down only when all zones are down, so the down probabilities multiply and availability rises sharply."
+    },
+    {
+      "question": "How do you know a DR plan works?",
+      "answer": "Test it: regular restore tests, failover drills and game days, measuring actual RTO and RPO against targets."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ha-rpo",
+      "prompt": "Backups run every 24 hours. What is the worst-case RPO?",
+      "options": [
+        "About 24 hours",
+        "About 24 minutes",
+        "Zero data loss",
+        "About one week"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Everything since the last backup can be lost."
+    },
+    {
+      "id": "ha-zones",
+      "prompt": "What protects against a single zone outage?",
+      "options": [
+        "Running in two or more zones",
+        "A larger instance size",
+        "Nightly backups only",
+        "A longer DNS TTL"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Redundancy across zones keeps the service up."
+    },
+    {
+      "id": "ha-pilot",
+      "prompt": "What is a pilot light strategy?",
+      "options": [
+        "Data replicated, minimal core running",
+        "Everything running in both regions",
+        "Only tape backups kept off-site",
+        "No DR at all, just alerts"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The rest is scaled up when disaster strikes."
+    },
+    {
+      "id": "ha-replica",
+      "prompt": "Why is replication not enough for DR?",
+      "options": [
+        "It copies deletions too",
+        "It is always too slow",
+        "It cannot cross zones",
+        "It needs active-active"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Corruption and deletes replicate; keep point-in-time backups."
+    },
+    {
+      "id": "ha-999",
+      "prompt": "Roughly how much downtime per year does 99.9% allow?",
+      "options": [
+        "About 8.8 hours",
+        "About 53 minutes",
+        "About 5 minutes",
+        "About 3.6 days"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "0.1% of 8,760 hours is 8.76 hours."
+    }
+  ],
+  "assignment": {
+    "task": "Write and test a recovery plan for a small app.",
+    "steps": [
+      "Agree example RTO and RPO for a small app and write them down.",
+      "Deploy it across two zones (or two local nodes) behind a load balancer and kill one; record the impact.",
+      "Take a database backup, restore it into a fresh environment and time it.",
+      "Choose a DR strategy that meets your targets and estimate its monthly cost.",
+      "Write a one-page runbook and have someone else follow it."
+    ],
+    "doneWhen": [
+      "You measured real recovery time and data loss.",
+      "Someone else could follow your runbook."
+    ]
+  },
+  "summary": [
+    "Availability targets drive design; redundancy multiplies away downtime.",
+    "HA: multiple zones, health checks, automatic failover.",
+    "DR: choose a strategy from RTO and RPO; cost rises as they shrink.",
+    "Untested backups and runbooks are not a plan."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Zones fail independently at exactly 99.5% each.",
+      "reality": "Failures can be correlated (shared control planes, bad deployments, regional dependencies), so real availability is lower than the formula suggests."
+    },
+    {
+      "simplified": "Each DR strategy has fixed RTO, RPO and cost.",
+      "reality": "They depend on data size, automation, team practice and architecture; measure yours in drills."
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS: Disaster recovery options in the cloud",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+    },
+    {
+      "title": "Google Cloud: Disaster recovery planning guide",
+      "url": "https://cloud.google.com/architecture/dr-scenarios-planning-guide"
+    },
+    {
+      "title": "Google SRE book: Embracing risk",
+      "url": "https://sre.google/sre-book/embracing-risk/"
+    }
+  ],
+  "strings": {
+    "exp.zones": "Availability zones running the service",
+    "exp.status.meetsSlo": "Meets a 99.99% target: a zone can fail and users barely notice.",
+    "exp.status.close": "Close, but short of 99.99%.",
+    "exp.status.missesSlo": "Misses the target: one zone outage takes the whole service down.",
+    "exp.m.pct": "Availability (%)",
+    "exp.m.down": "Expected downtime per year (minutes)",
+    "break.strategy": "DR strategy for a region outage",
+    "break.strategy.backup": "Backup and restore",
+    "break.strategy.pilot": "Pilot light",
+    "break.strategy.warm": "Warm standby",
+    "break.strategy.active": "Multi-site active-active",
+    "break.rto": "Business recovery time objective (RTO)",
+    "break.rto.unit": "min",
+    "break.status.meets": "Meets the targets: service returns in time with little data loss.",
+    "break.status.misses": "Misses the target, but not by much.",
+    "break.status.farOff": "Far off: the business is down for hours and loses up to a day of data.",
+    "break.m.rto": "Recovery time (minutes)",
+    "break.m.rpo": "Data loss window, RPO (minutes)",
+    "break.m.cost": "Extra cost (% of primary)",
+    "node.users": "Users",
+    "note.users": "DNS health checks",
+    "node.za": "Zone A",
+    "note.za": "primary region",
+    "node.zb": "Zone B",
+    "note.zb": "primary region",
+    "node.dr": "DR region",
+    "note.dr": "standby",
+    "step.spread": "The service runs in two zones of the primary region behind a load balancer, with the database replicating synchronously to a standby in the other zone.",
+    "why.spread": "Zones are separate data centres; spreading across them removes single points of failure.",
+    "n.spread.za": "active",
+    "n.spread.zb": "active",
+    "p.spread.0": "requests",
+    "p.spread.1": "requests",
+    "step.zoneFail": "Zone A loses power. Health checks fail, the load balancer stops sending traffic there, and the database fails over to Zone B automatically.",
+    "why.zoneFail": "High availability handles component and zone failures in seconds to minutes, without people.",
+    "n.zoneFail.za": "down",
+    "n.zoneFail.zb": "serving all",
+    "p.zoneFail.0": "health check fails",
+    "step.replicate": "Backups and asynchronous replication copy data to a second region continuously.",
+    "why.replicate": "RPO, the most data you can lose, is set by how often and how far behind this copy is.",
+    "n.replicate.dr": "data 1 min behind",
+    "p.replicate.0": "async replication",
+    "step.regionFail": "If the whole region fails, the team runs the DR runbook: promote the standby database, scale up the DR region and switch DNS.",
+    "why.regionFail": "RTO, how long recovery takes, depends on how much is already running in the DR region and on practised runbooks.",
+    "n.regionFail.dr": "promoted",
+    "p.regionFail.0": "fail over",
+    "b.node.customers": "Customers",
+    "b.note.customers": "want to pay",
+    "b.node.till1": "Till 1",
+    "b.note.till1": "main shop",
+    "b.node.till2": "Till 2",
+    "b.note.till2": "main shop",
+    "b.node.branch": "Second shop",
+    "b.note.branch": "across town",
+    "b.step.s0": "The shop has two tills, so customers can pay at either.",
+    "b.why.s0": "Two of everything means one can fail.",
+    "b.n.s0.till1": "open",
+    "b.n.s0.till2": "open",
+    "b.step.s1": "Till 1 breaks. Customers simply queue at till 2.",
+    "b.why.s1": "Availability: keep serving when a part breaks.",
+    "b.n.s1.till1": "broken",
+    "b.step.s2": "Every evening the day's records are copied to the second shop across town.",
+    "b.why.s2": "A copy far away protects against big disasters.",
+    "b.n.s2.branch": "records copied",
+    "b.step.s3": "If the main shop burns down, the second shop opens its doors, missing only that day's records.",
+    "b.why.s3": "Disaster recovery: how fast you reopen and how much you lose.",
+    "b.n.s3.branch": "now open",
+    "b.intro": "A shop that wants to stay open: two tills, and a second shop across town in case of a fire."
+  }
+}
