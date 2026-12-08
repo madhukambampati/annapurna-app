@@ -1,0 +1,344 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "SQL transactions and ACID",
+  "metaDescription": "What BEGIN, COMMIT and ROLLBACK guarantee, what atomicity, consistency, isolation and durability mean in practice, and how two buyers can both buy the last item.",
+  "objectives": [
+    "Group related statements in a transaction with BEGIN, COMMIT and ROLLBACK, and explain what happens on a crash or error.",
+    "Explain atomicity, consistency, isolation and durability with a concrete example of each.",
+    "Recognise a lost update and choose between an atomic UPDATE, SELECT ... FOR UPDATE and a higher isolation level.",
+    "Handle serialization failures by retrying the whole transaction."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Moving money from one account to another is two updates: take 100 from A, add 100 to B. If the application crashes between them, or the second fails, 100 simply vanishes. If two requests read and update the same row at the same moment, the last item in stock is sold twice.",
+      "These bugs hide in testing, where requests arrive one at a time and nothing crashes, then appear in production under load. Transactions, and knowing exactly what they do and do not protect against, are how databases keep data correct."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of moving coins between two jars with a referee watching. The referee only accepts the move if the coins leave one jar and arrive in the other. If anything goes wrong halfway, the coins go back where they started.",
+      "And while the move is happening, nobody else gets to count the jars half-way through."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A transaction groups statements into one unit: BEGIN, then the statements, then COMMIT to make all of them permanent or ROLLBACK to undo all of them. Without BEGIN, most databases run in autocommit mode: every statement is its own transaction, so a failure between two statements leaves the first one done and the second not.",
+      "ACID names four guarantees. Atomicity: all of the transaction happens or none of it, even if the server crashes mid-way. Consistency: constraints such as CHECK (balance >= 0), foreign keys and unique keys hold after every commit; a violation aborts the transaction. Isolation: concurrent transactions do not see each other's uncommitted changes, and behave, to a degree set by the isolation level, as if they ran one after another. Durability: once COMMIT returns, the change survives a crash, because it was written to the write-ahead log (WAL) and flushed to disk before the database answered.",
+      "Isolation has levels. Read committed, the default in PostgreSQL, Oracle and SQL Server, shows each statement only committed data, but two transactions can both read stock = 1 and both write stock = 0: a lost update. Repeatable read and serializable detect such conflicts and abort one transaction with a serialization error (SQLSTATE 40001). Higher levels mean more aborts, so the application must retry the whole transaction when that happens.",
+      "Often the simplest fix is to let the database do the read and write in one step: UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0, then check how many rows changed. When you must read before you write, lock the row with SELECT ... FOR UPDATE so the second transaction waits. Keep transactions short: never wait for a user or call a slow external service while holding one open, because locks are held until it ends."
+    ]
+  },
+  "experiment": {
+    "intro": "Transfer 100 from account A to account B with two UPDATE statements. Choose whether they run in a transaction, whether the server crashes between them, and whether A has too little money (with CHECK (balance >= 0))."
+  },
+  "breakIt": {
+    "intro": "Two buyers try to buy the last item (stock = 1) at the same moment. Choose how the code updates stock and the isolation level, and see how many items are sold."
+  },
+  "config": {
+    "intro": "Transactions in SQL and in application code.",
+    "examples": [
+      {
+        "title": "A transfer as one transaction",
+        "language": "sql",
+        "code": "BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE id = 'A';\nUPDATE accounts SET balance = balance + 100 WHERE id = 'B';\nCOMMIT;            -- both happen, or (on error or ROLLBACK) neither\n\n-- consistency: a rule the database enforces at every commit\nALTER TABLE accounts ADD CONSTRAINT balance_not_negative CHECK (balance >= 0);",
+        "explanation": "If either UPDATE fails or the connection drops before COMMIT, the database rolls back both."
+      },
+      {
+        "title": "Selling the last item safely",
+        "language": "sql",
+        "code": "-- Atomic: read and write in one statement\nUPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;\n-- 1 row updated: sold. 0 rows: out of stock.\n\n-- Or lock the row first\nBEGIN;\nSELECT stock FROM products WHERE id = 7 FOR UPDATE;  -- others wait here\nUPDATE products SET stock = stock - 1 WHERE id = 7;\nCOMMIT;\n\n-- Or a stricter level, with a retry loop in the application\nBEGIN ISOLATION LEVEL SERIALIZABLE;  -- may fail with SQLSTATE 40001: retry",
+        "explanation": "The atomic UPDATE is usually the simplest and fastest. Serializable is the most general, but every caller must retry on 40001."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Running related updates without a transaction.",
+      "fix": "Wrap statements that must succeed together in BEGIN ... COMMIT; check how your framework manages transactions."
+    },
+    {
+      "mistake": "Reading a value, computing in the application and writing it back.",
+      "fix": "Use an atomic UPDATE (stock = stock - 1), SELECT ... FOR UPDATE, or a stricter isolation level with retries."
+    },
+    {
+      "mistake": "Holding a transaction open while calling an external API or waiting for user input.",
+      "fix": "Do slow work before or after; keep transactions short so locks are released quickly."
+    },
+    {
+      "mistake": "Treating serialization failures as fatal errors.",
+      "fix": "They are expected under repeatable read and serializable: retry the whole transaction a few times."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Totals do not add up after errors or restarts (money or stock appears or disappears).",
+      "cause": "Related writes ran in autocommit mode, so a failure between them left only part done.",
+      "check": "Look for BEGIN/COMMIT (or the framework's transaction boundary) around the writes in the logs or code.",
+      "fix": "Put them in one transaction and add constraints that make bad states impossible."
+    },
+    {
+      "symptom": "ERROR: could not serialize access due to concurrent update (SQLSTATE 40001).",
+      "cause": "Under repeatable read or serializable, another transaction changed data yours depended on.",
+      "check": "The error code is 40001, raised at a statement or at COMMIT.",
+      "fix": "Retry the entire transaction from BEGIN, with a small backoff and a limit."
+    },
+    {
+      "symptom": "Requests hang and many sessions show \"idle in transaction\".",
+      "cause": "Code began a transaction and is not committing, often waiting on something slow.",
+      "check": "SELECT pid, state, xact_start, query FROM pg_stat_activity WHERE state = 'idle in transaction';",
+      "fix": "Commit sooner, set idle_in_transaction_session_timeout, and fix the code path that leaves it open."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Payments, orders, inventory and bookings all depend on transactions. Backend engineers define transaction boundaries in services, choose isolation levels, and add retries for serialization failures; data engineers rely on atomic loads so a half-finished job never shows up in reports.",
+      "QA engineers and SDETs test what single-user tests miss: concurrent purchases of the last item, crashes mid-operation, and constraint violations, often with parallel test clients or fault injection."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does ACID stand for?",
+      "answer": "Atomicity (all or nothing), consistency (constraints hold after every commit), isolation (concurrent transactions do not interfere, to the chosen level) and durability (committed data survives crashes)."
+    },
+    {
+      "question": "What is a lost update and how do you prevent it?",
+      "answer": "Two transactions read the same value and both write a result based on it, so one change is lost. Prevent it with an atomic UPDATE, SELECT ... FOR UPDATE, or repeatable read/serializable with retries."
+    },
+    {
+      "question": "How does a database make commits durable?",
+      "answer": "It writes the change to the write-ahead log and flushes it to disk before COMMIT returns; after a crash it replays the log to recover committed work and discards uncommitted work."
+    },
+    {
+      "question": "What is the default isolation level in PostgreSQL, and what can go wrong at it?",
+      "answer": "Read committed. Each statement sees committed data, but non-repeatable reads and lost updates between statements are possible."
+    },
+    {
+      "question": "What should an application do on a serialization failure?",
+      "answer": "Roll back and retry the whole transaction, with a limit and backoff; the error is expected under strict isolation."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "txn-autocommit",
+      "prompt": "Without BEGIN, the server crashes after UPDATE A -100 and before UPDATE B +100. What happens?",
+      "options": [
+        "Both updates are undone",
+        "A lost 100; B never got it",
+        "B got 100 anyway",
+        "The crash is impossible"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "In autocommit each statement commits on its own, so the first one stays."
+    },
+    {
+      "id": "txn-atomic",
+      "prompt": "Which ACID property means \"all of the transaction or none of it\"?",
+      "options": [
+        "Atomicity",
+        "Consistency",
+        "Isolation",
+        "Durability"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Atomicity: partial transactions never become visible or permanent."
+    },
+    {
+      "id": "txn-durable",
+      "prompt": "COMMIT has returned. The server loses power a second later. Is the change kept?",
+      "options": [
+        "Yes, it was flushed to the WAL",
+        "No, it was only in memory",
+        "Only if a replica exists",
+        "Only for small rows"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Durability: the log is flushed to disk before COMMIT returns, and replayed on restart."
+    },
+    {
+      "id": "txn-lost-update",
+      "prompt": "Under read committed, two buyers SELECT stock = 1 and each runs UPDATE ... SET stock = 0. What happens?",
+      "options": [
+        "Only one sale succeeds",
+        "Both sales succeed",
+        "Both fail",
+        "The database merges them"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Each wrote a value based on its own read: a lost update, and the item is sold twice."
+    },
+    {
+      "id": "txn-fix",
+      "prompt": "Which statement sells the last item safely at any isolation level?",
+      "options": [
+        "SELECT stock, then UPDATE stock = 0",
+        "UPDATE ... SET stock = 0 WHERE id = 7",
+        "UPDATE ... stock = stock - 1 WHERE stock > 0",
+        "DELETE FROM products WHERE stock = 1"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The read and write happen in one atomic statement, and the condition stops it at zero."
+    }
+  ],
+  "assignment": {
+    "task": "Reproduce a broken transfer and a lost update, then fix both.",
+    "steps": [
+      "In PostgreSQL, create accounts A and B with 500 each and a CHECK (balance >= 0) constraint.",
+      "Run the two transfer UPDATEs without a transaction, killing the session (or raising an error) between them; check the total.",
+      "Repeat inside BEGIN ... COMMIT and confirm the total is preserved.",
+      "In two psql windows, reproduce the lost update on a stock row with read-then-write under read committed.",
+      "Fix it once with an atomic UPDATE and once with SERIALIZABLE plus a retry, and compare."
+    ],
+    "doneWhen": [
+      "You can show the total before and after for each case.",
+      "You can explain which ACID property each fix relies on."
+    ]
+  },
+  "summary": [
+    "A transaction makes several statements all-or-nothing; autocommit does not.",
+    "ACID: atomicity, consistency (constraints), isolation (levels) and durability (WAL).",
+    "Read committed allows lost updates; use atomic updates, FOR UPDATE or stricter isolation.",
+    "Keep transactions short and retry serialization failures."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each isolation level behaves the same in every database.",
+      "reality": "Names are standard but behaviour differs: PostgreSQL's repeatable read is snapshot isolation, MySQL InnoDB's default is repeatable read with different locking, and SQL Server offers snapshot modes."
+    },
+    {
+      "simplified": "A crash rolls back uncommitted work instantly.",
+      "reality": "Recovery replays the write-ahead log at restart, which takes time proportional to the log since the last checkpoint."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL documentation: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Write-Ahead Logging",
+      "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+    },
+    {
+      "title": "MySQL Reference Manual: InnoDB and the ACID Model",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/mysql-acid.html"
+    }
+  ],
+  "strings": {
+    "node.app": "Transfer request",
+    "node.other": "Another session",
+    "node.db": "Database engine",
+    "node.wal": "Write-ahead log",
+    "node.table": "accounts table",
+    "state.crashed": "crashed, restarting",
+    "note.app": "move 100 from A to B",
+    "note.other": "reading balances",
+    "note.db": "PostgreSQL",
+    "note.wal": "on disk",
+    "note.table500": "A 500, B 500",
+    "note.begin": "BEGIN",
+    "note.inTxn": "in transaction",
+    "note.pendingA": "A 400 (uncommitted)",
+    "note.pendingBoth": "A 400, B 600 (uncommitted)",
+    "note.sees500": "sees A 500, B 500",
+    "note.committed": "COMMIT returned",
+    "note.fsync": "commit record flushed",
+    "note.done": "A 400, B 600",
+    "note.noCommit": "no commit record",
+    "packet.begin": "BEGIN",
+    "packet.debit": "A - 100",
+    "packet.select": "SELECT",
+    "packet.old": "500, 500",
+    "packet.credit": "B + 100",
+    "packet.commit": "COMMIT",
+    "packet.fsync": "flush",
+    "packet.replay": "replay log",
+    "packet.undo": "discard",
+    "step.begin": "The transfer starts with BEGIN. From here, everything this session does is one unit.",
+    "step.debit": "UPDATE accounts SET balance = balance - 100 WHERE id = 'A'. Inside the transaction A is now 400, but nothing is committed yet.",
+    "step.isolation": "Another session reads the balances at the same moment. Isolation means it sees the last committed values, 500 and 500, never the half-done transfer.",
+    "step.credit": "UPDATE B + 100. Both changes are now made inside the transaction, and still invisible to everyone else.",
+    "step.commit": "COMMIT. The database writes a commit record to the write-ahead log and flushes it to disk, then answers. From now on the transfer survives any crash.",
+    "step.crash": "Had the server crashed before COMMIT, recovery would replay the log at restart, find no commit record for this transaction and discard it: A 500, B 500, as if it never started.",
+    "why.begin": "Without BEGIN each statement commits on its own.",
+    "why.debit": "Changes inside a transaction are provisional.",
+    "why.isolation": "Isolation: nobody sees uncommitted work.",
+    "why.credit": "Both halves belong to one unit.",
+    "why.commit": "Durability: flushed to the log before COMMIT returns.",
+    "why.crash": "Atomicity: all or nothing, even across crashes.",
+    "exp.txn": "Run both updates inside BEGIN ... COMMIT",
+    "exp.crash": "Server crash",
+    "exp.crash.none": "no crash",
+    "exp.crash.afterDebit": "after taking 100 from A, before adding to B",
+    "exp.low": "A has only 50 (CHECK balance >= 0)",
+    "exp.m.a": "Account A",
+    "exp.m.b": "Account B",
+    "exp.m.total": "Total now / before",
+    "exp.status.committed": "Committed: A gave 100, B received 100, and the total is unchanged.",
+    "exp.status.okNoTxn": "It worked this time, but only because nothing failed between the two statements.",
+    "exp.status.lost": "100 vanished: in autocommit the debit was already permanent when the crash hit, and the credit never ran.",
+    "exp.status.recovered": "Recovery found no commit and rolled the transaction back. Both balances are as they were; the transfer can simply be retried.",
+    "exp.status.rolledBack": "The debit broke CHECK (balance >= 0), so the whole transaction was rolled back. Nothing changed.",
+    "exp.status.created": "The debit failed on its own, but the credit ran anyway in autocommit: B gained {diff} from nowhere.",
+    "exp.status.nothing": "The debit failed and the crash stopped the credit, so by luck nothing changed.",
+    "break.pattern": "How the code sells an item",
+    "break.pattern.readWrite": "SELECT stock, then UPDATE stock = value - 1",
+    "break.pattern.atomic": "UPDATE stock = stock - 1 WHERE stock > 0",
+    "break.pattern.forUpdate": "SELECT ... FOR UPDATE, then UPDATE",
+    "break.level": "Isolation level",
+    "break.level.rc": "read committed (default)",
+    "break.level.rr": "repeatable read",
+    "break.level.ser": "serializable",
+    "break.m.sold": "Items sold (1 in stock)",
+    "break.m.stock": "Stock afterwards",
+    "break.m.retry": "One buyer must retry",
+    "break.yes": "yes",
+    "break.no": "no",
+    "break.status.lostUpdate": "Both buyers read stock = 1 and both wrote 0: the item was sold twice. A classic lost update.",
+    "break.status.serialization": "The second buyer's transaction fails with a serialization error (40001). Retried, it sees stock = 0. Correct, if the code retries.",
+    "break.status.atomic": "The second UPDATE finds stock = 0 and changes no rows. Exactly one sale, at any isolation level, with no retries.",
+    "break.status.locked": "FOR UPDATE makes the second buyer wait for the first to commit, then read stock = 0. One sale.",
+    "break.status.lockedRetry": "FOR UPDATE makes the second buyer wait; at this level it then gets a serialization error and must retry. One sale.",
+    "b.intro": "A transaction makes a group of changes all happen together, or not at all.",
+    "b.node.jarA": "Jar A",
+    "b.node.referee": "Referee",
+    "b.node.jarB": "Jar B",
+    "b.n1": "5 coins",
+    "b.n2": "watching",
+    "b.n3": "4 coins",
+    "b.n4": "holding 1 coin",
+    "b.n5": "move complete",
+    "b.n6": "6 coins",
+    "b.n7": "coin goes back to A",
+    "b.s1": "undoing",
+    "b.p1": "1 coin",
+    "b.p2": "1 coin",
+    "b.step.0": "Each jar has 5 coins. You want to move one coin from jar A to jar B.",
+    "b.step.1": "The referee takes a coin out of jar A and holds it. Nobody else can count the jars while the move is happening.",
+    "b.step.2": "The coin lands in jar B and the referee declares the move complete. Now everyone sees 4 and 6.",
+    "b.step.3": "If something had gone wrong halfway, the referee would put the coin back in jar A. Coins never disappear.",
+    "b.step.4": "Either the whole move happens, or none of it. That is what a database transaction guarantees.",
+    "b.why.0": "A transfer is two changes that belong together.",
+    "b.why.1": "Isolation: others do not see a half-done move.",
+    "b.why.2": "COMMIT makes the whole change permanent.",
+    "b.why.3": "ROLLBACK undoes the whole change.",
+    "b.why.4": "Atomicity: all or nothing."
+  }
+}

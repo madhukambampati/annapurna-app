@@ -1,0 +1,336 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "SQL locks and deadlocks",
+  "metaDescription": "How row locks make concurrent writers wait, why opposite lock orders deadlock, how PostgreSQL detects and aborts one transaction, and how to prevent and retry.",
+  "objectives": [
+    "Explain why a transaction that updates a row makes other writers of that row wait until it commits or rolls back.",
+    "Estimate lock wait from how long locks are held and how many transactions want the same row.",
+    "Describe how two transactions that lock rows in opposite order deadlock, and how the database detects and breaks the cycle.",
+    "Prevent deadlocks with a consistent lock order and short transactions, and handle the remaining ones with a retry."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A checkout page gets slow every evening although CPU and disk look idle. Requests pile up behind one popular row: every order updates the same stock counter, and each transaction keeps it locked while it also calls a payment service.",
+      "Elsewhere, the logs show \"deadlock detected\" a few times a day. Two transfers ran at once, one from A to B and one from B to A, and the database killed one of them. Without a retry the customer simply saw an error."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Two cooks share one knife and one cutting board. One cook grabs the knife, the other grabs the board, and each waits for the other to finish. Neither can ever start.",
+      "A head chef who spots this sends one cook away so the other can work. A kitchen rule fixes it for good: always pick up the knife first, then the board."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "When a transaction updates or deletes a row, the database takes a row lock that lasts until COMMIT or ROLLBACK. Readers in PostgreSQL and MySQL InnoDB still see the last committed version (MVCC), but another writer of the same row must wait. SELECT ... FOR UPDATE takes the same lock on purpose.",
+      "Waiting is normal; long waiting is a design problem. If each transaction holds a row lock for H milliseconds and N transactions want it, the last one waits about (N - 1) × H. Keeping transactions short, and never calling slow external services while holding locks, matters more than server size.",
+      "A deadlock is a cycle: T1 holds A and waits for B, while T2 holds B and waits for A. Neither can proceed. PostgreSQL checks for cycles after deadlock_timeout (1 second by default) and aborts one transaction with error 40P01; MySQL InnoDB detects them immediately and rolls back the smaller transaction (error 1213).",
+      "Prevent deadlocks by taking locks in the same order everywhere (for example lowest id first), keeping transactions short, and indexing the columns you update by so fewer rows are locked. Some deadlocks will still happen, so treat 40P01 like a serialization failure: roll back and retry the whole transaction. lock_timeout and pg_locks / pg_stat_activity help you find who blocks whom."
+    ]
+  },
+  "experiment": {
+    "intro": "Many transactions update the same row at once. Each one holds the lock for a set time; the others queue behind it. Change the hold time and the number of concurrent writers."
+  },
+  "breakIt": {
+    "intro": "T1 transfers from A to B while T2 transfers from B to A. Choose the lock order T2 uses and whether the application retries a transaction the database aborts."
+  },
+  "config": {
+    "intro": "Locking statements, a safe lock order, deadlock settings and a retry loop.",
+    "examples": [
+      {
+        "title": "Lock rows in a consistent order",
+        "language": "sql",
+        "explanation": "Locking both rows up front, in id order, means two opposite transfers queue instead of deadlocking; lock_timeout turns endless waits into errors.",
+        "code": "BEGIN;\n-- lock both accounts, lowest id first, whatever the direction of the transfer\nSELECT id FROM accounts WHERE id IN ('A', 'B') ORDER BY id FOR UPDATE;\nUPDATE accounts SET balance = balance - 100 WHERE id = 'B';\nUPDATE accounts SET balance = balance + 100 WHERE id = 'A';\nCOMMIT;\n\n-- PostgreSQL settings (defaults shown)\nSHOW deadlock_timeout;   -- 1s\nSET lock_timeout = '2s'; -- fail instead of waiting forever"
+      },
+      {
+        "title": "Who is blocking whom (PostgreSQL)",
+        "language": "sql",
+        "explanation": "Lists every session that is waiting for a lock, the sessions blocking it and how long its transaction has been open.",
+        "code": "SELECT pid, pg_blocking_pids(pid) AS blocked_by, state,\n       now() - xact_start AS txn_age, left(query, 60) AS query\nFROM pg_stat_activity\nWHERE cardinality(pg_blocking_pids(pid)) > 0;"
+      },
+      {
+        "title": "Retry on deadlock (Python, psycopg)",
+        "language": "python",
+        "explanation": "The database rolled back the whole transaction, so the loop runs all of it again, a limited number of times.",
+        "code": "from psycopg import errors\n\nfor attempt in range(3):\n    try:\n        with conn.transaction():\n            transfer(conn, 'B', 'A', 100)\n        break\n    except (errors.DeadlockDetected, errors.SerializationFailure):\n        continue  # the whole transaction was rolled back; run it again\nelse:\n    raise RuntimeError('transfer failed after 3 attempts')"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Calling a payment or email service inside an open transaction.",
+      "fix": "Do slow external work before or after the transaction; hold locks only for the database statements."
+    },
+    {
+      "mistake": "Locking rows in whatever order the request happens to list them.",
+      "fix": "Sort the ids and lock them in that order in every code path."
+    },
+    {
+      "mistake": "Treating a deadlock error as a bug that cannot happen again.",
+      "fix": "Reduce them with ordering, but also retry the whole transaction on 40P01 or MySQL 1213."
+    },
+    {
+      "mistake": "Updating by a column without an index.",
+      "fix": "Index the WHERE columns of updates so the database locks only the rows it needs and finishes quickly."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Requests slow down under load while CPU and disk are mostly idle.",
+      "cause": "Transactions queue for the same row locks (a hot row) or a long transaction holds locks.",
+      "check": "Query pg_stat_activity with pg_blocking_pids, and look for wait_event_type = 'Lock' and old xact_start values.",
+      "fix": "Shorten transactions, move external calls out of them, and spread hot counters over several rows or batch the updates."
+    },
+    {
+      "symptom": "\"deadlock detected\" (40P01) or MySQL error 1213 in the logs.",
+      "cause": "Two code paths lock the same rows in different orders.",
+      "check": "The server log names both statements; compare the order in which each code path touches the rows.",
+      "fix": "Lock rows in one consistent order (for example sorted by id) and retry on deadlock errors."
+    },
+    {
+      "symptom": "Sessions stay \"idle in transaction\" and other writes hang.",
+      "cause": "The application opened a transaction and did not commit or roll back (often after an error).",
+      "check": "Look for state = 'idle in transaction' in pg_stat_activity; set idle_in_transaction_session_timeout and fix the missing commit.",
+      "fix": "Always commit or roll back in a finally block or use the framework's transaction context manager."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers decide transaction boundaries and lock order in services; on-call engineers investigate slow requests that turn out to be lock queues, and DBAs tune timeouts and find long-running transactions.",
+      "QA engineers find deadlocks with concurrent tests: run the same two operations in opposite order from parallel workers, then check that errors are retried and totals still add up."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a deadlock?",
+      "answer": "Two or more transactions each hold a lock the other needs, so none can continue. The database detects the cycle and aborts one of them."
+    },
+    {
+      "question": "How does PostgreSQL handle a deadlock?",
+      "answer": "After waiting deadlock_timeout (1 s by default) it checks for a cycle, aborts one transaction with error 40P01 and lets the others continue. The application should retry the aborted transaction."
+    },
+    {
+      "question": "How do you prevent deadlocks?",
+      "answer": "Acquire locks in a consistent order, keep transactions short, lock only the rows you need (with indexes), and avoid user or network waits inside transactions."
+    },
+    {
+      "question": "Do readers block writers in PostgreSQL?",
+      "answer": "No. With MVCC a plain SELECT reads the last committed version and takes no row lock. Writers block other writers of the same row, and SELECT ... FOR UPDATE blocks writers on purpose."
+    },
+    {
+      "question": "Requests are slow but the database CPU is idle. What do you check?",
+      "answer": "Lock waits: pg_stat_activity with pg_blocking_pids and wait_event_type = 'Lock', long-running or idle-in-transaction sessions, and hot rows that every request updates."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "lock-wait",
+      "prompt": "Ten transactions update the same row; each holds the lock for 50 ms. Roughly how long does the last one wait?",
+      "options": [
+        "About 50 ms",
+        "About 450 ms",
+        "About 5 ms",
+        "No wait at all"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "They run one after another, so the last one waits for the nine before it: 9 × 50 ms = 450 ms."
+    },
+    {
+      "id": "lock-cycle",
+      "prompt": "T1 locks row A then wants B; T2 locks B then wants A. What happens?",
+      "options": [
+        "Both commit normally",
+        "A deadlock; one is aborted",
+        "T2 always wins the row",
+        "Both wait forever quietly"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Each holds what the other needs. The database detects the cycle and aborts one transaction so the other can finish."
+    },
+    {
+      "id": "lock-fix",
+      "prompt": "What removes this deadlock without relying on retries?",
+      "options": [
+        "Lock rows in the same order",
+        "Add more database CPU",
+        "Raise deadlock_timeout",
+        "Use a bigger connection pool"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With a consistent order (for example lowest id first) the second transaction waits for the first instead of forming a cycle."
+    },
+    {
+      "id": "lock-retry",
+      "prompt": "Your code gets error 40P01. What should it do?",
+      "options": [
+        "Retry the whole transaction",
+        "Retry only the last statement",
+        "Ignore it and commit",
+        "Restart the database server"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The database rolled back the whole transaction, so the application must run all of it again."
+    },
+    {
+      "id": "lock-hold",
+      "prompt": "Which change shortens lock waits the most on a hot row?",
+      "options": [
+        "Call the payment API outside the transaction",
+        "Add a second read replica",
+        "Increase the connection pool size",
+        "Lower deadlock_timeout to 100ms"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Wait time grows with how long each transaction holds the lock; slow external calls inside it are the usual cause."
+    }
+  ],
+  "assignment": {
+    "task": "Cause a deadlock on purpose, read the error, then fix it two ways.",
+    "steps": [
+      "In PostgreSQL, create accounts A and B with 500 each.",
+      "Open two psql sessions. In session 1: BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 'A';",
+      "In session 2: BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 'B'; then UPDATE ... WHERE id = 'A' (it waits).",
+      "In session 1: UPDATE ... WHERE id = 'B'. After about a second one session reports 40P01; read the server log.",
+      "Repeat with both sessions locking A first, then write a small retry loop around the transfer and run it from two parallel workers."
+    ],
+    "doneWhen": [
+      "You can show the deadlock error and explain which locks formed the cycle.",
+      "With a consistent order no deadlock occurs, and with the retry loop every transfer completes."
+    ]
+  },
+  "summary": [
+    "Writers of the same row wait for each other until COMMIT or ROLLBACK; readers do not wait with MVCC.",
+    "Lock wait grows with hold time multiplied by the queue length; keep transactions short.",
+    "Opposite lock orders form a cycle; the database aborts one transaction (40P01, MySQL 1213).",
+    "Prevent with a consistent lock order, and retry the whole transaction for the rest."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Transactions queue in a fixed order and each holds the lock for exactly the same time.",
+      "reality": "Lock queues are not strictly fair in every database, hold times vary, and waits interact with connection pools and timeouts."
+    },
+    {
+      "simplified": "A deadlock always involves exactly two transactions and two rows, and detection takes exactly 1 second.",
+      "reality": "Cycles can involve several transactions and other lock types (tables, index ranges, foreign keys). PostgreSQL's 1 s is a default; MySQL detects immediately unless detection is turned off."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL documentation: Explicit locking (row locks and deadlocks)",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Lock management settings (deadlock_timeout)",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-locks.html"
+    },
+    {
+      "title": "MySQL documentation: Deadlocks in InnoDB",
+      "url": "https://dev.mysql.com/doc/refman/8.0/en/innodb-deadlocks.html"
+    },
+    {
+      "title": "PostgreSQL documentation: The pg_locks view",
+      "url": "https://www.postgresql.org/docs/current/view-pg-locks.html"
+    }
+  ],
+  "strings": {
+    "exp.hold": "Lock held per transaction",
+    "exp.ms": "ms",
+    "exp.n": "Concurrent writers on the row",
+    "exp.status.fine": "Short queue: waits stay small.",
+    "exp.status.queueing": "Queueing: the last writer waits a noticeable time.",
+    "exp.status.pileUp": "Pile-up: requests time out waiting for the lock.",
+    "exp.m.avg": "Average wait (ms)",
+    "exp.m.max": "Longest wait (ms)",
+    "exp.m.rate": "Updates per second on this row",
+    "break.order": "T2's lock order",
+    "break.order.opposite": "Opposite: B, then A",
+    "break.order.same": "Same: A, then B",
+    "break.retry": "Retry on deadlock",
+    "break.status.ordered": "Same order: T2 waits for T1, then runs. No deadlock.",
+    "break.status.retried": "Deadlock: T2 was aborted, then retried and completed.",
+    "break.status.deadlock": "Deadlock: T2 aborted with 40P01 and the transfer failed.",
+    "break.m.deadlock": "Deadlock",
+    "break.m.completed": "Transfers completed",
+    "break.m.wait": "Time stuck waiting (ms)",
+    "break.yes": "Yes",
+    "break.no": "No",
+    "node.t1": "T1: A → B",
+    "node.t2": "T2: B → A",
+    "node.rowA": "Row A",
+    "node.rowB": "Row B",
+    "node.detector": "Deadlock detector",
+    "note.t1": "transfer",
+    "note.t2": "transfer",
+    "note.free": "unlocked",
+    "note.detector": "checks after 1 s",
+    "note.byT1": "locked by T1",
+    "note.byT2": "locked by T2",
+    "note.waitB": "waits for B",
+    "note.waitA": "waits for A",
+    "note.released": "released",
+    "note.40P01": "error 40P01",
+    "note.found": "cycle found",
+    "note.committed": "committed",
+    "note.queued": "queued behind T1",
+    "state.waiting": "waiting",
+    "state.aborted": "aborted",
+    "packet.update": "UPDATE",
+    "packet.wants": "wants lock",
+    "packet.check": "check",
+    "packet.abort": "abort T2",
+    "packet.commit": "COMMIT",
+    "packet.queue": "waits",
+    "step.lockA": "T1 updates row A and takes its row lock.",
+    "why.lockA": "A row lock lasts until the transaction commits or rolls back.",
+    "step.lockB": "At the same moment T2 updates row B and locks it.",
+    "why.lockB": "Different rows, so there is no conflict yet.",
+    "step.t1waits": "T1 now updates row B and has to wait for T2.",
+    "why.t1waits": "Waiting for another writer is normal; it ends when T2 finishes.",
+    "step.cycle": "T2 now updates row A and has to wait for T1. Each waits for the other.",
+    "why.cycle": "This is a cycle: neither transaction can ever finish on its own.",
+    "step.detect": "After deadlock_timeout the detector finds the cycle and aborts T2 with error 40P01; T2's lock on B is released.",
+    "why.detect": "Aborting one transaction breaks the cycle so the other can continue.",
+    "step.t1done": "T1 gets row B, finishes and commits. T2's work was rolled back and must be retried.",
+    "why.t1done": "The application decides what to do with the error; a retry usually succeeds.",
+    "step.order": "The fix: both transactions lock row A first. T2 simply queues behind T1, and no cycle can form.",
+    "why.order": "A consistent lock order turns a deadlock into an ordinary short wait.",
+    "b.intro": "Two cooks share one knife and one cutting board, and each needs both.",
+    "b.node.cook1": "Cook 1",
+    "b.node.cook2": "Cook 2",
+    "b.node.knife": "Knife",
+    "b.node.board": "Cutting board",
+    "b.n1": "needs both",
+    "b.n2": "free",
+    "b.n3": "held by cook 1",
+    "b.n4": "held by cook 2",
+    "b.n5": "free again",
+    "b.n6": "always first",
+    "b.s1": "waiting",
+    "b.s2": "sent away",
+    "b.step.0": "Each cook needs the knife and the board to make a dish.",
+    "b.why.0": "Like two transactions that need the same two rows.",
+    "b.step.1": "Cook 1 grabs the knife; cook 2 grabs the board.",
+    "b.why.1": "So far each holds one thing; nothing is wrong yet.",
+    "b.step.2": "Each now waits for what the other holds. Nobody can cook.",
+    "b.why.2": "This is a deadlock: waiting in a circle that never ends.",
+    "b.step.3": "The head chef sends cook 2 away. Cook 1 takes the board and finishes; cook 2 tries again later.",
+    "b.why.3": "The database does the same: it cancels one transaction so the other can finish.",
+    "b.step.4": "New rule: always pick up the knife first. The second cook now just waits a moment.",
+    "b.why.4": "Taking things in the same order means a circle can never form."
+  }
+}

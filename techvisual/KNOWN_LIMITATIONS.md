@@ -4,7 +4,7 @@ Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-07.
 
 ## Content coverage
-- **47 published lessons; 49 planned** (QA TV-006). Linux, Git and SQL now
+- **50 published lessons; 46 planned** (QA TV-006). Linux, Git and SQL now
   each have two lessons (filesystem and paths, users, groups and permissions;
   commits and history, branches and merging; tables, keys and joins, indexes
   and query plans); their later lessons are still planned. The two beginner on-ramps the

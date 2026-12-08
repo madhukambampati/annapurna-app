@@ -46,9 +46,9 @@ this branch after each round. Production deployment still needs the owner's go-a
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-47 (all with the full 20-part structure): the 33 built before the QA
+50 (all with the full 20-part structure): the 33 built before the QA
 rounds plus lessons added since to fill the planned curriculum (QA TV-006,
-TV-026, TV-027). CURRICULUM.md lists them all. 49 more are planned
+TV-026, TV-027). CURRICULUM.md lists them all. 46 more are planned
 (CURRICULUM.md). Technical review by a person: pending.
 
 ## Completed labs
@@ -83,7 +83,7 @@ checklists for learners; TechVisual does not grade submissions.
   re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
-- 49 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
+- 46 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
   databases, programming, networking, testing and APIs, system design,
   Docker and Kubernetes, cloud, IaC and CI/CD, Kafka, data engineering, AI
   and security.

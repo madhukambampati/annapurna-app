@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **47**. Planned lessons (not built, shown as "Planned" on the site): **49**. Labs: **6** published, **0** planned.
+Published lessons: **50**. Planned lessons (not built, shown as "Planned" on the site): **46**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -161,8 +161,9 @@ Published:
 
 - [SQL tables, keys and joins](/learn/databases/tables-keys-and-joins) — beginner, 25 min
 - [SQL indexes and query plans](/learn/databases/indexes-and-query-plans) — intermediate, 25 min
-
-Planned: Transactions and ACID (intermediate); Locks and deadlocks (advanced); Replication and sharding (advanced).
+- [SQL transactions and ACID](/learn/databases/transactions-and-acid) — intermediate, 25 min
+- [SQL locks and deadlocks](/learn/databases/locks-and-deadlocks) — advanced, 25 min
+- [SQL replication and sharding](/learn/databases/replication-and-sharding) — advanced, 25 min
 
 ### Apache Kafka & streaming (`/learn/kafka`)
 

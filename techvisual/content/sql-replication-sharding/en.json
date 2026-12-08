@@ -1,0 +1,341 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "SQL replication and sharding",
+  "metaDescription": "How a primary streams changes to read replicas, why async replicas lag and can lose writes on failover, and how a shard key spreads or concentrates data.",
+  "objectives": [
+    "Explain how a primary streams its write-ahead log to replicas, and the difference between asynchronous and synchronous replication.",
+    "Predict stale reads from replica lag and choose where to send reads that must see the user's own writes.",
+    "Describe failover and how many recent writes an asynchronous setup can lose.",
+    "Choose a shard key that spreads writes evenly and keeps common queries on one shard."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A user changes their address, the page reloads, and the old address is still there. The write went to the primary database, but the read came from a replica that had not caught up yet.",
+      "Months later the orders table outgrows one server, so the team splits it across four shards by order date. Every new order now lands on the same shard, which is overloaded while the other three sit idle."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A head office keeps the official price list and posts copies to its branches. Customers can ask any branch, so the head office is not swamped, but a branch may still show yesterday's prices until the post arrives.",
+      "If the head office burns down, a branch becomes the new head office, with whatever copy it last received. Splitting customers between offices by surname spreads the work; splitting by \"customers who joined this week\" sends every newcomer to one office."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Replication keeps copies of the same data on several servers. The primary accepts writes and streams its write-ahead log (WAL) to replicas, which replay it and serve reads. This spreads read load and gives a standby for failover. It does not spread write load: every write still goes to the primary.",
+      "With asynchronous replication (the default in PostgreSQL and MySQL) the primary confirms a commit before replicas have it. Replicas lag by milliseconds to seconds, so a read soon after a write can be stale. Send read-your-own-writes traffic to the primary, or wait until the replica has replayed the write. Synchronous replication waits for a replica to confirm before COMMIT returns: no committed write is lost on failover, but every write takes a network round trip longer and stalls if the synchronous replica is down.",
+      "On failover a replica is promoted to primary, and the others follow it. With async replication, writes the old primary confirmed but had not yet sent are lost: roughly lag × write rate. Tools such as Patroni or a cloud provider's managed failover automate promotion and fencing of the old primary.",
+      "Sharding (horizontal partitioning) splits rows across several databases by a shard key, so each holds part of the data and takes part of the writes. A good key has many values, spreads writes evenly (hash of customer_id) and matches the common queries, so they touch one shard. A key with few or skewed values (country) or one that increases (created date) creates hot shards. Queries without the shard key must ask every shard, and cross-shard joins and transactions are hard, so shard only when one primary truly cannot cope."
+    ]
+  },
+  "experiment": {
+    "intro": "A user updates a row and reads it back 200 ms later. Choose asynchronous or synchronous replication, the replica lag, and where the read goes. The primary takes 50 writes per second."
+  },
+  "breakIt": {
+    "intro": "An orders table is split across 4 shards. Choose the shard key and the query, and see how evenly writes spread and how many shards a query visits."
+  },
+  "config": {
+    "intro": "Checking replication lag, synchronous replication, and hash-based shard routing.",
+    "examples": [
+      {
+        "title": "Replication lag (PostgreSQL)",
+        "language": "sql",
+        "explanation": "On the primary, pg_stat_replication shows each replica and how far behind it is; on a replica, compare the last replayed transaction time with now.",
+        "code": "-- on the primary\nSELECT client_addr, state, sync_state, write_lag, replay_lag\nFROM pg_stat_replication;\n\n-- on a replica\nSELECT now() - pg_last_xact_replay_timestamp() AS replica_lag;"
+      },
+      {
+        "title": "Synchronous replication (postgresql.conf)",
+        "language": "ini",
+        "explanation": "COMMIT waits until one of the named standbys has the change; set synchronous_commit per transaction to use it only where it matters.",
+        "code": "synchronous_standby_names = 'ANY 1 (replica1, replica2)'\nsynchronous_commit = on      # remote_apply also waits for replay\n\n# per transaction, for less critical writes:\n# SET LOCAL synchronous_commit = local;"
+      },
+      {
+        "title": "Route a query to a shard (Python)",
+        "language": "python",
+        "explanation": "A stable hash of the shard key picks the shard; every query that includes customer_id goes to exactly one database.",
+        "code": "import hashlib\n\nSHARDS = ['orders0', 'orders1', 'orders2', 'orders3']\n\ndef shard_for(customer_id: str) -> str:\n    h = int(hashlib.sha1(customer_id.encode()).hexdigest(), 16)\n    return SHARDS[h % len(SHARDS)]\n\n# moving to more shards remaps most keys; consistent hashing\n# or a lookup table limits how much data has to move"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Reading from a replica right after writing and assuming the data is there.",
+      "fix": "Read your own writes from the primary, or wait until the replica has replayed the write's position."
+    },
+    {
+      "mistake": "Treating a replica as a backup.",
+      "fix": "Replicas copy mistakes too (a DROP TABLE replicates); keep real backups with point-in-time recovery."
+    },
+    {
+      "mistake": "Sharding by a timestamp or another always-increasing value.",
+      "fix": "Use a high-cardinality key such as a hash of customer_id, and keep time for partitions inside each shard."
+    },
+    {
+      "mistake": "Sharding before you need to.",
+      "fix": "Try indexes, query fixes, read replicas, partitioning and a bigger primary first; sharding adds lasting complexity."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users see old data right after saving.",
+      "cause": "Reads go to an asynchronous replica that lags behind the primary.",
+      "check": "Compare replay_lag in pg_stat_replication with the time between write and read.",
+      "fix": "Send read-after-write traffic to the primary or use a session that sticks to the primary for a few seconds."
+    },
+    {
+      "symptom": "Replica lag keeps growing.",
+      "cause": "The replica cannot replay as fast as the primary writes (slow disk, long queries on the replica blocking replay, or network limits).",
+      "check": "Watch write_lag and replay_lag, the replica's disk I/O, and conflicts in pg_stat_database_conflicts.",
+      "fix": "Give the replica comparable hardware, move long reports elsewhere, and tune max_standby_streaming_delay."
+    },
+    {
+      "symptom": "One shard is at 100% CPU while the others are idle.",
+      "cause": "A skewed or increasing shard key sends most writes to one shard.",
+      "check": "Count rows and writes per shard over the last hour.",
+      "fix": "Re-shard by a better key (a hash of a high-cardinality id) and plan the data move."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "DBAs and platform engineers set up replicas, monitor lag and run failover drills; backend engineers decide which queries may read from replicas and design shard keys with the data team.",
+      "QA engineers test read-after-write behaviour with a lagging replica, run failover in staging to see what the application does, and check that cross-shard reports still return correct totals."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between replication and sharding?",
+      "answer": "Replication copies the same data to several servers for read scaling and failover. Sharding splits different rows across servers so each stores and writes only part of the data."
+    },
+    {
+      "question": "What is replication lag and what problems does it cause?",
+      "answer": "The delay between a commit on the primary and its replay on a replica. Reads from the replica can be stale, and with async replication the writes inside the lag window are lost on failover."
+    },
+    {
+      "question": "When would you use synchronous replication?",
+      "answer": "When losing a committed write is not acceptable, such as payments. It costs a network round trip per commit and needs at least two standbys so one failure does not block writes."
+    },
+    {
+      "question": "How do you choose a shard key?",
+      "answer": "Many distinct values, even spread of writes, and present in the most common queries so they hit one shard. Avoid skewed keys and always-increasing keys such as timestamps."
+    },
+    {
+      "question": "Do read replicas help with a write-heavy workload?",
+      "answer": "No. Every write still goes to the primary and is also replayed on each replica. For write scaling you need faster hardware, batching or sharding."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "repl-stale",
+      "prompt": "Async replica lag is 500 ms. A user reads from the replica 200 ms after writing. What do they see?",
+      "options": [
+        "The old value from before",
+        "The new value they wrote",
+        "An error from the replica",
+        "A mix of old and new rows"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The replica has not replayed the write yet: 200 ms is less than the 500 ms lag."
+    },
+    {
+      "id": "repl-lost",
+      "prompt": "The primary fails with async replication, 1 s lag and 50 writes/s. About how many confirmed writes can be lost?",
+      "options": [
+        "None at all",
+        "About 50",
+        "About 1",
+        "Every write ever made"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Writes confirmed in the last second but not yet replicated are lost: about 1 s × 50 writes/s."
+    },
+    {
+      "id": "repl-sync",
+      "prompt": "What does synchronous replication cost?",
+      "options": [
+        "Slower commits on every write",
+        "Stale reads on the replica",
+        "Lost writes on failover",
+        "No reads from replicas"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "COMMIT waits for a standby to confirm, adding a network round trip; in return no committed write is lost."
+    },
+    {
+      "id": "repl-key",
+      "prompt": "Which shard key spreads order writes evenly across 4 shards?",
+      "options": [
+        "Hash of customer_id",
+        "Order created date",
+        "Customer's country",
+        "Order status value"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A hash of a high-cardinality id spreads evenly. Dates send new writes to one shard; country and status are skewed."
+    },
+    {
+      "id": "repl-scatter",
+      "prompt": "Orders are sharded by customer_id. A query asks for all orders in the last hour. How many shards does it visit?",
+      "options": [
+        "Every shard",
+        "Exactly one shard",
+        "Only the primary",
+        "None, it uses a cache"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The query does not include the shard key, so it must ask every shard and combine the results."
+    }
+  ],
+  "assignment": {
+    "task": "Set up a replica, watch lag and stale reads, then design a shard key for a sample workload.",
+    "steps": [
+      "Start a PostgreSQL primary and one streaming replica (for example with Docker and pg_basebackup).",
+      "On the replica, pause replay with SELECT pg_wal_replay_pause(); update a row on the primary, then read it on the replica.",
+      "Resume replay and query pg_stat_replication to see the lag values.",
+      "For an orders table, list the three most common queries and choose a shard key; explain which queries hit one shard and which hit all.",
+      "Write the shard routing function and show the row count per shard for 10,000 sample customer ids."
+    ],
+    "doneWhen": [
+      "You can show a stale read and explain the lag that caused it.",
+      "Your chosen key puts roughly 25% of rows on each of 4 shards."
+    ]
+  },
+  "summary": [
+    "Replicas copy the primary's WAL; they scale reads and provide failover, not writes.",
+    "Async replicas lag: reads can be stale and writes in the lag window are lost on failover.",
+    "Sync replication trades commit latency for no lost writes.",
+    "A good shard key is high-cardinality, evenly spread and in your common queries."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Lag is a fixed number and every write is lost or kept by a simple formula.",
+      "reality": "Lag varies with load from moment to moment, and what is lost depends on what reached the promoted replica's disk; tools can also compare positions before promoting."
+    },
+    {
+      "simplified": "Shard loads are fixed shares such as 25% or 55%.",
+      "reality": "Real skew depends on the data; a few very large customers can make even a hashed key uneven, and re-sharding requires moving data while serving traffic."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL documentation: High availability, load balancing and replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    },
+    {
+      "title": "PostgreSQL documentation: Synchronous replication",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION"
+    },
+    {
+      "title": "MySQL documentation: Replication",
+      "url": "https://dev.mysql.com/doc/refman/8.0/en/replication.html"
+    },
+    {
+      "title": "Citus documentation: Choosing the distribution column",
+      "url": "https://docs.citusdata.com/en/stable/sharding/data_modeling.html"
+    }
+  ],
+  "strings": {
+    "exp.mode": "Replication",
+    "exp.mode.async": "Asynchronous",
+    "exp.mode.sync": "Synchronous",
+    "exp.lag": "Replica lag",
+    "exp.ms": "ms",
+    "exp.route": "Read goes to",
+    "exp.route.replica": "A replica",
+    "exp.route.primary": "The primary",
+    "exp.yes": "Yes",
+    "exp.no": "No",
+    "exp.status.stale": "Stale read: the replica has not caught up, so the user sees old data.",
+    "exp.status.atRisk": "Reads are correct, but recent writes would be lost if the primary failed now.",
+    "exp.status.primaryLoad": "Correct and safe, but every read lands on the primary.",
+    "exp.status.consistent": "Reads see the write and nothing is lost on failover.",
+    "exp.m.write": "Write latency (ms)",
+    "exp.m.stale": "Stale read",
+    "exp.m.lost": "Writes lost on failover",
+    "exp.m.primaryReads": "Reads on the primary",
+    "break.key": "Shard key",
+    "break.key.customer": "Hash of customer_id",
+    "break.key.country": "Country",
+    "break.key.date": "Created date",
+    "break.query": "Query",
+    "break.query.byCustomer": "One customer's orders",
+    "break.query.reportAll": "Report on all orders",
+    "break.status.even": "Writes spread evenly and the query hits one shard.",
+    "break.status.report": "Writes are even; a report over all data has to visit every shard.",
+    "break.status.hotCountry": "Hot shard: most customers share one country, so one shard takes most writes.",
+    "break.status.hotDate": "Hot shard: every new order has today's date, so one shard takes all writes.",
+    "break.m.busiest": "Writes on the busiest shard",
+    "break.m.touched": "Shards the query visits",
+    "node.app": "Application",
+    "node.primary": "Primary",
+    "node.r1": "Replica 1",
+    "node.r2": "Replica 2",
+    "note.app": "reads and writes",
+    "note.primary": "takes all writes",
+    "note.replica": "read-only copy",
+    "note.v1": "address v1",
+    "note.v2": "address v2",
+    "note.v3": "address v3",
+    "note.sawOld": "saw v1",
+    "note.waiting": "COMMIT waits",
+    "note.promoted": "promoted",
+    "note.follows": "follows replica 1",
+    "note.newPrimary": "new primary",
+    "note.lostWrites": "last writes gone",
+    "state.failed": "failed",
+    "state.behind": "behind",
+    "packet.update": "UPDATE",
+    "packet.ok": "COMMIT ok",
+    "packet.wal": "WAL",
+    "packet.select": "SELECT",
+    "packet.old": "old value",
+    "packet.ack": "flushed",
+    "step.write": "The application updates the user's address on the primary, which commits and replies at once.",
+    "why.write": "With asynchronous replication the primary does not wait for replicas before confirming.",
+    "step.stream": "The primary streams the change (its WAL) to both replicas; they are still behind.",
+    "why.stream": "Replicas replay the log a little later: this delay is replication lag.",
+    "step.stale": "The page reloads and reads from replica 1, which still has the old address.",
+    "why.stale": "Reads soon after a write can be stale on a lagging replica; read your own writes from the primary.",
+    "step.sync": "With synchronous replication, COMMIT waits until replica 1 confirms it has the change.",
+    "why.sync": "Slower writes, but a committed change is always on two servers.",
+    "step.fail": "The primary fails. Replica 1 is promoted, and replica 2 now follows it.",
+    "why.fail": "Failover moves the primary role so writes can continue.",
+    "step.lost": "The application writes to the new primary. With async replication, writes the old primary had not sent are gone.",
+    "why.lost": "Loss on failover is roughly lag × write rate; synchronous replication avoids it.",
+    "b.intro": "A head office keeps the price list and posts copies to two branches.",
+    "b.node.customer": "Customer",
+    "b.node.head": "Head office",
+    "b.node.branch1": "Branch 1",
+    "b.node.branch2": "Branch 2",
+    "b.n0": "asks for prices",
+    "b.n1": "price list",
+    "b.n2": "new prices",
+    "b.n3": "told old price",
+    "b.n4": "now head office",
+    "b.s1": "old copy",
+    "b.s2": "closed",
+    "b.step.0": "The head office and both branches hold the same price list.",
+    "b.why.0": "Customers can ask any branch, so the head office is not swamped.",
+    "b.step.1": "The head office changes some prices.",
+    "b.why.1": "Changes are only ever made at the head office.",
+    "b.step.2": "New copies are posted to the branches, but they have not arrived yet.",
+    "b.why.2": "Copies always arrive a little later; that delay is called lag.",
+    "b.step.3": "A customer asks branch 1 and is told yesterday's price.",
+    "b.why.3": "A branch can be out of date. For the very latest price, ask the head office.",
+    "b.step.4": "The head office closes. Branch 1 takes over with the copy it has.",
+    "b.why.4": "Any change that had not been posted yet is lost."
+  }
+}

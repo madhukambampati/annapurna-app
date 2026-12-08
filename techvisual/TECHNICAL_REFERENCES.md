@@ -324,6 +324,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Google Engineering Practices: Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html)
 - [GitLab Docs: Merge requests](https://docs.gitlab.com/user/project/merge_requests/)
 
+### SQL transactions and ACID (reviewed 2026-12-08)
+
+- [PostgreSQL documentation: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+- [PostgreSQL documentation: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+- [PostgreSQL documentation: Write-Ahead Logging](https://www.postgresql.org/docs/current/wal-intro.html)
+- [MySQL Reference Manual: InnoDB and the ACID Model](https://dev.mysql.com/doc/refman/8.4/en/mysql-acid.html)
+
+### SQL locks and deadlocks (reviewed 2026-12-08)
+
+- [PostgreSQL documentation: Explicit locking (row locks and deadlocks)](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [PostgreSQL documentation: Lock management settings (deadlock_timeout)](https://www.postgresql.org/docs/current/runtime-config-locks.html)
+- [MySQL documentation: Deadlocks in InnoDB](https://dev.mysql.com/doc/refman/8.0/en/innodb-deadlocks.html)
+- [PostgreSQL documentation: The pg_locks view](https://www.postgresql.org/docs/current/view-pg-locks.html)
+
+### SQL replication and sharding (reviewed 2026-12-08)
+
+- [PostgreSQL documentation: High availability, load balancing and replication](https://www.postgresql.org/docs/current/high-availability.html)
+- [PostgreSQL documentation: Synchronous replication](https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION)
+- [MySQL documentation: Replication](https://dev.mysql.com/doc/refman/8.0/en/replication.html)
+- [Citus documentation: Choosing the distribution column](https://docs.citusdata.com/en/stable/sharding/data_modeling.html)
+
 ## Comparisons
 
 ### Containers vs virtual machines

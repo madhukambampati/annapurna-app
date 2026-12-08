@@ -49,6 +49,18 @@ import * as gitPullRequests from '../src/lessons/git-pull-requests/sim';
 import { beginner as gitPullRequestsBeginner } from '../src/lessons/git-pull-requests/beginner';
 import { diagram as gitPullRequestsDiagram } from '../src/lessons/git-pull-requests/diagram';
 import gitPullRequestsEn from '../content/git-pull-requests/en.json' with { type: 'json' };
+import * as sqlTransactionsAcid from '../src/lessons/sql-transactions-acid/sim';
+import { beginner as sqlTransactionsAcidBeginner } from '../src/lessons/sql-transactions-acid/beginner';
+import { diagram as sqlTransactionsAcidDiagram } from '../src/lessons/sql-transactions-acid/diagram';
+import sqlTransactionsAcidEn from '../content/sql-transactions-acid/en.json' with { type: 'json' };
+import * as sqlLocksDeadlocks from '../src/lessons/sql-locks-deadlocks/sim';
+import { beginner as sqlLocksDeadlocksBeginner } from '../src/lessons/sql-locks-deadlocks/beginner';
+import { diagram as sqlLocksDeadlocksDiagram } from '../src/lessons/sql-locks-deadlocks/diagram';
+import sqlLocksDeadlocksEn from '../content/sql-locks-deadlocks/en.json' with { type: 'json' };
+import * as sqlReplicationSharding from '../src/lessons/sql-replication-sharding/sim';
+import { beginner as sqlReplicationShardingBeginner } from '../src/lessons/sql-replication-sharding/beginner';
+import { diagram as sqlReplicationShardingDiagram } from '../src/lessons/sql-replication-sharding/diagram';
+import sqlReplicationShardingEn from '../content/sql-replication-sharding/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -186,4 +198,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'git-merge-conflicts', content: gitMergeConflictsEn, diagram: gitMergeConflictsDiagram, beginner: gitMergeConflictsBeginner, panels: [gitMergeConflicts.EXPERIMENT, gitMergeConflicts.BREAK_IT] },
   { id: 'git-rebase-cherry-pick-revert', content: gitRebaseCherryPickRevertEn, diagram: gitRebaseCherryPickRevertDiagram, beginner: gitRebaseCherryPickRevertBeginner, panels: [gitRebaseCherryPickRevert.EXPERIMENT, gitRebaseCherryPickRevert.BREAK_IT] },
   { id: 'git-pull-requests', content: gitPullRequestsEn, diagram: gitPullRequestsDiagram, beginner: gitPullRequestsBeginner, panels: [gitPullRequests.EXPERIMENT, gitPullRequests.BREAK_IT] },
+  { id: 'sql-transactions-acid', content: sqlTransactionsAcidEn, diagram: sqlTransactionsAcidDiagram, beginner: sqlTransactionsAcidBeginner, panels: [sqlTransactionsAcid.EXPERIMENT, sqlTransactionsAcid.BREAK_IT] },
+  { id: 'sql-locks-deadlocks', content: sqlLocksDeadlocksEn, diagram: sqlLocksDeadlocksDiagram, beginner: sqlLocksDeadlocksBeginner, panels: [sqlLocksDeadlocks.EXPERIMENT, sqlLocksDeadlocks.BREAK_IT] },
+  { id: 'sql-replication-sharding', content: sqlReplicationShardingEn, diagram: sqlReplicationShardingDiagram, beginner: sqlReplicationShardingBeginner, panels: [sqlReplicationSharding.EXPERIMENT, sqlReplicationSharding.BREAK_IT] },
 ];

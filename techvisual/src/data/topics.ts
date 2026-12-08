@@ -122,7 +122,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Databases',
     domain: 'data',
     summary: 'Store and query data reliably: tables, indexes, transactions, replication and the locks that slow things down.',
-    planned: [p('Transactions and ACID', 'intermediate'), p('Locks and deadlocks', 'advanced'), p('Replication and sharding', 'advanced')],
+    planned: [],
   },
   {
     id: 'kafka',
