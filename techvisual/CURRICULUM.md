@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **111**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
+Published lessons: **111**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **14** published, **0** planned.
 
 ## Foundations
 
@@ -254,3 +254,11 @@ Published:
 - **Database lab: the slow orders page** (`/labs/database`, Databases): 5 tasks.
 - **API testing lab: find the four bugs** (`/labs/api-testing`, Software testing & QA): 5 tasks.
 - **AI evaluation lab: grade a RAG assistant** (`/labs/ai-evaluation`, AI & Agentic AI): 5 tasks.
+- **Linux server lab: the full disk** (`/labs/linux-server`, Linux): 5 tasks.
+- **Docker lab: containers that will not cooperate** (`/labs/docker`, Docker & containers): 5 tasks.
+- **Git lab: branches, a merge conflict and a bad commit** (`/labs/git`, Git & source control): 4 tasks.
+- **Web security lab: test an API you own** (`/labs/web-security`, Cybersecurity): 5 tasks.
+- **Terraform lab: drift and risky settings** (`/labs/terraform`, Infrastructure as Code): 5 tasks.
+- **Incident response lab: checkout errors after a deploy** (`/labs/incident-response`, CI/CD & DevOps): 5 tasks.
+- **UI test automation lab: flaky, brittle and inaccessible** (`/labs/ui-automation`, Software testing & QA): 4 tasks.
+- **Machine learning lab: train, check and monitor a churn model** (`/labs/ml-training`, AI & Agentic AI): 5 tasks.

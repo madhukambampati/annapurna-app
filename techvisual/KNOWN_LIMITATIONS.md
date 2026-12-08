@@ -15,9 +15,14 @@ form. Updated 2026-12-08.
   assessment. Every skill on every roadmap now has at least one TechVisual
   lesson or lab. The 15 lessons added last (requirements to LLM production)
   have not yet had a technical review by a person.
-- **6 labs published** (Kubernetes cluster, networking, Kafka, database, API
-  testing, AI evaluation). Their worlds are small, fixed models: for example a
-  20,000-row seeded table, six Kafka partitions, eight evaluation cases.
+- **14 labs published** (Kubernetes cluster, networking, Kafka, database, API
+  testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
+  incident response, UI test automation, machine learning). Every career path
+  has at least one lab. Their worlds are small, fixed models: for example a
+  20,000-row seeded table, six Kafka partitions, eight evaluation cases, four
+  Terraform resources, and model scores from fixed formulas. Each lab lists
+  what it simplifies. The 8 newest labs have not had a technical review by a
+  person.
 - **No technical expert review yet.** Content is written from official
   documentation and checked automatically for structure; accuracy review by a
   person is pending (status `draft` in content files).

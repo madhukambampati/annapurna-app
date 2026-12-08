@@ -4,6 +4,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 8 new labs: Linux server, Docker, Git, web security, Terraform, incident response, UI test automation and machine learning. 14 labs in total; every career path now has at least one lab, named in its completion criteria.
 - 2026-12-08 Lessons for the 15 roadmap skills that had none (requirements, accessibility, performance testing, browser rendering, components and state, mobile lifecycle, data modelling, routing/VLANs, threat detection, webhooks, architecture decisions, ML training, neural networks, MLOps drift, LLM production cost and latency). Every skill on every career path now has a lesson or lab.
 - 2026-12-08 Career paths: full guidance, interview sets and assessments for all 22 paths
 - 2026-12-08 changelog

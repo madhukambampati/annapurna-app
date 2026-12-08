@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LABS } from '../src/data/labs';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 const run = async (page: Page, line: string) => {
@@ -93,11 +94,82 @@ test.describe('terminal labs', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('labs index lists all six labs and no planned section', async ({ page }) => {
+  test('labs index lists every lab and no planned section', async ({ page }) => {
     await page.goto('/labs');
-    for (const id of ['kubernetes-cluster', 'networking', 'kafka', 'database', 'api-testing', 'ai-evaluation']) {
+    for (const { id } of LABS) {
       await expect(page.locator(`a[href="/labs/${id}"]`).first()).toBeVisible();
     }
     await expect(page.getByRole('heading', { name: 'Planned labs' })).toHaveCount(0);
   });
+
+  /** Walk through every task of each newer lab in the browser and check that the task list and panel follow. */
+  const WALKTHROUGHS: Record<string, { lines: string[]; panel: [string, string] }> = {
+    'linux-server': {
+      lines: ['df -h', 'du -sh /var/log/shop/*', 'truncate -s 0 /var/log/shop/debug.log', 'journalctl -u shop-api', 'sudo systemctl restart shop-api', 'top', 'kill -9 2417', 'chmod +x /opt/backup.sh', '/opt/backup.sh'],
+      panel: ['linux-disk', '43%'],
+    },
+    docker: {
+      lines: [
+        'docker ps -a', 'docker images', 'docker run -d --name web -p 8080:80 shop-web:1.0', 'curl localhost:8080',
+        'docker logs api', 'docker rm api', 'docker run -d --name api -e DATABASE_URL=postgres://shop:shop@db:5432/shop shop-api:2.1',
+        'docker run -d --name db -e POSTGRES_PASSWORD=pw -v shopdata:/var/lib/postgresql/data postgres:16', 'docker exec db psql -c "insert sample orders"',
+        'docker rm -f db', 'docker run -d --name db -e POSTGRES_PASSWORD=pw -v shopdata:/var/lib/postgresql/data postgres:16', 'docker exec db psql -c "select count(*) from orders"',
+        'docker build -t shop-web:1.1 -f Dockerfile.multistage .',
+      ],
+      panel: ['docker-volumes', 'shopdata (3 orders)'],
+    },
+    git: {
+      lines: [
+        'git status', 'git log --oneline --all --graph', 'git switch -c docs/readme', 'append README.md "Run tests with: pytest"', 'git add README.md', 'git commit -m "Document tests"',
+        'git switch main', 'git merge feature/discount', 'edit price.py', 'git add price.py', 'git commit -m "Merge discount"', 'git revert e4d2a91', 'git push',
+      ],
+      panel: ['git-status', 'GBP (bad commit reverted and pushed)'],
+    },
+    'web-security': {
+      lines: [
+        'curl -d "user=alice&password=wonderland" http://shop.local/api/login', 'curl -H "Authorization: Bearer tok_alice_7f3a" http://shop.local/api/orders/1001',
+        'curl -H "Authorization: Bearer tok_alice_7f3a" http://shop.local/api/orders/1002', 'patch apply ownership-check', 'curl -H "Authorization: Bearer tok_alice_7f3a" http://shop.local/api/orders/1002',
+        `curl "http://shop.local/api/products?search=lamp'"`, 'patch apply parameterised-query', `curl "http://shop.local/api/products?search=lamp'"`,
+        'curl http://shop.local/api/admin/users', 'patch apply require-admin-role', 'curl -i http://shop.local/api/admin/users',
+        'grep -rn "sk_live" src/', 'patch apply move-secret-to-env', 'secrets rotate payments-key',
+      ],
+      panel: ['sec-findings', 'fixed and re-tested'],
+    },
+    terraform: {
+      lines: ['terraform init', 'terraform plan', 'set web_sg.ssh_cidr 203.0.113.0/24', 'set bucket.block_public true', 'terraform plan -out tf.plan', 'terraform apply tf.plan', 'set web.ami ami-0e1f2a3b4c5d6e7f8', 'terraform plan'],
+      panel: ['tf-cloud', '203.0.113.0/24'],
+    },
+    'incident-response': {
+      lines: ['alerts', 'metrics checkout', 'status post "Some checkouts are failing. We are investigating and will update in 15 minutes."', 'logs checkout --level error', 'trace 7f3a91', 'deploys', 'rollback checkout', 'sleep 5', 'postmortem answer b'],
+      panel: ['incident-rate', '0.3%'],
+    },
+    'ui-automation': {
+      lines: [
+        'npx playwright test', 'npx playwright test cart.spec.ts --repeat-each 10', 'edit cart.spec.ts wait auto', 'npx playwright test cart.spec.ts --repeat-each 10',
+        'a11y scan /checkout', 'app fix button-name', 'app fix image-alt', 'a11y scan /checkout',
+        `edit checkout.spec.ts locator "getByRole('button', { name: 'Place order' })"`, 'npx playwright test checkout.spec.ts',
+      ],
+      panel: ['ui-status', 'no violations found by axe'],
+    },
+    'ml-training': {
+      lines: [
+        'data describe', 'data nulls', 'data fill monthly_spend median', 'train --model tree --max-depth 5', 'data drop cancellation_date',
+        'train --model tree --max-depth 20', 'train --model tree --max-depth 5', 'deploy', 'monitor --week 8', 'retrain --include-recent', 'monitor --week 8',
+      ],
+      panel: ['ml-status', 'retrained with recent data'],
+    },
+  };
+
+  for (const [id, { lines, panel }] of Object.entries(WALKTHROUGHS)) {
+    test(`${id}: a walkthrough completes every task`, async ({ page }) => {
+      const lab = LABS.find((l) => l.id === id)!;
+      await page.goto(`/labs/${id}`);
+      await expect(page.getByTestId(`${id}-lab`)).toBeVisible();
+      for (const line of lines) await run(page, line);
+      await expect(page.getByTestId(panel[0])).toContainText(panel[1]);
+      for (const t of lab.tasks) await expect(task(page, t.id), `${id}: ${t.id}`).toHaveAttribute('data-done', 'true');
+      await expectNoHorizontalOverflow(page);
+      await expectNoA11yViolations(page);
+    });
+  }
 });

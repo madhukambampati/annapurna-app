@@ -36,7 +36,7 @@ this branch after each round. Production deployment still needs the owner's go-a
   streaks, badges; export, import (validated) and delete-all.
 - 22 career paths with roadmap engine, all with full guidance, an interview set and a path assessment (5 featured on the home page).
 - Lessons upgraded to the 20-part structure (LESSON_SCHEMA.md).
-- Terminal engine; 6 labs on a shared lab framework.
+- Terminal engine; 14 labs on a shared lab framework.
 - Diagram speed (0.5–2×), zoom (1–3×) with panning, and full screen.
 - Declarative ModelLesson kit; 12 new lessons built on it.
 - Scenario engine and 32 incidents.
@@ -53,13 +53,24 @@ CURRICULUM.md lists them all. No lessons remain planned.
 Technical review by a person: pending.
 
 ## Completed labs
-6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
+14: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation,
+Linux server, Docker, Git, web security, Terraform, incident response, UI test
+automation, machine learning. None planned. Every career path has at least one lab.
 
 ## Completed projects
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-08, 111 lessons, all 22 paths full)
+## Test results (real runs, 2026-12-08, 14 labs)
+- `npm run lint`: clean. `npm run typecheck`: clean. `npm run build`: 286 pages prerendered.
+- `npx vitest run`: 1870 passed (1870), 268 files. Each new lab has a unit
+  test that plays a full walkthrough and checks every task completes.
+- Playwright (desktop + 375px mobile, axe) for labs, terminal labs (a browser
+  walkthrough of each new lab), shell, SEO, My Learning, offline, security
+  headers, dark mode and interviews: 239 passed, 133 skipped by design. A full
+  Playwright run was not repeated.
+
+## Earlier test results (2026-12-08, 111 lessons, all 22 paths full)
 - `npm run lint`: clean. `npm run typecheck`: clean. `npm run build`: 278 pages prerendered.
 - `npx vitest run`: 1810 passed (1810), 260 files.
 - Playwright (desktop + 375px mobile, axe) for the 15 new lessons: 225 passed,

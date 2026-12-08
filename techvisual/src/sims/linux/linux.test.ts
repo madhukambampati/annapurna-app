@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { script } from '../shared/labSim';
+import { diskPct, LINUX_SIM } from './linux';
+
+const run = (lines: string[]) => script(LINUX_SIM, lines);
+const passed = (lines: string[]) => {
+  const { world, out } = run(lines);
+  return { done: Object.entries(LINUX_SIM.checks).filter(([, c]) => c(world, lines)).map(([k]) => k), world, out };
+};
+
+describe('linux server simulation', () => {
+  it('starts with a nearly full disk and a failed service', () => {
+    const w = LINUX_SIM.initial();
+    expect(diskPct(w)).toBeGreaterThanOrEqual(98);
+    expect(w.shopApi).toBe('failed');
+  });
+
+  it('rm on a file that is still open does not free space until the holder restarts', () => {
+    let r = run(['rm /var/log/shop/debug.log', 'df -h']);
+    expect(diskPct(r.world)).toBeGreaterThanOrEqual(98);
+    expect(run(['rm /var/log/shop/debug.log', 'lsof +L1']).out.join('\n')).toContain('(deleted)');
+    r = run(['rm /var/log/shop/debug.log', 'systemctl restart log-shipper']);
+    expect(diskPct(r.world)).toBeLessThan(80);
+  });
+
+  it('the service cannot restart while the disk is full', () => {
+    expect(run(['systemctl restart shop-api']).world.shopApi).toBe('failed');
+    expect(run(['truncate -s 0 /var/log/shop/debug.log', 'systemctl restart shop-api']).world.shopApi).toBe('active');
+  });
+
+  it('the stuck process ignores SIGTERM and needs SIGKILL', () => {
+    expect(run(['kill 2417']).world.procs.some((p) => p.pid === 2417)).toBe(true);
+    expect(run(['kill 2417', 'kill -9 2417']).world.procs.some((p) => p.pid === 2417)).toBe(false);
+  });
+
+  it('refuses dangerous commands', () => {
+    expect(run(['chmod 777 /opt/backup.sh']).world.backupExec).toBe(false);
+    expect(run(['rm -rf /']).out.join(' ')).toContain('refusing');
+    expect(run(['kill -9 1']).out.join(' ')).toContain('refusing');
+  });
+
+  it('a full walkthrough completes every task', () => {
+    const { done } = passed([
+      'df -h', 'du -sh /var/log/*', 'du -sh /var/log/shop/*', 'truncate -s 0 /var/log/shop/debug.log',
+      'journalctl -u shop-api', 'sudo systemctl restart shop-api', 'top', 'kill 2417', 'kill -9 2417',
+      '/opt/backup.sh', 'chmod +x /opt/backup.sh', '/opt/backup.sh',
+    ]);
+    expect(done.sort()).toEqual(Object.keys(LINUX_SIM.checks).sort());
+  });
+});

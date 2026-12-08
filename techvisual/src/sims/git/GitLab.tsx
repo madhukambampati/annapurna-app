@@ -1,0 +1,31 @@
+import type { Lab } from '../../data/labs';
+import { StatusRows } from '../shared/StatusRows';
+import { TerminalLab } from '../shared/TerminalLab';
+import { ancestors, BAD, GIT_SIM, PRICE_BOTH, type GitWorld } from './git';
+
+function Panel(w: GitWorld) {
+  const mainFiles = w.commits[w.branches.main!]!.files;
+  const originMain = w.origin.main!;
+  const reverted = ancestors(w, originMain).has(BAD) && w.commits[originMain]!.files['config.py']!.includes('"GBP"');
+  return (
+    <>
+      <p className="deploy-line" data-testid="git-head">
+        On branch <strong>{w.head}</strong>
+        {w.merging && <span className="badge badge--warn"> Merging {w.merging.branch}: {w.merging.conflicts.length ? `${w.merging.conflicts.length} conflict` : 'ready to commit'}</span>}
+      </p>
+      <StatusRows
+        testId="git-status"
+        caption="Repository state"
+        rows={[
+          { label: 'Branches', value: Object.entries(w.branches).map(([b, h]) => `${b} @ ${h}`).join(' · '), good: null },
+          { label: 'main has the discount and the tax', value: mainFiles['price.py'] === PRICE_BOTH ? 'yes' : 'not yet', good: mainFiles['price.py'] === PRICE_BOTH },
+          { label: 'origin/main currency setting', value: reverted ? 'GBP (bad commit reverted and pushed)' : w.commits[originMain]!.files['config.py']!.includes('XXX') ? 'XXX (bad test commit is live)' : 'GBP', good: !w.commits[originMain]!.files['config.py']!.includes('XXX') },
+        ]}
+      />
+    </>
+  );
+}
+
+export default function GitLab({ lab }: { lab: Lab }) {
+  return <TerminalLab lab={lab} sim={GIT_SIM} panel={Panel} panelTitle="Repository ~/shop" />;
+}

@@ -4,6 +4,14 @@ import { API_SIM } from '../api/shopApi';
 import { DB_SIM } from '../database/sql';
 import { KAFKA_SIM } from '../kafka/kafka';
 import { NETWORK_SIM } from '../networking/network';
+import { DOCKER_SIM } from '../docker/docker';
+import { GIT_SIM } from '../git/git';
+import { INCIDENT_SIM } from '../incident/incident';
+import { LINUX_SIM } from '../linux/linux';
+import { ML_SIM } from '../ml/ml';
+import { SEC_SIM } from '../security/appsec';
+import { TF_SIM } from '../terraform/terraform';
+import { UI_SIM } from '../ui-tests/uiTests';
 import { script, type LabSim } from './labSim';
 
 const SIMS: [string, LabSim<unknown>][] = [
@@ -11,7 +19,27 @@ const SIMS: [string, LabSim<unknown>][] = [
   ['networking', NETWORK_SIM as LabSim<unknown>],
   ['api-testing', API_SIM as LabSim<unknown>],
   ['ai-evaluation', EVAL_SIM as LabSim<unknown>],
+  ['linux-server', LINUX_SIM as LabSim<unknown>],
+  ['docker', DOCKER_SIM as LabSim<unknown>],
+  ['git', GIT_SIM as LabSim<unknown>],
+  ['web-security', SEC_SIM as LabSim<unknown>],
+  ['terraform', TF_SIM as LabSim<unknown>],
+  ['incident-response', INCIDENT_SIM as LabSim<unknown>],
+  ['ui-automation', UI_SIM as LabSim<unknown>],
+  ['ml-training', ML_SIM as LabSim<unknown>],
 ];
+
+/** Every lab's task ids have a check, and every check belongs to a task. */
+describe('lab checks match lab tasks', () => {
+  for (const [name, sim] of SIMS) {
+    it(name, async () => {
+      const { LABS } = await import('../../data/labs');
+      const lab = LABS.find((l) => l.id === name)!;
+      expect(lab, name).toBeDefined();
+      expect(Object.keys(sim.checks).sort()).toEqual(lab.tasks.map((t) => t.id).sort());
+    });
+  }
+});
 
 /** QA TV-023: a command the lab does not know must always print something. */
 describe('unknown commands always answer', () => {

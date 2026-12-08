@@ -19,6 +19,14 @@ const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: La
   database: lazy(() => import('../../sims/database/DatabaseLab')),
   'api-testing': lazy(() => import('../../sims/api/ApiLab')),
   'ai-evaluation': lazy(() => import('../../sims/ai-eval/EvalLab')),
+  'linux-server': lazy(() => import('../../sims/linux/LinuxLab')),
+  docker: lazy(() => import('../../sims/docker/DockerLab')),
+  git: lazy(() => import('../../sims/git/GitLab')),
+  'web-security': lazy(() => import('../../sims/security/SecurityLab')),
+  terraform: lazy(() => import('../../sims/terraform/TerraformLab')),
+  'incident-response': lazy(() => import('../../sims/incident/IncidentLab')),
+  'ui-automation': lazy(() => import('../../sims/ui-tests/UiTestsLab')),
+  'ml-training': lazy(() => import('../../sims/ml/MlLab')),
 };
 
 export default function LabPage() {
