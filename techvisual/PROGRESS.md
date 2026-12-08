@@ -46,9 +46,10 @@ this branch after each round. Production deployment still needs the owner's go-a
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-96 (all with the full 20-part structure): the 33 built before the QA
-rounds plus 63 added since to fill the planned curriculum (QA TV-006,
-TV-026, TV-027). CURRICULUM.md lists them all. No lessons remain planned.
+111 (all with the full 20-part structure): the 33 built before the QA
+rounds plus 63 added to fill the planned curriculum (QA TV-006,
+TV-026, TV-027) and 15 that cover the last untaught roadmap skills.
+CURRICULUM.md lists them all. No lessons remain planned.
 Technical review by a person: pending.
 
 ## Completed labs
@@ -58,7 +59,16 @@ Technical review by a person: pending.
 10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
 checklists for learners; TechVisual does not grade submissions.
 
-## Test results (real runs, 2026-12-08, 96 lessons, all planned lessons built)
+## Test results (real runs, 2026-12-08, 111 lessons, all 22 paths full)
+- `npm run lint`: clean. `npm run typecheck`: clean. `npm run build`: 278 pages prerendered.
+- `npx vitest run`: 1810 passed (1810), 260 files.
+- Playwright (desktop + 375px mobile, axe) for the 15 new lessons: 225 passed,
+  15 skipped by design. Shell, interviews, assessments and SEO specs: 154
+  passed, 120 skipped by design. A full Playwright run was not repeated.
+- Reference links of the 15 new lessons checked with Firecrawl: one page that
+  only said "moved" was dropped and five redirecting links were updated.
+
+## Earlier test results (2026-12-08, 96 lessons, all planned lessons built)
 - `npm run lint`: clean. `npm run typecheck`: clean.
 - `npx vitest run`: 1579 passed (1579), 230 files.
 - `npx playwright test --trace off` (desktop + 375px mobile, axe), full run:

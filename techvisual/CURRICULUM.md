@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **107**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
+Published lessons: **111**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -225,6 +225,10 @@ Published:
 - [Evaluating LLM applications](/learn/ai/evaluating-llm-applications) — advanced, 30 min
 - [Model Context Protocol (MCP)](/learn/ai/model-context-protocol) — advanced, 25 min
 - [Attention and transformers](/learn/ai/attention-transformers) — intermediate, 30 min
+- [Machine learning: training, validation and overfitting](/learn/ai/ml-training-overfitting) — intermediate, 30 min
+- [Neural networks and gradient descent](/learn/ai/neural-networks-gradient-descent) — advanced, 30 min
+- [MLOps: deploying models and catching drift](/learn/ai/mlops-model-drift) — advanced, 30 min
+- [Running LLM apps in production: cost, latency and fallbacks](/learn/ai/llm-production-cost-latency) — advanced, 30 min
 
 ## Security
 

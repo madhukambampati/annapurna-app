@@ -289,6 +289,22 @@ import * as architectureDecisions from '../src/lessons/architecture-decisions/si
 import { beginner as architectureDecisionsBeginner } from '../src/lessons/architecture-decisions/beginner';
 import { diagram as architectureDecisionsDiagram } from '../src/lessons/architecture-decisions/diagram';
 import architectureDecisionsEn from '../content/architecture-decisions/en.json' with { type: 'json' };
+import * as mlTrainingOverfitting from '../src/lessons/ml-training-overfitting/sim';
+import { beginner as mlTrainingOverfittingBeginner } from '../src/lessons/ml-training-overfitting/beginner';
+import { diagram as mlTrainingOverfittingDiagram } from '../src/lessons/ml-training-overfitting/diagram';
+import mlTrainingOverfittingEn from '../content/ml-training-overfitting/en.json' with { type: 'json' };
+import * as neuralNetworksGradientDescent from '../src/lessons/neural-networks-gradient-descent/sim';
+import { beginner as neuralNetworksGradientDescentBeginner } from '../src/lessons/neural-networks-gradient-descent/beginner';
+import { diagram as neuralNetworksGradientDescentDiagram } from '../src/lessons/neural-networks-gradient-descent/diagram';
+import neuralNetworksGradientDescentEn from '../content/neural-networks-gradient-descent/en.json' with { type: 'json' };
+import * as mlopsModelDrift from '../src/lessons/mlops-model-drift/sim';
+import { beginner as mlopsModelDriftBeginner } from '../src/lessons/mlops-model-drift/beginner';
+import { diagram as mlopsModelDriftDiagram } from '../src/lessons/mlops-model-drift/diagram';
+import mlopsModelDriftEn from '../content/mlops-model-drift/en.json' with { type: 'json' };
+import * as llmProductionCostLatency from '../src/lessons/llm-production-cost-latency/sim';
+import { beginner as llmProductionCostLatencyBeginner } from '../src/lessons/llm-production-cost-latency/beginner';
+import { diagram as llmProductionCostLatencyDiagram } from '../src/lessons/llm-production-cost-latency/diagram';
+import llmProductionCostLatencyEn from '../content/llm-production-cost-latency/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -486,4 +502,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'threat-detection-siem', content: threatDetectionSiemEn, diagram: threatDetectionSiemDiagram, beginner: threatDetectionSiemBeginner, panels: [threatDetectionSiem.EXPERIMENT, threatDetectionSiem.BREAK_IT] },
   { id: 'webhooks-integrations', content: webhooksIntegrationsEn, diagram: webhooksIntegrationsDiagram, beginner: webhooksIntegrationsBeginner, panels: [webhooksIntegrations.EXPERIMENT, webhooksIntegrations.BREAK_IT] },
   { id: 'architecture-decisions', content: architectureDecisionsEn, diagram: architectureDecisionsDiagram, beginner: architectureDecisionsBeginner, panels: [architectureDecisions.EXPERIMENT, architectureDecisions.BREAK_IT] },
+  { id: 'ml-training-overfitting', content: mlTrainingOverfittingEn, diagram: mlTrainingOverfittingDiagram, beginner: mlTrainingOverfittingBeginner, panels: [mlTrainingOverfitting.EXPERIMENT, mlTrainingOverfitting.BREAK_IT] },
+  { id: 'neural-networks-gradient-descent', content: neuralNetworksGradientDescentEn, diagram: neuralNetworksGradientDescentDiagram, beginner: neuralNetworksGradientDescentBeginner, panels: [neuralNetworksGradientDescent.EXPERIMENT, neuralNetworksGradientDescent.BREAK_IT] },
+  { id: 'mlops-model-drift', content: mlopsModelDriftEn, diagram: mlopsModelDriftDiagram, beginner: mlopsModelDriftBeginner, panels: [mlopsModelDrift.EXPERIMENT, mlopsModelDrift.BREAK_IT] },
+  { id: 'llm-production-cost-latency', content: llmProductionCostLatencyEn, diagram: llmProductionCostLatencyDiagram, beginner: llmProductionCostLatencyBeginner, panels: [llmProductionCostLatency.EXPERIMENT, llmProductionCostLatency.BREAK_IT] },
 ];

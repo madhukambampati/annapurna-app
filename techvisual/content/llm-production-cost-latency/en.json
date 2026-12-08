@@ -1,0 +1,303 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Running LLM apps in production: cost, latency and fallbacks",
+  "metaDescription": "Run LLM features in production: estimate token costs, route between models, use prompt caching and streaming, set timeouts and fallbacks, version prompts and monitor cost, latency and quality.",
+  "objectives": [
+    "Estimate the cost of an LLM feature from tokens and traffic.",
+    "Reduce cost and latency with model routing, smaller context, caching and streaming.",
+    "Make LLM calls reliable with timeouts, retries and fallbacks.",
+    "Version prompts and monitor cost, latency and quality in production."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A support assistant worked beautifully in the demo. In its first month it cost five times the budget, took several seconds to start answering, and went completely down during a provider outage.",
+      "Nothing was wrong with the model. The application sent a large model a large prompt for every question, waited for full responses, and had no plan B."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A busy café does not send every coffee to the head chef. Popular items are prepared ahead, every order is timed and costed, and there is a backup oven.",
+      "The food is just as good, but faster, cheaper and still served when something breaks."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "LLM providers charge per token, usually with output tokens costing more than input. Monthly cost is roughly requests × (input tokens × input price + output tokens × output price). Long system prompts, many retrieved chunks and full chat histories multiply input tokens on every call.",
+      "Reduce cost and latency by routing simple tasks to smaller models, trimming context (retrieve fewer, better chunks; summarise history), using prompt caching for repeated prefixes, caching whole answers where safe, limiting output length, and batching offline work. Always measure quality after each change with your evaluation set.",
+      "Latency matters to users: time to first token and total time. Stream tokens to the UI, keep prompts short, and run independent calls in parallel.",
+      "Treat model APIs as unreliable dependencies: set timeouts, retry with backoff only on retryable errors, respect rate limits, and fall back to another model or provider, or a graceful non-AI answer. A gateway in your backend centralises routing, keys, limits and logging, and keeps API keys out of the browser.",
+      "Version prompts and model settings like code, roll out changes behind flags or canaries, and monitor tokens, cost per request, latency percentiles, error rates and quality signals (evaluation scores, user feedback). Set budgets and alerts so a bug or abuse cannot run up an unlimited bill."
+    ]
+  },
+  "experiment": {
+    "intro": "A support assistant answers 100,000 questions a month. Choose the model, how much input each request sends, and whether prompt caching is on. Prices are illustrative."
+  },
+  "breakIt": {
+    "intro": "The model provider has a 30-minute outage. Choose how the app handles failed calls."
+  },
+  "config": {
+    "intro": "A gateway call with timeout and fallback, and a cost estimate.",
+    "examples": [
+      {
+        "title": "Timeout and fallback (TypeScript)",
+        "language": "typescript",
+        "explanation": "Try the primary model with a timeout; fall back on timeout or server errors.",
+        "code": "async function answer(question: string, docs: string[]) {\n  const prompt = buildPrompt(PROMPT_V12, question, docs);\n  try {\n    return await callModel(PRIMARY, prompt, { timeoutMs: 8000, maxOutputTokens: 500 });\n  } catch (err) {\n    if (!isRetryable(err)) throw err;\n    metrics.increment('llm.fallback', { reason: errorKind(err) });\n    return await callModel(FALLBACK, prompt, { timeoutMs: 8000, maxOutputTokens: 500 });\n  }\n}"
+      },
+      {
+        "title": "Estimate monthly cost",
+        "language": "python",
+        "explanation": "Plug in your real token counts and your provider's current prices.",
+        "code": "requests_per_month = 100_000\ninput_tokens = 20_000      # system prompt + documents + history\noutput_tokens = 400\nprice_in = 5.00 / 1_000_000   # $ per input token (example)\nprice_out = 25.00 / 1_000_000 # $ per output token (example)\n\nmonthly = requests_per_month * (input_tokens * price_in + output_tokens * price_out)\nprint(f\"${monthly:,.0f} per month\")  # $11,000 per month"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Sending the largest model a huge prompt for every request.",
+      "fix": "Route by task, trim context and cache shared prefixes, then check quality."
+    },
+    {
+      "mistake": "Calling model APIs from the browser with a secret key.",
+      "fix": "Call through your backend or gateway and keep keys server-side."
+    },
+    {
+      "mistake": "No timeout or fallback.",
+      "fix": "Set timeouts, retry carefully and fall back to another model or a graceful message."
+    },
+    {
+      "mistake": "Changing prompts directly in production.",
+      "fix": "Version prompts, evaluate changes, and roll out gradually."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The monthly bill jumped overnight.",
+      "cause": "A prompt change added context, a loop called the model repeatedly, or abuse.",
+      "check": "Tokens and cost per request by prompt version and user.",
+      "fix": "Revert or fix, add per-user limits, budgets and alerts."
+    },
+    {
+      "symptom": "Users wait several seconds before any text appears.",
+      "cause": "Large inputs, no streaming or a slow model.",
+      "check": "Time to first token and input size per request.",
+      "fix": "Stream responses, trim context, cache prefixes or use a faster model."
+    },
+    {
+      "symptom": "Many 429 errors at peak times.",
+      "cause": "Provider rate limits reached.",
+      "check": "Requests and tokens per minute against your limits.",
+      "fix": "Queue and back off, raise limits, or spread load across models."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "AI engineers own these trade-offs together with product and finance: cost per conversation and quality targets are product decisions.",
+      "Platform teams often provide a shared LLM gateway with routing, logging, budgets and safety filters for every team."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How do you estimate the cost of an LLM feature?",
+      "answer": "Requests multiplied by input and output tokens per request, times the provider's per-token prices, checked against real logs."
+    },
+    {
+      "question": "How do you reduce LLM latency?",
+      "answer": "Stream tokens, shorten prompts, cache repeated prefixes, use smaller models where quality allows, and parallelise independent calls."
+    },
+    {
+      "question": "How do you handle a provider outage?",
+      "answer": "Timeouts, careful retries, and fallback to another model or provider or a graceful non-AI response, with alerting."
+    },
+    {
+      "question": "Why version prompts?",
+      "answer": "Prompt changes alter behaviour and cost; versions let you evaluate, roll out gradually and roll back."
+    },
+    {
+      "question": "What do you monitor for an LLM feature?",
+      "answer": "Tokens, cost per request, latency percentiles, errors and fallbacks, and quality signals such as evaluation scores and feedback."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "lp-cost",
+      "prompt": "The biggest driver of input cost in a RAG assistant is usually...",
+      "options": [
+        "Long context on every request",
+        "The colour of the chat UI",
+        "The number of developers",
+        "The length of the user name"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "System prompts, retrieved documents and history are re-sent with each call."
+    },
+    {
+      "id": "lp-stream",
+      "prompt": "Streaming responses mainly improves...",
+      "options": [
+        "Perceived latency",
+        "Model accuracy",
+        "Token prices",
+        "Rate limits for the account"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Users see text start sooner even if total time is similar."
+    },
+    {
+      "id": "lp-key",
+      "prompt": "Where should the model API key live?",
+      "options": [
+        "On your server or gateway",
+        "In the browser JavaScript bundle",
+        "In the page HTML",
+        "In a public repository"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Anything sent to the browser can be read and abused."
+    },
+    {
+      "id": "lp-route",
+      "prompt": "Model routing means...",
+      "options": [
+        "Sending tasks to the model that fits them",
+        "Changing the network router",
+        "Training a model from scratch",
+        "Deleting old prompts every week"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Simple tasks go to cheaper, faster models; hard ones to stronger models."
+    },
+    {
+      "id": "lp-fallback",
+      "prompt": "The primary model times out. A good response is...",
+      "options": [
+        "Fall back to a backup model",
+        "Retry forever",
+        "Show a blank page",
+        "Double the timeout each user click"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A fallback keeps the feature available while the provider recovers."
+    }
+  ],
+  "assignment": {
+    "task": "Add production controls to an LLM feature.",
+    "steps": [
+      "Log tokens in and out, latency and cost for each call of a small LLM app (a local model via Ollama is fine).",
+      "Add a timeout and a fallback model.",
+      "Version the prompt and record the version in each log line.",
+      "Trim the context or add caching and compare cost, latency and an evaluation score.",
+      "Set a daily budget alert."
+    ],
+    "doneWhen": [
+      "You can state cost and p95 latency per request.",
+      "Stopping the primary model does not break the feature."
+    ]
+  },
+  "summary": [
+    "Cost is tokens × price × traffic; context is the usual culprit.",
+    "Route by task, trim context, cache and stream.",
+    "Timeouts, careful retries and fallbacks keep features up.",
+    "Version prompts; monitor cost, latency and quality."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Prices and cache discounts are fixed example numbers.",
+      "reality": "Prices and caching rules differ by provider and change often; check current pricing."
+    },
+    {
+      "simplified": "A fallback answers 97% of questions.",
+      "reality": "Fallback quality and capacity depend on the backup model and its limits."
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "strings": {
+    "exp.model": "Model used for every question",
+    "exp.model.large": "Large frontier model",
+    "exp.model.small": "Small fast model",
+    "exp.context": "Input per request (system prompt, retrieved documents, history)",
+    "exp.context.unit": "thousand input tokens",
+    "exp.cache": "Prompt caching for the shared system prompt and documents",
+    "exp.status.efficient": "Efficient: answers start quickly and the monthly bill fits the budget.",
+    "exp.status.pricey": "Pricey: it works, but the bill or the wait is higher than it needs to be.",
+    "exp.status.overspend": "Overspending: large prompts on a large model for every question cost far more than the feature earns.",
+    "exp.m.cost": "Monthly cost ($)",
+    "exp.m.ttft": "Time to first token (ms)",
+    "break.handling": "What the app does when the model API fails",
+    "break.handling.none": "No timeout or fallback",
+    "break.handling.retry": "Retry the same provider",
+    "break.handling.fallback": "Timeout, then fall back to a second model",
+    "break.status.degraded": "Degraded gracefully: a backup model answers almost everything during the outage.",
+    "break.status.mostly-down": "Mostly down: retries hit the same broken provider and pile up.",
+    "break.status.down": "Down: every request hangs until the browser gives up.",
+    "break.m.ans": "Questions answered during the outage (%)",
+    "node.user": "User",
+    "note.user": "asks a question",
+    "node.gw": "LLM gateway",
+    "note.gw": "route, cache, limit",
+    "node.obs": "Observability",
+    "note.obs": "tokens, cost, latency, quality",
+    "node.models": "Models",
+    "note.models": "primary + fallback",
+    "step.route": "Requests go through a gateway in your backend. It picks a model by task: a small model for simple questions, a large one only when needed.",
+    "why.route": "Most traffic does not need the most expensive model.",
+    "n.route.gw": "simple question → small model",
+    "p.route.0": "question",
+    "step.trace": "Every call is logged with prompt version, model, tokens in and out, cost, latency and outcome, without storing sensitive data unnecessarily.",
+    "why.trace": "You cannot control cost or quality you do not measure.",
+    "n.trace.obs": "prompt v12, 3,100 tokens, $0.002",
+    "p.trace.0": "trace",
+    "step.call": "The gateway sends the prompt with a timeout, using prompt caching for the shared system prompt and documents, and streams tokens back.",
+    "why.call": "Caching and streaming cut cost and the perceived wait.",
+    "n.call.models": "first token 320 ms",
+    "p.call.0": "stream",
+    "step.fallback": "If the primary model times out or errors, the gateway falls back to a second provider or a simpler answer, and alerts if error rates rise.",
+    "why.fallback": "Plan for provider outages like any other dependency.",
+    "n.fallback.models": "fallback used: 3%",
+    "p.fallback.0": "fallback",
+    "b.node.cust": "Customer",
+    "b.note.cust": "places an order",
+    "b.node.counter": "Counter",
+    "b.note.counter": "decides who makes it",
+    "b.node.book": "Order book",
+    "b.note.book": "times and costs",
+    "b.node.kitchen": "Kitchen",
+    "b.note.kitchen": "head chef + helper",
+    "b.step.s0": "A customer orders a coffee. The counter sends simple orders to a helper, not the head chef.",
+    "b.why.s0": "Use the expensive expert only when needed.",
+    "b.n.s0.counter": "coffee → helper",
+    "b.step.s1": "Every order is written down with its time and cost.",
+    "b.why.s1": "Measure to control.",
+    "b.n.s1.book": "2 minutes, £0.40",
+    "b.step.s2": "Popular items are prepared ahead, so they are served quickly.",
+    "b.why.s2": "Reuse what you can.",
+    "b.n.s2.kitchen": "ready in seconds",
+    "b.step.s3": "When the main oven breaks, a backup oven keeps the café serving.",
+    "b.why.s3": "Always have a plan B.",
+    "b.n.s3.kitchen": "backup oven on",
+    "b.intro": "Running a busy café: not every order needs the head chef, regulars get their usual quickly, and there is a backup when the oven breaks."
+  }
+}

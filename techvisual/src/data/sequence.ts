@@ -102,6 +102,9 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'terraform-modules-variables',
   'infrastructure-drift',
   'ansible-config-management',
+  'ml-training-overfitting',
+  'neural-networks-gradient-descent',
+  'mlops-model-drift',
   'how-llms-work',
   'tokenization-embeddings',
   'attention-transformers',
@@ -110,6 +113,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'ai-agent-loop',
   'model-context-protocol',
   'ai-guardrails',
+  'llm-production-cost-latency',
   'testing-llm-rag',
   'llm-evaluation',
 ];

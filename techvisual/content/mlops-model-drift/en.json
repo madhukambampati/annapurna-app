@@ -1,0 +1,306 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "MLOps: deploying models and catching drift",
+  "metaDescription": "Learn MLOps: reproducible training pipelines, experiment tracking, model registries, CI/CD and canary deployment for models, and monitoring for data drift, concept drift and accuracy decay.",
+  "objectives": [
+    "Version data, code and models so training is reproducible.",
+    "Deploy models through a registry with canary releases and rollback.",
+    "Explain data drift and concept drift and how to monitor them.",
+    "Decide when and how to retrain."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A fraud model launched with excellent results. Six months later, losses from fraud are rising, but the model's dashboard still shows its launch-day accuracy.",
+      "When a new version made things worse, nobody could tell which file was the previous model or what data had trained it."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A forecaster builds rules from past weather and keeps each version labelled. Every day they compare the forecast with what really happened.",
+      "When the climate shifts and forecasts keep missing, they update the rules with recent data, and can go back to the old rules if the new ones are worse."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "MLOps applies DevOps practices to machine learning. Training should be a reproducible pipeline: versioned data (for example with DVC or a lakehouse snapshot), versioned code, fixed dependencies, and tracked parameters and metrics (MLflow, Weights & Biases).",
+      "A model registry stores model versions with their metrics, lineage and stage (staging, production). CI/CD tests the model (accuracy thresholds, fairness checks, latency) and promotes approved versions to serving, often as a canary or shadow deployment first, with fast rollback.",
+      "Serving options include batch scoring, real-time APIs (FastAPI, KServe, SageMaker endpoints) and on-device models. Features must be computed the same way in training and serving; feature stores help avoid this training-serving skew.",
+      "Models decay because the world changes. Data drift is a change in input distributions (new customer types, new fraud tactics); concept drift is a change in the relationship between inputs and the label. Monitor input statistics (PSI, KL divergence), prediction distributions, and accuracy once true labels arrive, plus latency and errors.",
+      "Retrain on a schedule or when monitoring triggers, using recent data, then pass the same automated checks. Keep humans in the loop for high-impact models, and document each model with a model card."
+    ]
+  },
+  "experiment": {
+    "intro": "Move time forward after deployment and choose what monitoring exists. Watch production accuracy and whether anyone notices."
+  },
+  "breakIt": {
+    "intro": "A new model version performs worse in production. Choose how models are deployed, and see how long it takes to restore the previous one."
+  },
+  "config": {
+    "intro": "Tracking and registering a model with MLflow, and a simple drift check.",
+    "examples": [
+      {
+        "title": "Log and register a model with MLflow",
+        "language": "python",
+        "explanation": "Parameters, metrics and the model are versioned together.",
+        "code": "import mlflow\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import roc_auc_score\n\nwith mlflow.start_run():\n    params = {\"n_estimators\": 300, \"max_depth\": 4}\n    model = GradientBoostingClassifier(**params).fit(X_train, y_train)\n    auc = roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])\n    mlflow.log_params(params)\n    mlflow.log_metric(\"val_auc\", auc)\n    mlflow.log_param(\"data_version\", \"v14\")\n    mlflow.sklearn.log_model(model, \"model\",\n                             registered_model_name=\"fraud-model\")"
+      },
+      {
+        "title": "Population stability index (PSI) drift check",
+        "language": "python",
+        "explanation": "Compares the live distribution of a feature with training; above about 0.25 usually means significant drift.",
+        "code": "import numpy as np\n\ndef psi(expected, actual, bins=10):\n    edges = np.quantile(expected, np.linspace(0, 1, bins + 1))\n    e = np.histogram(expected, edges)[0] / len(expected)\n    a = np.histogram(actual, edges)[0] / len(actual)\n    e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)\n    return float(np.sum((a - e) * np.log(a / e)))\n\nif psi(train_df[\"amount\"], last_7_days[\"amount\"]) > 0.25:\n    alert(\"amount feature drifted\")"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Training in a notebook nobody can reproduce.",
+      "fix": "Use a versioned pipeline with tracked data, code and parameters."
+    },
+    {
+      "mistake": "Monitoring only server health, not model quality.",
+      "fix": "Track input drift, prediction distributions and accuracy against labels."
+    },
+    {
+      "mistake": "Computing features differently in training and serving.",
+      "fix": "Share feature code or use a feature store."
+    },
+    {
+      "mistake": "Replacing models in place without a rollback path.",
+      "fix": "Deploy through a registry with canary releases and instant rollback."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Accuracy in production far below offline evaluation.",
+      "cause": "Training-serving skew or leakage in evaluation.",
+      "check": "Compare feature values for the same records offline and online.",
+      "fix": "Unify feature computation and re-evaluate honestly."
+    },
+    {
+      "symptom": "Prediction distribution suddenly changes.",
+      "cause": "Upstream data change or real-world shift.",
+      "check": "Drift metrics per feature and recent upstream releases.",
+      "fix": "Fix the data issue or retrain on recent data."
+    },
+    {
+      "symptom": "Cannot reproduce last month's model.",
+      "cause": "Data or dependencies were not versioned.",
+      "check": "Run metadata in the tracking system.",
+      "fix": "Version datasets and pin environments for every run."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "ML engineers and MLOps or platform teams own pipelines, registries, serving and monitoring; data scientists focus on modelling.",
+      "Many MLOps practices now apply to LLM applications too: versioned prompts, evaluation sets, canaries and monitoring for quality drift."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Data drift versus concept drift?",
+      "answer": "Data drift is a change in input distributions; concept drift is a change in how inputs relate to the correct output."
+    },
+    {
+      "question": "What is a model registry for?",
+      "answer": "Storing versioned models with metrics, lineage and stages so they can be promoted, audited and rolled back."
+    },
+    {
+      "question": "What is training-serving skew?",
+      "answer": "Differences between how features are computed in training and in production, which degrade live accuracy."
+    },
+    {
+      "question": "How do you deploy a new model safely?",
+      "answer": "Automated quality checks, then shadow or canary deployment with monitoring and automatic rollback."
+    },
+    {
+      "question": "When should a model be retrained?",
+      "answer": "On a schedule that fits how fast data changes, or when drift or accuracy monitoring triggers it."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "mo-drift",
+      "prompt": "Fraudsters change tactics, so the same inputs now mean something different. This is...",
+      "options": [
+        "Concept drift",
+        "A syntax error",
+        "Overfitting during training",
+        "A slow API"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The relationship between features and the label has changed."
+    },
+    {
+      "id": "mo-reg",
+      "prompt": "A model registry mainly helps with...",
+      "options": [
+        "Versioning and rollback",
+        "Labelling images by hand",
+        "Writing SQL",
+        "Choosing a GPU brand"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It tracks which version is where and lets you restore a previous one."
+    },
+    {
+      "id": "mo-psi",
+      "prompt": "PSI compares...",
+      "options": [
+        "Training and live feature distributions",
+        "Two programming languages used by the team",
+        "CPU and memory use on the serving machines",
+        "Model file sizes"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A high PSI means a feature's live distribution has shifted."
+    },
+    {
+      "id": "mo-skew",
+      "prompt": "Training-serving skew is caused by...",
+      "options": [
+        "Different feature code in each place",
+        "Using too many GPUs during the training run",
+        "Small model files",
+        "A fast network between training and serving"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The model sees different inputs live than it learned from."
+    },
+    {
+      "id": "mo-canary",
+      "prompt": "Why deploy a new model as a canary?",
+      "options": [
+        "To compare it on a small share of traffic",
+        "To skip all testing",
+        "To delete the old model at once",
+        "To train it faster on GPUs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Problems affect few users and rollback is quick."
+    }
+  ],
+  "assignment": {
+    "task": "Put a small model through a basic MLOps loop.",
+    "steps": [
+      "Train a model and log it to a local MLflow server with its data version.",
+      "Register two versions and switch which one serves predictions.",
+      "Simulate drift by shifting one feature in new data.",
+      "Compute PSI and alert when it crosses a threshold.",
+      "Retrain on the shifted data and compare versions."
+    ],
+    "doneWhen": [
+      "You can restore the previous version in one step.",
+      "Your drift check fires on the shifted data."
+    ]
+  },
+  "summary": [
+    "Version data, code and models; make training reproducible.",
+    "Ship models through a registry with canaries and rollback.",
+    "Monitor drift, predictions and accuracy, not just uptime.",
+    "Retrain on schedule or triggers, with the same checks."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Accuracy falls by a fixed amount each month.",
+      "reality": "Drift can be sudden, seasonal or gradual, and depends on the domain."
+    },
+    {
+      "simplified": "Retraining fully restores accuracy.",
+      "reality": "Retraining helps only if recent labelled data captures the new patterns."
+    }
+  ],
+  "references": [
+    {
+      "title": "MLflow: Model registry",
+      "url": "https://mlflow.org/docs/latest/ml/model-registry/"
+    },
+    {
+      "title": "Google Cloud: MLOps continuous delivery and automation pipelines",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+    },
+    {
+      "title": "Evidently AI: What is data drift?",
+      "url": "https://www.evidentlyai.com/ml-in-production/data-drift"
+    }
+  ],
+  "strings": {
+    "exp.months": "Time since the model was deployed",
+    "exp.months.unit": "months since deployment",
+    "exp.monitor": "What happens after deployment",
+    "exp.monitor.none": "No production monitoring",
+    "exp.monitor.alert": "Drift and accuracy alerts",
+    "exp.monitor.retrain": "Alerts plus scheduled retraining",
+    "exp.status.healthy": "Healthy: the model still catches fraud as well as it did at launch.",
+    "exp.status.alerted": "Alerted: drift was detected and the team knows accuracy has fallen.",
+    "exp.status.silent": "Silent decay: fraud patterns changed, accuracy fell, and nobody noticed.",
+    "exp.m.acc": "Production accuracy (%)",
+    "break.process": "How models are deployed",
+    "break.process.manual": "Model files copied by hand",
+    "break.process.registry": "Versions in a model registry",
+    "break.process.canary": "Registry plus canary rollout with automatic rollback",
+    "break.status.instant": "Instant: the canary showed worse metrics and traffic moved back automatically.",
+    "break.status.quick": "Quick: the previous version is one command away in the registry.",
+    "break.status.slow": "Slow: nobody is sure which file was the last good model or what data trained it.",
+    "break.m.mins": "Minutes to restore the previous model",
+    "node.train": "Training pipeline",
+    "note.train": "data v14 + code",
+    "node.reg": "Model registry",
+    "note.reg": "fraud-model v7",
+    "node.mon": "Monitoring",
+    "note.mon": "drift, accuracy, latency",
+    "node.serve": "Serving",
+    "note.serve": "API in production",
+    "step.train": "A pipeline trains the model from versioned data and code, evaluates it on a held-out set, and logs parameters and metrics.",
+    "why.train": "Reproducible training means you can rebuild any model.",
+    "n.train.reg": "v7: AUC 0.94, data v14",
+    "p.train.0": "register",
+    "step.deploy": "CI/CD promotes the approved version from the registry to serving, first as a canary on a small share of traffic.",
+    "why.deploy": "Models ship like software: tested, versioned, reversible.",
+    "n.deploy.serve": "v7 on 5% of traffic",
+    "p.deploy.0": "deploy",
+    "step.monitor": "Monitoring compares live input distributions with training data (data drift) and, when labels arrive, tracks accuracy (concept drift).",
+    "why.monitor": "The world changes; models do not, unless you notice.",
+    "n.monitor.mon": "amount distribution shifted (PSI 0.31)",
+    "p.monitor.0": "baseline",
+    "step.retrain": "A drift alert triggers investigation and retraining on recent data; the new version goes through the same checks.",
+    "why.retrain": "Close the loop: monitor, retrain, redeploy safely.",
+    "n.retrain.serve": "v8 promoted after canary",
+    "p.retrain.0": "retrain",
+    "b.node.notes": "Forecast rules",
+    "b.note.notes": "learned from past years",
+    "b.node.shelf": "Labelled versions",
+    "b.note.shelf": "rules v1, v2, v3",
+    "b.node.check": "Daily check",
+    "b.note.check": "forecast vs real weather",
+    "b.node.tv": "TV forecast",
+    "b.note.tv": "what people hear",
+    "b.step.s0": "The forecaster builds rules from past weather.",
+    "b.why.s0": "Learn from history.",
+    "b.n.s0.shelf": "rules v3 saved",
+    "b.step.s1": "Each version of the rules is labelled and kept.",
+    "b.why.s1": "You can go back if a new version is worse.",
+    "b.n.s1.tv": "using v3",
+    "b.step.s2": "Every day they compare the forecast with what actually happened.",
+    "b.why.s2": "Keep checking against reality.",
+    "b.n.s2.check": "wrong 4 days running",
+    "b.step.s3": "When forecasts keep missing, they update the rules with recent weather.",
+    "b.why.s3": "Update when the world changes.",
+    "b.n.s3.tv": "now using v4",
+    "b.intro": "A weather forecaster whose rules worked last year, but the climate slowly changes."
+  }
+}

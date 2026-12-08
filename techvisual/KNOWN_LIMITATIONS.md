@@ -4,7 +4,7 @@ Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-08.
 
 ## Content coverage
-- **96 published lessons; none planned** (QA TV-006). Every lesson in the
+- **111 published lessons; none planned** (QA TV-006). Every lesson in the
   planned curriculum is built, including the beginner on-ramps the round 2
   audit asked for (QA TV-026, TV-027). See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
@@ -12,9 +12,9 @@ form. Updated 2026-12-08.
   "Simplified vs real" section.
 - **All 22 career paths have full guidance** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
-  assessment. Some roadmap skills still have no TechVisual lesson or lab; the
-  path page shows how much of each roadmap has material. No path is called
-  "complete" until every skill on it has teaching material.
+  assessment. Every skill on every roadmap now has at least one TechVisual
+  lesson or lab. The 15 lessons added last (requirements to LLM production)
+  have not yet had a technical review by a person.
 - **6 labs published** (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation). Their worlds are small, fixed models: for example a
   20,000-row seeded table, six Kafka partitions, eight evaluation cases.

@@ -1,0 +1,305 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Machine learning: training, validation and overfitting",
+  "metaDescription": "Learn supervised machine learning basics: features and labels, training, validation and test splits, underfitting and overfitting, data leakage, and how to measure a model honestly.",
+  "objectives": [
+    "Explain supervised learning with features and labels.",
+    "Split data into training, validation and test sets and explain why.",
+    "Recognise underfitting and overfitting from accuracy numbers.",
+    "Spot data leakage and choose suitable metrics."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A data scientist reports a model that predicts customer cancellations with 99% accuracy. In production it performs barely better than guessing.",
+      "The model had memorised its training data and used a field that is only filled in after a customer cancels."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A student who memorises past paper answers scores 100% on practice but fails a mock exam with new questions. A student who understands the ideas does well on both.",
+      "Seeing the real exam paper in advance would also give a great score that means nothing."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Supervised learning learns a mapping from features (inputs such as tenure, plan, support tickets) to a label (the known outcome, such as cancelled or not) from labelled examples. Classification predicts categories; regression predicts numbers.",
+      "Data is split before training. The training set fits the model's parameters; the validation set (or cross-validation) compares models and settings; the test set is used once at the end to estimate real-world performance.",
+      "Underfitting happens when a model is too simple: it does poorly even on training data. Overfitting happens when it is too complex for the data: it memorises noise, scoring far better on training than validation data. More data, simpler models, regularisation and early stopping reduce overfitting.",
+      "Data leakage is when training uses information not available at prediction time, such as a field filled in after the outcome, or statistics computed on all data before splitting. It produces impressive scores that collapse in production. Split by time for time-based problems.",
+      "Choose metrics that match the problem. With rare events (fraud, cancellations), accuracy misleads; use precision, recall, F1 or ROC AUC, and compare with a simple baseline. Libraries such as scikit-learn make these steps standard."
+    ]
+  },
+  "experiment": {
+    "intro": "Change model complexity and the amount of training data. Watch training and validation accuracy and when the gap opens."
+  },
+  "breakIt": {
+    "intro": "Add a feature that is only known after a customer cancels, and compare the notebook score with production."
+  },
+  "config": {
+    "intro": "A standard scikit-learn workflow with a held-out test set.",
+    "examples": [
+      {
+        "title": "Split, train, validate, test",
+        "language": "python",
+        "explanation": "The test set is scored once, at the end.",
+        "code": "from sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.metrics import classification_report\n\nX = df[[\"tenure_months\", \"plan\", \"tickets_90d\", \"monthly_spend\"]]\ny = df[\"cancelled\"]\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.15, stratify=y, random_state=42)\n\nfor depth in [2, 4, 8, 16]:\n    model = DecisionTreeClassifier(max_depth=depth, random_state=42)\n    scores = cross_val_score(model, X_train, y_train, cv=5, scoring=\"f1\")\n    print(depth, scores.mean())\n\nbest = DecisionTreeClassifier(max_depth=8, random_state=42).fit(X_train, y_train)\nprint(classification_report(y_test, best.predict(X_test)))"
+      },
+      {
+        "title": "Avoid leakage in preprocessing",
+        "language": "python",
+        "explanation": "A pipeline fits the scaler on training folds only.",
+        "code": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))\nscores = cross_val_score(model, X_train, y_train, cv=5, scoring=\"roc_auc\")"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Evaluating on the training data.",
+      "fix": "Hold out validation and test data, or use cross-validation."
+    },
+    {
+      "mistake": "Tuning repeatedly against the test set.",
+      "fix": "Tune on validation data and score the test set once."
+    },
+    {
+      "mistake": "Including features only known after the outcome.",
+      "fix": "Check every feature is available at prediction time."
+    },
+    {
+      "mistake": "Reporting accuracy on rare-event problems.",
+      "fix": "Use precision, recall, F1 or ROC AUC and compare with a baseline."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Training accuracy 99%, validation 70%.",
+      "cause": "Overfitting.",
+      "check": "Learning curves for training and validation.",
+      "fix": "Simplify the model, regularise, or get more data."
+    },
+    {
+      "symptom": "Great offline results, poor in production.",
+      "cause": "Leakage or different data in production.",
+      "check": "Feature availability at prediction time and distribution differences.",
+      "fix": "Remove leaky features and split by time."
+    },
+    {
+      "symptom": "Model predicts \"no\" for everyone and scores 95%.",
+      "cause": "Class imbalance with accuracy as the metric.",
+      "check": "Class balance and the confusion matrix.",
+      "fix": "Use recall, precision or F1, and reweight or resample classes."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Data scientists explore data and build models; ML engineers make them reliable in production. Both must explain results honestly, including limitations.",
+      "Testers on ML teams check data splits, leakage, metrics and behaviour on edge cases and subgroups."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is overfitting?",
+      "answer": "When a model learns noise in the training data and performs much worse on new data."
+    },
+    {
+      "question": "Why separate validation and test sets?",
+      "answer": "Validation guides model choices; the untouched test set gives an unbiased final estimate."
+    },
+    {
+      "question": "What is data leakage?",
+      "answer": "Using information during training that would not be available at prediction time, inflating scores."
+    },
+    {
+      "question": "Why is accuracy misleading for rare events?",
+      "answer": "Predicting the majority class gives high accuracy while missing every rare case."
+    },
+    {
+      "question": "How do you reduce overfitting?",
+      "answer": "More data, simpler models, regularisation, early stopping and cross-validation."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ml-overfit",
+      "prompt": "Training accuracy 98%, validation 72%. This suggests...",
+      "options": [
+        "Overfitting",
+        "Underfitting",
+        "A perfect model",
+        "Too little complexity in the model design"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A large gap means the model memorised training data rather than general patterns."
+    },
+    {
+      "id": "ml-test",
+      "prompt": "The test set should be used...",
+      "options": [
+        "Once, for the final estimate",
+        "For every tuning experiment",
+        "To train the model",
+        "Never"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Repeated use leaks the test set into your choices and inflates the estimate."
+    },
+    {
+      "id": "ml-leak",
+      "prompt": "Which feature leaks the outcome for cancellation prediction?",
+      "options": [
+        "Cancellation reason",
+        "Months as a customer",
+        "Number of support tickets",
+        "Plan type"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is only filled in after the customer has cancelled."
+    },
+    {
+      "id": "ml-label",
+      "prompt": "In supervised learning, the label is...",
+      "options": [
+        "The known answer to predict",
+        "The input data columns",
+        "The model's file name",
+        "The training hardware used"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Features are inputs; the label is the outcome the model learns to predict."
+    },
+    {
+      "id": "ml-metric",
+      "prompt": "Fraud is 1% of transactions. A better metric than accuracy is...",
+      "options": [
+        "Recall and precision",
+        "Training time",
+        "Number of features",
+        "File size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They show how many frauds are caught and how many alerts are correct."
+    }
+  ],
+  "assignment": {
+    "task": "Train and evaluate a model honestly.",
+    "steps": [
+      "Use a public dataset such as a telecom churn dataset.",
+      "Split into training and test sets with stratification.",
+      "Compare decision tree depths with cross-validation.",
+      "Plot training versus validation scores.",
+      "Score the chosen model once on the test set and report precision and recall."
+    ],
+    "doneWhen": [
+      "You can show where overfitting starts.",
+      "No feature is available only after the outcome."
+    ]
+  },
+  "summary": [
+    "Supervised learning maps features to labels.",
+    "Split data: train, validate, test once.",
+    "Watch the train-validation gap for overfitting.",
+    "Avoid leakage and pick metrics that fit the problem."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Accuracy follows a simple formula of depth and data size.",
+      "reality": "Real learning curves depend on the data, noise and model type."
+    },
+    {
+      "simplified": "The leaky model drops to exactly 61%.",
+      "reality": "The size of the drop depends on how much the model relied on the leaky field."
+    }
+  ],
+  "references": [
+    {
+      "title": "scikit-learn: Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    },
+    {
+      "title": "scikit-learn: Common pitfalls and recommended practices",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "title": "Google: Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course"
+    }
+  ],
+  "strings": {
+    "exp.depth": "Model complexity (decision tree depth)",
+    "exp.depth.unit": "levels",
+    "exp.rows": "Training data",
+    "exp.rows.2000": "2,000 labelled customers",
+    "exp.rows.20000": "20,000 labelled customers",
+    "exp.status.good": "Good fit: training and validation accuracy are close, so the model learned real patterns.",
+    "exp.status.underfit": "Underfit: the model is too simple to capture the patterns, even on training data.",
+    "exp.status.overfit": "Overfit: near-perfect on training data, much worse on new customers. It memorised noise.",
+    "exp.m.train": "Training accuracy (%)",
+    "exp.m.val": "Validation accuracy (%)",
+    "break.feature": "Features used for training",
+    "break.feature.honest": "Features known before the customer cancels",
+    "break.feature.leaky": "Includes \"cancellation_reason\" field",
+    "break.status.honest": "Honest: the test score is close to what production sees.",
+    "break.status.leak": "Leakage: the model used information only available after the outcome. 99% in the notebook, 61% live.",
+    "break.m.rep": "Accuracy reported in testing (%)",
+    "break.m.live": "Accuracy in production (%)",
+    "node.data": "Labelled data",
+    "note.data": "20,000 customers",
+    "node.train": "Training set",
+    "note.train": "70%: fit the model",
+    "node.val": "Validation set",
+    "note.val": "15%: tune choices",
+    "node.test": "Test set",
+    "note.test": "15%: final score",
+    "step.split": "Labelled examples (features plus the known answer: cancelled or not) are split before any training: 70% training, 15% validation, 15% test.",
+    "why.split": "Data the model never saw is the only honest judge.",
+    "n.split.train": "14,000 rows",
+    "p.split.0": "split",
+    "step.learn": "Training adjusts the model's parameters to reduce its errors on the training set.",
+    "why.learn": "Learning means finding patterns that map features to the label.",
+    "n.learn.val": "3,000 rows held out",
+    "p.learn.0": "hold out",
+    "step.tune": "Different settings (such as tree depth) are compared on the validation set. A big gap between training and validation accuracy signals overfitting.",
+    "why.tune": "Validation guides choices without touching the test set.",
+    "n.tune.test": "untouched",
+    "p.tune.0": "not yet",
+    "step.test": "Only the final chosen model is scored once on the test set. That number estimates real-world performance.",
+    "why.test": "Using the test set repeatedly leaks it into your decisions.",
+    "n.test.test": "accuracy 83%",
+    "p.test.0": "final score",
+    "b.node.papers": "Past papers",
+    "b.note.papers": "with answers",
+    "b.node.practice": "Practice",
+    "b.note.practice": "learn patterns",
+    "b.node.mock": "Mock exam",
+    "b.note.mock": "unseen questions",
+    "b.node.exam": "Real exam",
+    "b.note.exam": "final result",
+    "b.step.s0": "The student practises on past papers with the answers.",
+    "b.why.s0": "Learn from examples with known answers.",
+    "b.n.s0.practice": "many questions",
+    "b.step.s1": "Some papers are kept aside for a mock exam.",
+    "b.why.s1": "Keep some questions unseen.",
+    "b.n.s1.mock": "not looked at",
+    "b.step.s2": "Memorising answers gives 100% on practice but fails the mock.",
+    "b.why.s2": "Memorising is not understanding.",
+    "b.n.s2.exam": "not yet",
+    "b.step.s3": "Understanding the ideas does well on both, and on the real exam.",
+    "b.why.s3": "Real learning works on new questions.",
+    "b.n.s3.exam": "passed",
+    "b.intro": "A student preparing for an exam: practising past papers, checking with a mock exam, then sitting the real one."
+  }
+}

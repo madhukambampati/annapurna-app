@@ -638,9 +638,9 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### Requirements and acceptance criteria (reviewed 2026-12-08)
 
-- [Agile Alliance: User stories](https://www.agilealliance.org/glossary/user-stories/)
+- [Agile Alliance: User stories](https://agilealliance.org/glossary/user-stories/)
 - [Cucumber: Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
-- [Agile Alliance: Three amigos](https://www.agilealliance.org/glossary/three-amigos/)
+- [Agile Alliance: Three amigos](https://agilealliance.org/glossary/three-amigos/)
 
 ### How a browser renders a page (reviewed 2026-12-08)
 
@@ -694,13 +694,36 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 - [Stripe: Receive webhook events](https://docs.stripe.com/webhooks)
 - [GitHub: Validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)
-- [MDN: 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)
+- [MDN: 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)
 
 ### Architecture trade-offs and decision records (reviewed 2026-12-08)
 
 - [Michael Nygard: Documenting architecture decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
 - [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 - [Martin Fowler: Microservice trade-offs](https://martinfowler.com/articles/microservice-trade-offs.html)
+
+### Machine learning: training, validation and overfitting (reviewed 2026-12-08)
+
+- [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html)
+- [scikit-learn: Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html)
+- [Google: Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course)
+
+### Neural networks and gradient descent (reviewed 2026-12-08)
+
+- [PyTorch: Optimizing model parameters](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
+- [Google ML Crash Course: Neural networks](https://developers.google.com/machine-learning/crash-course/neural-networks)
+- [Dive into Deep Learning (free book)](https://d2l.ai/)
+
+### MLOps: deploying models and catching drift (reviewed 2026-12-08)
+
+- [MLflow: Model registry](https://mlflow.org/docs/latest/ml/model-registry/)
+- [Google Cloud: MLOps continuous delivery and automation pipelines](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)
+- [Evidently AI: What is data drift?](https://www.evidentlyai.com/ml-in-production/data-drift)
+
+### Running LLM apps in production: cost, latency and fallbacks (reviewed 2026-12-08)
+
+- [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [OWASP: Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/)
 
 ## Comparisons
 

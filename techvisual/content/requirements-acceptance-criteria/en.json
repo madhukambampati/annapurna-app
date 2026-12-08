@@ -227,7 +227,7 @@
   "references": [
     {
       "title": "Agile Alliance: User stories",
-      "url": "https://www.agilealliance.org/glossary/user-stories/"
+      "url": "https://agilealliance.org/glossary/user-stories/"
     },
     {
       "title": "Cucumber: Gherkin reference",
@@ -235,7 +235,7 @@
     },
     {
       "title": "Agile Alliance: Three amigos",
-      "url": "https://www.agilealliance.org/glossary/three-amigos/"
+      "url": "https://agilealliance.org/glossary/three-amigos/"
     }
   ],
   "strings": {

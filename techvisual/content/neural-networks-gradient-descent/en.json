@@ -1,0 +1,301 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Neural networks and gradient descent",
+  "metaDescription": "See how neural networks compute predictions through layers, weights and activations, and how training uses a loss function, backpropagation, gradient descent, learning rates and early stopping.",
+  "objectives": [
+    "Describe layers, weights, biases and activation functions.",
+    "Explain the training loop: forward pass, loss, backpropagation and update.",
+    "Choose a learning rate and recognise divergence and slow training.",
+    "Use validation loss and early stopping to avoid overfitting."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An engineer trains an image classifier. With one setting the loss becomes \"NaN\" after a few steps; with another, it barely moves after an hour.",
+      "Both problems come from the same setting, the learning rate, and from not watching the right curves."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Walking down a foggy hill, you cannot see the valley, but you can feel which way the ground slopes and step downhill.",
+      "Tiny steps take forever; giant leaps fly over the valley onto the opposite slope. Sensible steps, repeated, get you to the bottom."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A neural network is layers of simple units. Each unit multiplies its inputs by weights, adds a bias and applies a non-linear activation such as ReLU. Stacking layers lets the network learn complex patterns, such as edges, then shapes, then objects in images.",
+      "Training repeats a loop over batches of labelled data: a forward pass makes predictions; a loss function (cross-entropy for classification, mean squared error for regression) measures error; backpropagation uses the chain rule to compute the gradient of the loss for every weight; an optimiser updates the weights.",
+      "Gradient descent moves each weight a small step against its gradient. The learning rate sets the step size: too small and training crawls; too large and the loss oscillates or explodes. Optimisers such as SGD with momentum and Adam adapt steps, and schedulers reduce the learning rate over time.",
+      "One epoch is one pass over the training data. Watch training and validation loss together: if validation loss rises while training loss falls, the network is overfitting. Early stopping, dropout, weight decay and data augmentation help.",
+      "Deep learning powers vision, speech and language. Transformers, used in large language models, are neural networks built from attention layers and trained with the same loop at a much larger scale, usually with frameworks such as PyTorch and on GPUs."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the learning rate and the number of epochs, and watch the training loss converge, crawl or explode."
+  },
+  "breakIt": {
+    "intro": "Train for 100 epochs and watch validation loss. Turn early stopping on to keep the best weights."
+  },
+  "config": {
+    "intro": "A minimal PyTorch training loop with validation and early stopping.",
+    "examples": [
+      {
+        "title": "Model and training step",
+        "language": "python",
+        "explanation": "Forward, loss, backward, step: the core of all neural network training.",
+        "code": "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(\n    nn.Flatten(),\n    nn.Linear(28 * 28, 128), nn.ReLU(),\n    nn.Linear(128, 10),\n)\nloss_fn = nn.CrossEntropyLoss()\noptimiser = torch.optim.Adam(model.parameters(), lr=1e-3)\n\nfor images, labels in train_loader:\n    logits = model(images)           # forward pass\n    loss = loss_fn(logits, labels)   # how wrong?\n    optimiser.zero_grad()\n    loss.backward()                  # backpropagation\n    optimiser.step()                 # gradient descent update"
+      },
+      {
+        "title": "Early stopping on validation loss",
+        "language": "python",
+        "explanation": "Keep the best weights and stop when validation stops improving.",
+        "code": "best, patience, bad_epochs = float(\"inf\"), 5, 0\nfor epoch in range(100):\n    train_one_epoch(model)\n    val_loss = evaluate(model, val_loader)\n    if val_loss < best:\n        best, bad_epochs = val_loss, 0\n        torch.save(model.state_dict(), \"best.pt\")\n    else:\n        bad_epochs += 1\n        if bad_epochs >= patience:\n            break"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Using a very large learning rate to \"train faster\".",
+      "fix": "Start with recommended defaults (for example 1e-3 for Adam) and use a scheduler."
+    },
+    {
+      "mistake": "Watching only the training loss.",
+      "fix": "Plot validation loss too, and stop when it stops improving."
+    },
+    {
+      "mistake": "Forgetting to zero gradients each step.",
+      "fix": "Call optimiser.zero_grad() before backward()."
+    },
+    {
+      "mistake": "Leaving the model in training mode for evaluation.",
+      "fix": "Use model.eval() and torch.no_grad() when validating."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Loss becomes NaN or infinity.",
+      "cause": "Learning rate too high or exploding gradients.",
+      "check": "Loss per step and gradient norms.",
+      "fix": "Lower the learning rate, clip gradients, normalise inputs."
+    },
+    {
+      "symptom": "Loss barely decreases.",
+      "cause": "Learning rate too low, bad initialisation or a bug in labels.",
+      "check": "Can the model overfit a tiny batch?",
+      "fix": "Raise the learning rate and fix the data pipeline."
+    },
+    {
+      "symptom": "Validation loss rises while training loss falls.",
+      "cause": "Overfitting.",
+      "check": "Gap between curves over epochs.",
+      "fix": "Early stopping, dropout, weight decay or more data."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "ML engineers train and fine-tune networks, track experiments (MLflow, Weights & Biases) and optimise them for serving on GPUs or CPUs.",
+      "Most teams fine-tune pretrained models rather than training from scratch, which needs far less data and compute."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does backpropagation compute?",
+      "answer": "The gradient of the loss with respect to every weight, using the chain rule from the output back to the inputs."
+    },
+    {
+      "question": "What happens if the learning rate is too high?",
+      "answer": "Updates overshoot the minimum, so the loss oscillates or diverges, sometimes to NaN."
+    },
+    {
+      "question": "Why are activation functions needed?",
+      "answer": "Without non-linear activations, stacked layers collapse into one linear function and cannot learn complex patterns."
+    },
+    {
+      "question": "What is an epoch?",
+      "answer": "One full pass over the training data."
+    },
+    {
+      "question": "How do you detect overfitting in a network?",
+      "answer": "Validation loss stops improving or rises while training loss keeps falling."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "nn-lr",
+      "prompt": "The loss grows larger each step. The most likely cause is...",
+      "options": [
+        "Learning rate too high",
+        "Too much validation data",
+        "Too few input pixels",
+        "The batch size is exactly 32"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Large steps overshoot the minimum and push the loss upward."
+    },
+    {
+      "id": "nn-backprop",
+      "prompt": "Backpropagation is used to...",
+      "options": [
+        "Compute gradients for each weight",
+        "Load images from disk",
+        "Split data into sets",
+        "Choose the activation function for you"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It applies the chain rule to find how each weight affects the loss."
+    },
+    {
+      "id": "nn-epoch",
+      "prompt": "One epoch means...",
+      "options": [
+        "One pass over the training data",
+        "One weight update",
+        "One layer of the network",
+        "One prediction on the test set"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An epoch contains many batches and many updates."
+    },
+    {
+      "id": "nn-act",
+      "prompt": "ReLU is an example of...",
+      "options": [
+        "An activation function",
+        "A loss function",
+        "An optimiser",
+        "A dataset"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It adds non-linearity by outputting max(0, x)."
+    },
+    {
+      "id": "nn-stop",
+      "prompt": "Early stopping watches...",
+      "options": [
+        "Validation loss",
+        "Training loss only",
+        "GPU temperature",
+        "Number of layers in the model"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It stops when performance on unseen data stops improving."
+    }
+  ],
+  "assignment": {
+    "task": "Train a small digit classifier.",
+    "steps": [
+      "Load the MNIST dataset with torchvision.",
+      "Build the two-layer network from the example.",
+      "Train with learning rates 1e-4, 1e-3 and 1e-1 and plot the losses.",
+      "Add validation loss and early stopping.",
+      "Report test accuracy for the best run."
+    ],
+    "doneWhen": [
+      "You can show a run that diverges or crawls and one that converges.",
+      "The final model is chosen by validation loss."
+    ]
+  },
+  "summary": [
+    "Networks stack weighted layers with non-linear activations.",
+    "Training: forward pass, loss, backpropagation, update.",
+    "The learning rate sets step size: too small crawls, too big diverges.",
+    "Watch validation loss; stop early to avoid overfitting."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The loss is a simple bowl where each step multiplies the loss by a fixed factor.",
+      "reality": "Real loss surfaces have many dimensions, plateaus and noisy gradients."
+    },
+    {
+      "simplified": "Validation loss is best at exactly epoch 30.",
+      "reality": "The best epoch varies with data, model and settings."
+    }
+  ],
+  "references": [
+    {
+      "title": "PyTorch: Optimizing model parameters",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html"
+    },
+    {
+      "title": "Google ML Crash Course: Neural networks",
+      "url": "https://developers.google.com/machine-learning/crash-course/neural-networks"
+    },
+    {
+      "title": "Dive into Deep Learning (free book)",
+      "url": "https://d2l.ai/"
+    }
+  ],
+  "strings": {
+    "exp.lr": "Learning rate (step size)",
+    "exp.lr.unit": "learning rate",
+    "exp.epochs": "Training epochs (passes over the data)",
+    "exp.epochs.unit": "epochs",
+    "exp.status.converged": "Converged: each step moves downhill and the loss is close to its minimum.",
+    "exp.status.slow": "Slow: steps are too small, so the loss is still high after this many epochs.",
+    "exp.status.diverged": "Diverged: steps overshoot the minimum and the loss grows instead of shrinking.",
+    "exp.m.loss": "Training loss (lower is better)",
+    "break.stop": "Early stopping: stop when validation loss has not improved for 5 epochs",
+    "break.status.stopped": "Stopped near the best epoch, keeping the weights that generalise best.",
+    "break.status.overtrained": "Overtrained: training loss kept falling but validation loss rose after epoch 30.",
+    "break.m.epoch": "Epoch training stopped",
+    "break.m.val": "Validation loss",
+    "node.x": "Inputs",
+    "note.x": "pixels or features",
+    "node.hidden": "Hidden layers",
+    "note.hidden": "weights + activation",
+    "node.loss": "Loss",
+    "note.loss": "how wrong?",
+    "node.out": "Output",
+    "note.out": "prediction",
+    "step.forward": "Forward pass: inputs are multiplied by weights, summed, and passed through a non-linear activation such as ReLU, layer after layer.",
+    "why.forward": "Stacked layers can learn complex patterns that a single formula cannot.",
+    "n.forward.hidden": "784 → 128 → 10",
+    "p.forward.0": "forward",
+    "step.predict": "The last layer produces a prediction, such as probabilities for each digit 0 to 9.",
+    "why.predict": "Untrained weights give near-random predictions.",
+    "n.predict.out": "\"7\": 0.12",
+    "p.predict.0": "predict",
+    "step.loss": "A loss function measures how wrong the prediction is compared with the label, such as cross-entropy for classification.",
+    "why.loss": "Training is the search for weights that make the loss small.",
+    "n.loss.loss": "loss 2.30",
+    "p.loss.0": "compare",
+    "step.backprop": "Backpropagation computes the gradient of the loss for every weight; the optimiser moves each weight a small step downhill (learning rate). Repeat over many batches and epochs.",
+    "why.backprop": "Gradient descent is many small corrections in the direction that reduces error.",
+    "n.backprop.loss": "loss 0.08 after 10 epochs",
+    "p.backprop.0": "gradients",
+    "b.node.start": "Walker",
+    "b.note.start": "somewhere on the hill",
+    "b.node.slope": "Feel the slope",
+    "b.note.slope": "which way is down?",
+    "b.node.step": "Take a step",
+    "b.note.step": "small or big",
+    "b.node.valley": "Valley",
+    "b.note.valley": "lowest point",
+    "b.step.s0": "In thick fog you cannot see the valley, only the ground at your feet.",
+    "b.why.s0": "You do not need the whole map to make progress.",
+    "b.n.s0.slope": "downhill to the left",
+    "b.step.s1": "You step in the downhill direction.",
+    "b.why.s1": "Each step reduces how high you are.",
+    "b.n.s1.step": "one step left",
+    "b.step.s2": "Steps that are too big make you jump over the valley onto the other side.",
+    "b.why.s2": "Too big a step overshoots.",
+    "b.n.s2.valley": "missed it",
+    "b.step.s3": "Sensible steps, repeated many times, bring you to the bottom.",
+    "b.why.s3": "Small corrections add up.",
+    "b.n.s3.valley": "reached",
+    "b.intro": "Walking down a foggy hill to the valley: you only feel the slope under your feet and take steps downhill."
+  }
+}
