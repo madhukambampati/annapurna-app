@@ -234,8 +234,8 @@
       "url": "https://docs.getdbt.com/docs/build/incremental-models"
     },
     {
-      "title": "Databricks: Medallion architecture",
-      "url": "https://www.databricks.com/glossary/medallion-architecture"
+      "title": "Databricks: What is medallion architecture?",
+      "url": "https://www.databricks.com/blog/what-is-medallion-architecture"
     }
   ],
   "strings": {

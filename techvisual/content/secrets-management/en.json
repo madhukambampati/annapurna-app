@@ -236,8 +236,8 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     },
     {
-      "title": "GitHub Docs: About security hardening with OpenID Connect",
-      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect"
+      "title": "GitHub Docs: OpenID Connect",
+      "url": "https://docs.github.com/en/actions/concepts/security/openid-connect"
     },
     {
       "title": "HashiCorp Vault: Dynamic secrets",
