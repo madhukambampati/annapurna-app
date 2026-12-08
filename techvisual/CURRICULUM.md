@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **85**. Planned lessons (not built, shown as "Planned" on the site): **11**. Labs: **6** published, **0** planned.
+Published lessons: **89**. Planned lessons (not built, shown as "Planned" on the site): **7**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -191,7 +191,12 @@ Published:
 
 Build pipelines that collect, clean and model data for analytics and machine learning.
 
-Planned: ETL vs ELT (beginner); Batch vs stream processing (intermediate); Data lakes, warehouses and lakehouses (intermediate); Data quality and lineage (intermediate).
+Published:
+
+- [ETL vs ELT](/learn/data-engineering/etl-vs-elt) — beginner, 25 min
+- [Batch vs stream processing](/learn/data-engineering/batch-vs-stream) — intermediate, 30 min
+- [Data lakes, warehouses and lakehouses](/learn/data-engineering/lakes-warehouses-lakehouses) — intermediate, 30 min
+- [Data quality and lineage](/learn/data-engineering/data-quality-lineage) — intermediate, 30 min
 
 ## AI & Agentic AI
 

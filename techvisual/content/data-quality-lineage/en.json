@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Data quality and lineage",
+  "metaDescription": "Stop bad data reaching dashboards with tests, data contracts and freshness checks, and use table and column lineage to find the cause of a broken metric in minutes.",
+  "objectives": [
+    "Name the main dimensions of data quality.",
+    "Write data tests and decide when a failure should stop a pipeline.",
+    "Explain data contracts and freshness checks.",
+    "Use lineage to find root causes and assess impact."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Monday morning, the revenue dashboard shows a 100-fold jump. Leadership has already shared it. The payments team had changed amounts to cents on Friday, and nothing checked.",
+      "Finding the cause took a day, because nobody knew which of 40 tables and scripts fed the revenue number."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A food factory tests ingredient samples before they go into products, and holds back a bad batch rather than shipping it.",
+      "Every product carries a batch label, so when something goes wrong the factory knows exactly which supplier and which shops are affected."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Common quality dimensions are completeness (no missing values), uniqueness (no duplicate keys), validity (values in allowed ranges and formats), consistency (matching across tables), accuracy (matching reality), and freshness (data is recent enough).",
+      "Data tests check these automatically on every run: not null, unique, accepted values, relationships between tables, ranges, row-count changes and distributions. Tools include dbt tests, Great Expectations and Soda. Critical tests should stop the pipeline; softer ones warn.",
+      "Data contracts agree the schema, meaning and quality rules between a producing team and consumers. Contract checks in the producer's CI catch breaking changes, such as a unit change or a dropped column, before release.",
+      "Data observability adds monitoring across tables: freshness, volume, schema changes and anomalies in distributions, with alerts to the owning team.",
+      "Lineage maps how data flows from sources through transforms to dashboards, at table or column level. It speeds up root-cause analysis (what upstream changed?) and impact analysis (which dashboards and models break if I change this?). It can be extracted from dbt, SQL parsing or the OpenLineage standard, and shown in catalogues like DataHub or OpenMetadata."
+    ]
+  },
+  "experiment": {
+    "intro": "A source starts sending amounts in cents. Choose which data tests run and whether a failure stops the pipeline. Only range checks catch a unit change."
+  },
+  "breakIt": {
+    "intro": "The revenue dashboard is wrong. Choose how much lineage you have, and see how long it takes to find the cause."
+  },
+  "config": {
+    "intro": "dbt tests and a freshness check, and a data contract in YAML.",
+    "examples": [
+      {
+        "title": "dbt tests and source freshness",
+        "language": "yaml",
+        "explanation": "Tests run on each build; severity error stops downstream models.",
+        "code": "sources:\n  - name: payments\n    freshness:\n      warn_after: {count: 6, period: hour}\n      error_after: {count: 24, period: hour}\n    loaded_at_field: loaded_at\n    tables:\n      - name: raw_payments\nmodels:\n  - name: fct_revenue\n    columns:\n      - name: payment_id\n        tests: [unique, not_null]\n      - name: amount\n        tests:\n          - dbt_utils.accepted_range:\n              min_value: 0\n              max_value: 10000\n              config: {severity: error}"
+      },
+      {
+        "title": "A simple data contract",
+        "language": "yaml",
+        "explanation": "The producer checks this in CI; consumers rely on it.",
+        "code": "dataset: payments.v1\nowner: payments-team\nfields:\n  - name: payment_id\n    type: string\n    required: true\n    unique: true\n  - name: amount\n    type: decimal(10,2)\n    unit: currency units (not cents)\n    min: 0\n  - name: currency\n    type: string\n    allowed: [GBP, EUR, USD, INR]\nfreshness: 1 hour"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Testing only for nulls and duplicates.",
+      "fix": "Add range, accepted-value and volume checks for important fields."
+    },
+    {
+      "mistake": "Tests that warn but never block, even for revenue.",
+      "fix": "Make critical tests errors that stop downstream builds."
+    },
+    {
+      "mistake": "Alerts that go to nobody.",
+      "fix": "Give every dataset an owner and route alerts to them."
+    },
+    {
+      "mistake": "Lineage kept in people's heads.",
+      "fix": "Generate lineage automatically from dbt or OpenLineage into a catalogue."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A metric jumps or drops sharply overnight.",
+      "cause": "An upstream schema, unit or logic change.",
+      "check": "Follow lineage upstream and compare recent source changes.",
+      "fix": "Fix or revert upstream, backfill, and add a test for that case."
+    },
+    {
+      "symptom": "Dashboard shows yesterday's data at noon.",
+      "cause": "A failed or late load.",
+      "check": "Source freshness and pipeline run status.",
+      "fix": "Rerun the load and add freshness alerts."
+    },
+    {
+      "symptom": "Too many flaky test alerts.",
+      "cause": "Thresholds too tight or tests on noisy data.",
+      "check": "Alert history per test.",
+      "fix": "Tune thresholds, use anomaly detection, and remove low-value tests."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Analytics engineers write tests next to their models, and data platform teams provide observability, catalogues and lineage.",
+      "QA engineers moving into data roles bring test design skills: boundary values, negative cases and reconciliation between source and target."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Name dimensions of data quality.",
+      "answer": "Completeness, uniqueness, validity, consistency, accuracy and freshness."
+    },
+    {
+      "question": "What is a data contract?",
+      "answer": "An agreement on schema, meaning and quality between data producers and consumers, checked automatically."
+    },
+    {
+      "question": "What is data lineage used for?",
+      "answer": "Finding the root cause of bad data upstream and the impact of changes downstream."
+    },
+    {
+      "question": "When should a failing data test stop the pipeline?",
+      "answer": "When publishing wrong data is worse than publishing stale data, such as for revenue."
+    },
+    {
+      "question": "Which tools test data quality?",
+      "answer": "dbt tests, Great Expectations, Soda, and observability platforms."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dq-unit",
+      "prompt": "Which test catches cents instead of currency units?",
+      "options": [
+        "A range check",
+        "A not-null test",
+        "A unique test",
+        "A row-count test"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Values become 100 times larger and break the expected range."
+    },
+    {
+      "id": "dq-fresh",
+      "prompt": "Freshness checks detect...",
+      "options": [
+        "Late or missing loads",
+        "Duplicate keys",
+        "Wrong units",
+        "Slow queries"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They compare the last load time to a threshold."
+    },
+    {
+      "id": "dq-lineage",
+      "prompt": "Column lineage helps you...",
+      "options": [
+        "Trace a field to its source",
+        "Compress tables",
+        "Encrypt data",
+        "Speed up joins"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It maps which upstream fields feed each column."
+    },
+    {
+      "id": "dq-block",
+      "prompt": "Why block a pipeline on a failed test?",
+      "options": [
+        "Stale is safer than wrong",
+        "It makes loads faster",
+        "It saves storage",
+        "It removes the need for owners"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Wrong numbers lead to wrong decisions."
+    },
+    {
+      "id": "dq-contract",
+      "prompt": "Where should contract checks run?",
+      "options": [
+        "In the producer's CI",
+        "Only in dashboards",
+        "Once a year",
+        "Nowhere"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Breaking changes are caught before release."
+    }
+  ],
+  "assignment": {
+    "task": "Add quality gates to a small pipeline.",
+    "steps": [
+      "Take a pipeline from the ETL lesson or a dbt example project.",
+      "Add unique, not-null, accepted-values and range tests.",
+      "Introduce a bad load (cents instead of units) and confirm the build fails.",
+      "Add a source freshness check.",
+      "Generate the dbt docs lineage graph and trace one column to its source."
+    ],
+    "doneWhen": [
+      "The bad load is blocked before the final table.",
+      "You can trace a dashboard field to its source."
+    ]
+  },
+  "summary": [
+    "Quality: completeness, uniqueness, validity, consistency, accuracy, freshness.",
+    "Test data on every run; block on critical failures.",
+    "Contracts catch breaking changes at the source.",
+    "Lineage speeds up root cause and impact analysis."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Basic tests never catch the unit change.",
+      "reality": "Other checks, such as distribution or anomaly monitors, might also notice it."
+    },
+    {
+      "simplified": "Each table takes 30 minutes to inspect.",
+      "reality": "Investigation time varies with documentation, tooling and familiarity."
+    }
+  ],
+  "references": [
+    {
+      "title": "dbt docs: Data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests"
+    },
+    {
+      "title": "Great Expectations documentation",
+      "url": "https://docs.greatexpectations.io/docs/"
+    },
+    {
+      "title": "OpenLineage",
+      "url": "https://openlineage.io/docs/"
+    }
+  ],
+  "strings": {
+    "exp.checks": "Data tests on the load",
+    "exp.checks.none": "No data tests",
+    "exp.checks.basic": "Not-null and unique tests",
+    "exp.checks.range": "Plus range and distribution checks",
+    "exp.block": "Stop the pipeline when a test fails",
+    "exp.status.blocked": "Blocked: the range check failed and the bad data never reached the dashboard.",
+    "exp.status.alerted": "Alerted: the check failed and someone was told, but the dashboard briefly showed wrong revenue.",
+    "exp.status.silent": "Silent: revenue jumped 100 times and nobody noticed for three days.",
+    "exp.m.hours": "Hours until someone noticed",
+    "exp.m.dash": "Bad data reached the dashboard",
+    "break.lineage": "Lineage available",
+    "break.lineage.none": "No lineage",
+    "break.lineage.table": "Table-level lineage",
+    "break.lineage.column": "Column-level lineage",
+    "break.status.fast": "Fast: column lineage points straight at the upstream field that changed.",
+    "break.status.slow": "Slower: you know the upstream tables but must check each one.",
+    "break.status.lost": "Lost: you search 40 tables and scripts to guess where the number comes from.",
+    "break.m.tables": "Tables to inspect",
+    "break.m.hours": "Hours to find the cause",
+    "node.src": "Source: payments",
+    "note.src": "amount field",
+    "node.raw": "raw_payments",
+    "note.raw": "landed as-is",
+    "node.tests": "Data tests",
+    "note.tests": "not null, unique, range",
+    "node.mart": "fct_revenue",
+    "note.mart": "dashboard table",
+    "step.load": "A new release of the payments service starts sending amounts in cents. The load lands them in raw_payments.",
+    "why.load": "Upstream changes are the most common cause of bad data.",
+    "n.load.raw": "amount = 1999 (was 19.99)",
+    "p.load.0": "load",
+    "step.test": "Before building the mart, tests run: not null, unique keys, accepted values, and a range check on amount.",
+    "why.test": "Tests encode what \"correct\" means, like unit tests for data.",
+    "n.test.tests": "amount > 10,000: 94% of rows",
+    "p.test.0": "check",
+    "step.block": "The range test fails, so the pipeline stops and alerts the owner. The dashboard keeps yesterday's correct data.",
+    "why.block": "Stale but correct beats fresh but wrong.",
+    "n.block.mart": "not updated",
+    "p.block.0": "blocked",
+    "step.lineage": "Column-level lineage shows fct_revenue.amount comes from raw_payments.amount, which comes from the payments service, so the owner is contacted at once.",
+    "why.lineage": "Lineage turns hours of searching into a lookup, and shows who is affected downstream.",
+    "n.lineage.mart": "amount <- raw_payments.amount",
+    "p.lineage.0": "lineage",
+    "b.node.farm": "Supplier",
+    "b.note.farm": "sends ingredients",
+    "b.node.store": "Warehouse",
+    "b.note.store": "stores deliveries",
+    "b.node.lab": "Quality check",
+    "b.note.lab": "tests samples",
+    "b.node.shop": "Shop",
+    "b.note.shop": "sells products",
+    "b.step.s0": "A supplier sends a batch of flour that is accidentally mixed with salt.",
+    "b.why.s0": "Problems usually start upstream.",
+    "b.n.s0.store": "batch 42",
+    "b.step.s1": "A quality check tests a sample before it goes into bread.",
+    "b.why.s1": "Check before using, not after customers complain.",
+    "b.n.s1.lab": "too salty",
+    "b.step.s2": "The batch is held back, and the shop keeps selling yesterday's bread.",
+    "b.why.s2": "Stopping is better than shipping something wrong.",
+    "b.n.s2.shop": "no bad bread",
+    "b.step.s3": "Labels show which batch went where, so the factory knows exactly which supplier to call.",
+    "b.why.s3": "Tracing lets you fix the source fast.",
+    "b.n.s3.store": "batch 42 traced",
+    "b.intro": "A food factory checking ingredients before they go into products, and labels that trace every product back to its farm.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

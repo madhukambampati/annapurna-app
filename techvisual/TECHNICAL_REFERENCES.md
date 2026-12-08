@@ -568,6 +568,30 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Confluent: Exactly-once semantics in Kafka](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/)
 - [Apache Kafka: Producer configs](https://kafka.apache.org/documentation/#producerconfigs)
 
+### ETL vs ELT (reviewed 2026-12-08)
+
+- [dbt: What is ELT?](https://www.getdbt.com/blog/extract-load-transform)
+- [dbt docs: Incremental models](https://docs.getdbt.com/docs/build/incremental-models)
+- [Databricks: Medallion architecture](https://www.databricks.com/glossary/medallion-architecture)
+
+### Batch vs stream processing (reviewed 2026-12-08)
+
+- [Apache Flink: Timely stream processing](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/)
+- [Tyler Akidau: Streaming 101](https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/)
+- [Apache Airflow documentation](https://airflow.apache.org/docs/)
+
+### Data lakes, warehouses and lakehouses (reviewed 2026-12-08)
+
+- [Apache Iceberg documentation](https://iceberg.apache.org/docs/latest/)
+- [Delta Lake documentation](https://docs.delta.io/latest/index.html)
+- [Apache Parquet: File format](https://parquet.apache.org/docs/file-format/)
+
+### Data quality and lineage (reviewed 2026-12-08)
+
+- [dbt docs: Data tests](https://docs.getdbt.com/docs/build/data-tests)
+- [Great Expectations documentation](https://docs.greatexpectations.io/docs/)
+- [OpenLineage](https://openlineage.io/docs/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

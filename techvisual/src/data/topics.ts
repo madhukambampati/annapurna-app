@@ -136,7 +136,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Data engineering',
     domain: 'data',
     summary: 'Build pipelines that collect, clean and model data for analytics and machine learning.',
-    planned: [p('ETL vs ELT'), p('Batch vs stream processing', 'intermediate'), p('Data lakes, warehouses and lakehouses', 'intermediate'), p('Data quality and lineage', 'intermediate')],
+    planned: [],
   },
   {
     id: 'ai',

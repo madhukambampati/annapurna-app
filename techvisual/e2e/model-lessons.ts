@@ -201,6 +201,22 @@ import * as kafkaDeliveryGuarantees from '../src/lessons/kafka-delivery-guarante
 import { beginner as kafkaDeliveryGuaranteesBeginner } from '../src/lessons/kafka-delivery-guarantees/beginner';
 import { diagram as kafkaDeliveryGuaranteesDiagram } from '../src/lessons/kafka-delivery-guarantees/diagram';
 import kafkaDeliveryGuaranteesEn from '../content/kafka-delivery-guarantees/en.json' with { type: 'json' };
+import * as etlVsElt from '../src/lessons/etl-vs-elt/sim';
+import { beginner as etlVsEltBeginner } from '../src/lessons/etl-vs-elt/beginner';
+import { diagram as etlVsEltDiagram } from '../src/lessons/etl-vs-elt/diagram';
+import etlVsEltEn from '../content/etl-vs-elt/en.json' with { type: 'json' };
+import * as batchVsStream from '../src/lessons/batch-vs-stream/sim';
+import { beginner as batchVsStreamBeginner } from '../src/lessons/batch-vs-stream/beginner';
+import { diagram as batchVsStreamDiagram } from '../src/lessons/batch-vs-stream/diagram';
+import batchVsStreamEn from '../content/batch-vs-stream/en.json' with { type: 'json' };
+import * as dataLakesWarehouses from '../src/lessons/data-lakes-warehouses/sim';
+import { beginner as dataLakesWarehousesBeginner } from '../src/lessons/data-lakes-warehouses/beginner';
+import { diagram as dataLakesWarehousesDiagram } from '../src/lessons/data-lakes-warehouses/diagram';
+import dataLakesWarehousesEn from '../content/data-lakes-warehouses/en.json' with { type: 'json' };
+import * as dataQualityLineage from '../src/lessons/data-quality-lineage/sim';
+import { beginner as dataQualityLineageBeginner } from '../src/lessons/data-quality-lineage/beginner';
+import { diagram as dataQualityLineageDiagram } from '../src/lessons/data-quality-lineage/diagram';
+import dataQualityLineageEn from '../content/data-quality-lineage/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -376,4 +392,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'kafka-consumer-groups', content: kafkaConsumerGroupsEn, diagram: kafkaConsumerGroupsDiagram, beginner: kafkaConsumerGroupsBeginner, panels: [kafkaConsumerGroups.EXPERIMENT, kafkaConsumerGroups.BREAK_IT] },
   { id: 'kafka-consumer-lag', content: kafkaConsumerLagEn, diagram: kafkaConsumerLagDiagram, beginner: kafkaConsumerLagBeginner, panels: [kafkaConsumerLag.EXPERIMENT, kafkaConsumerLag.BREAK_IT] },
   { id: 'kafka-delivery-guarantees', content: kafkaDeliveryGuaranteesEn, diagram: kafkaDeliveryGuaranteesDiagram, beginner: kafkaDeliveryGuaranteesBeginner, panels: [kafkaDeliveryGuarantees.EXPERIMENT, kafkaDeliveryGuarantees.BREAK_IT] },
+  { id: 'etl-vs-elt', content: etlVsEltEn, diagram: etlVsEltDiagram, beginner: etlVsEltBeginner, panels: [etlVsElt.EXPERIMENT, etlVsElt.BREAK_IT] },
+  { id: 'batch-vs-stream', content: batchVsStreamEn, diagram: batchVsStreamDiagram, beginner: batchVsStreamBeginner, panels: [batchVsStream.EXPERIMENT, batchVsStream.BREAK_IT] },
+  { id: 'data-lakes-warehouses', content: dataLakesWarehousesEn, diagram: dataLakesWarehousesDiagram, beginner: dataLakesWarehousesBeginner, panels: [dataLakesWarehouses.EXPERIMENT, dataLakesWarehouses.BREAK_IT] },
+  { id: 'data-quality-lineage', content: dataQualityLineageEn, diagram: dataQualityLineageDiagram, beginner: dataQualityLineageBeginner, panels: [dataQualityLineage.EXPERIMENT, dataQualityLineage.BREAK_IT] },
 ];

@@ -1,0 +1,302 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "ETL vs ELT",
+  "metaDescription": "ETL transforms data before loading; ELT loads raw data and transforms it in the warehouse. Learn the trade-offs, tools like dbt, and how to make loads idempotent.",
+  "objectives": [
+    "Explain the difference between ETL and ELT.",
+    "Choose a style based on data volume, tools and governance.",
+    "Keep raw data so transformations can be rebuilt.",
+    "Make loads idempotent with partition replacement or MERGE."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Analysts ask for the discount code on every historical order. The nightly ETL job dropped that column years ago, and the source system only keeps 90 days, so the history is gone.",
+      "Meanwhile, a load that failed half-way was re-run and doubled yesterday's revenue on the dashboard."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "ETL is like a prep kitchen: food is cooked elsewhere and only finished dishes arrive at the restaurant. ELT is like stocking the restaurant pantry with raw ingredients and cooking on demand.",
+      "With a full pantry, a new dish is easy; with only finished dishes, you have to go back to the suppliers."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Extract, Transform, Load (ETL) moves data from sources, transforms it on a separate engine (an ETL tool or Spark job), and loads only the results. It suited expensive, fixed-size warehouses and is still useful when data must be masked or filtered before it lands anywhere.",
+      "Extract, Load, Transform (ELT) loads raw data first into a lake or the warehouse, then transforms it with the warehouse's own compute, typically SQL managed by dbt. Cloud warehouses (BigQuery, Snowflake, Redshift, Databricks) made storage cheap and compute elastic, so ELT became the common default.",
+      "Keeping raw data is the key benefit: new questions can be answered from history, bugs in transforms can be fixed and rebuilt, and lineage is clear. The costs are storing more and governing sensitive raw data.",
+      "Layers are usually raw (or bronze) as landed, staging (or silver) cleaned and typed, and marts (or gold) modelled for business use, such as fact and dimension tables.",
+      "Every load should be idempotent: running it twice gives the same result. Replace a date partition, or MERGE (upsert) on a business key, instead of blindly appending. Incremental loads use a watermark like updated_at or change data capture (CDC)."
+    ]
+  },
+  "experiment": {
+    "intro": "Next month analysts want a column you are not loading today. Choose the pipeline style and whether raw data is kept."
+  },
+  "breakIt": {
+    "intro": "A daily load of 10,000 rows fails after writing 5,000 and is re-run. Choose how the load writes."
+  },
+  "config": {
+    "intro": "An idempotent MERGE and a dbt incremental model.",
+    "examples": [
+      {
+        "title": "Idempotent upsert with MERGE",
+        "language": "sql",
+        "explanation": "Re-running updates the same rows instead of inserting duplicates.",
+        "code": "MERGE INTO analytics.orders AS t\nUSING staging.orders_today AS s\n  ON t.order_id = s.order_id\nWHEN MATCHED THEN UPDATE SET status = s.status, amount = s.amount, updated_at = s.updated_at\nWHEN NOT MATCHED THEN INSERT (order_id, status, amount, updated_at)\n  VALUES (s.order_id, s.status, s.amount, s.updated_at);"
+      },
+      {
+        "title": "dbt incremental model",
+        "language": "sql",
+        "explanation": "dbt builds the table from raw data inside the warehouse and only processes new rows on each run.",
+        "code": "{{ config(materialized='incremental', unique_key='order_id') }}\nselect order_id, customer_id, status, amount, discount_code, updated_at\nfrom {{ source('shop', 'raw_orders') }}\n{% if is_incremental() %}\n  where updated_at > (select max(updated_at) from {{ this }})\n{% endif %}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Dropping columns or rows before keeping a raw copy.",
+      "fix": "Land raw data first and keep it for an agreed retention period."
+    },
+    {
+      "mistake": "Appending on every run.",
+      "fix": "Replace the partition or MERGE on a key so re-runs are safe."
+    },
+    {
+      "mistake": "Loading personal data raw without controls.",
+      "fix": "Mask or restrict sensitive columns at landing and apply access policies."
+    },
+    {
+      "mistake": "Business logic hidden in untested scripts.",
+      "fix": "Put transforms in version control with tests, for example dbt models and tests."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Totals double after a pipeline retry.",
+      "cause": "The load appends and was re-run.",
+      "check": "Count rows per key for the date.",
+      "fix": "Deduplicate, then switch to MERGE or partition overwrite."
+    },
+    {
+      "symptom": "A requested historical field is unavailable.",
+      "cause": "It was dropped during transform and raw data was not kept.",
+      "check": "Look for a raw copy in the lake or source backups.",
+      "fix": "Start landing raw data now; backfill from any archive that exists."
+    },
+    {
+      "symptom": "Incremental model misses late updates.",
+      "cause": "Watermark compares only new rows by created_at.",
+      "check": "Compare counts of updated rows in source and target.",
+      "fix": "Use updated_at or CDC, with a small look-back window."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Data engineers build ingestion with tools like Fivetran, Airbyte or custom jobs, and analytics engineers build transforms in dbt, reviewed like application code.",
+      "QA and data testers check pipeline re-runs, row counts, keys and late-arriving data, not just the happy path."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between ETL and ELT?",
+      "answer": "ETL transforms before loading on a separate engine; ELT loads raw data and transforms inside the warehouse."
+    },
+    {
+      "question": "Why did ELT become popular?",
+      "answer": "Cloud warehouses made storage cheap and compute elastic, and keeping raw data adds flexibility."
+    },
+    {
+      "question": "When would you still choose ETL?",
+      "answer": "When data must be filtered or masked before it lands, or targets cannot run heavy transforms."
+    },
+    {
+      "question": "What makes a load idempotent?",
+      "answer": "Running it twice gives the same result, for example by replacing a partition or merging on a key."
+    },
+    {
+      "question": "What are bronze, silver and gold layers?",
+      "answer": "Raw landed data, cleaned and typed data, and business-ready models."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "etl-order",
+      "prompt": "In ELT, where do transforms run?",
+      "options": [
+        "In the warehouse",
+        "On the source database",
+        "In the browser",
+        "On the load balancer"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Data is loaded raw and transformed with warehouse compute."
+    },
+    {
+      "id": "etl-raw",
+      "prompt": "Main benefit of keeping raw data?",
+      "options": [
+        "Transforms can be rebuilt",
+        "It uses less storage",
+        "Queries need no SQL",
+        "No access control needed"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "History stays available for new questions and fixes."
+    },
+    {
+      "id": "etl-idem",
+      "prompt": "Which load is safe to re-run?",
+      "options": [
+        "MERGE on a key",
+        "Plain INSERT append",
+        "Copying files twice",
+        "Disabling constraints"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Matching on a key updates instead of duplicating."
+    },
+    {
+      "id": "etl-dbt",
+      "prompt": "What is dbt mainly used for?",
+      "options": [
+        "SQL transforms in the warehouse",
+        "Streaming messages",
+        "Container orchestration",
+        "Load testing APIs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "dbt manages versioned, tested SQL models."
+    },
+    {
+      "id": "etl-mask",
+      "prompt": "A reason to transform before loading?",
+      "options": [
+        "Mask sensitive data first",
+        "Keep every raw column",
+        "Speed up dashboards",
+        "Avoid writing SQL"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Some data must never land unmasked."
+    }
+  ],
+  "assignment": {
+    "task": "Build a small ELT pipeline.",
+    "steps": [
+      "Load a CSV of orders into a raw table in PostgreSQL or DuckDB.",
+      "Write a staging view that casts types and cleans values.",
+      "Build a daily revenue table from staging.",
+      "Re-run the load twice and confirm no duplicates using MERGE or partition overwrite.",
+      "Add a new column from raw without re-extracting."
+    ],
+    "doneWhen": [
+      "Re-runs leave row counts unchanged.",
+      "You added a column using only raw data."
+    ]
+  },
+  "summary": [
+    "ETL transforms first; ELT loads raw first.",
+    "Cloud warehouses made ELT the common default.",
+    "Keep raw data so you can rebuild.",
+    "Make every load idempotent."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Adding a column takes 1, 4 or 40 hours depending on style.",
+      "reality": "Effort depends on tooling, data size and how history was kept."
+    },
+    {
+      "simplified": "Pipelines are either ETL or ELT.",
+      "reality": "Many mix both: light cleaning or masking on ingest, heavier modelling in the warehouse."
+    }
+  ],
+  "references": [
+    {
+      "title": "dbt: What is ELT?",
+      "url": "https://www.getdbt.com/blog/extract-load-transform"
+    },
+    {
+      "title": "dbt docs: Incremental models",
+      "url": "https://docs.getdbt.com/docs/build/incremental-models"
+    },
+    {
+      "title": "Databricks: Medallion architecture",
+      "url": "https://www.databricks.com/glossary/medallion-architecture"
+    }
+  ],
+  "strings": {
+    "exp.style": "Pipeline style",
+    "exp.style.etl": "ETL: transform, then load",
+    "exp.style.elt": "ELT: load raw, transform in the warehouse",
+    "exp.raw": "Keep a copy of raw source data",
+    "exp.status.flexible": "Flexible: the raw data is already in the warehouse, so a new column is a SQL change.",
+    "exp.status.workable": "Workable: raw files exist, so you can rebuild, but the transform code must change and be re-run.",
+    "exp.status.rigid": "Rigid: the column was dropped before loading and the source no longer has history.",
+    "exp.m.hours": "Hours to add a column with history",
+    "break.mode": "How the load writes",
+    "break.mode.append": "Append all rows",
+    "break.mode.replace": "Delete the day, then insert",
+    "break.mode.merge": "MERGE on a key",
+    "break.status.duplicated": "Duplicated: the 5,000 rows from the failed run are loaded again.",
+    "break.status.replaced": "Safe: the day's partition is replaced, so re-running gives the same result.",
+    "break.status.merged": "Safe: rows are matched on a key and updated or inserted.",
+    "break.m.rows": "Rows in the table for the day",
+    "break.m.dupes": "Duplicate rows",
+    "node.source": "Source systems",
+    "note.source": "app DB, CRM, files",
+    "node.lake": "Raw landing area",
+    "note.lake": "untouched copies",
+    "node.etl": "ETL server",
+    "note.etl": "transform before load",
+    "node.wh": "Warehouse",
+    "note.wh": "analytics tables",
+    "step.etl": "ETL: an ETL server extracts rows, cleans and joins them in its own memory, and loads only the finished tables.",
+    "why.etl": "The warehouse only ever sees cleaned data.",
+    "n.etl.etl": "clean, join, aggregate",
+    "p.etl.0": "extract",
+    "p.etl.1": "load final",
+    "step.elt": "ELT: data is extracted and loaded as-is into a raw area of the warehouse or lake.",
+    "why.elt": "Loading first keeps every column and every record.",
+    "n.elt.lake": "raw_orders",
+    "p.elt.0": "extract + load",
+    "step.transform": "Transformations run inside the warehouse as SQL (often with dbt), building staging and mart tables from raw.",
+    "why.transform": "Warehouse compute is elastic, and SQL models are versioned and tested.",
+    "n.transform.wh": "fct_orders built by dbt",
+    "p.transform.0": "SQL transform",
+    "step.rerun": "Loads are idempotent: each run replaces its date partition or MERGEs on a key, so re-running after a failure does not duplicate.",
+    "why.rerun": "Pipelines fail; safe re-runs make recovery routine.",
+    "n.rerun.wh": "MERGE ON order_id",
+    "b.node.farm": "Suppliers",
+    "b.note.farm": "raw ingredients",
+    "b.node.pantry": "Pantry",
+    "b.note.pantry": "everything kept raw",
+    "b.node.prep": "Prep kitchen",
+    "b.note.prep": "cooks first",
+    "b.node.rest": "Restaurant",
+    "b.note.rest": "serves dishes",
+    "b.step.s0": "In one style, food is cooked in a separate prep kitchen and only finished dishes reach the restaurant.",
+    "b.why.s0": "Only finished dishes arrive; leftovers stay behind.",
+    "b.n.s0.prep": "cook first",
+    "b.step.s1": "In the other style, all raw ingredients go into the restaurant pantry first.",
+    "b.why.s1": "Nothing is thrown away before you know what you need.",
+    "b.n.s1.pantry": "raw stock",
+    "b.step.s2": "Chefs cook from the pantry on demand, and can make a new dish without ordering again.",
+    "b.why.s2": "Raw stock on hand makes new requests easy.",
+    "b.n.s2.rest": "new dish today",
+    "b.intro": "Cooking for a restaurant: prepare food in a separate kitchen, or bring raw ingredients in and cook on site."
+  }
+}

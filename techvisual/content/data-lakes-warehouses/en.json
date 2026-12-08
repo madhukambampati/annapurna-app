@@ -1,0 +1,302 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Data lakes, warehouses and lakehouses",
+  "metaDescription": "Compare data lakes, warehouses and lakehouses: object storage, Parquet, partitioning, and open table formats like Iceberg and Delta Lake for ACID tables on cheap storage.",
+  "objectives": [
+    "Describe data lakes, warehouses and lakehouses.",
+    "Explain why columnar formats and partitioning cut query cost.",
+    "Explain what open table formats add to a lake.",
+    "Choose a storage approach for a team's needs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team stores a year of CSV clickstream files in S3. A query for one day's top pages scans 3.6 TB and costs more than the team's monthly budget.",
+      "Worse, when a nightly job rewrites files, analysts running queries at the same time get partial results."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A data lake is a storage unit: anything fits and it is cheap, but finding one thing is slow. A warehouse is a library: every book catalogued and easy to find, but stricter about what goes in.",
+      "A lakehouse puts shelves and a catalogue inside the storage unit."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A data lake stores files in object storage. It accepts any data, including logs, images and JSON, at very low cost, which suits raw landing data and machine learning. Without structure and governance it can become a \"data swamp\".",
+      "A data warehouse stores structured, schema-enforced tables and runs fast SQL with access control, built for business reporting. Cloud warehouses separate storage and compute so each scales independently.",
+      "Columnar formats such as Parquet store each column together and compress well, so a query reading 2 of 40 columns reads a small fraction of the data. Partitioning (for example by date) lets the engine skip whole folders. Both apply in lakes and warehouses.",
+      "A lakehouse adds an open table format (Apache Iceberg, Delta Lake or Apache Hudi) to lake files. A metadata layer tracks which files form each table version, giving ACID commits, schema evolution, time travel and concurrent readers that never see half-written data. Engines like Spark, Trino, Flink, Snowflake and BigQuery can read the same tables.",
+      "Choose by needs: a warehouse for simple, managed SQL analytics; a lake for cheap raw and unstructured data; a lakehouse when many engines and ML workloads share the same data. Many organisations use a lake or lakehouse for raw and bronze layers, and a warehouse for curated marts."
+    ]
+  },
+  "experiment": {
+    "intro": "A query needs one day and two columns from a year of data (10 GB a day, 40 columns). Choose the file format and partitioning."
+  },
+  "breakIt": {
+    "intro": "A nightly job rewrites table files while analysts are running queries. Choose how the lake stores tables."
+  },
+  "config": {
+    "intro": "Writing partitioned Parquet and creating an Iceberg table.",
+    "examples": [
+      {
+        "title": "Write partitioned Parquet with Spark",
+        "language": "python",
+        "explanation": "Each date becomes its own folder, so queries for one day skip the rest.",
+        "code": "df = spark.read.json('s3://lake/raw/clicks/')\n(df.withColumn('event_date', F.to_date('event_time'))\n   .write.mode('overwrite')\n   .partitionBy('event_date')\n   .parquet('s3://lake/silver/clicks/'))"
+      },
+      {
+        "title": "Iceberg table with time travel (Spark SQL)",
+        "language": "sql",
+        "explanation": "Commits are atomic and older snapshots stay queryable.",
+        "code": "CREATE TABLE lake.silver.clicks (\n  user_id BIGINT, page STRING, event_time TIMESTAMP)\nUSING iceberg\nPARTITIONED BY (days(event_time));\n\nSELECT page, COUNT(*) FROM lake.silver.clicks\nWHERE event_time >= '2026-12-07' AND event_time < '2026-12-08'\nGROUP BY page;\n\nSELECT * FROM lake.silver.clicks VERSION AS OF 41;"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Storing analytical data as CSV or JSON only.",
+      "fix": "Convert to Parquet (or a table format) for queries."
+    },
+    {
+      "mistake": "Partitioning by a high-cardinality column like user ID.",
+      "fix": "Partition by date or another low-cardinality column used in filters."
+    },
+    {
+      "mistake": "Millions of tiny files.",
+      "fix": "Compact files to hundreds of megabytes each."
+    },
+    {
+      "mistake": "A lake with no catalogue or owners.",
+      "fix": "Register tables in a catalogue with schemas, owners and access rules."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Queries scan the whole table despite a date filter.",
+      "cause": "The table is not partitioned, or the filter does not match the partition column.",
+      "check": "Look at the query plan for partition pruning.",
+      "fix": "Partition by the filtered column and filter on it directly."
+    },
+    {
+      "symptom": "Readers get errors or partial data during loads.",
+      "cause": "Plain files are replaced in place.",
+      "check": "Correlate failing queries with write job times.",
+      "fix": "Use an open table format with atomic commits."
+    },
+    {
+      "symptom": "Slow queries on a lake table.",
+      "cause": "Too many small files.",
+      "check": "Count files and average size per partition.",
+      "fix": "Run compaction (for example OPTIMIZE or rewrite_data_files)."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Data platform teams choose storage and table formats, set up catalogues and access, and manage costs. Analysts mostly see SQL tables, whatever is underneath.",
+      "Cost reviews often find the biggest wins in format, partitioning and compaction, not in buying more compute."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a data lake and a data warehouse?",
+      "answer": "A lake stores files of any format cheaply; a warehouse stores structured tables optimised for SQL with governance."
+    },
+    {
+      "question": "What is a lakehouse?",
+      "answer": "Lake storage with an open table format that adds schemas, ACID transactions and time travel."
+    },
+    {
+      "question": "Why is Parquet faster than CSV for analytics?",
+      "answer": "It is columnar and compressed, so queries read only needed columns and less data."
+    },
+    {
+      "question": "How do you choose a partition column?",
+      "answer": "A low-cardinality column used in most filters, commonly date."
+    },
+    {
+      "question": "Name two open table formats.",
+      "answer": "Apache Iceberg and Delta Lake (also Apache Hudi)."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "lk-lake",
+      "prompt": "Which is cheapest for raw, mixed data?",
+      "options": [
+        "A data lake",
+        "An OLTP database",
+        "A spreadsheet",
+        "A message queue"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Object storage is low-cost and accepts any format."
+    },
+    {
+      "id": "lk-col",
+      "prompt": "Why does Parquet reduce scanned data?",
+      "options": [
+        "Columnar and compressed",
+        "It stores rows twice",
+        "It has no schema",
+        "It is plain text"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only needed columns are read, and they compress well."
+    },
+    {
+      "id": "lk-part",
+      "prompt": "A good partition column is usually...",
+      "options": [
+        "Event date",
+        "User ID",
+        "Free-text comments",
+        "A random UUID"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Low cardinality and commonly filtered."
+    },
+    {
+      "id": "lk-acid",
+      "prompt": "What do Iceberg and Delta add to lake files?",
+      "options": [
+        "ACID tables and time travel",
+        "Faster networks",
+        "Message ordering",
+        "GPU training"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Metadata tracks table versions atomically."
+    },
+    {
+      "id": "lk-swamp",
+      "prompt": "A \"data swamp\" is a lake without...",
+      "options": [
+        "Catalogue and ownership",
+        "Object storage",
+        "Any data",
+        "SQL engines"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without governance, nobody can find or trust data."
+    }
+  ],
+  "assignment": {
+    "task": "Measure format and partitioning.",
+    "steps": [
+      "Generate a year of synthetic click data as CSV.",
+      "Query one day with DuckDB and note bytes read and time.",
+      "Convert to Parquet partitioned by date and run the same query.",
+      "Optionally create a Delta or Iceberg table, update rows, and query an older version.",
+      "Write a short recommendation for the team."
+    ],
+    "doneWhen": [
+      "You showed the drop in data scanned.",
+      "You can explain when to use each storage approach."
+    ]
+  },
+  "summary": [
+    "Lakes: cheap files of any kind.",
+    "Warehouses: structured, fast, governed SQL.",
+    "Lakehouses: table formats on lake files.",
+    "Columnar formats and partitions cut cost."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Parquet compresses data to a quarter of its CSV size.",
+      "reality": "Compression varies widely with data types and repetition."
+    },
+    {
+      "simplified": "Plain files always break 6 concurrent queries.",
+      "reality": "The impact depends on timing, engines and how files are replaced."
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Iceberg documentation",
+      "url": "https://iceberg.apache.org/docs/latest/"
+    },
+    {
+      "title": "Delta Lake documentation",
+      "url": "https://docs.delta.io/latest/index.html"
+    },
+    {
+      "title": "Apache Parquet: File format",
+      "url": "https://parquet.apache.org/docs/file-format/"
+    }
+  ],
+  "strings": {
+    "exp.format": "File format",
+    "exp.format.csv": "CSV files",
+    "exp.format.parquet": "Parquet (columnar, compressed)",
+    "exp.part": "Partition by date",
+    "exp.status.tiny": "Tiny scan: only one day and two columns are read.",
+    "exp.status.moderate": "Moderate scan: one of the two optimisations is helping.",
+    "exp.status.huge": "Huge scan: every row and every column of the year is read.",
+    "exp.m.gb": "Data scanned (GB)",
+    "break.layer": "How the lake stores tables",
+    "break.layer.files": "Plain files in object storage",
+    "break.layer.table": "Open table format (Iceberg or Delta)",
+    "break.status.inconsistent": "Inconsistent: readers saw half-old, half-new files during the rewrite.",
+    "break.status.consistent": "Consistent: readers see the old snapshot until the new one is committed atomically.",
+    "break.m.broken": "Queries that read a mix of versions",
+    "break.m.tt": "Time travel to previous versions",
+    "node.sources": "Sources",
+    "note.sources": "apps, events, files",
+    "node.lake": "Data lake",
+    "note.lake": "object storage: Parquet",
+    "node.wh": "Warehouse",
+    "note.wh": "managed SQL tables",
+    "node.bi": "BI and ML",
+    "note.bi": "dashboards, notebooks",
+    "step.lake": "A data lake stores raw and processed files cheaply in object storage (S3, GCS, ADLS), in any format, structured or not.",
+    "why.lake": "Cheap and flexible, ideal for raw data and machine learning.",
+    "n.lake.lake": "s3://lake/raw/orders/",
+    "p.lake.0": "files",
+    "step.wh": "A warehouse (Snowflake, BigQuery, Redshift) stores structured tables with a schema and runs fast SQL with strong governance.",
+    "why.wh": "Reliable, fast business reporting.",
+    "n.wh.wh": "orders table, schema enforced",
+    "p.wh.0": "load",
+    "step.lakehouse": "A lakehouse adds an open table format (Apache Iceberg, Delta Lake, Hudi) on lake files: schemas, ACID commits, time travel, and many engines can query the same tables.",
+    "why.lakehouse": "Warehouse-like reliability on cheap, open storage.",
+    "n.lakehouse.lake": "Iceberg table: snapshot 42",
+    "p.lakehouse.0": "SQL / Spark",
+    "step.serve": "Columnar formats and partitioning let queries read only the columns and dates they need, from either the warehouse or the lakehouse.",
+    "why.serve": "Less data scanned means faster and cheaper queries.",
+    "n.serve.bi": "scanned 0.5 GB",
+    "p.serve.0": "query",
+    "b.node.stuff": "Things to keep",
+    "b.note.stuff": "all kinds",
+    "b.node.unit": "Storage unit",
+    "b.note.unit": "cheap, anything goes",
+    "b.node.library": "Library",
+    "b.note.library": "catalogued shelves",
+    "b.node.reader": "Reader",
+    "b.note.reader": "finds answers",
+    "b.step.s0": "A storage unit holds anything cheaply, but finding something specific takes a while.",
+    "b.why.s0": "A lake: cheap and flexible, but needs organising.",
+    "b.n.s0.unit": "boxes everywhere",
+    "b.step.s1": "A library catalogues every book on labelled shelves, so readers find things fast.",
+    "b.why.s1": "A warehouse: structured and quick to query.",
+    "b.n.s1.library": "catalogued",
+    "b.step.s2": "Put shelves and a catalogue inside the storage unit, and you get both.",
+    "b.why.s2": "A lakehouse: cheap storage with a catalogue on top.",
+    "b.n.s2.unit": "now catalogued",
+    "b.intro": "A storage unit, a tidy library, and a library built inside the storage unit.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

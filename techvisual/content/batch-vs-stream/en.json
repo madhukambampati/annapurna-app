@@ -1,0 +1,302 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Batch vs stream processing",
+  "metaDescription": "Batch processes data in scheduled chunks; streaming processes events continuously. Learn latency and cost trade-offs, event time, windows, watermarks and late events.",
+  "objectives": [
+    "Compare batch and stream processing on latency, cost and complexity.",
+    "Choose an approach based on how quickly data loses value.",
+    "Explain event time versus processing time.",
+    "Use windows and watermarks to handle late events."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A fraud team gets a daily report of suspicious card activity. By the time anyone reads it, the money is gone.",
+      "A new streaming job is built, but its per-minute counts never match the nightly batch: events from mobile phones arrive minutes late and land in the wrong minute."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Batch is opening the in-tray once a day: efficient, but slow. Streaming is reading every message as it arrives: fast, but someone must always be on duty.",
+      "A letter posted at 9am that arrives at 11am still belongs to the 9am pile. Sorting by postmark is event time."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Batch processing runs on a schedule over a bounded set of data (yesterday's files, the last hour's partition). Tools include Spark, SQL in the warehouse and dbt, orchestrated by Airflow or similar. It is simpler, cheaper and easy to re-run.",
+      "Stream processing runs continuously over unbounded data, usually from Kafka or Kinesis, with engines like Flink, Kafka Streams or Spark Structured Streaming. Latency drops to seconds, but jobs are always running, keep state, and are harder to test and operate.",
+      "Micro-batching (every few minutes) is a middle ground and is often enough. Choose by asking how fast the data loses value: fraud and alerting need streaming; finance reports and most analytics are fine with batch.",
+      "Processing time is when the system sees an event; event time is when it happened. Mobile devices, retries and network delays make events arrive late and out of order, so correct aggregations group by event time.",
+      "Windows group events: tumbling (fixed, non-overlapping), sliding (overlapping) and session windows (gaps of inactivity). A watermark estimates how far event time has progressed; it decides when a window is complete. Longer allowed lateness means more complete but later results; very late events can be sent to a side output or corrected later by batch."
+    ]
+  },
+  "experiment": {
+    "intro": "Change how often the pipeline runs, from once a day to continuous streaming."
+  },
+  "breakIt": {
+    "intro": "A 1-minute window receives 1,000 events, 80 of which arrive up to 3 minutes late. Choose the time basis and watermark delay."
+  },
+  "config": {
+    "intro": "A scheduled batch DAG and an event-time window in Flink SQL.",
+    "examples": [
+      {
+        "title": "Daily batch with Airflow",
+        "language": "python",
+        "explanation": "Runs once a day for the previous day; catchup allows backfilling missed days.",
+        "code": "with DAG('daily_orders', schedule='0 2 * * *', start_date=datetime(2026, 1, 1), catchup=True) as dag:\n    load = BashOperator(task_id='load', bash_command='python load.py --date {{ ds }}')\n    build = BashOperator(task_id='dbt', bash_command='dbt build --select orders --vars \"{day: {{ ds }}}\"')\n    load >> build"
+      },
+      {
+        "title": "Event-time tumbling window (Flink SQL)",
+        "language": "sql",
+        "explanation": "The watermark allows events up to 3 minutes late before a window closes.",
+        "code": "CREATE TABLE payments (\n  card_id STRING, amount DECIMAL(10,2), event_time TIMESTAMP(3),\n  WATERMARK FOR event_time AS event_time - INTERVAL '3' MINUTE\n) WITH ('connector' = 'kafka', 'topic' = 'payments', 'format' = 'json');\n\nSELECT window_start, card_id, COUNT(*) AS n, SUM(amount) AS total\nFROM TABLE(TUMBLE(TABLE payments, DESCRIPTOR(event_time), INTERVAL '1' MINUTE))\nGROUP BY window_start, window_end, card_id;"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Choosing streaming because it sounds modern.",
+      "fix": "Start with batch or micro-batch unless the business needs results in seconds."
+    },
+    {
+      "mistake": "Windowing by processing time.",
+      "fix": "Use event time with watermarks for correct aggregates."
+    },
+    {
+      "mistake": "No plan for very late events.",
+      "fix": "Route them to a side output and reconcile with a batch job."
+    },
+    {
+      "mistake": "Unbounded state in stream jobs.",
+      "fix": "Set state TTLs and window limits, and monitor state size."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Streaming totals do not match the batch report.",
+      "cause": "Processing-time windows or dropped late events.",
+      "check": "Compare counts by event time for one window.",
+      "fix": "Switch to event time and tune the watermark."
+    },
+    {
+      "symptom": "Stream job falls further behind every hour.",
+      "cause": "Processing slower than the input rate.",
+      "check": "Consumer lag and operator backpressure metrics.",
+      "fix": "Add parallelism or partitions, or simplify the job."
+    },
+    {
+      "symptom": "Nightly batch misses its deadline.",
+      "cause": "Data volume grew; the job is not incremental.",
+      "check": "Task durations over the last weeks.",
+      "fix": "Process incrementally by partition and scale the cluster."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Most companies run both: streaming for alerts and live features, batch for reporting and reprocessing. Some unify them with one engine, or correct streaming results with periodic batch.",
+      "Testers check late and out-of-order events, duplicates, restarts from checkpoints and backfills, not just steady flows."
+    ]
+  },
+  "interview": [
+    {
+      "question": "When would you choose stream processing over batch?",
+      "answer": "When results lose value quickly, such as fraud detection, alerting or live personalisation."
+    },
+    {
+      "question": "What is the difference between event time and processing time?",
+      "answer": "Event time is when the event happened; processing time is when the system handles it."
+    },
+    {
+      "question": "What is a watermark?",
+      "answer": "An estimate of event-time progress that tells the engine when a window can be considered complete."
+    },
+    {
+      "question": "Name three window types.",
+      "answer": "Tumbling, sliding and session windows."
+    },
+    {
+      "question": "What is micro-batching?",
+      "answer": "Running small batches frequently, giving near real-time results with batch simplicity."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "bs-fraud",
+      "prompt": "Which use case most needs streaming?",
+      "options": [
+        "Card fraud alerts",
+        "Monthly finance report",
+        "Yearly audit",
+        "Weekly email digest"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Fraud must be caught within seconds."
+    },
+    {
+      "id": "bs-time",
+      "prompt": "Correct per-minute counts need...",
+      "options": [
+        "Event time windows",
+        "Processing time windows",
+        "No windows",
+        "Random sampling"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Late events still belong to the minute they happened."
+    },
+    {
+      "id": "bs-wm",
+      "prompt": "A longer watermark delay gives...",
+      "options": [
+        "More complete, later results",
+        "Faster, less complete results",
+        "Lower storage",
+        "More partitions"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Waiting longer catches more late events."
+    },
+    {
+      "id": "bs-batch",
+      "prompt": "A strength of batch processing?",
+      "options": [
+        "Easy to re-run",
+        "Second-level latency",
+        "Always-on state",
+        "No scheduling"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Bounded data makes re-runs straightforward."
+    },
+    {
+      "id": "bs-tumble",
+      "prompt": "Tumbling windows are...",
+      "options": [
+        "Fixed and non-overlapping",
+        "Overlapping",
+        "Based on inactivity gaps",
+        "Unbounded"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each event falls in exactly one window."
+    }
+  ],
+  "assignment": {
+    "task": "Compare batch and streaming counts.",
+    "steps": [
+      "Generate events with timestamps, delaying 10% of them by up to 3 minutes.",
+      "Compute per-minute counts in batch with SQL.",
+      "Compute the same counts in a stream with processing-time windows.",
+      "Switch to event-time windows with a watermark and compare again.",
+      "Write down the latency and correctness of each."
+    ],
+    "doneWhen": [
+      "Event-time streaming matches the batch counts.",
+      "You can explain the latency trade-off."
+    ]
+  },
+  "summary": [
+    "Batch: scheduled, simple, cheaper, slower.",
+    "Stream: continuous, fast, more complex.",
+    "Use event time for correct results.",
+    "Watermarks trade latency for completeness."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Streaming costs three times as much as daily batch.",
+      "reality": "Cost depends on volume, state size and cluster sizing; sometimes streaming is cheaper than repeated full batches."
+    },
+    {
+      "simplified": "A 3-minute watermark catches every late event.",
+      "reality": "Lateness has a long tail; some events arrive hours or days late."
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Flink: Timely stream processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/"
+    },
+    {
+      "title": "Tyler Akidau: Streaming 101",
+      "url": "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/"
+    },
+    {
+      "title": "Apache Airflow documentation",
+      "url": "https://airflow.apache.org/docs/"
+    }
+  ],
+  "strings": {
+    "exp.interval": "Run the pipeline every",
+    "exp.interval.unit": "minutes between runs (0 = streaming)",
+    "exp.status.realtime": "Real time: events are processed seconds after they happen, at the highest running cost.",
+    "exp.status.nearRealtime": "Near real time: micro-batches every few minutes balance freshness and cost.",
+    "exp.status.stale": "Stale for live use: fine for daily reports, too late for fraud alerts.",
+    "exp.m.lat": "Data latency (minutes)",
+    "exp.m.cost": "Relative compute cost",
+    "break.basis": "Assign events to windows by",
+    "break.basis.processing": "Processing time (when it arrives)",
+    "break.basis.event": "Event time (when it happened)",
+    "break.wm": "Watermark delay",
+    "break.wm.unit": "minutes of allowed lateness",
+    "break.status.correct": "Correct: the window waits long enough for late events and counts all 1,000.",
+    "break.status.dropped": "Some late events arrive after the watermark closed the window and are dropped.",
+    "break.status.misplaced": "Wrong windows: late events are counted in the minute they arrived, not when they happened.",
+    "break.m.counted": "Events counted in the right window",
+    "break.m.wrong": "Events missing or misplaced",
+    "node.events": "Event sources",
+    "note.events": "clicks, payments",
+    "node.batch": "Batch job",
+    "note.batch": "Spark, nightly",
+    "node.stream": "Stream processor",
+    "note.stream": "Flink, always on",
+    "node.wh": "Warehouse and dashboards",
+    "note.wh": "results",
+    "step.batch": "Batch: events are stored, and a scheduled job (orchestrated by Airflow, for example) processes yesterday's data in one go.",
+    "why.batch": "Simple, cheap and easy to re-run, but results are hours old.",
+    "n.batch.batch": "02:00 daily run",
+    "p.batch.0": "files for 2026-12-07",
+    "p.batch.1": "daily totals",
+    "step.stream": "Stream: a processor reads events continuously from Kafka and updates results within seconds.",
+    "why.stream": "Needed when value decays fast: fraud, alerts, live pricing.",
+    "n.stream.stream": "stateful, always running",
+    "p.stream.0": "event",
+    "step.window": "Aggregations use windows, such as 1-minute tumbling windows, grouped by event time: when the event actually happened.",
+    "why.window": "Event time gives correct results even when events arrive out of order.",
+    "n.window.stream": "window 10:01-10:02",
+    "step.watermark": "A watermark says \"events up to 10:02 have probably arrived\". The window waits until then, emits results, and sends very late events to a side output.",
+    "why.watermark": "Watermarks trade latency for completeness.",
+    "n.watermark.wh": "count = 1000",
+    "p.watermark.0": "window result",
+    "b.node.mail": "Incoming mail",
+    "b.note.mail": "all day",
+    "b.node.tray": "In-tray",
+    "b.note.tray": "opened at 5pm",
+    "b.node.phone": "Live reader",
+    "b.note.phone": "reads each one",
+    "b.node.desk": "Daily summary",
+    "b.note.desk": "results",
+    "b.step.s0": "Letters pile up in an in-tray, and you open them all at 5pm.",
+    "b.why.s0": "Efficient, but nothing is handled until evening.",
+    "b.n.s0.tray": "opened once",
+    "b.step.s1": "Or someone reads each message the moment it arrives.",
+    "b.why.s1": "Fast reaction, but someone must always be watching.",
+    "b.n.s1.phone": "right away",
+    "b.step.s2": "A letter posted at 9am might arrive at 11am; it still belongs to the 9am pile.",
+    "b.why.s2": "Sort by when it was sent, not when it arrived.",
+    "b.n.s2.desk": "sorted by postmark",
+    "b.intro": "Collecting the post once a day, or reading each message the moment it arrives."
+  }
+}
