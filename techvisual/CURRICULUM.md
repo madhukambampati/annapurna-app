@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **44**. Planned lessons (not built, shown as "Planned" on the site): **52**. Labs: **6** published, **0** planned.
+Published lessons: **47**. Planned lessons (not built, shown as "Planned" on the site): **49**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -50,8 +50,9 @@ Published:
 
 - [Git commits and history](/learn/git/commits-and-history) — beginner, 25 min
 - [Git branches and merging](/learn/git/branches-and-merging) — beginner, 25 min
-
-Planned: Rebase, cherry-pick and revert (intermediate); Merge conflicts (intermediate); Pull request workflows (beginner).
+- [Git merge conflicts](/learn/git/merge-conflicts) — intermediate, 25 min
+- [Git rebase, cherry-pick and revert](/learn/git/rebase-cherry-pick-and-revert) — intermediate, 25 min
+- [Pull request workflows](/learn/git/pull-request-workflows) — beginner, 20 min
 
 ## Software engineering & testing
 

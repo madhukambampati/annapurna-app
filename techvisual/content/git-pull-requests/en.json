@@ -1,0 +1,261 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "Pull request workflows",
+  "metaDescription": "How a change goes from a branch to main through a pull request: CI checks, code review, branch protection, merge strategies, and why small pull requests get better reviews.",
+  "objectives": [
+    "Describe the pull request flow: branch, push, open, CI, review, update, approve, merge.",
+    "Explain why small pull requests are reviewed faster and let fewer defects through.",
+    "Choose branch protection rules (required pull requests, checks and approvals) and say what each one stops.",
+    "Compare merge commit, squash and rebase merges, and write a pull request description reviewers can act on."
+  ],
+  "problem": {
+    "paragraphs": [
+      "On a team, nobody should push straight to main. Without a checkpoint, an untested change or a pasted secret reaches production the moment it is pushed, and nobody else has looked at it.",
+      "Pull requests (merge requests on GitLab) are that checkpoint: automated checks plus another person's eyes before anything joins main. Done badly, they become a rubber stamp on 3,000-line changes that nobody really read."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A magazine article does not go straight from the writer's laptop into print. It goes through a spell check and a fact check, then an editor reads it and sends back comments. The writer revises, the editor approves, and only then is it published.",
+      "A short article gets a careful edit the same day. A 60-page one waits a week and gets skimmed."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "The flow: create a branch, commit, push it, and open a pull request (PR) asking to merge it into main. The PR shows the diff, a description and a conversation. CI runs automatically on every push to the PR: build, lint, tests, security scans. Reviewers comment on specific lines, ask questions, request changes or approve. You push more commits to the same branch to address feedback, and CI and review run again.",
+      "Branch protection rules on main turn the process from a habit into a guarantee: require a pull request (no direct pushes), require status checks to pass, require one or more approvals, often from code owners for the files changed, and require the branch to be up to date with main or use a merge queue so the tested code is exactly what lands. Each rule stops a different kind of problem; CI catches what tests can see, review catches what only a person notices, such as a design problem or a hard-coded credential.",
+      "Size matters more than any rule. Small pull requests, a few hundred lines or less with one purpose, are reviewed in hours instead of days and reviewers find more problems per line. Split big work into a series of small PRs, put refactors and behaviour changes in separate PRs, and use feature flags to merge unfinished work safely. A good description says what changed, why, how it was tested, and what to look at carefully, with screenshots for UI changes.",
+      "When the PR is approved and green, it is merged. A merge commit keeps every commit and a two-parent merge; squash and merge turns the PR into one commit on main, giving a clean, revertable history; rebase and merge replays the commits without a merge commit. Delete the branch afterwards. As a reviewer, be specific and kind, separate must-fix issues from suggestions, and review promptly: waiting for review is often the slowest part of delivery."
+    ]
+  },
+  "experiment": {
+    "intro": "Change the size of a pull request and whether CI runs on it, and see the illustrative review time, how many problems reviewers catch and how many defects reach main."
+  },
+  "breakIt": {
+    "intro": "A change is about to reach main. Choose what kind of change it is and which branch protection rules are on, and see whether it lands."
+  },
+  "config": {
+    "intro": "Opening a pull request from the command line, and a template that makes reviews faster.",
+    "examples": [
+      {
+        "title": "From branch to pull request",
+        "language": "bash",
+        "code": "git switch -c fix/login-timeout\n# ... commit small, focused changes ...\ngit push -u origin fix/login-timeout\n\ngh pr create --base main --title \"Fix login timeout on slow networks\" \\\n  --body-file .github/pull_request_template.md\ngh pr checks          # CI status\ngh pr view --comments # review feedback\n# address feedback, then push again: the PR updates itself\ngit push",
+        "explanation": "The GitHub CLI (gh) is optional; the same steps work in the web interface. Every push updates the PR and reruns CI."
+      },
+      {
+        "title": "A pull request template",
+        "language": "markdown",
+        "code": "## What and why\nLogin requests time out after 5 s on slow mobile networks; raise to 15 s\nand show a retry button.\n\n## How it was tested\n- Unit tests for the new timeout setting\n- Manually on a throttled 3G profile in Chrome DevTools\n\n## Review focus\nThe retry button state in LoginForm.tsx.\n\nCloses #482",
+        "explanation": "Reviewers can only judge what they understand. Say why, how you tested it, and where to look."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Opening one huge pull request at the end of a feature.", "fix": "Split it into small PRs with one purpose each, merged behind a feature flag if needed." },
+    { "mistake": "Approving without reading because CI is green.", "fix": "CI checks behaviour that has tests; review checks design, readability, security and missing tests." },
+    { "mistake": "Leaving the description empty.", "fix": "State what, why, how it was tested and what to focus on; link the ticket." },
+    { "mistake": "Allowing direct pushes to main \"just for small fixes\".", "fix": "Require pull requests for everyone; small fixes get small, fast PRs." }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The Merge button is disabled: \"Required status check is expected\" or \"Review required\".",
+      "cause": "Branch protection requires a passing check or an approval that is missing.",
+      "check": "The checks list on the PR shows which check is pending or failed and which approvals are needed.",
+      "fix": "Fix the failing check or wait for it, and ask a code owner to review."
+    },
+    {
+      "symptom": "\"This branch is out-of-date with the base branch.\"",
+      "cause": "The rule requires the branch to include the latest main before merging.",
+      "check": "Compare the branch with main on the PR page.",
+      "fix": "Update the branch (merge or rebase main into it), let CI run again, then merge; or use the merge queue."
+    },
+    {
+      "symptom": "A pull request has waited days for review.",
+      "cause": "It is too large, has no description, or no reviewer was assigned.",
+      "check": "Look at its size and whether reviewers or code owners were requested.",
+      "fix": "Split it, describe it, request specific reviewers, and agree on a team review time target."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Almost every software team ships through pull requests on GitHub, GitLab, Bitbucket or Azure DevOps. Teams agree on review turnaround times, protect main, use CODEOWNERS so the right people review the right files, and track how long PRs wait because review delay is often the biggest slowdown in delivery.",
+      "QA engineers and SDETs review test code in PRs, add test evidence to descriptions, ask \"how was this tested?\" on others' PRs, and make sure the CI checks that block merging include the tests that matter."
+    ]
+  },
+  "interview": [
+    { "question": "What happens in a pull request workflow?", "answer": "You push a branch and open a PR to merge it into main. CI runs checks, reviewers comment and approve, you push fixes, and once checks pass and approvals are in, the PR is merged and the branch deleted." },
+    { "question": "Why are small pull requests better?", "answer": "They are reviewed faster and more thoroughly, conflict less, are easier to revert, and let fewer defects through because reviewers can actually follow the change." },
+    { "question": "What branch protection rules would you set on main?", "answer": "Require a pull request, require passing status checks, require at least one approval (code owners for sensitive areas), require up-to-date branches or a merge queue, and block force pushes." },
+    { "question": "What is the difference between squash and merge and a merge commit?", "answer": "Squash turns all the PR's commits into one commit on main. A merge commit keeps every commit and adds a commit with two parents joining the branch." },
+    { "question": "What makes a good code review comment?", "answer": "Specific, kind and actionable, explaining why, and clear about whether it must be fixed or is a suggestion." }
+  ],
+  "quiz": [
+    {
+      "id": "pr-size",
+      "prompt": "Which pull request is likely to get the most useful review?",
+      "options": ["2,500 lines touching many features", "150 lines with one clear purpose", "800 lines with no description", "A PR with only a title"],
+      "correct": [1],
+      "explanation": "Small, focused PRs get faster and more careful reviews."
+    },
+    {
+      "id": "pr-ci-vs-review",
+      "prompt": "A hard-coded API key is added in a PR with no failing tests. Which rule is most likely to stop it?",
+      "options": ["Require status checks", "Require an approving review", "Require linear history", "Require signed commits"],
+      "correct": [1],
+      "explanation": "Tests pass, so CI alone will not notice; a reviewer (or a secret scanner) does."
+    },
+    {
+      "id": "pr-direct",
+      "prompt": "What does \"require a pull request before merging\" prevent?",
+      "options": ["Large commits", "Pushing directly to main", "Creating branches", "Running CI"],
+      "correct": [1],
+      "explanation": "All changes must go through a PR, so checks and review always apply."
+    },
+    {
+      "id": "pr-squash",
+      "prompt": "What does squash and merge put on main?",
+      "options": ["Every commit plus a merge commit", "One commit with all the changes", "Nothing until you tag it", "Only the first commit"],
+      "correct": [1],
+      "explanation": "All of the PR's commits are combined into one commit."
+    },
+    {
+      "id": "pr-update",
+      "prompt": "A reviewer asks for changes. How do you update the pull request?",
+      "options": ["Open a new pull request", "Push new commits to the same branch", "Email the diff", "Merge first, fix later"],
+      "correct": [1],
+      "explanation": "The PR tracks the branch, so new commits appear in it and CI reruns."
+    }
+  ],
+  "assignment": {
+    "task": "Set up a protected main branch and take a change through a full pull request.",
+    "steps": [
+      "In a test repository, protect main: require a pull request, one approval and a passing CI check.",
+      "Add a simple CI workflow that runs a test script on every pull request.",
+      "Open a PR with a failing test and confirm you cannot merge it.",
+      "Fix it, write a description with what, why and how it was tested, and get it approved (or approve from a second account).",
+      "Squash and merge, delete the branch, and read the resulting commit on main."
+    ],
+    "doneWhen": [
+      "A direct push to main is rejected and a failing PR cannot be merged.",
+      "main has one clean, described commit from your PR."
+    ]
+  },
+  "summary": [
+    "A pull request is the checkpoint between a branch and main: CI checks plus human review.",
+    "Small, single-purpose PRs are reviewed faster and let fewer defects through.",
+    "Branch protection makes the process mandatory; CI and review catch different problems.",
+    "Squash, merge commit or rebase decides how the PR appears in main's history."
+  ],
+  "simplifications": [
+    { "simplified": "Review time and defects caught follow a simple formula.", "reality": "They depend on the code, the reviewers and the team; studies agree on the trend (smaller is better) rather than exact numbers." },
+    { "simplified": "CI catches failing tests and review catches everything else.", "reality": "Automated scanners also catch secrets, vulnerable dependencies and style; review remains essential for design and intent." }
+  ],
+  "references": [
+    { "title": "GitHub Docs: About pull requests", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" },
+    { "title": "GitHub Docs: About protected branches", "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" },
+    { "title": "Google Engineering Practices: Small CLs", "url": "https://google.github.io/eng-practices/review/developer/small-cls.html" },
+    { "title": "GitLab Docs: Merge requests", "url": "https://docs.gitlab.com/user/project/merge_requests/" }
+  ],
+  "strings": {
+    "node.dev": "Developer",
+    "node.pr": "Pull request #482",
+    "node.ci": "CI checks",
+    "node.reviewer": "Reviewer",
+    "node.main": "main (protected)",
+    "state.changes": "changes requested",
+    "state.failed": "failed",
+    "note.dev": "fix/login-timeout",
+    "note.branch": "branch, commit, push",
+    "note.prOpen": "open",
+    "note.ciWait": "waiting",
+    "note.ciFail": "1 test failing",
+    "note.ciPass": "all checks passed",
+    "note.reviewer": "code owner",
+    "note.comments": "2 comments",
+    "note.push": "push fixes",
+    "note.approved": "approved",
+    "note.ready": "ready to merge",
+    "note.merged": "merged",
+    "note.mainProtected": "no direct pushes",
+    "note.squashed": "1 new commit",
+    "packet.open": "open PR",
+    "packet.run": "build, test",
+    "packet.fail": "1 failing",
+    "packet.diff": "read diff",
+    "packet.comments": "changes requested",
+    "packet.push": "new commits",
+    "packet.pass": "green",
+    "packet.approve": "approve",
+    "packet.squash": "squash and merge",
+    "step.branch": "You create fix/login-timeout, commit a small, focused change and push the branch. main is protected, so you cannot push to it directly.",
+    "step.open": "You open a pull request to merge the branch into main, with a description of what changed, why, and how you tested it.",
+    "step.ci": "CI starts automatically: build, lint and tests. One test fails, so the required check is red and the merge button stays disabled.",
+    "step.review": "A code owner reads the diff and leaves two comments: one must-fix, one suggestion. The PR shows \"changes requested\".",
+    "step.fix": "You push two more commits to the same branch. The PR updates itself, CI runs again and passes.",
+    "step.approve": "The reviewer checks the new commits and approves. Checks are green and the required approval is in.",
+    "step.merge": "You squash and merge: main gets one clean commit for the whole change, and the branch is deleted.",
+    "why.branch": "Branch protection makes the PR the only way in.",
+    "why.open": "A good description makes review faster and better.",
+    "why.ci": "Machines check what tests can check, on every push.",
+    "why.review": "People catch what tests cannot: design, clarity, security.",
+    "why.fix": "The PR follows the branch, so feedback is just more commits.",
+    "why.approve": "Both required gates are now satisfied.",
+    "why.merge": "Squash keeps main's history clean and easy to revert.",
+    "exp.lines": "Lines changed in the pull request",
+    "exp.linesUnit": "lines",
+    "exp.ci": "CI runs tests on the pull request",
+    "exp.m.hours": "Review time (hours)",
+    "exp.m.caught": "Problems reviewers catch",
+    "exp.m.escaped": "Defects reaching main",
+    "exp.status.small": "Small and focused: reviewers can follow every line, so they catch most problems and review it quickly.",
+    "exp.status.medium": "Getting large: review slows down and attention drops. Consider splitting it.",
+    "exp.status.large": "Too big to review well: it waits longer, gets skimmed, and more defects slip through. Split it into a series of small PRs.",
+    "break.change": "The change",
+    "break.change.good": "a correct, tested change",
+    "break.change.failing": "breaks a unit test",
+    "break.change.secret": "hard-codes an API key (tests still pass)",
+    "break.pr": "Require a pull request before merging",
+    "break.ci": "Require status checks (CI) to pass",
+    "break.review": "Require an approving review",
+    "break.m.main": "Reaches main",
+    "break.m.by": "Stopped by",
+    "break.landed": "yes",
+    "break.blocked": "no, blocked",
+    "break.by.none": "nothing",
+    "break.by.ci": "required CI check",
+    "break.by.review": "required review",
+    "break.status.goodPr": "A good change passes the checks and review and merges. The rules cost a little time and catch the bad ones.",
+    "break.status.goodDirect": "It lands, but only because it happened to be good: nothing would have stopped a bad one.",
+    "break.status.direct": "Without required pull requests it was pushed straight to main. No check or review ever saw it.",
+    "break.status.blockedCi": "The failing test turned the required check red, so the PR cannot be merged until it is fixed.",
+    "break.status.blockedReview": "Tests pass, but the reviewer spotted the key and requested changes. Only a person (or a secret scanner) catches this.",
+    "break.status.mergedFailing": "Nothing required CI to pass, so a change with a failing test was merged and main is red.",
+    "break.status.mergedSecret": "CI is green because tests cannot see the problem, and no review was required. The key is now in main's history and must be rotated.",
+    "b.intro": "A pull request is like getting an article checked and edited before it is printed in the magazine.",
+    "b.node.author": "Author",
+    "b.node.checks": "Checks and editor",
+    "b.node.magazine": "Magazine",
+    "b.n1": "writing",
+    "b.n2": "spell check, fact check, editor",
+    "b.n3": "published issues",
+    "b.n4": "a two-page article",
+    "b.n5": "a typo and a question",
+    "b.n6": "approved",
+    "b.n7": "article printed",
+    "b.s1": "changes requested",
+    "b.p1": "please review",
+    "b.p2": "revised version",
+    "b.p3": "publish",
+    "b.step.0": "An author writes a short, two-page article. Short articles get careful edits.",
+    "b.step.1": "They send it for checking instead of printing it directly.",
+    "b.step.2": "The spell check finds a typo, and the editor asks a question about one claim.",
+    "b.step.3": "The author fixes both and sends the revised version. The checks run again.",
+    "b.step.4": "Everything passes and the editor approves. Only now does it go into the magazine.",
+    "b.why.0": "Small pull requests get better reviews.",
+    "b.why.1": "Opening a PR asks for checks and review.",
+    "b.why.2": "CI checks automatically; reviewers read and comment.",
+    "b.why.3": "New commits on the branch update the PR.",
+    "b.why.4": "Merging puts the change into main."
+  }
+}

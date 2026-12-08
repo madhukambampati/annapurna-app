@@ -59,7 +59,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Git & source control',
     domain: 'foundations',
     summary: 'How teams track changes, branch, merge and review code without overwriting each other.',
-    planned: [p('Rebase, cherry-pick and revert', 'intermediate'), p('Merge conflicts', 'intermediate'), p('Pull request workflows')],
+    planned: [],
   },
   {
     id: 'testing',

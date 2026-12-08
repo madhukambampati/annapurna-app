@@ -303,6 +303,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [proc(5): /proc/loadavg and /proc/meminfo](https://man7.org/linux/man-pages/man5/proc.5.html)
 - [Brendan Gregg: The USE Method](https://www.brendangregg.com/usemethod.html)
 
+### Git merge conflicts (reviewed 2026-12-08)
+
+- [Pro Git: Advanced Merging](https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging)
+- [git-merge documentation: how conflicts are presented](https://git-scm.com/docs/git-merge#_how_conflicts_are_presented)
+- [GitHub Docs: Resolving a merge conflict using the command line](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line)
+- [GitHub Docs: Managing a merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+
+### Git rebase, cherry-pick and revert (reviewed 2026-12-08)
+
+- [Pro Git: Rebasing](https://git-scm.com/book/en/v2/Git-Branching-Rebasing)
+- [git-cherry-pick documentation](https://git-scm.com/docs/git-cherry-pick)
+- [git-revert documentation](https://git-scm.com/docs/git-revert)
+- [git-push documentation: --force-with-lease](https://git-scm.com/docs/git-push#Documentation/git-push.txt---force-with-leaseltrefnamegt)
+
+### Pull request workflows (reviewed 2026-12-08)
+
+- [GitHub Docs: About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests)
+- [GitHub Docs: About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+- [Google Engineering Practices: Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html)
+- [GitLab Docs: Merge requests](https://docs.gitlab.com/user/project/merge_requests/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

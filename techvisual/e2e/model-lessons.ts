@@ -37,6 +37,18 @@ import * as linuxResourceTroubleshooting from '../src/lessons/linux-resource-tro
 import { beginner as linuxResourceTroubleshootingBeginner } from '../src/lessons/linux-resource-troubleshooting/beginner';
 import { diagram as linuxResourceTroubleshootingDiagram } from '../src/lessons/linux-resource-troubleshooting/diagram';
 import linuxResourceTroubleshootingEn from '../content/linux-resource-troubleshooting/en.json' with { type: 'json' };
+import * as gitMergeConflicts from '../src/lessons/git-merge-conflicts/sim';
+import { beginner as gitMergeConflictsBeginner } from '../src/lessons/git-merge-conflicts/beginner';
+import { diagram as gitMergeConflictsDiagram } from '../src/lessons/git-merge-conflicts/diagram';
+import gitMergeConflictsEn from '../content/git-merge-conflicts/en.json' with { type: 'json' };
+import * as gitRebaseCherryPickRevert from '../src/lessons/git-rebase-cherry-pick-revert/sim';
+import { beginner as gitRebaseCherryPickRevertBeginner } from '../src/lessons/git-rebase-cherry-pick-revert/beginner';
+import { diagram as gitRebaseCherryPickRevertDiagram } from '../src/lessons/git-rebase-cherry-pick-revert/diagram';
+import gitRebaseCherryPickRevertEn from '../content/git-rebase-cherry-pick-revert/en.json' with { type: 'json' };
+import * as gitPullRequests from '../src/lessons/git-pull-requests/sim';
+import { beginner as gitPullRequestsBeginner } from '../src/lessons/git-pull-requests/beginner';
+import { diagram as gitPullRequestsDiagram } from '../src/lessons/git-pull-requests/diagram';
+import gitPullRequestsEn from '../content/git-pull-requests/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -171,4 +183,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'linux-processes-signals', content: linuxProcessesSignalsEn, diagram: linuxProcessesSignalsDiagram, beginner: linuxProcessesSignalsBeginner, panels: [linuxProcessesSignals.EXPERIMENT, linuxProcessesSignals.BREAK_IT] },
   { id: 'linux-services-logs', content: linuxServicesLogsEn, diagram: linuxServicesLogsDiagram, beginner: linuxServicesLogsBeginner, panels: [linuxServicesLogs.EXPERIMENT, linuxServicesLogs.BREAK_IT] },
   { id: 'linux-resource-troubleshooting', content: linuxResourceTroubleshootingEn, diagram: linuxResourceTroubleshootingDiagram, beginner: linuxResourceTroubleshootingBeginner, panels: [linuxResourceTroubleshooting.EXPERIMENT, linuxResourceTroubleshooting.BREAK_IT] },
+  { id: 'git-merge-conflicts', content: gitMergeConflictsEn, diagram: gitMergeConflictsDiagram, beginner: gitMergeConflictsBeginner, panels: [gitMergeConflicts.EXPERIMENT, gitMergeConflicts.BREAK_IT] },
+  { id: 'git-rebase-cherry-pick-revert', content: gitRebaseCherryPickRevertEn, diagram: gitRebaseCherryPickRevertDiagram, beginner: gitRebaseCherryPickRevertBeginner, panels: [gitRebaseCherryPickRevert.EXPERIMENT, gitRebaseCherryPickRevert.BREAK_IT] },
+  { id: 'git-pull-requests', content: gitPullRequestsEn, diagram: gitPullRequestsDiagram, beginner: gitPullRequestsBeginner, panels: [gitPullRequests.EXPERIMENT, gitPullRequests.BREAK_IT] },
 ];

@@ -1,0 +1,260 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "Git rebase, cherry-pick and revert",
+  "metaDescription": "How git rebase replays commits with new ids, when cherry-pick copies a single commit, how revert safely undoes one, and why force pushes need --force-with-lease.",
+  "objectives": [
+    "Explain what git rebase does to your commits and how its result differs from a merge.",
+    "Use git cherry-pick to copy one commit to another branch, and git revert to undo a commit on a shared branch.",
+    "Tell which commands rewrite history and which only add commits, and when each is safe.",
+    "Push a rebased branch with --force-with-lease and recover lost commits with git reflog."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Merging works, but on a busy repository history fills with merge commits and becomes hard to read. Sometimes you need a single fix from another branch, not the whole branch. And sometimes a commit that is already on main turns out to be wrong.",
+      "Git has a command for each case: rebase, cherry-pick and revert. Two of them only add commits; rebase rewrites them. Mixing them up on a shared branch is how teammates lose work and how a force push turns into an afternoon of recovery."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Picture a shared class diary and a few pages you wrote at home. Rebasing is rewriting your pages on fresh paper so they follow the newest shared pages: the words are the same, but they are new sheets.",
+      "Cherry-picking is photocopying one page into another diary. Reverting is never tearing out a page that others have read: you add a new page that says \"ignore what page 3 said, here is the correction\"."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "git rebase main, run on feature, takes the commits feature has that main does not (D and E), and replays them one by one on top of main's latest commit (C). Each replayed commit has the same changes and message but a new parent, so it gets a new id: D' and E'. feature now points to E'. The old D and E are no longer on any branch. History becomes a straight line, and merging feature into main is a simple fast-forward. Conflicts are resolved commit by commit, then git rebase --continue (or --abort).",
+      "git rebase -i (interactive) lets you reorder, squash, reword or drop commits before sharing them, for example to turn \"wip\" commits into one clean commit. git cherry-pick <id> copies the change of one commit onto your current branch as a new commit, which is how a fix from main is applied to a release branch without bringing everything else.",
+      "git revert <id> creates a new commit that applies the opposite of an earlier commit. History is not changed; it grows. That makes revert the safe way to undo something already pushed to a shared branch such as main. Reverting a merge commit needs -m 1 to say which parent is the main line.",
+      "The rule: rewrite (rebase, amend, reset) only commits that nobody else has. Rebasing a branch you already pushed means a normal push is rejected, because your history no longer contains the remote's commits. git push --force overwrites the remote branch, including any commit a teammate pushed meanwhile. git push --force-with-lease refuses if the remote moved since you last fetched, so use it instead. If something goes wrong, git reflog lists every commit your HEAD pointed to recently, so \"lost\" commits can almost always be recovered."
+    ]
+  },
+  "experiment": {
+    "intro": "main has commits A, B and C; feature branched from B and has D and E. Choose a command and whether feature has already been pushed and shared, and see what it creates and rewrites."
+  },
+  "breakIt": {
+    "intro": "You rebased feature on main and now push it. A teammate may have pushed a commit to feature since you last fetched. Choose how you push."
+  },
+  "config": {
+    "intro": "The commands, with the safe defaults.",
+    "examples": [
+      {
+        "title": "Rebase a local branch and push it safely",
+        "language": "bash",
+        "code": "git switch feature\ngit fetch origin\ngit rebase origin/main          # replay D, E on top of main\n# conflict? edit, git add <file>, then:\ngit rebase --continue           # or git rebase --abort\n\ngit rebase -i origin/main       # squash 'wip' commits before review\ngit push --force-with-lease     # refuses if someone else pushed",
+        "explanation": "Rebase your own branch before review to keep history linear. Never use plain --force on a branch others use."
+      },
+      {
+        "title": "Copy one fix, undo one commit, recover a lost one",
+        "language": "bash",
+        "code": "git switch release/2.4\ngit cherry-pick 3f9c2e1          # apply main's fix to the release\n\ngit switch main\ngit revert 8a71d04               # new commit that undoes 8a71d04\ngit revert -m 1 5c2b9e0          # undo a merge commit\n\ngit reflog                       # where was HEAD before?\ngit branch rescue 1e4d7a2        # recover a commit from the reflog",
+        "explanation": "cherry-pick and revert add commits, so they are safe on shared branches. reflog is your undo history."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Rebasing a branch that teammates have already pulled and built on.", "fix": "Rebase only your own, unshared commits; for shared branches merge, or agree on the rebase first." },
+    { "mistake": "Using git push --force after a rebase.", "fix": "Use --force-with-lease, which refuses to overwrite commits you have not fetched." },
+    { "mistake": "Undoing a pushed commit with git reset and a force push.", "fix": "Use git revert, which undoes it with a new commit and keeps everyone's history intact." },
+    { "mistake": "Cherry-picking many commits to keep two branches in sync.", "fix": "Merge the branch instead; many cherry-picks create duplicate commits and confusing history." }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "After a rebase, git push is rejected: \"Updates were rejected because the tip of your current branch is behind\".",
+      "cause": "The rebase gave your commits new ids, so the remote's commits are no longer in your history.",
+      "check": "git log --oneline origin/feature..feature and feature..origin/feature show the difference.",
+      "fix": "If the branch is only yours, git push --force-with-lease; otherwise talk to your team first."
+    },
+    {
+      "symptom": "Your commits seem gone after a rebase or reset.",
+      "cause": "No branch points to them any more, but they still exist.",
+      "check": "git reflog shows the ids HEAD pointed to before.",
+      "fix": "git branch rescue <id> or git reset --hard <id> to bring them back."
+    },
+    {
+      "symptom": "git revert of a merge commit fails with \"is a merge but no -m option was given\".",
+      "cause": "A merge has two parents and Git must know which side to keep.",
+      "check": "git show <id> lists both parents.",
+      "fix": "git revert -m 1 <id> keeps the first parent, usually main."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Many teams rebase feature branches on main before review, and squash or rebase-merge pull requests to keep main linear. Release managers cherry-pick fixes onto release branches, and on-call engineers revert a bad merge on main within minutes rather than debugging under pressure.",
+      "QA engineers and SDETs benefit from linear history when bisecting a regression, and need to know that a reverted change is gone from main while its commit still appears in the log."
+    ]
+  },
+  "interview": [
+    { "question": "What is the difference between git merge and git rebase?", "answer": "merge joins two histories with a merge commit and keeps all existing commits. rebase replays your commits on top of another branch, creating new commits with new ids and a linear history." },
+    { "question": "Why should you not rebase a shared branch?", "answer": "Rebasing replaces commits with new ones. Others still have the old ones, so histories diverge, pushes need force, and teammates can lose or duplicate work." },
+    { "question": "When would you use git cherry-pick?", "answer": "To copy one specific commit to another branch, such as a bug fix from main onto a release branch, without merging everything else." },
+    { "question": "How do you undo a commit that is already on main?", "answer": "git revert <id>, which adds a new commit applying the opposite change; history stays intact for everyone." },
+    { "question": "What does --force-with-lease do?", "answer": "It force-pushes only if the remote branch is still where you last saw it; if someone pushed in the meantime, it refuses instead of overwriting their commit." }
+  ],
+  "quiz": [
+    {
+      "id": "rebase-ids",
+      "prompt": "You rebase feature (commits D and E) onto main. What happens to D and E?",
+      "options": ["They keep their ids", "They are replayed as new commits", "They are merged into one", "They are deleted from disk"],
+      "correct": [1],
+      "explanation": "Each gets a new parent and therefore a new id: D' and E'."
+    },
+    {
+      "id": "rebase-revert",
+      "prompt": "A bad commit is already on the shared main branch. What is the safe way to undo it?",
+      "options": ["git rebase -i and drop it", "git reset --hard and force push", "git revert <commit>", "git cherry-pick <commit>"],
+      "correct": [2],
+      "explanation": "revert adds a new commit that undoes the change without rewriting history."
+    },
+    {
+      "id": "rebase-cherry",
+      "prompt": "You need one fix from main on the release/2.4 branch, nothing else. Which command?",
+      "options": ["git merge main", "git rebase main", "git cherry-pick <fix>", "git revert <fix>"],
+      "correct": [2],
+      "explanation": "cherry-pick copies that single commit's change onto the current branch."
+    },
+    {
+      "id": "rebase-lease",
+      "prompt": "Why use --force-with-lease rather than --force after a rebase?",
+      "options": ["It is faster", "It refuses if someone else pushed", "It also rebases the remote", "It signs the commits"],
+      "correct": [1],
+      "explanation": "It checks that the remote has not moved since your last fetch, so it cannot overwrite a teammate's commit."
+    },
+    {
+      "id": "rebase-reflog",
+      "prompt": "After a bad reset you cannot find your last commit. Where do you look?",
+      "options": ["git log --all", "git reflog", "git status", "git stash list"],
+      "correct": [1],
+      "explanation": "reflog records every commit HEAD pointed to, including ones no branch references."
+    }
+  ],
+  "assignment": {
+    "task": "Practise each command on a throwaway repository and record what changed.",
+    "steps": [
+      "Create main with commits A, B, C and a feature branch from B with D and E. Note every id.",
+      "Rebase feature on main and compare the new ids; fast-forward main to feature.",
+      "Create a release branch from an older commit and cherry-pick one fix onto it.",
+      "Revert a commit on main and read the revert commit's message and diff.",
+      "Reset a branch back two commits, then recover them with git reflog."
+    ],
+    "doneWhen": [
+      "You can show which commands gave existing commits new ids and which only added commits.",
+      "You recovered the reset commits from the reflog."
+    ]
+  },
+  "summary": [
+    "rebase replays your commits on another base with new ids, giving a linear history.",
+    "cherry-pick copies one commit; revert undoes one with a new commit. Both only add history.",
+    "Rewrite only commits nobody else has; use revert on shared branches.",
+    "Push rewritten branches with --force-with-lease, and use git reflog to recover lost commits."
+  ],
+  "simplifications": [
+    { "simplified": "A rebase always replays every commit cleanly.", "reality": "Each replayed commit can conflict; Git also skips commits whose change is already upstream, and rebase --onto can move a range to a different base." },
+    { "simplified": "Old commits disappear after a rebase.", "reality": "They remain in the object database and the reflog until garbage collection removes them, normally after weeks." }
+  ],
+  "references": [
+    { "title": "Pro Git: Rebasing", "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing" },
+    { "title": "git-cherry-pick documentation", "url": "https://git-scm.com/docs/git-cherry-pick" },
+    { "title": "git-revert documentation", "url": "https://git-scm.com/docs/git-revert" },
+    { "title": "git-push documentation: --force-with-lease", "url": "https://git-scm.com/docs/git-push#Documentation/git-push.txt---force-with-leaseltrefnamegt" }
+  ],
+  "strings": {
+    "node.a": "A",
+    "node.b": "B",
+    "node.c": "C",
+    "node.d": "D",
+    "node.e": "E",
+    "node.d2": "D'",
+    "node.e2": "E'",
+    "node.r": "Revert C",
+    "state.orphaned": "no branch",
+    "state.bad": "bad change",
+    "note.a": "first commit",
+    "note.b": "merge base",
+    "note.main": "← main",
+    "note.c": "on main",
+    "note.d": "add login form",
+    "note.oldD": "old id",
+    "note.e": "old id",
+    "note.feature": "← feature",
+    "note.d2": "same change, new id",
+    "note.both": "← main, feature",
+    "note.e2": "parent of the revert",
+    "note.cBad": "broke checkout",
+    "note.r": "undoes C",
+    "note.rMain": "← main: undoes C",
+    "note.cherry": "copy it with cherry-pick",
+    "packet.replay": "replay",
+    "packet.revert": "new commit",
+    "step.history": "main has A, B and C. feature branched from B and has D and E. The two lines of work have diverged.",
+    "step.replayD": "On feature, git rebase main replays D on top of C. Same change and message, but a new parent, so a new commit with a new id: D'.",
+    "step.replayE": "Then E is replayed on top of D', becoming E'. If a replayed commit conflicts, you resolve it and run git rebase --continue.",
+    "step.orphan": "feature now points to E'. The original D and E are on no branch. Anyone who already had them now has a different history from yours.",
+    "step.ff": "History is a straight line, so merging feature into main is a fast-forward: main simply moves to E'. No merge commit.",
+    "step.revert": "Later, C turns out to break checkout. It is on shared main, so instead of rewriting history you run git revert C: a new commit that undoes C.",
+    "step.cherry": "If a release branch needs E's fix but nothing else, git cherry-pick copies just that commit onto it as one more new commit.",
+    "why.history": "Rebase and merge are two ways to bring these together.",
+    "why.replayD": "A new parent always means a new commit id.",
+    "why.replayE": "Rebase works commit by commit.",
+    "why.orphan": "This is why rebasing shared branches hurts.",
+    "why.ff": "Linear history is easier to read and bisect.",
+    "why.revert": "revert undoes without rewriting, so it is safe on shared branches.",
+    "why.cherry": "cherry-pick copies a single change.",
+    "exp.cmd": "Command",
+    "exp.cmd.merge": "on main: git merge feature",
+    "exp.cmd.rebase": "on feature: git rebase main",
+    "exp.cmd.cherry": "on main: git cherry-pick E",
+    "exp.cmd.revert": "on main: git revert C",
+    "exp.shared": "feature is already pushed and teammates use it",
+    "exp.m.created": "New commits created",
+    "exp.m.rewritten": "Existing commits replaced",
+    "exp.m.shape": "History",
+    "exp.m.safe": "Safe for everyone",
+    "exp.shape.linear": "linear",
+    "exp.shape.branched": "branched (merge commit)",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.status.merge": "A merge commit with two parents joins the branches. Nothing is rewritten, so it is always safe, at the cost of a branched history.",
+    "exp.status.rebase": "D and E are replayed as D' and E' on top of C: a straight line, ready to fast-forward. Fine, because nobody else has D and E.",
+    "exp.status.rebaseShared": "D and E are replaced by D' and E', but teammates have the old ones. Pushing needs a force push and their work will diverge or be duplicated.",
+    "exp.status.cherry": "E's change is copied onto main as a new commit. D is not included. Good for single fixes; overuse leads to duplicate commits.",
+    "exp.status.revert": "A new commit undoes C. History only grows, so it is the safe way to undo something on a shared branch.",
+    "break.push": "How you push",
+    "break.push.normal": "git push",
+    "break.push.force": "git push --force",
+    "break.push.lease": "git push --force-with-lease",
+    "break.teammate": "A teammate pushed a commit to feature since you fetched",
+    "break.m.result": "Result",
+    "break.m.lost": "Teammate commits lost",
+    "break.result.rejected": "rejected: non-fast-forward",
+    "break.result.refused": "refused: remote moved (stale info)",
+    "break.result.overwritten": "remote overwritten",
+    "break.result.updated": "remote updated",
+    "break.status.rejected": "Rejected: your rebased branch no longer contains the remote's commits, so a normal push would lose them. Git protects you.",
+    "break.status.lost": "--force replaced the remote branch with yours. The commit your teammate pushed is gone from the branch; they will have to recover it from their reflog.",
+    "break.status.leaseRefused": "--force-with-lease saw that the remote moved since your last fetch and refused. Fetch, rebase the teammate's commit in too, then push again.",
+    "break.status.forceOk": "Nobody else pushed, so --force did no harm this time. It would have silently overwritten their work if they had.",
+    "break.status.leaseOk": "The remote was where you last saw it, so the push went through safely. This is the push to use after a rebase.",
+    "b.intro": "Git can rewrite your own pages neatly, copy one page into another book, or add a correction page without tearing anything out.",
+    "b.node.diary": "Shared class diary",
+    "b.node.pages": "Your pages",
+    "b.node.copier": "Photocopier",
+    "b.n1": "pages 1 to 3",
+    "b.n2": "written after page 2",
+    "b.n3": "copies one page",
+    "b.n4": "rewritten after page 3",
+    "b.n5": "only you have them",
+    "b.n6": "page 6: \"page 3 was wrong\"",
+    "b.p1": "copy out fresh",
+    "b.p2": "one page",
+    "b.step.0": "The class diary has pages 1 to 3. You wrote two pages at home, but you started them after page 2.",
+    "b.step.1": "You rewrite your two pages on fresh paper so they follow page 3. Same words, new sheets. That is a rebase.",
+    "b.step.2": "This is fine because only you have seen your pages. If classmates already had copies, their copies would no longer match yours.",
+    "b.step.3": "Another class needs just one of your pages. You photocopy that page into their diary. That is a cherry-pick.",
+    "b.step.4": "Page 3 in the shared diary had a mistake. You do not tear it out; you add a page saying what to correct. That is a revert.",
+    "b.why.0": "Your branch started from an older commit.",
+    "b.why.1": "Rebase replays your commits as new ones.",
+    "b.why.2": "Only rewrite commits nobody else has.",
+    "b.why.3": "cherry-pick copies a single commit.",
+    "b.why.4": "revert undoes a commit by adding a new one."
+  }
+}

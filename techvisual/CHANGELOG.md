@@ -4,6 +4,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 Add Git lessons: merge conflicts, rebase, cherry-pick and revert, pull request workflows (QA TV-006)
 - 2026-12-08 Add Linux lessons: processes and signals, services and system logs, CPU, memory and disk troubleshooting (QA TV-006)
 - 2026-12-08 Add second lessons for Linux (users, groups and permissions), Git (branches and merging) and SQL (indexes and query plans) (QA TV-006)
 - 2026-12-08 Add first beginner lessons for Linux (filesystem and paths), Git (commits and history) and SQL (tables, keys and joins) (QA TV-006); Docker now builds on the Linux lesson and CI pipelines on the Git lesson

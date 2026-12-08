@@ -1,0 +1,256 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "Git merge conflicts",
+  "metaDescription": "Read conflict markers, resolve a merge conflict so both changes survive, finish or abort the merge, and catch the semantic conflicts Git cannot see.",
+  "objectives": [
+    "Read conflict markers and say which side came from which branch.",
+    "Resolve a conflict by combining both changes, then finish the merge with git add and git commit, or abort it.",
+    "Use git log and git diff to understand why each side changed before choosing a result.",
+    "Explain semantic conflicts, which merge cleanly but break the code, and how CI on the merged result catches them."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Two people changed the same lines on different branches, and git merge stops with \"Automatic merge failed\". Under time pressure, many developers take their own side, or the other side, to make the markers go away, and silently undo a teammate's fix.",
+      "Worse, the most dangerous conflicts produce no markers at all: each branch is correct on its own, Git combines them without complaint, and the result does not even build. Resolving conflicts well is about intentions, not text."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Two writers edit the same sentence of a shared document while offline. One shortens it, the other adds a clause. When the copies are merged, an editor sees both versions side by side and has to write the sentence both writers would agree with, not just pick one.",
+      "Sometimes the trouble is subtler: one writer renames a character in chapter 1 while the other writes a new scene in chapter 9 using the old name. No sentence clashes, yet the story no longer makes sense."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Git merges by comparing each branch with their merge base, the last commit they share. Where only one side changed a block of lines, Git takes that change. Where both changed the same lines differently, it writes both versions into the file between markers: <<<<<<< HEAD, then your current branch's lines, =======, then the other branch's lines, then >>>>>>> feature. git status lists the file as \"both modified\" and the merge waits for you.",
+      "Before editing, find out why each side changed: git log --merge -p shows the commits on both sides that touched the conflicted lines, and git diff shows the conflict. Then edit the file to the result that keeps both intentions, which is often neither side as written. Remove every marker, run the tests, git add the file to mark it resolved and git commit to finish the merge. git merge --abort returns to the state before the merge if you need to stop.",
+      "git checkout --ours file or --theirs file takes one side wholesale. That is right for generated files such as lockfiles you will regenerate, and wrong for code where both sides mattered. Editors and tools like git mergetool show the base, both sides and the result together, which makes intentions easier to see. A rebase produces the same kind of conflicts, one commit at a time, and is finished with git rebase --continue.",
+      "A semantic conflict is a change on one branch that breaks a change on the other without touching the same lines: one branch renames a function, the other adds a new call to the old name. Git merges cleanly; the result fails to build or fails its tests. Only running the tests on the merged result catches it, which is why CI should test the branch merged with the latest main (\"require branches to be up to date\" or a merge queue). Small, short-lived branches make both kinds of conflict rarer and smaller."
+    ]
+  },
+  "experiment": {
+    "intro": "main lowered the timeout to 10 because requests were hanging; feature changed the same lines to timeout 30 and added retries: 3. Choose how you resolve the conflict and whether you run the tests before committing."
+  },
+  "breakIt": {
+    "intro": "main renames get_user() to fetch_user() everywhere. feature adds a new call to get_user() in a new file. Turn each change on or off and choose what CI tests, then merge feature."
+  },
+  "config": {
+    "intro": "A conflict from start to finish.",
+    "examples": [
+      {
+        "title": "Reading and resolving the markers",
+        "language": "text",
+        "code": "$ git merge feature\nCONFLICT (content): Merge conflict in config.yml\n$ git status\n    both modified:   config.yml\n\n# config.yml\n<<<<<<< HEAD\ntimeout: 10        # main: requests were hanging\n=======\ntimeout: 30\nretries: 3         # feature: retry slow calls\n>>>>>>> feature\n\n# resolved: keep both intentions\ntimeout: 10\nretries: 3",
+        "explanation": "HEAD is the branch you are on; the lower block is the branch being merged. The right answer here keeps main's shorter timeout and feature's retries."
+      },
+      {
+        "title": "Investigate, finish or abort",
+        "language": "bash",
+        "code": "git log --merge -p config.yml   # the commits on both sides that touched it\ngit diff                        # the conflict hunks\ngrep -rn '^<<<<<<<\\|^>>>>>>>' . # any markers left?\nnpm test                        # does the merged result work?\ngit add config.yml\ngit commit                      # finish the merge\n# or\ngit merge --abort               # back to before the merge",
+        "explanation": "Never commit without searching for leftover markers and running the tests on the merged result."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Taking your own side for every conflict.", "fix": "Read why the other side changed (git log --merge -p) and combine both intentions; ask the author if unsure." },
+    { "mistake": "Committing files that still contain conflict markers.", "fix": "Search for <<<<<<< and >>>>>>> before git add, and add a CI check that fails on markers." },
+    { "mistake": "Assuming a clean merge means working code.", "fix": "Run the tests on the merged result; semantic conflicts merge without any markers." },
+    { "mistake": "Letting a branch drift from main for weeks.", "fix": "Merge main into your branch often, or keep branches small, so conflicts stay small." }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Automatic merge failed; fix conflicts and then commit the result.",
+      "cause": "Both branches changed the same lines differently since the merge base.",
+      "check": "git status lists the files; git diff and git log --merge -p show what and why.",
+      "fix": "Edit each file to the combined result, remove the markers, run the tests, git add and git commit."
+    },
+    {
+      "symptom": "main fails to build right after a merge that had no conflicts.",
+      "cause": "A semantic conflict: changes on the two branches are incompatible without touching the same lines.",
+      "check": "Find the merge in git log and see which change on each side breaks the other.",
+      "fix": "Fix forward on main, and make CI test branches merged with the latest main before merging."
+    },
+    {
+      "symptom": "You are halfway through a conflicted merge and want to start over.",
+      "cause": "The merge is still in progress.",
+      "check": "git status says \"You have unmerged paths\".",
+      "fix": "git merge --abort (or git rebase --abort during a rebase)."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Every team that works in parallel hits conflicts weekly. Good teams keep pull requests small, merge often, require CI on the up-to-date branch, and resolve conflicts with the other author when the intention is unclear. Many use merge queues so every merge to main is tested exactly as it will land.",
+      "QA engineers and SDETs often spot bad resolutions first: a fixed bug that reappears after a merge, or a test that passed on both branches but fails on main. They are also the ones who ask for CI to run on the merged result."
+    ]
+  },
+  "interview": [
+    { "question": "What do the conflict markers mean?", "answer": "Lines between <<<<<<< HEAD and ======= are your current branch's version; lines between ======= and >>>>>>> are the incoming branch's version. You replace the whole block with the correct result." },
+    { "question": "How do you resolve a merge conflict?", "answer": "Understand why each side changed, edit the file to keep both intentions, remove the markers, run the tests, git add the file and git commit; or git merge --abort to cancel." },
+    { "question": "What is a semantic conflict?", "answer": "Changes on two branches that do not overlap textually, so Git merges cleanly, but that are incompatible, for example a renamed function and a new call to the old name. Only building and testing the merged result catches it." },
+    { "question": "When is it fine to take one side with --ours or --theirs?", "answer": "For files where one side is clearly right or that you will regenerate, such as lockfiles or generated code. For hand-written code where both sides had a reason, combine them." },
+    { "question": "How do teams reduce merge conflicts?", "answer": "Small, short-lived branches, merging main in often, clear code ownership, formatting tools so style changes do not clash, and merge queues or up-to-date checks in CI." }
+  ],
+  "quiz": [
+    {
+      "id": "conflict-markers",
+      "prompt": "On main you run git merge feature. Which part of the conflict block is main's version?",
+      "options": ["Between <<<<<<< HEAD and =======", "Between ======= and >>>>>>>", "Only the lines after >>>>>>>", "Neither, main is not shown"],
+      "correct": [0],
+      "explanation": "HEAD is the branch you are on, main; the lower block is the incoming feature branch."
+    },
+    {
+      "id": "conflict-finish",
+      "prompt": "You edited the file and removed the markers. Which commands finish the merge?",
+      "options": ["git merge --continue only", "git add, then git commit", "git push --force", "git stash, then git pop"],
+      "correct": [1],
+      "explanation": "git add marks the file as resolved and git commit records the merge commit."
+    },
+    {
+      "id": "conflict-best",
+      "prompt": "main set timeout 10 to stop hangs; feature set timeout 30 and added retries 3. What is usually the best resolution?",
+      "options": ["timeout 30, retries 3", "timeout 10 only", "timeout 10, retries 3", "Keep both markers"],
+      "correct": [2],
+      "explanation": "Keep main's fix and feature's new setting: both intentions survive."
+    },
+    {
+      "id": "conflict-semantic",
+      "prompt": "A merge had no conflicts, but main no longer builds. What is the likely cause?",
+      "options": ["Git lost a file", "A semantic conflict", "The merge base was wrong", "The remote is down"],
+      "correct": [1],
+      "explanation": "Two compatible-looking changes, such as a rename and a new call to the old name, broke each other."
+    },
+    {
+      "id": "conflict-abort",
+      "prompt": "Halfway through resolving, you want to return to before the merge. What do you run?",
+      "options": ["git reset --soft", "git merge --abort", "git commit --amend", "git branch -d"],
+      "correct": [1],
+      "explanation": "git merge --abort restores the state from before the merge started."
+    }
+  ],
+  "assignment": {
+    "task": "Create and resolve both kinds of conflict in a practice repository.",
+    "steps": [
+      "Create a branch, change one line of a config file, and change the same line differently on main.",
+      "Merge, read the markers, check git log --merge -p, and resolve so both intentions survive.",
+      "Search for leftover markers, run a simple test script, then add and commit.",
+      "On a new branch add a call to a function; on main rename that function. Merge and see that it is clean but broken.",
+      "Write down what CI setting would have caught the second case."
+    ],
+    "doneWhen": [
+      "Your history shows a resolved merge whose result keeps both changes.",
+      "You can explain why the semantic conflict produced no markers."
+    ]
+  },
+  "summary": [
+    "Git marks a conflict when both branches changed the same lines differently since the merge base.",
+    "The block above ======= is your branch (HEAD); the block below is the incoming branch.",
+    "Resolve by keeping both intentions, remove markers, run tests, then git add and git commit.",
+    "Semantic conflicts merge cleanly but break; CI must test the merged result."
+  ],
+  "simplifications": [
+    { "simplified": "Conflicts are shown with two versions.", "reality": "With merge.conflictStyle=diff3 or zdiff3, Git also shows the base version between the two, which makes each side's change easier to see." },
+    { "simplified": "Only content conflicts are shown.", "reality": "Git also reports modify/delete, rename/rename and binary conflicts, each resolved slightly differently." }
+  ],
+  "references": [
+    { "title": "Pro Git: Advanced Merging", "url": "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging" },
+    { "title": "git-merge documentation: how conflicts are presented", "url": "https://git-scm.com/docs/git-merge#_how_conflicts_are_presented" },
+    { "title": "GitHub Docs: Resolving a merge conflict using the command line", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line" },
+    { "title": "GitHub Docs: Managing a merge queue", "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue" }
+  ],
+  "strings": {
+    "node.base": "Merge base",
+    "node.ours": "main (HEAD)",
+    "node.theirs": "feature",
+    "node.file": "config.yml",
+    "node.you": "You",
+    "state.conflicted": "conflicted",
+    "note.base": "timeout: 20",
+    "note.ours": "timeout: 10",
+    "note.theirs": "timeout: 30, retries: 3",
+    "note.clean": "clean",
+    "note.markers": "<<<<<<< ======= >>>>>>>",
+    "note.both": "both modified",
+    "note.you": "resolving",
+    "note.gitStatus": "git status",
+    "note.log": "git log --merge -p",
+    "note.edit": "edit the block",
+    "note.combined": "timeout: 10, retries: 3",
+    "note.finish": "git add, git commit",
+    "note.rename": "renamed get_user()",
+    "note.call": "new call to get_user()",
+    "note.cleanBroken": "merged cleanly, does not run",
+    "packet.change10": "timeout 10",
+    "packet.change30": "timeout 30 + retries",
+    "packet.hunk": "same lines",
+    "packet.read": "why each change?",
+    "packet.combine": "keep both",
+    "packet.addCommit": "resolved",
+    "step.three": "Since the merge base (timeout: 20), main changed the timeout to 10 and feature changed the same lines to timeout 30 plus retries: 3.",
+    "step.compare": "git merge feature compares each side with the base. Both changed the same lines differently, so Git writes both versions into config.yml between conflict markers and stops.",
+    "step.status": "git status lists config.yml as \"both modified\". The merge is paused until you resolve it or abort.",
+    "step.read": "Before editing, you find out why: git log --merge -p shows main lowered the timeout because requests hung, and feature added retries for slow calls.",
+    "step.edit": "You replace the whole marked block with what both authors want: timeout 10 and retries 3. Neither side as written was right.",
+    "step.finish": "You search for leftover markers, run the tests, git add config.yml to mark it resolved and git commit to finish the merge.",
+    "step.semantic": "Not every conflict has markers. Had main renamed get_user() while feature added a call to it elsewhere, Git would merge cleanly and the code would break. Only tests on the merged result catch that.",
+    "why.three": "Conflicts come from both sides changing the same lines.",
+    "why.compare": "Git compares each side with the merge base.",
+    "why.status": "A conflicted merge waits for you.",
+    "why.read": "Resolve intentions, not just text.",
+    "why.edit": "The right result often combines both sides.",
+    "why.finish": "git add marks resolved; git commit finishes.",
+    "why.semantic": "A clean merge is not proof that the code works.",
+    "exp.r": "How you resolve it",
+    "exp.r.ours": "Keep main's side (--ours)",
+    "exp.r.theirs": "Keep feature's side (--theirs)",
+    "exp.r.combine": "Combine: timeout 10, retries 3",
+    "exp.r.markers": "Commit with the markers left in",
+    "exp.tests": "Run the tests before committing",
+    "exp.m.main": "main's fix (timeout 10)",
+    "exp.m.feature": "feature's change (retries 3)",
+    "exp.m.valid": "config.yml is valid",
+    "exp.kept": "kept",
+    "exp.lost": "lost",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.status.combine": "Both intentions survive: the hang fix and the retries. This is the resolution both authors would agree with.",
+    "exp.status.ours": "The markers are gone, but feature's retries were silently dropped. Nobody will notice until slow calls start failing.",
+    "exp.status.theirs": "main's fix for hanging requests was silently undone. The hangs will come back after this merge.",
+    "exp.status.markers": "The file still contains <<<<<<< and >>>>>>>, so the app cannot even read its config. The build breaks.",
+    "exp.status.caught": "The tests failed before you committed, so the bad resolution never reached main. Go back and combine both changes.",
+    "break.rename": "main renames get_user() to fetch_user()",
+    "break.call": "feature adds a new call to get_user()",
+    "break.ci": "CI tests",
+    "break.ci.branch": "the feature branch on its own",
+    "break.ci.merged": "the branch merged with the latest main",
+    "break.m.git": "git merge",
+    "break.m.main": "main after merging",
+    "break.clean": "clean, no conflicts",
+    "break.works": "works",
+    "break.broken": "does not build",
+    "break.status.fine": "No incompatible changes: the merge is clean and the code works.",
+    "break.status.mainBroken": "Git merged cleanly because the changes touch different files, but the new call uses a name that no longer exists. CI passed on the branch alone, so main is now broken.",
+    "break.status.caught": "CI built the branch together with the latest main, found the call to the old name, and blocked the merge. Update the call and merge.",
+    "b.intro": "A merge conflict is when two people changed the same sentence in different ways, and someone has to decide what it should say.",
+    "b.node.asha": "Asha",
+    "b.node.doc": "Shared document",
+    "b.node.ben": "Ben",
+    "b.n1": "editing offline",
+    "b.n2": "\"Meet at 9.\"",
+    "b.n3": "editing offline",
+    "b.n4": "\"Meet at 8.\" or \"Meet at 9, bring laptops.\"?",
+    "b.n5": "\"Meet at 8, bring laptops.\"",
+    "b.s1": "two versions",
+    "b.p1": "8, not 9",
+    "b.p2": "add: bring laptops",
+    "b.step.0": "A shared document says \"Meet at 9.\" Asha and Ben each take a copy to edit offline.",
+    "b.step.1": "Asha changes the time to 8. Ben adds \"bring laptops\" to the same sentence.",
+    "b.step.2": "When the copies are combined, the same sentence has two different versions. The computer cannot know which is right, so it shows both.",
+    "b.step.3": "Picking one version would lose the other person's change. The editor checks why each was made.",
+    "b.step.4": "The result keeps both: \"Meet at 8, bring laptops.\" That is a well-resolved conflict.",
+    "b.why.0": "Each person works on their own branch.",
+    "b.why.1": "Both changed the same lines.",
+    "b.why.2": "Git shows both versions between conflict markers.",
+    "b.why.3": "Taking one side can silently undo someone's work.",
+    "b.why.4": "Combine both intentions, then git add and commit."
+  }
+}
