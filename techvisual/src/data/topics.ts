@@ -30,8 +30,6 @@ export interface Topic {
   planned: PlannedLesson[];
 }
 
-const p = (title: string, level: Level = 'beginner'): PlannedLesson => ({ title, level });
-
 export const TOPICS: readonly Topic[] = [
   {
     id: 'programming',
