@@ -80,7 +80,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'System design',
     domain: 'software',
     summary: 'How large systems stay fast and available: scaling, caching, replication and graceful failure.',
-    planned: [p('Caching and CDNs', 'intermediate'), p('Replication and consistency', 'advanced'), p('Rate limiting', 'intermediate'), p('Message queues and event-driven design', 'intermediate')],
+    planned: [],
   },
   {
     id: 'docker',

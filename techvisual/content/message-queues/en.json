@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Message queues and event-driven design",
+  "metaDescription": "How message queues decouple services: backlogs and consumer scaling, acknowledgements, at-least-once delivery, idempotent consumers, dead-letter queues and pub/sub.",
+  "objectives": [
+    "Explain how a queue decouples producers and consumers and absorbs spikes.",
+    "Size and scale consumers from queue depth and message age.",
+    "Handle redelivery with idempotent consumers and poison messages with dead-letter queues.",
+    "Distinguish work queues from publish/subscribe events, and use the outbox pattern."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Checkout sends the confirmation email, generates the invoice and updates analytics before answering the customer. When the email provider is slow, checkout takes 20 seconds, and when it is down, orders fail.",
+      "The team moves email to a queue. Checkout is fast again, but during a sale customers receive emails an hour late, some get two, and one bad message stops all emails for a night."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "In a restaurant, waiters clip order tickets on a rail and go back to customers; cooks take tickets when they are ready. On busy nights tickets pile up and the manager calls in another cook.",
+      "A ticket nobody can read goes to a problem tray, so it does not hold up the kitchen."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A message queue (RabbitMQ, Amazon SQS, Azure Service Bus, Google Pub/Sub) stores messages durably between a producer and consumers. The producer does not wait for processing, the consumer can be down without losing work, and spikes become a backlog instead of an outage. The cost is that work is asynchronous: the user may not see results immediately.",
+      "Consumers take a message, process it and acknowledge it. If they crash or time out before acknowledging, the message is delivered again, which is at-least-once delivery. So consumers must be idempotent: processing the same message twice has the same effect as once, usually by recording processed message or business IDs.",
+      "Throughput is consumers times rate per consumer. If producers outpace consumers, the backlog grows without bound. Scale consumers on queue depth or the age of the oldest message (for example with KEDA or cloud autoscaling), and watch that downstream systems can take the extra load.",
+      "A message that always fails (a poison message) must not block the queue. Set a maximum number of delivery attempts and move it to a dead-letter queue (DLQ), alert on DLQ depth, and provide a way to fix and replay. Use retry with backoff for temporary failures.",
+      "Work queues deliver each message to one consumer. Publish/subscribe delivers each event to every subscribed service (email, invoicing, analytics), which is the basis of event-driven design: services react to facts like OrderPlaced instead of calling each other. To publish reliably after a database change, use the transactional outbox: write the event to an outbox table in the same transaction, and relay it to the broker."
+    ]
+  },
+  "experiment": {
+    "intro": "Producers publish messages for 10 minutes and each consumer handles 20 per second. Choose the production rate and number of consumers."
+  },
+  "breakIt": {
+    "intro": "One malformed message fails every time it is processed, taking 2 seconds each attempt. Choose whether a dead-letter queue is configured and how many attempts are allowed."
+  },
+  "config": {
+    "intro": "A queue with a dead-letter queue, an idempotent consumer and the outbox pattern.",
+    "examples": [
+      {
+        "title": "SQS queue with a dead-letter queue (Terraform)",
+        "language": "hcl",
+        "explanation": "After five failed receives, SQS moves the message to the DLQ.",
+        "code": "resource \"aws_sqs_queue\" \"orders_dlq\" {\n  name = \"orders-dlq\"\n  message_retention_seconds = 1209600\n}\n\nresource \"aws_sqs_queue\" \"orders\" {\n  name                       = \"orders\"\n  visibility_timeout_seconds = 60\n  redrive_policy = jsonencode({\n    deadLetterTargetArn = aws_sqs_queue.orders_dlq.arn\n    maxReceiveCount     = 5\n  })\n}"
+      },
+      {
+        "title": "Idempotent consumer (Python)",
+        "language": "python",
+        "explanation": "A unique constraint on the order ID makes a second delivery a no-op; acknowledge only after the work succeeds.",
+        "code": "def handle(msg):\n    order_id = msg['order_id']\n    try:\n        db.execute('INSERT INTO emails_sent(order_id) VALUES (%s)', [order_id])\n    except UniqueViolation:\n        return ack(msg)          # already processed\n    send_email(order_id)\n    db.commit()\n    ack(msg)"
+      },
+      {
+        "title": "Transactional outbox (SQL)",
+        "language": "sql",
+        "explanation": "The order and its event are saved in one transaction; a relay publishes outbox rows to the broker and marks them sent.",
+        "code": "BEGIN;\nINSERT INTO orders (id, total) VALUES (981, 49.90);\nINSERT INTO outbox (event_type, payload)\n  VALUES ('OrderPlaced', '{\"order_id\": 981}');\nCOMMIT;\n-- relay: SELECT ... FROM outbox WHERE sent_at IS NULL; publish; UPDATE outbox SET sent_at = now()"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Assuming each message is delivered exactly once.",
+      "fix": "Design for at-least-once: make consumers idempotent with processed-ID records or unique constraints."
+    },
+    {
+      "mistake": "No dead-letter queue.",
+      "fix": "Set a maximum attempts count, route failures to a DLQ and alert on its depth."
+    },
+    {
+      "mistake": "Scaling consumers on CPU.",
+      "fix": "Scale on queue depth or oldest message age, which reflect user-visible delay."
+    },
+    {
+      "mistake": "Publishing an event after committing, outside the transaction.",
+      "fix": "Use the outbox pattern so the event is never lost or sent for a rolled-back change."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Messages are processed hours late.",
+      "cause": "Consumers cannot keep up with producers.",
+      "check": "Graph queue depth and oldest message age against consumer count.",
+      "fix": "Add consumers, speed up processing or batch, and autoscale on depth."
+    },
+    {
+      "symptom": "Customers receive duplicate emails.",
+      "cause": "Redelivery after a timeout, with a non-idempotent consumer.",
+      "check": "Compare processing time with the visibility or acknowledgement timeout, and look for repeated message IDs.",
+      "fix": "Record processed IDs and lengthen the timeout to exceed processing time."
+    },
+    {
+      "symptom": "One queue stops making progress.",
+      "cause": "A poison message retried forever.",
+      "check": "Look for the same message ID failing repeatedly in logs.",
+      "fix": "Configure a DLQ with a maximum attempts count; fix and replay the message."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers design events and consumers; platform teams run brokers and autoscaling; on-call engineers watch queue depth, age and DLQ alerts.",
+      "QA engineers test asynchronous flows by waiting for outcomes (polling with a timeout, not fixed sleeps), sending duplicate and malformed messages, and checking DLQ handling and replay."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why use a message queue?",
+      "answer": "To decouple producers from consumers, absorb spikes as backlog, keep work when consumers are down, and let slow tasks run asynchronously."
+    },
+    {
+      "question": "What is at-least-once delivery and how do you handle it?",
+      "answer": "A message can be delivered more than once (for example after a timeout). Make consumers idempotent by recording processed IDs or using unique constraints."
+    },
+    {
+      "question": "What is a dead-letter queue?",
+      "answer": "A queue that receives messages that failed a set number of times, so they do not block others and can be inspected and replayed."
+    },
+    {
+      "question": "Queue versus publish/subscribe?",
+      "answer": "A work queue gives each message to one consumer; pub/sub delivers each event to every subscriber."
+    },
+    {
+      "question": "What is the outbox pattern?",
+      "answer": "Write the event to an outbox table in the same database transaction as the change, then a relay publishes it, so events and data never disagree."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "mq-backlog",
+      "prompt": "120 messages/s arrive; 4 consumers handle 20/s each. What happens?",
+      "options": [
+        "The backlog grows steadily",
+        "The queue stays empty",
+        "Messages are dropped at once",
+        "Consumers speed up alone"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "80/s processed against 120/s produced: 40/s accumulate."
+    },
+    {
+      "id": "mq-idem",
+      "prompt": "Why must consumers be idempotent?",
+      "options": [
+        "Messages may arrive twice",
+        "Queues reorder all bytes",
+        "Brokers encrypt messages",
+        "Producers never retry"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "At-least-once delivery can redeliver after a timeout or crash."
+    },
+    {
+      "id": "mq-dlq",
+      "prompt": "What should happen to a message that always fails?",
+      "options": [
+        "Move it to a dead-letter queue",
+        "Retry it forever immediately",
+        "Delete the whole queue",
+        "Restart the broker hourly"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The DLQ isolates it for inspection and replay."
+    },
+    {
+      "id": "mq-scale",
+      "prompt": "Which metric best drives consumer autoscaling?",
+      "options": [
+        "Age of the oldest message",
+        "Consumer CPU temperature",
+        "Number of producer services",
+        "Size of the broker binary"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It measures how late work is, which users notice."
+    },
+    {
+      "id": "mq-pubsub",
+      "prompt": "Email, invoicing and analytics all need OrderPlaced. Which fits?",
+      "options": [
+        "Publish/subscribe topic",
+        "One shared work queue",
+        "A database cron job",
+        "Synchronous REST chain"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each subscriber gets its own copy of the event."
+    }
+  ],
+  "assignment": {
+    "task": "Build a small queue-based worker and break it on purpose.",
+    "steps": [
+      "Run RabbitMQ (or LocalStack SQS) with Docker and write a producer and a consumer.",
+      "Produce faster than one consumer can handle; graph queue depth, then add consumers until it drains.",
+      "Kill a consumer mid-message and show the message is redelivered; make the consumer idempotent.",
+      "Send a malformed message and configure a dead-letter queue so it is isolated.",
+      "Write a test that waits for the async outcome with a timeout instead of a fixed sleep."
+    ],
+    "doneWhen": [
+      "Queue depth graphs show draining after scaling.",
+      "Duplicates cause no double effects, and the poison message ends up in the DLQ."
+    ]
+  },
+  "summary": [
+    "Queues decouple services and turn spikes into backlog.",
+    "Throughput is consumers times rate; scale on depth or age.",
+    "Delivery is at-least-once: make consumers idempotent.",
+    "Dead-letter queues isolate poison messages; the outbox keeps events and data consistent."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every consumer handles exactly 20 messages per second.",
+      "reality": "Throughput varies with message size, downstream latency and batching, and more consumers can overload downstream systems."
+    },
+    {
+      "simplified": "Without a DLQ the poison message is retried 1,000 times.",
+      "reality": "Behaviour depends on the broker: some retry forever, some drop after retention, some block ordered partitions."
+    }
+  ],
+  "references": [
+    {
+      "title": "RabbitMQ: Reliability guide",
+      "url": "https://www.rabbitmq.com/docs/reliability"
+    },
+    {
+      "title": "Amazon SQS: Dead-letter queues",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "title": "microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+    }
+  ],
+  "strings": {
+    "exp.in": "Messages produced",
+    "exp.in.unit": "/s",
+    "exp.consumers": "Consumers",
+    "exp.status.keepingUp": "Keeping up: consumers process messages as fast as they arrive.",
+    "exp.status.growing": "The backlog is growing, but messages are still handled within two minutes.",
+    "exp.status.fallingBehind": "Falling behind: new messages wait many minutes. Add consumers or slow producers.",
+    "exp.m.out": "Processed per second",
+    "exp.m.queued": "Messages waiting after 10 minutes",
+    "exp.m.wait": "Wait for a new message (s)",
+    "break.dlq": "Dead-letter queue configured",
+    "break.retries": "Maximum delivery attempts",
+    "break.status.isolated": "Isolated: after a few attempts the message moves to the dead-letter queue for a person to inspect.",
+    "break.status.slowIsolate": "Isolated eventually, but many retries waste time first.",
+    "break.status.blocked": "Blocked: the poison message is retried forever and holds up the queue.",
+    "break.m.attempts": "Delivery attempts",
+    "break.m.blocked": "Consumer time wasted (minutes)",
+    "node.shop": "Checkout service",
+    "note.shop": "producer",
+    "node.queue": "Order queue",
+    "note.queue": "durable buffer",
+    "node.dlq": "Dead-letter queue",
+    "note.dlq": "failed messages",
+    "node.worker": "Email workers",
+    "note.worker": "consumers",
+    "step.publish": "Checkout saves the order and publishes an \"OrderPlaced\" message, then answers the customer immediately.",
+    "why.publish": "The customer does not wait for emails, invoices or analytics.",
+    "n.publish.queue": "1 message",
+    "p.publish.0": "OrderPlaced #981",
+    "step.consume": "A worker takes the message, sends the email and acknowledges it. Only then is it removed.",
+    "why.consume": "If the worker crashes before acknowledging, the message is delivered again.",
+    "n.consume.worker": "ack",
+    "p.consume.0": "deliver",
+    "p.consume.1": "ack",
+    "step.backlog": "A flash sale produces messages faster than the workers handle them. The queue absorbs the spike as a backlog.",
+    "why.backlog": "Scale consumers on queue depth or age, not on CPU.",
+    "n.backlog.queue": "24,000 waiting",
+    "step.redeliver": "Messages can arrive twice (at-least-once delivery), so the worker records which order IDs it has emailed and skips duplicates.",
+    "why.redeliver": "Idempotent consumers make redelivery safe.",
+    "n.redeliver.worker": "already sent: skip",
+    "p.redeliver.0": "duplicate #981",
+    "step.dlq": "A malformed message fails every time. After five attempts it moves to the dead-letter queue instead of blocking the others.",
+    "why.dlq": "Someone inspects the DLQ, fixes the cause and replays the message.",
+    "n.dlq.dlq": "1 poison message",
+    "p.dlq.0": "move after 5 tries",
+    "b.node.waiter": "Waiter",
+    "b.note.waiter": "takes orders",
+    "b.node.rail": "Order rail",
+    "b.note.rail": "tickets wait here",
+    "b.node.problem": "Problem tray",
+    "b.note.problem": "tickets that fail",
+    "b.node.cook": "Cooks",
+    "b.note.cook": "take tickets",
+    "b.step.s0": "The waiter clips the order ticket on the rail and goes back to the customers straight away.",
+    "b.why.s0": "Nobody waits for the cooking to finish.",
+    "b.n.s0.rail": "ticket clipped",
+    "b.step.s1": "A cook takes the next ticket when ready, cooks it and then removes it from the rail.",
+    "b.why.s1": "Work is done in order, at the cooks' pace.",
+    "b.n.s1.cook": "cooking",
+    "b.step.s2": "On a busy night tickets pile up on the rail; the restaurant calls in another cook.",
+    "b.why.s2": "More cooks clear the pile faster.",
+    "b.n.s2.rail": "long line",
+    "b.step.s3": "A ticket nobody can read goes to the problem tray so it does not hold up the others.",
+    "b.why.s3": "Bad tickets are set aside and checked later.",
+    "b.n.s3.problem": "unreadable ticket",
+    "b.intro": "A restaurant order rail: waiters clip tickets, cooks take them when ready."
+  }
+}

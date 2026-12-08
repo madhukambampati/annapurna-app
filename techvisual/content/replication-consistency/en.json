@@ -1,0 +1,320 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Replication and consistency",
+  "metaDescription": "Leader-follower replication, replication lag, quorums (R + W > N), read-your-writes and the CAP and PACELC trade-offs, with a quorum and partition simulator.",
+  "objectives": [
+    "Explain leader-follower and leaderless replication and replication lag.",
+    "Use R + W > N to reason about quorum consistency.",
+    "Name consistency models: strong, read-your-writes, monotonic and eventual.",
+    "Explain the CAP and PACELC trade-offs with concrete examples."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A user changes their display name and refreshes the page. The old name appears. They change it again, and now support receives a ticket saying the site is losing data.",
+      "Reads go to replicas in several regions to keep the site fast, and replicas apply changes a little later than the leader. Nobody chose which reads must see the latest data."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A company keeps a shared notebook at head office and copies in other offices, updated by post. Usually the copies are close, but a far office can be a day behind.",
+      "If the post stops, each office must decide: refuse changes until it returns, or accept them and sort out clashes later."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Replication keeps copies of data on several machines for availability, durability and read scaling. In leader-follower replication, one leader accepts writes and streams changes to followers. Synchronous replication waits for followers before confirming a write (safer, slower); asynchronous does not (faster, but followers lag and an unreplicated write can be lost on failover).",
+      "Leaderless systems (Cassandra, DynamoDB-style) write to and read from several replicas. With N replicas, writes waiting for W acknowledgements and reads asking R replicas, R + W > N ensures every read overlaps the latest write. N=3, W=2, R=2 tolerates one failure. Lower W or R is faster but can return stale data.",
+      "Consistency models describe what readers can see. Strong (linearizable) consistency behaves like a single copy. Read-your-writes guarantees a user sees their own changes. Monotonic reads never go back in time. Eventual consistency only promises that replicas converge when writes stop. Many apps mix them: strong for payments, eventual for like counts.",
+      "CAP says that during a network partition, a system must choose consistency (refuse some requests) or availability (answer with possibly stale or conflicting data). PACELC adds that else, in normal operation, it trades latency against consistency. Conflicts from availability are resolved by last-write-wins, version vectors or CRDTs, each with costs.",
+      "Practical techniques: route a user's reads to the leader for a few seconds after they write; read from replicas only when their lag is below a threshold; include a version or timestamp so the client can detect stale reads; and monitor replication lag."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose the number of replicas, how many must acknowledge each write, and how many are read. Watch consistency, latency and failure tolerance."
+  },
+  "breakIt": {
+    "intro": "A network partition cuts one region off for a while. Choose whether the system prefers consistency or availability, and how long the partition lasts."
+  },
+  "config": {
+    "intro": "Read-your-writes routing, a quorum setting and a lag check.",
+    "examples": [
+      {
+        "title": "Read-your-writes routing (Python)",
+        "language": "python",
+        "explanation": "After a user writes, their reads go to the leader for a short window so they see their own change.",
+        "code": "STICKY_SECONDS = 5\n\ndef db_for_read(user):\n    last = session.get('last_write_at', 0)\n    if time.time() - last < STICKY_SECONDS:\n        return leader\n    return pick_replica(max_lag_seconds=1)\n\ndef save_profile(user, data):\n    leader.update(user, data)\n    session['last_write_at'] = time.time()"
+      },
+      {
+        "title": "Quorum consistency in Cassandra (CQL)",
+        "language": "sql",
+        "explanation": "With replication factor 3, QUORUM reads and writes (2 of 3) overlap, so reads see the latest acknowledged write.",
+        "code": "CREATE KEYSPACE shop WITH replication = {'class': 'NetworkTopologyStrategy', 'dc1': 3};\n\nCONSISTENCY QUORUM;\nUPDATE shop.users SET name = 'Ana' WHERE id = 7;\nSELECT name FROM shop.users WHERE id = 7;"
+      },
+      {
+        "title": "Check replication lag (PostgreSQL)",
+        "language": "sql",
+        "explanation": "On the primary, see how far each standby is behind; alert when it grows.",
+        "code": "SELECT client_addr, state,\n       write_lag, flush_lag, replay_lag\nFROM pg_stat_replication;"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Sending all reads to replicas without thinking about lag.",
+      "fix": "Decide per read which consistency it needs; route read-after-write to the leader."
+    },
+    {
+      "mistake": "Assuming eventual consistency means \"a few milliseconds\".",
+      "fix": "Lag can be seconds or minutes under load or failure; measure and alert on it."
+    },
+    {
+      "mistake": "Choosing W=N \"for safety\".",
+      "fix": "One slow or failed replica then blocks all writes; use a majority quorum."
+    },
+    {
+      "mistake": "Using last-write-wins without thinking about clocks.",
+      "fix": "Clock skew can drop newer writes; use versions, vector clocks or CRDTs where it matters."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users report their changes disappearing after refresh.",
+      "cause": "Reads served by a lagging replica.",
+      "check": "Compare replica lag (pg_stat_replication, replica metrics) with the time between write and read.",
+      "fix": "Read-your-writes routing for the writing user, or read from the leader for that page."
+    },
+    {
+      "symptom": "Writes fail when one replica is down.",
+      "cause": "W or R equals N, or synchronous replication to every follower.",
+      "check": "Review consistency levels and synchronous replica settings.",
+      "fix": "Use a majority quorum and at most one synchronous standby."
+    },
+    {
+      "symptom": "After a network incident, two versions of the same record exist.",
+      "cause": "Both sides accepted writes during a partition.",
+      "check": "Find records with conflicting versions or sibling values.",
+      "fix": "Apply a conflict resolution rule and review whether that data should prefer consistency."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers and architects choose replication and consistency levels per data type; database administrators and SREs run replicas, monitor lag and handle failover.",
+      "QA engineers test read-after-write behaviour, failover with in-flight writes, and behaviour during simulated partitions (for example with fault injection tools). These bugs rarely appear in a single-node test environment."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is replication lag and how does it affect users?",
+      "answer": "The delay before followers apply the leader's changes. Reads from a lagging follower return stale data, such as a user not seeing their own update."
+    },
+    {
+      "question": "Explain R + W > N.",
+      "answer": "With N replicas, if writes wait for W and reads ask R, any read set overlaps any write set when R + W > N, so the read sees the latest acknowledged write."
+    },
+    {
+      "question": "What does CAP say?",
+      "answer": "During a network partition you cannot have both consistency and availability; you either refuse some requests or serve possibly inconsistent data."
+    },
+    {
+      "question": "What is read-your-writes consistency and how do you implement it?",
+      "answer": "A user always sees their own changes. Route their reads to the leader for a short time after writing, or wait until a replica has the write's version."
+    },
+    {
+      "question": "When would you accept eventual consistency?",
+      "answer": "For data where brief staleness is harmless, such as view counts, recommendations or feeds, in exchange for lower latency and higher availability."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rc-quorum",
+      "prompt": "N=3. Which setting guarantees reads see the latest write?",
+      "options": [
+        "W=2, R=2",
+        "W=1, R=1",
+        "W=1, R=2",
+        "W=2, R=1"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "2 + 2 = 4 > 3, so read and write sets always overlap."
+    },
+    {
+      "id": "rc-lag",
+      "prompt": "A user updates their name and sees the old one. Most likely cause?",
+      "options": [
+        "Reading from a lagging replica",
+        "A missing database index",
+        "An expired TLS certificate",
+        "A full disk on the client"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The follower had not yet applied the write."
+    },
+    {
+      "id": "rc-cap",
+      "prompt": "During a partition, a CP system will...",
+      "options": [
+        "Refuse some requests",
+        "Accept every write",
+        "Merge data instantly",
+        "Stop replication forever"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It keeps consistency by being unavailable on the cut-off side."
+    },
+    {
+      "id": "rc-eventual",
+      "prompt": "Which data best suits eventual consistency?",
+      "options": [
+        "Post view counts",
+        "Bank account balances",
+        "Seat reservations",
+        "Password changes"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Briefly stale view counts harm no one."
+    },
+    {
+      "id": "rc-wn",
+      "prompt": "Why is W=N risky?",
+      "options": [
+        "One down replica blocks writes",
+        "Reads become always stale",
+        "Data is stored only once",
+        "It disables replication"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every replica must acknowledge, so any failure stops writes."
+    }
+  ],
+  "assignment": {
+    "task": "Observe replication lag and fix a read-after-write bug.",
+    "steps": [
+      "Run a PostgreSQL primary and one replica with Docker Compose.",
+      "Write a script that updates a row on the primary and immediately reads it from the replica, 1,000 times; count stale reads.",
+      "Add artificial delay to the replica (for example recovery_min_apply_delay) and repeat.",
+      "Implement read-your-writes routing and show stale reads for the writer drop to zero.",
+      "Write down which reads in an app you know need strong consistency and which can be eventual."
+    ],
+    "doneWhen": [
+      "You have stale-read counts with and without the fix.",
+      "You can explain R + W > N with your own numbers."
+    ]
+  },
+  "summary": [
+    "Replication adds availability and read capacity, but replicas lag.",
+    "R + W > N makes quorum reads see the latest write.",
+    "Choose consistency per data type: strong, read-your-writes or eventual.",
+    "Partitions force a choice between consistency and availability."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each replica adds 8 ms of latency, and failure tolerance is N minus the larger of R and W.",
+      "reality": "Latency depends on the slowest replica you wait for, which varies with network and load; real systems also use hinted handoff and repair."
+    },
+    {
+      "simplified": "AP systems create a fixed number of conflicts per second of partition.",
+      "reality": "Conflicts depend on how often the same keys are written on both sides; many workloads rarely conflict."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL: High availability, load balancing and replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    },
+    {
+      "title": "Apache Cassandra: Consistency levels",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+    },
+    {
+      "title": "Jepsen: Consistency models",
+      "url": "https://jepsen.io/consistency"
+    }
+  ],
+  "strings": {
+    "exp.n": "Replicas (N)",
+    "exp.w": "Write acknowledgements (W)",
+    "exp.r": "Replicas read (R)",
+    "exp.status.consistent": "Consistent: every read overlaps the latest write, and one replica can fail.",
+    "exp.status.stale": "Fast, but a read can miss the latest write (R + W is not greater than N).",
+    "exp.status.fragile": "Consistent, but losing one replica blocks reads or writes.",
+    "exp.m.strong": "Reads always see the latest write",
+    "exp.m.write": "Write latency (ms)",
+    "exp.m.read": "Read latency (ms)",
+    "exp.m.tol": "Replica failures tolerated",
+    "break.mode": "During a partition",
+    "break.mode.cp": "Prefer consistency (CP)",
+    "break.mode.ap": "Prefer availability (AP)",
+    "break.secs": "Partition length",
+    "break.secs.unit": "s",
+    "break.status.normal": "No partition: both sides agree.",
+    "break.status.unavailable": "Consistent but unavailable: the cut-off side rejects writes.",
+    "break.status.divergent": "Available but divergent: both sides took writes that now conflict.",
+    "break.m.rejected": "Writes rejected",
+    "break.m.conflicts": "Conflicting writes to reconcile",
+    "node.client": "Client",
+    "note.client": "writes then reads",
+    "node.leader": "Leader",
+    "note.leader": "accepts writes",
+    "node.f1": "Follower A",
+    "note.f1": "same region",
+    "node.f2": "Follower B",
+    "note.f2": "other region",
+    "step.write": "The client writes to the leader. The leader stores it and streams the change to its followers.",
+    "why.write": "Every write has one place where its order is decided.",
+    "n.write.leader": "v2",
+    "p.write.0": "SET name=Ana",
+    "p.write.1": "replicate",
+    "step.lag": "Follower B is far away and has not received the change yet. It still has the old value.",
+    "why.lag": "Asynchronous replication means followers lag behind, usually by milliseconds, sometimes seconds.",
+    "n.lag.f2": "v1 (lagging)",
+    "step.staleRead": "The client reads from Follower B and sees its old name: it does not read its own write.",
+    "why.staleRead": "Read-your-writes needs routing such reads to the leader or waiting for the follower to catch up.",
+    "n.staleRead.client": "sees v1!",
+    "p.staleRead.0": "read",
+    "step.quorum": "With a quorum (N=3, W=2, R=2), a write waits for two replicas and a read asks two, so they always overlap.",
+    "why.quorum": "R + W > N guarantees a read sees the latest acknowledged write.",
+    "n.quorum.leader": "v2",
+    "n.quorum.f1": "v2",
+    "step.partition": "If the network splits the regions, a system must choose: refuse writes on one side (consistency) or accept them and reconcile later (availability).",
+    "why.partition": "This is the CAP trade-off; PACELC adds that, even without partitions, you trade latency for consistency.",
+    "n.partition.f2": "cut off",
+    "p.partition.0": "no link",
+    "b.node.you": "You",
+    "b.note.you": "change a phone number",
+    "b.node.main": "Main notebook",
+    "b.note.main": "head office",
+    "b.node.near": "Copy nearby",
+    "b.note.near": "updated quickly",
+    "b.node.far": "Copy far away",
+    "b.note.far": "updated by post",
+    "b.step.s0": "You write a new phone number in the main notebook. Copies are sent to the other offices.",
+    "b.why.s0": "One main copy decides the order of changes.",
+    "b.n.s0.main": "new number",
+    "b.step.s1": "The far office has not received the post yet, so its copy still shows the old number.",
+    "b.why.s1": "Copies can lag behind the main one.",
+    "b.n.s1.far": "old number",
+    "b.step.s2": "If you check the far copy straight away, you may see the old number and think your change was lost.",
+    "b.why.s2": "Reading a lagging copy gives stale answers.",
+    "b.n.s2.you": "confused",
+    "b.step.s3": "If the post stops, each office must choose: stop accepting changes, or accept them and sort out clashes later.",
+    "b.why.s3": "That is the consistency-or-availability choice.",
+    "b.n.s3.far": "cut off",
+    "b.intro": "Copies of a shared notebook kept in three offices, updated by post.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

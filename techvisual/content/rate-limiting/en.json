@@ -1,0 +1,315 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Rate limiting",
+  "metaDescription": "How rate limiters protect APIs: token bucket, fixed and sliding windows, 429 Too Many Requests with Retry-After, shared counters in Redis, and client backoff.",
+  "objectives": [
+    "Explain why APIs rate-limit and what to limit by (key, user, IP, route).",
+    "Compare token bucket, fixed window and sliding window algorithms.",
+    "Return correct 429 responses with Retry-After and rate-limit headers.",
+    "Implement distributed limits and well-behaved client retries."
+  ],
+  "problem": {
+    "paragraphs": [
+      "One partner's script has a bug and calls the search API in a tight loop: 2,000 requests a second. Search slows for every customer, then the database runs out of connections and the whole site fails.",
+      "A rate limit was configured, but each of the eight gateway instances counted separately, so the partner got eight times the limit, and the limit reset every minute, so bursts at the boundary doubled it again."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A museum lets visitors in with tickets from a machine that adds a few tickets each minute and can hold a small stack. A steady stream gets in, and a small rush uses the stack.",
+      "When a coach party arrives, later visitors are told to come back at a set time. The hall stays comfortable, and people who keep pushing do not get in faster."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Rate limiting caps how many requests a client can make in a period. It protects backends from overload and abuse, shares capacity fairly between customers, and controls cost. Limits are usually keyed by API key, user, IP address or route, often with several layers (per IP at the edge, per key at the gateway).",
+      "A token bucket holds up to B tokens and refills at R tokens per second; each request takes one. It allows bursts up to B and a long-run rate of R, which suits most APIs. A leaky bucket smooths output to a fixed rate. A fixed window counts requests per calendar minute; it is simple but allows up to twice the limit around a window boundary. A sliding window (log or weighted counters) avoids that edge burst.",
+      "When a request is over the limit, return 429 Too Many Requests with a Retry-After header, and ideally RateLimit headers showing limit, remaining and reset. Do not use 500 or 503 for client-caused throttling, and do not silently drop requests.",
+      "With many gateway instances, counters must be shared (for example in Redis with atomic operations or Lua scripts) or the limit is multiplied by the number of instances. Keep the check fast, decide what happens if the store is down (fail open or closed), and consider local token buckets with periodic synchronisation for very high traffic.",
+      "Clients should respect Retry-After, retry with exponential backoff and jitter, cap retries, and avoid retrying non-idempotent requests blindly. Load testing must include limits, because a limit that is too low breaks legitimate traffic and one that is too high does not protect the backend."
+    ]
+  },
+  "experiment": {
+    "intro": "A token bucket protects a backend that handles 300 requests a second. Choose the refill rate, bucket size and how fast one client sends, and see what is allowed, rejected and reaches the backend."
+  },
+  "breakIt": {
+    "intro": "A client knows the limit is per minute and sends a full minute's allowance just before the window resets and again just after. Choose the algorithm and limit."
+  },
+  "config": {
+    "intro": "A gateway limit, a Redis token bucket and a client that backs off.",
+    "examples": [
+      {
+        "title": "NGINX rate limit",
+        "language": "nginx",
+        "explanation": "Limit each API key to 50 requests a second with a burst of 100, and answer 429 when over.",
+        "code": "limit_req_zone $http_x_api_key zone=perkey:10m rate=50r/s;\n\nserver {\n  location /api/ {\n    limit_req zone=perkey burst=100 nodelay;\n    limit_req_status 429;\n    proxy_pass http://backend;\n  }\n}"
+      },
+      {
+        "title": "Fixed window counter in Redis (Python)",
+        "language": "python",
+        "explanation": "INCR and EXPIRE in one pipeline make a simple shared counter that every gateway instance sees.",
+        "code": "def allow(api_key, limit=100):\n    window = int(time.time() // 60)\n    key = f'rl:{api_key}:{window}'\n    count, _ = redis.pipeline().incr(key).expire(key, 120).execute()\n    return count <= limit\n\nif not allow(key):\n    return Response(status=429, headers={'Retry-After': '30'})"
+      },
+      {
+        "title": "Client retry with backoff and jitter (JavaScript)",
+        "language": "javascript",
+        "explanation": "Respect Retry-After when present, otherwise back off exponentially with jitter, and give up after a few attempts.",
+        "code": "async function call(url, tries = 5) {\n  for (let i = 0; i < tries; i++) {\n    const res = await fetch(url);\n    if (res.status !== 429) return res;\n    const after = Number(res.headers.get('Retry-After'));\n    const wait = after ? after * 1000 : Math.random() * 2 ** i * 500;\n    await new Promise((r) => setTimeout(r, wait));\n  }\n  throw new Error('rate limited');\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Counting per gateway instance.",
+      "fix": "Share counters (Redis, the gateway's distributed limiter) or divide the limit by the number of instances."
+    },
+    {
+      "mistake": "Returning 500 or 503 when a client is over its limit.",
+      "fix": "Return 429 with Retry-After so clients know to slow down."
+    },
+    {
+      "mistake": "Retrying 429s immediately in a loop.",
+      "fix": "Honour Retry-After and use exponential backoff with jitter and a retry cap."
+    },
+    {
+      "mistake": "Limiting only by IP address.",
+      "fix": "Many users share IPs (offices, mobile carriers); limit by API key or user where possible."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A client gets far more than its configured limit.",
+      "cause": "Separate counters per instance or region.",
+      "check": "Compare the client's total accepted requests with the limit times the number of instances.",
+      "fix": "Use a shared store or a gateway with distributed rate limiting."
+    },
+    {
+      "symptom": "Legitimate users get 429 during normal traffic.",
+      "cause": "The limit is too low or keyed too broadly (a whole office behind one IP).",
+      "check": "Look at 429 counts by key, IP and route.",
+      "fix": "Key by user or API key, and raise or tier limits based on measured usage."
+    },
+    {
+      "symptom": "Traffic spikes at the start of every minute.",
+      "cause": "Fixed windows reset together and clients wait for the reset.",
+      "check": "Plot requests per second against window boundaries.",
+      "fix": "Use a token bucket or sliding window, and jitter client retries."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Platform and API teams configure limits in gateways (Kong, NGINX, cloud API gateways, Envoy) and publish them in API documentation. Product teams decide tiers, such as higher limits for paid plans.",
+      "QA engineers test that limits apply, that responses are 429 with correct headers, that limits are per key, and that clients back off. Performance testers include limits in load tests so results are realistic."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How does a token bucket work?",
+      "answer": "A bucket holds up to B tokens and refills at R per second. Each request takes a token; with none left the request is rejected. It allows short bursts up to B and an average rate of R."
+    },
+    {
+      "question": "What is the problem with fixed windows?",
+      "answer": "A client can send the full limit at the end of one window and again at the start of the next, doubling the rate briefly. Sliding windows or token buckets avoid it."
+    },
+    {
+      "question": "What should an API return when a client is rate limited?",
+      "answer": "429 Too Many Requests with Retry-After, and ideally headers showing the limit, remaining requests and reset time."
+    },
+    {
+      "question": "How do you rate-limit across many servers?",
+      "answer": "Keep counters in a shared fast store such as Redis with atomic operations, or use a gateway with distributed limiting; decide whether to fail open or closed if the store is down."
+    },
+    {
+      "question": "How should clients handle 429?",
+      "answer": "Wait for Retry-After, otherwise use exponential backoff with jitter, cap retries, and avoid blind retries of non-idempotent calls."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rl-429",
+      "prompt": "Which status code means a client is over its rate limit?",
+      "options": [
+        "429",
+        "503",
+        "401",
+        "409"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "429 Too Many Requests, usually with Retry-After."
+    },
+    {
+      "id": "rl-bucket",
+      "prompt": "A token bucket has size 100 and refills at 10 per second. What does it allow?",
+      "options": [
+        "Bursts of 100, then 10/s",
+        "Exactly 10 every second",
+        "100 per second always",
+        "No bursts at all"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Saved tokens allow a burst; refill sets the long-run rate."
+    },
+    {
+      "id": "rl-fixed",
+      "prompt": "What is the weakness of a fixed window?",
+      "options": [
+        "Double bursts at the boundary",
+        "It needs no shared counter",
+        "It cannot return 429 errors",
+        "It only works for IP addresses"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Two full windows can meet within a few seconds."
+    },
+    {
+      "id": "rl-instances",
+      "prompt": "Eight gateways each allow 100/min with local counters. What can a client get?",
+      "options": [
+        "Up to 800 per minute",
+        "Exactly 100 per minute",
+        "Up to 12 per minute",
+        "Nothing, it is blocked"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each instance counts separately, multiplying the limit."
+    },
+    {
+      "id": "rl-retry",
+      "prompt": "What is the right client behaviour after a 429?",
+      "options": [
+        "Wait, then retry with backoff",
+        "Retry instantly in a loop",
+        "Switch to another API key",
+        "Report it as a server crash"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Backoff with jitter respects the limit and avoids retry storms."
+    }
+  ],
+  "assignment": {
+    "task": "Add and test a rate limit on a small API.",
+    "steps": [
+      "Put NGINX or a gateway in front of a small API and set a per-key limit.",
+      "Write a load script that sends above the limit and count 200s and 429s.",
+      "Run two gateway instances and show the limit doubling with local counters; fix it with a Redis counter.",
+      "Add a client with Retry-After support and exponential backoff, and show it completes without errors.",
+      "Document the limits and headers as you would in public API docs."
+    ],
+    "doneWhen": [
+      "Your script shows 429s above the limit, with Retry-After.",
+      "The limit holds across two instances."
+    ]
+  },
+  "summary": [
+    "Rate limits protect backends and share capacity fairly.",
+    "Token buckets allow bursts; fixed windows allow double bursts at boundaries.",
+    "Return 429 with Retry-After; share counters across instances.",
+    "Clients back off with jitter instead of retrying in loops."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The bucket starts full and the client sends at an exact steady rate for 10 seconds.",
+      "reality": "Real traffic is bursty and spread across many clients; limits interact with timeouts, queues and autoscaling."
+    },
+    {
+      "simplified": "A sliding window and token bucket never exceed the limit.",
+      "reality": "Approximate sliding windows can exceed slightly, and token buckets allow a burst equal to their size by design."
+    }
+  ],
+  "references": [
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "title": "NGINX: Rate limiting",
+      "url": "https://blog.nginx.org/blog/rate-limiting-nginx"
+    },
+    {
+      "title": "IETF draft: RateLimit header fields for HTTP",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/"
+    }
+  ],
+  "strings": {
+    "exp.rate": "Refill rate",
+    "exp.rate.unit": "/s",
+    "exp.burst": "Bucket size (burst)",
+    "exp.demand": "Client demand",
+    "exp.demand.unit": "/s",
+    "exp.status.allowed": "All requests allowed: demand fits within the limit.",
+    "exp.status.throttled": "Throttled: excess requests get 429 Too Many Requests, and the backend stays safe.",
+    "exp.status.backendOverloaded": "The limit is too generous: bursts above what the backend can take get through.",
+    "exp.m.allowed": "Requests allowed in 10 s",
+    "exp.m.rejected": "Requests rejected (429)",
+    "exp.m.peak": "Peak requests per second to the backend",
+    "break.algo": "Algorithm",
+    "break.algo.fixed": "Fixed window",
+    "break.algo.sliding": "Sliding window",
+    "break.algo.bucket": "Token bucket",
+    "break.limit": "Limit",
+    "break.limit.unit": "/min",
+    "break.status.smooth": "Smooth: no more than the limit in any 60-second span.",
+    "break.status.edgeBurst": "A burst at the window boundary goes above 100 requests a minute.",
+    "break.status.doubleBurst": "Double burst: twice the limit in a few seconds around the window boundary.",
+    "break.m.burst": "Most requests in any 60 s span",
+    "node.client": "Client",
+    "note.client": "a script in a loop",
+    "node.gw": "Gateway A",
+    "note.gw": "rate limiter",
+    "node.gw2": "Gateway B",
+    "note.gw2": "rate limiter",
+    "node.redis": "Redis",
+    "note.redis": "shared counters",
+    "step.take": "Each request takes a token from the client's bucket. The bucket refills at 50 tokens a second and holds up to 100.",
+    "why.take": "Steady traffic passes to the backend; short bursts use saved tokens.",
+    "n.take.gw": "87 tokens left",
+    "p.take.0": "GET /search",
+    "step.shared": "Requests are spread over two gateway instances. Both keep the client's count in Redis, so they agree on how many tokens are left.",
+    "why.shared": "Per-instance counters would give the client twice its limit.",
+    "n.shared.redis": "key:abc = 49",
+    "p.shared.0": "atomic decrement",
+    "p.shared.1": "atomic decrement",
+    "step.reject": "The client sends faster than the refill rate. When the bucket is empty, the gateway answers 429 with a Retry-After header.",
+    "why.reject": "The backend never sees the excess, so other clients stay fast.",
+    "n.reject.gw2": "0 tokens",
+    "p.reject.0": "429 Retry-After: 2",
+    "step.backoff": "A well-behaved client waits, then retries with exponential backoff and jitter instead of hammering.",
+    "why.backoff": "Immediate retries turn throttling into a self-made denial of service.",
+    "n.backoff.client": "wait 2 s, 4 s...",
+    "b.node.crowd": "Visitors",
+    "b.note.crowd": "arriving in a rush",
+    "b.node.machine": "Ticket machine",
+    "b.note.machine": "tickets refill slowly",
+    "b.node.queue": "Come back later",
+    "b.note.queue": "a time slot",
+    "b.node.hall": "Exhibition hall",
+    "b.note.hall": "only so much room",
+    "b.step.s0": "Each visitor needs a ticket from the machine. It adds a few tickets every minute and can hold a small stack.",
+    "b.why.s0": "A steady flow gets in; a small rush uses the stack.",
+    "b.n.s0.machine": "tickets ready",
+    "b.step.s1": "When a coach party arrives, the stack runs out and later visitors are given a time to come back.",
+    "b.why.s1": "Saying \"not now, try later\" protects the hall.",
+    "b.n.s1.queue": "come back at 2:10",
+    "b.step.s2": "The hall stays comfortable because people are let in no faster than it can hold.",
+    "b.why.s2": "The limit protects everyone inside.",
+    "b.n.s2.hall": "comfortable",
+    "b.step.s3": "Visitors who push and keep asking every second do not get in faster; they just crowd the entrance.",
+    "b.why.s3": "Clients should wait before trying again.",
+    "b.n.s3.crowd": "wait, then retry",
+    "b.intro": "A ticket machine at a busy museum lets people in at a steady pace."
+  }
+}

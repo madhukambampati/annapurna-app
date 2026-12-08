@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **63**. Planned lessons (not built, shown as "Planned" on the site): **33**. Labs: **6** published, **0** planned.
+Published lessons: **67**. Planned lessons (not built, shown as "Planned" on the site): **29**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -92,8 +92,10 @@ How large systems stay fast and available: scaling, caching, replication and gra
 Published:
 
 - [How does load balancing work?](/learn/system-design/load-balancing) — beginner, 25 min
-
-Planned: Caching and CDNs (intermediate); Replication and consistency (advanced); Rate limiting (intermediate); Message queues and event-driven design (intermediate).
+- [Caching and CDNs](/learn/system-design/caching-and-cdns) — intermediate, 25 min
+- [Replication and consistency](/learn/system-design/replication-and-consistency) — advanced, 30 min
+- [Rate limiting](/learn/system-design/rate-limiting) — intermediate, 25 min
+- [Message queues and event-driven design](/learn/system-design/message-queues-and-event-driven-design) — intermediate, 25 min
 
 ## DevOps, containers & cloud
 

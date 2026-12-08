@@ -436,6 +436,30 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
 - [GraphQL DataLoader (GitHub)](https://github.com/graphql/dataloader)
 
+### Caching and CDNs (reviewed 2026-12-08)
+
+- [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)
+- [Redis: Client-side caching and patterns](https://redis.io/docs/latest/develop/clients/client-side-caching/)
+- [AWS: Caching best practices](https://aws.amazon.com/caching/best-practices/)
+
+### Replication and consistency (reviewed 2026-12-08)
+
+- [PostgreSQL: High availability, load balancing and replication](https://www.postgresql.org/docs/current/high-availability.html)
+- [Apache Cassandra: Consistency levels](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html)
+- [Jepsen: Consistency models](https://jepsen.io/consistency)
+
+### Rate limiting (reviewed 2026-12-08)
+
+- [MDN: 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)
+- [NGINX: Rate limiting](https://blog.nginx.org/blog/rate-limiting-nginx)
+- [IETF draft: RateLimit header fields for HTTP](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)
+
+### Message queues and event-driven design (reviewed 2026-12-08)
+
+- [RabbitMQ: Reliability guide](https://www.rabbitmq.com/docs/reliability)
+- [Amazon SQS: Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+- [microservices.io: Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)
+
 ## Comparisons
 
 ### Containers vs virtual machines

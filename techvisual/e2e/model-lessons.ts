@@ -113,6 +113,22 @@ import * as restGraphqlGrpc from '../src/lessons/rest-graphql-grpc/sim';
 import { beginner as restGraphqlGrpcBeginner } from '../src/lessons/rest-graphql-grpc/beginner';
 import { diagram as restGraphqlGrpcDiagram } from '../src/lessons/rest-graphql-grpc/diagram';
 import restGraphqlGrpcEn from '../content/rest-graphql-grpc/en.json' with { type: 'json' };
+import * as cachingCdns from '../src/lessons/caching-cdns/sim';
+import { beginner as cachingCdnsBeginner } from '../src/lessons/caching-cdns/beginner';
+import { diagram as cachingCdnsDiagram } from '../src/lessons/caching-cdns/diagram';
+import cachingCdnsEn from '../content/caching-cdns/en.json' with { type: 'json' };
+import * as replicationConsistency from '../src/lessons/replication-consistency/sim';
+import { beginner as replicationConsistencyBeginner } from '../src/lessons/replication-consistency/beginner';
+import { diagram as replicationConsistencyDiagram } from '../src/lessons/replication-consistency/diagram';
+import replicationConsistencyEn from '../content/replication-consistency/en.json' with { type: 'json' };
+import * as rateLimiting from '../src/lessons/rate-limiting/sim';
+import { beginner as rateLimitingBeginner } from '../src/lessons/rate-limiting/beginner';
+import { diagram as rateLimitingDiagram } from '../src/lessons/rate-limiting/diagram';
+import rateLimitingEn from '../content/rate-limiting/en.json' with { type: 'json' };
+import * as messageQueues from '../src/lessons/message-queues/sim';
+import { beginner as messageQueuesBeginner } from '../src/lessons/message-queues/beginner';
+import { diagram as messageQueuesDiagram } from '../src/lessons/message-queues/diagram';
+import messageQueuesEn from '../content/message-queues/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -266,4 +282,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'testing-llm-rag', content: testingLlmRagEn, diagram: testingLlmRagDiagram, beginner: testingLlmRagBeginner, panels: [testingLlmRag.EXPERIMENT, testingLlmRag.BREAK_IT] },
   { id: 'api-auth', content: apiAuthEn, diagram: apiAuthDiagram, beginner: apiAuthBeginner, panels: [apiAuth.EXPERIMENT, apiAuth.BREAK_IT] },
   { id: 'rest-graphql-grpc', content: restGraphqlGrpcEn, diagram: restGraphqlGrpcDiagram, beginner: restGraphqlGrpcBeginner, panels: [restGraphqlGrpc.EXPERIMENT, restGraphqlGrpc.BREAK_IT] },
+  { id: 'caching-cdns', content: cachingCdnsEn, diagram: cachingCdnsDiagram, beginner: cachingCdnsBeginner, panels: [cachingCdns.EXPERIMENT, cachingCdns.BREAK_IT] },
+  { id: 'replication-consistency', content: replicationConsistencyEn, diagram: replicationConsistencyDiagram, beginner: replicationConsistencyBeginner, panels: [replicationConsistency.EXPERIMENT, replicationConsistency.BREAK_IT] },
+  { id: 'rate-limiting', content: rateLimitingEn, diagram: rateLimitingDiagram, beginner: rateLimitingBeginner, panels: [rateLimiting.EXPERIMENT, rateLimiting.BREAK_IT] },
+  { id: 'message-queues', content: messageQueuesEn, diagram: messageQueuesDiagram, beginner: messageQueuesBeginner, panels: [messageQueues.EXPERIMENT, messageQueues.BREAK_IT] },
 ];

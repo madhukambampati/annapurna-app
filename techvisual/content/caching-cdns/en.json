@@ -1,0 +1,321 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Caching and CDNs",
+  "metaDescription": "How caches and CDNs cut latency and database load: hit ratio, TTLs, cache-aside, invalidation, Cache-Control headers and how to prevent a cache stampede.",
+  "objectives": [
+    "Explain cache hits, misses, hit ratio and TTL.",
+    "Describe cache-aside, write-through and CDN edge caching.",
+    "Choose TTLs and invalidation that balance freshness and load.",
+    "Recognise and prevent a cache stampede."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A product page reads the same rows from the database thousands of times a second. The database CPU is at 95% and pages take over a second, while the data changes only a few times a day.",
+      "The team adds a cache. Pages become fast, until a price change shows the old price for an hour, and every few minutes, when a popular key expires, the database spikes again."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Keep the forms you use every day in your desk drawer instead of walking to the storeroom each time. A shelf near each team holds popular items so most people never make the walk. That is a cache and a CDN.",
+      "The catch: when the form changes, old copies in drawers and on shelves must be thrown away, or people keep using the wrong version."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A cache stores a copy of data in a faster place: memory (Redis, Memcached, an in-process map), a CDN edge near users, or the browser. A read that finds the data is a hit; one that does not is a miss and goes to the source. The hit ratio (hits divided by reads) decides how much load and latency the cache removes.",
+      "Cache-aside is the most common pattern: the app reads the cache, and on a miss reads the database and writes the value to the cache with a TTL. Write-through writes to the cache and database together; write-behind writes to the cache and flushes later (faster, but risks data loss). Eviction policies such as LRU remove old keys when memory is full.",
+      "Freshness is the hard part. A TTL bounds how stale data can be; explicit invalidation (deleting or updating the key when data changes) keeps it accurate. Short TTLs mean more misses; long TTLs mean more stale reads. Cache only what tolerates some staleness, and never cache per-user private data under a shared key.",
+      "CDNs cache HTTP responses at edges close to users. The origin controls them with headers: Cache-Control: max-age, s-maxage for shared caches, no-store for private data, ETag for revalidation and stale-while-revalidate. Versioned file names (app.3f2a.js) allow very long TTLs because a new version is a new URL.",
+      "A cache stampede (thundering herd) happens when a hot key expires and many requests miss at once, all rebuilding the same value. Prevent it with a lock or request coalescing so one request rebuilds, early or background refresh, TTL jitter so keys do not expire together, and serving stale data while revalidating."
+    ]
+  },
+  "experiment": {
+    "intro": "An API serves 5,000 reads per second. Choose how much of the data fits in the cache and the TTL, and watch hit ratio, latency, database load and staleness."
+  },
+  "breakIt": {
+    "intro": "A hot product key expires while 2,000 requests per second read it. Choose how long the rebuild takes and whether only one request is allowed to rebuild it."
+  },
+  "config": {
+    "intro": "Cache-aside in code, and cache headers for a CDN.",
+    "examples": [
+      {
+        "title": "Cache-aside with Redis (Python)",
+        "language": "python",
+        "explanation": "Read the cache first; on a miss load from the database and store with a TTL plus jitter. Delete the key when the product changes.",
+        "code": "import json, random\n\ndef get_product(pid):\n    key = f'product:{pid}'\n    cached = redis.get(key)\n    if cached:\n        return json.loads(cached)\n    row = db.fetch_product(pid)\n    redis.set(key, json.dumps(row), ex=300 + random.randint(0, 60))  # TTL with jitter\n    return row\n\ndef update_price(pid, price):\n    db.update_price(pid, price)\n    redis.delete(f'product:{pid}')  # invalidate"
+      },
+      {
+        "title": "Cache-Control headers",
+        "language": "http",
+        "explanation": "Versioned assets can be cached for a year; HTML revalidates; private responses are never stored by shared caches.",
+        "code": "# /assets/app.3f2a.js\nCache-Control: public, max-age=31536000, immutable\n\n# /products/42 (HTML)\nCache-Control: public, max-age=60, stale-while-revalidate=300\nETag: \"v42-7\"\n\n# /account (private)\nCache-Control: private, no-store"
+      },
+      {
+        "title": "Stampede protection with a short lock",
+        "language": "python",
+        "explanation": "Only the request that wins the lock rebuilds; the others wait briefly and read the new value.",
+        "code": "def get_hot(key, load):\n    v = redis.get(key)\n    if v: return v\n    if redis.set(key + ':lock', '1', nx=True, ex=10):\n        v = load()\n        redis.set(key, v, ex=300)\n        redis.delete(key + ':lock')\n        return v\n    time.sleep(0.05)\n    return redis.get(key) or load()"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Caching without a plan for invalidation.",
+      "fix": "Decide per key: a TTL that the business accepts, plus deletion or update when the source changes."
+    },
+    {
+      "mistake": "Caching personalised responses under a shared key or public header.",
+      "fix": "Use private or no-store for user data and include the user in keys for per-user caches."
+    },
+    {
+      "mistake": "Setting the same TTL for millions of keys created together.",
+      "fix": "Add random jitter so expiries are spread out."
+    },
+    {
+      "mistake": "Treating the cache as the source of truth.",
+      "fix": "The database remains authoritative; the app must work, slower, when the cache is empty or down."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users see old prices after an update.",
+      "cause": "No invalidation, or a CDN or browser still holds the old response.",
+      "check": "Inspect the cache key TTL (redis TTL key) and response headers (Age, Cache-Control).",
+      "fix": "Delete the key on write, purge the CDN path, and shorten max-age for that page."
+    },
+    {
+      "symptom": "Database load spikes every few minutes.",
+      "cause": "Hot keys expire together and cause a stampede.",
+      "check": "Correlate spikes with key expiry times and miss counts.",
+      "fix": "Add TTL jitter, a rebuild lock or background refresh."
+    },
+    {
+      "symptom": "The hit ratio is low despite a large cache.",
+      "cause": "Keys include values that vary per request (timestamps, query order) or TTLs are too short.",
+      "check": "Sample cache keys and their TTLs; look at miss reasons.",
+      "fix": "Normalise keys and lengthen TTLs for data that tolerates it."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers add caches to services; platform and SRE teams run Redis clusters and CDNs and watch hit ratios, memory and eviction. Front-end engineers set asset versioning and cache headers.",
+      "QA engineers test freshness after updates, behaviour when the cache is empty or unavailable, and that private data is never served from a shared cache. Performance tests should include cold-cache runs."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is cache-aside?",
+      "answer": "The application reads the cache; on a miss it reads the database, writes the value to the cache with a TTL and returns it. Writes update the database and invalidate the key."
+    },
+    {
+      "question": "How do you keep cached data fresh?",
+      "answer": "A TTL bounds staleness; explicit invalidation on write keeps it accurate; versioned keys or URLs avoid invalidation for immutable data."
+    },
+    {
+      "question": "What is a cache stampede and how do you prevent it?",
+      "answer": "Many requests miss the same hot key at once and all rebuild it, overloading the source. Use locks or request coalescing, background refresh, TTL jitter and stale-while-revalidate."
+    },
+    {
+      "question": "What does a CDN do?",
+      "answer": "It caches responses at edge locations near users, reducing latency and origin load, controlled by Cache-Control headers and purges."
+    },
+    {
+      "question": "What should not be cached?",
+      "answer": "Private per-user data in shared caches, data that must be strictly current (balances, stock reservations) unless invalidation is exact, and anything where staleness causes harm."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "cache-hit",
+      "prompt": "What is the hit ratio?",
+      "options": [
+        "Hits divided by all reads",
+        "Misses divided by all writes",
+        "Keys divided by memory",
+        "TTL divided by load"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It measures the share of reads the cache answers."
+    },
+    {
+      "id": "cache-ttl",
+      "prompt": "What happens when you make TTLs much longer?",
+      "options": [
+        "More hits and more stale reads",
+        "Fewer hits and fresher data",
+        "No change in hits or freshness",
+        "The cache stops evicting keys"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Values live longer, so more reads hit, but they can be older."
+    },
+    {
+      "id": "cache-private",
+      "prompt": "Which header suits a personal account page?",
+      "options": [
+        "Cache-Control: private, no-store",
+        "Cache-Control: public, max-age=86400",
+        "Cache-Control: immutable",
+        "Cache-Control: s-maxage=600"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Shared caches must never store one user's private page."
+    },
+    {
+      "id": "cache-stampede",
+      "prompt": "A hot key expires and the database spikes. What helps most?",
+      "options": [
+        "Letting one request rebuild it",
+        "Making the TTL exactly equal",
+        "Adding more database indexes",
+        "Disabling the cache entirely"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A lock or request coalescing stops thousands of duplicate rebuilds."
+    },
+    {
+      "id": "cache-version",
+      "prompt": "Why can app.3f2a.js be cached for a year?",
+      "options": [
+        "A new version gets a new URL",
+        "Browsers ignore JavaScript TTLs",
+        "CDNs never cache JavaScript files",
+        "The file is encrypted at the edge"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Content-hashed names make old and new versions distinct URLs."
+    }
+  ],
+  "assignment": {
+    "task": "Add cache-aside to a small API and measure it.",
+    "steps": [
+      "Run Redis locally with Docker and a small API that reads products from a database.",
+      "Load-test the read endpoint and record latency and database queries per second.",
+      "Add cache-aside with a TTL and jitter; repeat the load test and record the hit ratio.",
+      "Add invalidation on update and write a test that the new price appears immediately.",
+      "Expire a hot key under load with and without a lock, and compare database queries."
+    ],
+    "doneWhen": [
+      "You have before and after numbers for latency and database load.",
+      "A test proves updates are visible immediately after invalidation."
+    ]
+  },
+  "summary": [
+    "A cache keeps copies in a faster place; hit ratio decides its value.",
+    "TTLs bound staleness; invalidation keeps data accurate.",
+    "CDNs cache at the edge, controlled by Cache-Control headers.",
+    "Prevent stampedes with locks, jitter and background refresh."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Hit ratio is a simple function of cache size and TTL, and every miss costs 40 ms.",
+      "reality": "Hit ratio depends on the access pattern (a few hot keys dominate), eviction policy and key design; database latency varies with load."
+    },
+    {
+      "simplified": "Every request during a rebuild queries the database once.",
+      "reality": "Clients retry, connection pools fill and timeouts cascade, so real stampedes can be worse."
+    }
+  ],
+  "references": [
+    {
+      "title": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "title": "Redis: Client-side caching and patterns",
+      "url": "https://redis.io/docs/latest/develop/clients/client-side-caching/"
+    },
+    {
+      "title": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    }
+  ],
+  "strings": {
+    "exp.size": "Cache size",
+    "exp.size.unit": "% of data",
+    "exp.ttl": "Time to live (TTL)",
+    "exp.ttl.unit": "s",
+    "exp.status.healthy": "Healthy: most reads are served from memory and data is fresh enough.",
+    "exp.status.dbOverloaded": "Database overloaded: too many reads miss the cache.",
+    "exp.status.tooStale": "Fast, but too many users see out-of-date data.",
+    "exp.m.hit": "Hit ratio (%)",
+    "exp.m.ms": "Average read latency (ms)",
+    "exp.m.db": "Database reads per second",
+    "exp.m.stale": "Reads that may be stale (%)",
+    "break.rebuild": "Time to rebuild the hot key",
+    "break.rebuild.unit": "ms",
+    "break.lock": "Only one request rebuilds (lock or request coalescing)",
+    "break.status.protected": "Protected: one request rebuilds the value; the others wait or get the old value.",
+    "break.status.spike": "Spike: a burst of duplicate queries hits the database.",
+    "break.status.stampede": "Stampede: thousands of identical queries hit the database at once.",
+    "break.m.queries": "Database queries for the same key",
+    "node.user": "User",
+    "note.user": "Mumbai",
+    "node.cdn": "CDN edge",
+    "note.cdn": "near the user",
+    "node.redis": "Redis cache",
+    "note.redis": "in memory",
+    "node.origin": "App + database",
+    "note.origin": "origin",
+    "step.cdnHit": "The user requests an image. The nearby CDN edge has a copy and returns it immediately.",
+    "why.cdnHit": "Static files cached at the edge avoid a long trip to the origin.",
+    "n.cdnHit.cdn": "HIT, 15 ms",
+    "p.cdnHit.0": "GET /logo.png",
+    "p.cdnHit.1": "200 from edge",
+    "step.cdnMiss": "For a file the edge does not have, it fetches from the origin once, stores it for its TTL and serves later users from the edge.",
+    "why.cdnMiss": "Cache-Control headers from the origin decide how long the edge keeps it.",
+    "n.cdnMiss.cdn": "MISS",
+    "n.cdnMiss.origin": "max-age=3600",
+    "p.cdnMiss.0": "fetch once",
+    "step.aside": "An API read checks Redis first (cache-aside). On a miss the app reads the database and writes the result to Redis with a TTL.",
+    "why.aside": "The next reads of that key take about 1 ms instead of a database query.",
+    "n.aside.redis": "MISS, then SET",
+    "n.aside.origin": "SELECT",
+    "p.aside.0": "GET product:42",
+    "p.aside.1": "load and store",
+    "step.invalidate": "When the product price changes, the app updates the database and deletes the cached key.",
+    "why.invalidate": "Without invalidation, readers see the old price until the TTL expires.",
+    "n.invalidate.redis": "DEL product:42",
+    "n.invalidate.origin": "UPDATE",
+    "p.invalidate.0": "invalidate",
+    "step.stampede": "If a hot key expires and thousands of requests miss at once, they all query the database: a cache stampede.",
+    "why.stampede": "A lock, request coalescing or early refresh lets one request rebuild the value.",
+    "n.stampede.origin": "overloaded",
+    "p.stampede.0": "1000 x SELECT",
+    "b.node.you": "You",
+    "b.note.you": "need a form",
+    "b.node.desk": "Your desk drawer",
+    "b.note.desk": "a few copies",
+    "b.node.shelf": "Office shelf nearby",
+    "b.note.shelf": "common items",
+    "b.node.store": "Storeroom",
+    "b.note.store": "everything, far away",
+    "b.step.s0": "You need a form. There is a copy in your desk drawer, so you take it at once.",
+    "b.why.s0": "That is a cache hit: fast, because the copy is close.",
+    "b.n.s0.desk": "found it",
+    "b.step.s1": "Another day the drawer is empty, so you walk to the storeroom and bring back a few extra copies.",
+    "b.why.s1": "That is a miss: slow the first time, fast afterwards.",
+    "b.n.s1.store": "long walk",
+    "b.step.s2": "A shared shelf near each team holds popular items, so most people never walk to the storeroom.",
+    "b.why.s2": "That is a CDN: copies placed near the people who need them.",
+    "b.n.s2.shelf": "nearby copy",
+    "b.step.s3": "When the form is updated, old copies must be thrown away or people fill in the wrong version.",
+    "b.why.s3": "Every cache must decide when copies expire or are replaced.",
+    "b.n.s3.shelf": "old version!",
+    "b.intro": "A cache is like keeping the things you use most on your desk instead of walking to the storeroom."
+  }
+}
