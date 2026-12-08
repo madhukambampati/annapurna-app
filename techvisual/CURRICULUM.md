@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **41**. Planned lessons (not built, shown as "Planned" on the site): **55**. Labs: **6** published, **0** planned.
+Published lessons: **44**. Planned lessons (not built, shown as "Planned" on the site): **52**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -38,8 +38,9 @@ Published:
 
 - [Linux filesystem and paths](/learn/linux/filesystem-and-paths) — beginner, 20 min
 - [Linux users, groups and permissions](/learn/linux/users-groups-and-permissions) — beginner, 25 min
-
-Planned: Processes and signals (beginner); Services and system logs (intermediate); CPU, memory and disk troubleshooting (intermediate).
+- [Linux processes and signals](/learn/linux/processes-and-signals) — beginner, 25 min
+- [Linux services and system logs](/learn/linux/services-and-system-logs) — intermediate, 25 min
+- [CPU, memory and disk troubleshooting](/learn/linux/cpu-memory-and-disk-troubleshooting) — intermediate, 30 min
 
 ### Git & source control (`/learn/git`)
 

@@ -1,0 +1,349 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Linux services and system logs",
+  "metaDescription": "How systemd starts, restarts and enables services, what Restart= and the start limit do, and how to find the right error fast with journalctl.",
+  "objectives": [
+    "Start, stop, restart, enable and check a service with systemctl, and read its status.",
+    "Choose a Restart= policy and explain why a service that crashes repeatedly ends up failed.",
+    "Find a service's errors with journalctl filters for unit, time and priority.",
+    "Make logs survive a reboot and know where to look when they do not."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Servers run long-lived programs: web servers, databases, agents, workers. Someone has to start them at boot, restart them when they crash, and record what they say. Doing that by hand with nohup and log files scattered around the disk does not scale and fails quietly at 3 a.m.",
+      "On most Linux distributions that someone is systemd, and its logs are in the journal. When a service is down, the questions are always the same: is it running, why did it stop, and what did it print before it died? systemctl and journalctl answer them in seconds, if you know which flags to use."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a factory with a night supervisor. The supervisor switches the machines on in the morning, and if one stops, switches it back on. If it keeps stopping straight away, the supervisor gives up and marks it broken rather than flipping the switch all night.",
+      "Every machine also writes into a shared logbook. To find out why one stopped, you do not read the whole book: you look up that machine, last night, and the lines marked as errors."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "systemd is the first process on most Linux systems (PID 1). It starts everything else and manages units; a service unit is a file such as /etc/systemd/system/app.service that says what command to run (ExecStart), as which user, and what to do when it stops. systemctl start, stop and restart act now; systemctl enable makes the service start at every boot. systemctl status app shows whether it is active (running), inactive (dead) or failed, its main PID, recent log lines and the last exit code.",
+      "Restart= decides what happens when the process exits. no never restarts; on-failure restarts after a non-zero exit, a signal or a timeout; always restarts even after a clean exit, which suits servers but turns a one-off job into an endless loop. To stop a broken service from restarting forever, systemd limits starts: by default more than 5 starts within 10 seconds gives \"start request repeated too quickly\" and the unit stays failed until you fix it and run systemctl reset-failed or restart it.",
+      "Anything a service writes to stdout or stderr goes to the journal, with the unit name, time, PID and priority attached. journalctl alone shows everything, which on a busy server is tens of thousands of lines. Narrow it: -u app for one unit, --since \"10 min ago\" or --since today for a time window, -p err for errors and worse, -b for this boot or -b -1 for the previous one, -f to follow new lines, and -n 50 for the last 50.",
+      "By default on some distributions the journal is volatile: it lives in memory under /run/log/journal and is lost at reboot, which is exactly when you most want to know what happened. Create /var/log/journal (or set Storage=persistent in journald.conf) to keep it on disk, and set a size limit. Many teams also ship logs to a central system so they survive the server entirely."
+    ]
+  },
+  "experiment": {
+    "intro": "app.service runs under systemd. Choose how the app behaves and the Restart= policy in its unit file, and see what state systemd leaves it in."
+  },
+  "breakIt": {
+    "intro": "app crashed last night. Choose the journalctl command you use to find the error, and whether the server has rebooted since and whether the journal is stored on disk."
+  },
+  "config": {
+    "intro": "A minimal service unit, and the commands you use with it.",
+    "examples": [
+      {
+        "title": "A service unit with sensible restarts",
+        "language": "ini",
+        "code": "# /etc/systemd/system/app.service\n[Unit]\nDescription=Orders API\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nUser=app\nExecStart=/opt/app/bin/server --port 8080\nRestart=on-failure\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target",
+        "explanation": "Run as a dedicated user, restart only on failure with a short pause, and start at boot once enabled. After editing a unit, run systemctl daemon-reload."
+      },
+      {
+        "title": "Everyday systemctl and journalctl",
+        "language": "bash",
+        "code": "sudo systemctl daemon-reload\nsudo systemctl enable --now app     # start now and at every boot\nsystemctl status app                # active (running)? last exit code?\nsudo systemctl restart app\nsystemctl --failed                  # every failed unit\n\njournalctl -u app --since \"10 min ago\"\njournalctl -u app -p err -b -1      # errors from the previous boot\njournalctl -u app -f                # follow live\nsudo mkdir -p /var/log/journal      # keep the journal across reboots",
+        "explanation": "Always filter by unit and time first; add -p err when you only want the failures."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Editing a unit file and restarting without daemon-reload.",
+      "fix": "systemd caches unit files; run systemctl daemon-reload after every change, or the old version keeps running."
+    },
+    {
+      "mistake": "Starting a service but forgetting to enable it.",
+      "fix": "start only lasts until reboot. Use systemctl enable --now so it also starts at boot."
+    },
+    {
+      "mistake": "Using Restart=always for a one-off job.",
+      "fix": "Use Type=oneshot with no restart, or a timer unit, for jobs that are meant to finish."
+    },
+    {
+      "mistake": "Scrolling through plain journalctl to find an error.",
+      "fix": "Filter with -u, --since and -p err, and use -b -1 for the boot before a crash."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "systemctl status shows failed and \"start request repeated too quickly\".",
+      "cause": "The service crashed more than 5 times in 10 seconds, so systemd stopped restarting it.",
+      "check": "journalctl -u app -n 50 shows the error it hits at start-up, often a bad config or missing file.",
+      "fix": "Fix the cause, then systemctl reset-failed app and systemctl start app."
+    },
+    {
+      "symptom": "The service is not running after a reboot.",
+      "cause": "It was started but never enabled, or it started before something it depends on was ready.",
+      "check": "systemctl is-enabled app; journalctl -u app -b for this boot's attempt.",
+      "fix": "systemctl enable app, and add After= and Wants= for the dependency."
+    },
+    {
+      "symptom": "journalctl shows nothing from before the reboot.",
+      "cause": "The journal is volatile and lived in memory.",
+      "check": "journalctl --list-boots lists only one boot; /var/log/journal does not exist.",
+      "fix": "Create /var/log/journal or set Storage=persistent, and ship logs to a central system."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "On virtual machines and bare-metal servers, almost every long-running program is a systemd service: nginx, PostgreSQL, monitoring agents, CI runners. On-call engineers start most investigations with systemctl status and journalctl -u, and runbooks list the exact filters to use.",
+      "QA engineers and SDETs meet systemd on test environments and self-hosted CI runners, and read journals to tell an application bug apart from an environment problem such as a service that never came back after a reboot."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between systemctl start and systemctl enable?",
+      "answer": "start runs the service now. enable makes it start automatically at boot. enable --now does both."
+    },
+    {
+      "question": "What does Restart=on-failure do?",
+      "answer": "systemd restarts the service when it exits with a non-zero code, is killed by a signal or times out, but not after a clean exit with status 0."
+    },
+    {
+      "question": "Why might systemd stop restarting a crashing service?",
+      "answer": "The start rate limit: by default more than 5 starts in 10 seconds marks the unit failed, so a broken service does not restart in a tight loop forever."
+    },
+    {
+      "question": "How do you find the errors a service logged in the last hour?",
+      "answer": "journalctl -u app --since \"1 hour ago\" -p err, filtering by unit, time and priority."
+    },
+    {
+      "question": "Why can logs from before a reboot be missing?",
+      "answer": "If the journal is volatile it is kept in memory under /run and lost at reboot; making it persistent stores it in /var/log/journal."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "svc-enable",
+      "prompt": "You ran systemctl start app. After a reboot, app is not running. What was missing?",
+      "options": [
+        "systemctl enable app",
+        "systemctl status app",
+        "journalctl -u app",
+        "chmod +x app"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "start runs it now; enable makes it start at boot."
+    },
+    {
+      "id": "svc-onfailure",
+      "prompt": "With Restart=on-failure, when does systemd restart the service?",
+      "options": [
+        "After every exit, even status 0",
+        "Never, only at boot",
+        "After a non-zero exit or a signal",
+        "Only when you run restart"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A clean exit (status 0) is not a failure, so it is not restarted."
+    },
+    {
+      "id": "svc-limit",
+      "prompt": "A service with Restart=always exits 1 the moment it starts, every time. What happens?",
+      "options": [
+        "It keeps restarting forever",
+        "It hits the start limit and stays failed",
+        "systemd reboots the whole server",
+        "It is restarted as root instead"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "More than 5 starts in 10 seconds trips the start limit and the unit is left failed."
+    },
+    {
+      "id": "svc-journal",
+      "prompt": "Which command shows only app's errors from the previous boot?",
+      "options": [
+        "journalctl --since today",
+        "journalctl -f -n 100",
+        "journalctl -u app -p err -b -1",
+        "systemctl status app -l"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "-u filters the unit, -p err the priority, -b -1 the previous boot."
+    },
+    {
+      "id": "svc-reload",
+      "prompt": "You edited app.service. What must you run before restarting it?",
+      "options": [
+        "systemctl daemon-reload",
+        "systemctl enable",
+        "journalctl --vacuum",
+        "reboot"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "daemon-reload makes systemd read the changed unit file."
+    }
+  ],
+  "assignment": {
+    "task": "Run a small program as a systemd service and practise finding its failures.",
+    "steps": [
+      "Write a script that prints a line every few seconds, and a unit file that runs it with Restart=on-failure.",
+      "daemon-reload, enable --now, and check systemctl status and journalctl -u for its output.",
+      "Make the script exit 1 on start (for example, read a missing file) and watch the start limit trip.",
+      "Find the error with journalctl -u, --since and -p err, fix it and reset-failed.",
+      "Make the journal persistent, reboot, and find the previous boot's logs with -b -1."
+    ],
+    "doneWhen": [
+      "The service starts at boot and recovers from a single crash on its own.",
+      "You can show the start-limit failure and its cause from the journal."
+    ]
+  },
+  "summary": [
+    "systemd starts services, restarts them by policy, and enables them at boot.",
+    "Restart=on-failure suits servers; a service that keeps crashing hits the start limit and stays failed.",
+    "Services' stdout and stderr go to the journal; filter with -u, --since, -p err and -b.",
+    "Make the journal persistent so logs survive the reboot you are investigating."
+  ],
+  "simplifications": [
+    {
+      "simplified": "A service is one process with three restart policies.",
+      "reality": "Units have types (simple, notify, oneshot, forking), more Restart= values, dependencies, timers, sockets and resource limits."
+    },
+    {
+      "simplified": "All logs are in the journal.",
+      "reality": "Some programs write their own files under /var/log, and many systems also run rsyslog; check the service's documentation."
+    }
+  ],
+  "references": [
+    {
+      "title": "systemd.service(5)",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+    },
+    {
+      "title": "journalctl(1)",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html"
+    },
+    {
+      "title": "systemctl(1)",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+    },
+    {
+      "title": "journald.conf(5): Storage=",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html"
+    }
+  ],
+  "strings": {
+    "node.you": "You (shell)",
+    "node.systemd": "systemd (PID 1)",
+    "node.app": "app.service",
+    "node.journal": "Journal",
+    "state.failed": "failed",
+    "state.restarting": "restarting",
+    "note.you": "$",
+    "note.start": "systemctl start app",
+    "note.systemd": "manages units",
+    "note.inactive": "inactive (dead)",
+    "note.active": "active (running)",
+    "note.journal": "stdout, stderr, metadata",
+    "note.exit1": "exited, status 1",
+    "note.error": "ERROR cannot read config.yml",
+    "note.restarting": "Restart=on-failure",
+    "note.policy": "restart in 2 s",
+    "note.limit": "5 starts in 10 s",
+    "note.failed": "failed: start limit",
+    "note.journalctl": "journalctl -u app -p err",
+    "note.enable": "systemctl restart, enable",
+    "note.enabled": "enabled at boot",
+    "packet.start": "start app",
+    "packet.exec": "ExecStart",
+    "packet.stdout": "log lines",
+    "packet.error": "error line",
+    "packet.exit": "exit 1",
+    "packet.restart": "start again",
+    "packet.query": "-u app -p err",
+    "packet.errorLine": "2 lines",
+    "packet.restartCmd": "restart",
+    "step.start": "systemctl start app asks systemd to run the unit. systemd runs the ExecStart command as the configured user and tracks its PID: active (running).",
+    "step.logs": "Everything the app prints to stdout or stderr goes to the journal, tagged with the unit name, time and priority. No log files to manage.",
+    "step.crash": "Someone breaks config.yml. The app logs an error and exits with status 1. systemd notices immediately.",
+    "step.restart": "The unit says Restart=on-failure, so systemd waits RestartSec and starts it again. A one-off crash recovers on its own.",
+    "step.limit": "But this crash happens on every start. After 5 starts in 10 seconds, systemd gives up and marks the unit failed instead of looping forever.",
+    "step.journalctl": "journalctl -u app -p err --since \"10 min ago\" shows just this unit's errors: \"cannot read config.yml\", the cause, in two lines.",
+    "step.fix": "You fix the file and run systemctl restart app. systemctl enable makes sure it also starts at every boot.",
+    "why.start": "systemd, not you, owns the process.",
+    "why.logs": "The journal collects every service's output in one place.",
+    "why.crash": "systemd always knows when a service stops and with what status.",
+    "why.restart": "Automatic restarts handle temporary problems.",
+    "why.limit": "The start limit stops a broken service from restarting forever.",
+    "why.journalctl": "Filter by unit, time and priority instead of scrolling.",
+    "why.fix": "start is for now; enable is for every boot.",
+    "exp.behaviour": "The app",
+    "exp.behaviour.once": "crashes once (database not ready yet), then runs",
+    "exp.behaviour.always": "exits 1 on every start (broken config)",
+    "exp.behaviour.clean": "is a job that finishes and exits 0",
+    "exp.restart": "Restart= in the unit file",
+    "exp.restart.no": "no",
+    "exp.restart.on-failure": "on-failure",
+    "exp.restart.always": "always",
+    "exp.m.state": "systemctl status",
+    "exp.m.restarts": "Restarts by systemd",
+    "exp.state.active": "active (running)",
+    "exp.state.failed": "failed",
+    "exp.state.inactive": "inactive (dead), as expected",
+    "exp.state.loop": "restarting over and over",
+    "exp.status.recovered": "Recovered: systemd restarted the app after its one crash and it is running.",
+    "exp.status.noRestart": "Failed: Restart=no means systemd records the crash and leaves the service down until someone starts it.",
+    "exp.status.startLimit": "Failed with \"start request repeated too quickly\": every restart crashed, so systemd stopped after 5. Restarting cannot fix a broken config.",
+    "exp.status.cleanDone": "The job finished and exited 0, so systemd leaves it inactive. That is correct for a job.",
+    "exp.status.cleanLoop": "Restart=always restarts even after a clean exit, so the job runs again and again. Use no restart, Type=oneshot or a timer for jobs.",
+    "break.q": "Command you run",
+    "break.q.all": "journalctl",
+    "break.q.unit": "journalctl -u app",
+    "break.q.since": "journalctl -u app --since \"yesterday 23:00\"",
+    "break.q.err": "journalctl -u app -p err --since \"yesterday 23:00\"",
+    "break.rebooted": "The server has rebooted since the crash",
+    "break.persistent": "The journal is stored on disk (/var/log/journal)",
+    "break.m.lines": "Lines to read",
+    "break.m.found": "Crash error found",
+    "break.yes": "yes",
+    "break.no": "no",
+    "break.status.lost": "Nothing to find: the journal was in memory and the reboot wiped it. Make it persistent before the next incident.",
+    "break.status.noisy": "The error is in there somewhere, among thousands of lines from every service. Filter by unit and time.",
+    "break.status.ok": "A short list from the right unit and time window: the error is easy to spot.",
+    "break.status.precise": "Just the error lines, from the right unit and time. This is the fastest way to the cause.",
+    "b.intro": "A supervisor keeps the machines running, and every machine writes what happens into a logbook.",
+    "b.node.supervisor": "Supervisor",
+    "b.node.machine": "Machine",
+    "b.node.logbook": "Logbook",
+    "b.n1": "switches machines on",
+    "b.n2": "running",
+    "b.n3": "who, when, what",
+    "b.n4": "02:14 machine 3: out of paper",
+    "b.n5": "tried 5 times",
+    "b.n6": "reads machine 3, last night",
+    "b.s1": "stopped",
+    "b.p1": "switch on",
+    "b.p2": "all fine",
+    "b.p3": "problem!",
+    "b.p4": "switch on again",
+    "b.step.0": "Every morning the supervisor switches on the machines and keeps an eye on them.",
+    "b.step.1": "Each machine writes what it is doing into a shared logbook, with the time and its own name.",
+    "b.step.2": "In the night, machine 3 stops and writes why: out of paper.",
+    "b.step.3": "The supervisor switches it on again. If it stops straight away every time, after a few tries they mark it broken instead of trying all night.",
+    "b.step.4": "In the morning you look up machine 3, last night, problems only, and find the reason in seconds.",
+    "b.why.0": "The supervisor is systemd; the machine is a service.",
+    "b.why.1": "The logbook is the journal.",
+    "b.why.2": "A service that stops records an exit status and an error.",
+    "b.why.3": "Restart= and the start limit work like this.",
+    "b.why.4": "journalctl -u, --since and -p err are the filters."
+  }
+}

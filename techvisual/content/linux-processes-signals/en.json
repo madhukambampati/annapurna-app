@@ -1,0 +1,275 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "Linux processes and signals",
+  "metaDescription": "What a Linux process is, how to find one with ps and top, what SIGTERM, SIGINT, SIGKILL and SIGSTOP do, what exit codes 137 and 143 mean, and why containers need graceful shutdown.",
+  "objectives": [
+    "Find a running process and its PID, parent and state with ps, pgrep and top.",
+    "Explain what SIGTERM, SIGINT, SIGHUP, SIGKILL and SIGSTOP do, and which ones a program can handle.",
+    "Read an exit status, including 130, 137 and 143, and say what stopped the process.",
+    "Explain how docker stop and Kubernetes stop a container, and why a shell-form CMD can turn every stop into a kill."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Every program on a server runs as a process, and sooner or later one has to be stopped: a deploy replaces it, it hangs, or it eats all the CPU. Stop it the wrong way and it leaves half-written files, dropped requests and locked resources behind.",
+      "Linux stops and controls processes with signals. Engineers who reach for kill -9 first, or who do not know why their container always takes ten seconds to stop and exits with 137, cause many of the small outages that happen during routine deploys."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A manager can tell a worker \"please wrap up and go home\". A good worker saves their work, tidies the desk and leaves. The manager can also cut the power: the worker stops instantly, mid-sentence, and whatever was on the desk is left half done.",
+      "There is also \"pause right there\" and \"carry on\". Signals are these messages, and the operating system delivers them."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A process is a running program with its own process id (PID), a parent (PPID), a user, memory and open files. ps aux lists all processes, pgrep -a name finds them by name, and top or htop shows them live, sorted by CPU or memory. The STAT column shows the state: R running, S sleeping (waiting for something), T stopped, Z zombie (finished, but its parent has not collected its exit status yet).",
+      "A signal is a small numbered message sent to a process, with kill -SIGNAL PID or from the keyboard. SIGTERM (15) is the polite request to stop and is what kill sends by default. SIGINT (2) is what Ctrl+C sends. SIGHUP (1) originally meant the terminal hung up; many daemons treat it as \"reload your configuration\". A program can install a handler for these to clean up first: finish the current request, flush files, close connections, then exit.",
+      "Two signals cannot be caught, blocked or ignored. SIGKILL (9) ends the process immediately, with no cleanup at all. SIGSTOP (19) pauses it (Ctrl+Z sends the catchable SIGTSTP), and SIGCONT resumes it; fg and bg do this for shell jobs. When a process ends, its parent receives an exit status: 0 for success, 1 to 125 for the program's own errors, and 128 plus the signal number when a signal killed it, so 130 is Ctrl+C, 137 is SIGKILL and 143 is an unhandled SIGTERM.",
+      "Containers are stopped the same way. docker stop and Kubernetes send SIGTERM to the container's PID 1, wait a grace period (10 seconds for Docker, 30 for Kubernetes by default), then send SIGKILL. If the Dockerfile uses shell form, CMD node server.js, PID 1 is /bin/sh, which does not pass SIGTERM on to your app, so every stop waits out the grace period and ends in a kill. Use exec form, CMD [\"node\", \"server.js\"], handle SIGTERM in the app, and make sure shutdown fits within the grace period."
+    ]
+  },
+  "experiment": {
+    "intro": "A worker process is writing report.csv. Send it a signal, and choose whether the program has handlers for SIGTERM, SIGINT and SIGHUP. See what happens to the process, its exit code and the file."
+  },
+  "breakIt": {
+    "intro": "A web app runs in a container and needs some seconds to finish in-flight requests when it stops. Choose how long it needs, the grace period, whether the Dockerfile uses shell form and whether the app handles SIGTERM, then run docker stop."
+  },
+  "config": {
+    "intro": "Finding processes and sending signals.",
+    "examples": [
+      {
+        "title": "Find and stop a process politely",
+        "language": "bash",
+        "code": "ps aux | grep worker          # or: pgrep -a worker\n# asha  4182  0.5  1.2 ... S  10:02  0:03 python worker.py\nkill 4182                    # SIGTERM: please stop\nsleep 10; ps -p 4182         # still there?\nkill -9 4182                 # SIGKILL: last resort, no cleanup\n\nsleep 300 &                  # start a background job\nkill -STOP %1; jobs          # [1]+ Stopped\nkill -CONT %1                # running again\necho $?                      # exit status of the last command",
+        "explanation": "Always try SIGTERM first and give the process time. Use SIGKILL only when it does not respond."
+      },
+      {
+        "title": "Graceful shutdown in a container",
+        "language": "dockerfile",
+        "code": "# Shell form: /bin/sh is PID 1 and swallows SIGTERM\n# CMD node server.js\n\n# Exec form: node is PID 1 and receives SIGTERM\nCMD [\"node\", \"server.js\"]\n\n# server.js\n# process.on('SIGTERM', () => {\n#   server.close(() => process.exit(0));   // finish in-flight requests\n# });",
+        "explanation": "With exec form and a handler, docker stop finishes in seconds with exit 0 instead of waiting 10 seconds and ending with 137."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Using kill -9 as the first step.", "fix": "Send SIGTERM and wait; SIGKILL skips all cleanup and can leave corrupt files, stale locks and dropped requests." },
+    { "mistake": "Writing CMD in shell form in a Dockerfile.", "fix": "Use exec form, CMD [\"app\", \"arg\"], or exec in an entrypoint script, so the app is PID 1 and receives SIGTERM." },
+    { "mistake": "Ignoring exit codes such as 137 in CI or Kubernetes.", "fix": "137 means SIGKILL: often the out-of-memory killer or a grace period that ran out. Check dmesg and the pod's events." },
+    { "mistake": "Killing a zombie process.", "fix": "A zombie is already dead; its parent must collect it. Fix or restart the parent." }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "docker stop always takes exactly 10 seconds and the container exits with 137.",
+      "cause": "The app never received SIGTERM (shell form CMD) or ignores it, so Docker waited the grace period and sent SIGKILL.",
+      "check": "docker inspect the CMD and run ps inside the container to see what PID 1 is.",
+      "fix": "Use exec form, handle SIGTERM in the app, or run with an init such as docker run --init."
+    },
+    {
+      "symptom": "A process does not stop after kill PID.",
+      "cause": "It handles or ignores SIGTERM, is stuck in uninterruptible I/O (state D), or you lack permission.",
+      "check": "ps -o pid,stat,user,cmd -p PID; look for D state or a different owner.",
+      "fix": "Wait, check its logs, then kill -9 if needed; for D state fix the storage or network mount it is waiting on."
+    },
+    {
+      "symptom": "A test job in CI ends with exit code 137.",
+      "cause": "It was killed by SIGKILL, usually because it hit the memory limit or the job timeout.",
+      "check": "Look for \"Killed\" or OOM messages in the job log, dmesg or kubectl describe pod.",
+      "fix": "Lower memory use or raise the limit, and make sure the job finishes within its timeout."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Operations engineers use ps, top and kill daily, and every rolling deploy depends on graceful shutdown: old pods receive SIGTERM, stop accepting traffic, finish their requests and exit before the grace period ends. Teams that get this wrong see a burst of errors on every release.",
+      "QA engineers and SDETs meet signals in CI: test runners that leave browsers behind after Ctrl+C, jobs that end with 137 when they run out of memory, and flaky tests caused by a server that was killed mid-write during setup."
+    ]
+  },
+  "interview": [
+    { "question": "What is the difference between SIGTERM and SIGKILL?", "answer": "SIGTERM asks the process to stop and can be handled, so it can clean up first. SIGKILL ends it immediately and cannot be caught, blocked or ignored." },
+    { "question": "What does exit code 137 mean?", "answer": "128 + 9: the process was killed by SIGKILL, often by the out-of-memory killer or after a stop grace period ran out." },
+    { "question": "What is a zombie process?", "answer": "A process that has exited but whose parent has not yet read its exit status. It uses no CPU or memory beyond its process table entry; the parent must reap it." },
+    { "question": "How does Kubernetes stop a pod?", "answer": "It sends SIGTERM to each container's main process, waits terminationGracePeriodSeconds (30 by default), then sends SIGKILL to anything still running." },
+    { "question": "Why does the form of CMD in a Dockerfile matter for shutdown?", "answer": "In shell form, /bin/sh is PID 1 and does not forward SIGTERM, so the app never hears it and is killed after the grace period. Exec form makes the app PID 1." }
+  ],
+  "quiz": [
+    {
+      "id": "sig-default",
+      "prompt": "Which signal does kill PID send when you give no signal name?",
+      "options": ["SIGKILL", "SIGTERM", "SIGINT", "SIGSTOP"],
+      "correct": [1],
+      "explanation": "kill sends SIGTERM (15) by default, the polite request to stop."
+    },
+    {
+      "id": "sig-uncatchable",
+      "prompt": "Which signal can a program never catch or ignore?",
+      "options": ["SIGTERM", "SIGHUP", "SIGKILL", "SIGINT"],
+      "correct": [2],
+      "explanation": "SIGKILL (and SIGSTOP) cannot be caught, blocked or ignored."
+    },
+    {
+      "id": "sig-143",
+      "prompt": "A process with no SIGTERM handler receives SIGTERM. What is its exit status?",
+      "options": ["0", "1", "137", "143"],
+      "correct": [3],
+      "explanation": "128 + 15 = 143: it was terminated by signal 15."
+    },
+    {
+      "id": "sig-ctrlc",
+      "prompt": "What does Ctrl+C send to the foreground program?",
+      "options": ["SIGINT", "SIGKILL", "SIGHUP", "SIGCONT"],
+      "correct": [0],
+      "explanation": "Ctrl+C sends SIGINT (2); Ctrl+Z sends SIGTSTP, which pauses it."
+    },
+    {
+      "id": "sig-docker",
+      "prompt": "docker stop always takes 10 seconds and the container exits with 137. What is the most likely cause?",
+      "options": ["The image is too large", "The app never got SIGTERM", "The disk is full", "The port is not published"],
+      "correct": [1],
+      "explanation": "Docker waited the 10-second grace period and then sent SIGKILL, usually because a shell-form CMD swallowed SIGTERM."
+    }
+  ],
+  "assignment": {
+    "task": "Watch signals change a process's state and exit status.",
+    "steps": [
+      "Run sleep 300 in the background, find its PID with pgrep, and see its state in ps.",
+      "Pause it with kill -STOP, check that its state is T, then resume it with kill -CONT.",
+      "Stop it with kill (SIGTERM) and print the exit status with wait PID; echo $?.",
+      "Write a small script that traps SIGTERM and prints \"cleaning up\" before exiting; send it SIGTERM, then SIGKILL, and compare.",
+      "Build a tiny container with a shell-form CMD, time docker stop, then switch to exec form and time it again."
+    ],
+    "doneWhen": [
+      "You have seen exit statuses 143 and 137 and can explain each.",
+      "Your exec-form container stops in under a second with exit 0."
+    ]
+  },
+  "summary": [
+    "A process has a PID, a parent and a state; ps, pgrep and top show them.",
+    "SIGTERM, SIGINT and SIGHUP can be handled for cleanup; SIGKILL and SIGSTOP cannot.",
+    "Exit status 128 + N means signal N ended the process: 130 Ctrl+C, 137 SIGKILL, 143 SIGTERM.",
+    "Containers get SIGTERM, a grace period, then SIGKILL; use exec form and handle SIGTERM."
+  ],
+  "simplifications": [
+    { "simplified": "The program either handles all polite signals or none.", "reality": "Each signal has its own disposition (default, ignore or handler), set separately, and threads add more detail." },
+    { "simplified": "Signals are delivered instantly.", "reality": "A signal is marked pending and acted on when the process next runs; a process in uninterruptible sleep (state D) cannot act on it until the I/O finishes." }
+  ],
+  "references": [
+    { "title": "signal(7): overview of signals", "url": "https://man7.org/linux/man-pages/man7/signal.7.html" },
+    { "title": "ps(1) manual page", "url": "https://man7.org/linux/man-pages/man1/ps.1.html" },
+    { "title": "Docker docs: docker container stop", "url": "https://docs.docker.com/reference/cli/docker/container/stop/" },
+    { "title": "Kubernetes docs: Pod termination", "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" }
+  ],
+  "strings": {
+    "node.shell": "Your shell",
+    "node.kernel": "Kernel",
+    "node.proc": "worker (PID 4182)",
+    "node.file": "report.csv",
+    "state.stopped": "stopped",
+    "state.exited": "exited",
+    "state.partial": "half written",
+    "note.shell": "$",
+    "note.ps": "ps aux | grep worker",
+    "note.kill": "kill 4182",
+    "note.kernel": "delivers signals",
+    "note.running": "state S, PPID 1",
+    "note.writing": "being written",
+    "note.handler": "SIGTERM handler runs",
+    "note.complete": "complete",
+    "note.exit0": "exit status 0",
+    "note.status0": "$? = 0",
+    "note.exit137": "killed: 137",
+    "note.partial": "last rows missing",
+    "note.stopped": "state T",
+    "note.ctrlz": "Ctrl+Z",
+    "note.fg": "fg",
+    "packet.ps": "list processes",
+    "packet.term": "SIGTERM",
+    "packet.flush": "finish write",
+    "packet.exit": "exit 0",
+    "packet.kill": "SIGKILL",
+    "packet.stop": "SIGTSTP",
+    "packet.cont": "SIGCONT",
+    "step.ps": "ps aux lists processes. worker has PID 4182, runs as asha and is in state S, sleeping between writes to report.csv.",
+    "step.term": "kill 4182 asks the kernel to deliver SIGTERM, signal 15, the polite request to stop.",
+    "step.handler": "The program installed a SIGTERM handler. It finishes writing report.csv, closes it and releases its resources.",
+    "step.exit": "It exits with status 0. The kernel tells the parent, which collects the status; your shell sees $? = 0.",
+    "step.kill": "Had you sent kill -9, SIGKILL would end the process instantly with no handler: exit status 137 and a half-written file.",
+    "step.stop": "Ctrl+Z (or kill -STOP) pauses a process. It stays in memory in state T but uses no CPU.",
+    "step.cont": "fg (or kill -CONT) sends SIGCONT and the process carries on exactly where it stopped.",
+    "why.ps": "You need the PID before you can signal a process.",
+    "why.term": "Always ask politely first.",
+    "why.handler": "Handlers turn a stop into a clean shutdown.",
+    "why.exit": "Exit statuses tell you how a process ended.",
+    "why.kill": "SIGKILL cannot be handled, so nothing gets cleaned up.",
+    "why.stop": "Pausing is different from stopping for good.",
+    "why.cont": "A paused process loses nothing.",
+    "exp.sig": "Signal sent",
+    "exp.sig.TERM": "SIGTERM (15): kill PID",
+    "exp.sig.INT": "SIGINT (2): Ctrl+C",
+    "exp.sig.HUP": "SIGHUP (1): kill -HUP PID",
+    "exp.sig.KILL": "SIGKILL (9): kill -9 PID",
+    "exp.sig.STOP": "SIGSTOP (19): kill -STOP PID",
+    "exp.handles": "The program has handlers for SIGTERM, SIGINT and SIGHUP",
+    "exp.m.state": "Process afterwards",
+    "exp.m.exit": "Exit status",
+    "exp.m.cleanup": "Cleanup code ran",
+    "exp.m.file": "report.csv",
+    "exp.state.running": "running",
+    "exp.state.stopped": "stopped (paused)",
+    "exp.state.exited": "exited",
+    "exp.none": "none yet",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.file.complete": "complete",
+    "exp.file.partial": "half written",
+    "exp.file.writing": "still being written",
+    "exp.file.paused": "paused mid-write",
+    "exp.status.graceful": "Clean shutdown: the handler finished the write and the process exited with status 0.",
+    "exp.status.default": "No handler, so the default action ran: terminate at once. Exit status {code} (128 + signal) and the file is incomplete.",
+    "exp.status.kill": "SIGKILL ends the process immediately, handler or not. Exit status 137 and the file is left half written.",
+    "exp.status.reload": "The program treats SIGHUP as \"reload your configuration\" and keeps running.",
+    "exp.status.stop": "Paused: the process is still in memory in state T. Send SIGCONT (or use fg) to resume it.",
+    "break.need": "Time the app needs to finish requests",
+    "break.seconds": "s",
+    "break.grace": "Grace period",
+    "break.grace.10": "10 s (docker stop default)",
+    "break.grace.30": "30 s (Kubernetes default)",
+    "break.shell": "Dockerfile uses shell form: CMD node server.js",
+    "break.handles": "The app handles SIGTERM",
+    "break.m.term": "App received SIGTERM",
+    "break.m.seconds": "Seconds until it stopped",
+    "break.m.exit": "Exit code",
+    "break.m.requests": "In-flight requests",
+    "break.yes": "yes",
+    "break.no": "no",
+    "break.finished": "finished",
+    "break.dropped": "dropped",
+    "break.status.graceful": "Graceful: the app got SIGTERM, finished its requests and exited 0 before the grace period ended.",
+    "break.status.tooSlow": "The app started shutting down but needed longer than the {grace} s grace period, so it was killed with SIGKILL (137) mid-request.",
+    "break.status.noHandler": "The app got SIGTERM but has no handler, so it died instantly with 143 and dropped its in-flight requests.",
+    "break.status.notForwarded": "/bin/sh is PID 1 and never passed SIGTERM on. The app kept working until SIGKILL arrived after {grace} s: exit 137 and dropped requests. Use exec form.",
+    "b.intro": "Signals are short messages that tell a running program to stop, pause or carry on.",
+    "b.node.manager": "Manager",
+    "b.node.worker": "Worker",
+    "b.node.desk": "Desk",
+    "b.n1": "sends messages",
+    "b.n2": "busy",
+    "b.n3": "a report in progress",
+    "b.n4": "report finished and filed",
+    "b.n5": "report half done",
+    "b.s1": "gone home",
+    "b.s2": "paused",
+    "b.s3": "messy",
+    "b.p1": "please wrap up",
+    "b.p2": "power cut",
+    "b.p3": "pause",
+    "b.step.0": "A worker is busy writing a report at their desk.",
+    "b.step.1": "The manager says: please wrap up and go home. This is SIGTERM, the polite way to stop a program.",
+    "b.step.2": "A good worker finishes the report, files it and leaves. Nothing is lost.",
+    "b.step.3": "Cutting the power instead stops the worker instantly, and the report is left half done. This is kill -9, SIGKILL.",
+    "b.step.4": "The manager can also say \"pause\" and later \"carry on\". The worker waits without losing their place: SIGSTOP and SIGCONT.",
+    "b.why.0": "The worker is a process; the report is a file it is writing.",
+    "b.why.1": "kill sends SIGTERM unless you say otherwise.",
+    "b.why.2": "Programs can handle SIGTERM to clean up first.",
+    "b.why.3": "SIGKILL cannot be handled, so use it only as a last resort.",
+    "b.why.4": "Ctrl+Z pauses a program and fg resumes it."
+  }
+}

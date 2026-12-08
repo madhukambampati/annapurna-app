@@ -46,13 +46,10 @@ this branch after each round. Production deployment still needs the owner's go-a
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-41 (all with the full 20-part structure). The 33 listed in CURRICULUM.md
-before the QA rounds, plus eight lessons added for the audits:
-variables-types-memory, pods-deployments (QA TV-026, TV-027), and two
-lessons each for Linux, Git and SQL: linux-filesystem-paths,
-linux-users-permissions, git-commits-history, git-branches-merging,
-sql-tables-joins, sql-indexes-query-plans (QA TV-006). 55 more are planned (CURRICULUM.md). Technical
-review by a person: pending.
+44 (all with the full 20-part structure): the 33 built before the QA
+rounds plus lessons added since to fill the planned curriculum (QA TV-006,
+TV-026, TV-027). CURRICULUM.md lists them all. 52 more are planned
+(CURRICULUM.md). Technical review by a person: pending.
 
 ## Completed labs
 6: Kubernetes cluster, networking, Kafka, database, API testing, AI evaluation. None planned.
@@ -86,10 +83,10 @@ checklists for learners; TechVisual does not grade submissions.
   re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
-- 55 planned lessons (CURRICULUM.md). Next candidates: Linux processes and
-  signals; Git merge conflicts and pull request workflows; SQL transactions
-  and ACID; control flow and functions; testing LLM and RAG
-  applications; authentication (API keys, OAuth, JWT).
+- 52 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
+  databases, programming, networking, testing and APIs, system design,
+  Docker and Kubernetes, cloud, IaC and CI/CD, Kafka, data engineering, AI
+  and security.
 - Lighthouse pass on new page types; manual screen-reader pass.
 
 ## Known defects

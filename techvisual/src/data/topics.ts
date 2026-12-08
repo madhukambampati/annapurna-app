@@ -52,7 +52,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Linux',
     domain: 'foundations',
     summary: 'The operating system behind most servers and containers: files, permissions, processes, services and logs.',
-    planned: [p('Processes and signals'), p('Services and system logs', 'intermediate'), p('CPU, memory and disk troubleshooting', 'intermediate')],
+    planned: [],
   },
   {
     id: 'git',

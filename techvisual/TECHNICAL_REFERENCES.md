@@ -282,6 +282,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Terraform docs: S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
 - [Terraform docs: Import](https://developer.hashicorp.com/terraform/language/import)
 
+### Linux processes and signals (reviewed 2026-12-08)
+
+- [signal(7): overview of signals](https://man7.org/linux/man-pages/man7/signal.7.html)
+- [ps(1) manual page](https://man7.org/linux/man-pages/man1/ps.1.html)
+- [Docker docs: docker container stop](https://docs.docker.com/reference/cli/docker/container/stop/)
+- [Kubernetes docs: Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
+
+### Linux services and system logs (reviewed 2026-12-08)
+
+- [systemd.service(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
+- [journalctl(1)](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)
+- [systemctl(1)](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+- [journald.conf(5): Storage=](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html)
+
+### CPU, memory and disk troubleshooting (reviewed 2026-12-08)
+
+- [Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds](https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55)
+- [free(1) manual page](https://man7.org/linux/man-pages/man1/free.1.html)
+- [proc(5): /proc/loadavg and /proc/meminfo](https://man7.org/linux/man-pages/man5/proc.5.html)
+- [Brendan Gregg: The USE Method](https://www.brendangregg.com/usemethod.html)
+
 ## Comparisons
 
 ### Containers vs virtual machines

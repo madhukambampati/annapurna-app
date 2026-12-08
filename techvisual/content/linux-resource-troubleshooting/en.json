@@ -1,0 +1,283 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "title": "CPU, memory and disk troubleshooting",
+  "metaDescription": "A slow or broken Linux server, step by step: load average and top for CPU, free and the OOM killer for memory, df, du and deleted-but-open files for disk.",
+  "objectives": [
+    "Check CPU, memory and disk in order, and pick the tool that shows each one's cause.",
+    "Read load average against the number of cores, and find the process using the CPU with top.",
+    "Read free correctly: low free memory is normal, low available memory is not; recognise an OOM kill.",
+    "Find what filled a disk with df and du, and why deleting a file sometimes frees nothing."
+  ],
+  "problem": {
+    "paragraphs": [
+      "\"The server is slow\" or \"the app is down\" is how most incidents start. Under pressure, people restart things at random, delete files they should not, or add memory that was never the problem.",
+      "Almost every case comes down to one of three resources running out: CPU, memory or disk. A short, fixed routine of commands finds which one in a minute or two, and the same commands then point to the process or file responsible."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "When a restaurant kitchen gets slow, a good manager checks three things in turn. Is the cook overwhelmed with orders? Is the counter so crowded there is nowhere to work? Is the pantry so stuffed that nothing new fits?",
+      "A counter covered in ingredients that can be cleared away instantly is not a problem. A pantry full of boxes nobody threw away is."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "CPU: uptime shows the load average over 1, 5 and 15 minutes, roughly the number of processes running or waiting to run. Compare it with the number of cores (nproc): a load of 8 on a 4-core machine means work is queueing. top (press P to sort by CPU, M by memory) shows which process is responsible; 380% CPU means it is using almost four cores. In top's header, a high wa (I/O wait) means processes are waiting on the disk rather than the CPU.",
+      "Memory: free -h shows total, used, free, buff/cache and available. Linux uses spare memory as page cache for files, so free is usually small and that is healthy. The column that matters is available, which counts cache that can be reclaimed instantly. When available reaches zero, the system swaps if it has swap, which makes everything slow, or the kernel's OOM killer ends the process using the most memory. dmesg or journalctl -k shows \"Out of memory: Killed process\", and the process exits with 137.",
+      "Disk: df -h shows how full each filesystem is; at 100% applications fail to write, databases stop and logs are lost. du -sh /var/* | sort -h then narrows down which directory, and which file, is large. df -i shows inodes: a disk can be \"full\" with space left when millions of tiny files used up every inode. A common trap: deleting a huge log file that a process still has open frees nothing, because the space is released only when the last handle closes. lsof +L1 lists deleted-but-open files; restart the process, or truncate the file instead of deleting it.",
+      "Work in order, CPU then memory then disk, and look before you act: note the numbers, find the process or file, and fix the cause (a runaway loop, a memory leak, a log that is never rotated) rather than only the symptom. Then add monitoring and alerts so the next one is caught at 80%, not 100%."
+    ]
+  },
+  "experiment": {
+    "intro": "Pick what is really wrong with the server and the command you run first, and see whether its output shows you the cause."
+  },
+  "breakIt": {
+    "intro": "An 8 GiB server runs one app. Change how much memory the app uses, whether the server has been reading lots of files and whether it has swap, and read the numbers free would show."
+  },
+  "config": {
+    "intro": "A first-five-minutes routine for a slow or failing server.",
+    "examples": [
+      {
+        "title": "CPU and memory",
+        "language": "bash",
+        "code": "uptime            # load average: 7.92, 6.10, 3.05\nnproc             # 4 cores, so work is queueing\ntop               # P: sort by CPU, M: by memory; check %wa\nps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head\nfree -h           # look at 'available', not 'free'\njournalctl -k | grep -i 'out of memory'   # OOM kills",
+        "explanation": "Compare load with cores, then find the process. In free, available is what applications can still get."
+      },
+      {
+        "title": "Disk",
+        "language": "bash",
+        "code": "df -h                              # /var is 100% full\nsudo du -xsh /var/* | sort -h      # which directory?\nsudo du -xsh /var/log/* | sort -h  # which file?\ndf -i                              # inodes, if df -h shows space left\nsudo lsof +L1                      # deleted files still held open\n: > /var/log/app/app.log           # truncate instead of rm while it is open",
+        "explanation": "-x keeps du on one filesystem. Fix the cause too: configure logrotate so the log never grows unbounded again."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Panicking because free shows almost no free memory.", "fix": "Check available. Page cache is reclaimed on demand, so low free memory with high available is normal." },
+    { "mistake": "Deleting a huge log file and expecting the disk to empty.", "fix": "If a process still has it open, the space is not freed. Truncate it, or restart the process, and check with lsof +L1." },
+    { "mistake": "Rebooting first.", "fix": "Collect evidence first (top, free, df, dmesg); a reboot hides the cause and it will come back." },
+    { "mistake": "Reading load average without knowing the core count.", "fix": "A load of 4 is fully busy on 4 cores and nearly idle on 32. Always compare with nproc." }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The app was killed and exited with 137, with no error in its own log.",
+      "cause": "The kernel's OOM killer ended it when memory ran out.",
+      "check": "journalctl -k or dmesg for \"Out of memory: Killed process\".",
+      "fix": "Find the leak or reduce memory use, set sensible limits, or add memory; do not just restart it."
+    },
+    {
+      "symptom": "Writes fail with \"No space left on device\" but df -h shows free space.",
+      "cause": "The filesystem has run out of inodes, usually from millions of small files.",
+      "check": "df -i shows 100% IUse%.",
+      "fix": "Find and remove the small files (sessions, cache, mail queues), and fix whatever creates them."
+    },
+    {
+      "symptom": "The server is slow, load is high, but no process uses much CPU.",
+      "cause": "Processes are waiting on disk or network I/O (state D), which counts towards load.",
+      "check": "top shows a high wa; iostat -x 1 shows a saturated disk.",
+      "fix": "Find the process doing the I/O (iotop) and reduce it, or move to faster storage."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "On-call engineers run exactly this routine many times a year, usually from an alert like \"disk 90% on db-2\" or \"high load on web-4\". Runbooks list the commands, and good teams turn every incident into a fix plus an alert or a limit, such as log rotation, memory limits or a cleanup job.",
+      "QA engineers and SDETs need it for test environments and CI runners, which often fail for resource reasons: a runner whose disk filled with Docker images, a test database killed by the OOM killer, a load test that saturated the CPU of the load generator instead of the system under test."
+    ]
+  },
+  "interview": [
+    { "question": "How do you interpret a load average of 6 on a server?", "answer": "Compare it with the core count. On 2 cores, work is queueing and the machine is overloaded; on 16 cores, it is lightly loaded. Then check whether the load is CPU or I/O wait." },
+    { "question": "free shows 150 MB free on a 16 GB server. Is that a problem?", "answer": "Not by itself. Linux fills spare memory with page cache. Look at available: if it is high, the system is fine." },
+    { "question": "What is the OOM killer?", "answer": "The kernel mechanism that, when memory is exhausted, kills the process it scores as the best to free memory, usually the largest. It is logged in the kernel log and the process exits with 137." },
+    { "question": "You deleted a 30 GB log file but df still shows the disk full. Why?", "answer": "A process still has the file open, so its blocks are not freed until the handle closes. lsof +L1 shows it; restart the process or truncate instead of deleting." },
+    { "question": "What are inodes and how can they run out?", "answer": "Inodes store each file's metadata; a filesystem has a fixed number. Millions of tiny files can use them all while space remains, causing \"No space left on device\"." }
+  ],
+  "quiz": [
+    {
+      "id": "res-load",
+      "prompt": "uptime shows a load average of 8 on a server where nproc prints 4. What does that suggest?",
+      "options": ["The server is idle", "Work is queueing for the CPU", "The disk is full", "Memory is leaking"],
+      "correct": [1],
+      "explanation": "Twice as many runnable tasks as cores means processes are waiting for CPU (or for I/O)."
+    },
+    {
+      "id": "res-available",
+      "prompt": "Which column of free -h tells you how much memory applications can still use?",
+      "options": ["free", "shared", "available", "used"],
+      "correct": [2],
+      "explanation": "available includes cache the kernel can reclaim instantly."
+    },
+    {
+      "id": "res-deleted",
+      "prompt": "You rm a 30 GB log that a running service writes to. df shows no change. Why?",
+      "options": ["df is cached", "The service still holds it open", "rm needs sudo", "The inodes are full"],
+      "correct": [1],
+      "explanation": "Space is freed only when the last open handle closes; lsof +L1 shows such files."
+    },
+    {
+      "id": "res-inodes",
+      "prompt": "\"No space left on device\" but df -h shows 40% used. What do you check next?",
+      "options": ["free -h", "df -i", "top", "uptime"],
+      "correct": [1],
+      "explanation": "Running out of inodes gives the same error while space remains."
+    },
+    {
+      "id": "res-oom",
+      "prompt": "Where do you confirm that the OOM killer ended your process?",
+      "options": ["The kernel log (dmesg)", "The app's config file", "df -h", "The crontab"],
+      "correct": [0],
+      "explanation": "The kernel logs \"Out of memory: Killed process\" with the PID and name."
+    }
+  ],
+  "assignment": {
+    "task": "Reproduce each resource problem on a throwaway VM or container and diagnose it with the routine.",
+    "steps": [
+      "Start a CPU hog (for example yes > /dev/null on each core), then find it with uptime and top.",
+      "Read a large file twice and watch buff/cache and available in free -h change.",
+      "Run a small program that allocates memory in a loop with a container memory limit, and find the OOM kill in the logs.",
+      "Fill a test filesystem with a large file, find it with df and du, then delete it while a process holds it open and find it with lsof +L1.",
+      "Write up each case: the symptom, the command that showed the cause, and the lasting fix."
+    ],
+    "doneWhen": [
+      "You can name the right first command for CPU, memory, disk space and inodes.",
+      "Your write-up includes a lasting fix for each, not just a restart."
+    ]
+  },
+  "summary": [
+    "Check CPU, memory and disk in order; collect evidence before you restart anything.",
+    "Load average only makes sense next to the core count; top shows the process.",
+    "Low free memory is normal; low available memory, swapping and OOM kills are not.",
+    "df and du find what filled a disk; df -i checks inodes; lsof +L1 finds deleted files still held open."
+  ],
+  "simplifications": [
+    { "simplified": "Memory is the app, the OS and page cache.", "reality": "There is also kernel memory, shared memory, slab caches and per-container cgroup limits, which can OOM-kill a container while the host has memory free." },
+    { "simplified": "Each problem has a single right first command.", "reality": "Real incidents often combine problems, such as swapping that causes I/O wait that raises load; methods like USE (utilisation, saturation, errors) check every resource systematically." }
+  ],
+  "references": [
+    { "title": "Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds", "url": "https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55" },
+    { "title": "free(1) manual page", "url": "https://man7.org/linux/man-pages/man1/free.1.html" },
+    { "title": "proc(5): /proc/loadavg and /proc/meminfo", "url": "https://man7.org/linux/man-pages/man5/proc.5.html" },
+    { "title": "Brendan Gregg: The USE Method", "url": "https://www.brendangregg.com/usemethod.html" }
+  ],
+  "strings": {
+    "node.cpu": "CPU (4 cores)",
+    "node.mem": "Memory (8 GiB)",
+    "node.disk": "Disk /var (50 GB)",
+    "node.proc": "report-worker",
+    "node.log": "/var/log/app/app.log",
+    "state.busy": "overloaded",
+    "state.low": "exhausted",
+    "state.full": "100% full",
+    "state.runaway": "runaway",
+    "state.killed": "OOM-killed",
+    "state.huge": "38 GB",
+    "note.cpu": "load 0.4",
+    "note.load": "load 7.9 on 4 cores",
+    "note.mem": "available 5.1 GiB",
+    "note.available": "free 0.2 GiB, available 5.1 GiB",
+    "note.avail0": "available 0",
+    "note.disk": "40% used",
+    "note.df": "df -h: 100%",
+    "note.stillFull": "still 100% after rm",
+    "note.df40": "back to 40%",
+    "note.proc": "normal",
+    "note.cpu380": "380% CPU in top",
+    "note.oom": "Killed process (exit 137)",
+    "note.log": "rotated daily",
+    "note.log38": "38 GB, never rotated",
+    "note.deleted": "deleted, still open",
+    "note.rotated": "truncated, logrotate set",
+    "packet.top": "top: P",
+    "packet.oom": "OOM killer",
+    "packet.du": "du -sh | sort -h",
+    "packet.lsof": "lsof +L1",
+    "packet.rotate": "truncate",
+    "step.load": "An alert says the server is slow. uptime shows a load average of 7.9 on a machine with 4 cores (nproc): about twice as much work as it can run at once.",
+    "step.top": "top, sorted by CPU, shows report-worker at 380%: a runaway loop using almost all four cores. That is the CPU problem's cause.",
+    "step.free": "free -h shows only 0.2 GiB free, which looks alarming, but 5.1 GiB available. The rest is page cache that the kernel hands back instantly. Memory is fine.",
+    "step.oom": "Later, a memory leak in the same worker pushes available to zero. With no swap, the kernel's OOM killer ends it: \"Out of memory: Killed process\" in dmesg, exit 137.",
+    "step.df": "Next day, writes start failing. df -h shows /var at 100%. Databases and services that need to write now fail.",
+    "step.du": "du -sh /var/* | sort -h, then /var/log/*, leads to app.log at 38 GB: it was never rotated.",
+    "step.deleted": "Someone runs rm app.log, but df still shows 100%. The app still has the file open, so the space is not freed. lsof +L1 lists it.",
+    "step.fix": "Truncating the file (or restarting the app) frees the space, and a logrotate rule makes sure it never grows like this again.",
+    "why.load": "Load average only means something next to the core count.",
+    "why.top": "Once you know the resource, find the process.",
+    "why.free": "Look at available, not free.",
+    "why.oom": "Exit 137 with no app error often means an OOM kill.",
+    "why.df": "A full disk breaks everything that writes.",
+    "why.du": "Narrow down level by level.",
+    "why.deleted": "Space is freed only when the last open handle closes.",
+    "why.fix": "Fix the cause so it does not come back.",
+    "exp.problem": "What is really wrong",
+    "exp.problem.cpu": "a process stuck in a loop",
+    "exp.problem.mem": "a memory leak",
+    "exp.problem.disk": "a log filled the disk",
+    "exp.problem.inodes": "millions of tiny session files",
+    "exp.tool": "First command you run",
+    "exp.tool.top": "top",
+    "exp.tool.free": "free -h",
+    "exp.tool.df": "df -h",
+    "exp.tool.dfi": "df -i",
+    "exp.m.output": "What you see",
+    "exp.m.cause": "Shows the cause",
+    "exp.m.better": "Best first command",
+    "exp.yes": "yes",
+    "exp.no": "no",
+    "exp.see.cpu.top": "worker at 390% CPU, load 7.9",
+    "exp.see.cpu.free": "memory normal",
+    "exp.see.cpu.df": "disks at 40%",
+    "exp.see.cpu.dfi": "inodes at 3%",
+    "exp.see.mem.top": "worker RES growing, but hard to read",
+    "exp.see.mem.free": "available 0.1 GiB, swap full",
+    "exp.see.mem.df": "disks at 40%",
+    "exp.see.mem.dfi": "inodes at 3%",
+    "exp.see.disk.top": "CPU normal",
+    "exp.see.disk.free": "memory normal",
+    "exp.see.disk.df": "/var 100% full",
+    "exp.see.disk.dfi": "inodes at 3%",
+    "exp.see.inodes.top": "CPU normal",
+    "exp.see.inodes.free": "memory normal",
+    "exp.see.inodes.df": "/var 41% used: looks fine",
+    "exp.see.inodes.dfi": "/var IUse% 100%",
+    "exp.status.hit.cpu": "top shows the CPU hog straight away. Next: what is it doing, and should it be stopped or fixed?",
+    "exp.status.hit.mem": "free shows available memory near zero and swap in use. Next: find the growing process with top sorted by memory.",
+    "exp.status.hit.disk": "df shows the full filesystem. Next: du to find which directory and file.",
+    "exp.status.hit.inodes": "df -i shows every inode used even though space remains. Next: find the directory with millions of files.",
+    "exp.status.miss": "This command looks normal, which rules one resource out but does not find the problem. Check the others in turn.",
+    "break.app": "Memory the app uses",
+    "break.gib": "GiB",
+    "break.reads": "The server has been reading lots of files (page cache is full)",
+    "break.swap": "The server has swap",
+    "break.m.free": "free (GiB)",
+    "break.m.cache": "buff/cache (GiB)",
+    "break.m.available": "available (GiB)",
+    "break.m.swap": "Swap used (GiB)",
+    "break.status.ok": "Healthy: plenty of memory is free and available.",
+    "break.status.cacheFine": "free looks tiny, but available is high: the kernel is using spare memory as file cache and will hand it back instantly. Nothing to fix.",
+    "break.status.tight": "Little memory available. The next spike will cause swapping or an OOM kill; investigate the app's memory now.",
+    "break.status.swapping": "The app needs more than the machine has, so pages are going to swap. Everything slows down sharply.",
+    "break.status.oom": "Out of memory and no swap: the OOM killer ends the app (exit 137) and logs it in the kernel log.",
+    "b.intro": "When a computer is slow, check three things in turn: is it overworked, out of working space, or out of storage?",
+    "b.node.cook": "Cook (CPU)",
+    "b.node.counter": "Counter (memory)",
+    "b.node.pantry": "Pantry (disk)",
+    "b.n1": "cooking",
+    "b.n2": "some space",
+    "b.n3": "plenty of room",
+    "b.n4": "20 orders at once",
+    "b.n5": "full, but easy to clear",
+    "b.n6": "no room for deliveries",
+    "b.n7": "old boxes thrown out",
+    "b.s1": "overwhelmed",
+    "b.s2": "crowded",
+    "b.s3": "stuffed",
+    "b.step.0": "The kitchen is slow and customers are waiting. A good manager checks three things, one after another.",
+    "b.step.1": "First the cook: 20 orders at once is more than one cook can handle. That is a busy CPU.",
+    "b.step.2": "Then the counter. It looks full, but most of it is ingredients that can be cleared instantly when needed. That is normal: memory used as cache.",
+    "b.step.3": "Then the pantry: so stuffed with old boxes that today's delivery cannot come in. That is a full disk.",
+    "b.step.4": "Clear out the old boxes, and set a rule to clear them every week so it does not happen again.",
+    "b.why.0": "Check CPU, then memory, then disk.",
+    "b.why.1": "top shows which program keeps the CPU busy.",
+    "b.why.2": "In free -h, look at available, not free.",
+    "b.why.3": "df -h shows how full each disk is.",
+    "b.why.4": "Fix the cause, for example with log rotation."
+  }
+}

@@ -25,6 +25,18 @@ import * as sqlIndexesQueryPlans from '../src/lessons/sql-indexes-query-plans/si
 import { beginner as sqlIndexesQueryPlansBeginner } from '../src/lessons/sql-indexes-query-plans/beginner';
 import { diagram as sqlIndexesQueryPlansDiagram } from '../src/lessons/sql-indexes-query-plans/diagram';
 import sqlIndexesQueryPlansEn from '../content/sql-indexes-query-plans/en.json' with { type: 'json' };
+import * as linuxProcessesSignals from '../src/lessons/linux-processes-signals/sim';
+import { beginner as linuxProcessesSignalsBeginner } from '../src/lessons/linux-processes-signals/beginner';
+import { diagram as linuxProcessesSignalsDiagram } from '../src/lessons/linux-processes-signals/diagram';
+import linuxProcessesSignalsEn from '../content/linux-processes-signals/en.json' with { type: 'json' };
+import * as linuxServicesLogs from '../src/lessons/linux-services-logs/sim';
+import { beginner as linuxServicesLogsBeginner } from '../src/lessons/linux-services-logs/beginner';
+import { diagram as linuxServicesLogsDiagram } from '../src/lessons/linux-services-logs/diagram';
+import linuxServicesLogsEn from '../content/linux-services-logs/en.json' with { type: 'json' };
+import * as linuxResourceTroubleshooting from '../src/lessons/linux-resource-troubleshooting/sim';
+import { beginner as linuxResourceTroubleshootingBeginner } from '../src/lessons/linux-resource-troubleshooting/beginner';
+import { diagram as linuxResourceTroubleshootingDiagram } from '../src/lessons/linux-resource-troubleshooting/diagram';
+import linuxResourceTroubleshootingEn from '../content/linux-resource-troubleshooting/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -156,4 +168,7 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'linux-users-permissions', content: linuxUsersPermissionsEn, diagram: linuxUsersPermissionsDiagram, beginner: linuxUsersPermissionsBeginner, panels: [linuxUsersPermissions.EXPERIMENT, linuxUsersPermissions.BREAK_IT] },
   { id: 'git-branches-merging', content: gitBranchesMergingEn, diagram: gitBranchesMergingDiagram, beginner: gitBranchesMergingBeginner, panels: [gitBranchesMerging.EXPERIMENT, gitBranchesMerging.BREAK_IT] },
   { id: 'sql-indexes-query-plans', content: sqlIndexesQueryPlansEn, diagram: sqlIndexesQueryPlansDiagram, beginner: sqlIndexesQueryPlansBeginner, panels: [sqlIndexesQueryPlans.EXPERIMENT, sqlIndexesQueryPlans.BREAK_IT] },
+  { id: 'linux-processes-signals', content: linuxProcessesSignalsEn, diagram: linuxProcessesSignalsDiagram, beginner: linuxProcessesSignalsBeginner, panels: [linuxProcessesSignals.EXPERIMENT, linuxProcessesSignals.BREAK_IT] },
+  { id: 'linux-services-logs', content: linuxServicesLogsEn, diagram: linuxServicesLogsDiagram, beginner: linuxServicesLogsBeginner, panels: [linuxServicesLogs.EXPERIMENT, linuxServicesLogs.BREAK_IT] },
+  { id: 'linux-resource-troubleshooting', content: linuxResourceTroubleshootingEn, diagram: linuxResourceTroubleshootingDiagram, beginner: linuxResourceTroubleshootingBeginner, panels: [linuxResourceTroubleshooting.EXPERIMENT, linuxResourceTroubleshooting.BREAK_IT] },
 ];
