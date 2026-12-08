@@ -1,0 +1,305 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "How a browser renders a page",
+  "metaDescription": "Follow a page from download to pixels: HTML to DOM, CSS to CSSOM, render-blocking JavaScript, layout, paint and compositing, and how this drives Core Web Vitals such as LCP.",
+  "objectives": [
+    "Describe the roles of HTML, CSS and JavaScript.",
+    "Explain the DOM, CSSOM, layout and paint steps.",
+    "Explain why blocking scripts and large images delay content.",
+    "Name the Core Web Vitals and how to measure them."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A marketing page shows a white screen for four seconds on phones. The server responds in 200 ms, so the backend team says \"not our problem\".",
+      "They are right: the delay is in the browser, waiting for a large script and a 1.5 MB image before it can draw anything."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Building flat-pack furniture: you sort the parts (HTML), read the style guide (CSS), and sometimes stop to wait for a heavy instruction book (a blocking script).",
+      "Then you measure where everything goes (layout) and paint it. Move one piece and you may have to measure again."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "HTML describes structure and meaning (headings, paragraphs, buttons, forms). CSS describes appearance and layout. JavaScript adds behaviour by reading and changing the page.",
+      "The browser parses HTML into the DOM (Document Object Model), a tree of elements, and CSS into the CSSOM. A classic <script> pauses HTML parsing while it downloads and runs; defer and module scripts do not.",
+      "DOM and CSSOM combine into a render tree. The browser then runs layout (calculating sizes and positions), paint (filling pixels) and composite (combining layers on the GPU). Changing width or top triggers layout again; changing transform or opacity usually only needs compositing.",
+      "Google's Core Web Vitals measure user experience: LCP (Largest Contentful Paint, aim for 2.5 s or less), INP (Interaction to Next Paint, 200 ms or less) and CLS (Cumulative Layout Shift, 0.1 or less). Measure with Lighthouse, PageSpeed Insights and browser dev tools.",
+      "Common fixes: defer non-critical JavaScript, size and compress images (modern formats such as WebP or AVIF, responsive srcset), set width and height to avoid layout shift, and avoid reading and writing layout properties in alternation in loops."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose how the JavaScript loads and how big the main image is, then see when the main content first appears."
+  },
+  "breakIt": {
+    "intro": "A script resizes 100 boxes. Reading a size and writing a style in turn forces the browser to recalculate layout every time."
+  },
+  "config": {
+    "intro": "A page head that loads quickly, and a script that batches layout work.",
+    "examples": [
+      {
+        "title": "Fast-loading page structure",
+        "language": "html",
+        "explanation": "Small CSS, deferred script, and an image with a size and modern formats.",
+        "code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <link rel=\"stylesheet\" href=\"/main.css\">\n  <script src=\"/app.js\" defer></script>\n</head>\n<body>\n  <main>\n    <h1>Summer sale</h1>\n    <picture>\n      <source srcset=\"/hero.avif\" type=\"image/avif\">\n      <img src=\"/hero.jpg\" width=\"1200\" height=\"600\" alt=\"Shoes on a beach\">\n    </picture>\n  </main>\n</body>\n</html>"
+      },
+      {
+        "title": "Batch reads and writes",
+        "language": "javascript",
+        "explanation": "Reading all sizes first means only one layout calculation.",
+        "code": "const boxes = [...document.querySelectorAll('.box')];\n// Read everything first\nconst widths = boxes.map((b) => b.offsetWidth);\n// Then write everything\nboxes.forEach((b, i) => { b.style.height = `${widths[i] / 2}px`; });"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Putting large scripts in the head without defer.",
+      "fix": "Use defer or type=\"module\", and load non-critical code later."
+    },
+    {
+      "mistake": "Uploading a 3 MB photo for a 400 px slot.",
+      "fix": "Resize, compress and use srcset with modern formats."
+    },
+    {
+      "mistake": "Images and ads without set dimensions.",
+      "fix": "Set width and height or aspect-ratio to prevent layout shift."
+    },
+    {
+      "mistake": "Animating top or width.",
+      "fix": "Animate transform and opacity, which can run on the compositor."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "White screen for seconds on mobile.",
+      "cause": "Render-blocking scripts or CSS.",
+      "check": "Lighthouse \"Eliminate render-blocking resources\" and the Network waterfall.",
+      "fix": "Defer scripts and inline only critical CSS."
+    },
+    {
+      "symptom": "Content jumps while loading.",
+      "cause": "Images or embeds without reserved space.",
+      "check": "CLS in Lighthouse and the Performance panel.",
+      "fix": "Reserve space with width, height or aspect-ratio."
+    },
+    {
+      "symptom": "Scrolling stutters.",
+      "cause": "Long JavaScript tasks or layout thrashing.",
+      "check": "Performance panel for long tasks and forced reflows.",
+      "fix": "Batch DOM reads and writes and split long tasks."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Frontend developers own page speed, accessibility and visual quality. Performance budgets in CI (for example with Lighthouse CI) stop regressions.",
+      "Testers use dev tools to explain slow pages precisely: which resource, how big and how long, rather than \"the page is slow\"."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the DOM?",
+      "answer": "The browser's tree representation of the HTML document, which JavaScript can read and change."
+    },
+    {
+      "question": "Why can scripts block rendering?",
+      "answer": "A classic script stops HTML parsing until it is downloaded and executed; defer and module scripts avoid this."
+    },
+    {
+      "question": "What are the Core Web Vitals?",
+      "answer": "LCP for loading, INP for responsiveness and CLS for visual stability."
+    },
+    {
+      "question": "What is layout thrashing?",
+      "answer": "Alternating DOM reads and writes so the browser must recalculate layout repeatedly."
+    },
+    {
+      "question": "How do you make images load faster?",
+      "answer": "Correct dimensions, compression, modern formats, srcset, and lazy-loading images below the fold."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rd-dom",
+      "prompt": "The DOM is built from...",
+      "options": [
+        "The HTML document",
+        "The CSS files only",
+        "The server database",
+        "The image files"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The browser parses HTML into a tree of element nodes."
+    },
+    {
+      "id": "rd-defer",
+      "prompt": "What does the defer attribute do?",
+      "options": [
+        "Runs the script after parsing",
+        "Deletes the script",
+        "Runs the script twice",
+        "Blocks all CSS"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The script downloads in parallel and runs once HTML parsing is finished."
+    },
+    {
+      "id": "rd-lcp",
+      "prompt": "LCP measures...",
+      "options": [
+        "When the main content appears",
+        "How many links a page has",
+        "Server CPU usage",
+        "JavaScript file size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Largest Contentful Paint is when the biggest visible element is drawn."
+    },
+    {
+      "id": "rd-cls",
+      "prompt": "Images without width and height often cause...",
+      "options": [
+        "Layout shift",
+        "Faster loading",
+        "Better SEO",
+        "Fewer requests"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The browser cannot reserve space, so content jumps when the image arrives."
+    },
+    {
+      "id": "rd-anim",
+      "prompt": "Which property is cheapest to animate?",
+      "options": [
+        "transform",
+        "width",
+        "top",
+        "margin"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Transforms usually skip layout and paint and run on the compositor."
+    }
+  ],
+  "assignment": {
+    "task": "Measure and improve a page you control.",
+    "steps": [
+      "Run Lighthouse in mobile mode and note LCP, INP and CLS.",
+      "Open the Network panel and find the largest resources.",
+      "Defer one script and resize or compress one image.",
+      "Run Lighthouse again.",
+      "Write what changed and why."
+    ],
+    "doneWhen": [
+      "You can explain the waterfall for your page.",
+      "At least one metric improved."
+    ]
+  },
+  "summary": [
+    "HTML builds the DOM; CSS builds the CSSOM.",
+    "Blocking scripts and CSS delay the first paint.",
+    "Layout, paint and composite turn trees into pixels.",
+    "Core Web Vitals: LCP, INP and CLS."
+  ],
+  "simplifications": [
+    {
+      "simplified": "LCP is a fixed sum of script and image time.",
+      "reality": "Real loading overlaps downloads, and depends on device, network and caching."
+    },
+    {
+      "simplified": "Each forced layout costs the same time.",
+      "reality": "Layout cost depends on how much of the page is affected."
+    }
+  ],
+  "references": [
+    {
+      "title": "web.dev: Critical rendering path",
+      "url": "https://web.dev/articles/critical-rendering-path"
+    },
+    {
+      "title": "web.dev: Web Vitals",
+      "url": "https://web.dev/articles/vitals"
+    },
+    {
+      "title": "MDN: Introduction to the DOM",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction"
+    }
+  ],
+  "strings": {
+    "exp.script": "How the JavaScript is loaded",
+    "exp.script.blocking": "Script in <head> without defer",
+    "exp.script.defer": "Script with defer",
+    "exp.script.none": "No script needed for content",
+    "exp.image": "Size of the main image",
+    "exp.image.unit": "KB hero image",
+    "exp.status.good": "Good: the main content appears within 2.5 seconds.",
+    "exp.status.needs-work": "Needs work: users stare at a blank or half-drawn page.",
+    "exp.status.poor": "Poor: the main content takes over 4 seconds, and many users leave.",
+    "exp.m.lcp": "Largest Contentful Paint (ms)",
+    "break.pattern": "How a script resizes 100 boxes",
+    "break.pattern.batched": "Read all sizes, then write all styles",
+    "break.pattern.interleaved": "Read a size, write a style, repeat",
+    "break.status.smooth": "Smooth: one layout, and the frame fits in 16 ms (60 frames per second).",
+    "break.status.janky": "Janky: the browser recalculates layout 100 times and the animation stutters.",
+    "break.m.layouts": "Layout calculations",
+    "break.m.frame": "Frame time (ms)",
+    "node.net": "Server",
+    "note.net": "sends HTML, CSS, JS",
+    "node.dom": "DOM",
+    "note.dom": "tree of elements",
+    "node.cssom": "CSSOM",
+    "note.cssom": "style rules",
+    "node.paint": "Screen",
+    "note.paint": "layout and paint",
+    "step.html": "The browser downloads the HTML and parses it into the DOM, a tree of elements such as <header>, <h1> and <img>.",
+    "why.html": "The DOM is what JavaScript reads and changes.",
+    "n.html.dom": "html > body > main > h1",
+    "p.html.0": "HTML",
+    "step.css": "CSS files are parsed into the CSSOM. Rendering waits for CSS so the page does not flash unstyled.",
+    "why.css": "CSS is render-blocking; keep critical CSS small.",
+    "n.css.cssom": "h1 { font-size: 2rem }",
+    "p.css.0": "CSS",
+    "step.js": "A <script> without defer stops HTML parsing until it downloads and runs, delaying everything after it.",
+    "why.js": "Use defer or type=\"module\" so parsing continues.",
+    "n.js.paint": "blank: waiting for app.js",
+    "p.js.0": "blocked",
+    "step.layout": "DOM and CSSOM combine into a render tree. The browser calculates layout (sizes and positions), paints pixels and composites layers.",
+    "why.layout": "Changing layout properties forces this work again; transforms are cheaper.",
+    "n.layout.paint": "LCP: hero image drawn",
+    "p.layout.0": "render",
+    "b.node.box": "Delivery box",
+    "b.note.box": "all the parts",
+    "b.node.list": "Parts list",
+    "b.note.list": "what goes where",
+    "b.node.style": "Style guide",
+    "b.note.style": "colours and sizes",
+    "b.node.room": "Finished room",
+    "b.note.room": "what you see",
+    "b.step.s0": "The box arrives and you sort the parts into a list.",
+    "b.why.s0": "First understand what you have.",
+    "b.n.s0.list": "table, 4 legs, shelf",
+    "b.step.s1": "You read the style guide: colours and sizes.",
+    "b.why.s1": "Looks are decided before building.",
+    "b.n.s1.style": "oak, 120 cm",
+    "b.step.s2": "A heavy instruction book arrives late, and you wait for it before continuing.",
+    "b.why.s2": "Waiting for one thing delays everything.",
+    "b.n.s2.room": "still empty",
+    "b.step.s3": "You assemble the pieces, measure where they go, and paint.",
+    "b.why.s3": "Measuring and painting take work every time something moves.",
+    "b.n.s3.room": "table in place",
+    "b.intro": "Building flat-pack furniture: read the parts list, read the style guide, then assemble and paint."
+  }
+}

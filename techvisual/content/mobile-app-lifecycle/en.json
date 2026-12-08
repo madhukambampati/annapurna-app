@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Mobile apps: lifecycle and offline sync",
+  "metaDescription": "Understand the Android and iOS app lifecycle, save and restore state when the OS kills your app, and build offline-first features with local storage, sync queues and safe retries.",
+  "objectives": [
+    "Describe the main app lifecycle states on Android and iOS.",
+    "Save and restore state so users do not lose work.",
+    "Design local-first writes with a sync queue.",
+    "Make retries safe with idempotent requests and handle conflicts."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Users complain that a long insurance form vanishes if they check a text message halfway through. Others lose notes typed on the underground.",
+      "The app assumed it would keep running and that the network would always be there. Phones break both assumptions every day."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "On holiday you write postcards even when there is no postbox nearby. You keep them safe in your bag, number them, and post them when you reach a town.",
+      "If you are not sure a card went in, the number lets you check before sending it again."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Mobile operating systems manage memory aggressively. An app moves between foreground, background and suspended states, and the OS can terminate a background app at any time without warning. Android activities go through onCreate, onStart, onResume, onPause, onStop and onDestroy; iOS scenes become active, inactive and background.",
+      "Save important UI state when the app leaves the foreground (for example with SavedStateHandle on Android or state restoration on iOS) and keep unsaved user input in local storage. On launch, restore it so the user continues where they were.",
+      "Offline-first apps write to a local database (SQLite, Room, Core Data, Realm) first, then sync to the server in the background. A sync queue records pending changes and the UI shows their status.",
+      "Networks fail mid-request, so retries are normal. Give each change a client-generated ID and make the server treat repeats as the same request (idempotency) to avoid duplicates. Use exponential backoff and platform schedulers such as WorkManager or BGTaskScheduler.",
+      "When the same item changes on two devices, apply a clear conflict rule: last write wins, field-level merge, or asking the user. Cross-platform frameworks such as Flutter and React Native follow the same lifecycle and sync principles."
+    ]
+  },
+  "experiment": {
+    "intro": "A user fills in a long form, then spends time in another app. Choose whether the app saves its state, and how long the user is away."
+  },
+  "breakIt": {
+    "intro": "A user makes 10 edits on a train with patchy signal. Choose how the app saves them."
+  },
+  "config": {
+    "intro": "Saving UI state on Android, and an idempotent sync request.",
+    "examples": [
+      {
+        "title": "Survive process death with SavedStateHandle",
+        "language": "kotlin",
+        "explanation": "The value is saved by the system and restored after the OS kills the app.",
+        "code": "class ClaimViewModel(private val state: SavedStateHandle) : ViewModel() {\n    val description: StateFlow<String> = state.getStateFlow(\"description\", \"\")\n\n    fun onDescriptionChanged(text: String) {\n        state[\"description\"] = text\n    }\n}"
+      },
+      {
+        "title": "Idempotent sync request",
+        "language": "http",
+        "explanation": "The same Idempotency-Key on a retry lets the server return the first result instead of creating a duplicate.",
+        "code": "PUT /api/notes/17 HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer <token>\nIdempotency-Key: a1f3c9e2-7b4d-4e0a-9f51-2c8d6b0e3a77\nContent-Type: application/json\n\n{\"text\": \"Buy milk and bread\", \"updatedAt\": \"2026-12-08T09:14:02Z\"}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Assuming the app keeps running in the background.",
+      "fix": "Save state on pause and test with \"Don't keep activities\" or by killing the app."
+    },
+    {
+      "mistake": "Showing an error and discarding edits when offline.",
+      "fix": "Write locally first and sync later."
+    },
+    {
+      "mistake": "Retrying POST requests without an idempotency key.",
+      "fix": "Send a client-generated ID so the server can ignore repeats."
+    },
+    {
+      "mistake": "Storing tokens in plain preferences.",
+      "fix": "Use the Android Keystore or iOS Keychain."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Form data disappears after switching apps.",
+      "cause": "The OS killed the process and state was not saved.",
+      "check": "Enable \"Don't keep activities\" in developer options and repeat.",
+      "fix": "Save state with SavedStateHandle or state restoration."
+    },
+    {
+      "symptom": "Duplicate records after poor connectivity.",
+      "cause": "Retries are not idempotent.",
+      "check": "Server logs for repeated requests from one device.",
+      "fix": "Add client IDs or idempotency keys and deduplicate on the server."
+    },
+    {
+      "symptom": "Edits from one device overwrite another.",
+      "cause": "No conflict detection.",
+      "check": "Whether updates include a version or timestamp.",
+      "fix": "Use versions and a clear merge or conflict rule."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Mobile developers test on real devices with network throttling, airplane mode and low memory. Crash and ANR reports from Firebase Crashlytics or Play Console guide fixes.",
+      "Mobile QA includes lifecycle tests: rotate, background, kill, restore, and switch networks mid-action."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What happens to a background app when memory is low?",
+      "answer": "The OS may terminate it without notice, so state must be saved before or when it is backgrounded."
+    },
+    {
+      "question": "What is offline-first?",
+      "answer": "Writing to local storage first and syncing with the server in the background when the network allows."
+    },
+    {
+      "question": "How do you prevent duplicates when retrying?",
+      "answer": "Use client-generated IDs or idempotency keys so the server treats repeats as one request."
+    },
+    {
+      "question": "How do you resolve sync conflicts?",
+      "answer": "With a clear rule such as last write wins, field-level merge or asking the user, using versions to detect conflicts."
+    },
+    {
+      "question": "How do you test lifecycle handling?",
+      "answer": "Rotate, background and kill the app, use developer options to destroy activities, and toggle airplane mode mid-action."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "mob-kill",
+      "prompt": "The OS can stop a background app...",
+      "options": [
+        "At any time without warning",
+        "Only after asking the user",
+        "Never",
+        "Only once per day"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Mobile systems reclaim memory from background apps whenever they need it."
+    },
+    {
+      "id": "mob-local",
+      "prompt": "In an offline-first app, edits are first written to...",
+      "options": [
+        "A local database",
+        "The server only",
+        "An email",
+        "The clipboard"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Local writes are instant and work without a network; sync follows later."
+    },
+    {
+      "id": "mob-idem",
+      "prompt": "Why send a client-generated ID with each change?",
+      "options": [
+        "So retries do not create duplicates",
+        "To make requests larger",
+        "To skip authentication",
+        "To speed up the screen"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The server recognises a repeated ID and applies the change only once."
+    },
+    {
+      "id": "mob-test",
+      "prompt": "A good way to test state restoration on Android is...",
+      "options": [
+        "\"Don't keep activities\" setting",
+        "Restarting the server",
+        "Clearing the CSS",
+        "Using a faster phone"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It destroys activities as soon as you leave them, like the OS does under pressure."
+    },
+    {
+      "id": "mob-token",
+      "prompt": "Where should an app store refresh tokens?",
+      "options": [
+        "Keychain or Keystore",
+        "Plain shared preferences",
+        "A text file in downloads",
+        "The app's log output"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Platform secure storage encrypts secrets and limits access to the app."
+    }
+  ],
+  "assignment": {
+    "task": "Make a small notes app survive process death and offline use.",
+    "steps": [
+      "Build a notes screen in Android, iOS, Flutter or React Native.",
+      "Save the text being typed so it survives the app being killed.",
+      "Store notes locally and add a sync queue with client IDs.",
+      "Point it at a mock server that sometimes times out.",
+      "Toggle airplane mode while editing and confirm nothing is lost or duplicated."
+    ],
+    "doneWhen": [
+      "No edits are lost when the app is killed or offline.",
+      "Retries never create duplicate notes."
+    ]
+  },
+  "summary": [
+    "The OS can kill background apps at any time.",
+    "Save and restore state so users keep their work.",
+    "Write locally first and sync with a queue.",
+    "Idempotent requests make retries safe; plan for conflicts."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The app is killed after exactly 10 minutes away.",
+      "reality": "When the OS kills an app depends on device memory and what else is running."
+    },
+    {
+      "simplified": "Online-only saving loses exactly 6 of 10 edits.",
+      "reality": "Losses depend on signal quality and how errors are handled."
+    }
+  ],
+  "references": [
+    {
+      "title": "Android: The activity lifecycle",
+      "url": "https://developer.android.com/guide/components/activities/activity-lifecycle"
+    },
+    {
+      "title": "Android: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    },
+    {
+      "title": "Apple: Managing your app's life cycle",
+      "url": "https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle"
+    }
+  ],
+  "strings": {
+    "exp.save": "Save screen state when the app goes to the background",
+    "exp.away": "Time spent in another app",
+    "exp.away.unit": "minutes in another app",
+    "exp.status.resumed": "Resumed: the app was only paused, so the form is still there.",
+    "exp.status.restored": "Restored: the OS killed the app, but saved state put the user back where they were.",
+    "exp.status.lost": "Lost: the OS killed the app and the half-filled form is gone.",
+    "exp.m.killed": "App killed by the OS",
+    "exp.m.lost": "User work lost",
+    "break.strategy": "How the app saves 10 edits on a patchy connection",
+    "break.strategy.online-only": "Send each edit straight to the server",
+    "break.strategy.queue-no-id": "Queue locally, retry without request IDs",
+    "break.strategy.queue-id": "Queue locally, retry with client-generated IDs",
+    "break.status.synced": "Synced: all 10 edits saved once, even though some requests were retried.",
+    "break.status.duplicated": "Duplicated: retries created extra copies on the server.",
+    "break.status.lost": "Lost: edits made without signal failed and were thrown away.",
+    "break.m.saved": "Edits saved (of 10)",
+    "break.m.dupes": "Duplicate records",
+    "node.ui": "User",
+    "note.ui": "edits a note",
+    "node.db": "Local database",
+    "note.db": "on the phone",
+    "node.queue": "Sync queue",
+    "note.queue": "pending changes",
+    "node.api": "Server API",
+    "note.api": "source of record",
+    "step.local": "The user edits a note on a train. The app writes it to the local database first, so the screen updates instantly.",
+    "why.local": "Local-first writes make the app fast and work without signal.",
+    "n.local.db": "note 17 saved locally",
+    "p.local.0": "save",
+    "step.queue": "The change is added to a sync queue with a client-generated ID, and marked \"waiting to sync\" in the UI.",
+    "why.queue": "Show sync status so users know what is safe.",
+    "n.queue.queue": "PUT note 17, id a1f3",
+    "p.queue.0": "enqueue",
+    "step.sync": "When the network returns, a background job sends queued changes. A timeout causes a retry; the server sees the same ID and does not create a duplicate.",
+    "why.sync": "Idempotent requests make retries safe.",
+    "n.sync.api": "id a1f3 already applied",
+    "p.sync.0": "retry",
+    "step.confirm": "The server confirms and returns the latest version. Conflicts with edits from another device are resolved by a clear rule.",
+    "why.confirm": "Decide conflict rules up front: last write wins, merge, or ask the user.",
+    "n.confirm.queue": "empty: all synced",
+    "p.confirm.0": "200 OK",
+    "b.node.you": "You",
+    "b.note.you": "writing postcards",
+    "b.node.bag": "Your bag",
+    "b.note.bag": "safe storage",
+    "b.node.list": "Numbered list",
+    "b.note.list": "which cards are sent",
+    "b.node.post": "Post office",
+    "b.note.post": "delivers them",
+    "b.step.s0": "You write a postcard even though there is no postbox nearby.",
+    "b.why.s0": "Do the work now; sending can wait.",
+    "b.n.s0.bag": "card 1 kept safe",
+    "b.step.s1": "You number each card and note it on a list.",
+    "b.why.s1": "Numbers stop you sending the same card twice.",
+    "b.n.s1.list": "card 1: not sent",
+    "b.step.s2": "In town you post the cards. You are unsure one went in, so you check its number before trying again.",
+    "b.why.s2": "Retrying is safe when you can recognise repeats.",
+    "b.n.s2.post": "card 1 received once",
+    "b.step.s3": "You tick each card as sent.",
+    "b.why.s3": "Everyone knows what has arrived.",
+    "b.n.s3.list": "all ticked",
+    "b.intro": "Writing postcards on holiday: you write them anyway, keep them in your bag, and post them when you find a postbox.",
+    "exp.yes": "Yes",
+    "exp.no": "No"
+  }
+}

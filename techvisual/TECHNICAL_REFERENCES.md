@@ -636,6 +636,42 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [CISA: Software Bill of Materials](https://www.cisa.gov/sbom)
 - [OWASP CycloneDX](https://cyclonedx.org/)
 
+### Requirements and acceptance criteria (reviewed 2026-12-08)
+
+- [Agile Alliance: User stories](https://www.agilealliance.org/glossary/user-stories/)
+- [Cucumber: Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
+- [Agile Alliance: Three amigos](https://www.agilealliance.org/glossary/three-amigos/)
+
+### How a browser renders a page (reviewed 2026-12-08)
+
+- [web.dev: Critical rendering path](https://web.dev/articles/critical-rendering-path)
+- [web.dev: Web Vitals](https://web.dev/articles/vitals)
+- [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
+
+### Web accessibility testing (reviewed 2026-12-08)
+
+- [W3C: WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/)
+- [MDN: Accessibility](https://developer.mozilla.org/en-US/docs/Web/Accessibility)
+- [Deque: axe-core](https://github.com/dequelabs/axe-core)
+
+### Load and performance testing (reviewed 2026-12-08)
+
+- [Grafana k6 documentation](https://grafana.com/docs/k6/latest/)
+- [k6: Load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/)
+- [Apache JMeter user manual](https://jmeter.apache.org/usermanual/index.html)
+
+### Components, state and re-rendering (reviewed 2026-12-08)
+
+- [React: State, a component's memory](https://react.dev/learn/state-a-components-memory)
+- [React: Render and commit](https://react.dev/learn/render-and-commit)
+- [React: Choosing the state structure](https://react.dev/learn/choosing-the-state-structure)
+
+### Mobile apps: lifecycle and offline sync (reviewed 2026-12-08)
+
+- [Android: The activity lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle)
+- [Android: Build an offline-first app](https://developer.android.com/topic/architecture/data-layer/offline-first)
+- [Apple: Managing your app's life cycle](https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle)
+
 ## Comparisons
 
 ### Containers vs virtual machines

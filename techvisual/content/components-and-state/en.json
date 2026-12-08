@@ -1,0 +1,304 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Components, state and re-rendering",
+  "metaDescription": "Learn how React and similar frameworks build UIs from components, pass data as props, keep it in state, re-render on change and update only the parts of the DOM that differ.",
+  "objectives": [
+    "Explain components, props and state.",
+    "Describe how a state change leads to a re-render and a DOM update.",
+    "Decide where state should live and avoid duplicated state.",
+    "Fetch data in a component and handle loading and error states."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A shop page feels sluggish: each \"Add to basket\" click takes a visible moment. Profiling shows all 50 product cards re-render, although only the basket counter changed.",
+      "Elsewhere, the header says 2 items while the basket page says 3, because the count was copied into two places."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A stadium scoreboard is driven by the official score book. When a goal is scored, the operator works out what the board should show and flips only the digit that changed.",
+      "If two operators each kept their own score book, the board and the announcer would soon disagree."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Frameworks such as React, Vue, Angular and Svelte build interfaces from components: reusable pieces such as Header, ProductCard and Basket. Components receive props (inputs from their parent) and may hold state (data that changes over time).",
+      "In React, the UI is a function of state. When state changes (for example with setState or useState's setter), React calls the affected components again to get a new description of the UI, compares it with the previous one (reconciliation), and applies only the differences to the real DOM.",
+      "A component re-renders when its state changes or its parent re-renders. State placed high in the tree re-renders many children; keep state as close as possible to the components that use it, and lift it only as high as needed to share it. Memoisation (React.memo, useMemo) can skip work when props are unchanged.",
+      "Keep one source of truth: derive values instead of copying them into extra state. For data shared across many components, use context or a store, and for server data use a fetching library (such as TanStack Query) that caches responses and handles loading, errors and refetching.",
+      "Frameworks also provide routing (which component shows for which URL) and tooling for testing components, often with Testing Library and Playwright."
+    ]
+  },
+  "experiment": {
+    "intro": "Move the basket count state to different places and turn memoisation on and off. Watch how many components re-render on each click."
+  },
+  "breakIt": {
+    "intro": "Store the basket count once or copy it into two components, then add an item."
+  },
+  "config": {
+    "intro": "A small React component with state, props and data fetching.",
+    "examples": [
+      {
+        "title": "State and props",
+        "language": "tsx",
+        "explanation": "The count lives in one place and is passed down; the setter is passed to the button.",
+        "code": "function Shop() {\n  const [count, setCount] = useState(0);\n  return (\n    <>\n      <Header count={count} />\n      <ProductList onAdd={() => setCount((c) => c + 1)} />\n    </>\n  );\n}\n\nfunction Header({ count }: { count: number }) {\n  return <header>Basket ({count})</header>;\n}"
+      },
+      {
+        "title": "Fetching with loading and error states",
+        "language": "tsx",
+        "explanation": "Every fetch needs a loading, an error and a success view.",
+        "code": "function Products() {\n  const { data, error, isPending } = useQuery({\n    queryKey: ['products'],\n    queryFn: () => fetch('/api/products').then((r) => {\n      if (!r.ok) throw new Error(`HTTP ${r.status}`);\n      return r.json();\n    }),\n  });\n  if (isPending) return <p>Loading…</p>;\n  if (error) return <p role=\"alert\">Could not load products.</p>;\n  return <ul>{data.map((p) => <li key={p.id}>{p.name}</li>)}</ul>;\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Copying props into state.",
+      "fix": "Use the prop directly or derive the value during render."
+    },
+    {
+      "mistake": "Putting every piece of state at the top of the app.",
+      "fix": "Keep state close to where it is used; lift only to share."
+    },
+    {
+      "mistake": "Mutating state objects directly.",
+      "fix": "Create new objects and arrays so the framework sees the change."
+    },
+    {
+      "mistake": "Using array indexes as list keys.",
+      "fix": "Use stable IDs so items keep their state when the list changes."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The screen does not update after a change.",
+      "cause": "State was mutated in place.",
+      "check": "Look for push, splice or property assignment on state.",
+      "fix": "Return a new array or object from the setter."
+    },
+    {
+      "symptom": "The page is slow when typing.",
+      "cause": "A high-level state change re-renders a large tree.",
+      "check": "React DevTools Profiler, highlight updates.",
+      "fix": "Move state down, memoise heavy children, or virtualise long lists."
+    },
+    {
+      "symptom": "An effect runs in an endless loop.",
+      "cause": "The effect sets state that is in its own dependency list.",
+      "check": "The dependency array and what the effect updates.",
+      "fix": "Derive the value instead, or fix the dependencies."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Frontend developers spend much of their time on component design, state management and data fetching, plus accessibility and tests.",
+      "Testers benefit from knowing how state works: many UI bugs are stale or duplicated state, and race conditions between requests."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Props versus state?",
+      "answer": "Props are inputs passed from the parent and read-only; state is data a component owns that can change over time."
+    },
+    {
+      "question": "What triggers a re-render in React?",
+      "answer": "A state change in the component, a parent re-render, or a change to a context it uses."
+    },
+    {
+      "question": "Why keep a single source of truth?",
+      "answer": "Copies drift apart and show conflicting data; derive values instead of duplicating them."
+    },
+    {
+      "question": "Why do list items need keys?",
+      "answer": "Keys let the framework match items between renders so it updates the right elements and keeps their state."
+    },
+    {
+      "question": "How do you handle data fetching in components?",
+      "answer": "Show loading, error and success states, cancel or ignore stale requests, and cache with a data-fetching library."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "cs-props",
+      "prompt": "Props are...",
+      "options": [
+        "Inputs passed from the parent",
+        "Data the server stores",
+        "CSS rules for a component",
+        "Global variables"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A parent passes props down; the child reads them but does not change them."
+    },
+    {
+      "id": "cs-rerender",
+      "prompt": "After setState, React...",
+      "options": [
+        "Re-renders and updates what changed",
+        "Reloads the whole page from the server",
+        "Restarts the application server",
+        "Clears all state in the app"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It recalculates the UI description and updates only what changed in the DOM."
+    },
+    {
+      "id": "cs-where",
+      "prompt": "Where should state usually live?",
+      "options": [
+        "Close to the components that use it",
+        "Always at the very top of the app",
+        "In a global variable",
+        "In the CSS"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Lower state means fewer components re-render when it changes."
+    },
+    {
+      "id": "cs-copy",
+      "prompt": "Two components each store the basket count. The risk is...",
+      "options": [
+        "They show different numbers",
+        "The page loads faster",
+        "Nothing can go wrong",
+        "The CSS breaks"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Copies are updated separately and drift out of sync."
+    },
+    {
+      "id": "cs-key",
+      "prompt": "A good key for a product list item is...",
+      "options": [
+        "The product ID",
+        "A random number each render",
+        "The array index after sorting",
+        "The product price"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Stable unique keys let the framework match items between renders."
+    }
+  ],
+  "assignment": {
+    "task": "Build a small basket with React or another framework.",
+    "steps": [
+      "Create ProductList, ProductCard, Header and Basket components.",
+      "Keep the basket in one state and pass it down as props.",
+      "Fetch products from a mock API and show loading and error states.",
+      "Use the React DevTools Profiler to count re-renders when adding an item.",
+      "Reduce unnecessary re-renders and measure again."
+    ],
+    "doneWhen": [
+      "The header and basket always agree.",
+      "Adding an item does not re-render every card."
+    ]
+  },
+  "summary": [
+    "Components take props and own state.",
+    "State changes trigger re-render and a minimal DOM update.",
+    "Keep state close to where it is used.",
+    "Keep one source of truth; derive, do not copy."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each re-render costs the same fixed time.",
+      "reality": "Cost depends on the component and what it renders."
+    },
+    {
+      "simplified": "Memoisation leaves exactly three renders.",
+      "reality": "Memoisation helps only when props are truly unchanged and comparisons are cheap."
+    }
+  ],
+  "references": [
+    {
+      "title": "React: State, a component's memory",
+      "url": "https://react.dev/learn/state-a-components-memory"
+    },
+    {
+      "title": "React: Render and commit",
+      "url": "https://react.dev/learn/render-and-commit"
+    },
+    {
+      "title": "React: Choosing the state structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    }
+  ],
+  "strings": {
+    "exp.stateAt": "Where the basket count state lives",
+    "exp.stateAt.app": "At the top of the app",
+    "exp.stateAt.header": "In the header component",
+    "exp.stateAt.counter": "In the counter itself",
+    "exp.memo": "Memoise product cards (skip re-render when props are unchanged)",
+    "exp.status.targeted": "Targeted: adding an item re-renders only the components that show the count.",
+    "exp.status.wide": "Wide: every product card re-renders on each click, though nothing in them changed.",
+    "exp.m.rendered": "Components re-rendered per click",
+    "exp.m.ms": "Render time (ms)",
+    "break.copies": "How the basket count is stored",
+    "break.copies.one": "One shared state, passed down as props",
+    "break.copies.two": "Each component keeps its own copy",
+    "break.status.consistent": "Consistent: the header and the basket always show the same number.",
+    "break.status.drift": "Drift: the header says 2 items, the basket says 3. Users stop trusting the page.",
+    "break.m.header": "Header shows",
+    "break.m.basket": "Basket shows",
+    "node.click": "User",
+    "note.click": "clicks \"Add\"",
+    "node.state": "State",
+    "note.state": "basketCount = 3",
+    "node.vdom": "Render",
+    "note.vdom": "components → UI tree",
+    "node.dom": "DOM",
+    "note.dom": "only changes applied",
+    "step.event": "The user clicks \"Add to basket\". The event handler calls setBasketCount(count + 1).",
+    "why.event": "Components never change the screen directly; they update state.",
+    "n.event.state": "2 → 3",
+    "p.event.0": "setState",
+    "step.render": "React calls the component functions that use this state. Each returns a description of the UI from its props and state.",
+    "why.render": "UI is a function of state: same state, same output.",
+    "n.render.vdom": "<Header count={3} />",
+    "p.render.0": "render",
+    "step.diff": "React compares the new description with the previous one and finds that only the counter text changed.",
+    "why.diff": "Comparing descriptions is cheaper than rebuilding the real DOM.",
+    "n.diff.dom": "text \"2\" → \"3\"",
+    "p.diff.0": "diff",
+    "step.commit": "Only that text node is updated in the real DOM; the browser repaints a tiny area.",
+    "why.commit": "Keep state close to where it is used, so fewer components re-render.",
+    "n.commit.dom": "1 node updated",
+    "p.commit.0": "commit",
+    "b.node.ref": "Referee",
+    "b.note.ref": "signals a goal",
+    "b.node.book": "Score book",
+    "b.note.book": "the true score",
+    "b.node.plan": "What to show",
+    "b.note.plan": "home 2 - away 1",
+    "b.node.board": "Scoreboard",
+    "b.note.board": "what fans see",
+    "b.step.s0": "The referee signals a goal.",
+    "b.why.s0": "Something happens that changes the facts.",
+    "b.n.s0.book": "1-1 → 2-1",
+    "b.step.s1": "The operator writes down what the board should now show.",
+    "b.why.s1": "Decide the picture from the facts.",
+    "b.n.s1.plan": "2-1, 63 min",
+    "b.step.s2": "They compare it with what the board shows now: only the home digit differs.",
+    "b.why.s2": "Find the smallest change.",
+    "b.n.s2.board": "home digit only",
+    "b.step.s3": "Only that digit is flipped. Everything else stays still.",
+    "b.why.s3": "Small updates are fast and calm.",
+    "b.n.s3.board": "2 - 1",
+    "b.intro": "A scoreboard at a football match: change the score in one place and only the digits that changed are flipped."
+  }
+}

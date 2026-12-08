@@ -1,0 +1,305 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Load and performance testing",
+  "metaDescription": "Plan load, stress, spike and soak tests with tools like k6 and JMeter, read p95 and p99 latency, throughput and error rate, and set pass or fail thresholds in CI.",
+  "objectives": [
+    "Name the main types of performance test and when to use each.",
+    "Read latency percentiles, throughput and error rate.",
+    "Write a simple load test with thresholds.",
+    "Find the bottleneck using client and server metrics together."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A shop's sale starts at 9:00. By 9:03 checkout takes 30 seconds and then fails. Every functional test had passed.",
+      "Functional tests check that things work for one user. Performance tests check that they still work for thousands at once."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A new café invites friends in growing groups before opening, times every order and watches the kitchen. At 60 people the kitchen falls behind.",
+      "The average wait looks fine, but the slowest customers waited 20 minutes, and those are the people who leave bad reviews."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Types of test: a load test checks expected peak traffic; a stress test pushes beyond it to find the breaking point; a spike test applies a sudden jump; a soak (endurance) test runs for hours to find memory leaks and slow degradation.",
+      "Key metrics are latency (response time), throughput (requests per second) and error rate. Report latency as percentiles: p50 is the median, p95 means 95% of requests were faster. Averages hide the slow tail that real users feel.",
+      "Tools such as k6, JMeter, Gatling and Locust simulate virtual users following scripts. Realistic journeys, think time and test data matter; hitting one URL with no pauses gives misleading results.",
+      "Watch server metrics at the same time: CPU, memory, garbage collection, database connections and queue depths. Latency usually climbs sharply before errors appear, which points to the saturated resource.",
+      "Agree thresholds (for example p95 under 300 ms and errors under 1% at 200 users) and run smaller performance checks in CI to catch regressions. Test in an environment that resembles production, and never load test systems you do not own or have permission to test."
+    ]
+  },
+  "experiment": {
+    "intro": "Increase the number of virtual users and watch p50 and p95 latency and the error rate. Add a cache to see how capacity changes."
+  },
+  "breakIt": {
+    "intro": "The same test run, reported with different statistics. See which ones hide the slow requests."
+  },
+  "config": {
+    "intro": "A k6 load test with stages and thresholds.",
+    "examples": [
+      {
+        "title": "k6 script with thresholds",
+        "language": "javascript",
+        "explanation": "Ramps to 200 users and fails if p95 or the error rate break the agreed limits.",
+        "code": "import http from 'k6/http';\nimport { check, sleep } from 'k6';\n\nexport const options = {\n  stages: [\n    { duration: '2m', target: 200 },\n    { duration: '5m', target: 200 },\n    { duration: '1m', target: 0 },\n  ],\n  thresholds: {\n    http_req_duration: ['p(95)<300'],\n    http_req_failed: ['rate<0.01'],\n  },\n};\n\nexport default function () {\n  const res = http.get('https://staging.example.com/api/products?q=shoes');\n  check(res, { 'status is 200': (r) => r.status === 200 });\n  sleep(1); // think time\n}"
+      },
+      {
+        "title": "Run it",
+        "language": "bash",
+        "explanation": "k6 exits non-zero when a threshold fails, so CI fails too.",
+        "code": "k6 run --summary-trend-stats=\"avg,p(50),p(95),p(99)\" load-test.js"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Reporting only the average response time.",
+      "fix": "Report p95 and p99 alongside throughput and error rate."
+    },
+    {
+      "mistake": "Testing from a laptop that becomes the bottleneck.",
+      "fix": "Check the load generator's CPU and network, or use distributed runners."
+    },
+    {
+      "mistake": "No think time and the same test data for every user.",
+      "fix": "Use realistic journeys, pauses and varied data."
+    },
+    {
+      "mistake": "Testing a tiny environment and assuming production will scale.",
+      "fix": "Test in a production-like environment and note differences."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Latency rises steadily during a long test.",
+      "cause": "Memory leak, growing queues or a filling cache.",
+      "check": "Memory and GC graphs over time.",
+      "fix": "Fix the leak and repeat the soak test."
+    },
+    {
+      "symptom": "Errors appear at a fixed number of users.",
+      "cause": "A pool or limit is exhausted (connections, threads, file handles).",
+      "check": "Pool and limit metrics at the moment errors start.",
+      "fix": "Tune the limit or reduce work per request."
+    },
+    {
+      "symptom": "Results vary wildly between runs.",
+      "cause": "Shared environment, cold caches or noisy neighbours.",
+      "check": "Other activity during the run; warm-up phase.",
+      "fix": "Use a stable environment, warm up, and repeat runs."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Performance engineers and SDETs plan tests with product owners and SREs, agree SLAs, and run tests before big launches and sales.",
+      "Results feed capacity planning: how many servers, what autoscaling limits and which code paths to optimise."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Load test versus stress test?",
+      "answer": "A load test checks expected peak traffic; a stress test goes beyond it to find the breaking point and how the system fails."
+    },
+    {
+      "question": "Why use p95 instead of the average?",
+      "answer": "Averages hide the slow tail; p95 shows what the slowest 5% of users experience."
+    },
+    {
+      "question": "What is a soak test for?",
+      "answer": "Finding problems that appear over time, such as memory leaks and resource exhaustion."
+    },
+    {
+      "question": "How do you find a bottleneck?",
+      "answer": "Correlate rising latency with server metrics such as CPU, memory, connection pools and queue depth."
+    },
+    {
+      "question": "How do performance tests fit into CI?",
+      "answer": "Run small tests with thresholds on each build to catch regressions, and full tests before major releases."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "perf-p95",
+      "prompt": "A p95 latency of 400 ms means...",
+      "options": [
+        "95% of requests took 400 ms or less",
+        "The average was 400 ms",
+        "95 requests took 400 ms",
+        "The slowest request took 400 ms"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Percentiles describe the share of requests at or below a value."
+    },
+    {
+      "id": "perf-soak",
+      "prompt": "Which test finds a memory leak most reliably?",
+      "options": [
+        "A soak test over hours",
+        "A one-minute spike test",
+        "A single API request",
+        "A unit test"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Leaks grow slowly, so they need long-running tests to show up."
+    },
+    {
+      "id": "perf-avg",
+      "prompt": "Why can an average response time mislead?",
+      "options": [
+        "It hides the slow tail",
+        "It is always too high",
+        "It ignores fast requests",
+        "It counts errors twice"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Many fast requests pull the average down while some users wait seconds."
+    },
+    {
+      "id": "perf-gen",
+      "prompt": "Your laptop CPU hits 100% during a test. What is the risk?",
+      "options": [
+        "The load generator is the bottleneck",
+        "The server is definitely broken",
+        "The test is extra accurate",
+        "Nothing at all"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A saturated client cannot send load fast enough and skews timings."
+    },
+    {
+      "id": "perf-thresh",
+      "prompt": "Thresholds in a load test are used to...",
+      "options": [
+        "Pass or fail the run automatically",
+        "Slow down virtual users",
+        "Hide errors",
+        "Pick the test data"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They compare metrics with agreed targets so CI can fail a regression."
+    }
+  ],
+  "assignment": {
+    "task": "Load test a public demo API or a local app you own.",
+    "steps": [
+      "Install k6 and write a script for one realistic journey.",
+      "Ramp from 1 to 50 virtual users with think time.",
+      "Record p50, p95, p99, throughput and error rate.",
+      "Add thresholds and make one fail on purpose.",
+      "Write a one-paragraph result with the bottleneck you suspect."
+    ],
+    "doneWhen": [
+      "The report shows percentiles, not only averages.",
+      "A failing threshold makes k6 exit with an error."
+    ]
+  },
+  "summary": [
+    "Load, stress, spike and soak tests answer different questions.",
+    "Report p95 and p99, throughput and errors.",
+    "Watch server metrics to find the bottleneck.",
+    "Use thresholds so CI can fail regressions."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Latency follows a simple formula of utilisation.",
+      "reality": "Real systems have queues, caches, garbage collection and several bottlenecks."
+    },
+    {
+      "simplified": "The cache exactly doubles capacity.",
+      "reality": "The gain depends on hit rate and what else limits the system."
+    }
+  ],
+  "references": [
+    {
+      "title": "Grafana k6 documentation",
+      "url": "https://grafana.com/docs/k6/latest/"
+    },
+    {
+      "title": "k6: Load test types",
+      "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/"
+    },
+    {
+      "title": "Apache JMeter user manual",
+      "url": "https://jmeter.apache.org/usermanual/index.html"
+    }
+  ],
+  "strings": {
+    "exp.users": "Virtual users sending requests",
+    "exp.users.unit": "virtual users",
+    "exp.cache": "Add a cache in front of the database",
+    "exp.status.healthy": "Healthy: p95 latency is within the 300 ms target and there are no errors.",
+    "exp.status.slow": "Slow: no errors yet, but one request in twenty takes too long.",
+    "exp.status.failing": "Failing: the system is past capacity; requests queue and time out.",
+    "exp.m.p95": "p95 latency (ms)",
+    "exp.m.p50": "p50 latency (ms)",
+    "exp.m.err": "Error rate (%)",
+    "break.stat": "Statistic shown in the report",
+    "break.stat.average": "Average",
+    "break.stat.p50": "Median (p50)",
+    "break.stat.p95": "95th percentile",
+    "break.stat.p99": "99th percentile",
+    "break.status.visible": "Visible: the report shows that some users wait seconds.",
+    "break.status.hidden": "Hidden: the report looks fine while 1 in 20 users waits almost a second or more.",
+    "break.m.shown": "Latency shown in the report (ms)",
+    "node.gen": "Load generator",
+    "note.gen": "k6 virtual users",
+    "node.lb": "Load balancer",
+    "note.lb": "spreads traffic",
+    "node.mon": "Metrics",
+    "note.mon": "p95, errors, CPU",
+    "node.api": "API and database",
+    "note.api": "system under test",
+    "step.ramp": "The load generator ramps up virtual users following a realistic script: log in, search, add to basket.",
+    "why.ramp": "Realistic user journeys and data matter more than raw request counts.",
+    "n.ramp.gen": "0 → 200 users over 5 min",
+    "p.ramp.0": "requests",
+    "step.measure": "For every request it records response time and status. Metrics on servers (CPU, memory, connections) are watched at the same time.",
+    "why.measure": "Client and server metrics together show where the bottleneck is.",
+    "n.measure.mon": "p95 180 ms, 0% errors",
+    "p.measure.0": "timings",
+    "step.limit": "Near capacity, the database connection pool is exhausted. p95 latency jumps and some requests time out.",
+    "why.limit": "Latency usually rises sharply before errors appear.",
+    "n.limit.api": "pool 50/50 busy",
+    "p.limit.0": "queued",
+    "step.report": "The report compares p95, p99 and error rate with agreed thresholds and says whether the release passes.",
+    "why.report": "Thresholds turn a test into a clear pass or fail in CI.",
+    "n.report.mon": "p95 900 ms > 300 ms target: FAIL",
+    "p.report.0": "verdict",
+    "b.node.crowd": "Test customers",
+    "b.note.crowd": "friends invited",
+    "b.node.till": "Till",
+    "b.note.till": "takes orders",
+    "b.node.timer": "Stopwatch",
+    "b.note.timer": "waiting times",
+    "b.node.kitchen": "Kitchen",
+    "b.note.kitchen": "makes the food",
+    "b.step.s0": "Friends arrive in growing groups, ordering like real customers.",
+    "b.why.s0": "Practise with realistic orders, not just one coffee.",
+    "b.n.s0.crowd": "10, then 30, then 60",
+    "b.step.s1": "Someone times every order from paying to receiving food.",
+    "b.why.s1": "Measure what customers actually feel.",
+    "b.n.s1.timer": "most: 4 minutes",
+    "b.step.s2": "At 60 people the kitchen falls behind and some orders are lost.",
+    "b.why.s2": "There is always a limit; find it before real customers do.",
+    "b.n.s2.kitchen": "overwhelmed",
+    "b.step.s3": "The slowest waits, not the average, show the problem: some people waited 20 minutes.",
+    "b.why.s3": "Averages hide the unhappy customers.",
+    "b.n.s3.timer": "slowest: 20 minutes",
+    "b.intro": "A café testing whether it can handle the Saturday rush before opening day."
+  }
+}

@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **96**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
+Published lessons: **102**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -21,6 +21,9 @@ Published:
 - [Exceptions and error handling](/learn/programming/exceptions-and-error-handling) — beginner, 25 min
 - [Asynchronous programming](/learn/programming/asynchronous-programming) — intermediate, 25 min
 - [Concurrency and threads](/learn/programming/concurrency-and-threads) — advanced, 25 min
+- [How a browser renders a page](/learn/programming/how-browsers-render) — beginner, 25 min
+- [Components, state and re-rendering](/learn/programming/components-and-state) — intermediate, 30 min
+- [Mobile apps: lifecycle and offline sync](/learn/programming/mobile-app-lifecycle) — intermediate, 30 min
 
 ### Networking (`/learn/networking`)
 
@@ -73,6 +76,9 @@ Published:
 - [Playwright and the Page Object Model](/learn/testing/playwright-and-the-page-object-model) — intermediate, 25 min
 - [Defect lifecycle and bug reports](/learn/testing/defect-lifecycle-and-bug-reports) — beginner, 20 min
 - [Testing LLM and RAG applications](/learn/testing/testing-llm-and-rag-applications) — advanced, 30 min
+- [Requirements and acceptance criteria](/learn/testing/requirements-acceptance-criteria) — beginner, 25 min
+- [Web accessibility testing](/learn/testing/web-accessibility-testing) — intermediate, 30 min
+- [Load and performance testing](/learn/testing/performance-load-testing) — intermediate, 30 min
 
 ### APIs & microservices (`/learn/apis`)
 

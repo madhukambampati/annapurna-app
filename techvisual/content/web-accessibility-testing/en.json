@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Web accessibility testing",
+  "metaDescription": "Learn WCAG basics, semantic HTML and the accessibility tree, then test pages with axe, the keyboard, a screen reader and zoom to find the barriers automated tools miss.",
+  "objectives": [
+    "Explain the four WCAG principles.",
+    "Describe how browsers expose names, roles and states to assistive technology.",
+    "Run automated accessibility checks and know their limits.",
+    "Do a basic keyboard, screen reader and zoom check."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A new checkout built from styled divs looks great. A blind customer using a screen reader hears \"clickable, clickable, clickable\" and cannot tell which is \"Pay now\".",
+      "Around one in six people has a disability, and many countries require public websites to meet accessibility standards."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A building with only stairs is closed to wheelchair users even when its doors are open. Ramps, lifts and clear signs make it usable for everyone, including people with pushchairs and heavy bags.",
+      "An inspector with a checklist finds many problems, but a visit from a wheelchair user finds the ones the checklist missed."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "WCAG (Web Content Accessibility Guidelines) is the standard most laws refer to. Its four principles are Perceivable, Operable, Understandable and Robust. Level AA is the usual target.",
+      "Browsers turn HTML into an accessibility tree. Each element has a name (its label), a role (button, link, textbox) and a state (checked, expanded). Screen readers such as NVDA, JAWS, VoiceOver and TalkBack read that tree.",
+      "Native HTML elements (button, a, input with label, headings, lists, landmarks such as main and nav) give correct names, roles and keyboard behaviour for free. ARIA can add meaning to custom widgets, but the first rule of ARIA is to prefer native elements; wrong ARIA makes things worse.",
+      "Automated tools such as axe-core, Lighthouse and Pa11y find issues like missing labels, low contrast, missing alt text and invalid ARIA. They usually find a minority of real issues, so they belong in CI but are not enough.",
+      "Manual checks cover the rest: use only the keyboard (Tab, Shift+Tab, Enter, Space, Escape) and watch visible focus and order; listen with a screen reader; zoom to 200% and 400% and check nothing overlaps; check that errors are announced and that motion can be reduced."
+    ]
+  },
+  "experiment": {
+    "intro": "Build the same checkout form in different ways, add or remove labels, and see how many screen-reader users can finish paying."
+  },
+  "breakIt": {
+    "intro": "Choose how the page is tested. Automated scans help, but most barriers need a person to find them."
+  },
+  "config": {
+    "intro": "Semantic markup, and an automated axe check in a Playwright test.",
+    "examples": [
+      {
+        "title": "Accessible form markup",
+        "language": "html",
+        "explanation": "Labels are linked to inputs, errors are announced, and the button is a real button.",
+        "code": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" autocomplete=\"email\" required\n         aria-describedby=\"email-error\">\n  <p id=\"email-error\" role=\"alert\" hidden>Enter a valid email address</p>\n\n  <button type=\"submit\">Pay now</button>\n</form>"
+      },
+      {
+        "title": "Automated check with Playwright and axe",
+        "language": "typescript",
+        "explanation": "Fails the build on WCAG A and AA violations; manual checks are still needed.",
+        "code": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('checkout has no detectable a11y violations', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa'])\n    .analyze();\n  expect(results.violations).toEqual([]);\n});"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Using divs and spans as buttons and links.",
+      "fix": "Use native button and a elements, which work with keyboards and screen readers."
+    },
+    {
+      "mistake": "Treating a clean axe report as \"accessible\".",
+      "fix": "Add keyboard, screen reader and zoom checks to your test plan."
+    },
+    {
+      "mistake": "Removing the focus outline for looks.",
+      "fix": "Style a clear visible focus indicator instead."
+    },
+    {
+      "mistake": "Adding ARIA everywhere.",
+      "fix": "Prefer native HTML; use ARIA only for custom widgets, following the ARIA authoring practices."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Keyboard users get stuck in a dialog.",
+      "cause": "Focus is not managed or Escape does nothing.",
+      "check": "Tab through the dialog and press Escape.",
+      "fix": "Move focus into the dialog, trap it while open, and return it on close."
+    },
+    {
+      "symptom": "Screen reader says \"button\" with no name.",
+      "cause": "An icon-only button has no accessible name.",
+      "check": "Inspect the accessibility tree in browser dev tools.",
+      "fix": "Add visible text or an aria-label."
+    },
+    {
+      "symptom": "Content overlaps at 200% zoom.",
+      "cause": "Fixed widths and heights.",
+      "check": "Zoom the browser and resize to 320 px wide.",
+      "fix": "Use responsive layouts and relative units."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "QA engineers add axe checks to UI suites and include keyboard and screen-reader checks in test plans. Some companies have dedicated accessibility specialists and audits.",
+      "Accessibility defects are real defects: they can block users and break laws such as the European Accessibility Act or the ADA."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What are the four WCAG principles?",
+      "answer": "Perceivable, Operable, Understandable and Robust."
+    },
+    {
+      "question": "What is the accessibility tree?",
+      "answer": "The browser's model of the page that gives each element a name, role and state for assistive technology."
+    },
+    {
+      "question": "Can automated tools prove a page is accessible?",
+      "answer": "No. They catch a minority of issues; keyboard, screen reader and zoom checks are still needed."
+    },
+    {
+      "question": "What is the first rule of ARIA?",
+      "answer": "Use a native HTML element with the behaviour you need instead of adding ARIA when you can."
+    },
+    {
+      "question": "How do you test keyboard accessibility?",
+      "answer": "Use only Tab, Shift+Tab, Enter, Space, arrows and Escape; check focus is visible, logical and never trapped."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "a11y-tree",
+      "prompt": "Screen readers mainly read...",
+      "options": [
+        "The accessibility tree",
+        "The CSS file",
+        "Screenshots of the page",
+        "The server logs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The browser exposes names, roles and states through the accessibility tree."
+    },
+    {
+      "id": "a11y-auto",
+      "prompt": "What is true about automated accessibility scans?",
+      "options": [
+        "They find only some issues",
+        "They find every issue",
+        "They replace manual testing",
+        "They only check colours"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Many barriers, such as confusing focus order, need a person to find them."
+    },
+    {
+      "id": "a11y-button",
+      "prompt": "Best way to make a clickable \"Pay now\" control?",
+      "options": [
+        "A native button element",
+        "A div with a click handler",
+        "An image of the text",
+        "A span styled as a button"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Native buttons get a role, focus and keyboard support automatically."
+    },
+    {
+      "id": "a11y-label",
+      "prompt": "An input needs an accessible name. Use...",
+      "options": [
+        "A label linked with for and id",
+        "Grey hint text inside the box",
+        "A tooltip on hover",
+        "A colour change"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Linked labels are announced and stay visible while typing."
+    },
+    {
+      "id": "a11y-wcag",
+      "prompt": "Which WCAG level do most laws and policies target?",
+      "options": [
+        "Level AA",
+        "Level AAA only",
+        "Level Z",
+        "No level"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AA is the common legal and contractual target, with A as its subset."
+    }
+  ],
+  "assignment": {
+    "task": "Audit one page of a site you use.",
+    "steps": [
+      "Run axe DevTools or Lighthouse and note the issues.",
+      "Use only the keyboard to complete the main task.",
+      "Turn on a screen reader (VoiceOver, NVDA or TalkBack) and try again.",
+      "Zoom to 200% and check the layout.",
+      "Write three defects with steps, impact and the WCAG criterion."
+    ],
+    "doneWhen": [
+      "You found at least one issue the automated tool missed.",
+      "Each defect names who is affected and how."
+    ]
+  },
+  "summary": [
+    "WCAG: perceivable, operable, understandable, robust; target AA.",
+    "Native HTML gives names, roles and keyboard support.",
+    "Automated checks find a minority of issues.",
+    "Test with keyboard, screen reader and zoom."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fixed percentages of users complete the form.",
+      "reality": "Real results depend on the user, their tools and the rest of the page."
+    },
+    {
+      "simplified": "Each method finds a fixed share of issues.",
+      "reality": "Studies give different figures, but all agree automated tools miss many issues."
+    }
+  ],
+  "references": [
+    {
+      "title": "W3C: WCAG overview",
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/"
+    },
+    {
+      "title": "MDN: Accessibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility"
+    },
+    {
+      "title": "Deque: axe-core",
+      "url": "https://github.com/dequelabs/axe-core"
+    }
+  ],
+  "strings": {
+    "exp.markup": "How the form is built",
+    "exp.markup.divs": "Clickable divs",
+    "exp.markup.aria": "Divs with ARIA roles",
+    "exp.markup.semantic": "Native buttons, links and inputs",
+    "exp.labels": "Every field has a visible, linked label",
+    "exp.status.usable": "Usable: keyboard and screen-reader users can complete checkout.",
+    "exp.status.partial": "Partly usable: some steps are confusing or unreachable without a mouse.",
+    "exp.status.blocked": "Blocked: screen-reader users cannot tell what fields mean or reach the buttons.",
+    "exp.m.done": "Screen-reader users who complete checkout (%)",
+    "break.method": "How the page is tested",
+    "break.method.none": "No accessibility testing",
+    "break.method.automated": "Automated scan only (axe)",
+    "break.method.keyboard": "Automated scan and keyboard check",
+    "break.method.full": "Plus screen reader and zoom checks",
+    "break.status.thorough": "Thorough: most issues are found before users meet them.",
+    "break.status.partial": "Partial: tools find the obvious issues; many real barriers remain.",
+    "break.status.missed": "Missed: disabled users find every issue for you.",
+    "break.m.found": "Issues found (%)",
+    "break.m.missed": "Issues left for users (%)",
+    "node.user": "Screen-reader user",
+    "note.user": "listens, uses keys",
+    "node.html": "HTML",
+    "note.html": "elements and labels",
+    "node.tree": "Accessibility tree",
+    "note.tree": "name, role, state",
+    "node.sr": "Screen reader",
+    "note.sr": "speaks the page",
+    "step.html": "The browser reads the HTML. A <button> and a <label for=\"email\"> carry meaning; a <div onclick> does not.",
+    "why.html": "Semantic HTML gives assistive technology names and roles for free.",
+    "n.html.html": "<label for=\"email\">Email</label>",
+    "p.html.0": "load",
+    "step.tree": "The browser builds an accessibility tree: each control gets a name, role and state, such as \"Email, edit text, required\".",
+    "why.tree": "Screen readers read this tree, not the pixels.",
+    "n.tree.tree": "Pay now, button",
+    "p.tree.0": "build",
+    "step.speak": "The screen reader speaks each item as the user tabs through. An unlabelled div is announced as nothing at all.",
+    "why.speak": "Missing names and roles make controls invisible to blind users.",
+    "n.speak.sr": "\"Email, edit text\"",
+    "p.speak.0": "announce",
+    "step.test": "Automated axe checks catch missing labels and low contrast; a keyboard and screen-reader check catches focus traps, order and confusing wording.",
+    "why.test": "Tools find about a third to a half of issues; people find the rest.",
+    "n.test.sr": "focus order checked",
+    "p.test.0": "test",
+    "b.node.visitor": "Visitor",
+    "b.note.visitor": "in a wheelchair",
+    "b.node.door": "Entrance",
+    "b.note.door": "steps or ramp",
+    "b.node.sign": "Signs",
+    "b.note.sign": "clear labels",
+    "b.node.office": "Office",
+    "b.note.office": "the goal",
+    "b.step.s0": "A visitor arrives and the only entrance is up some steps.",
+    "b.why.s0": "Barriers block people even when the office is open.",
+    "b.n.s0.door": "steps only",
+    "b.step.s1": "Signs with clear words and braille help visitors find their way.",
+    "b.why.s1": "Labels tell people what each door does.",
+    "b.n.s1.sign": "Lift →",
+    "b.step.s2": "A ramp and lift let the visitor reach the office.",
+    "b.why.s2": "Building it right from the start helps everyone.",
+    "b.n.s2.office": "reached",
+    "b.step.s3": "An inspector checks the building, and so does a real wheelchair user.",
+    "b.why.s3": "Checklists find many problems; real users find the rest.",
+    "b.n.s3.office": "approved",
+    "b.intro": "A building with stairs, a lift, signs and handrails, so everyone can get to the same office."
+  }
+}

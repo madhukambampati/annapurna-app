@@ -245,6 +245,30 @@ import * as supplyChainSecurity from '../src/lessons/supply-chain-security/sim';
 import { beginner as supplyChainSecurityBeginner } from '../src/lessons/supply-chain-security/beginner';
 import { diagram as supplyChainSecurityDiagram } from '../src/lessons/supply-chain-security/diagram';
 import supplyChainSecurityEn from '../content/supply-chain-security/en.json' with { type: 'json' };
+import * as requirementsAcceptanceCriteria from '../src/lessons/requirements-acceptance-criteria/sim';
+import { beginner as requirementsAcceptanceCriteriaBeginner } from '../src/lessons/requirements-acceptance-criteria/beginner';
+import { diagram as requirementsAcceptanceCriteriaDiagram } from '../src/lessons/requirements-acceptance-criteria/diagram';
+import requirementsAcceptanceCriteriaEn from '../content/requirements-acceptance-criteria/en.json' with { type: 'json' };
+import * as howBrowsersRender from '../src/lessons/how-browsers-render/sim';
+import { beginner as howBrowsersRenderBeginner } from '../src/lessons/how-browsers-render/beginner';
+import { diagram as howBrowsersRenderDiagram } from '../src/lessons/how-browsers-render/diagram';
+import howBrowsersRenderEn from '../content/how-browsers-render/en.json' with { type: 'json' };
+import * as webAccessibilityTesting from '../src/lessons/web-accessibility-testing/sim';
+import { beginner as webAccessibilityTestingBeginner } from '../src/lessons/web-accessibility-testing/beginner';
+import { diagram as webAccessibilityTestingDiagram } from '../src/lessons/web-accessibility-testing/diagram';
+import webAccessibilityTestingEn from '../content/web-accessibility-testing/en.json' with { type: 'json' };
+import * as performanceLoadTesting from '../src/lessons/performance-load-testing/sim';
+import { beginner as performanceLoadTestingBeginner } from '../src/lessons/performance-load-testing/beginner';
+import { diagram as performanceLoadTestingDiagram } from '../src/lessons/performance-load-testing/diagram';
+import performanceLoadTestingEn from '../content/performance-load-testing/en.json' with { type: 'json' };
+import * as componentsAndState from '../src/lessons/components-and-state/sim';
+import { beginner as componentsAndStateBeginner } from '../src/lessons/components-and-state/beginner';
+import { diagram as componentsAndStateDiagram } from '../src/lessons/components-and-state/diagram';
+import componentsAndStateEn from '../content/components-and-state/en.json' with { type: 'json' };
+import * as mobileAppLifecycle from '../src/lessons/mobile-app-lifecycle/sim';
+import { beginner as mobileAppLifecycleBeginner } from '../src/lessons/mobile-app-lifecycle/beginner';
+import { diagram as mobileAppLifecycleDiagram } from '../src/lessons/mobile-app-lifecycle/diagram';
+import mobileAppLifecycleEn from '../content/mobile-app-lifecycle/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -431,4 +455,10 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'certificates-tls', content: certificatesTlsEn, diagram: certificatesTlsDiagram, beginner: certificatesTlsBeginner, panels: [certificatesTls.EXPERIMENT, certificatesTls.BREAK_IT] },
   { id: 'secrets-management', content: secretsManagementEn, diagram: secretsManagementDiagram, beginner: secretsManagementBeginner, panels: [secretsManagement.EXPERIMENT, secretsManagement.BREAK_IT] },
   { id: 'supply-chain-security', content: supplyChainSecurityEn, diagram: supplyChainSecurityDiagram, beginner: supplyChainSecurityBeginner, panels: [supplyChainSecurity.EXPERIMENT, supplyChainSecurity.BREAK_IT] },
+  { id: 'requirements-acceptance-criteria', content: requirementsAcceptanceCriteriaEn, diagram: requirementsAcceptanceCriteriaDiagram, beginner: requirementsAcceptanceCriteriaBeginner, panels: [requirementsAcceptanceCriteria.EXPERIMENT, requirementsAcceptanceCriteria.BREAK_IT] },
+  { id: 'how-browsers-render', content: howBrowsersRenderEn, diagram: howBrowsersRenderDiagram, beginner: howBrowsersRenderBeginner, panels: [howBrowsersRender.EXPERIMENT, howBrowsersRender.BREAK_IT] },
+  { id: 'web-accessibility-testing', content: webAccessibilityTestingEn, diagram: webAccessibilityTestingDiagram, beginner: webAccessibilityTestingBeginner, panels: [webAccessibilityTesting.EXPERIMENT, webAccessibilityTesting.BREAK_IT] },
+  { id: 'performance-load-testing', content: performanceLoadTestingEn, diagram: performanceLoadTestingDiagram, beginner: performanceLoadTestingBeginner, panels: [performanceLoadTesting.EXPERIMENT, performanceLoadTesting.BREAK_IT] },
+  { id: 'components-and-state', content: componentsAndStateEn, diagram: componentsAndStateDiagram, beginner: componentsAndStateBeginner, panels: [componentsAndState.EXPERIMENT, componentsAndState.BREAK_IT] },
+  { id: 'mobile-app-lifecycle', content: mobileAppLifecycleEn, diagram: mobileAppLifecycleDiagram, beginner: mobileAppLifecycleBeginner, panels: [mobileAppLifecycle.EXPERIMENT, mobileAppLifecycle.BREAK_IT] },
 ];

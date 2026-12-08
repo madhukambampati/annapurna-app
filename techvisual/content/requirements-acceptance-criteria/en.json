@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Requirements and acceptance criteria",
+  "metaDescription": "Write user stories with clear, testable acceptance criteria in given-when-then form, agree examples with the team, and catch misunderstandings before they become defects.",
+  "objectives": [
+    "Write a user story in the who, what and why format.",
+    "Write testable acceptance criteria, including errors and edge cases.",
+    "Use given-when-then examples to agree behaviour with the team.",
+    "Explain why clarifying requirements early is cheaper."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team built \"discount codes\" in two weeks. In testing, the tester assumed codes could be stacked, the developer assumed one per order, and the business wanted neither: one code per customer.",
+      "Nobody was careless. The request never said, and nobody asked until the code was written."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Ordering a birthday cake with \"make it nice\" leaves the baker guessing. A good order says flavour, size, allergies, the name to write and the pickup date.",
+      "Showing an example photo catches the last misunderstanding before any baking starts."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A requirement describes what a system must do (functional) or how well it must do it (non-functional, such as speed, security and accessibility). Business analysts, product owners and testers all help discover them through interviews, workshops, observing users and studying data.",
+      "Agile teams write requirements as user stories: \"As a <user>, I want <goal>, so that <benefit>.\" The story is a reminder to have a conversation, not a full specification.",
+      "Acceptance criteria are the rules that decide whether a story is done. Good criteria are specific, testable and cover errors and edge cases, not just the happy path. Many teams write them as Given-When-Then scenarios, which map directly to BDD tools like Cucumber.",
+      "In a \"three amigos\" session, an analyst, developer and tester walk through concrete examples. Examples expose hidden assumptions far better than abstract rules, and become test cases.",
+      "A definition of ready (the story is clear enough to start) and a definition of done (built, tested, documented) keep quality consistent. The earlier a misunderstanding is found, the cheaper it is: a question in refinement costs minutes; a production defect costs days."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose how detailed the acceptance criteria are and whether the team agrees examples, then see how many misunderstandings survive into testing."
+  },
+  "breakIt": {
+    "intro": "The same misunderstanding is found at different stages. See how the cost of fixing it grows."
+  },
+  "config": {
+    "intro": "A user story with acceptance criteria written as Gherkin scenarios.",
+    "examples": [
+      {
+        "title": "User story and criteria",
+        "language": "text",
+        "explanation": "The story gives intent; the criteria give testable rules.",
+        "code": "As a returning shopper\nI want to apply a discount code at checkout\nSo that I pay the promoted price\n\nAcceptance criteria\n1. A valid code reduces the order total by its value or percentage.\n2. An expired or unknown code shows a clear message and leaves the total unchanged.\n3. Only one code can be used per order.\n4. The total never goes below zero."
+      },
+      {
+        "title": "Given-When-Then scenarios",
+        "language": "gherkin",
+        "explanation": "Each scenario is a concrete example the team agreed, and can be automated.",
+        "code": "Feature: Discount codes\n\n  Scenario: Expired code\n    Given a basket totalling £40\n    And the code \"SUMMER10\" expired yesterday\n    When I apply \"SUMMER10\"\n    Then I see \"This code has expired\"\n    And the total is £40\n\n  Scenario: Code larger than the basket\n    Given a basket totalling £6\n    When I apply a £10 code\n    Then the total is £0"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Criteria that only describe the happy path.",
+      "fix": "Add errors, limits, empty states and permissions for every story."
+    },
+    {
+      "mistake": "Vague words like \"fast\", \"easy\" or \"works correctly\".",
+      "fix": "Use measurable values: \"loads in under 2 seconds on 4G\"."
+    },
+    {
+      "mistake": "Writing the solution instead of the need.",
+      "fix": "Describe the user goal and rules; let the team design the solution."
+    },
+    {
+      "mistake": "Testers seeing the story for the first time after development.",
+      "fix": "Involve testers in refinement and three-amigos sessions."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Many defects are closed as \"works as designed\".",
+      "cause": "Developers and testers read the requirement differently.",
+      "check": "Compare the defect with the acceptance criteria.",
+      "fix": "Clarify the criteria and agree examples before development."
+    },
+    {
+      "symptom": "Stories keep growing during the sprint.",
+      "cause": "Scope was not agreed before starting.",
+      "check": "Was the story ready (clear criteria, questions answered)?",
+      "fix": "Use a definition of ready and split large stories."
+    },
+    {
+      "symptom": "Users reject a feature that passed every test.",
+      "cause": "The criteria captured the wrong need.",
+      "check": "Was the \"so that\" benefit validated with users?",
+      "fix": "Prototype early and include users in reviews."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Business analysts and product owners write stories; testers and developers challenge them in refinement. QA engineers are often the best at spotting missing edge cases.",
+      "In regulated industries, requirements are traced to tests to prove every rule was checked."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What makes a good acceptance criterion?",
+      "answer": "Specific, testable, agreed with the team, and covering errors and edge cases as well as the happy path."
+    },
+    {
+      "question": "What is the user story format?",
+      "answer": "As a type of user, I want a goal, so that I get a benefit."
+    },
+    {
+      "question": "What is a three amigos session?",
+      "answer": "Analyst, developer and tester agree concrete examples for a story before it is built."
+    },
+    {
+      "question": "Functional versus non-functional requirements?",
+      "answer": "Functional describes behaviour; non-functional describes qualities such as performance, security and accessibility."
+    },
+    {
+      "question": "Why clarify requirements early?",
+      "answer": "Misunderstandings cost far more to fix after code is written or released."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "req-good",
+      "prompt": "Which acceptance criterion is testable?",
+      "options": [
+        "An expired code shows \"Code expired\"",
+        "The checkout should be user friendly",
+        "Discounts work correctly",
+        "The page is fast"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It describes an exact input and expected result that anyone can check."
+    },
+    {
+      "id": "req-gwt",
+      "prompt": "In Given-When-Then, the \"When\" part describes...",
+      "options": [
+        "The action taken",
+        "The starting state",
+        "The expected result",
+        "The user story title"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Given sets the context, When is the action, Then is the expected outcome."
+    },
+    {
+      "id": "req-amigos",
+      "prompt": "Who usually joins a three amigos session?",
+      "options": [
+        "Analyst, developer and tester",
+        "Three senior managers",
+        "Three customers",
+        "Only testers from three teams"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The three perspectives are business, building and testing the feature."
+    },
+    {
+      "id": "req-nfr",
+      "prompt": "Which is a non-functional requirement?",
+      "options": [
+        "Pages load in under 2 seconds",
+        "Users can apply a code",
+        "Admins can create codes",
+        "The basket shows items"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It describes how well the system performs, not what it does."
+    },
+    {
+      "id": "req-cost",
+      "prompt": "When is a misunderstanding cheapest to fix?",
+      "options": [
+        "During refinement",
+        "During testing",
+        "After release",
+        "During a production incident"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Before code exists, a fix is only a change to the words of the story."
+    }
+  ],
+  "assignment": {
+    "task": "Write a story and acceptance criteria for a password reset feature.",
+    "steps": [
+      "Write the user story in who, what, why form.",
+      "Write at least six acceptance criteria, including errors and security rules.",
+      "Write three of them as Given-When-Then scenarios.",
+      "Ask a friend or colleague to find a missing case.",
+      "Add what they found."
+    ],
+    "doneWhen": [
+      "Every criterion can be tested with a clear pass or fail.",
+      "Errors and edge cases are covered."
+    ]
+  },
+  "summary": [
+    "User stories capture who, what and why.",
+    "Acceptance criteria are testable rules, including edge cases.",
+    "Examples agreed by three amigos expose hidden assumptions.",
+    "Clarify early: late fixes cost far more."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Fix costs grow by fixed multiples per stage.",
+      "reality": "Real costs vary widely by project, but the trend of rising cost is well established."
+    },
+    {
+      "simplified": "Examples always remove one misunderstanding.",
+      "reality": "Their value depends on who joins and how thoroughly cases are explored."
+    }
+  ],
+  "references": [
+    {
+      "title": "Agile Alliance: User stories",
+      "url": "https://www.agilealliance.org/glossary/user-stories/"
+    },
+    {
+      "title": "Cucumber: Gherkin reference",
+      "url": "https://cucumber.io/docs/gherkin/reference/"
+    },
+    {
+      "title": "Agile Alliance: Three amigos",
+      "url": "https://www.agilealliance.org/glossary/three-amigos/"
+    }
+  ],
+  "strings": {
+    "exp.criteria": "Acceptance criteria on the story",
+    "exp.criteria.none": "No acceptance criteria",
+    "exp.criteria.happy": "Happy path only",
+    "exp.criteria.edge": "Happy path, errors and edge cases",
+    "exp.examples": "Agree concrete examples with the team (three amigos)",
+    "exp.status.clear": "Clear: developers and testers share one picture, so almost nothing surprises anyone later.",
+    "exp.status.gaps": "Gaps: the main flow works, but errors and edge cases are argued about during testing.",
+    "exp.status.vague": "Vague: everyone builds and tests a different idea of the feature.",
+    "exp.m.defects": "Misunderstandings found in testing",
+    "exp.m.rework": "Rework hours",
+    "break.stage": "When the misunderstanding is found",
+    "break.stage.refinement": "During refinement",
+    "break.stage.development": "During development",
+    "break.stage.testing": "During testing",
+    "break.stage.production": "After release",
+    "break.status.cheap": "Cheap: a question in refinement changes a sentence, not code.",
+    "break.status.costly": "Costly: code and tests must be changed and re-checked.",
+    "break.status.expensive": "Expensive: users were affected, and a fix, release and data clean-up are needed.",
+    "break.m.hours": "Hours to fix",
+    "node.ask": "Stakeholder",
+    "note.ask": "\"Add discount codes\"",
+    "node.story": "User story",
+    "note.story": "who, what, why",
+    "node.ac": "Acceptance criteria",
+    "note.ac": "given / when / then",
+    "node.team": "Dev and QA",
+    "note.team": "build and test",
+    "step.ask": "A stakeholder asks for \"discount codes at checkout\". It sounds clear, but it leaves dozens of questions open.",
+    "why.ask": "Requests describe a wish, not the rules.",
+    "n.ask.story": "As a shopper, I want to apply a code so that I pay less",
+    "p.ask.0": "request",
+    "step.criteria": "The analyst writes acceptance criteria: valid code reduces the total, expired code shows a message, one code per order.",
+    "why.criteria": "Criteria are the rules that decide whether the story is done.",
+    "n.criteria.ac": "Given an expired code, when applied, then show \"Code expired\"",
+    "p.criteria.0": "rules",
+    "step.examples": "Developer, tester and analyst meet (three amigos) and agree concrete examples, finding a missed case: a code larger than the basket total.",
+    "why.examples": "Examples expose disagreements before code is written.",
+    "n.examples.team": "£10 code on £6 basket → total £0, not -£4",
+    "p.examples.0": "examples",
+    "step.done": "The team builds and tests against the same criteria. Automated tests can follow the given-when-then examples directly.",
+    "why.done": "Shared criteria give one definition of done for everyone.",
+    "n.done.team": "all examples pass",
+    "p.done.0": "pass",
+    "b.node.cust": "Customer",
+    "b.note.cust": "wants a cake",
+    "b.node.order": "Order form",
+    "b.note.order": "the details",
+    "b.node.check": "Checklist",
+    "b.note.check": "how to know it is right",
+    "b.node.baker": "Baker",
+    "b.note.baker": "makes the cake",
+    "b.step.s0": "The customer says \"a nice birthday cake\".",
+    "b.why.s0": "A wish is not yet a clear request.",
+    "b.n.s0.order": "nice cake?",
+    "b.step.s1": "The order form asks: flavour, size, allergies, date.",
+    "b.why.s1": "Specific questions turn a wish into rules.",
+    "b.n.s1.check": "no nuts, serves 12",
+    "b.step.s2": "Customer and baker look at an example photo together and spot a mistake: the name on top.",
+    "b.why.s2": "Examples catch misunderstandings early.",
+    "b.n.s2.baker": "name: \"Priya\"",
+    "b.step.s3": "The baker checks the cake against the list before handing it over.",
+    "b.why.s3": "Everyone agrees what \"done\" means.",
+    "b.n.s3.baker": "all ticks",
+    "b.intro": "Ordering a birthday cake: \"a nice cake\" is not enough, but \"chocolate, serves 12, no nuts, ready Saturday\" is."
+  }
+}
