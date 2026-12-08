@@ -61,6 +61,22 @@ import * as sqlReplicationSharding from '../src/lessons/sql-replication-sharding
 import { beginner as sqlReplicationShardingBeginner } from '../src/lessons/sql-replication-sharding/beginner';
 import { diagram as sqlReplicationShardingDiagram } from '../src/lessons/sql-replication-sharding/diagram';
 import sqlReplicationShardingEn from '../content/sql-replication-sharding/en.json' with { type: 'json' };
+import * as controlFlowFunctions from '../src/lessons/control-flow-functions/sim';
+import { beginner as controlFlowFunctionsBeginner } from '../src/lessons/control-flow-functions/beginner';
+import { diagram as controlFlowFunctionsDiagram } from '../src/lessons/control-flow-functions/diagram';
+import controlFlowFunctionsEn from '../content/control-flow-functions/en.json' with { type: 'json' };
+import * as exceptionsErrorHandling from '../src/lessons/exceptions-error-handling/sim';
+import { beginner as exceptionsErrorHandlingBeginner } from '../src/lessons/exceptions-error-handling/beginner';
+import { diagram as exceptionsErrorHandlingDiagram } from '../src/lessons/exceptions-error-handling/diagram';
+import exceptionsErrorHandlingEn from '../content/exceptions-error-handling/en.json' with { type: 'json' };
+import * as asyncProgramming from '../src/lessons/async-programming/sim';
+import { beginner as asyncProgrammingBeginner } from '../src/lessons/async-programming/beginner';
+import { diagram as asyncProgrammingDiagram } from '../src/lessons/async-programming/diagram';
+import asyncProgrammingEn from '../content/async-programming/en.json' with { type: 'json' };
+import * as concurrencyThreads from '../src/lessons/concurrency-threads/sim';
+import { beginner as concurrencyThreadsBeginner } from '../src/lessons/concurrency-threads/beginner';
+import { diagram as concurrencyThreadsDiagram } from '../src/lessons/concurrency-threads/diagram';
+import concurrencyThreadsEn from '../content/concurrency-threads/en.json' with { type: 'json' };
 import * as podsDeployments from '../src/lessons/pods-deployments/sim';
 import { beginner as podsDeploymentsBeginner } from '../src/lessons/pods-deployments/beginner';
 import { diagram as podsDeploymentsDiagram } from '../src/lessons/pods-deployments/diagram';
@@ -201,4 +217,8 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'sql-transactions-acid', content: sqlTransactionsAcidEn, diagram: sqlTransactionsAcidDiagram, beginner: sqlTransactionsAcidBeginner, panels: [sqlTransactionsAcid.EXPERIMENT, sqlTransactionsAcid.BREAK_IT] },
   { id: 'sql-locks-deadlocks', content: sqlLocksDeadlocksEn, diagram: sqlLocksDeadlocksDiagram, beginner: sqlLocksDeadlocksBeginner, panels: [sqlLocksDeadlocks.EXPERIMENT, sqlLocksDeadlocks.BREAK_IT] },
   { id: 'sql-replication-sharding', content: sqlReplicationShardingEn, diagram: sqlReplicationShardingDiagram, beginner: sqlReplicationShardingBeginner, panels: [sqlReplicationSharding.EXPERIMENT, sqlReplicationSharding.BREAK_IT] },
+  { id: 'control-flow-functions', content: controlFlowFunctionsEn, diagram: controlFlowFunctionsDiagram, beginner: controlFlowFunctionsBeginner, panels: [controlFlowFunctions.EXPERIMENT, controlFlowFunctions.BREAK_IT] },
+  { id: 'exceptions-error-handling', content: exceptionsErrorHandlingEn, diagram: exceptionsErrorHandlingDiagram, beginner: exceptionsErrorHandlingBeginner, panels: [exceptionsErrorHandling.EXPERIMENT, exceptionsErrorHandling.BREAK_IT] },
+  { id: 'async-programming', content: asyncProgrammingEn, diagram: asyncProgrammingDiagram, beginner: asyncProgrammingBeginner, panels: [asyncProgramming.EXPERIMENT, asyncProgramming.BREAK_IT] },
+  { id: 'concurrency-threads', content: concurrencyThreadsEn, diagram: concurrencyThreadsDiagram, beginner: concurrencyThreadsBeginner, panels: [concurrencyThreads.EXPERIMENT, concurrencyThreads.BREAK_IT] },
 ];

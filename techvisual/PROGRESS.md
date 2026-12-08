@@ -46,9 +46,9 @@ this branch after each round. Production deployment still needs the owner's go-a
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
 ## Completed lessons
-50 (all with the full 20-part structure): the 33 built before the QA
+54 (all with the full 20-part structure): the 33 built before the QA
 rounds plus lessons added since to fill the planned curriculum (QA TV-006,
-TV-026, TV-027). CURRICULUM.md lists them all. 46 more are planned
+TV-026, TV-027). CURRICULUM.md lists them all. 42 more are planned
 (CURRICULUM.md). Technical review by a person: pending.
 
 ## Completed labs
@@ -83,7 +83,7 @@ checklists for learners; TechVisual does not grade submissions.
   re-ran `e2e/seo.spec.ts` and `e2e/model-lessons.spec.ts`: 302 passed, 0 failed.
 
 ## Pending tasks
-- 46 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
+- 42 planned lessons (CURRICULUM.md), being built in batches by topic: Git,
   databases, programming, networking, testing and APIs, system design,
   Docker and Kubernetes, cloud, IaC and CI/CD, Kafka, data engineering, AI
   and security.
@@ -98,5 +98,6 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-"Users, groups and permissions" (Linux), then "Branches and merging" (Git), on
-the ModelLesson kit, each with a simple and technical view.
+Networking lessons (IP addresses and subnets, TCP vs UDP, TLS and HTTPS,
+reverse proxies and NAT, network troubleshooting), then the remaining planned
+batches in CURRICULUM.md order.

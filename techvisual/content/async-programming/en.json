@@ -1,0 +1,336 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Asynchronous programming",
+  "metaDescription": "How async and await let one thread overlap many network waits on an event loop, why awaiting calls one by one is slow, and how a blocking call or a missing await breaks everything.",
+  "objectives": [
+    "Explain how an event loop runs many tasks on one thread by switching at each await.",
+    "Speed up independent I/O calls by running them concurrently, with a limit on how many are in flight.",
+    "Recognise blocking calls inside async code and move them out of the event loop.",
+    "Spot a missing await and the bugs it causes."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A dashboard fetches data from 10 services, one after another, 200 ms each. The page takes 2 seconds even though the server is idle most of that time: it is only waiting for responses.",
+      "Someone converts the code to async, but one handler still calls time.sleep() and a synchronous HTTP library. Under load, every request on the server stalls behind that one call. Another function \"saves\" data but nothing is ever written, because its coroutine was never awaited."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A cook puts pasta on to boil and sets a timer. Instead of staring at the pot for 10 minutes, the cook makes the salad, and comes back to the pasta when the timer rings.",
+      "One cook, several dishes in progress, and nobody standing still while something else is waiting. If the cook stares at the pot anyway, everything else stops: that is a blocking call."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Most backend work is waiting: for the network, a database or a disk. Asynchronous code uses that waiting time. An async function (a coroutine in Python, a function returning a Promise in JavaScript) runs until it reaches await on something that is not ready. It then gives control back to the event loop, which runs another task that is ready. When the awaited result arrives, the loop resumes the first task where it left off.",
+      "This is concurrency, not parallelism: one thread interleaves many tasks, but only one runs at any instant. It is ideal for many slow I/O operations, and does not make CPU-heavy work faster.",
+      "Awaiting calls one by one is still sequential: 10 calls of 200 ms take 2 s. To overlap them, start them all and wait for all together with asyncio.gather or Promise.all, and the total becomes about the slowest call. Limit how many run at once (asyncio.Semaphore, p-limit) so you do not overload the service you call.",
+      "Two mistakes break async code. A blocking call such as time.sleep, requests.get or heavy CPU work freezes the whole event loop, so every other task waits; use async libraries (asyncio.sleep, httpx, aiohttp) or run blocking work in a thread or process pool. Calling an async function without await returns a coroutine or Promise that never runs or whose errors are lost; linters and runtime warnings catch many of these."
+    ]
+  },
+  "experiment": {
+    "intro": "A page needs data from several services. Choose how many calls, how long each takes, and whether they are awaited one by one or run concurrently with a limit on how many are in flight."
+  },
+  "breakIt": {
+    "intro": "Several requests arrive at once on an async web server with one event loop. Each handler waits 500 ms for a database. Choose how the handler waits."
+  },
+  "config": {
+    "intro": "Sequential vs concurrent awaits, limiting concurrency, and moving blocking work off the loop.",
+    "examples": [
+      {
+        "title": "Sequential vs gather (Python asyncio)",
+        "language": "python",
+        "explanation": "The first loop waits for each call before starting the next; gather starts them all and waits for all of them together.",
+        "code": "import asyncio, httpx\n\nasync def fetch(client, url):\n    r = await client.get(url, timeout=5)\n    r.raise_for_status()\n    return r.json()\n\nasync def main(urls):\n    async with httpx.AsyncClient() as client:\n        # sequential: total = sum of all latencies\n        slow = [await fetch(client, u) for u in urls]\n        # concurrent: total = about the slowest call\n        fast = await asyncio.gather(*(fetch(client, u) for u in urls))\n\nasyncio.run(main(['https://example.com/a', 'https://example.com/b']))"
+      },
+      {
+        "title": "Limit concurrency (Python)",
+        "language": "python",
+        "explanation": "A semaphore lets at most 10 calls run at once, so a list of 1,000 URLs does not flood the other service.",
+        "code": "sem = asyncio.Semaphore(10)\n\nasync def limited_fetch(client, url):\n    async with sem:\n        return await fetch(client, url)\n\nresults = await asyncio.gather(*(limited_fetch(client, u) for u in urls))"
+      },
+      {
+        "title": "Promises in JavaScript",
+        "language": "javascript",
+        "explanation": "Promise.all overlaps the requests; forgetting await returns a pending Promise and its errors are not caught by the surrounding try.",
+        "code": "// concurrent\nconst [user, orders] = await Promise.all([\n  fetch('/api/user').then(r => r.json()),\n  fetch('/api/orders').then(r => r.json()),\n]);\n\n// bug: missing await, save may not finish and errors escape the try\ntry {\n  saveOrder(order);          // should be: await saveOrder(order);\n} catch (e) {\n  showError(e);\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Calling time.sleep, requests or another blocking library inside async code.",
+      "fix": "Use async equivalents (asyncio.sleep, httpx, aiohttp, asyncpg) or asyncio.to_thread for unavoidable blocking calls."
+    },
+    {
+      "mistake": "Forgetting await on an async call.",
+      "fix": "Await every coroutine or Promise, or keep and await the task later; enable lint rules such as no-floating-promises."
+    },
+    {
+      "mistake": "Awaiting independent calls one by one in a loop.",
+      "fix": "Start them together with asyncio.gather or Promise.all."
+    },
+    {
+      "mistake": "Starting thousands of concurrent calls at once.",
+      "fix": "Limit concurrency with a semaphore or a pool, and set timeouts on every call."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "An async server handles one slow request fine, but under load every request becomes slow.",
+      "cause": "A blocking call in a handler freezes the event loop for all requests.",
+      "check": "Enable asyncio debug mode (it logs slow callbacks) or profile to find sync I/O or CPU work in handlers.",
+      "fix": "Replace it with an async library or run it in a thread or process pool."
+    },
+    {
+      "symptom": "\"RuntimeWarning: coroutine ... was never awaited\" or \"Unhandled promise rejection\".",
+      "cause": "An async function was called without await.",
+      "check": "Find the call named in the warning and check whether its result is awaited.",
+      "fix": "Add await, or store the task and await or cancel it later."
+    },
+    {
+      "symptom": "A page that calls several services is as slow as all of them added together.",
+      "cause": "Independent calls are awaited one after another.",
+      "check": "Look at a trace or timestamps: each call starts only after the previous one ends.",
+      "fix": "Run them concurrently with gather / Promise.all."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Node.js services, Python FastAPI and aiohttp servers, and most modern clients are asynchronous. Backend engineers use async to call many services and databases efficiently; frontend engineers use Promises for every network request.",
+      "QA and test automation engineers meet async every day: Playwright and Cypress APIs are asynchronous, and a missing await in a test is a classic cause of flaky tests that pass or fail depending on timing."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between concurrency and parallelism?",
+      "answer": "Concurrency is making progress on several tasks by interleaving them, possibly on one thread. Parallelism is running tasks at the same instant on several cores. Async gives concurrency for I/O; it does not run Python code in parallel."
+    },
+    {
+      "question": "What does await do?",
+      "answer": "It pauses the current coroutine until the awaited result is ready and gives control back to the event loop, which runs other tasks in the meantime."
+    },
+    {
+      "question": "Why is a blocking call inside an async function a problem?",
+      "answer": "The event loop runs on one thread. A blocking call does not give control back, so every other task waits until it finishes, and latency rises for all requests."
+    },
+    {
+      "question": "How do you run several async calls at the same time?",
+      "answer": "Start them together with asyncio.gather or Promise.all (or create tasks), and use a semaphore or pool to limit how many run at once."
+    },
+    {
+      "question": "When is async not the right tool?",
+      "answer": "For CPU-heavy work such as image processing or large calculations. That needs separate processes or threads in a language without a global lock, not an event loop."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "async-seq",
+      "prompt": "Five independent calls of 300 ms each are awaited one after another. About how long does it take?",
+      "options": [
+        "About 1,500 ms",
+        "About 300 ms",
+        "About 600 ms",
+        "About 60 ms"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each await waits for the previous call to finish: 5 × 300 ms."
+    },
+    {
+      "id": "async-gather",
+      "prompt": "The same five calls run with asyncio.gather. About how long does it take?",
+      "options": [
+        "About 300 ms",
+        "About 1,500 ms",
+        "About 3,000 ms",
+        "About 30 ms"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "They wait at the same time, so the total is about the slowest call."
+    },
+    {
+      "id": "async-block",
+      "prompt": "One handler calls time.sleep(2) on an asyncio server. What happens to other requests?",
+      "options": [
+        "They all wait for it",
+        "They are not affected",
+        "They run on other cores",
+        "They are rejected at once"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "time.sleep blocks the only event loop thread, so no other task can run for 2 seconds."
+    },
+    {
+      "id": "async-missing",
+      "prompt": "save_order(order) is async but called without await. What usually happens?",
+      "options": [
+        "The save may never run",
+        "It runs twice as fast",
+        "Python adds await itself",
+        "It raises a SyntaxError"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Python creates a coroutine that is never run (with a warning); in JavaScript the Promise runs but errors are not caught where you expect."
+    },
+    {
+      "id": "async-cpu",
+      "prompt": "Which task does async speed up the most?",
+      "options": [
+        "Calling 20 slow web APIs",
+        "Resizing 1,000 images",
+        "Sorting a huge list",
+        "Training a model on CPU"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Async overlaps waiting time; CPU-heavy work needs more cores, not an event loop."
+    }
+  ],
+  "assignment": {
+    "task": "Measure sequential vs concurrent calls, then find and fix a blocking call.",
+    "steps": [
+      "Write an async Python script that fetches 10 URLs from a test service (for example httpbin.org/delay/1) one by one; time it.",
+      "Change it to asyncio.gather and time it again.",
+      "Add a Semaphore(3) and predict, then measure, the new total.",
+      "Add time.sleep(1) inside fetch and observe the effect; replace it with await asyncio.sleep(1).",
+      "Remove one await on purpose and read the warning Python prints."
+    ],
+    "doneWhen": [
+      "You have timings for sequential, gather and gather with a limit of 3, and they match your predictions.",
+      "You can explain why time.sleep made the concurrent version slow again."
+    ]
+  },
+  "summary": [
+    "An event loop runs many tasks on one thread, switching at each await.",
+    "Awaiting one by one adds the waits; gather / Promise.all overlaps them.",
+    "Blocking calls freeze every task on the loop; use async libraries or a thread pool.",
+    "Always await async calls, and limit how many run at once."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every call takes exactly the same time and the other service never slows down.",
+      "reality": "Latency varies, and many concurrent calls can overload the other service, so totals depend on the slowest call and on rate limits."
+    },
+    {
+      "simplified": "A missing await means the work never runs at all.",
+      "reality": "In Python the coroutine never runs; in JavaScript the Promise starts but nobody waits for it or catches its errors, so it may finish late or fail silently."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation: Coroutines and tasks (asyncio)",
+      "url": "https://docs.python.org/3/library/asyncio-task.html"
+    },
+    {
+      "title": "Python documentation: Developing with asyncio (debug mode, blocking code)",
+      "url": "https://docs.python.org/3/library/asyncio-dev.html"
+    },
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    },
+    {
+      "title": "Node.js: Don't block the event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop"
+    }
+  ],
+  "strings": {
+    "exp.n": "Calls to make",
+    "exp.latency": "Time per call",
+    "exp.ms": "ms",
+    "exp.mode": "How they are awaited",
+    "exp.mode.sequential": "One by one",
+    "exp.mode.concurrent": "Together (gather)",
+    "exp.limit": "Concurrency limit",
+    "exp.status.fast": "Under a second: the waits overlap.",
+    "exp.status.slow": "Slow: waits are adding up.",
+    "exp.status.tooSlow": "Too slow: users wait more than 5 seconds.",
+    "exp.m.total": "Total time (ms)",
+    "exp.m.inFlight": "Calls in flight",
+    "exp.m.speedup": "Speed-up",
+    "break.requests": "Requests arriving at once",
+    "break.wait": "The handler waits with",
+    "break.wait.await": "await asyncio.sleep / async driver",
+    "break.wait.blocking": "time.sleep / blocking driver",
+    "break.wait.missing": "async call without await",
+    "break.status.overlap": "The loop switches at each await: all requests finish in about 500 ms.",
+    "break.status.blocked": "The event loop is blocked: requests run one after another.",
+    "break.status.blockedAlone": "With one request a blocking call is not noticed yet.",
+    "break.status.neverRan": "The responses come back at once, but the database work never ran.",
+    "break.m.last": "Last request done (ms)",
+    "break.m.extra": "Worst extra wait (ms)",
+    "break.m.done": "Work completed",
+    "node.taskA": "Task A",
+    "node.taskB": "Task B",
+    "node.loop": "Event loop",
+    "node.api": "Remote API",
+    "note.task": "async def",
+    "note.loop": "one thread",
+    "note.api": "200 ms",
+    "note.running": "running",
+    "note.runsA": "running A",
+    "note.awaitGet": "await get()",
+    "note.idle": "nothing ready",
+    "note.resumed": "resumed",
+    "note.finished": "finished",
+    "note.both": "both done",
+    "note.sleep": "time.sleep(2)",
+    "note.stuck": "ready, stuck",
+    "state.waiting": "waiting",
+    "state.blocked": "blocked",
+    "packet.getA": "GET /a",
+    "packet.getB": "GET /b",
+    "packet.respA": "200 /a",
+    "packet.respB": "200 /b",
+    "packet.resume": "resume",
+    "packet.sleep": "sleep",
+    "step.startA": "The event loop starts task A, which runs on the loop's single thread.",
+    "why.startA": "Only one task runs at any moment.",
+    "step.awaitA": "Task A sends a request and reaches await. It pauses and gives control back to the loop.",
+    "why.awaitA": "await means \"wake me when this is ready\"; the thread is free meanwhile.",
+    "step.runB": "The loop runs task B, which also sends a request and awaits. Both requests are now in flight.",
+    "why.runB": "Waiting times overlap, so two 200 ms calls take about 200 ms, not 400.",
+    "step.resumeA": "A's response arrives. The loop resumes task A from where it paused.",
+    "why.resumeA": "Local variables are kept, so the code reads top to bottom like normal code.",
+    "step.done": "B's response arrives and the loop finishes task B. Both are done in about one call's time.",
+    "why.done": "This is why async servers handle many slow requests with few threads.",
+    "step.blocking": "If task A calls time.sleep(2) instead of awaiting, the loop is stuck. B is ready but cannot run.",
+    "why.blocking": "A blocking call never gives control back, so every task on the loop waits.",
+    "b.intro": "One cook makes pasta and a salad. The pasta needs 10 minutes of boiling.",
+    "b.node.pot": "Pasta pot",
+    "b.node.salad": "Salad",
+    "b.node.cook": "Cook",
+    "b.node.timer": "Kitchen timer",
+    "b.n0": "dish",
+    "b.n1": "one pair of hands",
+    "b.n2": "rings when ready",
+    "b.n3": "set: 10 min",
+    "b.n4": "being made",
+    "b.n5": "ring!",
+    "b.n6": "drained",
+    "b.n7": "staring at pot",
+    "b.s1": "boiling",
+    "b.s2": "stuck",
+    "b.step.0": "The cook puts the pasta on to boil and sets the timer.",
+    "b.why.0": "Starting a slow job and asking to be told when it is done is like await.",
+    "b.step.1": "While the pasta boils, the cook makes the salad.",
+    "b.why.1": "The waiting time is used for other work: that is the point of async.",
+    "b.step.2": "The timer rings. The cook goes back to the pot and drains the pasta.",
+    "b.why.2": "When the result is ready, the paused job carries on where it stopped.",
+    "b.step.3": "A different cook stares at the pot for 10 minutes. The salad never gets made.",
+    "b.why.3": "That is a blocking call: one wait stops everything else."
+  }
+}

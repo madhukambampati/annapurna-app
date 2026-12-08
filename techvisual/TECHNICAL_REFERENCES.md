@@ -345,6 +345,34 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [MySQL documentation: Replication](https://dev.mysql.com/doc/refman/8.0/en/replication.html)
 - [Citus documentation: Choosing the distribution column](https://docs.citusdata.com/en/stable/sharding/data_modeling.html)
 
+### Control flow and functions (reviewed 2026-12-08)
+
+- [Python tutorial: More control flow tools](https://docs.python.org/3/tutorial/controlflow.html)
+- [MDN: Loops and iteration](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)
+- [MDN: Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions)
+- [Python wiki: Time complexity of built-in operations](https://wiki.python.org/moin/TimeComplexity)
+
+### Exceptions and error handling (reviewed 2026-12-08)
+
+- [Python tutorial: Errors and exceptions](https://docs.python.org/3/tutorial/errors.html)
+- [MDN: try...catch](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch)
+- [Oracle Java tutorial: The try-with-resources statement](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)
+- [OWASP: Error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
+
+### Asynchronous programming (reviewed 2026-12-08)
+
+- [Python documentation: Coroutines and tasks (asyncio)](https://docs.python.org/3/library/asyncio-task.html)
+- [Python documentation: Developing with asyncio (debug mode, blocking code)](https://docs.python.org/3/library/asyncio-dev.html)
+- [MDN: Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
+- [Node.js: Don't block the event loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop)
+
+### Concurrency and threads (reviewed 2026-12-08)
+
+- [Python documentation: threading](https://docs.python.org/3/library/threading.html)
+- [Python documentation: concurrent.futures](https://docs.python.org/3/library/concurrent.futures.html)
+- [Oracle Java tutorial: Concurrency](https://docs.oracle.com/javase/tutorial/essential/concurrency/)
+- [Go documentation: Data race detector](https://go.dev/doc/articles/race_detector)
+
 ## Comparisons
 
 ### Containers vs virtual machines

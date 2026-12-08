@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **50**. Planned lessons (not built, shown as "Planned" on the site): **46**. Labs: **6** published, **0** planned.
+Published lessons: **54**. Planned lessons (not built, shown as "Planned" on the site): **42**. Labs: **6** published, **0** planned.
 
 ## Foundations
 
@@ -17,8 +17,10 @@ Published:
 - [How do hash tables work?](/learn/programming/hashing) — beginner, 25 min
 - [Stacks and queues](/learn/programming/stacks-and-queues) — beginner, 20 min
 - [Linked lists](/learn/programming/linked-lists) — beginner, 20 min
-
-Planned: Control flow and functions (beginner); Exceptions and error handling (beginner); Asynchronous programming (intermediate); Concurrency and threads (advanced).
+- [Control flow and functions](/learn/programming/control-flow-and-functions) — beginner, 25 min
+- [Exceptions and error handling](/learn/programming/exceptions-and-error-handling) — beginner, 25 min
+- [Asynchronous programming](/learn/programming/asynchronous-programming) — intermediate, 25 min
+- [Concurrency and threads](/learn/programming/concurrency-and-threads) — advanced, 25 min
 
 ### Networking (`/learn/networking`)
 

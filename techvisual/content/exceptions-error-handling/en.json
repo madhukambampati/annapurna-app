@@ -1,0 +1,346 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Exceptions and error handling",
+  "metaDescription": "How exceptions are raised and travel up the call stack, why catch-all handlers hide bugs, how to validate input and return clear errors, and how finally and with stop resource leaks.",
+  "objectives": [
+    "Explain how an exception travels up the call stack until a handler catches it.",
+    "Catch specific exceptions where you can do something useful, and let the rest propagate.",
+    "Validate input and turn bad input into a clear error instead of a crash or a silent wrong result.",
+    "Release files, connections and locks with finally or with / try-with-resources, even when an error occurs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An order form sends quantity \"abc\". The API converts it with int(), Python raises ValueError, nothing catches it, and the user gets \"500 Internal Server Error\". Someone \"fixes\" it with except Exception: pass, and now bad orders are silently saved with quantity 0.",
+      "In the same service, every failed request forgets to return its database connection to the pool. After an hour of occasional errors the pool is empty and every request hangs."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A guest orders fish. The chef finds the pantry has none. The chef cannot fix that, so tells the waiter. The waiter can: they apologise and offer another dish.",
+      "A problem should travel to the person who can deal with it. A waiter who hears \"no fish\" and silently brings an empty plate is the catch-all handler: the problem is hidden, not solved."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "When code cannot do what was asked, it raises (throws) an exception: an object describing what went wrong, such as ValueError, KeyError or a database error. The current function stops at once. If it has no matching handler, the exception passes to its caller, then that caller's caller, up the call stack. If nothing catches it, the program or request fails with a stack trace.",
+      "try / except (try / catch in JavaScript and Java) catches exceptions. Catch the specific types you expect and can handle, in the place that knows what to do: the API layer turns ValueError into a 400 response with a clear message. Do not catch everything and continue; a bare except: pass hides bugs and corrupts data. If you must catch broadly at the top of a request, log the full error and return a 500.",
+      "Validate input at the boundary (forms, API requests, files) and raise a clear error for values that are the right type but wrong (a negative quantity). Prefer failing fast and loudly to carrying on with a guess. Re-raise with context (raise OrderError(...) from e) when a lower-level error needs a higher-level meaning.",
+      "finally runs whether or not an exception occurs, so it is the place to close files, return connections and release locks. Context managers (with in Python), try-with-resources in Java and using in C# do this for you. Without them, every error path leaks a resource, and leaks eventually exhaust pools and file handles."
+    ]
+  },
+  "experiment": {
+    "intro": "An order API converts the quantity field with int(). Choose the input and how the code handles errors, and see what the user gets and whether anyone can find out."
+  },
+  "breakIt": {
+    "intro": "Each request borrows one of 20 database connections. Some requests fail half-way. Choose how many requests run, how many fail, and whether the connection is returned in finally / with."
+  },
+  "config": {
+    "intro": "Handling errors well in Python, JavaScript and Java.",
+    "examples": [
+      {
+        "title": "Specific handling and validation (Python)",
+        "language": "python",
+        "explanation": "ValueError from int() and from validation both become a 400 with a clear message; other errors propagate to a top-level handler that logs them and returns 500.",
+        "code": "def parse_quantity(raw: str) -> int:\n    qty = int(raw)                     # raises ValueError for 'abc' or ''\n    if qty < 1:\n        raise ValueError('quantity must be at least 1')\n    return qty\n\n@app.post('/orders')\ndef create_order(body: dict):\n    try:\n        qty = parse_quantity(body.get('quantity', ''))\n    except ValueError as e:\n        log.warning('bad quantity %r: %s', body.get('quantity'), e)\n        return {'error': 'Enter a whole number of 1 or more'}, 400\n    return save_order(body['sku'], qty), 201"
+      },
+      {
+        "title": "Always release resources (Python)",
+        "language": "python",
+        "explanation": "The with block returns the connection to the pool even when the query raises, so errors cannot drain the pool.",
+        "code": "# leaks the connection if execute() raises\nconn = pool.getconn()\nconn.execute(sql)\npool.putconn(conn)\n\n# safe: finally always runs\nconn = pool.getconn()\ntry:\n    conn.execute(sql)\nfinally:\n    pool.putconn(conn)\n\n# safest: a context manager does the same\nwith pool.connection() as conn:\n    conn.execute(sql)"
+      },
+      {
+        "title": "try / catch / finally (JavaScript)",
+        "language": "javascript",
+        "explanation": "JavaScript catches everything thrown, so check the error type and re-throw what you cannot handle.",
+        "code": "async function loadUser(id) {\n  const client = await pool.connect();\n  try {\n    return await client.query('SELECT * FROM users WHERE id = $1', [id]);\n  } catch (err) {\n    if (err.code === '22P02') throw new BadRequestError('id must be a UUID');\n    throw err;               // not ours to handle: let it propagate\n  } finally {\n    client.release();\n  }\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "except Exception: pass (or an empty catch block).",
+      "fix": "Catch only the exceptions you can handle; log and re-raise or return an error for the rest."
+    },
+    {
+      "mistake": "Catching errors deep in the code and returning None or -1 instead.",
+      "fix": "Let the exception propagate to the layer that can decide what to do, or raise a clearer one."
+    },
+    {
+      "mistake": "Closing files and connections only on the success path.",
+      "fix": "Use finally or a with / try-with-resources block so cleanup always runs."
+    },
+    {
+      "mistake": "Showing stack traces or database errors to users.",
+      "fix": "Log the details on the server and return a short, safe message with a request id."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users get 500 errors for simple typing mistakes.",
+      "cause": "Input conversion or validation raises an exception that no handler turns into a 400.",
+      "check": "Read the stack trace in the logs: which line raised and which exception type.",
+      "fix": "Validate input at the API boundary and map expected errors to 400 responses with clear messages."
+    },
+    {
+      "symptom": "Wrong data appears, but there are no errors in the logs.",
+      "cause": "A catch-all handler swallows exceptions and continues with a default value.",
+      "check": "Search the code for bare except, except Exception: pass and empty catch blocks.",
+      "fix": "Remove the catch-all or log and re-raise; handle only specific, expected errors."
+    },
+    {
+      "symptom": "After some errors, the service hangs waiting for database connections or runs out of file handles.",
+      "cause": "Resources are not released when an exception occurs.",
+      "check": "Watch the pool's in-use count, or open files with lsof, rising after each error.",
+      "fix": "Move cleanup into finally or a context manager."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers decide where errors are handled, how they map to HTTP status codes and what gets logged. On-call engineers rely on those logs and stack traces to find the cause of incidents quickly.",
+      "QA engineers test the unhappy paths on purpose: invalid, empty and boundary input, dependencies that time out or fail, and repeated failures to check that nothing leaks and every error gives a clear, safe message."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What happens when an exception is raised and not caught?",
+      "answer": "The current function stops and the exception propagates to each caller in turn. If no handler matches, the program or request ends with an error and a stack trace."
+    },
+    {
+      "question": "Why is except Exception: pass a bad idea?",
+      "answer": "It hides every error, including bugs, so the program continues with wrong data and nobody finds out. Catch specific exceptions you can handle, and log or re-raise the rest."
+    },
+    {
+      "question": "What is finally for?",
+      "answer": "Code that must run whether or not an error occurs, usually releasing resources: closing files, returning connections, releasing locks. Context managers and try-with-resources do this automatically."
+    },
+    {
+      "question": "Where should errors be handled?",
+      "answer": "Where the code knows what to do about them: validation errors at the API boundary as 400 responses, retries around network calls, and one top-level handler that logs unexpected errors and returns 500."
+    },
+    {
+      "question": "Exceptions or error return values?",
+      "answer": "Python, Java and JavaScript use exceptions for errors; Go and Rust return errors as values. Either way, an error must not be ignored: handle it or pass it on with context."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "exc-propagate",
+      "prompt": "to_int() raises ValueError. parse_order() calls it with no try. Who can catch it next?",
+      "options": [
+        "The caller of parse_order",
+        "Nobody: the program stops",
+        "to_int() catches it later",
+        "The operating system"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An uncaught exception leaves the function and passes to its caller, and up the call stack from there."
+    },
+    {
+      "id": "exc-swallow",
+      "prompt": "What is wrong with except Exception: pass around saving an order?",
+      "options": [
+        "It hides failures silently",
+        "It makes the code run slower",
+        "It catches too few errors",
+        "Python does not allow it"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every error, including bugs, is ignored, so bad or missing orders go unnoticed."
+    },
+    {
+      "id": "exc-finally",
+      "prompt": "Where should conn.close() go so it runs even when a query fails?",
+      "options": [
+        "In a finally block",
+        "After the try block",
+        "In the except block",
+        "At the start of try"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "finally runs on success and on error; code after the try block is skipped when an exception propagates."
+    },
+    {
+      "id": "exc-status",
+      "prompt": "A user sends quantity \"abc\". What should a well-built API return?",
+      "options": [
+        "400 with a clear message",
+        "500 with a stack trace",
+        "200 with quantity 0",
+        "No response at all"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Bad input is the client's mistake: 400 Bad Request with a message that says how to fix it."
+    },
+    {
+      "id": "exc-validate",
+      "prompt": "int(\"-2\") works. How do you stop a negative quantity?",
+      "options": [
+        "Validate and raise an error",
+        "Catch ValueError from int()",
+        "Wrap it in a finally block",
+        "Use a bare except clause"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "-2 is a valid integer, so no exception happens by itself; explicit validation must reject it."
+    }
+  ],
+  "assignment": {
+    "task": "Make a small API endpoint handle bad input and failures properly.",
+    "steps": [
+      "Write an endpoint (Flask, FastAPI or Express) that reads quantity from the request and saves an order.",
+      "Send \"3\", \"abc\", \"\", \"-2\" and a missing field; record what happens for each.",
+      "Add validation and specific handling so bad input returns 400 with a clear message and is logged.",
+      "Simulate a database error half-way and check whether the connection is returned; fix it with finally or with.",
+      "Write tests for each input and for the failure case."
+    ],
+    "doneWhen": [
+      "No input produces a 500 or a silently wrong order.",
+      "After 100 simulated failures, every connection is back in the pool."
+    ]
+  },
+  "summary": [
+    "Exceptions stop the current function and travel up the call stack until caught.",
+    "Catch specific errors where you can handle them; never swallow everything.",
+    "Validate input at the boundary and return clear errors (400), and log unexpected ones (500).",
+    "Release resources in finally or with blocks so errors cannot leak them."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each failed request leaks exactly one connection and the pool never recovers.",
+      "reality": "Some pools reclaim leaked connections after a timeout or when objects are garbage-collected, which hides the leak until load is high."
+    },
+    {
+      "simplified": "There are only three handling styles.",
+      "reality": "Real code also retries, wraps errors with context, uses error middleware and result types; the principle of handling errors where you can act on them stays the same."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python tutorial: Errors and exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "MDN: try...catch",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
+    },
+    {
+      "title": "Oracle Java tutorial: The try-with-resources statement",
+      "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html"
+    },
+    {
+      "title": "OWASP: Error handling cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+    }
+  ],
+  "strings": {
+    "exp.raw": "Quantity sent",
+    "exp.raw.3": "\"3\"",
+    "exp.raw.abc": "\"abc\"",
+    "exp.raw.neg": "\"-2\"",
+    "exp.raw.empty": "\"\" (empty)",
+    "exp.handler": "Error handling",
+    "exp.handler.none": "None",
+    "exp.handler.catchAll": "except Exception: pass",
+    "exp.handler.specific": "Validate + except ValueError",
+    "exp.yes": "Yes",
+    "exp.no": "No",
+    "exp.status.ok": "Valid input: the order is saved.",
+    "exp.status.crash": "Unhandled ValueError: the user gets a 500 error page.",
+    "exp.status.swallowed": "The error was swallowed: an order with quantity 0 is saved and nobody knows.",
+    "exp.status.accepted": "No exception happens: an order for -2 items is saved.",
+    "exp.status.rejected": "Bad input is rejected with a clear 400 message and logged.",
+    "exp.m.code": "HTTP status",
+    "exp.m.user": "The user sees",
+    "exp.m.logged": "Logged",
+    "exp.user.ok": "Order placed",
+    "exp.user.crash": "Internal Server Error",
+    "exp.user.swallowed": "Order placed (wrong)",
+    "exp.user.accepted": "Order placed (wrong)",
+    "exp.user.rejected": "Enter a whole number",
+    "break.requests": "Requests",
+    "break.fail": "Requests that fail half-way",
+    "break.percent": "%",
+    "break.cleanup": "Return the connection in finally / with",
+    "break.status.clean": "Every connection goes back to the pool, even after errors.",
+    "break.status.leaking": "Failed requests leak connections; the pool is shrinking.",
+    "break.status.exhausted": "Pool exhausted: new requests wait forever for a connection.",
+    "break.m.failed": "Failed requests",
+    "break.m.leaked": "Leaked connections",
+    "break.m.free": "Free connections",
+    "node.client": "Browser",
+    "node.handler": "create_order()",
+    "node.parse": "parse_order()",
+    "node.toInt": "int(raw)",
+    "node.log": "Log",
+    "note.client": "sends the form",
+    "note.handler": "API handler",
+    "note.parse": "reads fields",
+    "note.toInt": "converts text",
+    "note.log": "server log",
+    "note.valueError": "ValueError",
+    "note.noExcept": "no try here",
+    "note.except": "except ValueError",
+    "note.warning": "warning written",
+    "note.fixInput": "sees message",
+    "state.unwinding": "skipped",
+    "state.raised": "raised",
+    "packet.qty": "qty = \"abc\"",
+    "packet.call": "call",
+    "packet.abc": "\"abc\"",
+    "packet.valueError": "ValueError",
+    "packet.log": "log",
+    "packet.400": "400",
+    "step.request": "The browser sends an order with quantity \"abc\" to create_order().",
+    "why.request": "Input from outside can be anything; the code must expect bad values.",
+    "step.calls": "create_order() calls parse_order(), which calls int(\"abc\").",
+    "why.calls": "Each call adds a frame to the call stack.",
+    "step.raise": "int() cannot convert \"abc\", so it raises ValueError and stops.",
+    "why.raise": "Raising an exception is how code says \"I cannot do this\".",
+    "step.propagate": "parse_order() has no try, so it stops too and the exception moves up to create_order().",
+    "why.propagate": "An uncaught exception passes from each function to its caller.",
+    "step.catch": "create_order() has except ValueError. It catches the error and writes a warning to the log.",
+    "why.catch": "Handle an error where the code knows what to do about it.",
+    "step.respond": "It returns 400 with \"Enter a whole number\", and the user can fix the form.",
+    "why.respond": "Expected bad input becomes a clear message, not a crash or a hidden wrong order.",
+    "b.intro": "A guest orders fish. The problem travels to the person who can deal with it.",
+    "b.node.guest": "Guest",
+    "b.node.waiter": "Waiter",
+    "b.node.chef": "Chef",
+    "b.node.pantry": "Pantry",
+    "b.n0": "orders fish",
+    "b.n1": "takes orders",
+    "b.n2": "cooks",
+    "b.n3": "ingredients",
+    "b.n4": "\"no fish!\"",
+    "b.n5": "offers chicken",
+    "b.n6": "chooses again",
+    "b.n7": "kitchen tidied",
+    "b.s1": "cannot cook",
+    "b.s2": "no fish",
+    "b.step.0": "The guest orders fish. The waiter passes the order to the chef.",
+    "b.why.0": "Like a function calling another function.",
+    "b.step.1": "The chef finds there is no fish in the pantry.",
+    "b.why.1": "Something went wrong that the chef cannot fix: this is an exception.",
+    "b.step.2": "The chef stops cooking and tells the waiter.",
+    "b.why.2": "The problem is passed up to whoever asked.",
+    "b.step.3": "The waiter apologises and offers chicken instead.",
+    "b.why.3": "The waiter can deal with it, so that is where the problem is handled.",
+    "b.step.4": "Whatever happened, the kitchen is tidied at the end of the night.",
+    "b.why.4": "Clean-up that always happens, error or not, is what finally is for."
+  }
+}

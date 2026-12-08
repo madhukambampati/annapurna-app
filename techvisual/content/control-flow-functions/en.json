@@ -1,0 +1,329 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Control flow and functions",
+  "metaDescription": "How if/else, for and while loops decide what a program does next, why nested loops get slow, why some loops never end, and how functions take arguments and return values.",
+  "objectives": [
+    "Read and write if / elif / else conditions and predict which branch runs.",
+    "Use for loops over collections and while loops with a condition that is guaranteed to end.",
+    "Estimate how the number of loop turns grows with input size, including nested loops.",
+    "Split code into functions with parameters and return values, and explain what happens on a call."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A shop's checkout works fine with 50 products in the test database. In production, with 5,000 products, one page takes several seconds: a loop that checks every product against every other product runs 25 million times.",
+      "In another script a retry loop never stops, so a job runs all night and fills the disk with log lines. The loop waited for a counter to equal exactly 10, and the counter went 0, 3, 6, 9, 12 and on."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A program is like a recipe. Most lines are done in order, but some say \"if there are no eggs, use a banana\" (a condition) and some say \"repeat for each of the 12 cupcakes\" (a loop).",
+      "A good recipe also points to other recipes: \"make the frosting (see page 40)\". That separate recipe is a function: you follow it, bring back the result, and carry on where you left off."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Control flow decides which line runs next. An if statement runs a block only when its condition is true; elif and else add alternatives, and only the first matching branch runs. Conditions combine with and, or and not, and comparisons such as <, >= and ==.",
+      "A for loop runs its body once for each item in a collection (or each number in a range). A while loop repeats as long as a condition stays true, so something in the body must eventually make it false. Prefer conditions like i < 10 over i != 10, and give retry loops a maximum count. break leaves a loop early; continue skips to the next turn.",
+      "The cost of a loop is the number of turns times the work per turn. A loop over n items does n turns; a loop inside a loop does n × n. With 1,000 items that is a million turns, with 5,000 it is 25 million. Replacing the inner loop with a dictionary or set lookup usually brings it back to n.",
+      "A function is a named block of code with parameters. Calling it passes arguments in, runs its body in a fresh set of local variables, and return hands a value back to the caller, which continues from where it called. Small functions with clear inputs and outputs are easier to test, reuse and name well than long scripts."
+    ]
+  },
+  "experiment": {
+    "intro": "A loop runs once for each of n items. Turn on the nested loop to run a second loop over all items inside the first. Each turn takes about 1 microsecond."
+  },
+  "breakIt": {
+    "intro": "The loop starts at i = 0 and adds a step each turn. Choose the step and the condition that keeps it running, and decide whether to add a guard that stops after 1,000 turns."
+  },
+  "config": {
+    "intro": "The same ideas in Python and JavaScript.",
+    "examples": [
+      {
+        "title": "Conditions, loops and a function (Python)",
+        "language": "python",
+        "explanation": "The function loops over the cart, skips free items with continue, and uses if / else to apply a discount before returning the total.",
+        "code": "def cart_total(cart: list[dict]) -> float:\n    total = 0.0\n    for item in cart:\n        if item['price'] == 0:\n            continue            # skip free items\n        total += item['price'] * item['qty']\n    if total >= 100:\n        total *= 0.9            # 10% off large orders\n    return round(total, 2)\n\nprint(cart_total([{'price': 60, 'qty': 2}]))  # 108.0"
+      },
+      {
+        "title": "A while loop that always ends (JavaScript)",
+        "language": "javascript",
+        "explanation": "The loop condition uses < and a maximum attempt count, so it stops even if the operation never succeeds.",
+        "code": "async function fetchWithRetry(url, maxAttempts = 3) {\n  let attempt = 0;\n  while (attempt < maxAttempts) {\n    attempt += 1;\n    const res = await fetch(url);\n    if (res.ok) return res.json();\n  }\n  throw new Error(`failed after ${maxAttempts} attempts`);\n}"
+      },
+      {
+        "title": "Replace a nested loop with a set (Python)",
+        "language": "python",
+        "explanation": "Checking membership in a set takes about the same time whatever its size, so n × n turns become about n.",
+        "code": "# slow: n x n comparisons\nduplicates = [a for a in orders if any(a == b for b in returned)]\n\n# fast: build a set once, then one lookup per order\nreturned_set = set(returned)\nduplicates = [a for a in orders if a in returned_set]"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Writing while i != limit when i can step past the limit.",
+      "fix": "Use while i < limit, and add a maximum number of attempts to retry loops."
+    },
+    {
+      "mistake": "Putting a loop over all items inside another loop over all items.",
+      "fix": "Build a dictionary or set once and look items up, or sort and walk both lists together."
+    },
+    {
+      "mistake": "Forgetting return, so the function gives back None or undefined.",
+      "fix": "Make every path of the function return a value, and test each branch."
+    },
+    {
+      "mistake": "Using = (assignment) where == (comparison) was meant, or mixing up and / or.",
+      "fix": "Read the condition aloud, and write a test for each branch, including the edge values."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The program hangs with one CPU core at 100% and no output.",
+      "cause": "A while loop whose condition never becomes false.",
+      "check": "Print or log the loop variable each turn, or pause in a debugger to see where it is stuck.",
+      "fix": "Correct the condition (< instead of !=), make sure the body changes the variable, and add a maximum count."
+    },
+    {
+      "symptom": "Fast with test data, very slow with real data.",
+      "cause": "Nested loops: the turns grow with the square of the input size.",
+      "check": "Profile the code (cProfile, browser performance tools) and count loop turns for a large input.",
+      "fix": "Use a dictionary or set lookup instead of the inner loop."
+    },
+    {
+      "symptom": "A function returns None or undefined for some inputs.",
+      "cause": "One branch of an if has no return statement.",
+      "check": "Call the function with inputs for every branch in a unit test.",
+      "fix": "Add the missing return, or restructure so there is a single return at the end."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Every engineering role reads and writes conditions, loops and functions daily. Code review often catches the same issues: missing branches, loops that can run forever, and slow nested loops over growing data.",
+      "QA engineers design tests around control flow: one test per branch, the boundary values of each condition (99, 100 and 101 for a >= 100 rule), empty and very large collections, and a check that retry loops stop."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a for loop and a while loop?",
+      "answer": "A for loop runs once per item in a collection or range, so its length is known. A while loop repeats while a condition stays true, so the body must change something that eventually ends it."
+    },
+    {
+      "question": "How do you avoid an infinite loop?",
+      "answer": "Use conditions that cannot be stepped over (i < n rather than i != n), make sure every turn moves towards the end, and add a maximum count or timeout to retry loops."
+    },
+    {
+      "question": "Why can nested loops be slow?",
+      "answer": "The number of turns multiplies: n items inside n items is n squared. With 5,000 items that is 25 million turns. A set or dictionary lookup usually replaces the inner loop."
+    },
+    {
+      "question": "What happens when you call a function?",
+      "answer": "The arguments are bound to its parameters in a new local scope, its body runs, and return passes a value back to the caller, which continues from the call. Without return the result is None (Python) or undefined (JavaScript)."
+    },
+    {
+      "question": "How would you test a function with if / elif / else?",
+      "answer": "At least one test per branch, plus boundary values around each condition, invalid inputs, and empty or very large collections if it loops."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "flow-branch",
+      "prompt": "total = 100. Which branch runs? if total > 100: A; elif total >= 50: B; else: C",
+      "options": [
+        "Branch A",
+        "Branch B",
+        "Branch C",
+        "Both A and B"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "100 > 100 is false, so the first branch is skipped; 100 >= 50 is true, so B runs and else is skipped."
+    },
+    {
+      "id": "flow-forever",
+      "prompt": "i = 0; while i != 10: i += 3. What happens?",
+      "options": [
+        "It never stops",
+        "It stops at i = 9",
+        "It stops at i = 12",
+        "It stops at i = 10"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "i goes 0, 3, 6, 9, 12, 15 and never equals 10, so the condition stays true forever."
+    },
+    {
+      "id": "flow-nested",
+      "prompt": "A loop over 2,000 items contains a loop over the same 2,000 items. How many inner turns run?",
+      "options": [
+        "4,000,000",
+        "4,000",
+        "2,000",
+        "2,000,000"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each of the 2,000 outer turns runs 2,000 inner turns: 2,000 × 2,000 = 4 million."
+    },
+    {
+      "id": "flow-return",
+      "prompt": "A Python function has no return statement. What does a call give back?",
+      "options": [
+        "None",
+        "Zero",
+        "An error",
+        "Its last variable"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Python functions without return give back None; JavaScript functions give back undefined."
+    },
+    {
+      "id": "flow-continue",
+      "prompt": "Inside a for loop, what does continue do?",
+      "options": [
+        "Skips to the next turn",
+        "Leaves the loop at once",
+        "Restarts the loop at 0",
+        "Ends the whole function"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "continue skips the rest of this turn and goes on with the next item; break leaves the loop."
+    }
+  ],
+  "assignment": {
+    "task": "Write and test a small pricing function, then make a slow duplicate check fast.",
+    "steps": [
+      "Write shipping_fee(total, is_member): free from 100, half price (2.50) for members, otherwise 5.",
+      "Write tests for totals 0, 99.99, 100 and 150, for members and non-members.",
+      "Write a while loop that retries a function up to 3 times and stops early on success; test that it stops.",
+      "Create two lists of 20,000 random order ids and find the ids in both with a nested loop; time it.",
+      "Rewrite it with a set and time it again."
+    ],
+    "doneWhen": [
+      "Every branch of shipping_fee has a passing test, including the boundary at 100.",
+      "The set version is many times faster than the nested loop and gives the same result."
+    ]
+  },
+  "summary": [
+    "if / elif / else runs only the first branch whose condition is true.",
+    "for loops visit each item; while loops need a condition that is sure to become false.",
+    "Loop turns multiply when loops are nested; use sets or dictionaries for lookups.",
+    "Functions take arguments, run in their own scope and return a value to the caller."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every loop turn takes the same 1 microsecond.",
+      "reality": "The time per turn depends on the work inside it, the language and the hardware; the growth (n versus n squared) is what matters."
+    },
+    {
+      "simplified": "A runaway loop is stopped by a guard after exactly 1,000 turns.",
+      "reality": "Real runaway loops run until a timeout, the process is killed or memory runs out; guards and timeouts must be written by you."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python tutorial: More control flow tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "MDN: Loops and iteration",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"
+    },
+    {
+      "title": "MDN: Functions",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions"
+    },
+    {
+      "title": "Python wiki: Time complexity of built-in operations",
+      "url": "https://wiki.python.org/moin/TimeComplexity"
+    }
+  ],
+  "strings": {
+    "exp.n": "Items in the list",
+    "exp.nested": "Loop inside the loop",
+    "exp.status.quick": "Quick: well under a hundredth of a second.",
+    "exp.status.slow": "Noticeable: up to about a second of work.",
+    "exp.status.tooSlow": "Too slow: millions of turns; users wait seconds.",
+    "exp.m.iterations": "Loop turns",
+    "exp.m.time": "Time (ms)",
+    "break.step": "Add each turn",
+    "break.step.1": "i += 1",
+    "break.step.2": "i += 2",
+    "break.step.3": "i += 3",
+    "break.cond": "Keep looping while",
+    "break.cond.notEqual": "i != 10",
+    "break.cond.lessThan": "i < 10",
+    "break.guard": "Stop after 1,000 turns",
+    "break.status.ends": "The loop ends normally.",
+    "break.status.guarded": "i skipped past 10; the guard stopped the loop after 1,000 turns.",
+    "break.status.hangs": "Infinite loop: i jumps past 10 and the program never finishes.",
+    "break.m.turns": "Turns",
+    "break.m.final": "Final i",
+    "break.forever": "never stops",
+    "break.never": "never reached",
+    "node.main": "main()",
+    "node.total": "cart_total(cart)",
+    "node.loop": "for item in cart",
+    "node.discount": "apply_discount(total)",
+    "note.main": "the caller",
+    "note.total": "total = 0",
+    "note.loop": "one turn per item",
+    "note.discount": "if total >= 100",
+    "note.item1": "item 1 of 3",
+    "note.sum12": "total = 12",
+    "note.skip": "price 0: continue",
+    "note.finished": "all 3 items done",
+    "note.sum120": "total = 120",
+    "note.over100": "true: 10% off",
+    "note.got108": "result = 108",
+    "packet.cart": "cart",
+    "packet.item": "next item",
+    "packet.sum": "120",
+    "packet.total": "120",
+    "packet.108": "108",
+    "step.call": "main() calls cart_total(cart), passing the cart as an argument.",
+    "why.call": "A call pauses the caller and runs the function with its own local variables.",
+    "step.loop": "The for loop takes the first item and adds its price to the running total.",
+    "why.loop": "A for loop runs its body once for each item in the list.",
+    "step.branch": "The second item is free, so an if sends the loop straight to the next item with continue.",
+    "why.branch": "A condition decides which lines run; continue skips the rest of this turn.",
+    "step.done": "After the last item the loop ends and the total is 120.",
+    "why.done": "A for loop over a list always ends when the items run out.",
+    "step.discount": "cart_total calls apply_discount(120). The condition total >= 100 is true, so it returns 108.",
+    "why.discount": "Functions can call other functions; each returns its result to its caller.",
+    "step.return": "cart_total returns 108 to main(), which continues from the line where it made the call.",
+    "why.return": "return ends the function and hands the value back.",
+    "b.intro": "A cook follows a cupcake recipe that has a repeat, a choice and a separate frosting recipe.",
+    "b.node.cook": "Cook",
+    "b.node.recipe": "Cupcake recipe",
+    "b.node.tray": "Tray of 12",
+    "b.node.frosting": "Frosting recipe",
+    "b.n0": "follows steps",
+    "b.n1": "main steps",
+    "b.n2": "empty",
+    "b.n3": "page 40",
+    "b.n4": "fill all 12",
+    "b.n5": "no eggs? banana",
+    "b.n6": "bowl of frosting",
+    "b.n7": "cupcakes done",
+    "b.step.0": "The cook reads the recipe from the top, one step after another.",
+    "b.why.0": "A program also runs its lines in order unless told otherwise.",
+    "b.step.1": "\"Fill each of the 12 cups\": the cook repeats the same step 12 times.",
+    "b.why.1": "That repeat is a loop: same steps, once for each item.",
+    "b.step.2": "\"If there are no eggs, use a banana\": the cook checks and picks one way.",
+    "b.why.2": "That choice is a condition (if / else): only one path is followed.",
+    "b.step.3": "\"Make the frosting (see page 40)\": the cook follows that recipe and comes back with a bowl.",
+    "b.why.3": "A separate recipe you call and get a result from is a function.",
+    "b.step.4": "Back on the main recipe, the cook finishes the cupcakes.",
+    "b.why.4": "After a function returns, the program carries on where it left off."
+  }
+}

@@ -6,6 +6,10 @@ import { findLesson, type LessonEntry } from '../lessons/registry';
  */
 export const LESSON_SEQUENCE: readonly string[] = [
   'variables-types-memory',
+  'control-flow-functions',
+  'exceptions-error-handling',
+  'async-programming',
+  'concurrency-threads',
   'classes-and-objects',
   'stack-and-queue',
   'linked-list',

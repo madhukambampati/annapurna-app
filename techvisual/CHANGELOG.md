@@ -4,6 +4,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 Add programming lessons: control flow and functions, exceptions and error handling, asynchronous programming, concurrency and threads (QA TV-006, TV-027)
 - 2026-12-08 Add database lessons: transactions and ACID, locks and deadlocks, replication and sharding (QA TV-006)
 - 2026-12-08 Add Git lessons: merge conflicts, rebase, cherry-pick and revert, pull request workflows (QA TV-006)
 - 2026-12-08 Add Linux lessons: processes and signals, services and system logs, CPU, memory and disk troubleshooting (QA TV-006)

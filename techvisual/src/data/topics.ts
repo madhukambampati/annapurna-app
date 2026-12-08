@@ -38,7 +38,7 @@ export const TOPICS: readonly Topic[] = [
     name: 'Programming foundations',
     domain: 'foundations',
     summary: 'How programs store data, make decisions and organise code. The base every other topic builds on.',
-    planned: [p('Control flow and functions'), p('Exceptions and error handling'), p('Asynchronous programming', 'intermediate'), p('Concurrency and threads', 'advanced')],
+    planned: [],
   },
   {
     id: 'networking',

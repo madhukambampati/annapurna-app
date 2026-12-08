@@ -1,0 +1,335 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-08"
+  },
+  "title": "Concurrency and threads",
+  "metaDescription": "How threads share memory, why counter += 1 loses updates without a lock, how locks and thread-safe structures fix races, and when threads, processes or async actually speed work up.",
+  "objectives": [
+    "Explain how threads in one process share memory and why that causes race conditions.",
+    "Protect shared state with a lock, an atomic operation or a thread-safe queue, and describe the cost.",
+    "Choose between threads, processes and async for I/O-bound and CPU-bound work, including the effect of Python's GIL.",
+    "Recognise deadlocks, starvation and flaky failures caused by timing."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A service counts page views in a shared variable. Four threads each add 100,000 views, but the total is 280,000, not 400,000, and the number is different on every run. No error appears anywhere.",
+      "Another team adds 8 threads to speed up an image-resizing job written in Python. It gets no faster at all. A third team adds a lock everywhere \"to be safe\", and two threads now wait for each other forever."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Two clerks keep one tally on a whiteboard. Each reads the number, works out the new value in their head, and writes it. If both read 41 at the same moment, both write 42, and one visitor is never counted.",
+      "The fix is a single marker: only the clerk holding it may read and change the tally. Counting is now correct, but the second clerk has to wait for the marker."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A thread is a sequence of instructions running inside a process. Threads in the same process share memory, so they can all read and change the same variables. The operating system switches between threads at any moment, and on several cores they run truly at the same time.",
+      "counter += 1 looks like one step but is three: read the value, add one, write it back. If two threads interleave those steps, one update is overwritten. This is a race condition: the result depends on timing, so it fails randomly and rarely shows up in small tests. Protect shared state with a lock (mutex), so only one thread at a time runs the critical section, or use atomic operations, thread-safe queues, or avoid sharing by giving each thread its own data and combining results at the end.",
+      "Locks cost time, because threads wait for each other, and add risks. A deadlock happens when two threads each hold a lock the other needs; always take locks in the same order and hold them briefly. Starvation is when a thread rarely gets the lock. Prefer higher-level tools (queues, executors, concurrent collections) to hand-written locking.",
+      "Which tool speeds up what? For I/O-bound work (network, disk), threads or async overlap the waiting. For CPU-bound work you need several cores: threads in Java, Go or C#, but in standard CPython the global interpreter lock (GIL) lets only one thread run Python code at a time, so use processes (multiprocessing, ProcessPoolExecutor) instead. You cannot speed up past the number of cores, and coordination adds overhead."
+    ]
+  },
+  "experiment": {
+    "intro": "Several threads each add 1 to a shared counter many times. Choose how many threads, how many additions each, and whether a lock protects the counter."
+  },
+  "breakIt": {
+    "intro": "Eight tasks of 1 second each run in standard Python on a 4-core machine. Choose the kind of work, threads or processes, and how many workers."
+  },
+  "config": {
+    "intro": "Races and locks in Python and Java, and picking the right executor.",
+    "examples": [
+      {
+        "title": "A race and its fix (Python)",
+        "language": "python",
+        "explanation": "Without the lock the final count is often below 400,000; with it, every update is kept.",
+        "code": "import threading\n\ncount = 0\nlock = threading.Lock()\n\ndef work():\n    global count\n    for _ in range(100_000):\n        with lock:            # remove this line to see lost updates\n            count += 1\n\nthreads = [threading.Thread(target=work) for _ in range(4)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(count)  # 400000"
+      },
+      {
+        "title": "Threads for I/O, processes for CPU (Python)",
+        "language": "python",
+        "explanation": "The same executor interface works for both; choose processes when the work is pure Python computation.",
+        "code": "from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\n\nwith ThreadPoolExecutor(max_workers=8) as pool:      # downloads: waits overlap\n    pages = list(pool.map(download, urls))\n\nwith ProcessPoolExecutor(max_workers=4) as pool:     # resizing: uses 4 cores\n    thumbs = list(pool.map(resize, image_paths))"
+      },
+      {
+        "title": "Atomic counter and a thread-safe map (Java)",
+        "language": "java",
+        "explanation": "AtomicLong and ConcurrentHashMap are safe to update from many threads without writing locks yourself.",
+        "code": "AtomicLong views = new AtomicLong();\nConcurrentHashMap<String, Long> perPage = new ConcurrentHashMap<>();\n\nvoid record(String page) {\n    views.incrementAndGet();\n    perPage.merge(page, 1L, Long::sum);\n}"
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Updating shared variables from several threads without synchronisation.",
+      "fix": "Use a lock, an atomic type or a thread-safe structure, or avoid sharing and combine results at the end."
+    },
+    {
+      "mistake": "Using threads to speed up CPU-heavy pure Python code.",
+      "fix": "Use processes (ProcessPoolExecutor) or a library that releases the GIL (NumPy and similar)."
+    },
+    {
+      "mistake": "Taking several locks in different orders in different places.",
+      "fix": "Define one lock order and always follow it, and hold locks only briefly."
+    },
+    {
+      "mistake": "Trusting a passing test as proof there is no race.",
+      "fix": "Stress-test with many threads and repetitions, and use race detectors (go test -race, ThreadSanitizer)."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Counts or totals are slightly wrong and change from run to run.",
+      "cause": "A race condition on shared state.",
+      "check": "Find variables written by more than one thread; run the code in a loop with many threads to reproduce.",
+      "fix": "Protect the update with a lock or atomic operation, or give each thread its own counter and add them up at the end."
+    },
+    {
+      "symptom": "The program freezes with low CPU use.",
+      "cause": "A deadlock: threads wait for locks held by each other.",
+      "check": "Take a thread dump (jstack, py-spy dump) and see which locks each thread holds and waits for.",
+      "fix": "Take locks in a consistent order, use timeouts, or restructure to need only one lock."
+    },
+    {
+      "symptom": "Adding threads does not make a Python job faster.",
+      "cause": "The work is CPU-bound and the GIL lets one thread run Python code at a time.",
+      "check": "Watch CPU: one core at 100% while the others idle.",
+      "fix": "Switch to ProcessPoolExecutor or multiprocessing, or vectorise with NumPy."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Backend engineers deal with concurrency in web servers, connection pools, caches and background workers; Java, Go and C# services use threads heavily. Many hard production bugs are races that appear only under real load.",
+      "QA and performance engineers find these bugs with concurrent and load tests, repeated runs and race detectors. Flaky tests are often caused by shared state between parallel tests, the same problem in another form."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is a race condition?",
+      "answer": "A bug where the result depends on the timing of threads accessing shared state, for example two threads both reading 41 and writing 42 so one increment is lost."
+    },
+    {
+      "question": "How do you prevent race conditions?",
+      "answer": "Avoid sharing mutable state, or protect it with a lock, atomic operations or thread-safe structures such as queues and concurrent maps."
+    },
+    {
+      "question": "What is Python's GIL and how does it affect threads?",
+      "answer": "The global interpreter lock lets only one thread execute Python bytecode at a time in CPython. Threads still help with I/O, but CPU-bound Python code needs processes to use several cores."
+    },
+    {
+      "question": "Threads, processes or async: how do you choose?",
+      "answer": "Async for many concurrent I/O waits in one thread; threads for I/O with blocking libraries or CPU work in languages without a GIL; processes for CPU-bound Python or isolation."
+    },
+    {
+      "question": "What is a deadlock and how do you avoid it?",
+      "answer": "Threads each hold a lock the other needs, so none can continue. Take locks in a consistent order, hold them briefly, use timeouts, and prefer designs that need only one lock."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "thr-race",
+      "prompt": "Two threads each run counter += 1 1,000 times with no lock. What is the final value?",
+      "options": [
+        "2,000 or a bit less",
+        "Always exactly 2,000",
+        "Always exactly 1,000",
+        "An error is raised"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Interleaved read-add-write steps can overwrite each other, so some increments may be lost, and the result varies by run."
+    },
+    {
+      "id": "thr-lock",
+      "prompt": "What does a lock around counter += 1 guarantee?",
+      "options": [
+        "Only one thread updates at a time",
+        "The threads run in parallel faster",
+        "The counter is saved to disk",
+        "Threads never have to wait"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The lock makes the read-add-write a critical section that one thread runs at a time; others wait."
+    },
+    {
+      "id": "thr-gil",
+      "prompt": "In standard Python, which speeds up resizing 1,000 images on 8 cores?",
+      "options": [
+        "A process pool",
+        "A thread pool",
+        "More async tasks",
+        "A bigger lock"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The GIL lets one thread run Python code at a time; separate processes each have their own interpreter and core."
+    },
+    {
+      "id": "thr-io",
+      "prompt": "Why do threads speed up downloading 50 files even in Python?",
+      "options": [
+        "Threads wait for I/O together",
+        "The GIL is off for downloads",
+        "Each thread gets its own core",
+        "Downloads skip the network"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "While a thread waits on the network it releases the GIL, so the waits overlap."
+    },
+    {
+      "id": "thr-deadlock",
+      "prompt": "Thread A holds lock 1 and wants lock 2; thread B holds lock 2 and wants lock 1. What is this?",
+      "options": [
+        "A deadlock",
+        "A race condition",
+        "Starvation",
+        "A memory leak"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each waits for the other forever. A consistent lock order prevents it."
+    }
+  ],
+  "assignment": {
+    "task": "Reproduce a race condition, fix it, and measure threads against processes.",
+    "steps": [
+      "Run the counter example with 4 threads and no lock 10 times; record the results.",
+      "Add a lock and run it again; record the results and the time taken.",
+      "Rewrite it so each thread counts locally and the totals are added at the end; compare the time.",
+      "Write a CPU-heavy function (for example summing squares to 5 million) and run it 8 times with ThreadPoolExecutor and with ProcessPoolExecutor.",
+      "Do the same with a function that sleeps for 1 second and compare."
+    ],
+    "doneWhen": [
+      "You can show wrong totals without the lock and correct totals with it.",
+      "You can explain why processes won for CPU work and threads were enough for sleeping."
+    ]
+  },
+  "summary": [
+    "Threads share memory, so unsynchronised updates to shared state race.",
+    "Locks, atomics and thread-safe queues fix races but make threads wait.",
+    "Threads and async help I/O-bound work; CPU-bound Python needs processes.",
+    "Take locks in a consistent order to avoid deadlocks, and stress-test concurrent code."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Without a lock, a fixed 30% share of the extra threads' updates is lost.",
+      "reality": "Losses depend on timing, hardware and the interpreter, vary on every run, and can be zero in one run and large in the next."
+    },
+    {
+      "simplified": "Speed-up is exactly the number of workers up to the core count.",
+      "reality": "Starting processes, copying data between them and contention for memory reduce the gain; real speed-ups are usually lower. Python 3.13+ also offers an experimental build without the GIL."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation: threading",
+      "url": "https://docs.python.org/3/library/threading.html"
+    },
+    {
+      "title": "Python documentation: concurrent.futures",
+      "url": "https://docs.python.org/3/library/concurrent.futures.html"
+    },
+    {
+      "title": "Oracle Java tutorial: Concurrency",
+      "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/"
+    },
+    {
+      "title": "Go documentation: Data race detector",
+      "url": "https://go.dev/doc/articles/race_detector"
+    }
+  ],
+  "strings": {
+    "exp.threads": "Threads",
+    "exp.per": "Additions per thread",
+    "exp.lock": "Protect the counter with a lock",
+    "exp.status.single": "One thread: nothing to race with.",
+    "exp.status.race": "Race condition: updates were lost and the total is wrong.",
+    "exp.status.locked": "Correct total; threads waited for the lock, so it took longer.",
+    "exp.m.expected": "Expected total",
+    "exp.m.actual": "Actual total",
+    "exp.m.lost": "Lost updates",
+    "exp.m.time": "Time (ms)",
+    "break.work": "Kind of work",
+    "break.work.cpu": "CPU-bound (calculations)",
+    "break.work.io": "I/O-bound (network waits)",
+    "break.executor": "Run tasks in",
+    "break.executor.threads": "Threads",
+    "break.executor.processes": "Processes",
+    "break.workers": "Workers",
+    "break.status.single": "One worker: tasks run one after another.",
+    "break.status.ioOverlap": "The waits overlap, so more workers finish sooner.",
+    "break.status.gil": "No faster: the GIL lets only one thread run Python code at a time.",
+    "break.status.parallel": "Each process runs on its own core.",
+    "break.status.coreLimit": "Only 4 cores: extra processes just take turns.",
+    "break.m.seconds": "Total time (s)",
+    "break.m.speedup": "Speed-up",
+    "node.t1": "Thread 1",
+    "node.t2": "Thread 2",
+    "node.counter": "count",
+    "node.lock": "Lock",
+    "note.thread": "count += 1",
+    "note.c41": "41",
+    "note.c42": "42",
+    "note.c43": "43",
+    "note.free": "free",
+    "note.read41": "read 41",
+    "note.write42": "write 42",
+    "note.write43": "write 43",
+    "note.byT1": "held by thread 1",
+    "note.byT2": "held by thread 2",
+    "note.waitLock": "waits for lock",
+    "note.done": "done",
+    "state.waiting": "waiting",
+    "state.wrong": "one update lost",
+    "packet.41": "41",
+    "packet.42": "42",
+    "packet.43": "43",
+    "packet.acquire": "acquire",
+    "packet.release": "release",
+    "step.read": "Both threads run count += 1 at the same moment. Each reads the current value, 41.",
+    "why.read": "count += 1 is really three steps: read, add one, write.",
+    "step.write": "Each adds one and writes 42. Two increments happened, but count only went up by one.",
+    "why.write": "This is a race condition: the second write overwrote the first.",
+    "step.acquire": "With a lock, thread 1 acquires it before reading. Thread 2 must wait.",
+    "why.acquire": "Only the thread holding the lock may run the code that touches count.",
+    "step.release": "Thread 1 writes 42 and releases the lock.",
+    "why.release": "The read and write happen together, with no other thread in between.",
+    "step.second": "Thread 2 acquires the lock, reads 42 and writes 43. Both updates are kept.",
+    "why.second": "Correct, at the cost of waiting: locks trade speed for safety.",
+    "b.intro": "Two clerks count visitors on one whiteboard tally.",
+    "b.node.clerk1": "Clerk 1",
+    "b.node.clerk2": "Clerk 2",
+    "b.node.board": "Whiteboard",
+    "b.node.marker": "The only marker",
+    "b.n0": "counts visitors",
+    "b.n1": "tally: 41",
+    "b.n2": "one marker",
+    "b.n3": "sees 41",
+    "b.n4": "says 42, should be 43",
+    "b.n5": "with clerk 1",
+    "b.n6": "tally: 42",
+    "b.n7": "with clerk 2",
+    "b.n8": "tally: 43",
+    "b.s1": "waiting",
+    "b.s2": "wrong",
+    "b.step.0": "Both clerks add one to the tally for every visitor they let in.",
+    "b.why.0": "Like two threads changing the same variable.",
+    "b.step.1": "A visitor arrives at each door at the same moment. Both clerks read 41.",
+    "b.why.1": "Each works out the new number in their head: 42.",
+    "b.step.2": "Both write 42. Two visitors came in, but the tally only went up by one.",
+    "b.why.2": "One update was lost because they did it at the same time.",
+    "b.step.3": "New rule: only whoever holds the marker may update the tally. Clerk 1 takes it; clerk 2 waits.",
+    "b.why.3": "The marker is a lock: one at a time.",
+    "b.step.4": "Clerk 1 writes 42 and hands over the marker. Clerk 2 reads 42 and writes 43.",
+    "b.why.4": "Correct count, but clerk 2 had to wait a moment."
+  }
+}
