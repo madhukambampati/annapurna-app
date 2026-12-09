@@ -1,3 +1,6 @@
+# Short link for the career-path catalogue.
+/paths /career-paths 302
+
 # Old language-prefixed URLs (before 2026-12-06, DECISIONS.md D-003) moved to language-free paths.
 /en /  301
 /te /  301
