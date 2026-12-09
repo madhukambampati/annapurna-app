@@ -52,6 +52,9 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
   never imply accreditation. Virtual workplace work is not real employment.
 - **Original content.** Edufly.dev and other platforms are product research
   references only: never copy their code, branding, layout, lessons or images.
+- **Fresher roadmaps.** Start with a concrete first step. Each milestone needs
+  learning material, a practical task, a finish condition and source links.
+  Existing skills and prerequisites stay available for deeper study.
 - **Sponsorship-ready, not ad-driven.** Sponsors are static, clearly labelled,
   never influence technical content or assessments. Never invent sponsors.
 

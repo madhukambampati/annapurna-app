@@ -25,10 +25,14 @@ removes most attack surface. The remaining risks are in the browser.
   and confirmed before replacing data (PRIVACY.md).
 - **External links:** `rel="noopener noreferrer"` on every external link
   (`ExternalLink`).
+- **Learning Help:** Only the worker asset permits Wasm evaluation, blob workers
+  and the approved model hosts. The worker accepts a fixed command set, caps
+  question, context and token counts, and has no callable tools. Replies are
+  rendered as text. Prompts are kept out of URLs, logs, and model downloads.
 - **No secrets in the repository.** No API keys are needed. Cloudflare tokens
   must never be committed or placed in frontend code.
-- **Dependencies:** runtime dependencies are React, React DOM and React Router
-  only. CI runs `npm ci`, lint, typecheck, unit and e2e tests.
+- **Dependencies:** core runtime dependencies are React, React DOM and React Router.
+  The optional tutor uses pinned Wllama in a worker. CI runs `npm ci`, lint, typecheck, unit and e2e tests.
 
 ## Reporting
 

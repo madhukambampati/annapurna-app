@@ -47,3 +47,17 @@ diagram captions are spoken by the browser's built-in speech engine
 (Web Speech API). Depending on the browser and voice, the operating system or
 browser vendor may process that text; TechVisual sends nothing itself. Speech
 stops on every page change, and the old narration setting is deleted.
+
+## Learning Help
+
+The roadmap checklist uses the same local progress and backup format as
+project checklists. The Learning Help question, selected answer language,
+and replies stay in tab memory. Closing the page clears the conversation.
+
+Study notes need no external request. An explicitly confirmed optional AI
+download requests public Qwen model weights from Hugging Face and its model
+CDN. Those hosts receive ordinary download metadata, such as the IP address
+and browser headers. They receive no question, reply, account, or learning
+progress. The model can remain in browser origin-private storage so it does
+not need to be downloaded each time. Use **Remove downloaded model** on
+Learning Help to clear it. It is separate from progress export and reset.

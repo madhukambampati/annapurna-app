@@ -6,7 +6,7 @@ Target: **zero recurring cost** beyond an optional domain name.
 |---|---|---|
 | Hosting | Cloudflare Pages free plan (static files) | Free |
 | Backend / database | None | — |
-| AI | None at runtime; simulations are deterministic code | — |
+| AI | Optional local inference; deterministic study notes are immediate | Learner device and a public model download |
 | Narration | Browser Web Speech API (on-device voices) | Free |
 | Analytics | Cloudflare Web Analytics (when enabled) | Free |
 | CI | GitHub Actions on the repository | Free tier |

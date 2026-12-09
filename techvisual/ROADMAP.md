@@ -196,3 +196,16 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 ## Later (not in MVP, needs owner approval)
 
 Hindi; Telugu re-publication after review; offline support; optional on-device AI (D-009).
+
+## Fresher-first roadmap and Learning Help
+
+- Put a saved, ordered checklist ahead of the detailed prerequisites on every
+  career path. State what to learn, what to practise, and how to verify that
+  the learner is ready for the next step.
+- Use AI Engineering, Networking and Cloud Engineering as the reference
+  implementations for detailed beginner roadmaps. Keep first steps actionable,
+  link to existing TechVisual content, and cite original sources.
+- Keep multilingual study notes available without setup. Offer optional local
+  generation on compatible devices only after download confirmation. Review
+  answer quality and latency in English, Telugu, Hindi and Tenglish before
+  making a production quality claim for generated answers.

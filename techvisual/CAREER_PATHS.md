@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/careers.ts` or `src/data/skills.ts`.
 
-22 career paths. **22** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-automation, devops, cloud, ai-engineer, agentic-ai.
+22 career paths. **22** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
 
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|

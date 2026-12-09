@@ -140,5 +140,9 @@ export function headersFile(styleHashes: readonly string[]): string {
     '/assets/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
+    '/assets/tutor.worker-*',
+    '  ! Content-Security-Policy',
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/ https://*.cdn.hf.co https://*.xethub.hf.co",
+    '',
   ].join('\n');
 }

@@ -6,6 +6,7 @@
  */
 import type { LessonContent } from '../content/schema';
 import { CAREER_PATHS, pathSkills } from '../data/careers';
+import { guidedRoadmap } from '../data/guidedRoadmaps';
 import { LEARN_PAGE, VISUAL_PAGE, CAREER_PAGE, SEARCH_PAGE, HOME } from '../data/pages';
 import { findSkill } from '../data/skills';
 import { DOMAINS, TOPICS } from '../data/topics';
@@ -125,6 +126,10 @@ function careerPages(): SitePage[] {
     index,
     ...CAREER_PATHS.map((p) => {
       const crumbs = [...indexCrumbs, { name: p.title, path: `/career-paths/${p.id}` }];
+      const guide = guidedRoadmap(p.id);
+      const steps = guide ? h.h2('Step-by-step roadmap') + h.p(guide.start)
+        + `<ol>${guide.steps.map((step) => `<li><strong>${e(step.title)}</strong>${h.ps([step.learn, step.practice, step.doneWhen])}</li>`).join('')}</ol>`
+        : '';
       return {
         head: {
           title: pageTitle(`${p.title} roadmap`, SITE),
@@ -133,7 +138,7 @@ function careerPages(): SitePage[] {
           breadcrumbs: crumbs,
           noindex: !p.focus,
         },
-        noscript: wrap(crumbs, h.h1(p.title) + h.ps(p.intro) + h.h2('Roadmap') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
+        noscript: wrap(crumbs, h.h1(p.title) + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
       };
     }),
   ];
@@ -154,6 +159,7 @@ export function sitePages(): SitePage[] {
     ...careerPages(),
     simplePage('/visual-learning', VISUAL_PAGE.title, VISUAL_PAGE.description, VISUAL_PAGE.intro, ui['nav.visual']),
     simplePage('/search', SEARCH_PAGE.title, SEARCH_PAGE.description, SEARCH_PAGE.intro, ui['nav.search'], true),
+    simplePage('/help', 'Learning Help', 'Ask questions about TechVisual lessons with study notes or optional on-device AI.', 'Ask a question about a lesson.', ui['nav.help'], true),
     ...EXTRA_PAGES(),
   ];
 }

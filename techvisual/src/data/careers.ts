@@ -26,7 +26,7 @@ export interface CareerPath {
 }
 
 /** The owner's priority paths (brief §5), featured on the home page. */
-export const FEATURED_PATH_IDS: readonly string[] = ['qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai'];
+export const FEATURED_PATH_IDS: readonly string[] = ['qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai', 'network-engineer'];
 
 export const CAREER_PATHS: readonly CareerPath[] = [
   {
@@ -148,9 +148,9 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     intro: [
       'An AI engineer builds products on top of large language models (LLMs). They do not usually train models from scratch; they design prompts, connect models to company data with retrieval-augmented generation (RAG), give models tools, and measure whether the results are good enough to ship.',
       'The hard part is not calling a model API. It is making answers grounded, safe, fast and affordable, and proving it with evaluations, because a model can sound confident while being wrong.',
-      'Start with how LLMs actually generate text. Then learn RAG and agents, and spend real time on evaluation and security: they separate demos from production systems.',
+      'If you are new to coding, start with Python, then learn how machine learning is evaluated and call a model through an API. Work up to document retrieval, a bounded agent, and a portfolio project you can test and explain.',
     ],
-    whoFor: 'Software developers, data engineers and testers who want to build reliable LLM applications.',
+    whoFor: 'Freshers and career switchers starting with Python, as well as developers and testers who want to build reliable LLM applications.',
     dayToDay: [
       'Design prompts and structured outputs for product features.',
       'Build RAG pipelines: chunking, embeddings, retrieval and citations.',

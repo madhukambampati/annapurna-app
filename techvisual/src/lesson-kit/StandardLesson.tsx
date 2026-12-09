@@ -1,5 +1,5 @@
-import { useCallback, type ComponentType } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, type ComponentType } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { DiagramViews } from '../engine/react/DiagramViews';
 import type { LessonContent } from '../content/schema';
@@ -63,6 +63,10 @@ const TOC = [
  * content, a diagram configuration and two panels; everything else is shared.
  */
 export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt }: StandardLessonProps) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#references') document.getElementById('references')?.scrollIntoView();
+  }, [hash, lessonId]);
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
   const topic = findTopic(entry.topic)!;
@@ -92,6 +96,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       >
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
+          <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
           <Minutes minutes={entry.minutes} />
           <LastReviewed date={content._meta.lastReviewed} />
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />

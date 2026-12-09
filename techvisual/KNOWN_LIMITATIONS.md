@@ -69,3 +69,18 @@ form. Updated 2026-12-08.
 - Lighthouse scores were measured for the original lesson pages, not yet for
   every new platform page.
 - Cross-browser e2e runs only in Chromium (desktop and 375px mobile emulation).
+
+
+## Learning Help
+
+- The no-download helper answers from a small set of authored notes, with
+  a source link. It cannot answer every question.
+- Optional local AI uses a small model to fit a browser. It can make factual
+  mistakes, omit details, or answer in the wrong language. Telugu, Hindi and
+  Tenglish need native-speaker quality review before making a production
+  quality claim.
+- The first download is about 650 MB including the runtime, so the AI mode
+  may fail on slow connections or devices with limited memory or storage.
+  Roadmaps, lessons and study notes remain available without it.
+- The help chat is separate from site localization. The lessons and the
+  site's navigation remain in English.

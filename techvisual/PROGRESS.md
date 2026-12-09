@@ -8,6 +8,48 @@ Branch `claude/techvisual-master-build-4ulm8o`; the preview
 (https://claude-techvisual-master-bui.techvisual.pages.dev) is redeployed from
 this branch after each round. Production deployment still needs the owner's go-ahead.
 
+## Fresher roadmaps and Learning Help
+
+The work started from `8acd59a`, with the existing 111 lessons and 14 labs.
+All 22 career pages now begin with ordered, locally saved milestones. Each
+links to lessons and practice, explains what to produce, and gives a finish
+condition. The detailed skill graph remains available. AI Engineering starts
+with Python and a runnable synthetic ticket script. Networking and Cloud
+Engineering have separate, cross-linked guides with no-account practice.
+Sources appear on the guided pages and in the linked lesson references.
+
+Learning Help uses English, Telugu, Hindi, or Tenglish study notes against
+published material. Optional AI uses a pinned, Apache-2.0 Qwen3 0.6B model
+and MIT-licensed Wllama 4.0.0. The hosted site only serves static assets.
+The model download is opt-in, about 650 MB with the Wasm runtime. Inference
+runs in a worker on the learner's device. The default study notes and the
+rest of TechVisual need neither the model nor a third-party connection.
+
+A Chromium smoke test downloaded the model under the generated Cloudflare
+worker policy, exercised all four selected languages, and removed the cached
+model. The English output varied in quality, the Telugu sample was awkward,
+the Hindi answer was cut short, and the Tenglish sample repeated the prompt.
+Generated explanations stay labelled and keep their sourced note available.
+The help page falls back on mismatched scripts, truncated or echoed replies,
+timeouts and generation errors. Human language-quality review and device
+performance benchmarks remain pending.
+
+- Vitest passed 1,899 tests across 270 files in the all-unit run. Changes
+  made after that run were covered by focused unit and browser checks.
+- A 324-case Chromium regression run passed 190 cases with 133 skips and
+  one keyboard test timing failure. It rendered all 111 lessons at both
+  viewport sizes. The skip-link test now waits for the link to mount before
+  pressing Tab. The rebuilt focused run passed 13 checks, including the
+  desktop keyboard check and model fallback, with one mobile keyboard skip.
+- Final lint, typecheck and build passed. The final 49 focused unit checks
+  passed. The build produced 287 static pages, 283 of them indexable.
+- Focused Firefox and WebKit runs passed all eight executed checks at
+  375 px. Four Chromium-specific worker tests were skipped as designed.
+- The Python starter produced expected counts for sample, empty and
+  unknown-priority inputs. Official links on the detailed paths were
+  checked, and one unavailable link was replaced with the original RAG
+  paper. A runtime dependency audit reported zero advisories.
+
 ## Visual learning redesign (2026-12-07)
 - Audio: narration controls removed; code isolated in `src/disabled/narration/`;
   old preferences removed and speech cancelled on start-up and every route change (D-017).
@@ -126,6 +168,7 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-All planned lessons are built. Next: a technical review by a person of the
-lessons added in batches B1-B13, a Lighthouse pass on new page types, and a
-manual screen-reader pass.
+Review the fresher guides and authored translations with learners. Measure
+optional inference on entry-level devices and review generated answers with
+native speakers. The previous technical review, Lighthouse and screen-reader
+checks are still pending.

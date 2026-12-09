@@ -308,3 +308,31 @@ label.btn { cursor: pointer; }
 .db-meter span { display: block; height: 100%; background: var(--accent); }
 .api-body { max-height: 14rem; overflow: auto; font-size: 0.82rem; background: var(--muted-bg); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .locked-note { border-left: 4px solid var(--warn, #b45309); background: var(--warn-soft, #fff4e0); color: var(--warn-strong); padding: 0.5rem 0.75rem; border-radius: 6px; }
+
+/* Fresher roadmaps */
+.guided-roadmap__steps { display: grid; gap: 0.65rem; padding: 0; }
+.guided-roadmap__steps > li::marker { content: ""; }
+.guided-roadmap__steps .skill { padding: 0 0.9rem; }
+.guided-roadmap__steps .skill::before { content: none; }
+.guided-roadmap__steps summary, .roadmap-prep summary, .career-skill-map > summary {
+  min-height: 44px;
+  padding-block: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.guided-roadmap__steps summary .badge { margin-inline-start: 0.5rem; }
+.guided-roadmap__content { padding-bottom: 0.7rem; }
+.guided-roadmap__content > p { margin: 0.55rem 0; }
+.guided-roadmap__content > p > strong { display: block; }
+.roadmap-prep, .career-skill-map { padding: 0 0.85rem; border: 1px solid var(--border); border-radius: 8px; margin-block: 0.85rem; }
+
+.tutor .quiz__actions { margin-block: 0.7rem; }
+.tutor__answers { display: grid; gap: 0.75rem; margin-top: 1.2rem; }
+.tutor__answers .skill { padding: 0.8rem 1rem; overflow-wrap: anywhere; }
+.tutor__answers .skill::before { content: none; }
+.tutor__answers h3 { margin-block: 0.1rem 0.4rem; }
+.tutor__answer { white-space: pre-wrap; }
+.tutor [lang="te"] { font-family: "Noto Sans Telugu", system-ui, sans-serif; }
+.tutor [lang="hi"] { font-family: "Noto Sans Devanagari", system-ui, sans-serif; }
+.tutor__note { border-inline-start: 3px solid var(--accent); padding-inline-start: 0.75rem; }
+.tutor__note p { margin: 0.35rem 0; }

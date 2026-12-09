@@ -29,6 +29,7 @@ const ProjectsPage = lazy(() => import('./pages/projects/ProjectsPage'));
 const ProjectPage = lazy(() => import('./pages/projects/ProjectPage'));
 const WorkplacePage = lazy(() => import('./pages/workplace/WorkplacePage'));
 const TicketPage = lazy(() => import('./pages/workplace/TicketPage'));
+const TutorPage = lazy(() => import('./pages/tutor/TutorPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="workplace" element={<WorkplacePage />} />
           <Route path="workplace/:ticketId" element={<TicketPage />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="help" element={<TutorPage />} />
           <Route path="engine-preview" element={<EnginePreviewPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

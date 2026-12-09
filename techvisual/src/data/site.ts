@@ -83,9 +83,17 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       ],
     },
     {
+      heading: 'Learning Help',
+      paragraphs: [
+        'Questions and replies stay in the tab and clear when you leave the help page. Study notes work without a model download.',
+        'If you confirm the optional AI setup, your browser downloads public model files from Hugging Face and its model CDN. These hosts receive ordinary download metadata. Your questions, answers, and progress are processed locally.',
+        'Use Remove downloaded model on Learning Help to delete the model from browser storage.',
+      ],
+    },
+    {
       heading: 'Your control',
       paragraphs: [
-        'On My Learning you can export your progress to a file, import it on another device or browser, or delete everything TechVisual stored in this browser. Clearing your browser\'s site data also deletes it.',
+        'On My Learning you can export your progress to a file, import it on another device or browser, or delete your learning data. Clearing your browser\'s site data also removes the cached model.',
       ],
     },
     {

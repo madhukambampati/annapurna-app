@@ -5,6 +5,7 @@ import { CATALOG, findDoc } from '../../data/catalog';
 import { findInterviewSet } from '../../data/interviews';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
+import { guidedRoadmap } from '../../data/guidedRoadmaps';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
@@ -14,6 +15,7 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { learningOrder, recommendNext, type SkillStatus } from '../../platform/roadmap/roadmap';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+import { GuidedRoadmap } from './GuidedRoadmap';
 
 const STATUS_TEXT: Record<SkillStatus, string> = {
   done: 'Done',
@@ -51,6 +53,7 @@ function PathView({ path }: { path: CareerPath }) {
     // Draft paths are mostly planned material: keep them out of search results until they have substance.
     noindex: !path.focus,
   });
+  const guide = guidedRoadmap(path.id);
   const pathAssessment = ASSESSMENTS.find((a) => a.pathId === path.id);
   const allSkills = pathSkills(path);
   const coverage = skillCoverage(allSkills);
@@ -84,6 +87,8 @@ function PathView({ path }: { path: CareerPath }) {
         </p>
       )}
 
+      {guide && <GuidedRoadmap pathId={path.id} roadmap={guide} />}
+
       <section aria-labelledby="intro-heading">
         <h2 id="intro-heading">What this job is</h2>
         {path.intro.map((p, i) => <p key={i}>{p}</p>)}
@@ -96,61 +101,64 @@ function PathView({ path }: { path: CareerPath }) {
         )}
       </section>
 
-      {nextSkill && (
-        <section className="next-step" aria-labelledby="next-skill-heading" data-testid="next-skill">
-          <h2 id="next-skill-heading">Your next step</h2>
-          <p>
-            <strong>{findSkill(nextSkill)!.name}</strong> — {findSkill(nextSkill)!.summary}
-          </p>
-          <NextResource skillId={nextSkill} />
-        </section>
-      )}
+      <details className="career-skill-map">
+        <summary>Detailed skill map</summary>
+        {nextSkill && (
+          <section className="next-step" aria-labelledby="next-skill-heading" data-testid="next-skill">
+            <h3 id="next-skill-heading">Suggested resource from the skill map</h3>
+            <p>
+              <strong>{findSkill(nextSkill)!.name}</strong> — {findSkill(nextSkill)!.summary}
+            </p>
+            <NextResource skillId={nextSkill} />
+          </section>
+        )}
 
-      <section aria-labelledby="roadmap-heading">
-        <h2 id="roadmap-heading">Roadmap</h2>
-        <p className="muted">Skills are listed in learning order. Each skill shows what to learn first and links to the material available now.</p>
-        {stages.map(([name, ids]) => (
-          <div key={name} className="roadmap-stage">
-            <h3>{name}</h3>
-            <ol className="roadmap" data-testid={`stage-${name.toLowerCase()}`}>
-              {ids.map((id) => {
-                const skill = findSkill(id)!;
-                const st = statuses[id]!;
-                const resources = skill.resources.filter((r) => published.has(r));
-                return (
-                  <li key={id} className={`skill skill--${st.status}`} data-skill={id} data-status={st.status}>
-                    <div className="skill__head">
-                      <span className="skill__name">{skill.name}</span>
-                      <LevelBadge level={skill.level} />
-                      {st.status === 'planned' ? <PlannedBadge /> : <span className={`badge badge--status-${st.status}`}>{STATUS_TEXT[st.status]}</span>}
-                    </div>
-                    <p className="skill__summary">{skill.summary}</p>
-                    {skill.prerequisites.length > 0 && (
-                      <p className="skill__prereq">
-                        Learn first: {skill.prerequisites.map((p) => findSkill(p)!.name).join(', ')}
-                      </p>
-                    )}
-                    {resources.length > 0 && (
-                      <ul className="skill__resources">
-                        {resources.map((r) => {
-                          const d = findDoc(r)!;
-                          const done = isItemDone(progress, r);
-                          return (
-                            <li key={r}>
-                              <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
-                              {done && <span className="muted"> — done</span>}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        ))}
-      </section>
+        <section aria-labelledby="roadmap-heading">
+          <h3 id="roadmap-heading">Skills and prerequisites</h3>
+          <p className="muted">Skills are listed in learning order. Each skill shows what to learn first and links to the material available now.</p>
+          {stages.map(([name, ids]) => (
+            <div key={name} className="roadmap-stage">
+              <h4>{name}</h4>
+              <ol className="roadmap" data-testid={`stage-${name.toLowerCase()}`}>
+                {ids.map((id) => {
+                  const skill = findSkill(id)!;
+                  const st = statuses[id]!;
+                  const resources = skill.resources.filter((r) => published.has(r));
+                  return (
+                    <li key={id} className={`skill skill--${st.status}`} data-skill={id} data-status={st.status}>
+                      <div className="skill__head">
+                        <span className="skill__name">{skill.name}</span>
+                        <LevelBadge level={skill.level} />
+                        {st.status === 'planned' ? <PlannedBadge /> : <span className={`badge badge--status-${st.status}`}>{STATUS_TEXT[st.status]}</span>}
+                      </div>
+                      <p className="skill__summary">{skill.summary}</p>
+                      {skill.prerequisites.length > 0 && (
+                        <p className="skill__prereq">
+                          Learn first: {skill.prerequisites.map((p) => findSkill(p)!.name).join(', ')}
+                        </p>
+                      )}
+                      {resources.length > 0 && (
+                        <ul className="skill__resources">
+                          {resources.map((r) => {
+                            const d = findDoc(r)!;
+                            const done = isItemDone(progress, r);
+                            return (
+                              <li key={r}>
+                                <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
+                                {done && <span className="muted"> — done</span>}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+        </section>
+      </details>
 
       <section aria-labelledby="tools-heading">
         <h2 id="tools-heading">Tools and technologies</h2>

@@ -5,7 +5,12 @@
 A free, privacy-first technical learning platform: animated lessons you can
 break and watch recover, a simulated terminal lab, troubleshooting incidents,
 career-path roadmaps, interview practice, assessments, projects and a virtual
-workplace. No sign-up; progress stays in your browser. English only for now.
+workplace. No sign-up; progress stays in your browser.
+
+Career paths start with a checklist of what to learn, practise and demonstrate.
+The site and lessons are in English. Learning Help provides study notes in
+English, Telugu, Hindi and Tenglish, with optional on-device AI after a
+confirmed model download.
 
 ```bash
 cd techvisual

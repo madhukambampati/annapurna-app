@@ -183,3 +183,19 @@ the default production host. Canonical, Open Graph and sitemap URLs
 therefore resolve on the preview instead of pointing at a host that is not
 live yet.
 **Why:** links to a 404 host break sharing and confuse crawlers.
+
+
+## Guided roadmaps and optional local learning help
+
+Career roadmaps put a first project-sized action before the full skill graph.
+Milestones define a finish condition and use the existing progress schema
+as self-reported checklists. The three reference paths are AI Engineering,
+Networking, and Cloud Engineering.
+
+Study notes are the default. Optional generation uses a single pinned
+GGUF model through a CPU Wasm worker, so deployment uses static assets and
+has no metered inference. The worker can fetch only the fixed model and
+its CDN. Browser-native AI varies by browser and model availability.
+Hosted inference would add per-user cost and would send questions off-device.
+The UI identifies generated explanations and preserves the authored notes
+where available.

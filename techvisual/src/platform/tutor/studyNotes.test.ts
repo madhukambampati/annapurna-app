@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { findDoc } from '../../data/catalog';
+import { echoesQuestion, findStudyNote, LANGUAGES, STUDY_NOTES, usesAnswerScript } from './studyNotes';
+
+describe('local TechVisual study notes', () => {
+  it.each(['What is DNS?', 'డీఎన్‌ఎస్ ఏంటి?', 'डीएनएस क्या है?', 'DNS em chestundi?'])('recognizes %s', (question) => {
+    expect(findStudyNote(question)?.source).toBe('lesson:open-a-website');
+  });
+
+  it('requires a complete term and preserves known lesson context', () => {
+    expect(findStudyNote('Why is the photograph blue?')).toBeUndefined();
+    expect(findStudyNote('Can you explain it again?', 'rag')?.source).toBe('lesson:rag');
+    expect(findStudyNote('Can you explain it again?', 'unrecognized')).toBeUndefined();
+  });
+
+  it('recognizes when a generated answer uses an unexpected script', () => {
+    expect(usesAnswerScript('This answer is in English', 'te')).toBe(false);
+    expect(usesAnswerScript('DNS అంటే ఏంటి?', 'te')).toBe(true);
+    expect(usesAnswerScript('पता कैसे मिलता है?', 'hi')).toBe(true);
+    expect(usesAnswerScript('DNS ante enti?', 'te-Latn')).toBe(true);
+    expect(usesAnswerScript('DNS అంటే ఏంటి?', 'te-Latn')).toBe(false);
+    expect(usesAnswerScript('This answer is in English', 'te-Latn')).toBe(false);
+    expect(echoesQuestion('DNS ante enti.', 'DNS ante enti?')).toBe(true);
+    expect(echoesQuestion('DNS website address chupistundi.', 'DNS ante enti?')).toBe(false);
+  });
+
+  it('has a cited answer for each supported language', () => {
+    for (const note of STUDY_NOTES) {
+      expect(findDoc(note.source)).toBeDefined();
+      expect(Object.keys(note.answers)).toEqual(Object.keys(LANGUAGES));
+      expect(note.answers.te).toMatch(/\p{Script=Telugu}/u);
+      expect(note.answers.hi).toMatch(/\p{Script=Devanagari}/u);
+      expect(note.answers['te-Latn']).toMatch(/^[\p{Script=Latin}\p{N}\p{P}\s]+$/u);
+    }
+  });
+});

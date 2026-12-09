@@ -208,3 +208,19 @@ never throws. Keys are listed in `STORAGE_KEYS` and in PRIVACY.md:
 
 CI: `.github/workflows/techvisual-ci.yml` (repo root) runs lint, type check,
 unit and E2E tests on every push/PR touching `techvisual/`.
+
+
+## Guided career roadmaps and Learning Help
+
+The first section of each career page uses typed, ordered milestones with a
+task, a finish condition, and links to existing material. The skill graph
+remains the detailed prerequisites view. Milestone completion is
+self-reported and uses the existing version-two checklist model and backup.
+
+Learning Help answers supported questions from authored study notes with
+source links. In optional AI mode, the page sends a bounded question and a
+short extract of published material to a same-origin worker. The worker
+loads the pinned model, runs the CPU WebAssembly runtime, and returns plain
+text. It has no tools or inference API. The site does not fetch the worker,
+runtime, or model until the learner confirms setup. The model CDN allowlist
+and WebAssembly permission are limited to the worker asset's response policy.
