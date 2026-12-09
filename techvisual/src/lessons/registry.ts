@@ -163,7 +163,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: 'Send requests, check responses, and see how tests catch a broken API.',
     level: 'beginner',
     minutes: 25,
-    prerequisites: ['open-a-website'],
+    prerequisites: ['http-methods-status-codes', 'test-design-techniques'],
     tags: ['rest', 'postman', 'rest assured', 'status codes', 'json', 'assertions', 'qa', 'sdet'],
   },
   {
@@ -295,7 +295,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: "Run a UI test 100 times and see why it passes locally but fails on CI: sleeps, shared data, order, clocks and retries that hide failures.",
     level: 'intermediate',
     minutes: 25,
-    prerequisites: ['api-testing'],
+    prerequisites: ['playwright-page-objects'],
     tags: ['flaky tests',  'playwright',  'test automation',  'auto-waiting',  'test data',  'retries',  'quarantine',  'sdet'],
   },
   {
@@ -372,7 +372,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: "Find an off-by-one bug with seven designed test cases that random testing misses, then hunt bugs with negative input.",
     level: 'beginner',
     minutes: 20,
-    prerequisites: [],
+    prerequisites: ['requirements-acceptance-criteria'],
     tags: ['test design',  'equivalence partitioning',  'boundary value analysis',  'negative testing',  'decision table',  'pairwise testing',  'istqb',  'qa'],
   },
   {
@@ -416,7 +416,7 @@ export const LESSONS: readonly LessonEntry[] = [
     summary: "Pick locators that survive UI changes, replace sleeps with auto-waiting, and make a UI change one edit with page objects.",
     level: 'intermediate',
     minutes: 25,
-    prerequisites: ['flaky-tests'],
+    prerequisites: ['test-design-techniques', 'control-flow-functions'],
     tags: ['playwright',  'page object model',  'pom',  'locators',  'getbyrole',  'auto-waiting',  'strict mode',  'ui automation',  'test automation'],
   },
   {

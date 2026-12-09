@@ -125,6 +125,7 @@ function BrowserWorkbench({ onPass }: { onPass: () => void }) {
   return (
     <>
       <h3>Synthetic checkout fixture</h3>
+      <p>For manual QA practice, write down the expected subtotal, add an item, and record what the page shows. Switch candidates and repeat before running the automated checks below.</p>
       <div className="field">
         <label htmlFor="wb-candidate">Checkout candidate</label>
         <select id="wb-candidate" value={candidate} onChange={(e) => { setCandidate(e.target.value === 'fixed' ? 'fixed' : 'seeded'); setQuantity(1); }}>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAREER_PATHS } from './careers';
+import { CAREER_READINESS } from './careerReadiness';
 import { findDoc } from './catalog';
 import { guidedRoadmap, roadmapListId } from './guidedRoadmaps';
 import { emptyProgress, parseProgress, toggleChecklistItem } from '../platform/progress/model';
@@ -29,5 +30,29 @@ describe('guided career roadmaps', () => {
     const p = toggleChecklistItem(emptyProgress(), listId, 'python', new Date('2026-12-08T12:00:00Z'));
     expect(parseProgress(p).checklists[listId]).toEqual(['python']);
     expect(parseProgress(p).checklists[roadmapListId('cloud')]).toBeUndefined();
+  });
+});
+
+describe('career readiness', () => {
+  it('offers linked guidance for each published career', () => {
+    expect(Object.keys(CAREER_READINESS).sort()).toEqual(CAREER_PATHS.map(({ id }) => id).sort());
+    for (const path of CAREER_PATHS) {
+      const readiness = CAREER_READINESS[path.id]!;
+      expect(readiness.instruction.length).toBeGreaterThan(45);
+      for (const resource of readiness.resources) expect(findDoc(resource), path.id).toBeDefined();
+      for (const step of guidedRoadmap(path.id)!.steps) {
+        if (!step.completedByPath) continue;
+        expect(step.completedByPath).not.toBe(path.id);
+        expect(guidedRoadmap(step.completedByPath)?.steps.length).toBeGreaterThan(0);
+        expect(step.resources).toContain(`path:${step.completedByPath}`);
+      }
+    }
+  });
+
+  it('requires manual QA before the existing coding milestones while keeping their IDs', () => {
+    const automation = guidedRoadmap('qa-automation')!;
+    expect(automation.steps.map((s) => s.id)).toEqual(['manual-qa', 'cases', 'api-ui', 'ci']);
+    expect(automation.steps[0]?.completedByPath).toBe('qa-engineer');
+    expect(guidedRoadmap('qa-engineer')!.steps.some((step) => step.resources.includes('project:checkout-browser-automation'))).toBe(true);
   });
 });

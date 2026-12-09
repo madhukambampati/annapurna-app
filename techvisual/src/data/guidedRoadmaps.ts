@@ -15,6 +15,8 @@ export interface Milestone {
   resources: readonly ItemKey[];
   references?: readonly GuideLink[];
   download?: GuideLink;
+  /** The step is also complete when the learner finishes this roadmap. */
+  completedByPath?: string;
 }
 
 export interface GuidedRoadmap {

@@ -1,4 +1,4 @@
-import { findLesson, type LessonEntry } from '../lessons/registry';
+import { findLesson, lessonsInTopic, type LessonEntry } from '../lessons/registry';
 
 /**
  * Recommended order through the published lessons, from foundations to
@@ -51,8 +51,8 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'test-design-techniques',
   'defect-lifecycle',
   'api-testing',
-  'flaky-tests',
   'playwright-page-objects',
+  'flaky-tests',
   'web-accessibility-testing',
   'load-balancing',
   'performance-load-testing',
@@ -117,6 +117,14 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'testing-llm-rag',
   'llm-evaluation',
 ];
+
+const sequencePosition = new Map(LESSON_SEQUENCE.map((id, index) => [id, index]));
+
+export function orderedTopicLessons(topicId: string): LessonEntry[] {
+  return lessonsInTopic(topicId).sort((a, b) =>
+    (sequencePosition.get(a.id) ?? Infinity) - (sequencePosition.get(b.id) ?? Infinity),
+  );
+}
 
 export function nextLessonFor(id: string): LessonEntry | undefined {
   const i = LESSON_SEQUENCE.indexOf(id);

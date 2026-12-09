@@ -2,16 +2,16 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/careers.ts` or `src/data/skills.ts`.
 
-22 career paths. **22** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
+22 career paths. **22** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
 
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|
+| [Software QA Engineer](/career-paths/qa-engineer) | Full | 9 | 5 |
 | [QA Automation Engineer / SDET](/career-paths/qa-automation) | Full | 17 | 6 |
 | [DevOps Engineer](/career-paths/devops) | Full | 17 | 6 |
 | [Cloud Engineer](/career-paths/cloud) | Full | 16 | 6 |
 | [AI Engineer](/career-paths/ai-engineer) | Full | 15 | 6 |
 | [Agentic AI Engineer](/career-paths/agentic-ai) | Full | 13 | 6 |
-| [Software QA Engineer](/career-paths/qa-engineer) | Full | 10 | 5 |
 | [AI Quality Engineer](/career-paths/ai-quality) | Full | 9 | 5 |
 | [Platform Engineer](/career-paths/platform) | Full | 11 | 5 |
 | [Site Reliability Engineer](/career-paths/sre) | Full | 12 | 5 |
@@ -29,12 +29,22 @@
 | [Forward Deployed Engineer](/career-paths/fde) | Full | 11 | 5 |
 | [Solutions Architect](/career-paths/solutions-architect) | Full | 10 | 5 |
 
+## Software QA Engineer
+
+Plan and run tests, find and report defects, and judge release readiness, with or without automation.
+
+- **Foundations:** How computers and the internet work, Requirements and user stories, Testing fundamentals
+- **Beginner:** HTTP APIs, API testing, SQL and relational databases
+- **Intermediate:** Web accessibility, Git and pull requests
+- **Advanced:** Performance testing
+- **Tools:** Jira or similar, Postman, Browser developer tools, SQL client, TestRail or spreadsheets
+
 ## QA Automation Engineer / SDET
 
-Design tests, automate them at the API and UI level, run them in CI and decide whether a release is safe.
+Build on manual QA, then automate API and UI checks, run them in CI, and report release risk.
 
-- **Foundations:** How computers and the internet work, Programming fundamentals, Testing fundamentals
-- **Beginner:** HTTP APIs, API testing, Git and pull requests, Requirements and user stories, SQL and relational databases
+- **Foundations:** How computers and the internet work, Requirements and user stories, Testing fundamentals
+- **Beginner:** Programming fundamentals, HTTP APIs, API testing, Git and pull requests, SQL and relational databases
 - **Intermediate:** UI test automation, Automation frameworks, CI/CD pipelines, Performance testing, Web accessibility
 - **Advanced:** Debugging flaky tests, Containers and Docker, Evaluating AI systems, Observability
 - **Tools:** Playwright, Selenium WebDriver, Cypress, Postman, REST Assured, TestNG / JUnit, Cucumber, JMeter or k6, Git, GitHub Actions or Jenkins
@@ -78,16 +88,6 @@ Design AI agents that plan, call tools, use memory and coordinate with other age
 - **Intermediate:** AI agents and tool calling, Retrieval-augmented generation, Backend services, API authentication and authorisation
 - **Advanced:** AI security and guardrails, Evaluating AI systems, Microservices and distributed systems, Production AI engineering
 - **Tools:** Python or TypeScript, Tool/function calling APIs, Model Context Protocol, Workflow orchestration, Tracing and logging tools, Local models for testing
-
-## Software QA Engineer
-
-Plan and run tests, find and report defects, and judge release readiness, with or without automation.
-
-- **Foundations:** How computers and the internet work, Testing fundamentals
-- **Beginner:** Requirements and user stories, HTTP APIs, API testing, SQL and relational databases
-- **Intermediate:** Web accessibility, Performance testing, Git and pull requests
-- **Advanced:** UI test automation
-- **Tools:** Jira or similar, Postman, Browser developer tools, SQL client, TestRail or spreadsheets
 
 ## AI Quality Engineer
 

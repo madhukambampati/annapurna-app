@@ -195,8 +195,9 @@ component may import them.
 `scripts/write-offline.mjs` runs at the end of prerender and writes
 `dist/techvisual-offline.js` from `scripts/offline-worker.js`, prepending a
 content-hashed cache name and the list of files to cache: the app shell
-(`/`), every file in `assets/`, `favicon.svg`, `theme-init.js` and
-`starters/`. The build fails if they exceed 8 MiB. Nothing is registered
+(`/`), learning assets, `favicon.svg`, `theme-init.js` and `starters/`.
+The opt-in AI runtime and model are handled separately. The build fails if
+the offline snapshot exceeds 8 MiB. Nothing is registered
 until the learner presses "Download offline lessons" on My Learning
 (`src/platform/offline/OfflinePanel.tsx`). Online, navigations still go to the
 network; offline, any page falls back to the cached shell, which renders the
@@ -259,3 +260,15 @@ loads the pinned model, runs the CPU WebAssembly runtime, and returns plain
 text. It has no tools or inference API. The site does not fetch the worker,
 runtime, or model until the learner confirms setup. The model CDN allowlist
 and WebAssembly permission are limited to the worker asset's response policy.
+
+
+## Learning prerequisites
+
+The career checklist links beginners to their preparation and keeps the older
+skill-map links available. The QA Automation checklist can derive its first
+step from completion of the Software QA manual checklist. It uses the same
+browser-local data and retains existing milestone IDs.
+
+The 17 technology pages use the shared lesson sequence to order their cards
+and display introductory links. Coverage tests require every published lesson
+to appear and every first-lesson prerequisite to be linked.

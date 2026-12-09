@@ -1,10 +1,12 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { LessonCard } from '../../components/LessonCard';
 import { LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
 import { RelatedPractice } from '../../components/RelatedPractice';
 import { findTopic } from '../../data/topics';
 import { useI18n } from '../../i18n/useI18n';
-import { lessonsInTopic } from '../../lessons/registry';
+import { orderedTopicLessons } from '../../data/sequence';
+import { TOPIC_START } from '../../data/topicStart';
+import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
@@ -19,7 +21,9 @@ export default function TopicPage() {
 function TopicView({ id }: { id: string }) {
   const { t } = useI18n();
   const topic = findTopic(id)!;
-  const lessons = lessonsInTopic(id);
+  const lessons = orderedTopicLessons(id);
+  const start = TOPIC_START[id];
+  const first = lessons[0];
   const crumbs = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.learn'), path: '/learn' },
@@ -36,8 +40,24 @@ function TopicView({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={topic.name} intro={<p>{topic.summary}</p>} crumbs={crumbs} />
+      {start && first && (
+        <section aria-labelledby="topic-start-heading" className="next-step" data-testid="topic-start">
+          <h2 id="topic-start-heading">Start here</h2>
+          <p>{start.instruction}</p>
+          {start.before.length > 0 && (
+            <>
+              <h3>Learn these first</h3>
+              <ul className="link-list">{start.before.map((id) => {
+                const lesson = findLesson(id)!;
+                return <li key={id}><Link to={lessonPath(lesson)}>{lesson.title}</Link></li>;
+              })}</ul>
+            </>
+          )}
+          <Link className="btn btn--primary" to={lessonPath(first)}>First lesson: {first.title}</Link>
+        </section>
+      )}
       <section aria-labelledby="available-heading">
-        <h2 id="available-heading">Available lessons</h2>
+        <h2 id="available-heading">Lessons in learning order</h2>
         {lessons.length ? (
           <ul className="card-grid">
             {lessons.map((l) => (
@@ -49,7 +69,7 @@ function TopicView({ id }: { id: string }) {
         )}
       </section>
       <RelatedPractice topic={id} />
-      <section aria-labelledby="planned-heading">
+      {topic.planned.length > 0 && <section aria-labelledby="planned-heading">
         <h2 id="planned-heading">Planned lessons</h2>
         <p className="muted">These are on the roadmap and not written yet.</p>
         <ul className="planned-list" data-testid="planned-lessons">
@@ -59,7 +79,7 @@ function TopicView({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
     </>
   );
 }

@@ -1,0 +1,75 @@
+interface TopicStart {
+  instruction: string;
+  before: readonly string[];
+}
+
+export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
+  programming: {
+    instruction: 'Start with values, variables, and types. Use that foundation for decisions, functions, and data structures.',
+    before: [],
+  },
+  networking: {
+    instruction: 'Trace a website request before learning addresses, subnets, ports, routing, and troubleshooting.',
+    before: [],
+  },
+  linux: {
+    instruction: 'Start by finding a file from the terminal. Then learn permissions, processes, services, and logs.',
+    before: [],
+  },
+  git: {
+    instruction: 'Learn how a change becomes a commit before working with branches, conflicts, or pull requests.',
+    before: [],
+  },
+  testing: {
+    instruction: 'Start with requirements and manual test cases. Practise running checks and reporting defects before writing API or browser automation.',
+    before: [],
+  },
+  apis: {
+    instruction: 'Start by reading an HTTP request, its status, and its JSON response. Then study authentication and how services handle failures.',
+    before: ['open-a-website'],
+  },
+  'system-design': {
+    instruction: 'Trace a simple request, then spread it across two servers. Use that example to understand caching, replication, and failure.',
+    before: ['open-a-website'],
+  },
+  docker: {
+    instruction: 'Get comfortable finding files on Linux. Then learn how an image packages an app and how a container runs it.',
+    before: ['linux-filesystem-paths'],
+  },
+  kubernetes: {
+    instruction: 'Learn how containers run first. Then start with Pods and Deployments before learning repair, services, traffic, and rolling releases.',
+    before: ['docker-image-vs-container'],
+  },
+  cloud: {
+    instruction: 'Learn addresses, subnets, and basic load balancing before choosing regions, storage, and access rules.',
+    before: ['ip-subnets', 'load-balancing'],
+  },
+  iac: {
+    instruction: 'Understand a small cloud design and how to record a change in Git. Then read a Terraform plan before applying a change.',
+    before: ['regions-availability-zones', 'git-commits-history'],
+  },
+  cicd: {
+    instruction: 'First understand commits and images. Start with a basic build and test pipeline before studying safer ways to roll out changes.',
+    before: ['git-commits-history', 'docker-image-vs-container'],
+  },
+  databases: {
+    instruction: 'Start with tables, keys, and joins. Then learn how the database runs queries, keeps changes consistent, and handles failures.',
+    before: [],
+  },
+  kafka: {
+    instruction: 'Understand why systems use queues. Then learn Kafka topics and partitions before consumer groups and lag.',
+    before: ['message-queues'],
+  },
+  'data-engineering': {
+    instruction: 'Learn to read and join tables first. Then move and transform a small dataset before studying streaming and lineage.',
+    before: ['sql-tables-joins'],
+  },
+  ai: {
+    instruction: 'Start with model training and evaluation, then learn language models, retrieval, and tool use. The AI Engineer roadmap starts with Python.',
+    before: ['control-flow-functions'],
+  },
+  security: {
+    instruction: 'First trace a web request and understand what TLS protects. Then learn how hashing, encryption, and access controls protect data.',
+    before: ['tls-https'],
+  },
+};

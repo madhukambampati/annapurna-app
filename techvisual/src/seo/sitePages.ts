@@ -5,13 +5,17 @@
  * that every real URL returns 200 and unknown URLs can return a real 404.
  */
 import type { LessonContent } from '../content/schema';
+import { CAREER_READINESS } from '../data/careerReadiness';
+import { findDoc } from '../data/catalog';
 import { CAREER_PATHS, pathSkills } from '../data/careers';
 import { guidedRoadmap } from '../data/guidedRoadmaps';
 import { LEARN_PAGE, VISUAL_PAGE, CAREER_PAGE, SEARCH_PAGE, HOME } from '../data/pages';
+import { orderedTopicLessons } from '../data/sequence';
 import { findSkill } from '../data/skills';
+import { TOPIC_START } from '../data/topicStart';
 import { DOMAINS, TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
-import { LESSONS, lessonPath, lessonsInTopic } from '../lessons/registry';
+import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
 import { EXTRA_PAGES } from './extraPages';
 import { homeTitle, lessonOgImage, pageTitle, type Breadcrumb, type HeadData } from './meta';
 
@@ -79,7 +83,12 @@ function learnPage(): SitePage {
 function topicPages(): SitePage[] {
   return TOPICS.map((t) => {
     const crumbs = [HOME_CRUMB, { name: ui['nav.learn'], path: '/learn' }, { name: t.name, path: `/learn/${t.id}` }];
-    const lessons = lessonsInTopic(t.id);
+    const lessons = orderedTopicLessons(t.id);
+    const start = TOPIC_START[t.id];
+    const prep = start?.before.map((id) => {
+      const lesson = findLesson(id)!;
+      return { href: lessonPath(lesson), text: lesson.title };
+    }) ?? [];
     return {
       head: {
         title: pageTitle(`${t.name} lessons`, SITE),
@@ -90,8 +99,11 @@ function topicPages(): SitePage[] {
       },
       noscript: wrap(
         crumbs,
-        h.h1(t.name) + h.p(t.summary) + (lessons.length ? h.h2('Available lessons') + h.links(lessons.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) : '') +
-          h.h2('Planned lessons') + h.ul(t.planned.map((p) => p.title)),
+        h.h1(t.name) + h.p(t.summary) +
+          (start ? h.h2('Start here') + h.p(start.instruction) : '') +
+          (prep.length ? h.h2('Learn these first') + h.links(prep) : '') +
+          (lessons.length ? h.h2('Lessons in learning order') + h.links(lessons.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) : '') +
+          (t.planned.length ? h.h2('Planned lessons') + h.ul(t.planned.map((p) => p.title)) : ''),
       ),
     };
   });
@@ -127,6 +139,11 @@ function careerPages(): SitePage[] {
     ...CAREER_PATHS.map((p) => {
       const crumbs = [...indexCrumbs, { name: p.title, path: `/career-paths/${p.id}` }];
       const guide = guidedRoadmap(p.id);
+      const readiness = CAREER_READINESS[p.id];
+      const before = readiness ? h.h2('Before you start') + h.p(readiness.instruction) + h.links(readiness.resources.map((key) => {
+        const resource = findDoc(key)!;
+        return { href: resource.url, text: resource.title };
+      })) : '';
       const steps = guide ? h.h2('Step-by-step roadmap') + h.p(guide.start)
         + `<ol>${guide.steps.map((step) => `<li><strong>${e(step.title)}</strong>${h.ps([step.learn, step.practice, step.doneWhen])}</li>`).join('')}</ol>`
         : '';
@@ -138,7 +155,7 @@ function careerPages(): SitePage[] {
           breadcrumbs: crumbs,
           noindex: !p.focus,
         },
-        noscript: wrap(crumbs, h.h1(p.title) + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
+        noscript: wrap(crumbs, h.h1(p.title) + before + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
       };
     }),
   ];

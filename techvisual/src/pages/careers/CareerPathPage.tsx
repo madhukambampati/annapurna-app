@@ -6,6 +6,7 @@ import { findInterviewSet } from '../../data/interviews';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
+import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
@@ -115,7 +116,7 @@ function PathView({ path }: { path: CareerPath }) {
 
         <section aria-labelledby="roadmap-heading">
           <h3 id="roadmap-heading">Skills and prerequisites</h3>
-          <p className="muted">Skills are listed in learning order. Each skill shows what to learn first and links to the material available now.</p>
+          <p className="muted">Use the checklist above for your learning order. The skill map groups the material and links to the prerequisites for each skill.</p>
           {stages.map(([name, ids]) => (
             <div key={name} className="roadmap-stage">
               <h4>{name}</h4>
@@ -133,9 +134,17 @@ function PathView({ path }: { path: CareerPath }) {
                       </div>
                       <p className="skill__summary">{skill.summary}</p>
                       {skill.prerequisites.length > 0 && (
-                        <p className="skill__prereq">
-                          Learn first: {skill.prerequisites.map((p) => findSkill(p)!.name).join(', ')}
-                        </p>
+                        <div className="skill__prereq">
+                          <strong>Learn first</strong>
+                          <ul className="link-list">{skill.prerequisites.map((id) => {
+                            const prerequisite = findSkill(id)!;
+                            const lessonId = LESSON_SEQUENCE.find((id) => prerequisite.resources.includes(`lesson:${id}`));
+                            const resource = lessonId
+                              ? findDoc(`lesson:${lessonId}`)
+                              : prerequisite.resources.map(findDoc).find((doc) => doc?.kind === 'lab');
+                            return <li key={id}>{resource ? <Link to={resource.url}>{prerequisite.name}</Link> : prerequisite.name}</li>;
+                          })}</ul>
+                        </div>
                       )}
                       {resources.length > 0 && (
                         <ul className="skill__resources">

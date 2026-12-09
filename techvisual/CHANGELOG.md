@@ -2,11 +2,13 @@
 
 Built from the git history of `techvisual/` (newest first). Not released to production. The preview runs `66d8c0a` (redeployed 2026-12-06).
 
-## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
+## Unreleased (TechVisual platform)
+
+- Start QA Automation with the Software QA manual checklist and carry completion forward to SDET.
+- Add prerequisite links to all 22 career paths and put the 111 lessons in learning order across all 17 technology pages.
 
 - Add ordered fresher checklists to all 22 careers, with detailed AI, Network, and Cloud guides and a downloadable Python starter.
 - Add Learning Help with English, Telugu, Hindi, and Tenglish study notes and optional browser-local AI.
-
 
 - 2026-12-08 Merge the Codex branch (`codex/techvisual-import`, 4 commits from `f7bcaf9` to `4be7429`) with both histories preserved. Conflicts were resolved to Claude's architecture (routes, storage, progress, curriculum, docs); Codex's parallel `src/learning/` app was not brought in. Its features were ported one at a time:
   - Opt-in offline download on My Learning: a build-generated service worker caches the app shell, every script and style chunk and the starter files (3.7 MiB); saved pages reload offline; "Remove offline download" unregisters it and deletes the cache; progress is untouched.

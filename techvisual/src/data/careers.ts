@@ -26,18 +26,26 @@ export interface CareerPath {
 }
 
 /** The owner's priority paths (brief §5), featured on the home page. */
-export const FEATURED_PATH_IDS: readonly string[] = ['qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai', 'network-engineer'];
+export const FEATURED_PATH_IDS: readonly string[] = ['qa-engineer', 'qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai', 'network-engineer'];
 
 export const CAREER_PATHS: readonly CareerPath[] = [
   {
+    id: 'qa-engineer', title: 'Software QA Engineer', summary: 'Plan and run tests, find and report defects, and judge release readiness, with or without automation.', whoFor: 'Beginners entering IT, detail-oriented career switchers and support staff.', foundations: ['computer-basics', 'requirements-analysis', 'testing-fundamentals'], beginner: ['http-apis', 'api-testing', 'sql-basics'], intermediate: ['accessibility', 'git-basics'], advanced: ['performance-testing'], tools: ['Jira or similar', 'Postman', 'Browser developer tools', 'SQL client', 'TestRail or spreadsheets'], related: ['qa-automation', 'business-analyst'],
+    focus: true,
+    intro: ["A software QA engineer makes sure a product does what users need before it ships. They study requirements, design test cases that cover normal use and edge cases, run exploratory testing, report defects clearly and give an honest view of release risk.", "Automation helps, but many teams still need people who think like users and ask awkward questions early. Good QA engineers find gaps in requirements before code is written, which is far cheaper than finding them in production.", "Start with testing fundamentals and how web applications and APIs work. Learn to read requirements critically, write clear defect reports, query a database and test APIs with a tool like Postman. Automation can come later."],
+    dayToDay: ["Review user stories and acceptance criteria, and raise questions before development starts.", "Design test cases with techniques such as boundary values and decision tables.", "Run exploratory and regression testing on web and API features.", "Log defects with steps, evidence, severity and priority, and retest fixes.", "Report test progress and release risks to the team."],
+    completion: ["Finish every published lesson and quiz in the foundations, beginner and intermediate stages with at least 80%.", "Solve the testing and API troubleshooting scenarios (test data collision, expired token, CORS error).", "Complete the virtual workplace test plan assignment.", "Run the checkout fixture by hand and write a defect report with a retest result.", "Pass the Software QA fundamentals assessment with 70% or more."],
+    portfolio: ["A test plan and set of test cases for a demo application, using boundary values and decision tables.", "Three well-written defect reports with screenshots, logs and impact.", "A Postman collection with positive and negative API tests and a short test summary report."],
+  },
+  {
     id: 'qa-automation',
     title: 'QA Automation Engineer / SDET',
-    summary: 'Design tests, automate them at the API and UI level, run them in CI and decide whether a release is safe.',
+    summary: 'Build on manual QA, then automate API and UI checks, run them in CI, and report release risk.',
     focus: true,
     intro: [
       'A QA automation engineer (often called an SDET, Software Development Engineer in Test) makes sure software works before customers use it. They design what to test, write code that tests it automatically, and keep those tests fast and reliable as the product changes.',
       'Companies hire SDETs because manual testing alone cannot keep up with teams that release every day. A good automation suite catches regressions within minutes of a code change and gives the team confidence to ship.',
-      'You do not need a computer science degree to start. You need to understand how web applications and APIs work, how to think about what can go wrong, and enough programming to write clean, maintainable test code.',
+      'Start with the manual testing foundation on the Software QA Engineer roadmap. Once you can design and run tests, write reproducible bug reports, and explain release risk, learn the programming and API skills that turn those checks into code.',
     ],
     whoFor: 'Manual testers moving to automation, graduates who like finding problems, and developers who enjoy quality engineering.',
     dayToDay: [
@@ -47,12 +55,13 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Report defects with clear steps, evidence and impact.',
       'Give a release recommendation based on test results and known risks.',
     ],
-    foundations: ['computer-basics', 'programming-basics', 'testing-fundamentals'],
-    beginner: ['http-apis', 'api-testing', 'git-basics', 'requirements-analysis', 'sql-basics'],
+    foundations: ['computer-basics', 'requirements-analysis', 'testing-fundamentals'],
+    beginner: ['programming-basics', 'http-apis', 'api-testing', 'git-basics', 'sql-basics'],
     intermediate: ['ui-automation', 'automation-frameworks', 'ci-cd', 'performance-testing', 'accessibility'],
     advanced: ['flaky-tests', 'containers', 'ai-evaluation', 'observability'],
     tools: ['Playwright', 'Selenium WebDriver', 'Cypress', 'Postman', 'REST Assured', 'TestNG / JUnit', 'Cucumber', 'JMeter or k6', 'Git', 'GitHub Actions or Jenkins'],
     completion: [
+      'Demonstrate the manual testing foundation with test cases, results, a defect report, and a release summary.',
       'Finish every published lesson and quiz in the beginner and intermediate stages with at least 80%.',
       'Solve the testing troubleshooting scenarios (flaky test, locator failure, API automation failure, test data collision).',
       'Complete the virtual workplace QA assignment and submit a test summary.',
@@ -208,14 +217,6 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'A test suite of agent scenarios, including tool errors and injected instructions.',
     ],
     related: ['ai-engineer', 'ai-quality', 'fde'],
-  },
-  {
-    id: 'qa-engineer', title: 'Software QA Engineer', summary: 'Plan and run tests, find and report defects, and judge release readiness, with or without automation.', whoFor: 'Beginners entering IT, detail-oriented career switchers and support staff.', foundations: ['computer-basics', 'testing-fundamentals'], beginner: ['requirements-analysis', 'http-apis', 'api-testing', 'sql-basics'], intermediate: ['accessibility', 'performance-testing', 'git-basics'], advanced: ['ui-automation'], tools: ['Jira or similar', 'Postman', 'Browser developer tools', 'SQL client', 'TestRail or spreadsheets'], related: ['qa-automation', 'business-analyst'],
-    focus: true,
-    intro: ["A software QA engineer makes sure a product does what users need before it ships. They study requirements, design test cases that cover normal use and edge cases, run exploratory testing, report defects clearly and give an honest view of release risk.", "Automation helps, but many teams still need people who think like users and ask awkward questions early. Good QA engineers find gaps in requirements before code is written, which is far cheaper than finding them in production.", "Start with testing fundamentals and how web applications and APIs work. Learn to read requirements critically, write clear defect reports, query a database and test APIs with a tool like Postman. Automation can come later."],
-    dayToDay: ["Review user stories and acceptance criteria, and raise questions before development starts.", "Design test cases with techniques such as boundary values and decision tables.", "Run exploratory and regression testing on web and API features.", "Log defects with steps, evidence, severity and priority, and retest fixes.", "Report test progress and release risks to the team."],
-    completion: ["Finish every published lesson and quiz in the foundations, beginner and intermediate stages with at least 80%.", "Solve the testing and API troubleshooting scenarios (test data collision, expired token, CORS error).", "Complete the virtual workplace test plan assignment.", "Complete the UI test automation lab.", "Pass the Software QA fundamentals assessment with 70% or more."],
-    portfolio: ["A test plan and set of test cases for a demo application, using boundary values and decision tables.", "Three well-written defect reports with screenshots, logs and impact.", "A Postman collection with positive and negative API tests and a short test summary report."],
   },
   {
     id: 'ai-quality', title: 'AI Quality Engineer', summary: 'Test LLM, RAG and agent applications: evaluation sets, hallucination checks, injection testing and responsible AI.', whoFor: 'Testers and SDETs moving into AI products.', foundations: ['testing-fundamentals', 'programming-basics'], beginner: ['llm-fundamentals', 'api-testing'], intermediate: ['rag', 'ai-agents', 'automation-frameworks'], advanced: ['ai-evaluation', 'ai-security'], tools: ['Python or TypeScript', 'Evaluation frameworks', 'Playwright', 'Local models'], related: ['qa-automation', 'ai-engineer'],

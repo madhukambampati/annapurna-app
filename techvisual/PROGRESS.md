@@ -3,11 +3,30 @@
 Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
-Consolidation of the Codex branch into this branch (2026-12-08), after the QA
-audit fixes (rounds 1 and 2, TV-001 to TV-028) and catalogue growth.
-Branch `claude/techvisual-master-build-4ulm8o`; the preview
-(https://claude-techvisual-master-bui.techvisual.pages.dev) is redeployed from
-this branch after each round. Production deployment still needs the owner's go-ahead.
+
+Prerequisite and learning-order audit on `techvisual/fresher-roadmaps`. This
+preview branch includes the consolidated TechVisual features from
+`claude/techvisual-master-build-4ulm8o` at `3e9090f`.
+
+## Prerequisite audit
+
+- Software QA is the starting point for beginners. Its three manual milestones
+  cover requirements and cases, a hands-on checkout check and defect report,
+  and a smoke/regression release summary. Completing that checklist also
+  completes the first milestone in QA Automation.
+- QA Automation now starts with manual testing before coding. The standalone
+  lesson sequence puts test design before API automation, and Playwright
+  basics before flaky-test diagnosis.
+- All 22 careers show linked preparation. All 17 technology pages use the
+  checked lesson sequence for their 111 lesson cards and link the foundations
+  for their first lesson. Empty planned sections are hidden.
+- The optional offline download covers the consolidated study and practice
+  pages. It excludes the optional AI runtime and model.
+- Validation passed: lint, type check, all 1,939 unit tests across 275 files,
+  and the build of 290 pages. Playwright passed 71 checks with 13 skips, including
+  all 17 technology entry pages and the manual-QA handoff at both widths. The
+  offline snapshot is 3.9 MiB. An earlier run picked up the previous generated
+  career catalogue while source data was changing; the final clean run passed.
 
 ## Fresher roadmaps and Learning Help
 
