@@ -190,6 +190,41 @@ component may import them.
   from lesson and UI text by `npm run og-images` (Playwright Chromium, Noto Sans
   Telugu) and committed. Re-run after changing a title or summary.
 
+## Offline download (opt-in)
+
+`scripts/write-offline.mjs` runs at the end of prerender and writes
+`dist/techvisual-offline.js` from `scripts/offline-worker.js`, prepending a
+content-hashed cache name and the list of files to cache: the app shell
+(`/`), every file in `assets/`, `favicon.svg`, `theme-init.js` and
+`starters/`. The build fails if they exceed 8 MiB. Nothing is registered
+until the learner presses "Download offline lessons" on My Learning
+(`src/platform/offline/OfflinePanel.tsx`). Online, navigations still go to the
+network; offline, any page falls back to the cached shell, which renders the
+route in the browser (the app mounts with `createRoot`). "Remove offline
+download" unregisters the worker and deletes every `techvisual-offline-*`
+cache. Progress in localStorage is never read or written by the worker.
+`_headers` serves the worker with `Cache-Control: no-cache` so updates are
+picked up. Ported from the Codex branch (merged 2026-12-08).
+
+## Scenario repair stage
+
+A scenario may define `repair` (`src/platform/scenario/repair.ts`): a small
+state, actions that change it and a verification check. After the correct
+fix choice the attempt moves to the `repair` stage; any action clears the last
+check, and only a check run after the last change that reports `healthy`
+calls `finishRepair` and then `solveScenario`. Rollbacks and removed safety
+settings report `mitigated`. The six Kubernetes scenarios use one deployment
+model in `src/data/scenarios/kubernetesRepair.ts`.
+
+## Runnable practice projects
+
+A project may set `workbench` and `starters` (`src/data/projects.ts`). The
+workbench (`src/practice/CheckoutWorkbench.tsx`) runs synthetic checkout
+fixtures in the page and ticks the project's `workbench` checklist step
+through `markChecklistItem`. Starter files live in `public/starters/`. The
+canary lesson adds a guided rollout through the optional `practice` slot of
+`StandardLesson`/`ModelLesson` (`src/lessons/canary-releases/GuidedRollout.tsx`).
+
 ## Storage & privacy
 
 All browser storage goes through `SafeStorage` (`src/lib/storage.ts`), which

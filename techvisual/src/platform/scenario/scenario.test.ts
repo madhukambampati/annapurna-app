@@ -3,7 +3,7 @@ import { SCENARIOS, findScenario } from '../../data/scenarios';
 import { TOPICS } from '../../data/topics';
 import { LESSONS } from '../../lessons/registry';
 import { parseCommandLine } from '../terminal/terminal';
-import { availableCommands, canDiagnose, choose, keyEvidence, newAttempt, scenarioHandler, scenarioProblems, showHint } from './scenario';
+import { availableCommands, canDiagnose, choose, finishRepair, keyEvidence, newAttempt, scenarioHandler, scenarioProblems, showHint } from './scenario';
 
 const lessons = new Set(LESSONS.map((l) => l.id));
 const topics = new Set(TOPICS.map((t) => t.id));
@@ -49,6 +49,9 @@ describe('scenario engine', () => {
     a = choose(s, a, rcRight);
     expect(a.stage).toBe('fix');
     a = choose(s, a, fixRight);
+    // Kubernetes scenarios add a repair stage that a verified check finishes.
+    expect(a.stage).toBe(s.repair ? 'repair' : 'solved');
+    if (s.repair) a = finishRepair(a, true);
     expect(a.stage).toBe('solved');
     expect(choose(s, a, 0)).toBe(a);
   });

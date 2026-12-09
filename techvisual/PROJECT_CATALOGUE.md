@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/projects.ts`.
 
-10 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
+13 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
 
 | Project | Level | Effort | Paths |
 |---|---|---|---|
@@ -16,6 +16,9 @@
 | [Safe tool-using agent](/projects/tool-using-agent) | advanced | 20–30 hours | agentic-ai, ai-engineer |
 | [Event-driven order pipeline with Kafka](/projects/event-pipeline) | advanced | 15–25 hours | backend, data-engineer |
 | [SQL performance investigation](/projects/sql-performance-report) | intermediate | 10–15 hours | database-engineer, backend, data-engineer |
+| [Checkout API contract tests (runnable)](/projects/checkout-api-contract) | beginner | 1–2 hours | qa-automation, qa-engineer |
+| [Checkout browser automation with Playwright (runnable)](/projects/checkout-browser-automation) | intermediate | 2–4 hours | qa-automation, qa-engineer |
+| [Checkout release evidence report](/projects/checkout-release-evidence) | intermediate | 1–2 hours | qa-automation, qa-engineer |
 
 ## API test automation framework
 
@@ -136,4 +139,37 @@ Requirements:
 - EXPLAIN ANALYZE output before and after each change
 - Indexes chosen for the queries, with the write cost noted
 - A short report with a results table
+
+## Checkout API contract tests (runnable)
+
+Write subtotal test cases in the browser, run them against a correct and a seeded faulty checkout, then run the same contract locally with Node.js built-in tests.
+
+Requirements:
+
+- A one-unit control case with the correct expected subtotal
+- A case with more than one unit whose expected value comes from the contract, not from the candidate
+- Every case passes on the correct candidate and at least one fails on the seeded one
+- The same contract runs locally with node --test
+
+## Checkout browser automation with Playwright (runnable)
+
+Drive a local checkout fixture with a seeded quantity defect, diagnose a flaky quote assertion, and run downloadable Playwright specs against this page.
+
+Requirements:
+
+- Assertions that tell the correct candidate from the seeded one
+- A fresh browser context per test with its own cart state
+- Role and label locators, and retrying assertions instead of sleeps
+- A diagnosis of the flaky quote test backed by the replayed evidence
+
+## Checkout release evidence report
+
+Build a simulated release matrix across timing profiles, test the correct and seeded checkout candidates, make a release decision and download a Markdown evidence report.
+
+Requirements:
+
+- All three timing profiles and both quantities covered
+- An assertion strategy that waits for readiness and checks the exact value
+- A decision that follows from the evidence: recommend the correct candidate only when the matrix is covered and healthy and the defect is caught
+- A downloadable report with the decision and every simulated run
 

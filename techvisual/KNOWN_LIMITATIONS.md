@@ -47,8 +47,11 @@ form. Updated 2026-12-08.
   small amount.
 - **Full screen** is offered only where the browser supports the Fullscreen API
   (not on iPhone Safari); zoom and speed work everywhere.
-- **No offline mode** (no service worker). Opening a page offline that was not
-  loaded yet shows "This page could not load" with a Try again button.
+- **Offline is opt-in.** Without the download from My Learning, opening a page
+  offline that was not loaded yet shows "This page could not load" with a Try
+  again button. With it, pages open offline from the cached app shell; social
+  preview images are not cached, and the browser may evict the download when
+  storage is low.
 - **Search** is a local keyword index over published items, not full text of
   every lesson section.
 - **Read aloud uses the browser's voice** (D-020). Quality varies by device and

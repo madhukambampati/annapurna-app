@@ -1,0 +1,23 @@
+# Example for a standalone project with the checkout Playwright spec.
+# Run only on a repository where the owner enabled GitHub Actions.
+name: Checkout browser tests
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checkout-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # playwright.config must start the synthetic fixture with webServer.
+      - run: npx playwright test checkout-browser.spec.js

@@ -30,6 +30,13 @@ export interface Project {
   tools: string[];
   /** Related TechVisual material. */
   practice: ItemKey[];
+  /**
+   * In-browser workbench shown on the project page. Passing it ticks the
+   * checklist step with id `workbench`. Fixtures are synthetic and local.
+   */
+  workbench?: 'checkout-contract' | 'checkout-browser' | 'release-evidence';
+  /** Starter files under /starters/ the learner can download and run locally. */
+  starters?: { file: string; label: string }[];
 }
 
 export const PROJECTS: readonly Project[] = [
@@ -245,6 +252,73 @@ export const PROJECTS: readonly Project[] = [
     showcase: ['The results table', 'One plan you can explain line by line'],
     tools: ['PostgreSQL', 'Docker', 'pgbench (optional)'],
     practice: ['scenario:slow-query-missing-index', 'scenario:connection-pool-exhausted', 'compare:sql-vs-nosql'],
+  },
+  {
+    id: 'checkout-api-contract',
+    title: 'Checkout API contract tests (runnable)',
+    summary: 'Write subtotal test cases in the browser, run them against a correct and a seeded faulty checkout, then run the same contract locally with Node.js built-in tests.',
+    level: 'beginner', paths: ['qa-automation', 'qa-engineer'], topic: 'testing', hours: '1–2 hours',
+    tags: ['API testing', 'contract', 'regression', 'node:test'],
+    brief: ['The checkout team needs a pre-release subtotal check. The mock API takes positive whole-number unit prices in cents and quantities, and returns the sum of unit price × quantity before tax, shipping or discounts.', 'One candidate has a seeded defect: it forgets to multiply by quantity. Your suite must pass the correct candidate and catch the faulty one. All data is synthetic.'],
+    requirements: ['A one-unit control case with the correct expected subtotal', 'A case with more than one unit whose expected value comes from the contract, not from the candidate', 'Every case passes on the correct candidate and at least one fails on the seeded one', 'The same contract runs locally with node --test'],
+    steps: [
+      { id: 'workbench', text: 'Pass the in-browser workbench: a control case plus a case that catches the quantity defect' },
+      { id: 'local', text: 'Download the starter, run node --test against the broken candidate, then set regression = false and run again' },
+      { id: 'extend', text: 'Extend the starter with a two-item cart and boundary cases, recording expected and actual values' },
+      { id: 'readme', text: 'Write a README: the contract, your cases, the observed outputs and why the quantity-one control cannot detect this defect' },
+    ],
+    stretch: ['Design a contract for invalid quantities and the errors the API should return', 'Run the starter in CI on every push'],
+    showcase: ['Your case table with expected, correct and seeded outputs', 'Why you keep a passing control case next to the regression case'],
+    tools: ['Node.js 20 or later (built-in test runner)', 'Any editor'],
+    practice: ['lesson:api-testing', 'lesson:test-design-techniques', 'interview:qa-automation'],
+    workbench: 'checkout-contract',
+    starters: [{ file: 'checkout-contract.test.mjs', label: 'Node.js contract test starter' }],
+  },
+  {
+    id: 'checkout-browser-automation',
+    title: 'Checkout browser automation with Playwright (runnable)',
+    summary: 'Drive a local checkout fixture with a seeded quantity defect, diagnose a flaky quote assertion, and run downloadable Playwright specs against this page.',
+    level: 'intermediate', paths: ['qa-automation', 'qa-engineer'], topic: 'testing', hours: '2–4 hours',
+    tags: ['Playwright', 'UI automation', 'flaky tests', 'locators'],
+    brief: ['This page hosts a small synthetic checkout: choose a candidate, add items and read the displayed subtotal. The seeded candidate charges for one item whatever the quantity.', 'A second fixture returns a quote after a controlled delay. A test that reads it at a fixed moment is flaky; a test that waits for the ready state is not, and still catches a wrong total.'],
+    requirements: ['Assertions that tell the correct candidate from the seeded one', 'A fresh browser context per test with its own cart state', 'Role and label locators, and retrying assertions instead of sleeps', 'A diagnosis of the flaky quote test backed by the replayed evidence'],
+    steps: [
+      { id: 'workbench', text: 'Pass the in-browser workbench: compare assertion coverage, then diagnose and verify the flaky quote test' },
+      { id: 'run', text: 'Run the downloaded Playwright specs against this page with TECHVISUAL_ORIGIN set' },
+      { id: 'seeded', text: 'Switch the candidate to seeded and record which assertion fails and why' },
+      { id: 'ci', text: 'Run the specs in CI with the example workflow and keep traces for failures' },
+      { id: 'readme', text: 'Document locator choices, isolation and your flaky-test policy' },
+    ],
+    stretch: ['Run the specs on Chromium, Firefox and WebKit', 'Add an accessibility scan of the fixture with axe'],
+    showcase: ['A failing run on the seeded candidate with a readable assertion message', 'Why a fixed sleep is worse than waiting for an observable ready state'],
+    tools: ['Playwright test runner', 'Node.js', 'GitHub Actions free tier (optional)'],
+    practice: ['lab:ui-automation', 'lesson:flaky-tests', 'project:checkout-api-contract'],
+    workbench: 'checkout-browser',
+    starters: [
+      { file: 'checkout-browser.spec.js', label: 'Playwright checkout specification' },
+      { file: 'checkout-readiness.spec.js', label: 'Playwright readiness (flaky quote) tests' },
+      { file: 'checkout-ci.yml', label: 'Example GitHub Actions workflow' },
+    ],
+  },
+  {
+    id: 'checkout-release-evidence',
+    title: 'Checkout release evidence report',
+    summary: 'Build a simulated release matrix across timing profiles, test the correct and seeded checkout candidates, make a release decision and download a Markdown evidence report.',
+    level: 'intermediate', paths: ['qa-automation', 'qa-engineer'], topic: 'testing', hours: '1–2 hours',
+    tags: ['release readiness', 'test evidence', 'risk'],
+    brief: ['Validate fresh checkout fixtures, with one item as a control and two items as the regression case, across three timing profiles. A quote must be ready within 900 ms and show the exact subtotal.', 'Discounts, delivery, tax and payment are outside this release criterion. The profiles are fixed, simulated timings.'],
+    requirements: ['All three timing profiles and both quantities covered', 'An assertion strategy that waits for readiness and checks the exact value', 'A decision that follows from the evidence: recommend the correct candidate only when the matrix is covered and healthy and the defect is caught', 'A downloadable report with the decision and every simulated run'],
+    steps: [
+      { id: 'workbench', text: 'Run the release matrix and make a decision the evidence supports' },
+      { id: 'report', text: 'Download the Markdown evidence report' },
+      { id: 'overload', text: 'Exceed the readiness budget and explain how your decision changes' },
+      { id: 'readme', text: 'Add the report to your portfolio with what evidence you would add before a wider release' },
+    ],
+    stretch: ['Add a latency percentile to the report', 'Write the release criteria as a checklist your team could reuse'],
+    showcase: ['The evidence report', 'Why the one-item control does not detect the pricing defect'],
+    tools: ['Any Markdown viewer', 'Playwright (to reproduce the runs locally)'],
+    practice: ['project:checkout-browser-automation', 'lesson:canary-releases', 'interview:qa-automation'],
+    workbench: 'release-evidence',
   },
 ];
 

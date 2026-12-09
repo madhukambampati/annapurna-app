@@ -10,7 +10,8 @@ import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { solveScenario, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
-import { availableCommands, canDiagnose, choiceOrder, keyEvidence, choose, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
+import { applyRepairAction, isRepaired, runRepairCheck, startRepair, type RepairProgress, type RepairSpec } from '../../platform/scenario/repair';
+import { availableCommands, canDiagnose, choiceOrder, keyEvidence, choose, finishRepair, newAttempt, scenarioHandler, showHint, type Attempt, type Choice, type Scenario } from '../../platform/scenario/scenario';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
@@ -47,13 +48,21 @@ function ScenarioView({ s }: { s: Scenario }) {
   const keysFound = keys.filter((i) => seen.includes(i)).length;
   const ready = canDiagnose(s, seen);
 
+  const solve = (next: Attempt) => {
+    update((p) => solveScenario(p, s.id, next.hintsShown, next.wrong, new Date()));
+    requestAnimationFrame(() => debriefRef.current?.focus());
+  };
+
   const onChoose = (index: number) => {
     const next = choose(s, attempt, index);
     setAttempt(next);
-    if (next.stage === 'solved' && attempt.stage !== 'solved') {
-      update((p) => solveScenario(p, s.id, next.hintsShown, next.wrong, new Date()));
-      requestAnimationFrame(() => debriefRef.current?.focus());
-    }
+    if (next.stage === 'solved' && attempt.stage !== 'solved') solve(next);
+  };
+
+  const onVerified = () => {
+    const next = finishRepair(attempt, true);
+    setAttempt(next);
+    if (next.stage === 'solved' && attempt.stage !== 'solved') solve(next);
   };
 
   const restart = () => {
@@ -129,6 +138,10 @@ function ScenarioView({ s }: { s: Scenario }) {
       />
       {attempt.stage !== 'rootCause' && (
         <ChoiceStep id="fix" title="3. What is the right fix?" choices={s.fix} order={choiceOrder(s, 'fix')} tried={attempt.tried.fix} active={attempt.stage === 'fix'} onChoose={onChoose} />
+      )}
+
+      {s.repair && (attempt.stage === 'repair' || attempt.stage === 'solved') && (
+        <RepairStep spec={s.repair} active={attempt.stage === 'repair'} onVerified={onVerified} />
       )}
 
       {attempt.stage === 'solved' && (
@@ -240,6 +253,66 @@ function ChoiceStep({
           </p>
         )}
       </div>
+    </section>
+  );
+}
+
+/** Step 4 for scenarios with a repair stage: change the simulator, then verify with a fresh check. */
+function RepairStep({ spec, active, onVerified }: { spec: RepairSpec; active: boolean; onVerified: () => void }) {
+  const [r, setR] = useState<RepairProgress>(() => startRepair(spec));
+  const last = r.applied.length ? spec.actions.find((a) => a.id === r.applied[r.applied.length - 1]) : undefined;
+  return (
+    <section aria-labelledby="repair-heading" data-testid="step-repair" className="repair-step">
+      <h2 id="repair-heading">4. Apply the repair and verify it</h2>
+      {active ? (
+        <p>
+          Choosing the fix is not the end: apply it to the simulated cluster, then run a verification check. Every change makes the previous check out of date, so the incident
+          is only closed by a check run after your last change that shows every pod ready and the Service with endpoints. Rollbacks and removed safety settings count as mitigation.
+        </p>
+      ) : (
+        <p className="muted">Repair verified. You can still try other actions here to see how the cluster reacts.</p>
+      )}
+      <ul className="choice-list" aria-label="Repair actions">
+        {spec.actions.map((a) => (
+          <li key={a.id}>
+            <button type="button" className="choice" onClick={() => setR((x) => applyRepairAction(spec, x, a.id))} data-testid={`repair-action-${a.id}`}>
+              {a.label}
+              <br />
+              <code className="small">{a.command}</code>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div aria-live="polite" data-testid="repair-state">
+        {last ? <p>Applied: {last.label}. The last check is now out of date; run a fresh verification.</p> : <p>No changes applied yet.</p>}
+      </div>
+      <p>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={r.lastCheck !== null}
+          onClick={() => {
+            const next = runRepairCheck(spec, r);
+            setR(next);
+            if (active && isRepaired(next)) onVerified();
+          }}
+          data-testid="repair-verify"
+        >
+          Run verification check
+        </button>{' '}
+        <code className="small">{spec.checkCommand}</code>
+      </p>
+      {r.lastCheck && (
+        <div data-testid="repair-check" data-outcome={r.lastCheck.outcome}>
+          {/* The output scrolls sideways on phones; keyboard users must be able to focus it to scroll (WCAG 2.1.1). */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <pre className="code-block" tabIndex={0} aria-label="Verification check output">{r.lastCheck.lines.join('\n')}</pre>
+          <p className={`choice-feedback choice-feedback--${r.lastCheck.outcome === 'healthy' ? 'correct' : 'wrong'}`} role="status">
+            <strong>{r.lastCheck.outcome === 'healthy' ? 'Verified. ' : r.lastCheck.outcome === 'mitigated' ? 'Mitigated, not repaired. ' : 'Still failing. '}</strong>
+            {r.lastCheck.summary}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

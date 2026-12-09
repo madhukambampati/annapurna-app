@@ -13,6 +13,7 @@ import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStr
 import { exportProgress, importProgress, isLabComplete, isLessonComplete, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
 import { progressStore, useProgress } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
+import { OfflinePanel } from '../../platform/offline/OfflinePanel';
 
 const IMPORT_ERRORS = {
   tooLarge: `That file is too large to be a TechVisual export (the limit is ${MAX_IMPORT_BYTES / 1024} KB).`,
@@ -132,6 +133,8 @@ export default function MyLearningPage() {
           ))}
         </ul>
       </section>
+
+      <OfflinePanel />
 
       <DataControls p={p} />
     </article>

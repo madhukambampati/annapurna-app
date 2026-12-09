@@ -144,5 +144,8 @@ export function headersFile(styleHashes: readonly string[]): string {
     '  ! Content-Security-Policy',
     "  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/ https://*.cdn.hf.co https://*.xethub.hf.co",
     '',
+    '/techvisual-offline.js',
+    '  Cache-Control: no-cache',
+    '',
   ].join('\n');
 }

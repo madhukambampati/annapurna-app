@@ -336,3 +336,8 @@ label.btn { cursor: pointer; }
 .tutor [lang="hi"] { font-family: "Noto Sans Devanagari", system-ui, sans-serif; }
 .tutor__note { border-inline-start: 3px solid var(--accent); padding-inline-start: 0.75rem; }
 .tutor__note p { margin: 0.35rem 0; }
+
+/* Scenario repair stage and checkout workbenches: long commands wrap on phones. */
+.repair-step code, [data-testid="workbench"] code, [data-testid="starters"] code { overflow-wrap: anywhere; word-break: break-word; }
+.repair-step pre { max-width: 100%; overflow-x: auto; white-space: pre; }
+.repair-step .choice { min-width: 0; max-width: 100%; }
