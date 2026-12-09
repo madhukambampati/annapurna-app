@@ -4,6 +4,11 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (platform build, branch `claude/techvisual-master-build-4ulm8o`)
 
+- 2026-12-08 Merge the Codex branch (`codex/techvisual-import`, 4 commits from `f7bcaf9` to `4be7429`) with both histories preserved. Conflicts were resolved to Claude's architecture (routes, storage, progress, curriculum, docs); Codex's parallel `src/learning/` app was not brought in. Its features were ported one at a time:
+  - Opt-in offline download on My Learning: a build-generated service worker caches the app shell, every script and style chunk and the starter files (3.7 MiB); saved pages reload offline; "Remove offline download" unregisters it and deletes the cache; progress is untouched.
+  - Three runnable checkout projects: API contract tests (in-page workbench with a seeded quantity defect and a `node:test` starter), Playwright browser automation (checkout fixture, flaky quote diagnosis, real timer-driven quote fixture, three downloadable starters incl. a CI workflow) and a release evidence report (simulated matrix, evidence-based decision, Markdown download).
+  - Guided rollout in the canary releases lesson: stage gates need a fresh observation labelled with the candidate version; a regression is blocked and rolled back; a healthy candidate is promoted to 100%.
+  - Repair stage for the six Kubernetes scenarios: actions change the simulated deployment, any change makes the last check stale, and only a fresh healthy check closes the incident. Rollbacks and removed safety settings count as mitigation.
 - 2026-12-08 8 new labs: Linux server, Docker, Git, web security, Terraform, incident response, UI test automation and machine learning. 14 labs in total; every career path now has at least one lab, named in its completion criteria.
 - 2026-12-08 Lessons for the 15 roadmap skills that had none (requirements, accessibility, performance testing, browser rendering, components and state, mobile lifecycle, data modelling, routing/VLANs, threat detection, webhooks, architecture decisions, ML training, neural networks, MLOps drift, LLM production cost and latency). Every skill on every career path now has a lesson or lab.
 - 2026-12-08 Career paths: full guidance, interview sets and assessments for all 22 paths

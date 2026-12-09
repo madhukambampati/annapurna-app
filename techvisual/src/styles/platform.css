@@ -308,3 +308,8 @@ label.btn { cursor: pointer; }
 .db-meter span { display: block; height: 100%; background: var(--accent); }
 .api-body { max-height: 14rem; overflow: auto; font-size: 0.82rem; background: var(--muted-bg); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .locked-note { border-left: 4px solid var(--warn, #b45309); background: var(--warn-soft, #fff4e0); color: var(--warn-strong); padding: 0.5rem 0.75rem; border-radius: 6px; }
+
+/* Scenario repair stage and checkout workbenches: long commands wrap on phones. */
+.repair-step code, [data-testid="workbench"] code, [data-testid="starters"] code { overflow-wrap: anywhere; word-break: break-word; }
+.repair-step pre { max-width: 100%; overflow-x: auto; white-space: pre; }
+.repair-step .choice { min-width: 0; max-width: 100%; }

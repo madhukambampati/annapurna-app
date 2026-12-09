@@ -257,6 +257,13 @@ export function toggleChecklistItem(p: Progress, listId: string, itemId: string,
   return touchDay({ ...p, checklists: { ...p.checklists, [listId]: next } }, now);
 }
 
+/** Ticks a checklist item (idempotent). Used when an in-browser activity verifies a step. */
+export function markChecklistItem(p: Progress, listId: string, itemId: string, now: Date): Progress {
+  const current = p.checklists[listId] ?? [];
+  if (current.includes(itemId)) return p;
+  return touchDay({ ...p, checklists: { ...p.checklists, [listId]: [...current, itemId] } }, now);
+}
+
 export function addAssessment(p: Progress, a: AssessmentAttempt, now: Date): Progress {
   return touchDay({ ...p, assessments: [...p.assessments, a].slice(-MAX_ASSESSMENTS) }, now);
 }

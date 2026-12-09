@@ -107,9 +107,14 @@ export const ORDER_ITEMS = [
   { price: 150, qty: 2 },
   { price: 200, qty: 1 },
 ];
-export const EXPECTED_TOTAL = ORDER_ITEMS.reduce((sum, i) => sum + i.price * i.qty, 0);
+/** Seeded release drops the quantity multiplier. Prices are integer cents. */
+export function subtotal(items: readonly { price: number; qty: number }[], hasQuantityBug = false) {
+  return items.reduce((sum, { price, qty }) => sum + price * (hasQuantityBug ? 1 : qty), 0);
+}
+
+export const EXPECTED_TOTAL = subtotal(ORDER_ITEMS);
 /** The bug forgets to multiply by quantity. */
-const BUGGY_TOTAL = ORDER_ITEMS.reduce((sum, i) => sum + i.price, 0);
+const BUGGY_TOTAL = subtotal(ORDER_ITEMS, true);
 
 export type FailReason = 'unauthorized' | 'unavailable' | 'wrongStatus' | 'wrongTotal' | 'tooSlow' | 'noOrder';
 

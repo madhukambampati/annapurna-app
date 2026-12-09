@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useCallback, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
@@ -36,6 +37,8 @@ export interface StandardLessonProps {
   beginner?: DiagramConfig;
   Experiment: ComponentType<PanelProps>;
   BreakIt: ComponentType<PanelProps>;
+  /** Optional guided activity shown after the experiment panel. */
+  practice?: ReactNode;
 }
 
 /** The order of the lesson's parts, used for the table of contents. */
@@ -62,7 +65,7 @@ const TOC = [
  * The fixed lesson structure (see LESSON_SCHEMA.md). A lesson supplies
  * content, a diagram configuration and two panels; everything else is shared.
  */
-export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt }: StandardLessonProps) {
+export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice }: StandardLessonProps) {
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
   const topic = findTopic(entry.topic)!;
@@ -172,6 +175,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <Experiment text={text} onInteract={() => mark('experiment')} />
         </div>
         <SimulationNote />
+        {practice}
       </LessonSection>
 
       <LessonSection id="config" heading={t('section.config')}>

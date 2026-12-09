@@ -3,7 +3,8 @@
 Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
-QA audit fixes (rounds 1 and 2, TV-001 to TV-028) and catalogue growth.
+Consolidation of the Codex branch into this branch (2026-12-08), after the QA
+audit fixes (rounds 1 and 2, TV-001 to TV-028) and catalogue growth.
 Branch `claude/techvisual-master-build-4ulm8o`; the preview
 (https://claude-techvisual-master-bui.techvisual.pages.dev) is redeployed from
 this branch after each round. Production deployment still needs the owner's go-ahead.
@@ -23,6 +24,35 @@ this branch after each round. Production deployment still needs the owner's go-a
 - Layout test for every simple and technical diagram, wide and phone; ten
   technical diagrams were re-laid out to pass it.
 
+## Codex branch consolidation (2026-12-08)
+- Fetched `codex/techvisual-import` (FETCH_HEAD `4be7429`, 4 commits on the
+  shared base `f7bcaf9`) and merged it into `8acd59a` with a real merge commit,
+  so both histories are preserved. The 44 conflicts (routing, storage, static
+  build, docs) were resolved to this branch's architecture. Codex's parallel
+  app under `src/learning/` (own routes, storage key, i18n pages and docs) was
+  not brought in; lesson URLs, curriculum, career paths, labs, navigation and
+  saved progress (`techvisual.progress.v2`) are unchanged.
+- Ported features, each integrated with the existing engines:
+  1. Opt-in offline download on My Learning (service worker generated at build;
+     app shell, all script/style chunks and starter files, 3.7 MiB; remove
+     unregisters it and deletes the cache; progress untouched).
+  2. Runnable checkout projects at `/projects/checkout-api-contract`,
+     `/projects/checkout-browser-automation` and
+     `/projects/checkout-release-evidence`: seeded quantity defect, flaky
+     quote diagnosis, a real timer-driven fixture the downloadable Playwright
+     specs target, four starter files and a Markdown release evidence report.
+  3. Guided rollout in the canary releases lesson: promotion needs a fresh
+     observation labelled with the candidate version at the current stage;
+     rollback at any stage.
+  4. Repair stage for the six Kubernetes scenarios on the existing routes and
+     progress engine: actions change the simulated deployment, a change makes
+     the last check stale, and only a fresh healthy check solves the incident.
+- Kept from Codex verbatim: the canary rollout model, the checkout and
+  release-readiness models with their unit tests, the starter files (readiness
+  spec now targets `/projects/checkout-browser-automation`), the offline worker
+  (rewritten for this app's shell) and the `subtotal` refactor in the API
+  testing lesson.
+
 ## Existing functionality retained
 - Diagram/animation engine, lesson kit, 12 lesson simulations (narration kept but disabled).
 - Prerendered HTML, sitemap, robots, OG images, strict CSP via `_headers`.
@@ -41,7 +71,7 @@ this branch after each round. Production deployment still needs the owner's go-a
 - Declarative ModelLesson kit; 12 new lessons built on it.
 - Scenario engine and 32 incidents.
 - 10 comparisons; 22 interview sets (5 or 6 questions each, rubrics);
-  24 assessments with weak-area analysis; 10 projects; 8 workplace tickets.
+  24 assessments with weak-area analysis; 13 projects (3 runnable in the browser); 8 workplace tickets.
 - My Learning dashboard; About, Privacy and Sponsors pages.
 - 28 required docs; 6 catalogue docs generated from data and tested.
 
@@ -58,8 +88,9 @@ Linux server, Docker, Git, web security, Terraform, incident response, UI test
 automation, machine learning. None planned. Every career path has at least one lab.
 
 ## Completed projects
-10 project briefs published (PROJECT_CATALOGUE.md). These are briefs with
-checklists for learners; TechVisual does not grade submissions.
+13 projects published (PROJECT_CATALOGUE.md): 10 briefs with checklists and
+3 runnable checkout projects with in-browser workbenches and starter files.
+TechVisual does not grade code written outside the site.
 
 ## Test results (real runs, 2026-12-08, 14 labs)
 - `npm run lint`: clean. `npm run typecheck`: clean. `npm run build`: 286 pages prerendered.
@@ -126,6 +157,7 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-All planned lessons are built. Next: a technical review by a person of the
+Codex consolidation is merged. Next: a technical review by a person of the
+ported checkout projects, canary rollout and Kubernetes repair stages, then a technical review by a person of the
 lessons added in batches B1-B13, a Lighthouse pass on new page types, and a
 manual screen-reader pass.

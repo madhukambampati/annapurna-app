@@ -140,5 +140,8 @@ export function headersFile(styleHashes: readonly string[]): string {
     '/assets/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
+    '/techvisual-offline.js',
+    '  Cache-Control: no-cache',
+    '',
   ].join('\n');
 }

@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { visit } from '../../platform/progress/model';
 import { useProgressUpdate } from '../../platform/progress/store';
+import { CheckoutWorkbench } from '../../practice/CheckoutWorkbench';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
 
@@ -52,6 +53,20 @@ function ProjectView({ p }: { p: Project }) {
         <h2 id="req-heading">Requirements</h2>
         <ul>{p.requirements.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
+      {p.workbench && <CheckoutWorkbench kind={p.workbench} projectId={p.id} />}
+      {p.starters && (
+        <section aria-labelledby="starters-heading">
+          <h2 id="starters-heading">Starter files</h2>
+          <p>Download and run these on your own machine. They use synthetic data and need no accounts, servers or credentials; set <code>TECHVISUAL_ORIGIN</code> to the address serving this site for the browser specs.</p>
+          <ul className="link-list" data-testid="starters">
+            {p.starters.map((f) => (
+              <li key={f.file}>
+                <a href={`/starters/${f.file}`} download>{f.label}</a> <code className="small">{f.file}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="steps-heading">
         <h2 id="steps-heading">Steps</h2>
         <p className="muted small">Tick steps as you finish them. This is saved only in this browser.</p>

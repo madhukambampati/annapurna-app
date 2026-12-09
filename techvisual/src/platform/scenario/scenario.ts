@@ -8,6 +8,7 @@ import { hashString, seededShuffle } from '../quiz/quiz';
 export { hashString };
 import { parseCommandLine, type CommandOutput } from '../terminal/terminal';
 import type { Level } from '../../data/types';
+import type { RepairSpec } from './repair';
 
 export interface Evidence {
   /** Command lines that return this output (whitespace-normalised, exact match). */
@@ -47,6 +48,11 @@ export interface Scenario {
   prevention: string[];
   /** Related lesson ids. */
   lessons: string[];
+  /**
+   * Optional repair stage after the fix choice: the learner applies actions
+   * to the simulator and must verify with a fresh check before it is solved.
+   */
+  repair?: RepairSpec;
 }
 
 export const normalise = (line: string) => line.trim().replace(/\s+/g, ' ');
@@ -84,7 +90,7 @@ export const keyEvidence = (s: Scenario): number[] => s.evidence.flatMap((e, i) 
  */
 export const canDiagnose = (s: Scenario, seen: readonly number[]): boolean => keyEvidence(s).every((i) => seen.includes(i));
 
-export type Stage = 'rootCause' | 'fix' | 'solved';
+export type Stage = 'rootCause' | 'fix' | 'repair' | 'solved';
 
 export interface Attempt {
   stage: Stage;
@@ -98,14 +104,17 @@ export const newAttempt = (): Attempt => ({ stage: 'rootCause', wrong: 0, hintsS
 
 /** Submit a choice for the current stage. */
 export function choose(s: Scenario, a: Attempt, index: number): Attempt {
-  if (a.stage === 'solved') return a;
+  if (a.stage === 'solved' || a.stage === 'repair') return a;
   const stage = a.stage;
   const choice = s[stage][index];
   if (!choice) return a;
   const tried = { ...a.tried, [stage]: a.tried[stage].includes(index) ? a.tried[stage] : [...a.tried[stage], index] };
-  if (choice.correct) return { ...a, tried, stage: stage === 'rootCause' ? 'fix' : 'solved' };
+  if (choice.correct) return { ...a, tried, stage: stage === 'rootCause' ? 'fix' : s.repair ? 'repair' : 'solved' };
   return { ...a, tried, wrong: a.wrong + 1 };
 }
+
+/** Finish the repair stage; the caller passes whether a fresh check verified the repair. */
+export const finishRepair = (a: Attempt, verified: boolean): Attempt => (a.stage === 'repair' && verified ? { ...a, stage: 'solved' } : a);
 
 export const showHint = (s: Scenario, a: Attempt): Attempt => ({ ...a, hintsShown: Math.min(s.hints.length, a.hintsShown + 1) });
 

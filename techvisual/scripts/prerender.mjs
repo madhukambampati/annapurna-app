@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadSeo, root } from './load-seo.mjs';
 import { DEFAULT_SITE_URL, siteUrl } from './site-url.mjs';
+import { writeOffline } from './write-offline.mjs';
 
 const dist = join(root, 'dist');
 const origin = siteUrl();
@@ -31,3 +32,5 @@ await writeFile(join(dist, 'robots.txt'), seo.robotsTxt(origin));
 const styleHashes = [...new Set([...template.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => `sha256-${createHash('sha256').update(text).digest('base64')}`))];
 await writeFile(join(dist, '_headers'), seo.headersFile(styleHashes));
 console.log(`[prerender] wrote ${pages.length} pages (${pages.filter((p) => !p.noindex).length} indexable), 404.html, sitemap.xml, robots.txt and _headers for ${origin}`);
+const offline = await writeOffline(root, dist);
+console.log(`[prerender] offline download: ${offline.files} files, ${(offline.bytes / 1024 / 1024).toFixed(1)} MiB`);

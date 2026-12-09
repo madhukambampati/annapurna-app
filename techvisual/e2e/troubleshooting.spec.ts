@@ -53,6 +53,11 @@ test.describe('Troubleshooting scenarios', () => {
       await page.getByTestId(`fix-choice-${i}`).click();
       if ((await page.getByTestId(`fix-choice-${i}`).getAttribute('data-correct')) === 'true') break;
     }
+    // Kubernetes scenarios add a repair stage: apply the fix, then verify with a fresh check.
+    await expect(page.getByTestId('step-repair')).toBeVisible();
+    await expect(page.getByTestId('debrief')).toHaveCount(0);
+    await page.getByTestId('repair-action-secret').click();
+    await page.getByTestId('repair-verify').click();
     await expect(page.getByTestId('debrief')).toBeVisible();
     await expect(page.getByTestId('solve-stats')).toContainText('1 hint used');
     await expectNoA11yViolations(page);
