@@ -92,7 +92,16 @@ automation, machine learning. None planned. Every career path has at least one l
 3 runnable checkout projects with in-browser workbenches and starter files.
 TechVisual does not grade code written outside the site.
 
-## Test results (real runs, 2026-12-08, 14 labs)
+## Test results (real runs, 2026-12-09, Codex consolidation)
+- Lint (`eslint .`): clean. Typecheck (`tsc -b --noEmit`): clean.
+- Unit tests (`vitest run`): 1889 passed (1889), 272 files.
+- Production build: 289 pages (286 indexable); offline download 300 files, 3.7 MiB.
+- Playwright, full suite, desktop + 375px mobile: 1883 passed, 135 skipped
+  (by design), 0 failed, in 29.6 min. Includes `e2e/integration.spec.ts`
+  (Kubernetes repair, canary guided rollout, the three checkout projects,
+  offline download reload and removal) and the existing core journeys.
+
+## Earlier test results (2026-12-08, 14 labs)
 - `npm run lint`: clean. `npm run typecheck`: clean. `npm run build`: 286 pages prerendered.
 - `npx vitest run`: 1870 passed (1870), 268 files. Each new lab has a unit
   test that plays a full walkthrough and checks every task completes.
