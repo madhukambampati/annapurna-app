@@ -18,6 +18,17 @@ defaults:
     working-directory: techvisual
 
 jobs:
+  lesson-links:
+    name: Published lesson references
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:lesson-links
+
   checks:
     name: Lint, types, unit and E2E tests
     runs-on: ubuntu-latest
