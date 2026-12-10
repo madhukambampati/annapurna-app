@@ -15,7 +15,7 @@ export default function ComparePage() {
       <PageHeader title={COMPARE_PAGE.title} intro={<p>{COMPARE_PAGE.intro}</p>} crumbs={crumbs} />
       <ul className="card-grid" data-testid="comparison-list">
         {COMPARISONS.map((c) => (
-          <Card key={c.id} to={comparisonPath(c.id)} title={c.title} summary={c.summary} eyebrow={findTopic(c.topic)?.name} meta={<LevelBadge level={c.level} />} testId={`compare-card-${c.id}`} />
+          <Card headingLevel={2} key={c.id} to={comparisonPath(c.id)} title={c.title} summary={c.summary} eyebrow={findTopic(c.topic)?.name} meta={<LevelBadge level={c.level} />} testId={`compare-card-${c.id}`} />
         ))}
       </ul>
     </>

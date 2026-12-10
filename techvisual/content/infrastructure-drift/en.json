@@ -148,7 +148,7 @@
       "prompt": "Which command shows only differences between state and reality?",
       "options": [
         "terraform plan -refresh-only",
-        "terraform fmt",
+        "terraform fmt -check -recursive",
         "terraform validate",
         "terraform output"
       ],

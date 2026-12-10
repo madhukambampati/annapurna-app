@@ -131,11 +131,11 @@
   "quiz": [
     {
       "id": "vpc-public",
-      "prompt": "What makes a subnet public?",
+      "prompt": "In AWS, what makes a VPC subnet public?",
       "options": [
         "A route to an internet gateway",
         "Its name contains \"public\"",
-        "A security group rule",
+        "A security group that permits inbound traffic from the internet",
         "A larger CIDR range"
       ],
       "correct": [
@@ -175,7 +175,7 @@
       "id": "vpc-db",
       "prompt": "Best source for a database's inbound 5432 rule?",
       "options": [
-        "The app servers' security group",
+        "The app's security group",
         "0.0.0.0/0 for flexibility",
         "The office public IP only",
         "Every subnet in the region"
@@ -189,7 +189,7 @@
       "id": "vpc-nacl",
       "prompt": "Which statement about network ACLs is true?",
       "options": [
-        "They are stateless subnet rules",
+        "They are stateless",
         "They attach to instances",
         "They only allow, never deny",
         "They replace route tables"

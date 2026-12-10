@@ -155,7 +155,7 @@
       "prompt": "A service with Restart=always exits 1 the moment it starts, every time. What happens?",
       "options": [
         "It keeps restarting forever",
-        "It hits the start limit and stays failed",
+        "It hits the start limit",
         "systemd reboots the whole server",
         "It is restarted as root instead"
       ],
@@ -169,7 +169,7 @@
       "prompt": "Which command shows only app's errors from the previous boot?",
       "options": [
         "journalctl --since today",
-        "journalctl -f -n 100",
+        "journalctl -u app --since yesterday -n 100",
         "journalctl -u app -p err -b -1",
         "systemctl status app -l"
       ],

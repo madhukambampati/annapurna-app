@@ -63,6 +63,12 @@ real pages and fails on any violation.
    - `NODE_VERSION` = `22` (also pinned in `techvisual/.nvmrc`).
 5. Save and deploy, **only after the owner approves going live**.
 
+For a Wrangler preview of `techvisual/fresher-roadmaps`, build with
+`SITE_URL=https://techvisual-fresher-roadmaps.techvisual.pages.dev`. The
+branch alias gives canonical URLs, Open Graph metadata and sitemap entries
+a consistent host across unique deployment URLs. This setting is specific
+to the preview. Configure the production site's origin separately.
+
 Preview deployments (other branches) get `X-Robots-Tag: noindex` from
 Cloudflare automatically, so they will not compete with the production site in
 search results.

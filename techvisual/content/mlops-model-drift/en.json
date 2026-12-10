@@ -183,8 +183,8 @@
       "id": "mo-canary",
       "prompt": "Why deploy a new model as a canary?",
       "options": [
-        "To compare it on a small share of traffic",
-        "To skip all testing",
+        "To compare on limited live traffic",
+        "To replace offline evaluation with production feedback",
         "To delete the old model at once",
         "To train it faster on GPUs"
       ],

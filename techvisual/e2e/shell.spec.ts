@@ -24,6 +24,14 @@ test.describe('home page', () => {
   });
 });
 
+for (const route of ['/assessments', '/compare', '/interviews', '/projects', '/workplace']) {
+  test(`${route} catalogue cards follow the page heading`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+}
+
 test('theme choice is remembered across reloads', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');

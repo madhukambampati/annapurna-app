@@ -169,7 +169,7 @@
       "id": "at-kv",
       "prompt": "The KV cache mainly speeds up...",
       "options": [
-        "Generating each new token",
+        "Token generation",
         "Training on new data",
         "Tokenisation",
         "Downloading models"

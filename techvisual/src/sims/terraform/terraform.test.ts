@@ -22,8 +22,16 @@ describe('terraform simulation', () => {
   });
 
   it('a new AMI forces replacement; an instance type change does not', () => {
-    expect(run(['terraform init', 'set web.instance_type t3.small', 'terraform plan']).out.join('\n')).not.toContain('must be replaced');
     expect(run(['terraform init', 'set web.ami ami-0e1f2a3b4c5d6e7f8', 'terraform plan']).out.join('\n')).toContain('must be replaced');
+    expect(run(['terraform init', 'set web.instance_type t3.small', 'terraform plan']).out.join('\n')).not.toContain('must be replaced');
+  });
+
+  it('rejects an unknown AMI without changing the configuration or crediting a replacement', () => {
+    const { world, out } = run(['terraform init', 'aws ec2 describe-images', 'set web.ami ami-0b2c3d4e', 'terraform plan']);
+    expect(out.join('\n')).toContain('Unknown AMI ami-0b2c3d4e');
+    expect(out.join('\n')).not.toContain('must be replaced');
+    expect(world.config.ami).toBe(world.cloud.ami);
+    expect(TF_SIM.checks.replace!(world, [])).toBe(false);
   });
 
   it('destroy is blocked and bad values are rejected', () => {

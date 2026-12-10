@@ -174,8 +174,8 @@
       "id": "tls-keys",
       "prompt": "How are the session keys shared between client and server?",
       "options": [
-        "Derived on both sides via ECDHE",
-        "Sent in plain text first",
+        "Both derive keys with ECDHE",
+        "The client sends a copy in plaintext to the server",
         "Read from the certificate",
         "Typed in by the user"
       ],

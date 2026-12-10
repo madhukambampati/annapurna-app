@@ -189,8 +189,8 @@
       "id": "rc-wn",
       "prompt": "Why is W=N risky?",
       "options": [
-        "One down replica blocks writes",
-        "Reads become always stale",
+        "One failed replica blocks writes",
+        "Reads can only use replicas that have already seen the latest update",
         "Data is stored only once",
         "It disables replication"
       ],

@@ -23,6 +23,7 @@ export default function AssessmentsPage() {
           const count = Math.min(a.count, assessmentPool(a).length);
           return (
             <Card
+              headingLevel={2}
               key={a.id}
               to={assessmentPath(a.id)}
               title={a.title}

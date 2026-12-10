@@ -152,11 +152,11 @@
     },
     {
       "id": "txn-durable",
-      "prompt": "COMMIT has returned. The server loses power a second later. Is the change kept?",
+      "prompt": "PostgreSQL uses its default durability settings. COMMIT succeeds, then the server loses power. Is the change kept?",
       "options": [
-        "Yes, it was flushed to the WAL",
+        "Yes, WAL reached durable storage",
         "No, it was only in memory",
-        "Only if a replica exists",
+        "Only if a read replica has already applied the transaction",
         "Only for small rows"
       ],
       "correct": [
@@ -180,11 +180,11 @@
     },
     {
       "id": "txn-fix",
-      "prompt": "Which statement sells the last item safely at any isolation level?",
+      "prompt": "Which single SQL update reserves one unit only if the product still has stock?",
       "options": [
-        "SELECT stock, then UPDATE stock = 0",
+        "SELECT stock, then UPDATE stock = 0 for that same product in a separate statement",
         "UPDATE ... SET stock = 0 WHERE id = 7",
-        "UPDATE ... stock = stock - 1 WHERE stock > 0",
+        "UPDATE ... SET stock = stock - 1 WHERE stock > 0",
         "DELETE FROM products WHERE stock = 1"
       ],
       "correct": [

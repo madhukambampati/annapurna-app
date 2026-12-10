@@ -132,8 +132,8 @@
       "id": "llmt-exact",
       "prompt": "Why are exact-match assertions a poor fit for LLM answers?",
       "options": [
-        "Correct answers vary in wording",
-        "Exact matching is too slow",
+        "Valid answers vary in wording",
+        "Comparing strings is usually slower than scoring with a language model",
         "LLMs never repeat words",
         "Test frameworks forbid it"
       ],
@@ -146,8 +146,8 @@
       "id": "llmt-recall",
       "prompt": "After a re-index, answers use last quarter's policy. Which check catches this best?",
       "options": [
-        "Recall@k on expected sources",
-        "JSON schema validation",
+        "Recall@k for expected sources",
+        "Schema checks for the required fields in the response",
         "Response time under 2 s",
         "HTTP status code is 200"
       ],

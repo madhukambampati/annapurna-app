@@ -327,7 +327,7 @@
       "prompt": "After a node failure, replacements stay Pending. What is the most likely cause?",
       "options": [
         "The image was deleted from the registry after the first pull",
-        "The remaining nodes do not have enough free resources to fit the pods",
+        "The remaining nodes lack capacity for the requested resources",
         "The Service selector no longer matches the new pods' labels",
         "kubectl is out of date"
       ],

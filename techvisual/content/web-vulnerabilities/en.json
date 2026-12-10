@@ -147,9 +147,9 @@
       "id": "wv-xss",
       "prompt": "XSS runs malicious code in...",
       "options": [
-        "Other users' browsers",
+        "The user's browser",
         "The database",
-        "The load balancer",
+        "A reverse proxy forwarding traffic to the application",
         "The DNS server"
       ],
       "correct": [
@@ -175,8 +175,8 @@
       "id": "wv-ssrf",
       "prompt": "SSRF often targets...",
       "options": [
-        "Cloud metadata endpoints",
-        "Browser history",
+        "Internal metadata services",
+        "The user's browser history and form fields",
         "CSS files",
         "Fonts"
       ],

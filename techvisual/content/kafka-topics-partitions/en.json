@@ -189,8 +189,8 @@
       "id": "kt-replay",
       "prompt": "How do you reprocess yesterday's events?",
       "options": [
-        "Reset the group's offsets",
-        "Recreate the topic",
+        "Reset group offsets",
+        "Recreate the topic with the same name and partition count",
         "Restart the brokers",
         "Add more partitions"
       ],

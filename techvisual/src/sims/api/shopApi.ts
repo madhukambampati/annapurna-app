@@ -1,5 +1,5 @@
 /**
- * API testing lab: a simulated shop API with four seeded bugs. Learners send
+ * API testing lab: a simulated shop API with three seeded bugs. Learners send
  * requests with curl and write assertions with `expect`. A bug counts as found
  * when an assertion that states the correct behaviour fails on the request
  * that triggers it.
@@ -21,17 +21,17 @@ export interface ApiResponse {
 export interface Exchange {
   method: string;
   path: string;
+  missingToken: boolean;
   /** Which seeded bug this request exercised, if any. */
   bug?: BugId;
   res: ApiResponse;
 }
 
-export type BugId = 'negative-quantity' | 'missing-product' | 'delete-without-auth' | 'pagination';
+export type BugId = 'negative-quantity' | 'missing-product' | 'pagination';
 
 export const BUGS: Record<BugId, string> = {
   'negative-quantity': 'POST /cart/items accepts a negative quantity (201 instead of 400).',
   'missing-product': 'GET /products/{id} returns 200 with null for an unknown id (instead of 404).',
-  'delete-without-auth': 'DELETE /orders/{id} skips the token check (204 or 404 instead of 401).',
   pagination: 'GET /products?page=2 returns the first page again (the page parameter is ignored).',
 };
 
@@ -48,6 +48,7 @@ export interface ApiWorld {
   /** Assertions run so far. */
   passes: { path: string; what: string }[];
   found: BugId[];
+  authorizationVerified: boolean;
 }
 
 export const PRODUCTS = Array.from({ length: 25 }, (_, i) => ({
@@ -57,7 +58,7 @@ export const PRODUCTS = Array.from({ length: 25 }, (_, i) => ({
   stock: i === 6 ? 0 : 5 + ((i * 7) % 40),
 }));
 
-export const initialApi = (): ApiWorld => ({ cart: [], orders: [1001, 1002], passes: [], found: [] });
+export const initialApi = (): ApiWorld => ({ cart: [], orders: [1001, 1002], passes: [], found: [], authorizationVerified: false });
 
 const REASON: Record<number, string> = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 415: 'Unsupported Media Type' };
 
@@ -134,15 +135,12 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
   }
 
   if (seg[0] === 'orders') {
+    if (!authed) return { world: w, res: err(401, 'unauthorized', badToken ? 'Invalid token' : 'Missing bearer token') };
     const id = seg[1] ? Number(seg[1]) : undefined;
     if (m === 'DELETE' && id !== undefined) {
-      // BUG: DELETE skips the authentication check.
-      if (badToken) return { world: w, res: err(401, 'unauthorized', 'Invalid token') };
-      // Without a token the answer should be 401 for any id, so a missing order (404) shows the bug too (QA TV-025).
-      if (!w.orders.includes(id)) return { world: w, res: err(404, 'not_found', `Order ${id} not found`), ...(!authed ? { bug: 'delete-without-auth' as const } : {}) };
-      return { world: { ...w, orders: w.orders.filter((o) => o !== id) }, res: json(204, null), ...(!authed ? { bug: 'delete-without-auth' as const } : {}) };
+      if (!w.orders.includes(id)) return { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
+      return { world: { ...w, orders: w.orders.filter((o) => o !== id) }, res: json(204, null) };
     }
-    if (!authed) return { world: w, res: err(401, 'unauthorized', badToken ? 'Invalid token' : 'Missing bearer token') };
     if (m === 'GET' && id === undefined) return { world: w, res: json(200, { items: w.orders.map((o) => ({ id: o })) }) };
     if (m === 'GET' && id !== undefined) return w.orders.includes(id) ? { world: w, res: json(200, { id, status: 'paid' }) } : { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
     if (m === 'POST' && id === undefined) {
@@ -186,7 +184,7 @@ function curl(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
   }
   const path = m[2] ?? '/';
   const r = handle(w, { method, path, query, headers, body });
-  const exchange: Exchange = { method, path: path + (m[3] ? `?${m[3]}` : ''), res: r.res, ...(r.bug ? { bug: r.bug } : {}) };
+  const exchange: Exchange = { method, path: path + (m[3] ? `?${m[3]}` : ''), res: r.res, missingToken: headers.authorization === undefined, ...(r.bug ? { bug: r.bug } : {}) };
   const world = { ...r.world, last: exchange };
   const showHeaders = flags.i === true || flags.include === true || flags.v === true;
   const lines = [
@@ -227,8 +225,6 @@ function catches(bug: BugId, kind: string, target: string, expected: Json): bool
       return kind === 'status' && expected === 400;
     case 'missing-product':
       return kind === 'status' && expected === 404;
-    case 'delete-without-auth':
-      return kind === 'status' && expected === 401;
     case 'pagination':
       return kind === 'json' && /^\.items\[0\]\.id$/.test(target) && expected === 11;
   }
@@ -261,7 +257,13 @@ function expectCmd(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
     return fail(w, ['usage: expect status <code> | expect json <.path> <value> | expect header <name> <value>']);
   }
   const pass = kind === 'header' ? typeof actual === 'string' && actual.includes(String(expected)) : JSON.stringify(actual) === JSON.stringify(expected);
-  if (pass) return ok({ ...w, passes: [...w.passes, { path: last.path, what }] }, [`✔ PASS  ${last.method} ${last.path}: ${what}`]);
+  if (pass) {
+    const testedGuard = kind === 'status' && expected === 401 && last.missingToken
+      && last.method === 'DELETE' && /^\/orders\/\d+\/?(?:\?|$)/.test(last.path);
+    return ok({
+      ...w, passes: [...w.passes, { path: last.path, what }], authorizationVerified: w.authorizationVerified || testedGuard,
+    }, [`✔ PASS  ${last.method} ${last.path}: ${what}`]);
+  }
   const caught = last.bug && catches(last.bug, kind, target, expected) && !w.found.includes(last.bug) ? last.bug : undefined;
   const lines = [`✘ FAIL  ${last.method} ${last.path}: expected ${what}, got ${actual === undefined ? 'nothing' : JSON.stringify(actual)}`];
   if (caught) lines.push(`Bug recorded: ${BUGS[caught]}`);
@@ -305,7 +307,7 @@ export const API_SIM: LabSim<ApiWorld> = {
   prompt: () => '$',
   suggestions: () => ['help', `curl -i ${BASE}/health`, 'expect status 200'],
   terminalLabel: 'Simulated API testing terminal',
-  banner: [`Shop API (simulated) at ${BASE}. A release candidate has four bugs. Type help to see the endpoints.`],
+  banner: [`Shop API (simulated) at ${BASE}. A release candidate has three bugs. Type help to see the endpoints.`],
   simplifications: [
     'The API is a deterministic function, not a server: there is no network latency, concurrency or flakiness.',
     'expect is a stand-in for the assertions of a test framework such as REST Assured, Playwright request or pytest with requests.',
@@ -315,7 +317,7 @@ export const API_SIM: LabSim<ApiWorld> = {
     smoke: (w) => w.passes.some((p) => p.path === '/health' && p.what === 'status is 200'),
     'negative-quantity': (w) => w.found.includes('negative-quantity'),
     'missing-product': (w) => w.found.includes('missing-product'),
-    'delete-without-auth': (w) => w.found.includes('delete-without-auth'),
+    'delete-without-auth': (w) => w.authorizationVerified,
     pagination: (w) => w.found.includes('pagination'),
   },
 };

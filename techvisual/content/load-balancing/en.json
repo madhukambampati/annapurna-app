@@ -294,7 +294,7 @@
       "prompt": "Why can storing login sessions in each server's memory cause problems behind a load balancer?",
       "options": [
         "Server memory is too slow to read sessions on every request",
-        "The next request may go to a server that does not know the session",
+        "A different server may lack the session",
         "Load balancers delete cookies before forwarding requests",
         "Sessions cannot be encrypted in memory"
       ],

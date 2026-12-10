@@ -186,10 +186,10 @@
     },
     {
       "id": "nat-inbound",
-      "prompt": "Can an internet host start a connection to a private host behind NAT?",
+      "prompt": "Can an internet host initiate a connection through IPv4 NAT without a pre-existing inbound mapping?",
       "options": [
-        "Not without port forwarding",
-        "Yes, always",
+        "No, NAT needs a mapping",
+        "Yes, NAT forwards to the private address automatically",
         "Only over UDP",
         "Only on port 80"
       ],

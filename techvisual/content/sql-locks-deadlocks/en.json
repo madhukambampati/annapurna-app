@@ -188,9 +188,9 @@
       "id": "lock-hold",
       "prompt": "Which change shortens lock waits the most on a hot row?",
       "options": [
-        "Call the payment API outside the transaction",
+        "Move the API call outside the transaction",
         "Add a second read replica",
-        "Increase the connection pool size",
+        "Allow more clients to wait by increasing the connection pool",
         "Lower deadlock_timeout to 100ms"
       ],
       "correct": [

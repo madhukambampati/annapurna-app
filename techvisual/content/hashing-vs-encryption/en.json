@@ -133,8 +133,8 @@
       "id": "he-pw",
       "prompt": "Best way to store passwords?",
       "options": [
-        "Argon2id with a salt",
-        "AES encryption",
+        "Salted Argon2id",
+        "Reversible encryption with a key kept alongside the database",
         "SHA-256 once",
         "Base64 encoding"
       ],
@@ -175,7 +175,7 @@
       "id": "he-b64",
       "prompt": "Base64 is...",
       "options": [
-        "Encoding, not security",
+        "Text encoding",
         "Strong encryption",
         "A password hash",
         "A signature"

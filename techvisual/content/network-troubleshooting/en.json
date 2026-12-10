@@ -132,7 +132,7 @@
       "id": "nt-ping",
       "prompt": "ping shows 100% loss, but curl https://host works. What is most likely?",
       "options": [
-        "ICMP is blocked by a firewall",
+        "A firewall blocks ICMP",
         "The server is down",
         "DNS is broken",
         "The certificate expired"
@@ -174,9 +174,9 @@
       "id": "nt-ttl",
       "prompt": "A record had a TTL of 3600 s. You changed it 15 minutes ago. Who may still get the old address?",
       "options": [
-        "Clients with cached answers",
+        "Clients using the cached record",
         "Nobody at all",
-        "Only the DNS provider",
+        "Only resolvers inside the DNS provider's own network",
         "Only new visitors"
       ],
       "correct": [

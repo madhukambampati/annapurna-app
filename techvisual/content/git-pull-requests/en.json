@@ -101,14 +101,14 @@
     {
       "id": "pr-ci-vs-review",
       "prompt": "A hard-coded API key is added in a PR with no failing tests. Which rule is most likely to stop it?",
-      "options": ["Require status checks", "Require an approving review", "Require linear history", "Require signed commits"],
+      "options": ["Require status checks", "Require an approving review", "Require linear history", "Require signed commits from everyone who can write to the repository"],
       "correct": [1],
       "explanation": "Tests pass, so CI alone will not notice; a reviewer (or a secret scanner) does."
     },
     {
       "id": "pr-direct",
       "prompt": "What does \"require a pull request before merging\" prevent?",
-      "options": ["Large commits", "Pushing directly to main", "Creating branches", "Running CI"],
+      "options": ["Large commits", "Direct pushes to main", "Creating branches that have not passed the repository's CI checks", "Running CI"],
       "correct": [1],
       "explanation": "All changes must go through a PR, so checks and review always apply."
     },
@@ -122,7 +122,7 @@
     {
       "id": "pr-update",
       "prompt": "A reviewer asks for changes. How do you update the pull request?",
-      "options": ["Open a new pull request", "Push new commits to the same branch", "Email the diff", "Merge first, fix later"],
+      "options": ["Push to a new branch and open a separate pull request", "Push to the same branch", "Email the diff", "Merge first, fix later"],
       "correct": [1],
       "explanation": "The PR tracks the branch, so new commits appear in it and CI reruns."
     }

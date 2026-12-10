@@ -23,6 +23,7 @@ export default function InterviewsPage() {
           const done = progress.checklists[interviewListId(s.pathId)]?.length ?? 0;
           return (
             <Card
+              headingLevel={2}
               key={s.pathId}
               to={interviewPath(s.pathId)}
               title={`${p.title} interview questions`}

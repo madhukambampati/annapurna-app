@@ -161,10 +161,10 @@
       "id": "kg-poll",
       "prompt": "A batch takes longer than max.poll.interval.ms. Result?",
       "options": [
-        "The consumer leaves the group",
+        "It can trigger a rebalance",
         "The batch is skipped",
         "The topic is paused",
-        "Nothing at all"
+        "Nothing changes as long as the application keeps sending heartbeats"
       ],
       "correct": [
         0
@@ -189,9 +189,9 @@
       "id": "kg-static",
       "prompt": "What does static membership (group.instance.id) help with?",
       "options": [
-        "Restarts without rebalances",
+        "Fewer rebalances on restart",
         "Encrypting messages",
-        "Adding partitions",
+        "Redistributing messages when a producer adds more topic partitions",
         "Deleting old offsets"
       ],
       "correct": [

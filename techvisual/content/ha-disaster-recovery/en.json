@@ -147,9 +147,9 @@
       "id": "ha-zones",
       "prompt": "What protects against a single zone outage?",
       "options": [
-        "Running in two or more zones",
+        "Run across multiple zones",
         "A larger instance size",
-        "Nightly backups only",
+        "Schedule full nightly backups with copies in a different region",
         "A longer DNS TTL"
       ],
       "correct": [

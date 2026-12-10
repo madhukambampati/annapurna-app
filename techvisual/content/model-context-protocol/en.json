@@ -197,7 +197,7 @@
       "prompt": "Why do tool descriptions matter?",
       "options": [
         "They are shown only to developers in logs",
-        "The model chooses tools and arguments by reading them",
+        "They guide tool and argument selection",
         "They choose the transport the client uses",
         "They encrypt calls"
       ],

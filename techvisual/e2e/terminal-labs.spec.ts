@@ -79,6 +79,11 @@ test.describe('terminal labs', () => {
     await expect(page.getByTestId('terminal-output')).toContainText('✘ FAIL');
     await expect(page.getByTestId('api-bugs')).toContainText('unknown id');
     await expect(task(page, 'missing-product')).toHaveAttribute('data-done', 'true');
+    await run(page, 'curl -i -X DELETE http://localhost:3000/orders/42');
+    await expect(page.getByTestId('terminal-output')).toContainText('HTTP/1.1 401 Unauthorized');
+    await expect(task(page, 'delete-without-auth')).toHaveAttribute('data-done', 'false');
+    await run(page, 'expect status 401');
+    await expect(task(page, 'delete-without-auth')).toHaveAttribute('data-done', 'true');
     await expectNoHorizontalOverflow(page);
     await expectNoA11yViolations(page);
   });
@@ -105,7 +110,7 @@ test.describe('terminal labs', () => {
   /** Walk through every task of each newer lab in the browser and check that the task list and panel follow. */
   const WALKTHROUGHS: Record<string, { lines: string[]; panel: [string, string] }> = {
     'linux-server': {
-      lines: ['df -h', 'du -sh /var/log/shop/*', 'truncate -s 0 /var/log/shop/debug.log', 'journalctl -u shop-api', 'sudo systemctl restart shop-api', 'top', 'kill -9 2417', 'chmod +x /opt/backup.sh', '/opt/backup.sh'],
+      lines: ['df -h', 'du -sh /var/log/shop/*', 'truncate -s 0 /var/log/shop/debug.log', 'journalctl -u shop-api', 'sudo systemctl restart shop-api', 'top', 'kill 2417', 'kill -9 2417', 'chmod +x /opt/backup.sh', '/opt/backup.sh'],
       panel: ['linux-disk', '43%'],
     },
     docker: {

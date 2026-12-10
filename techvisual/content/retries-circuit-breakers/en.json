@@ -171,7 +171,7 @@
       "prompt": "Why add random jitter to retry delays?",
       "options": [
         "To make each retry reach the server sooner",
-        "So many clients do not retry at the same moment",
+        "To spread retries over time",
         "To hide errors",
         "Because the HTTP standard requires it"
       ],

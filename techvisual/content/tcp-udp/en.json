@@ -188,7 +188,7 @@
       "id": "tcp-timeout",
       "prompt": "nc waits and then reports a timeout. What should you check first?",
       "options": [
-        "Firewall and security group rules",
+        "Firewall rules",
         "Whether the disk is full",
         "The service's log level",
         "The TLS certificate"

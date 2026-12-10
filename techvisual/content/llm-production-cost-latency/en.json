@@ -169,8 +169,8 @@
       "id": "lp-route",
       "prompt": "Model routing means...",
       "options": [
-        "Sending tasks to the model that fits them",
-        "Changing the network router",
+        "Selecting a suitable model per task",
+        "Sending every request to the geographically nearest data centre",
         "Training a model from scratch",
         "Deleting old prompts every week"
       ],

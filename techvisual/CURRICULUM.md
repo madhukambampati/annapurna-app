@@ -252,7 +252,7 @@ Published:
 - **Networking lab: the unreachable API** (`/labs/networking`, Networking): 5 tasks.
 - **Kafka lab: lag on sale day** (`/labs/kafka`, Apache Kafka & streaming): 5 tasks.
 - **Database lab: the slow orders page** (`/labs/database`, Databases): 5 tasks.
-- **API testing lab: find the four bugs** (`/labs/api-testing`, Software testing & QA): 5 tasks.
+- **API testing lab: verify contracts and find bugs** (`/labs/api-testing`, Software testing & QA): 5 tasks.
 - **AI evaluation lab: grade a RAG assistant** (`/labs/ai-evaluation`, AI & Agentic AI): 5 tasks.
 - **Linux server lab: the full disk** (`/labs/linux-server`, Linux): 5 tasks.
 - **Docker lab: containers that will not cooperate** (`/labs/docker`, Docker & containers): 5 tasks.

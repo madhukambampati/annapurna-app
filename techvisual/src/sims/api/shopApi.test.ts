@@ -79,10 +79,27 @@ describe('api lab tasks', () => {
     for (const t of lab.tasks) expect(API_SIM.checks[t.id]!(world, []), t.id).toBe(true);
   });
 
-  it('the authorization bug can be found without knowing a real order id (QA TV-025)', () => {
-    const { world, out } = run(['curl -i -X DELETE http://localhost:3000/orders/42', 'expect status 401']);
-    expect(out.join('\n')).toContain('Bug recorded');
+  it.each([42, 1001])('rejects an unauthenticated DELETE for order %i before lookup or mutation', (id) => {
+    const request = `curl -i -X DELETE http://localhost:3000/orders/${id}`;
+    const { world, out } = run([request, 'expect status 401']);
+    expect(out.join('\n')).toContain('✔ PASS');
+    expect(world.orders).toEqual(initialApi().orders);
+    expect(world.found).toEqual([]);
+    expect(API_SIM.checks['delete-without-auth']!(run([request]).world, [])).toBe(false);
     expect(API_SIM.checks['delete-without-auth']!(world, [])).toBe(true);
+  });
+  it('a rejected GET or an invalid token does not complete the no-token DELETE exercise', () => {
+    const { world } = run([
+      'curl -i http://localhost:3000/orders/1001', 'expect status 401',
+      'curl -i -X DELETE -H "Authorization: Bearer wrong" http://localhost:3000/orders/1001', 'expect status 401',
+    ]);
+    expect(API_SIM.checks['delete-without-auth']!(world, [])).toBe(false);
+    expect(world.orders).toContain(1001);
+  });
+  it('a valid token can delete an existing order', () => {
+    const { world } = run(['curl -i -X DELETE -H "Authorization: Bearer test-token" http://localhost:3000/orders/1001']);
+    expect(world.last?.res.status).toBe(204);
+    expect(world.orders).not.toContain(1001);
   });
   it('with a valid token, a missing order is a correct 404 and records no bug', () => {
     const { world } = run(['curl -i -X DELETE -H "Authorization: Bearer test-token" http://localhost:3000/orders/42', 'expect status 401']);

@@ -211,9 +211,9 @@
       "prompt": "A long-lived access key leaks. Does requiring MFA for console sign-in stop the attacker?",
       "options": [
         "Yes, because MFA protects every way of using the account",
-        "No, access keys call the API without MFA unless policies require it",
+        "No, console MFA alone does not protect API keys",
         "Yes, because existing keys stop working once MFA is on",
-        "Only on weekends"
+        "Yes, because console MFA converts existing keys to short-lived credentials"
       ],
       "correct": [
         1

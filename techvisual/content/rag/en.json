@@ -309,7 +309,7 @@
       "prompt": "Why must questions and chunks use the same embedding model?",
       "options": [
         "It is cheaper to call one model than two",
-        "Vectors from different models are not comparable",
+        "They must share an embedding space",
         "Vector databases require it by law",
         "It keeps the chunks short enough to embed"
       ],
@@ -323,7 +323,7 @@
       "prompt": "A RAG answer is wrong. What should you check first?",
       "options": [
         "The GPU temperature of the model server",
-        "Which chunks were retrieved for the question",
+        "The retrieved chunks",
         "The font of the documents",
         "Only the model's training cut-off date"
       ],

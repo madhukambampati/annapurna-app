@@ -7,6 +7,7 @@
 | Static | ESLint (incl. jsx-a11y, react-hooks), `tsc` strict | all code | `npm run lint`, `npm run typecheck` |
 | Unit | Vitest | engines, simulations, progress model, gamification, search, roadmap, quiz, scenario engine, SEO helpers | `src/**/*.test.ts` |
 | Content | Vitest | every lesson file (20-part schema), scenarios, career/skill graph, interviews, assessments, projects, workplace, comparisons, generated docs in sync | `content.test.ts`, `src/data/*.test.ts`, `src/docs/catalogueDocs.test.ts` |
+| Reference links | Node, GitHub Actions | published lesson URLs, including redirects. Repeated 404 and 410 responses fail the check. Rate limits, access blocks and connection errors are reported for review. | `npm run check:lesson-links` |
 | Component | Vitest + Testing Library | diagram rendering and controls | `src/engine/react/*.test.tsx` |
 | End-to-end | Playwright, desktop and 375px mobile projects | every lesson, labs, incidents, interviews, assessments, compare, projects, workplace, My Learning, navigation, search, narration | `e2e/*.spec.ts` |
 | Accessibility | axe-core in Playwright | every page visited in e2e | `e2e/helpers.ts` |

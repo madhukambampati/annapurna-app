@@ -20,6 +20,7 @@ export default function ProjectsPage() {
           const done = progress.checklists[projectListId(p.id)]?.length ?? 0;
           return (
             <Card
+              headingLevel={2}
               key={p.id}
               to={projectPath(p.id)}
               title={p.title}

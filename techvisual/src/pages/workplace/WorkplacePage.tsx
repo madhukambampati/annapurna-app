@@ -19,6 +19,7 @@ export default function WorkplacePage() {
           const done = progress.checklists[ticketListId(tk.id)]?.length ?? 0;
           return (
             <Card
+              headingLevel={2}
               key={tk.id}
               to={ticketPath(tk.id)}
               title={tk.title}

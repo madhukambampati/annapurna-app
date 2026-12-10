@@ -182,7 +182,7 @@
       "id": "vars-copy",
       "prompt": "Which line gives b its own independent copy of the list a?",
       "options": [
-        "b = a",
+        "b = a  # new name for the same list",
         "b is a",
         "b = list(a)",
         "b == a"

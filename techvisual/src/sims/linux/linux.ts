@@ -114,15 +114,23 @@ function top(w: LinuxWorld): string[] {
 }
 
 function kill(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
-  const nine = argv.includes('-9') || argv.includes('-KILL') || argv.includes('-SIGKILL');
-  const pid = Number(argv.filter((a) => !a.startsWith('-'))[1] ?? argv.filter((a) => !a.startsWith('-')).at(-1));
+  const args = argv.slice(1);
+  const signal = args.length === 2 ? args[0] : '-TERM';
+  const force = signal === '-9' || signal === '-KILL' || signal === '-SIGKILL';
+  if (args.length > 2 || (!force && signal !== '-15' && signal !== '-TERM' && signal !== '-SIGTERM') || !/^\d+$/.test(args.at(-1) ?? '')) {
+    return fail(w, ['usage: kill [-TERM | -KILL] <pid>']);
+  }
+  const pid = Number(args.at(-1));
   const proc = w.procs.find((p) => p.pid === pid);
   if (!proc) return fail(w, [`kill: (${argv.at(-1)}) - No such process`]);
   if (pid === 1 || pid === 612) return fail(w, [`kill: refusing in this lab: PID ${pid} is ${proc.cmd}. Killing it would take the server down or lock you out.`]);
-  if (pid === 1290 && !nine) {
+  if (pid === 1290 && !force) {
     return ok(note({ ...w, procs: w.procs.filter((p) => p.pid !== pid) }, 'killed-shipper'), ['(log-shipper stopped. systemd restarts it in this lab with systemctl restart log-shipper.)']);
   }
-  if (proc.stuck && !nine) return ok(note(w, 'term-ignored'), [`(sent SIGTERM to ${pid}. Run top again: the process is still there, it does not handle SIGTERM.)`]);
+  if (proc.stuck) {
+    if (!force) return ok(note(w, `term-ignored:${pid}`), [`(sent SIGTERM to ${pid}. Run top again: the process is still there, it does not handle SIGTERM.)`]);
+    if (!has(w, `term-ignored:${pid}`)) return fail(w, [`kill: this lab requires trying SIGTERM first. Run kill ${pid} before using SIGKILL.`]);
+  }
   const world = note({ ...w, procs: w.procs.filter((p) => p.pid !== pid) }, `killed:${pid}`);
   return ok(pid === 1290 ? note(world, 'killed-shipper') : world, []);
 }
@@ -182,7 +190,7 @@ const HELP = [
   '  du -sh <dir>/*             size of each entry (/, /var, /var/log, /var/log/shop)',
   '  ls -l <path>               /opt, /opt/backup.sh, /var/log/shop',
   '  top   or   ps aux          processes by CPU use',
-  '  kill [-9] <pid>            send SIGTERM (or SIGKILL with -9)',
+  '  kill [-TERM | -KILL] <pid> send SIGTERM (default or -15) or SIGKILL (-9)',
   '  systemctl status|restart shop-api,  systemctl restart log-shipper',
   '  journalctl -u shop-api     the service log',
   '  truncate -s 0 <file>       empty a file in place',

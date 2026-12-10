@@ -147,7 +147,7 @@
       "id": "go-heal",
       "prompt": "What does self-heal do?",
       "options": [
-        "Reverts manual cluster changes",
+        "Reconciles live drift",
         "Restarts crashed nodes",
         "Fixes failing unit tests",
         "Renews TLS certificates"
@@ -190,7 +190,7 @@
       "prompt": "How should Secrets be stored for GitOps?",
       "options": [
         "Encrypted or externalised",
-        "Plain YAML in Git",
+        "Plain YAML in a repository whose visibility is set to private",
         "In the image layers",
         "In commit messages"
       ],

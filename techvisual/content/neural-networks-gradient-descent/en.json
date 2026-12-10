@@ -170,7 +170,7 @@
       "prompt": "ReLU is an example of...",
       "options": [
         "An activation function",
-        "A loss function",
+        "A loss function for comparing predictions and labels",
         "An optimiser",
         "A dataset"
       ],

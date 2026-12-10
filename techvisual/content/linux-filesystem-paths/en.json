@@ -154,7 +154,7 @@
       "id": "fs-case",
       "prompt": "The directory has config.yml. What does cat Config.yml print?",
       "options": [
-        "The file's contents",
+        "The contents of the lowercase file, because the shell ignores case",
         "An empty line",
         "No such file or directory",
         "A permission error"

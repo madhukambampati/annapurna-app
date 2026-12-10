@@ -189,8 +189,8 @@
       "id": "cs-scan",
       "prompt": "An image scanned clean six months ago. Is it still clean?",
       "options": [
-        "Probably not, new CVEs appear",
-        "Yes, images never change",
+        "New CVEs may have appeared",
+        "Yes, because an image's immutable digest preserves the scan result",
         "Only if it is distroless",
         "Only if it runs as root"
       ],

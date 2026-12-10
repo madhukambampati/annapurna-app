@@ -154,7 +154,7 @@
       "prompt": "Why might a Telugu sentence use more tokens than an English one of the same length?",
       "options": [
         "Telugu words are longer, and every word is always exactly one token",
-        "The tokenizer's vocabulary has fewer pieces for that script, so it is split more",
+        "The tokenizer may split that script into smaller pieces",
         "Models translate non-English text to English first, which adds tokens",
         "Tokens are always one character"
       ],
@@ -168,9 +168,9 @@
       "prompt": "Two embeddings have cosine similarity 0.95. What does that suggest?",
       "options": [
         "The texts are unrelated",
-        "The texts have very similar meaning",
+        "The texts are semantically similar",
         "One text is much longer",
-        "They use different models"
+        "The texts must have been embedded by different models"
       ],
       "correct": [
         1
@@ -182,7 +182,7 @@
       "prompt": "Documents were embedded with model A. Queries now use model B. What should you do?",
       "options": [
         "Nothing",
-        "Re-embed all documents with model B",
+        "Re-embed with model B",
         "Average the two vectors",
         "Lower the similarity threshold"
       ],

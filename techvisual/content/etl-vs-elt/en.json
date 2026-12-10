@@ -169,8 +169,8 @@
       "id": "etl-dbt",
       "prompt": "What is dbt mainly used for?",
       "options": [
-        "SQL transforms in the warehouse",
-        "Streaming messages",
+        "SQL transformations",
+        "Consuming and forwarding messages from streaming topics in real time",
         "Container orchestration",
         "Load testing APIs"
       ],

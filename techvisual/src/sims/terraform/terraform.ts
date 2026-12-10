@@ -26,7 +26,12 @@ export interface TfWorld {
 }
 
 export const OFFICE_CIDR = '203.0.113.0/24';
-const START: Infra = { sshCidr: '0.0.0.0/0', bucketPublic: true, instanceType: 't3.micro', ami: 'ami-0c55b159cbfafe1f0' };
+const IMAGES = [
+  { id: 'ami-0c55b159cbfafe1f0', name: 'ubuntu-22.04-2025-03' },
+  { id: 'ami-0e1f2a3b4c5d6e7f8', name: 'ubuntu-24.04-2026-11' },
+] as const;
+const PATCHED_IMAGE = IMAGES[1].id;
+const START: Infra = { sshCidr: '0.0.0.0/0', bucketPublic: true, instanceType: 't3.micro', ami: IMAGES[0].id };
 
 export const initialTf = (): TfWorld => ({ initialized: false, config: { ...START }, cloud: { ...START, manualMysqlRule: true }, savedPlan: null, events: [] });
 
@@ -112,7 +117,7 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
       const plan = computePlan(w);
       let world = note(w, 'planned');
       if (plan.drift) world = note(world, 'saw-drift');
-      if (plan.replace) world = note(world, 'saw-replace');
+      if (plan.replace && w.config.ami === PATCHED_IMAGE) world = note(world, 'saw-replace');
       const out = argv.includes('-out') || argv.some((a) => a.startsWith('-out='));
       if (out) world = { ...world, savedPlan: { ...w.config } };
       return ok(world, [...plan.lines, ...(out ? ['', 'Saved the plan to: tf.plan', 'To perform exactly these actions, run: terraform apply tf.plan'] : ['', 'Note: You didn\'t use the -out option to save this plan.'])]);
@@ -163,7 +168,7 @@ function set(w: TfWorld, argv: string[]): LabStep<TfWorld> {
       c.instanceType = value;
       break;
     case 'web.ami':
-      if (!/^ami-[0-9a-f]{8,17}$/.test(value)) return fail(w, ['Error: expected an AMI id such as ami-0e1f2a3b4c5d6e7f8']);
+      if (!IMAGES.some((image) => image.id === value)) return fail(w, [`Error: Unknown AMI ${value}. Run aws ec2 describe-images for the images available in this lab.`]);
       c.ami = value;
       break;
     default:
@@ -178,7 +183,12 @@ function aws(w: TfWorld, argv: string[]): LabStep<TfWorld> {
     return ok(note(w, 'aws-sg'), ['SecurityGroup web-sg (sg-0f1e2d3c4b5a69788)', '  Inbound  tcp 443   from 0.0.0.0/0', `  Inbound  tcp 22    from ${w.cloud.sshCidr}`, ...(w.cloud.manualMysqlRule ? ['  Inbound  tcp 3306  from 0.0.0.0/0     (description: "temp debug - remove later")'] : [])]);
   }
   if (/s3api get-public-access-block/.test(line)) return ok(w, [`BlockPublicAcls: ${!w.cloud.bucketPublic}`, `RestrictPublicBuckets: ${!w.cloud.bucketPublic}`]);
-  if (/ec2 describe-images/.test(line)) return ok(w, ['ami-0c55b159cbfafe1f0  ubuntu-22.04-2025-03  (current)', 'ami-0e1f2a3b4c5d6e7f8  ubuntu-24.04-2026-11  (latest patched image)']);
+  if (/ec2 describe-images/.test(line)) {
+    return ok(w, IMAGES.map((image) => {
+      const labels = [image.id === w.cloud.ami ? 'current' : '', image.id === PATCHED_IMAGE ? 'latest patched image' : ''].filter(Boolean);
+      return `${image.id}  ${image.name}${labels.length ? `  (${labels.join(', ')})` : ''}`;
+    }));
+  }
   return fail(w, ['Supported: aws ec2 describe-security-groups, aws s3api get-public-access-block --bucket shop-assets, aws ec2 describe-images']);
 }
 
@@ -224,6 +234,7 @@ export const TF_SIM: LabSim<TfWorld> = {
   simplifications: [
     'The workspace has four resources and the cloud is a model: plans compare main.tf with it directly. Real plans also refresh state from the provider APIs.',
     'set edits main.tf for you. In real work you edit the file, run terraform fmt and validate, and get the change reviewed.',
+    'AMI ids are synthetic and checked against the lab inventory. Real images also depend on region and account access.',
     'Applying is instant and never fails. Real applies can fail halfway, and replacing an instance changes its IP address.',
     'State locking and remote state exist in the banner only; nobody else runs Terraform at the same time here.',
   ],

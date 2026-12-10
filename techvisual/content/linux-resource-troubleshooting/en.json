@@ -93,10 +93,10 @@
   "quiz": [
     {
       "id": "res-load",
-      "prompt": "uptime shows a load average of 8 on a server where nproc prints 4. What does that suggest?",
-      "options": ["The server is idle", "Work is queueing for the CPU", "The disk is full", "Memory is leaking"],
+      "prompt": "On Linux, uptime shows a load average of 8 where nproc prints 4. What can this indicate?",
+      "options": ["Load below the total number of system threads means the server is idle", "Work is waiting to run or finish I/O", "The disk is full", "Memory is leaking"],
       "correct": [1],
-      "explanation": "Twice as many runnable tasks as cores means processes are waiting for CPU (or for I/O)."
+      "explanation": "Linux counts runnable tasks and tasks in uninterruptible sleep, often waiting for I/O. Check top and I/O metrics before calling it CPU saturation."
     },
     {
       "id": "res-available",
@@ -108,7 +108,7 @@
     {
       "id": "res-deleted",
       "prompt": "You rm a 30 GB log that a running service writes to. df shows no change. Why?",
-      "options": ["df is cached", "The service still holds it open", "rm needs sudo", "The inodes are full"],
+      "options": ["The filesystem caches the result until df runs with sync", "The service still has the file open", "rm needs sudo", "The inodes are full"],
       "correct": [1],
       "explanation": "Space is freed only when the last open handle closes; lsof +L1 shows such files."
     },

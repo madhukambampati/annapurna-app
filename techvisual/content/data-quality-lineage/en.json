@@ -141,9 +141,9 @@
       "id": "dq-fresh",
       "prompt": "Freshness checks detect...",
       "options": [
-        "Late or missing loads",
+        "Late data loads",
         "Duplicate keys",
-        "Wrong units",
+        "Values reported in units that differ from the agreed schema",
         "Slow queries"
       ],
       "correct": [
@@ -155,10 +155,10 @@
       "id": "dq-lineage",
       "prompt": "Column lineage helps you...",
       "options": [
-        "Trace a field to its source",
+        "Trace fields to their sources",
         "Compress tables",
         "Encrypt data",
-        "Speed up joins"
+        "Measure how much time each join spends reading data"
       ],
       "correct": [
         0

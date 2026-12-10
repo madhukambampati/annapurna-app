@@ -182,7 +182,7 @@
       "id": "git-staged-diff",
       "prompt": "Which command shows exactly what your next commit will contain?",
       "options": [
-        "git log",
+        "git log --stat --oneline",
         "git diff",
         "git diff --staged",
         "git show"

@@ -251,14 +251,14 @@ export const LABS: readonly Lab[] = [
   },
   {
     id: 'api-testing',
-    title: 'API testing lab: find the four bugs',
-    summary: 'Test a simulated shop API with curl and assertions. Cover validation, missing resources, authorization and pagination to catch four seeded bugs.',
+    title: 'API testing lab: verify contracts and find bugs',
+    summary: 'Test a simulated shop API with curl and assertions. Check authentication and find three seeded defects in input validation, missing resources and pagination.',
     topic: 'testing',
     level: 'beginner',
     minutes: 30,
     tags: ['api testing', 'curl', 'status codes', 'assertions', 'negative testing', 'authorization', 'pagination', 'boundary values', 'rest'],
     intro: [
-      'A release candidate of the shop API is ready for testing. The developers say all the happy paths work, and they are right. Four bugs hide in the cases nobody tried.',
+      'A release candidate of the shop API is ready for testing. The developers report that their happy-path smoke checks passed. Three bugs hide in cases nobody tried. One of your checks will verify that the authentication guard works.',
       'You send requests with curl and check responses with expect, a small stand-in for the assertions you would write in REST Assured, Playwright or pytest. A bug is recorded only when your assertion states the correct behaviour and the API fails it, which is exactly how an automated test catches a regression.',
     ],
     prerequisites: ['api-testing'],
@@ -286,11 +286,10 @@ export const LABS: readonly Lab[] = [
       },
       {
         id: 'delete-without-auth',
-        title: 'Test authorization',
-        detail: 'Every /orders endpoint must require a bearer token. Check the ones that change data, without a token. Without a token the answer must be 401 whatever the order id; to use a real id, list the orders with the test token shown by help.',
+        title: 'Verify the order authentication guard',
+        detail: 'Send DELETE /orders/{id} without a bearer token and assert HTTP 401. The API must check the token before looking up the order, so any numeric order ID is sufficient.',
         hints: [
-          'GET /orders without a token correctly returns 401. Try the other methods.',
-          'curl -H "Authorization: Bearer test-token" http://localhost:3000/orders lists the order ids.',
+          'The request must use DELETE and omit the Authorization header.',
           'Run curl -i -X DELETE http://localhost:3000/orders/1001, then expect status 401.',
         ],
       },

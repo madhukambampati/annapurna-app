@@ -39,7 +39,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [chmod(1) manual page](https://man7.org/linux/man-pages/man1/chmod.1.html)
 - [path_resolution(7): how the kernel checks permissions](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
 - [credentials(7): users, groups and process ids](https://man7.org/linux/man-pages/man7/credentials.7.html)
-- [Ubuntu documentation: File permissions](https://help.ubuntu.com/community/FilePermissions)
+- [GNU Coreutils manual: File permissions](https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html)
 
 ### Git branches and merging (reviewed 2026-12-08)
 
@@ -215,8 +215,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### Test case design techniques (reviewed 2026-12-06)
 
-- [ISTQB Certified Tester Foundation Level syllabus](https://www.istqb.org/certifications/certified-tester-foundation-level)
-- [Ministry of Testing: Boundary value analysis](https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis)
+- [ISTQB Certified Tester Foundation Level syllabus (section 4.2.2, Boundary Value Analysis)](https://www.istqb.org/certifications/certified-tester-foundation-level)
 - [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
 
 ### HTTP methods, status codes and headers (reviewed 2026-12-06)

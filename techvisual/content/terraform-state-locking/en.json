@@ -140,7 +140,7 @@
       "prompt": "Two engineers run apply at the same moment against a remote backend with locking. What happens?",
       "options": [
         "Both apply",
-        "The second fails or waits for the lock",
+        "The second waits or fails",
         "Their state files are merged",
         "Terraform picks one at random"
       ],
@@ -184,7 +184,7 @@
       "prompt": "What does terraform state rm aws_instance.web do?",
       "options": [
         "Destroys the instance in the cloud",
-        "Forgets the instance without destroying it",
+        "Untracks the running instance",
         "Renames it",
         "Locks that resource in the state"
       ],

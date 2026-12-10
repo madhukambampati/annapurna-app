@@ -168,7 +168,7 @@
       "prompt": "The Ingress returns 502 Bad Gateway. What is a likely cause?",
       "options": [
         "No Ingress rule matches the host name",
-        "The targetPort does not match the container's port",
+        "The Service forwards to the wrong port",
         "The domain name has expired at the registrar",
         "Too many replicas"
       ],

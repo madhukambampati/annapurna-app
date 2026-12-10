@@ -167,7 +167,7 @@
       "id": "pom-wait",
       "prompt": "What should replace await page.waitForTimeout(3000) before checking an order status?",
       "options": [
-        "A longer timeout, such as 10000 ms",
+        "await page.waitForTimeout(10000) before reading the order status",
         "await expect(status).toHaveText('Paid')",
         "A retry loop with short sleeps",
         "Nothing"

@@ -4,9 +4,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Prerequisite and learning-order audit on `techvisual/fresher-roadmaps`. This
+Retest follow-up on `techvisual/fresher-roadmaps`. This
 preview branch includes the consolidated TechVisual features from
 `claude/techvisual-master-build-4ulm8o` at `3e9090f`.
+
+## 2026-12-09 retest report
+
+- Corrected headings on Assessments, Comparisons, Interviews, Projects and Workplace.
+- The API lab returns HTTP 401 before looking up an unauthenticated order. Its regression check requires a passing assertion against a DELETE request without a token. The Linux lab enforces SIGTERM before SIGKILL for its stuck process. The Terraform lab accepts only the AMIs in its fixture and verifies a replacement with the patched image.
+- Revised 79 questions while retaining question IDs and correct option indexes. Among 544 single-answer lesson questions, a longest-answer guess with equal weight for ties scored 26.0%, down from 40.3%. Tests also check six draws per assessment and verify that omitting any required clue keeps each of the 32 incident diagnoses locked.
+- Replaced the Linux permissions link with GNU Coreutils and removed the dead boundary-value-analysis link in favor of the syllabus already cited. The link audit found 352 accessible URLs, zero confirmed missing and five unverified by the automated client. It also ran the GNU replacement separately and received HTTP 200.
+- The Wrangler preview uses its stable branch alias in canonical and Open Graph metadata and in the sitemap. See DEPLOYMENT.md for this preview-specific build configuration.
+- Validation passed: locked dependency install, lint, type check, 1,945 unit tests in 275 files, and the static build. All 286 sitemap routes passed static heading, canonical and Open Graph checks. The full desktop and mobile Chromium suite ran 2,076 cases with 1,941 passed and 135 skipped. All 22 targeted retest cases passed. Independent content review, real-device checks and manual screen-reader testing remain pending.
 
 ## Prerequisite audit
 

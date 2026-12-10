@@ -161,7 +161,7 @@
       "prompt": "Why can maxSurge and maxUnavailable not both be zero?",
       "options": [
         "The rollout would be too fast to watch",
-        "The rollout could never add or remove a pod",
+        "No pod could be added or removed",
         "It costs more because pods are doubled",
         "It disables probes"
       ],

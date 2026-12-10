@@ -209,7 +209,7 @@
       "prompt": "Why apply a saved plan file?",
       "options": [
         "It is shorter to type in CI",
-        "To apply exactly what was reviewed",
+        "It applies the reviewed plan",
         "It skips loading the provider",
         "It disables locking"
       ],

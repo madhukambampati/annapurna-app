@@ -28,7 +28,16 @@ describe('linux server simulation', () => {
     expect(run(['truncate -s 0 /var/log/shop/debug.log', 'systemctl restart shop-api']).world.shopApi).toBe('active');
   });
 
-  it('the stuck process ignores SIGTERM and needs SIGKILL', () => {
+  it('requires trying SIGTERM on the stuck process before forcing it to stop', () => {
+    for (const signal of ['-9', '-KILL', '-SIGKILL']) {
+      const { world, out } = run([`kill ${signal} 2417`]);
+      expect(out.join('\n')).toContain('requires trying SIGTERM first');
+      expect(world.procs.some((p) => p.pid === 2417)).toBe(true);
+      expect(LINUX_SIM.checks.cpu!(world, [])).toBe(false);
+    }
+    const unknown = run(['kill -FOO 2417', 'kill -9 2417']);
+    expect(LINUX_SIM.checks.cpu!(unknown.world, [])).toBe(false);
+    expect(LINUX_SIM.checks.cpu!(run(['kill -15 2417', 'kill -9 2417']).world, [])).toBe(true);
     expect(run(['kill 2417']).world.procs.some((p) => p.pid === 2417)).toBe(true);
     expect(run(['kill 2417', 'kill -9 2417']).world.procs.some((p) => p.pid === 2417)).toBe(false);
   });

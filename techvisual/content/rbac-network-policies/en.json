@@ -189,8 +189,8 @@
       "id": "rb-cni",
       "prompt": "Policies exist but traffic is not blocked. A likely cause?",
       "options": [
-        "The CNI does not enforce them",
-        "The pods run as non-root",
+        "The CNI lacks policy support",
+        "The workloads run as non-root inside their containers",
         "RBAC is turned off",
         "The images are too large"
       ],

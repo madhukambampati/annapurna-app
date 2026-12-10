@@ -216,7 +216,7 @@
       "prompt": "What is the cost of reading the k-th item of a singly linked list?",
       "options": [
         "O(1), because each node stores its position",
-        "O(k), because you follow k pointers from the head",
+        "O(k), from following next pointers",
         "O(log n), using binary search over the nodes",
         "It is impossible"
       ],

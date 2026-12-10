@@ -1,8 +1,14 @@
 # TechVisual — Changelog
 
-Built from the git history of `techvisual/` (newest first). Not released to production. The preview runs `66d8c0a` (redeployed 2026-12-06).
+Built from the git history of `techvisual/` (newest first). Not released to production.
 
 ## Unreleased (TechVisual platform)
+
+- Restore level-two headings in five catalogues so keyboard and assistive-technology navigation follows the page hierarchy (TV-012).
+- Check authentication before order lookup in the API lab, require a graceful Linux signal before forced termination, and validate Terraform images against the simulated inventory (TV-025, TV-030, TV-031).
+- Edit 79 quiz questions to reduce answer-length cues in lessons and assessment draws, and verify that a single missing clue still keeps incident choices locked (TV-001, TV-002).
+- Replace the broken Linux permissions reference, retain the official ISTQB syllabus for boundary value analysis, and add a link check to CI (TV-029).
+- Document the stable Cloudflare branch alias used by this preview's canonical, Open Graph and sitemap URLs (TV-019).
 
 - Start QA Automation with the Software QA manual checklist and carry completion forward to SDET.
 - Add prerequisite links to all 22 career paths and put the 111 lessons in learning order across all 17 technology pages.

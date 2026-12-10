@@ -94,7 +94,7 @@
     {
       "id": "rebase-ids",
       "prompt": "You rebase feature (commits D and E) onto main. What happens to D and E?",
-      "options": ["They keep their ids", "They are replayed as new commits", "They are merged into one", "They are deleted from disk"],
+      "options": ["They keep the same IDs and Git changes their parent pointers", "Git replays them with new IDs", "They are merged into one", "They are deleted from disk"],
       "correct": [1],
       "explanation": "Each gets a new parent and therefore a new id: D' and E'."
     },
@@ -108,14 +108,14 @@
     {
       "id": "rebase-cherry",
       "prompt": "You need one fix from main on the release/2.4 branch, nothing else. Which command?",
-      "options": ["git merge main", "git rebase main", "git cherry-pick <fix>", "git revert <fix>"],
+      "options": ["git merge --no-ff main", "git rebase main", "git cherry-pick <fix>", "git revert <fix>"],
       "correct": [2],
       "explanation": "cherry-pick copies that single commit's change onto the current branch."
     },
     {
       "id": "rebase-lease",
       "prompt": "Why use --force-with-lease rather than --force after a rebase?",
-      "options": ["It is faster", "It refuses if someone else pushed", "It also rebases the remote", "It signs the commits"],
+      "options": ["It is faster", "It checks the expected remote ref", "It rebases the remote branch before updating the ref", "It signs the commits"],
       "correct": [1],
       "explanation": "It checks that the remote has not moved since your last fetch, so it cannot overwrite a teammate's commit."
     },

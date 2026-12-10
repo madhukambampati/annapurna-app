@@ -208,7 +208,7 @@
       "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?",
       "options": [
         "The browser is broken and should be updated or reset",
-        "The server's response is missing CORS headers for that origin",
+        "The response lacks the required CORS headers",
         "The status code",
         "The request body is too large for the browser to send"
       ],

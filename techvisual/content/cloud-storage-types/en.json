@@ -175,8 +175,8 @@
       "id": "st-lc",
       "prompt": "Old logs are rarely read. What reduces cost most?",
       "options": [
-        "A lifecycle rule to archive",
-        "More provisioned IOPS",
+        "A storage lifecycle rule",
+        "Provisioning more IOPS to speed up reads from the block volume",
         "A bigger block volume",
         "Public bucket access"
       ],

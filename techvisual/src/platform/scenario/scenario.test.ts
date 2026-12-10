@@ -70,6 +70,7 @@ describe('evidence gate (QA audit TV-002)', () => {
       expect(canDiagnose(s, [])).toBe(false);
       const nonKey = s.evidence.map((_, i) => i).filter((i) => !keys.includes(i));
       expect(canDiagnose(s, nonKey)).toBe(false);
+      for (const missing of keys) expect(canDiagnose(s, keys.filter((i) => i !== missing)), s.id).toBe(false);
       expect(canDiagnose(s, keys)).toBe(true);
     }
   });

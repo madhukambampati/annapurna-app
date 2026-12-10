@@ -146,10 +146,10 @@
       "id": "bug-missing",
       "prompt": "Which is most important to include so a developer can reproduce a bug?",
       "options": [
-        "Exact steps and environment",
+        "Steps and environment",
         "How annoyed users are",
         "Who wrote the code",
-        "A suggested code fix"
+        "A suggested code change that might fix the defect"
       ],
       "correct": [
         0

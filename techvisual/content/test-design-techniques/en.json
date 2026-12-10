@@ -232,12 +232,8 @@
   ],
   "references": [
     {
-      "title": "ISTQB Certified Tester Foundation Level syllabus",
+      "title": "ISTQB Certified Tester Foundation Level syllabus (section 4.2.2, Boundary Value Analysis)",
       "url": "https://www.istqb.org/certifications/certified-tester-foundation-level"
-    },
-    {
-      "title": "Ministry of Testing: Boundary value analysis",
-      "url": "https://www.ministryoftesting.com/software-testing-glossary/boundary-value-analysis"
     },
     {
       "title": "Playwright documentation: Parameterize tests",

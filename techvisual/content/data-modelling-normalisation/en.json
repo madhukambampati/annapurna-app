@@ -183,9 +183,9 @@
       "id": "dm-fanout",
       "prompt": "Revenue doubles after adding a join. Likely cause?",
       "options": [
-        "Joining at a finer grain",
+        "A join duplicates rows",
         "A missing index",
-        "A slow network",
+        "Network latency causes the query planner to fetch rows twice",
         "Too much memory"
       ],
       "correct": [

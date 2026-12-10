@@ -169,9 +169,9 @@
       "id": "lk-acid",
       "prompt": "What do Iceberg and Delta add to lake files?",
       "options": [
-        "ACID tables and time travel",
+        "ACID and time travel",
         "Faster networks",
-        "Message ordering",
+        "Ordering guarantees for messages from different producers",
         "GPU training"
       ],
       "correct": [
@@ -183,10 +183,10 @@
       "id": "lk-swamp",
       "prompt": "A \"data swamp\" is a lake without...",
       "options": [
-        "Catalogue and ownership",
+        "Ownership and cataloguing",
         "Object storage",
         "Any data",
-        "SQL engines"
+        "A SQL engine for interactive queries over the underlying files"
       ],
       "correct": [
         0

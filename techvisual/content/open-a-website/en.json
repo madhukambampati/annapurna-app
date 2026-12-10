@@ -268,7 +268,7 @@
       "prompt": "You changed a DNS record an hour ago, but some users still reach the old server. Why?",
       "options": [
         "DNS changes need a server restart",
-        "Resolvers cached the old answer and keep it until its TTL expires",
+        "A cached answer still has time left on its TTL",
         "Browsers never use DNS",
         "The new record must first be approved by the DNS root servers"
       ],
@@ -296,7 +296,7 @@
       "prompt": "A browser shows a certificate error for an otherwise working site. What failed?",
       "options": [
         "The DNS lookup returned the IP address of a different server",
-        "The TLS handshake: the certificate is expired, untrusted or for another name",
+        "TLS could not validate the site's certificate",
         "The database behind the site rejected the browser's connection",
         "The TCP handshake timed out before the page could load"
       ],

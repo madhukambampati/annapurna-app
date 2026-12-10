@@ -280,7 +280,7 @@
       "prompt": "Why can an LLM state false information confidently?",
       "options": [
         "It is lying on purpose to keep the conversation going",
-        "It generates likely-sounding text and has no built-in fact check",
+        "It predicts plausible text without checking facts",
         "Its internal database of facts is corrupted or out of date",
         "Temperature is always too low"
       ],

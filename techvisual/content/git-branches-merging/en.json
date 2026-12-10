@@ -182,9 +182,9 @@
       "id": "branch-finish",
       "prompt": "You fixed a conflicted file and removed the markers. What finishes the merge?",
       "options": [
-        "git merge again",
+        "Use git merge again with the same branch as the target",
         "git push --force",
-        "git add, then git commit",
+        "Stage and commit the fix",
         "git branch -d"
       ],
       "correct": [

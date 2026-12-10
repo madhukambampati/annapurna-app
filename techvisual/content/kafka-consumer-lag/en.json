@@ -189,9 +189,9 @@
       "id": "kl-zero",
       "prompt": "Lag is zero but nothing is processed. Likely cause?",
       "options": [
-        "Committing before processing",
+        "Offsets commit before processing",
         "Too many partitions",
-        "Retention too long",
+        "Long retention keeps already processed messages visible in the topic",
         "Using message keys"
       ],
       "correct": [

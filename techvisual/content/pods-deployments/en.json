@@ -183,7 +183,7 @@
       "prompt": "What does a controller compare in the reconciliation loop?",
       "options": [
         "CPU and memory use",
-        "Desired state and actual state",
+        "Desired and actual state",
         "Old and new image tags",
         "Node names and pod names"
       ],
