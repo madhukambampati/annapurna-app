@@ -5,6 +5,7 @@ import { DiagramViews } from '../engine/react/DiagramViews';
 import type { LessonContent } from '../content/schema';
 import { BookmarkButton, ExternalLink, LevelBadge, Minutes, PageHeader, ProgressBar } from '../components/ui';
 import { CodeBlock } from '../components/CodeBlock';
+import { Checklist } from '../components/Checklist';
 import { Quiz } from '../components/Quiz';
 import { findTopic } from '../data/topics';
 import { itemKey } from '../data/types';
@@ -102,6 +103,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   };
   const ratio = lessonRatio(progress, lessonId);
   const done = Math.round(ratio * SECTION_IDS.length);
+  const quizScore = progress.quizzes[`lesson-${lessonId}`];
   const next = nextLessonFor(lessonId);
   const practiceLab = next ? undefined : LABS.find((l) => l.prerequisites.includes(lessonId));
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
@@ -129,7 +131,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <ProgressBar
             value={ratio}
             label={t('lesson.progress', { done, total: SECTION_IDS.length })}
-            text={isLessonComplete(progress, lessonId) ? t('status.completed') : t('lesson.progress', { done, total: SECTION_IDS.length })}
+            text={isLessonComplete(progress, lessonId) ? t('lesson.sectionsComplete') : t('lesson.progress', { done, total: SECTION_IDS.length })}
           />
         </div>
       </PageHeader>
@@ -138,7 +140,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
           <Workshop lessonId={lessonId} onProgress={recordWorkshopProgress} />
         </Suspense>
-      ) : <LessonGuide content={content} />}
+      ) : <LessonGuide lessonId={lessonId} content={content} />}
 
       <details className="lesson-deep-dive lesson-deep-dive--contents">
         <summary>All lesson sections</summary>
@@ -221,7 +223,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <p>{content.config.intro}</p>
           {content.config.examples.map((e, i) => (
             <div key={i} className="config-example">
-              <h3>{e.title}</h3>
+              {e.title.trim() && <h3>{e.title}</h3>}
               <CodeBlock code={e.code} language={e.language} />
               <p>{e.explanation}</p>
             </div>
@@ -287,6 +289,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
 
       <LessonSection id="quiz" heading={t('section.quiz')}>
         <p>Answer every question, then check. Your best score is saved in this browser. The quiz part counts as done when you score at least 80%.</p>
+        {quizScore && <p className="small" data-testid="lesson-quiz-history">Best score {quizScore.best} out of {quizScore.total} · {quizScore.attempts} {quizScore.attempts === 1 ? 'attempt' : 'attempts'}</p>}
         <Quiz
           questions={content.quiz}
           onGraded={(r) => {
@@ -302,9 +305,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           {content.assignment.steps.map((s, i) => <li key={i}>{s}</li>)}
         </ol>
         <h3>You are done when</h3>
-        <ul>
-          {content.assignment.doneWhen.map((s, i) => <li key={i}>{s}</li>)}
-        </ul>
+        <Checklist listId={`lesson-${lessonId}-assignment`} items={content.assignment.doneWhen.map((text, i) => ({ id: `criterion-${i + 1}`, text }))} label="Assignment checks completed" testId="lesson-assignment-checklist" />
       </LessonSection>
 
       <LessonSection id="summary" heading={t('section.summary')}>

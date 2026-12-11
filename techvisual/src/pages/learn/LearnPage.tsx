@@ -1,8 +1,8 @@
 import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
 import { useI18n } from '../../i18n/useI18n';
-import { PILOT_LESSONS } from '../../lesson-kit/beginner/pilots';
-import { findLesson, lessonPath, lessonsInTopic } from '../../lessons/registry';
+import { WorkshopCatalogue } from '../../lesson-kit/beginner/WorkshopCatalogue';
+import { lessonsInTopic } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { pageTitle } from '../../seo/meta';
 import { LEARN_PAGE } from '../../data/pages';
@@ -13,16 +13,7 @@ export default function LearnPage() {
   return (
     <>
       <PageHeader title={LEARN_PAGE.title} intro={<p>{LEARN_PAGE.intro}</p>} crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.learn'), path: '/learn' }]} />
-      <section aria-labelledby="visual-workshops-heading">
-        <h2 id="visual-workshops-heading">Start with a visual workshop</h2>
-        <p>New to tech? Start with values and loops, then explore how websites, data and AI systems work.</p>
-        <ul className="card-grid card-grid--compact">
-          {PILOT_LESSONS.map((id) => {
-            const lesson = findLesson(id)!;
-            return <Card key={id} to={lessonPath(lesson)} title={lesson.title} />;
-          })}
-        </ul>
-      </section>
+      <WorkshopCatalogue />
       {DOMAINS.map((d) => (
         <section key={d.id} aria-labelledby={`domain-${d.id}`}>
           <h2 id={`domain-${d.id}`}>{d.name}</h2>

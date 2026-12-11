@@ -9,6 +9,20 @@ const run = async (page: Page, line: string) => {
 const task = (page: Page, id: string) => page.locator(`[data-task="${id}"]`);
 
 test.describe('terminal labs', () => {
+  test('Terraform credits an auto-approved drift repair immediately and supports finishing the lab', async ({ page }) => {
+    await page.goto('/labs/terraform');
+    await run(page, 'terraform init');
+    await expect(task(page, 'drift')).toHaveAttribute('data-done', 'false');
+    await run(page, 'terraform apply -auto-approve');
+    await expect(task(page, 'drift')).toHaveAttribute('data-done', 'true');
+    await run(page, 'terraform plan');
+    await expect(page.getByTestId('terminal-output')).toContainText('No changes');
+    for (const command of [
+      'set web_sg.ssh_cidr 203.0.113.0/24', 'set bucket.block_public true', 'terraform apply -auto-approve',
+      'set web.ami ami-0e1f2a3b4c5d6e7f8', 'terraform plan',
+    ]) await run(page, command);
+    await expect(page.getByRole('heading', { name: 'Tasks (5 of 5 done)' })).toBeVisible();
+  });
   test('networking: stale hosts entry and firewall', async ({ page }) => {
     await page.goto('/labs/networking');
     await expect(page.getByTestId('networking-lab')).toBeVisible();

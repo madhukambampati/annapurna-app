@@ -19,7 +19,7 @@ describe('error handling styles', () => {
 describe('cleanup', () => {
   it('failed requests leak connections without finally', () => {
     expect(leaks(100, 10, false)).toEqual({ failed: 10, leaked: 10, free: 10, key: 'leaking' });
-    expect(leaks(200, 20, false).key).toBe('exhausted');
+    expect(leaks(200, 50, false)).toEqual({ failed: 100, leaked: 20, free: 0, key: 'exhausted' });
   });
   it('finally / with returns every connection', () => {
     expect(leaks(200, 50, true)).toMatchObject({ leaked: 0, free: 20, key: 'clean' });

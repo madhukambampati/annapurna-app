@@ -53,8 +53,10 @@ Colour is never the only signal (node state labels are drawn as text).
 - **Speed**: 0.5×, 1×, 1.5×, 2× (`ctrl-speed`). Autoplay waits
   `DEFAULT_STEP_MS / speed` per step.
 - **Zoom**: 1×, 1.5×, 2×, 3× (`ctrl-zoom-in`, `ctrl-zoom-out`, `ctrl-zoom-reset`).
-  The diagram is drawn wider inside a scrollable viewport (`diagram-viewport`,
-  `data-zoom`), so it pans with normal scrolling, touch and keyboard.
+  The diagram is drawn wider inside a labelled, focusable viewport at zoom
+  levels above 1×. Pan by dragging with a mouse or pen, scrolling with touch,
+  or focusing the viewport and pressing the arrow keys. Reset returns to 1×
+  and restores the starting position.
 - **Full screen**: shown only where the Fullscreen API is available
   (`ctrl-fullscreen`); Escape leaves it.
 - Unit tests: `viewZoom.test.ts`; end-to-end: `e2e/diagram-controls.spec.ts`.

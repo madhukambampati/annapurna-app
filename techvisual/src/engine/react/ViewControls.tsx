@@ -19,11 +19,12 @@ export interface ViewControlLabels {
  * browser supports it.
  */
 export function ViewControls({
-  speed, onSpeed, zoom, onZoom, target, labels, children,
+  speed, onSpeed, zoom, onZoom, target, labels, children, panHintId,
 }: {
   speed: number;
   onSpeed: (s: number) => void;
   zoom: number;
+  panHintId: string;
   onZoom: (z: number) => void;
   target: RefObject<HTMLElement | null>;
   labels: ViewControlLabels;
@@ -93,7 +94,7 @@ export function ViewControls({
         </button>
       )}
       {children}
-      {zoom > 1 && <span className="muted small view-controls__hint">{labels.panHint}</span>}
+      {zoom > 1 && <span id={panHintId} className="muted small view-controls__hint">{labels.panHint}</span>}
     </div>
   );
 }

@@ -15,6 +15,15 @@ describe('terraform simulation', () => {
     expect(run(['terraform init', 'terraform apply -auto-approve']).world.cloud.manualMysqlRule).toBe(false);
   });
 
+  it('credits drift removal directly from the cloud state, including an auto-approved first apply', () => {
+    const before = run(['terraform init', 'terraform plan -out tf.plan']);
+    expect(TF_SIM.checks.drift!(before.world, [])).toBe(false);
+    for (const commands of [['terraform init', 'terraform apply -auto-approve'], ['terraform init', 'terraform plan -out tf.plan', 'terraform apply tf.plan']]) {
+      const { world } = run(commands);
+      expect(TF_SIM.checks.drift!(world, commands)).toBe(true);
+    }
+  });
+
   it('a saved plan goes stale when the configuration changes', () => {
     const r = run(['terraform init', 'terraform plan -out tf.plan', 'set bucket.block_public true', 'terraform apply tf.plan']);
     expect(r.out.join('\n')).toContain('stale');

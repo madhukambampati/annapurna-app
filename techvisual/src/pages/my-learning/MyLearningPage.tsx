@@ -71,7 +71,7 @@ export default function MyLearningPage() {
         <ul className="stat-grid" data-testid="stats">
           <li><strong data-testid="stat-xp">{xp.total}</strong> XP · level {lvl.level}</li>
           <li><strong>{currentStreak(p.activityDays, now)}</strong> day streak (best {longestStreak(p.activityDays)})</li>
-          <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons complete</li>
+          <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons with all sections done</li>
           <li><strong>{labsDone}</strong> of {LABS.length} labs complete</li>
           <li><strong data-testid="stat-scenarios">{scenariosDone}</strong> of {SCENARIOS.length} incidents solved</li>
           <li><strong>{Object.keys(p.quizzes).length}</strong> quizzes taken</li>

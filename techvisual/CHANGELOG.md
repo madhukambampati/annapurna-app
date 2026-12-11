@@ -4,6 +4,10 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+- Feature the same guided workshops in Learn and Visual Learning. Add distinct prediction questions with explanations and glossaries to the eight interactive lessons covered by the December 11 audit.
+- Award Terraform drift task credit from the simulated cloud state. Add keyboard and pointer panning to zoomed diagrams, larger mobile link targets, locally saved assignment checklists, and visible saved quiz scores.
+- Clarify the variable-label example, cap leaked connections at pool capacity, distinguish sequential and overlapping waits, and deduplicate quiz instructions and empty code headings.
+
 - Add ten beginner visual workshops, a line-by-line Python workspace, and guided See-to-Validate navigation throughout the catalogue. Keep the existing lesson material in place with expandable technical sections and add opt-in workshop narration.
 - Add one-click practice for the simulated labs and a visual milestone map for career roadmaps.
 

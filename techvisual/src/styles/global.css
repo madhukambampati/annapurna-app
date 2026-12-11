@@ -525,7 +525,8 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .view-controls__zoom { display: inline-flex; align-items: center; gap: 0.25rem; }
 .view-controls__zoom .btn { min-width: 3.5rem; min-height: 44px; font-variant-numeric: tabular-nums; }
 .view-controls__hint { flex-basis: 100%; }
-.animated-diagram__canvas--zoomed { overflow: auto; overscroll-behavior: contain; max-height: 70vh; }
+.animated-diagram__canvas--zoomed { overflow: auto; overscroll-behavior: contain; max-height: 70vh; cursor: grab; user-select: none; }
+.animated-diagram__canvas--dragging { cursor: grabbing; }
 .animated-diagram__zoom { width: 100%; }
 .animated-diagram:fullscreen { overflow: auto; padding: 1.5rem; background: var(--surface); }
 .animated-diagram:fullscreen .animated-diagram__canvas { max-height: 75vh; }

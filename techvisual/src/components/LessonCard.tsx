@@ -29,7 +29,7 @@ export function LessonCard({ lesson, showTopic }: { lesson: LessonEntry; showTop
         <ProgressBar
           value={ratio}
           label={lesson.title}
-          text={complete ? t('status.completed') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
+          text={complete ? t('lesson.sectionsComplete') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
         />
       </div>
     </Card>

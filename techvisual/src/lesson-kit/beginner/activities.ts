@@ -8,7 +8,7 @@ import { answer, createRagState, indexedChunks, LEAVE_QUESTION, rank, reindex, u
 import { benchmark, DEFAULT_SERVING } from '../../sims/inference/serving';
 import type { Activity, Check, CodeGuide, Part } from './types';
 
-const check = (question: string, options: string[], correct: number, reason: string): Check => ({ question, options, correct, reason });
+const check = (question: string, options: string[], correct: number, reason: string, hints?: string[]): Check => ({ question, options, correct, reason, ...(hints && { hints }) });
 const part = (id: string, kind: Part['kind'], label: string, detail: string, signal?: Part['signal'], tokens?: readonly string[]): Part =>
   ({ id, kind, label, detail, signal, tokens });
 
@@ -19,7 +19,7 @@ export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
     starter: 'apples = 2\napples = apples + 1\nprint(apples)',
     broken: 'apples = "2"\napples = apples + 1\nprint(apples)',
     target: '5',
-    predict: check('There are 2 apples. What should the screen show after adding one?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and saves the result under the same name.'),
+    predict: check('There are 2 apples. What should the screen show after adding one?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and saves the result under the same name.', ['2 is the starting value. The next line adds one before print runs.', '', 'The 1 is what you add to the apples already there. Start by counting the original apples.']),
     interact: 'Run one line at a time. Watch the apples slot and notice when output first appears.',
     understand: 'A variable is a name that points to a value. The right side of = is worked out first. The left side is the name to update. print shows a value on the screen.',
     practise: 'Edit the starting number so the program prints 5. Then run your version and check the output.',
@@ -34,7 +34,7 @@ export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
     starter: 'total = 0\nfor trip in range(3):\n    total = total + 2\nprint(total)',
     broken: 'total = 0\nfor trip in range(3):\ntotal = total + 2\nprint(total)',
     target: '8',
-    predict: check('Three trips bring two parcels each. What number should the program print?', ['Three', 'Four', 'Six'], 2, 'Adding 2 three times gives 6. The work inside the loop repeats.'),
+    predict: check('Three trips bring two parcels each. What number should the program print?', ['Three', 'Four', 'Six'], 2, 'Adding 2 three times gives 6. The work inside the loop repeats.', ['Three counts the trips. The program adds two parcels for every trip.', 'Four parcels are on the shelf after trip two. Count the parcels from the third trip too.', '']),
     interact: 'Step through the code until it prints. Watch trip move through 0, 1 and 2 and total change after each delivery.',
     understand: 'range(3) supplies three numbers: 0, 1 and 2. The indented line runs once per number. print lines up with for, so it runs once after the loop.',
     practise: 'Change the trip count so four trips run. Check that the shelf ends with 8 parcels.',

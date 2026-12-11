@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { gradeQuiz, isMulti, optionOrder, selectOption, type Answers, type QuizQuestion, type QuizResult } from '../platform/quiz/quiz';
 
+const MULTI_HINT = /(?:\s+\(select all that apply\.?\)|\s+select all that apply\.?)\s*$/i;
+
 /**
  * Multiple-choice quiz. The learner answers every question, submits, and then
  * sees which answers were right with an explanation for each. Retrying clears
@@ -31,12 +33,13 @@ export function Quiz({
         {questions.map((q, qi) => {
           const res = result?.results.find((r) => r.id === q.id);
           const name = `${baseId}-${q.id}`;
+          const multi = isMulti(q);
           return (
             <li key={q.id} className={`quiz__q${res ? (res.correct ? ' quiz__q--right' : ' quiz__q--wrong') : ''}`} data-testid={`quiz-q-${qi}`}>
               <fieldset disabled={!!result}>
                 <legend>
-                  {q.prompt}
-                  {isMulti(q) && <span className="quiz__hint"> (select all that apply)</span>}
+                  {multi ? q.prompt.replace(MULTI_HINT, '') : q.prompt}
+                  {multi && <span className="quiz__hint"> (select all that apply)</span>}
                 </legend>
                 {q.context && <pre className="quiz__context">{q.context.join('\n')}</pre>}
                 {optionOrder(q).map((oi) => {
@@ -46,7 +49,7 @@ export function Quiz({
                   return (
                     <label key={oi} className={`quiz__opt${result && isCorrect ? ' quiz__opt--correct' : ''}${result && checked && !isCorrect ? ' quiz__opt--chosen-wrong' : ''}`}>
                       <input
-                        type={isMulti(q) ? 'checkbox' : 'radio'}
+                        type={multi ? 'checkbox' : 'radio'}
                         name={name}
                         checked={checked}
                         onChange={() => setAnswers((a) => selectOption(a, q, oi))}

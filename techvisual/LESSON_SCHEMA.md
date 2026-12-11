@@ -39,11 +39,12 @@ Also enforced: `metaDescription` ≤ 200 characters, and no placeholder words
 
 ## Progress sections
 
-Seven interactive parts count toward lesson completion (`SECTION_IDS` in
+Seven interactive parts count toward section completion (`SECTION_IDS` in
 `src/platform/progress/model.ts`): analogy, explanation, diagram, experiment,
 breakIt, interview and quiz. A part is marked when the learner scrolls it into
-view or uses it; the quiz counts when it is submitted. A lesson is complete when
-all seven are marked and the quiz best score reaches the pass ratio (70%).
+view or uses it. The quiz part is marked when the learner scores at least 80%.
+The lesson shows the saved best score and attempt count. The assignment has a
+separate, self-reported checklist stored in the same local progress record.
 
 ## Registry entry
 

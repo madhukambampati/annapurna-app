@@ -6,6 +6,7 @@ export interface Check {
   options: readonly string[];
   correct: number;
   reason: string;
+  hints?: readonly string[];
 }
 
 export interface Guide {

@@ -48,11 +48,11 @@ export const EXPERIMENT: PanelModel = {
 
 export const POOL = 20;
 
-/** Each request borrows a database connection; failing requests leak it unless cleanup runs in finally / with. */
+/** Failed attempts can hold connections only while the pool has a connection to lend. */
 export function leaks(requests: number, failPercent: number, cleanup: boolean) {
   const failed = Math.round((requests * failPercent) / 100);
-  const leaked = cleanup ? 0 : failed;
-  const free = Math.max(0, POOL - leaked);
+  const leaked = cleanup ? 0 : Math.min(POOL, failed);
+  const free = POOL - leaked;
   return { failed, leaked, free, key: leaked === 0 ? 'clean' : free > 0 ? 'leaking' : 'exhausted' };
 }
 

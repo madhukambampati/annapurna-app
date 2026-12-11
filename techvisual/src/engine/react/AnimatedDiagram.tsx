@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
@@ -33,7 +33,10 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const scene = useMemo(() => sceneForLayout(config.scene, compact), [config.scene, compact]);
   const [speed, setSpeed] = useState(1);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
+  const [dragging, setDragging] = useState(false);
   const figureRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ pointerId: number; x: number; y: number; left: number; top: number } | null>(null);
   const text = (key: string) => strings[key] ?? key;
   // Reading time comes from the step's own caption so Play never moves on before it can be read.
   const [index, setIndexForTiming] = useState(0);
@@ -44,6 +47,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   if (index !== state.index) setIndexForTiming(state.index);
   const frame = useMemo(() => resolveFrame(config, state.index), [config, state.index]);
   const descriptionId = useId();
+  const panHintId = useId();
   const nodeById = useMemo(() => new Map(config.scene.nodes.map((n) => [n.id, n])), [config.scene.nodes]);
   const facts = stepFacts(config, frame, text, {
     state: (id, s) => {
@@ -62,13 +66,51 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
     if (atEnd) onFinished?.();
   }, [atEnd, onFinished]);
 
+  const startPan = (event: PointerEvent<HTMLDivElement>) => {
+    if (zoom <= 1 || event.pointerType === 'touch' || event.button !== 0) return;
+    const el = event.currentTarget;
+    el.focus({ preventScroll: true });
+    el.setPointerCapture(event.pointerId);
+    drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: el.scrollLeft, top: el.scrollTop };
+    setDragging(true);
+    event.preventDefault();
+  };
+  const movePan = (event: PointerEvent<HTMLDivElement>) => {
+    const start = drag.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    event.currentTarget.scrollLeft = start.left + start.x - event.clientX;
+    event.currentTarget.scrollTop = start.top + start.y - event.clientY;
+  };
+  const endPan = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+  };
+  const changeZoom = (value: number) => {
+    setZoom(value);
+    if (value === 1) viewportRef.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
+
   return (
     <figure className="animated-diagram" aria-describedby={descriptionId} ref={figureRef}>
       <div className="animated-diagram__now">
         <span className="animated-diagram__now-step" aria-hidden="true">{state.index + 1}/{state.total}</span>
         <p id={descriptionId} aria-live="polite" aria-atomic="true" data-testid="step-description">{caption}</p>
       </div>
-      <div className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}`} data-testid="diagram-viewport" data-zoom={zoom}>
+      {/* The focusable region scrolls by keyboard and supports dragging with a mouse or pen. */}
+      <div
+        ref={viewportRef}
+        className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}${dragging ? ' animated-diagram__canvas--dragging' : ''}`}
+        data-testid="diagram-viewport"
+        data-zoom={zoom}
+        role={zoom > 1 ? 'region' : undefined}
+        aria-label={zoom > 1 ? t('diagram.label', { title }) : undefined}
+        aria-describedby={zoom > 1 ? panHintId : undefined}
+        tabIndex={zoom > 1 ? 0 : undefined}
+        onPointerDown={startPan}
+        onPointerMove={movePan}
+        onLostPointerCapture={endPan}
+      >
         <div className="animated-diagram__zoom" style={zoom > 1 ? { width: `${zoom * 100}%` } : undefined}>
         <DiagramCanvas
           scene={scene}
@@ -97,8 +139,9 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         speed={speed}
         onSpeed={setSpeed}
         zoom={zoom}
-        onZoom={setZoom}
+        onZoom={changeZoom}
         target={figureRef}
+        panHintId={panHintId}
         labels={{
           group: t('controls.view'),
           speed: t('controls.speed'),

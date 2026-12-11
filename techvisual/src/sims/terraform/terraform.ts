@@ -116,7 +116,6 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
     case 'plan': {
       const plan = computePlan(w);
       let world = note(w, 'planned');
-      if (plan.drift) world = note(world, 'saw-drift');
       if (plan.replace && w.config.ami === PATCHED_IMAGE) world = note(world, 'saw-replace');
       const out = argv.includes('-out') || argv.some((a) => a.startsWith('-out='));
       if (out) world = { ...world, savedPlan: { ...w.config } };
@@ -240,7 +239,7 @@ export const TF_SIM: LabSim<TfWorld> = {
   ],
   checks: {
     init: (w) => has(w, 'init') && has(w, 'planned'),
-    drift: (w) => has(w, 'saw-drift') && !w.cloud.manualMysqlRule,
+    drift: (w) => !w.cloud.manualMysqlRule,
     ssh: (w) => w.cloud.sshCidr === OFFICE_CIDR,
     bucket: (w) => !w.cloud.bucketPublic,
     replace: (w) => has(w, 'saw-replace'),

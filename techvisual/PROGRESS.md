@@ -6,6 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 Beginner visual workshop rollout on `techvisual/fresher-roadmaps`.
 
+## 2026-12-11 Full QA audit follow-up
+
+- Learn and Visual Learning now show the same ten gated workshops before the rest of the interactive catalogue. The eight additional lessons exercised by the audit retain their diagrams and simulators, with new prediction scenarios, feedback for each choice and plain-language glossaries. Basic objects and data structures come before asynchronous programming and threading in the recommended order.
+- Terraform drift task credit reflects the simulated cloud immediately after applying a fix. Assignment checklist items are self-reported and use the existing local checklist storage, separate from existing lesson section credit. The quiz displays its recorded best score and attempt count.
+- Zoomed diagrams support pointer dragging, native touch scrolling and keyboard panning. Fixed the variable label, connection pool counts, async wait wording, blank configuration headings, duplicated multi-select instructions and representative mobile hit targets from the audit.
+- Lint, strict type checking, and all 1,975 unit tests passed. The final static build produced 296 pages and a 4.1 MiB offline download. The targeted desktop and mobile Chromium runs had 278 passing checks and 122 viewport skips, including all 112 lesson routes, both complete Terraform paths and the opt-in offline download. Firefox and Linux WebKit passed spot checks for workshop discovery, prediction feedback, local assignment progress, keyboard panning, immediate Terraform drift credit and an English question answered in Telugu.
+- External technical review, physical-device and manual screen-reader testing, and independent observation of first-time learners remain open. Real on-device AI model quality is outside this audit retest.
+
 ## 2026-12-11 Beginner visual learning
 
 - Redesigned ten lessons around See, Predict, Interact, Understand, Practise, Break, Fix and Validate. Find them at the top of Learn. Topics include variables, loops, web requests, APIs, SQL joins, Docker, Kubernetes, CI releases, RAG and inference serving.

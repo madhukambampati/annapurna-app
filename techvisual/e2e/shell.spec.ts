@@ -112,4 +112,19 @@ test('lesson quiz grades answers and records the score', async ({ page }) => {
   await expect(page.getByTestId('quiz-result')).toHaveAttribute('data-score', /\d+/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
   expect(saved.quizzes?.['lesson-api-testing']).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('lesson-quiz-history')).toHaveText(`Best score ${saved.quizzes['lesson-api-testing'].best} out of ${n} · 1 attempt`);
+});
+
+test('practice criteria save separately and quiz instructions are announced once', async ({ page }) => {
+  await page.goto(lessonUrl('stack-and-queue') + '#assignment');
+  const assignment = page.getByTestId('lesson-assignment-checklist');
+  await assignment.getByRole('checkbox').first().check();
+  await page.reload();
+  await expect(assignment.getByRole('checkbox').first()).toBeChecked();
+  await expect(assignment.getByRole('progressbar')).toHaveAttribute('aria-valuenow', /^[1-9]\d*$/);
+  const legends = await page.locator('#quiz legend').allTextContents();
+  expect(legends.filter((label) => /select all that apply/i.test(label))).toHaveLength(1);
+  expect(legends.join(' ').match(/select all that apply/gi)).toHaveLength(1);
+  await expect(page.locator('#config h3:empty')).toHaveCount(0);
 });

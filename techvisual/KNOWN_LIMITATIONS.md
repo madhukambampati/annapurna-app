@@ -76,7 +76,7 @@ form. Updated 2026-12-10.
   visited by e2e).
 - Lighthouse scores were measured for the original lesson pages, not yet for
   every new platform page.
-- Cross-browser e2e runs only in Chromium (desktop and 375px mobile emulation).
+- The automated regression suite uses desktop Chromium and a 375px mobile viewport. Firefox and Linux WebKit smoke tests covered workshop discovery, prediction feedback, assignment persistence, keyboard diagram panning, Terraform drift credit and Telugu study notes. Safari on Apple devices and physical mobile devices still need testing.
 
 
 ## Learning Help

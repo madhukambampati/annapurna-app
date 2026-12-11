@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ACTIVITIES } from '../src/lesson-kit/beginner/activities';
+import { LESSON_PREVIEWS } from '../src/lesson-kit/beginner/lessonPredictions';
 import { PILOT_LESSONS } from '../src/lesson-kit/beginner/pilots';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 import { lessonUrl } from './urls';
@@ -11,12 +12,35 @@ async function openWorkshop(page: Page, id: string) {
   return workshop;
 }
 
-test('all ten workshops are discoverable from Learn', async ({ page }) => {
-  await page.goto('/learn');
-  const catalogue = page.getByRole('region', { name: 'Start with a visual workshop' });
-  await expect(catalogue.getByRole('link')).toHaveCount(10);
-  for (const id of PILOT_LESSONS) await expect(catalogue.locator(`a[href="${lessonUrl(id)}"]`)).toBeVisible();
+test('both catalogues feature the same ten workshops', async ({ page }) => {
+  for (const path of ['/learn', '/visual-learning']) {
+    await page.goto(path);
+    const catalogue = page.getByRole('region', { name: 'Start with a visual workshop' });
+    await expect(catalogue.getByRole('link')).toHaveCount(10);
+    for (const id of PILOT_LESSONS) await expect(catalogue.locator(`a[href="${lessonUrl(id)}"]`)).toBeVisible();
+  }
+  const lessons = page.getByRole('region', { name: 'More interactive lessons' });
+  await expect(lessons.locator('a[href^="/learn/"]').first()).toHaveAttribute('href', lessonUrl('classes-and-objects'));
 });
+
+for (const [id, { question, terms }] of Object.entries(LESSON_PREVIEWS)) {
+  test(`${id} explains each prediction and keeps it separate from the quiz`, async ({ page }) => {
+    await page.goto(lessonUrl(id));
+    const prediction = page.locator('#lesson-prediction');
+    await prediction.locator('summary').click();
+    const answers = prediction.getByRole('button');
+    for (const [index, option] of question.options.entries()) {
+      await answers.nth(index).click();
+      await expect(answers.nth(index)).toHaveAttribute('aria-pressed', 'true');
+      await expect(answers.nth(question.correct)).toContainText('Correct answer');
+      await expect(prediction.getByTestId('workshop-answer')).toContainText(index === question.correct ? 'Correct.' : question.hints![index]!);
+      await expect(answers.nth(index)).toContainText(option);
+    }
+    await expect(page.locator('#quiz legend').filter({ hasText: question.question })).toHaveCount(0);
+    await page.getByText('Words used in this lesson', { exact: true }).click();
+    await expect(page.getByText(terms[0]![1], { exact: true })).toBeVisible();
+  });
+}
 
 test('Python beginner changes and checks real output, breaks a loop and repairs it', async ({ page }) => {
   const work = await openWorkshop(page, 'control-flow-functions');
@@ -26,6 +50,7 @@ test('Python beginner changes and checks real output, breaks a loop and repairs 
   await expect(work.getByTestId('trace-output')).toHaveText('Waiting for print');
   await next('Predict');
   await work.getByRole('button', { name: 'Four', exact: true }).click();
+  await expect(work.getByTestId('workshop-answer')).toContainText('third trip');
   await expect(work.getByRole('button', { name: 'Continue to Interact' })).toBeDisabled();
   await work.getByRole('button', { name: 'Six', exact: true }).click();
   await next('Interact');

@@ -1,31 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACTIVITIES, CODE_GUIDES } from './activities';
+import { AnswerCheck } from './AnswerCheck';
 import { CodeWorkspace, type Evidence } from './CodeWorkspace';
 import { Scene } from './Scene';
-import { STAGES, type Activity, type Check, type Stage, type WorkshopState } from './types';
+import { STAGES, type Activity, type Stage, type WorkshopState } from './types';
 import { WorkshopSpeech } from './WorkshopSpeech';
 
 const INITIAL: WorkshopState = { input: 0, position: 0, fault: false, fixed: false };
-
-function AnswerCheck({ question, onSolved }: { question: Check; onSolved: () => void }) {
-  const [selected, setSelected] = useState<number>();
-  return (
-    <fieldset className="workshop-check">
-      <legend>{question.question}</legend>
-      {question.options.map((option, i) => (
-        <button className="btn" type="button" aria-pressed={selected === i} key={option} onClick={() => {
-          setSelected(i);
-          if (i === question.correct) onSolved();
-        }}>{option}</button>
-      ))}
-      {selected !== undefined && (
-        <p className="workshop-feedback" role="status" data-testid="workshop-answer">
-          {selected === question.correct ? question.reason : 'Take another look. Which answer follows from what you just saw?'}
-        </p>
-      )}
-    </fieldset>
-  );
-}
 
 function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activity; stage: Stage; onEvidence: (event: Evidence) => void }) {
   const [state, setState] = useState(INITIAL);

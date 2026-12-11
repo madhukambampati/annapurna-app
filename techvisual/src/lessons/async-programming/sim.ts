@@ -28,6 +28,7 @@ export const EXPERIMENT: PanelModel = {
       metrics: [
         { labelKey: 'exp.m.total', value: r.totalMs, tone: r.key === 'fast' ? 'ok' : r.key === 'slow' ? 'warn' : 'bad' },
         { labelKey: 'exp.m.inFlight', value: r.inFlight },
+        { labelKey: 'exp.m.waits', value: r.inFlight > 1 ? '@exp.waits.overlap' : '@exp.waits.serial' },
         { labelKey: 'exp.m.speedup', value: `${r.speedup}×` },
       ],
     };

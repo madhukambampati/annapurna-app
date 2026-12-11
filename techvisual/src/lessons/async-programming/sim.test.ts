@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calls, handlers } from './sim';
+import { calls, EXPERIMENT, handlers } from './sim';
 
 describe('sequential vs concurrent awaits', () => {
   it('sequential waits add up', () => {
@@ -8,6 +8,13 @@ describe('sequential vs concurrent awaits', () => {
   it('concurrent waits overlap, limited by the concurrency limit', () => {
     expect(calls(10, 200, 'concurrent', 10)).toMatchObject({ totalMs: 200, speedup: 10, key: 'fast' });
     expect(calls(50, 200, 'concurrent', 5)).toMatchObject({ totalMs: 2000, inFlight: 5 });
+  });
+
+  it('explains overlapping waits only when multiple calls are in flight', () => {
+    const waits = (n: number, mode: string, limit: number) => EXPERIMENT.evaluate({ n, mode, limit, latency: 200 }).metrics.find((metric) => metric.labelKey === 'exp.m.waits')?.value;
+    expect(waits(1, 'sequential', 10)).toBe('@exp.waits.serial');
+    expect(waits(10, 'concurrent', 1)).toBe('@exp.waits.serial');
+    expect(waits(10, 'concurrent', 10)).toBe('@exp.waits.overlap');
   });
 });
 
