@@ -14,6 +14,7 @@ const PAGES = ['/', '/career-paths/devops', '/learn', '/labs/kubernetes-cluster'
 
 test.describe('Content-Security-Policy from _headers', () => {
   test.skip(({ isMobile }) => isMobile, 'runs once');
+  test.use({ colorScheme: 'light' });
 
   test.beforeEach(async ({ page }) => {
     expect(csp).toBeTruthy();
@@ -34,9 +35,13 @@ test.describe('Content-Security-Policy from _headers', () => {
     test(`${path} works with no violations`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      // The inlined stylesheet applied (the page is not unstyled).
+      // Assert the light and dark handoff backgrounds so blocked CSS cannot silently pass.
       await expect(page.locator('.site-header')).toHaveCSS('display', /flex|grid|block/);
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 248, 251)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 247, 251)');
+      await page.getByTestId('theme-toggle').click();
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+      await page.getByTestId('theme-toggle').click();
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 247, 251)');
       if (path.startsWith('/learn/') && path.split('/').length > 3) {
         await page.getByTestId('ctrl-next').click();
         await page.getByTestId('ctrl-play').click();

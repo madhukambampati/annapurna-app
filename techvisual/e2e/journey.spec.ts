@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CAREER_PATHS } from '../src/data/careers';
 import variables from '../content/variables-types-memory/en.json' with { type: 'json' };
 import loops from '../content/control-flow-functions/en.json' with { type: 'json' };
 import { expectNoA11yViolations, expectNoHorizontalOverflow, lessonUrl } from './helpers';
@@ -110,4 +111,38 @@ test('badge criteria work with no saved progress in dark mode', async ({ page })
   await expect(badge.locator('ol li')).toHaveCount(6);
   await expect(badge.locator('ol li').first()).toBeVisible();
   await expectNoA11yViolations(page);
+});
+
+test('interest filters cover every career once and each starting action leads to its foundations', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/career-paths');
+  const filters = page.getByRole('group', { name: 'Choose an interest' });
+  await expect(filters.getByRole('button')).toHaveCount(8);
+  const paths: string[] = [];
+  for (const choice of (await filters.getByRole('button').all()).slice(1)) {
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    const cards = page.locator('.path-tile a');
+    paths.push(...await cards.evaluateAll(links => links.map(a => a.getAttribute('href')!)));
+  }
+  expect(paths.sort()).toEqual(CAREER_PATHS.map(p => '/career-paths/' + p.id).sort());
+
+  for (const path of paths) {
+    await page.goto(path);
+    const guide = page.getByTestId('guided-roadmap');
+    await guide.locator('.first-decision button').first().click();
+    await expect(guide.getByTestId('workshop-answer')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    const first = guide.getByTestId('start-journey');
+    const url = await first.getAttribute('href');
+    await first.click();
+    await expect(page).toHaveURL(url!);
+    if (path === '/career-paths/qa-automation') {
+      await expect(page.getByTestId('career-path')).toHaveAttribute('data-path-id', 'qa-engineer');
+    } else {
+      const role = CAREER_PATHS.find(role => path.endsWith('/' + role.id))!;
+      await expect(page.getByTestId('path-banner')).toContainText(role.title);
+    }
+    await expectNoHorizontalOverflow(page);
+  }
 });
