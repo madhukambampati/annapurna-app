@@ -15,6 +15,8 @@ Full-catalogue guided practice and preview validation on `techvisual/fresher-roa
 - Terraform can restore the simulated configuration, cloud state and saved plan after a refresh. Its transcript stays transient. The regular reset, progress import and local data deletion manage the workspace separately from task credit.
 - The existing 15 labs, 23 paths and project catalogue remain available. This release changes practice inside lessons and the Terraform lab. It adds no new project, external account or paid service.
 - Development checks passed the locked install, lint, TypeScript, 1,979 unit tests across 279 files and the static preview build. An initial desktop run passed 103 browser checks including all 102 added workshops through completion and a Terraform saved-plan reload. Final-candidate browser validation is recorded separately.
+- The first preview passed live checks on the unique Pages URL and the branch alias, including the homepage, sitemap, paths redirect, all ten featured workshop entries and a complete additional workshop. Firefox and Linux WebKit also completed the object workshop locally. A mobile privacy probe verified scratch notes, command history, reload and both Terraform reset behaviours.
+- Follow-up testing found that identically named radio groups could interfere when the assignment rehearsal and the original experiment were both mounted. The rehearsal now owns a separate form. A browser regression changes the rehearsal selection and checks that the original selection stays intact.
 - Independent technical review and observation of real beginners remain pending. The next content task is a learner walkthrough of the coding sequence and a later workshop.
 
 ## 2026-12-11 Full QA audit follow-up

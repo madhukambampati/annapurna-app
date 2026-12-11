@@ -115,3 +115,18 @@ test('Terraform can resume a saved plan after a refresh', async ({ page }) => {
   await expect(page.getByTestId('terminal-output')).toContainText('Apply complete!');
   await expect(page.getByTestId('tf-cloud')).toContainText('blocked');
 });
+
+test('assignment controls are independent of the full lesson experiment', async ({ page }) => {
+  await page.goto(lessonPath(LESSONS.find(l => l.id === 'terraform-plan-apply')!));
+  const original = page.locator('#experiment');
+  const bench = page.locator('#assignment');
+  await expect(original.getByTestId('tf-exp-type-t3.small')).toBeChecked();
+  await bench.getByText('Try a browser rehearsal first', { exact: true }).click();
+  await bench.getByTestId('tf-exp-type-t3.medium').check();
+  await expect(original.getByTestId('tf-exp-type-t3.small')).toBeChecked();
+  await expect(bench.getByTestId('tf-exp-type-t3.medium')).toBeChecked();
+  await bench.getByRole('textbox').fill('I compared both instance sizes.');
+  await bench.getByText('Try a browser rehearsal first', { exact: true }).click();
+  await bench.getByText('Try a browser rehearsal first', { exact: true }).click();
+  await expect(bench.getByRole('textbox')).toHaveValue('I compared both instance sizes.');
+});

@@ -11,7 +11,9 @@ export function AssignmentBench({ Experiment, text, intro }: { Experiment: Compo
     <summary>Try a browser rehearsal first</summary>
     {open && <>
       <p>{intro}</p><p>Read the starting result. Change one input. Which measurement or event changes first?</p>
-      <Experiment text={text} onInteract={() => setChanged(true)} />
+      <form aria-label="Assignment experiment" onSubmit={e => e.preventDefault()}>
+        <Experiment text={text} onInteract={() => setChanged(true)} />
+      </form>
       {changed && <label>What changed, and why? <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} maxLength={1200} placeholder="When I changed … I observed … because …" /></label>}
       <p className="small muted">This rehearsal runs locally. Your observation is a scratch note for this visit.</p>
       <details><summary>Set up tools for an optional local assignment</summary>
