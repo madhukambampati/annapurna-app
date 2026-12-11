@@ -29,8 +29,8 @@ jobs:
           node-version: 22
       - run: npm run check:lesson-links
 
-  checks:
-    name: Lint, types, unit and E2E tests
+  quality:
+    name: Lint, types and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,14 +47,47 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+
+  browser:
+    name: Browser checks (group ${{ matrix.shard }} of 4)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: techvisual/package-lock.json
+      - run: npm ci
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: E2E and accessibility tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: techvisual/playwright-report
           retention-days: 7
+
+  # Retain the original required check name for downstream branch rules.
+  checks:
+    name: Lint, types, unit and E2E tests
+    needs: [quality, browser]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful quality checks and every browser group
+        working-directory: .
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: test "$QUALITY_RESULT" = success && test "$BROWSER_RESULT" = success
