@@ -12,6 +12,7 @@ export const SECTION_IDS = ['analogy', 'explanation', 'diagram', 'experiment', '
 export type SectionId = (typeof SECTION_IDS)[number];
 
 export interface LessonRecord {
+  workshopPassed?: true;
   sections: SectionId[];
   lastVisited?: string;
 }
@@ -64,6 +65,7 @@ export interface Progress {
   /** Days (YYYY-MM-DD, learner's local date) with any learning activity. */
   activityDays: string[];
   careerPath?: string;
+  studyTopic?: string;
 }
 
 export const MAX_RECENT = 12;
@@ -109,7 +111,7 @@ function record<T>(v: unknown, parse: (x: unknown) => T | null): Record<string, 
 const parseLesson = (v: unknown): LessonRecord | null => {
   if (!isObj(v)) return null;
   const sections = Array.isArray(v.sections) ? uniq(v.sections.filter(isSection)) : [];
-  return { sections, ...(isIso(v.lastVisited) ? { lastVisited: v.lastVisited } : {}) };
+  return { sections, ...(v.workshopPassed === true ? { workshopPassed: true as const } : {}), ...(isIso(v.lastVisited) ? { lastVisited: v.lastVisited } : {}) };
 };
 
 const parseScore = (v: unknown): ScoreRecord | null => {
@@ -159,6 +161,7 @@ export function parseProgress(data: unknown): Progress {
     bookmarks: Array.isArray(data.bookmarks) ? uniq(data.bookmarks.filter(isKey)) : [],
     recent: recent.slice(0, MAX_RECENT),
     activityDays: Array.isArray(data.activityDays) ? uniq(data.activityDays.filter(isDay)).sort().slice(-MAX_ACTIVITY_DAYS) : [],
+    ...(isId(data.studyTopic) ? { studyTopic: data.studyTopic } : {}),
     ...(isId(data.careerPath) ? { careerPath: data.careerPath } : {}),
   };
 }
@@ -269,7 +272,8 @@ export function addAssessment(p: Progress, a: AssessmentAttempt, now: Date): Pro
 }
 
 export function setCareerPath(p: Progress, id: string | undefined): Progress {
-  const { careerPath: _ignored, ...rest } = p;
+  const { careerPath: _ignored, studyTopic, ...rest } = p;
+  void studyTopic;
   void _ignored;
   return id ? { ...rest, careerPath: id } : rest;
 }
@@ -280,6 +284,18 @@ export const isLessonComplete = (p: Progress, id: string) => {
   const s = p.lessons[id]?.sections ?? [];
   return SECTION_IDS.every((x) => s.includes(x));
 };
+
+export function passWorkshop(p: Progress, id: string, now: Date): Progress {
+  const record = p.lessons[id] ?? { sections: [] };
+  if (record.workshopPassed) return p;
+  return touchDay({ ...p, lessons: { ...p.lessons, [id]: { ...record, workshopPassed: true } } }, now);
+}
+
+/** The original seven-part route and guided practice plus the graded quiz both qualify. */
+export function finishedStudy(p: Progress, id: string): boolean {
+  const record = p.lessons[id];
+  return isLessonComplete(p, id) || Boolean(record?.workshopPassed && record.sections.includes('quiz'));
+}
 
 export const lessonRatio = (p: Progress, id: string) => (p.lessons[id]?.sections.length ?? 0) / SECTION_IDS.length;
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
+import { lazy, useState, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { DiagramViews } from '../engine/react/DiagramViews';
@@ -11,9 +11,9 @@ import { findTopic } from '../data/topics';
 import { itemKey } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson, lessonPath } from '../lessons/registry';
-import { isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
+import { finishedStudy, isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
 import { progressStore, useProgress } from '../platform/progress/store';
-import { nextLessonFor } from '../data/sequence';
+import { orderedTopicLessons } from '../data/sequence';
 import { LABS, labPath } from '../data/labs';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
@@ -26,6 +26,7 @@ import { LessonGuide } from './beginner/LessonGuide';
 import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
 
+const NextStudy = lazy(() => import('../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 const Workshop = lazy(() => import('./beginner/Workshop').then((module) => ({ default: module.Workshop })));
 
 const GuidedLesson = lazy(() => import('./beginner/GuidedLesson'));
@@ -111,7 +112,10 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   const ratio = lessonRatio(progress, lessonId);
   const done = Math.round(ratio * SECTION_IDS.length);
   const quizScore = progress.quizzes[`lesson-${lessonId}`];
-  const next = nextLessonFor(lessonId);
+  const complete = finishedStudy(progress, lessonId);
+  const [alreadyComplete] = useState(complete);
+  const sequence = orderedTopicLessons(entry.topic);
+  const next = sequence[sequence.findIndex(l => l.id === lessonId) + 1];
   const practiceLab = next ? undefined : LABS.find((l) => l.prerequisites.includes(lessonId));
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
@@ -138,17 +142,23 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
         </div>
         {prerequisites.length > 0 && <p className="small">Learn first: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
-        <div data-testid="lesson-progress-bar">
+        <details className="lesson-deep-dive study-record">
+          <summary>{complete ? 'Lesson complete · Review all sections' : 'Full lesson checklist'}</summary>
+          <div data-testid="lesson-progress-bar">
           <ProgressBar
             value={ratio}
             label={t('lesson.progress', { done, total: SECTION_IDS.length })}
             text={isLessonComplete(progress, lessonId) ? t('lesson.sectionsComplete') : t('lesson.progress', { done, total: SECTION_IDS.length })}
           />
         </div>
-          {remaining.length > 0 && <details className="lesson-deep-dive"><summary>Parts left to complete ({remaining.length})</summary>
+          {remaining.length > 0 && <div><strong>{complete ? 'Optional sections to review' : 'Parts left to complete'} ({remaining.length})</strong>
             <ul>{remaining.map(id => <li key={id}><Link to={'#' + id}>{t(TOC.find(([section]) => section === id)![1])}</Link></li>)}</ul>
-          </details>}
+          </div>}
+        </details>
       </PageHeader>
+      {complete && alreadyComplete && !guided && hash !== '#quiz' && <Suspense fallback={null}>
+        <NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} />
+      </Suspense>}
       {guided ? <Suspense fallback={<p role="status">Loading guided practice…</p>}>
         <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} onProgress={recordWorkshopProgress} />
       </Suspense> : <>
@@ -314,6 +324,8 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
             if (r.score / r.total >= 0.8) mark('quiz');
           }}
         />
+        {complete && (!alreadyComplete || hash === '#quiz') && <Suspense fallback={null}><NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} /></Suspense>}
+        {!complete && progress.lessons[lessonId]?.sections.includes('quiz') && <p>You passed the quiz. <Link to={pilot ? '#visual-practice' : '#guided-practice'}>Finish the workshop</Link> or use the full lesson checklist to complete this lesson.</p>}
       </LessonSection>
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
@@ -360,11 +372,11 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           ))}
         </ul>
         <p className="muted">
-          Content status: {content._meta.status}. Written from the references above; not reviewed by an external expert.
+          Written using the sources above. External expert review is pending.
         </p>
       </LessonSection>
 
-      {next ? (
+      {!complete && (next ? (
         <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
           <h2 id="next-heading">{t('section.next')}</h2>
           <p>
@@ -394,7 +406,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
             </Link>
           </p>
         </aside>
-      )}
+      ))}
       </>}
     </article>
   );

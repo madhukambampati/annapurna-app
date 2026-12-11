@@ -1,16 +1,20 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader, ProgressBar } from '../../components/ui';
-import { findPath, pathSkills } from '../../data/careers';
+import ContinueLearning from '../../components/ContinueLearning';
+import { PathCard } from '../../components/PathCard';
+import { journey, studySequence } from '../../data/journey';
+import { topicQuestions } from '../../data/firstSteps';
+import { CAREER_PATHS, findPath, pathSkills } from '../../data/careers';
 import { findDoc } from '../../data/catalog';
 import { learnerSkillStatuses } from '../../data/completion';
 import { LABS } from '../../data/labs';
 import { SCENARIOS } from '../../data/scenarios';
 import { useI18n } from '../../i18n/useI18n';
-import { LESSONS } from '../../lessons/registry';
+import { LESSONS, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
-import { exportProgress, importProgress, isLabComplete, isLessonComplete, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
+import { exportProgress, importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
 import { progressStore, useProgress } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
@@ -38,10 +42,21 @@ export default function MyLearningPage() {
   const xp = xpBreakdown(p);
   const lvl = levelFor(xp.total);
   const now = new Date();
-  const lessonsDone = LESSONS.filter((l) => isLessonComplete(p, l.id)).length;
+  const lessonsDone = LESSONS.filter((l) => finishedStudy(p, l.id)).length;
   const labsDone = LABS.filter((l) => isLabComplete(p, l.id)).length;
   const scenariosDone = SCENARIOS.filter((s) => p.scenarios[s.id]).length;
   const path = findPath(p.careerPath);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
+    return { day: date.toLocaleDateString('en', { weekday: 'short' }), active: p.activityDays.includes(localDay(date)) };
+  });
+  const tracked = CAREER_PATHS.filter(candidate => candidate === path || p.checklists[`roadmap-${candidate.id}`]?.length);
+  const earnedPaths = tracked.filter(t => !journey(t.id, p).current);
+  const eligible = (l: typeof LESSONS[number]) => !finishedStudy(p, l.id) && l.prerequisites.every(id => finishedStudy(p, id));
+  const active = path && journey(path.id, p).current;
+  const recommended = p.studyTopic ? studySequence(p.studyTopic) : LESSONS.filter(l => active?.resources.includes(`lesson:${l.id}`));
+  const short = recommended.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0]
+    ?? LESSONS.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0];
   const statuses = learnerSkillStatuses(p);
   const earned = new Set(ACHIEVEMENTS.filter((a) => a.earned(p)).map((a) => a.id));
   const recent = p.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined);
@@ -66,12 +81,28 @@ export default function MyLearningPage() {
         </p>
       )}
 
+      <ContinueLearning/>
+      <div className="dashboard-pair">
+        <section className="journey-box">
+          <h2>Last seven days</h2>
+          <ul className="weekly">{week.map(({day, active}) => <li key={day}>{day}<strong data-active={active}>{active ? '✓' : '–'}<span className="visually-hidden">{active ? ' Studied' : ' No activity'}</span></strong></li>)}</ul>
+          <p>{week.filter(d => d.active).length} active days · {currentStreak(p.activityDays, now)} day streak</p>
+        </section>
+        {short && <section className="journey-box">
+          <h2>Have {short.minutes} minutes?</h2>
+          <p>{short.prerequisites.length ? short.summary : topicQuestions[short.topic]}</p>
+          <Link className="study-link" to={lessonPath(short)}>{short.title} →</Link>
+        </section>}
+      </div>
+      {tracked.length > 0 && <section><h2>Your paths</h2>
+        <ul className="path-grid">{tracked.map(p => <PathCard key={p.id} path={p}/>)}</ul>
+      </section>}
       <section aria-labelledby="stats-heading">
         <h2 id="stats-heading">Progress</h2>
         <ul className="stat-grid" data-testid="stats">
           <li><strong data-testid="stat-xp">{xp.total}</strong> XP · level {lvl.level}</li>
           <li><strong>{currentStreak(p.activityDays, now)}</strong> day streak (best {longestStreak(p.activityDays)})</li>
-          <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons with all sections done</li>
+          <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons complete</li>
           <li><strong>{labsDone}</strong> of {LABS.length} labs complete</li>
           <li><strong data-testid="stat-scenarios">{scenariosDone}</strong> of {SCENARIOS.length} incidents solved</li>
           <li><strong>{Object.keys(p.quizzes).length}</strong> quizzes taken</li>
@@ -122,8 +153,12 @@ export default function MyLearningPage() {
 
       <section aria-labelledby="badges-heading">
         <h2 id="badges-heading">Badges</h2>
-        <p className="muted">{earned.size} of {ACHIEVEMENTS.length} earned.</p>
+        <p className="muted">{earned.size} of {ACHIEVEMENTS.length} activity badges earned. {earnedPaths.length} path checklists complete.</p>
         <ul className="badge-grid" data-testid="badges">
+          {earnedPaths.map(t =>
+            <li className="achievement achievement--earned" key={t.id}><strong>✓ {t.title} checklist</strong>
+              <Link className="study-link" to={`/career-paths/${t.id}#roadmap-badge`}>Review badge criteria</Link>
+            </li>)}
           {ACHIEVEMENTS.map((a) => (
             <li key={a.id} className={`achievement${earned.has(a.id) ? ' achievement--earned' : ''}`} data-badge={a.id} data-earned={earned.has(a.id)}>
               <strong>{earned.has(a.id) ? '★ ' : '☆ '}{a.title}</strong>

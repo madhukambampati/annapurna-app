@@ -1,33 +1,22 @@
 import { Link } from 'react-router-dom';
-import { CAREER_PATHS } from '../data/careers';
-import { findDoc } from '../data/catalog';
-import { useI18n } from '../i18n/useI18n';
+import { resumeTarget } from '../data/nextStudy';
 import { useProgress } from '../platform/progress/store';
+import { Icon } from './Icons';
+import { ProgressBar } from './ui';
 
-/** "Continue learning" on the home page. Loaded lazily: it needs the full catalogue. */
 export default function ContinueLearning() {
-  const { t } = useI18n();
   const progress = useProgress();
-  const recent = progress.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined).slice(0, 4);
-  const myPath = CAREER_PATHS.find((p) => p.id === progress.careerPath);
-  if (recent.length === 0 && !myPath) return null;
+  const target = resumeTarget(progress);
+  if (!target) return null;
   return (
-    <section aria-labelledby="continue-heading" data-testid="continue-learning">
-      <h2 id="continue-heading">Continue learning</h2>
-      {myPath && (
-        <p>
-          Your path: <Link to={`/career-paths/${myPath.id}`}>{myPath.title}</Link>
-        </p>
-      )}
-      {recent.length > 0 && (
-        <ul className="link-list">
-          {recent.map((d) => (
-            <li key={d.key}>
-              <span className="badge badge--kind">{t(`kind.${d.kind}`)}</span> <Link to={d.url}>{d.title}</Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <section aria-labelledby="continue-heading" data-testid="continue-learning" className="resume">
+      <div>
+        <p className="eyebrow">Continue learning · {target.label}</p>
+        <h2 id="continue-heading">{target.title}</h2>
+        {'detail' in target && <p>{target.detail}</p>}
+        {'percent' in target && target.percent !== undefined && <ProgressBar value={target.percent / 100} label={target.label} text={`${target.percent}% complete`}/>}
+      </div>
+      <Link className="btn btn--primary" to={target.url}>Continue <Icon name="arrow"/></Link>
     </section>
   );
 }

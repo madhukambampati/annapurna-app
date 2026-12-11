@@ -1,0 +1,66 @@
+import { findLesson, lessonPath } from '../lessons/registry';
+import { finishedStudy, type Progress } from '../platform/progress/model';
+import { findDoc } from './catalog';
+import { findPath } from './careers';
+import { isItemDone } from './completion';
+import { journey, studySequence } from './journey';
+import { orderedTopicLessons } from './sequence';
+import { findTopic } from './topics';
+import type { ItemKey } from './types';
+
+export function nextResource(resources: readonly ItemKey[], p: Progress) {
+  const key = resources.find(key => key.startsWith('lesson:')
+    ? !finishedStudy(p, key.slice(7))
+    : !isItemDone(p, key));
+  return key && findDoc(key);
+}
+
+export function currentPath(p: Progress, key?: string) {
+  const path = findPath(p.careerPath);
+  if (!path) return;
+  const plan = journey(path.id, p);
+  const step = key && !plan.current?.resources.some(k => k === key)
+    ? plan.steps.find(s => s.resources.some(k => k === key)) : plan.current;
+  if (key && !step) return;
+  const active = step ?? plan.steps.at(-1)!;
+  const index = plan.steps.indexOf(active);
+  const url = `/career-paths/${path.id}`;
+  const checkUrl = active.done ? url : `${url}#milestone-${active.id}`;
+  const next = active.done ? undefined : nextResource(active.resources, p);
+  return { path, plan, step: active, index, url, checkUrl, next };
+}
+
+export function topicTarget(p: Progress, fallbackId?: string) {
+  const topic = findTopic(p.studyTopic ?? '') ?? findTopic(fallbackId ?? '');
+  if (!topic) return;
+  const lessons = studySequence(topic.id);
+  const target = lessons.find(l => !finishedStudy(p, l.id));
+  if (target) return { title: target.title, url: lessonPath(target), topic, minutes: target.minutes };
+  return { title: `Practise ${topic.name}`, url: `/learn/${topic.id}#practice`, topic };
+}
+
+export function resumeTarget(p: Progress) {
+  const topic = topicTarget(p);
+  if (topic) return { ...topic, label: topic.topic.name };
+  const context = currentPath(p);
+  if (context) {
+    const { plan, path, next, checkUrl, step, index } = context;
+    return {
+      label: path.title, percent: plan.percent,
+      detail: plan.current ? `Step ${index + 1} of ${plan.steps.length} · ${step.title}` : 'Roadmap checklist complete',
+      title: next?.title ?? (plan.current ? 'Check your work for this step' : 'Review your portfolio checklist'),
+      url: next?.url ?? checkUrl,
+    };
+  }
+  const last = p.recent.map(r => findDoc(r.key)).find(Boolean);
+  if (!last) return;
+  if (last.kind === 'lesson') {
+    const lesson = findLesson(last.key.slice(7))!;
+    if (finishedStudy(p, lesson.id)) {
+      const lessons = orderedTopicLessons(lesson.topic);
+      const next = lessons.slice(lessons.indexOf(lesson) + 1).find(l => !finishedStudy(p, l.id));
+      if (next) return { label: 'Up next', title: next.title, url: lessonPath(next) };
+    }
+  }
+  return { label: 'Recently viewed', title: last.title, url: last.url };
+}

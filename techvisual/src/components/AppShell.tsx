@@ -1,13 +1,19 @@
-import { Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
+import { Icon } from './Icons';
 import { PageErrorBoundary } from './LoadError';
+
+import { useProgress } from '../platform/progress/store';
+
+const StudyBanner = lazy(() => import('./StudyFlow').then(module => ({ default: module.StudyBanner })));
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
+  const progress = useProgress();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -16,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Narration is disabled: cancel any leftover speech on every page change.
+  // Cancel any leftover speech when moving between pages.
   useEffect(() => {
     silenceLegacyNarration();
   }, [pathname]);
@@ -96,9 +102,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main" tabIndex={-1} className="container site-main">
         <PageErrorBoundary resetKey={pathname}>
+          {(progress.careerPath || progress.studyTopic) && <Suspense fallback={null}><StudyBanner /></Suspense>}
           <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
         </PageErrorBoundary>
       </main>
+      <nav className="mobile-tabs" aria-label={t('nav.quick')}>
+        {([
+          ['/career-paths','nav.pathsShort','path'], ['/learn','nav.learnShort','learn'],
+          ['/labs','nav.labsShort','lab'], ['/my-learning','nav.myLearning','profile'],
+        ] as const).map(([to,label,icon]) =>
+          <NavLink key={to} to={to}><Icon name={icon}/>{t(label)}</NavLink>)}
+      </nav>
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <nav aria-label={t('nav.groupSite')}>
@@ -124,11 +138,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 function BrandMark() {
   return (
     <svg className="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" />
-      <circle cx="9" cy="16" r="3.2" />
-      <circle cx="23" cy="9" r="3.2" />
-      <circle cx="23" cy="23" r="3.2" />
-      <path d="M12 15l8-4.5M12 17l8 4.5" />
+      <path d="M2 21 16 28 30 21" stroke="#33b7ba" />
+      <path d="M2 15 16 22 30 15" stroke="#63e5d5" />
+      <path d="M1 9 16 1 31 9 16 17Z" fill="#5ce5d2" stroke="none"/>
     </svg>
   );
 }

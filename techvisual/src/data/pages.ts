@@ -10,7 +10,7 @@ export const LEARN_PAGE: PageCopy = {
   title: 'Explore technologies',
   description: 'Browse TechVisual lessons by technology: programming, networking, Docker, Kubernetes, cloud, testing, databases, Kafka, AI and security.',
   intro:
-    'Pick a technology to see its lessons. Every available lesson has an animated diagram, a hands-on simulation and a knowledge check. Lessons marked "Planned" are on the roadmap and not written yet.',
+    'Pick a question that interests you. Each topic shows where to begin and gives you a working simulation to try. If you’re unsure, start with programming foundations.',
 };
 
 export const VISUAL_PAGE: PageCopy = {

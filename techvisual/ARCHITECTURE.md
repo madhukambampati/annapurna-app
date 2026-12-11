@@ -272,3 +272,19 @@ browser-local data and retains existing milestone IDs.
 The 17 technology pages use the shared lesson sequence to order their cards
 and display introductory links. Coverage tests require every published lesson
 to appear and every first-lesson prerequisite to be linked.
+
+## Guided study
+
+The catalogue stays the source of resource IDs. `src/data/journey.ts` expands
+the prerequisites of lessons and labs in stable order. It preserves deliberate
+repeat practice. Topic recommendations include the background specified in
+`topicStart.ts`. The path checklist remains the learner's own record.
+Partial credit only applies to the current milestone. One additional unit is
+reserved for the learner's independent demonstration. The path card, study
+banner, roadmap and dashboard consume the same rounded percentage.
+
+`src/data/nextStudy.ts` resolves the first unfinished resource, followed by
+the milestone check. Choosing a topic takes precedence until the learner
+returns to their career plan. The topic choice and successful workshop
+validation are optional fields in version 2 progress. Old records remain
+readable. No additional storage key or remote service is needed.

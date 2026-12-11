@@ -6,6 +6,9 @@ import { AnswerCheck } from './AnswerCheck';
 import { CodeWorkspace, type Evidence } from './CodeWorkspace';
 import { Scene } from './Scene';
 import { STAGES, type Activity, type Stage, type WorkshopState } from './types';
+import { passWorkshop } from '../../platform/progress/model';
+import { progressStore, useProgress } from '../../platform/progress/store';
+import { StageStrip } from './StageStrip';
 import { WorkshopSpeech } from './WorkshopSpeech';
 
 const INITIAL: WorkshopState = { input: 0, position: 0, fault: false, fixed: false };
@@ -62,6 +65,7 @@ function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activi
 }
 
 export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgress: (event: Evidence) => void }) {
+  const progress = useProgress();
   const activity = ACTIVITIES[lessonId];
   const code = CODE_GUIDES[lessonId];
   const guide = activity ?? code;
@@ -97,18 +101,17 @@ export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgres
         <h2 id="workshop-heading">{guide.heading}</h2>
         <p className="small muted">Guided practice · runs in this browser</p>
       </div>
-      <ol className="workshop-stages" aria-label="Learning steps">
-        {STAGES.map((label, i) => (
-          <li key={label}><button className="btn" type="button" disabled={i > highest} aria-current={index === i ? 'step' : undefined} onClick={() => go(i)}>{label}{verified.has(i) && <span aria-label=" complete"> ✓</span>}</button></li>
-        ))}
-      </ol>
+      <StageStrip current={index} highest={highest} passed={i => verified.has(i)} go={go} />
       <div className="workshop__instruction">
         <h3 tabIndex={-1} ref={ref}>{stage} <span>· {index + 1} of {STAGES.length}</span></h3>
         {index !== 1 && index !== 7 && <p>{instruction}</p>}
         <WorkshopSpeech caption={instruction} />
       </div>
       {index === 1 && <AnswerCheck question={guide.predict} onSolved={() => mark()} />}
-      {index === 7 && <AnswerCheck question={guide.validate} onSolved={() => mark()} />}
+      {index === 7 && <AnswerCheck question={guide.validate} onSolved={() => {
+        mark();
+        progressStore.update(p => passWorkshop(p, lessonId, new Date()));
+      }} />}
       <div hidden={!showLab}>
         {code ? <CodeWorkspace guide={code} stage={stage} onEvidence={mark} /> : activity && <TechnologyWorkspace activity={activity} stage={stage} onEvidence={mark} />}
       </div>
@@ -120,8 +123,8 @@ export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgres
             Continue to {STAGES[index + 1]}
           </button>
         )}
-        {index === 7 && verified.has(index) && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
-        {index === 7 && verified.has(index) && <a className="btn btn--primary" href="#quiz">Take the lesson quiz</a>}
+        {index === 7 && verified.has(index) && !progress.careerPath && !progress.studyTopic && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
+        {index === 7 && verified.has(index) && <Link className="btn btn--primary" to="#quiz">Take the lesson quiz</Link>}
       </div>
     </section>
   );

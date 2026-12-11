@@ -5,7 +5,7 @@
  * is no leaderboard and no comparison with other learners.
  */
 
-import { isLessonComplete, localDay, type Progress } from './model';
+import { finishedStudy, localDay, type Progress } from './model';
 
 export const XP_RULES = {
   section: 10,
@@ -26,7 +26,7 @@ export const PASS_RATIO = 0.7;
 
 export function xpBreakdown(p: Progress) {
   const lessons = Object.entries(p.lessons).reduce(
-    (sum, [id, l]) => sum + l.sections.length * XP_RULES.section + (isLessonComplete(p, id) ? XP_RULES.lessonComplete : 0),
+    (sum, [id, l]) => sum + l.sections.length * XP_RULES.section + (finishedStudy(p, id) ? XP_RULES.lessonComplete : 0),
     0,
   );
   const quizzes = Object.values(p.quizzes).reduce((s, q) => s + q.best * XP_RULES.quizPerCorrect, 0);
@@ -99,7 +99,7 @@ export interface Achievement {
   earned: (p: Progress) => boolean;
 }
 
-const completedLessons = (p: Progress) => Object.keys(p.lessons).filter((id) => isLessonComplete(p, id)).length;
+const completedLessons = (p: Progress) => Object.keys(p.lessons).filter((id) => finishedStudy(p, id)).length;
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'first-steps', title: 'First steps', description: 'Finish any part of a lesson.', earned: (p) => Object.values(p.lessons).some((l) => l.sections.length > 0) },

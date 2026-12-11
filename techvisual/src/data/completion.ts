@@ -1,7 +1,7 @@
 import { CATALOG } from './catalog';
 import { isTaught, SKILLS } from './skills';
 import { parseItemKey } from './types';
-import { isLabComplete, isLessonComplete, type Progress } from '../platform/progress/model';
+import { isLabComplete, finishedStudy, type Progress } from '../platform/progress/model';
 import { skillStatuses } from '../platform/roadmap/roadmap';
 import { PASS_RATIO } from '../platform/progress/gamification';
 import { checklistLength } from './checklists';
@@ -12,7 +12,7 @@ export function isItemDone(p: Progress, key: string): boolean {
   if (!k) return false;
   switch (k.kind) {
     case 'lesson':
-      return isLessonComplete(p, k.id);
+      return finishedStudy(p, k.id);
     case 'lab':
       return isLabComplete(p, k.id);
     case 'scenario':

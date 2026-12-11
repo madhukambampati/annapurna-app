@@ -2,6 +2,11 @@ import { Link, useParams } from 'react-router-dom';
 import { LessonCard } from '../../components/LessonCard';
 import { LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
 import { RelatedPractice } from '../../components/RelatedPractice';
+import { useEffect } from 'react';
+import { topicQuestions } from '../../data/firstSteps';
+import { studySequence } from '../../data/journey';
+import { finishedStudy } from '../../platform/progress/model';
+import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { findTopic } from '../../data/topics';
 import { useI18n } from '../../i18n/useI18n';
 import { orderedTopicLessons } from '../../data/sequence';
@@ -24,6 +29,14 @@ function TopicView({ id }: { id: string }) {
   const lessons = orderedTopicLessons(id);
   const start = TOPIC_START[id];
   const first = lessons[0];
+  const progress = useProgress();
+  const update = useProgressUpdate();
+  const path = studySequence(id);
+  const target = path.find(l => !finishedStudy(progress, l.id));
+  const begin = () => update(p => ({ ...p, studyTopic: id }));
+  useEffect(() => {
+    if (window.location.hash === '#practice') document.getElementById('practice')?.scrollIntoView();
+  }, []);
   const crumbs = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.learn'), path: '/learn' },
@@ -39,21 +52,26 @@ function TopicView({ id }: { id: string }) {
   });
   return (
     <>
-      <PageHeader title={topic.name} intro={<p>{topic.summary}</p>} crumbs={crumbs} />
+      <PageHeader title={topic.name} intro={<p>{topicQuestions[id]}</p>} crumbs={crumbs} />
       {start && first && (
         <section aria-labelledby="topic-start-heading" className="next-step" data-testid="topic-start">
-          <h2 id="topic-start-heading">Start here</h2>
+          <h2 id="topic-start-heading">{target ? 'Start here' : 'Topic lessons complete'}</h2>
+          <p>{topic.summary}</p>
           <p>{start.instruction}</p>
+          {target && target !== first && <p>
+            <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>{target.topic !== id ? 'Learn the foundation' : 'Continue'} · {target.title} →</Link>
+          </p>}
+          <Link className={target === first ? 'btn btn--primary' : 'study-link'} onClick={begin} to={lessonPath(first)}>First lesson: {first.title}</Link>
           {start.before.length > 0 && (
             <>
-              <h3>Learn these first</h3>
+              <h3>Background lessons</h3>
               <ul className="link-list">{start.before.map((id) => {
                 const lesson = findLesson(id)!;
-                return <li key={id}><Link to={lessonPath(lesson)}>{lesson.title}</Link></li>;
+                return <li key={id}><Link onClick={begin} to={lessonPath(lesson)}>{lesson.title}</Link></li>;
               })}</ul>
             </>
           )}
-          <Link className="btn btn--primary" to={lessonPath(first)}>First lesson: {first.title}</Link>
+
         </section>
       )}
       <section aria-labelledby="available-heading">
@@ -61,14 +79,14 @@ function TopicView({ id }: { id: string }) {
         {lessons.length ? (
           <ul className="card-grid">
             {lessons.map((l) => (
-              <LessonCard key={l.id} lesson={l} />
+              <LessonCard key={l.id} lesson={l} onOpen={begin} />
             ))}
           </ul>
         ) : (
           <p data-testid="no-lessons">No lessons are published for this technology yet. The planned lessons below show what is coming.</p>
         )}
       </section>
-      <RelatedPractice topic={id} />
+      <div id="practice"><RelatedPractice topic={id} /><Link className="study-link" to="/learn">Choose another technology →</Link></div>
       {topic.planned.length > 0 && <section aria-labelledby="planned-heading">
         <h2 id="planned-heading">Planned lessons</h2>
         <p className="muted">These are on the roadmap and not written yet.</p>

@@ -10,7 +10,7 @@ export function AnswerCheck({ question, onSolved, reveal = false }: { question: 
     <fieldset className="workshop-check">
       <legend>{question.question}</legend>
       {question.options.map((option, i) => (
-        <button className="btn" type="button" data-verdict={selected === i ? (correct ? 'correct' : 'retry') : undefined} aria-pressed={selected === i} key={option} onClick={() => {
+        <button className="btn" type="button" data-verdict={showAnswer && i === question.correct ? 'correct' : selected === i ? 'retry' : undefined} aria-pressed={selected === i} key={option} onClick={() => {
           setSelected(i);
           if (i === question.correct) onSolved?.();
         }}>

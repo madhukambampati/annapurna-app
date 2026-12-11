@@ -25,7 +25,7 @@ is the engineering rule set behind it.
 
 | Key | Contents | Written by |
 |---|---|---|
-| `techvisual.progress.v2` | lesson sections, quiz best scores, lab tasks, solved incidents, checklists, assessment attempts, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
+| `techvisual.progress.v2` | lesson sections, successful workshop checks, selected study topic, quiz best scores, lab tasks, solved incidents, checklists, assessment attempts, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
 | `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |

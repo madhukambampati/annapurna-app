@@ -4,7 +4,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Full-catalogue guided practice and preview validation on `techvisual/fresher-roadmaps`.
+Beginner navigation, interface handoff and preview validation on `techvisual/fresher-roadmaps`.
+
+## 2026-12-11 Guided learning and interface handoff
+
+- Kept all 112 lessons, 17 topics, 15 labs, 23 career guides, existing projects, simulations, routes, skill maps and version 2 progress. No additional course completions or professional credentials are claimed.
+- Added a hands-on homepage, separate career and technology choices, seven interest filters, 23 first-job questions, 17 everyday topic questions, active step banners, time estimates, consistent path progress, milestone and topic recommendations, a revised dashboard and shareable checklist criteria. Changed the light and dark themes, controls, stage indicators and phone navigation.
+- AI Engineer begins with two Python workshops and a bounded editable ticket counter with script download. Git practice moves to the portfolio step. SDET leads into manual QA. Topic learners keep their chosen goal through prerequisite lessons.
+- Validation during development passed the locked install, ESLint, TypeScript, all 2,005 unit tests in 280 files, catalogue generation and the static build (296 pages, 292 sitemap entries). Vite reports a chunk over 500 kB. An initial Chromium selection passed 129 checks with three intentional skips. All six new desktop and phone-sized checks passed, including the two complete Python workshops, quizzes, script download and onward navigation. The rebuilt app passed a local same-origin network and navigation smoke test. The expanded browser regression and branch CI are separate checks.
+- No new account, storage key, telemetry, paid dependency or hosting change. Preview only. The checklist is self-reported and workshop screens can restart on refresh. No known blocking defect from the completed checks.
+- Next task is to observe a new learner choose a goal, explain the first exercise and resume without assistance. Independent technical review and physical-phone testing remain open.
 
 ## 2026-12-11 Retest and remaining lesson modules
 

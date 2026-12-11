@@ -224,3 +224,18 @@ lesson-specific evidence, such as a repaired linked list or a successful server
 tick after a failure. The web-security workshop uses defensive release evidence.
 Workshop results update existing section credit and the scored quiz remains
 separate. The learner can return to the original lesson at any point.
+
+## D-023 Keep one recommendation per study goal (2026-12-11)
+
+A career path and a technology are independent entry points. Both reuse
+published lessons and the same progress records. A learner can complete a
+lesson by finishing all seven original sections or validating the guided
+workshop and passing the scored quiz. Taking a prediction or reading a page
+alone earns no completion. A checked milestone records self-assessment.
+Sharing a badge link displays the public criteria without a name, progress,
+proof of identity or qualification.
+
+Use the existing CSS theme variables for navy navigation, teal actions and
+amber progress. Choose deeper teal for light-theme button backgrounds and
+text so the controls have sufficient contrast. Preserve educational signal
+colours inside simulations.

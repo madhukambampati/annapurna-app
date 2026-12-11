@@ -37,10 +37,10 @@ const aiGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'python', title: 'Learn Python and save your first script',
-      learn: 'Start with a terminal, Python 3, and a text editor. Learn variables, strings, lists, dictionaries, loops, functions, reading JSON, and handling bad input.',
-      practice: 'Use the support-ticket starter. Read the sample records, group them by priority, and test an empty list and a missing priority. Save both the script and expected output in Git.',
-      doneWhen: 'You can run your script from a new terminal and explain how its function turns ticket records into counts.',
-      resources: ['lesson:variables-types-memory', 'lesson:control-flow-functions', 'lab:git'],
+      learn: 'Start in your browser. Store a number under a name, print its value and use a loop to count tickets. Then see how the downloadable example groups records by priority.',
+      practice: 'Run the ticket counter below. Make it print 5, then 0. Save your script using Save script. For a bigger challenge, run the full ticket starter locally and test a missing priority.',
+      doneWhen: 'You can save your script, predict the count before running it and explain why an empty queue prints 0.',
+      resources: ['lesson:variables-types-memory', 'lesson:control-flow-functions'],
       references: [
         { label: 'Python for non-programmers', href: 'https://wiki.python.org/moin/BeginnersGuide/NonProgrammers' },
         pythonReference,
@@ -84,7 +84,7 @@ const aiGuide: GuidedRoadmap = {
       learn: 'Evaluate retrieval, answer quality, latency, and failure handling. Learn to explain what you measured and what your app can reliably do.',
       practice: 'Turn your ticket assistant into a portfolio project. Include a run guide, diagram, short demo, and a table of ten tests covering supported, missing, and ambiguous questions. A local recording and source repo are enough.',
       doneWhen: 'Another learner can reproduce your demo and understand one trade-off from your README and evaluation results.',
-      resources: ['lab:ai-evaluation', 'lesson:llm-production-cost-latency', 'project:rag-assistant'],
+      resources: ['lab:git', 'lab:ai-evaluation', 'lesson:llm-production-cost-latency', 'project:rag-assistant'],
       references: [{ label: 'GitHub guide to READMEs', href: 'https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes' }],
     },
   ],

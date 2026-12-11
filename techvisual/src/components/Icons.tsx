@@ -1,0 +1,34 @@
+const shapes = {
+  path: 'M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h8',
+  learn: 'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
+  lab: 'M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  test: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 2h6v5H9zM8 14l3 3 5-6',
+  code: 'm7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16',
+  cloud: 'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13.6 1A4.5 4.5 0 0 1 18 19H6Z',
+  devops: 'M12 12C9 7 8 6 6 6a6 6 0 0 0 0 12c5 0 7-12 12-12a6 6 0 0 1 0 12c-2 0-4-2-6-6Z',
+  ai: 'M12 2a12 12 0 0 0 10 10 12 12 0 0 0-10 10A12 12 0 0 0 2 12 12 12 0 0 0 12 2ZM4 2v4M2 4h4m14 14v4m-2-2h4',
+  network: 'M9 2h6v5H9zM2 17h6v5H2zM16 17h6v5h-6zM12 7v5m-7 5v-5h14v5',
+  data: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+  agent: 'M3 9q0-2 2-2h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM9 12v3m6-3v3M12 7V3H9',
+  medal: 'M5 9a7 7 0 1 0 14 0A7 7 0 1 0 5 9Zm3 6-2 7 6-3 6 3-2-7M9 9l2 2 4-4',
+  profile: 'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-2c0-7 16-7 16 0v2Z',
+  play: 'M6 3v18l14-9Z',
+};
+
+export function Icon({ name }: { name: keyof typeof shapes }) {
+  return <svg className="tv-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={shapes[name]} /></svg>;
+}
+
+const roles: Record<string, keyof typeof shapes> = {
+  'qa-engineer': 'test', 'qa-automation': 'code', devops: 'devops', cloud: 'cloud', 'ai-engineer': 'ai',
+  'agentic-ai': 'agent', 'network-engineer': 'network', 'ai-quality': 'test', 'data-engineer': 'data',
+  'data-analyst': 'data', 'database-engineer': 'data', 'ml-engineer': 'ai', 'inference-engineering': 'ai',
+  'solutions-architect': 'network', sre: 'devops', security: 'test', platform: 'grid',
+};
+
+export function CareerIcon({ id }: { id: string }) {
+  const name = roles[id] ?? 'code';
+  return <span className={`career-icon career-icon--${name}`}><Icon name={name} /></span>;
+}

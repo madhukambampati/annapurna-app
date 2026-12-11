@@ -1,13 +1,16 @@
 /* TechVisual global styles. Mobile-first; all colour pairs meet WCAG AA. */
 :root {
-  --bg: #f7f8fb;
+  --navy: #0f2040;
+  --mint: #5ce5d2;
+  --amber: #f59e0b;
+  --bg: #f4f7fb;
   --surface: #ffffff;
-  --text: #16202e;
-  --text-muted: #4a5568;
-  --border: #d5dbe5;
-  --accent: #1d4ed8;
+  --text: #16283f;
+  --text-muted: #52647a;
+  --border: #dbe4ef;
+  --accent: #087474;
   --accent-text: #ffffff;
-  --accent-soft: #e3ebff;
+  --accent-soft: #d7f8f4;
   --ok: #157347;
   --ok-soft: #dcf5e7;
   --warn: #8a5a00;
@@ -17,7 +20,7 @@
   --focus: #b45309;
   --radius: 12px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans', sans-serif;
-    --accent-strong: #1e3a8a;
+  --accent-strong: #075c5b;
   --warn-strong: #5c3c00;
   --ok-strong: #0b4d2c;
   --bad-strong: #7a1a12;
@@ -32,20 +35,20 @@
 /* Dark theme: the system setting unless the learner chose light; or an explicit choice. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0d1117; --surface: #161b22; --surface-2: #1c2330; --text: #e6edf3; --text-muted: #a5b1c2; --border: #30394a;
-    --accent: #6ea0ff; --accent-text: #0b1020; --accent-soft: #1b2a4a; --accent-strong: #c9d8ff;
+    --navy: #0a1830; --amber: #fbbf24; --bg: #0b1220; --surface: #16213a; --surface-2: #1b2b48; --text: #e8eef7; --text-muted: #a5b9d1; --border: #34486b;
+    --accent: #2dd4bf; --accent-text: #0b1020; --accent-soft: #153a45; --accent-strong: #affbf1;
     --ok: #4cc38a; --ok-soft: #12301f; --ok-strong: #b7f0d2; --warn: #e3b341; --warn-soft: #33270b; --warn-strong: #f5dd9f;
     --bad: #ff7b72; --bad-soft: #3a1714; --bad-strong: #ffc9c4; --focus: #f0a35e; --muted-bg: #222a36; --track: #2a3342;
-    --code-bg: #0a0e14; --code-text: #e6edf3;
+    --code-bg: #0a0e14; --code-text: #e8eef7;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0d1117; --surface: #161b22; --surface-2: #1c2330; --text: #e6edf3; --text-muted: #a5b1c2; --border: #30394a;
-  --accent: #6ea0ff; --accent-text: #0b1020; --accent-soft: #1b2a4a; --accent-strong: #c9d8ff;
+  --navy: #0a1830; --amber: #fbbf24; --bg: #0b1220; --surface: #16213a; --surface-2: #1b2b48; --text: #e8eef7; --text-muted: #a5b9d1; --border: #34486b;
+  --accent: #2dd4bf; --accent-text: #0b1020; --accent-soft: #153a45; --accent-strong: #affbf1;
   --ok: #4cc38a; --ok-soft: #12301f; --ok-strong: #b7f0d2; --warn: #e3b341; --warn-soft: #33270b; --warn-strong: #f5dd9f;
   --bad: #ff7b72; --bad-soft: #3a1714; --bad-strong: #ffc9c4; --focus: #f0a35e; --muted-bg: #222a36; --track: #2a3342;
-  --code-bg: #0a0e14; --code-text: #e6edf3;
+  --code-bg: #0a0e14; --code-text: #e8eef7;
   color-scheme: dark;
 }
 
@@ -349,7 +352,7 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .phase__swatch { width: 0.9rem; height: 0.9rem; border-radius: 3px; }
 .phase__value { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 0.9rem; text-align: right; }
 .stacked-bar__part--dns, .phase--dns .phase__swatch { background: #7c3aed; }
-.stacked-bar__part--tcp, .phase--tcp .phase__swatch { background: #1d4ed8; }
+.stacked-bar__part--tcp, .phase--tcp .phase__swatch { background: #087474; }
 .stacked-bar__part--tls, .phase--tls .phase__swatch { background: #0e7490; }
 .stacked-bar__part--http, .phase--http .phase__swatch { background: #157347; }
 

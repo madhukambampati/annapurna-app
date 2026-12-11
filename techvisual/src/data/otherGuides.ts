@@ -73,7 +73,7 @@ export const otherGuides: Record<string, GuidedRoadmap> = {
   sre: {
     start: 'Choose one service and define what reliability means to its users before deciding what to alert on.',
     steps: [
-      step('signals', 'Read service signals', 'Learn logs, error rate, latency percentiles, and throughput.', 'Trace a failing request and write which signal first reveals the user impact.', 'You can distinguish an infrastructure symptom from a service-level problem.', 'lesson:linux-services-logs', 'lesson:performance-load-testing'),
+      step('signals', 'Trace a shopper’s request', 'Follow a payment from a shopper to a website. Read its log (a diary of events), count failed payments and see how long customers wait.', 'Imagine two payments fail out of ten. Write down the fraction that worked and identify the event that could explain a failure.', 'You can explain why a running computer can still leave a shopper unable to pay.', 'lesson:open-a-website', 'lesson:linux-services-logs', 'lesson:performance-load-testing'),
       step('objective', 'Set a reliability objective and alert', 'Learn service indicators, objectives, error budgets, and alert thresholds.', 'Pick one indicator and write a target with a measurement window and response action.', 'Your alert has a clear owner and a condition that indicates user impact.', 'lab:incident-response', 'project:observability-stack'),
       step('incident', 'Run an incident and write a postmortem', 'Learn mitigation, root cause, recovery evidence, and follow-up ownership.', 'Complete a simulated incident and publish a timeline and preventative action.', 'Your timeline identifies when impact started, when it recovered, and how you know.', 'lab:incident-response', 'lesson:rolling-updates'),
     ],

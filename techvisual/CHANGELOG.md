@@ -4,6 +4,13 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-11 Guided learning and interface update
+
+- Added a four-action network simulation, two beginner entry points and interest filters for all 23 paths.
+- Added job questions, milestone timelines, estimated study time, linked criteria and an editable Python ticket exercise.
+- Aligned lesson and lab guidance, saved recommendations, topic foundations, activity history and roadmap progress.
+- Updated light and dark themes, workshop stages, feedback and mobile navigation.
+
 - Add complete guided workshops to the other 102 published lessons. Learners predict an outcome, run the technology-specific simulation, demonstrate a fault, verify a repair and solve a transfer case.
 - Add a coding foundations sequence, named remaining lesson parts, assignment rehearsals, targeted feedback and a first-lab starting point. Reloading Terraform preserves the simulated workspace and saved plan.
 

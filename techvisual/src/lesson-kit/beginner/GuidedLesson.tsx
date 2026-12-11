@@ -10,6 +10,9 @@ import type { Evidence } from './CodeWorkspace';
 import { LESSON_PREVIEWS } from './lessonPredictions';
 import { challengePair, predictOutcome, settingLabel } from './modelChallenge';
 import { STAGES, type Check } from './types';
+import { passWorkshop } from '../../platform/progress/model';
+import { progressStore } from '../../platform/progress/store';
+import { StageStrip } from './StageStrip';
 import { WorkshopSpeech } from './WorkshopSpeech';
 
 const REPAIR_TASKS: Record<string, [string, string]> = {
@@ -78,11 +81,14 @@ export default function GuidedLesson({ lessonId, content, diagram, beginner, Exp
   }
   return <section className="workshop" id="guided-practice" aria-label="Guided workshop">
     <div className="workshop__intro"><h2>Guided workshop</h2><Link to="#objectives">Return to the full lesson</Link></div>
-    <ol className="workshop-stages" aria-label="Learning steps">{STAGES.map((label, i) => <li key={label} aria-current={stage === i ? 'step' : undefined}>{i < stage ? '✓ ' : ''}{label}</li>)}</ol>
+    <StageStrip current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
     <div className="workshop__instruction"><h3 ref={heading} tabIndex={-1}>{STAGES[stage]} · {stage + 1} of 8</h3><p>{captions[stage]}</p><WorkshopSpeech caption={captions[stage]!} /></div>
     {stage === 0 && <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={finishDiagram} />}
     <div onChangeCapture={() => setPassed(false)} onClickCapture={e => { if (e.target instanceof Element && e.target.closest('button')) setPassed(false); }}>
-    {(stage === 1 || stage === 7) && <AnswerCheck key={stage} question={stage === 1 ? predict : validate} onSolved={() => setPassed(true)} />}
+    {(stage === 1 || stage === 7) && <AnswerCheck key={stage} question={stage === 1 ? predict : validate} onSolved={() => {
+      setPassed(true);
+      if (stage === 7) progressStore.update(p => passWorkshop(p, lessonId, new Date()));
+    }} />}
     {stage === 2 && (models ? <ModelPanel model={models.experiment} text={text} onInteract={() => setOperated(true)} /> : <Experiment text={text} onInteract={() => setOperated(true)} />)}
     {stage === 3 && <><p>{content.analogy.paragraphs.at(-1)}</p><p>{content.summary[0]}</p></>}
     {stage === 4 && (models ? <TargetRun key="practice" model={models.experiment} text={text} repair={false} onPass={() => setPassed(true)} /> : <AnswerCheck question={diagnose} onSolved={() => setPassed(true)} />)}

@@ -7,10 +7,12 @@ import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
 import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
-import { visit } from '../../platform/progress/model';
+import { isLabComplete, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+
+const NextStudy = lazy(() => import('../../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
   'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
@@ -41,7 +43,8 @@ function LabView({ lab }: { lab: Lab }) {
   const { t } = useI18n();
   const update = useProgressUpdate();
   const Sim = LAB_COMPONENTS[lab.id]!;
-  const completed = useProgress().labs[lab.id]?.tasks ?? [];
+  const progress = useProgress();
+  const completed = progress.labs[lab.id]?.tasks ?? [];
   const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
   const crumbs = [
     { name: t('nav.home'), path: '/' },
@@ -84,6 +87,7 @@ function LabView({ lab }: { lab: Lab }) {
       </section>
       <Suspense fallback={<p>Loading the simulation…</p>}>
         <Sim lab={lab} />
+        {isLabComplete(progress, lab.id) && <NextStudy item={itemKey('lab', lab.id)} recap={lab.summary} />}
       </Suspense>
     </article>
   );

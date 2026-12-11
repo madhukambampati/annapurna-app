@@ -5,6 +5,7 @@ import { CATALOG, findDoc } from '../../data/catalog';
 import { findInterviewSet } from '../../data/interviews';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
+import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
@@ -70,12 +71,12 @@ function PathView({ path }: { path: CareerPath }) {
 
   return (
     <article className="career-path" data-testid="career-path" data-path-id={path.id}>
-      <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{path.summary}</p>}>
+      <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
         <div className="lesson__meta">
           <span className="meta-chip" data-testid="path-coverage">
             {coverageText(coverage)} · {doneSkills} done by you
           </span>
-          <button type="button" className={`btn${chosen ? '' : ' btn--primary'}`} onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
+          <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
@@ -92,6 +93,7 @@ function PathView({ path }: { path: CareerPath }) {
 
       <section aria-labelledby="intro-heading">
         <h2 id="intro-heading">What this job is</h2>
+        <p>{path.summary}</p>
         {path.intro.map((p, i) => <p key={i}>{p}</p>)}
         <p><strong>Who it suits:</strong> {path.whoFor}</p>
         {path.dayToDay.length > 0 && (

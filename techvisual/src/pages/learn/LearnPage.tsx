@@ -1,3 +1,4 @@
+import { topicQuestions } from '../../data/firstSteps';
 import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
 import { useI18n } from '../../i18n/useI18n';
@@ -13,7 +14,7 @@ export default function LearnPage() {
   return (
     <>
       <PageHeader title={LEARN_PAGE.title} intro={<p>{LEARN_PAGE.intro}</p>} crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.learn'), path: '/learn' }]} />
-      <WorkshopCatalogue />
+
       {DOMAINS.map((d) => (
         <section key={d.id} aria-labelledby={`domain-${d.id}`}>
           <h2 id={`domain-${d.id}`}>{d.name}</h2>
@@ -25,11 +26,11 @@ export default function LearnPage() {
                   key={tp.id}
                   to={`/learn/${tp.id}`}
                   title={tp.name}
-                  summary={tp.summary}
+                  summary={topicQuestions[tp.id]}
                   testId={`topic-${tp.id}`}
                   meta={
                     <span className="meta-chip">
-                      {n} {n === 1 ? 'lesson' : 'lessons'} available · {tp.planned.length} planned
+                      {n} {n === 1 ? 'lesson' : 'lessons'} available{tp.planned.length > 0 && ` · ${tp.planned.length} planned`}
                     </span>
                   }
                 />
@@ -38,6 +39,7 @@ export default function LearnPage() {
           </ul>
         </section>
       ))}
+      <WorkshopCatalogue />
     </>
   );
 }

@@ -1,18 +1,19 @@
 import { Card, LevelBadge, Minutes, ProgressBar } from './ui';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson, lessonPath, type LessonEntry } from '../lessons/registry';
-import { isLessonComplete, lessonRatio, SECTION_IDS } from '../platform/progress/model';
+import { finishedStudy, lessonRatio, SECTION_IDS } from '../platform/progress/model';
 import { useProgress } from '../platform/progress/store';
 import { findTopic } from '../data/topics';
 
-export function LessonCard({ lesson, showTopic }: { lesson: LessonEntry; showTopic?: boolean }) {
+export function LessonCard({ lesson, showTopic, onOpen }: { lesson: LessonEntry; showTopic?: boolean; onOpen?: () => void }) {
   const { t } = useI18n();
   const progress = useProgress();
   const ratio = lessonRatio(progress, lesson.id);
   const done = Math.round(ratio * SECTION_IDS.length);
-  const complete = isLessonComplete(progress, lesson.id);
+  const complete = finishedStudy(progress, lesson.id);
   return (
     <Card
+      onOpen={onOpen}
       to={lessonPath(lesson)}
       title={lesson.title}
       summary={lesson.summary}
@@ -28,9 +29,9 @@ export function LessonCard({ lesson, showTopic }: { lesson: LessonEntry; showTop
       <p className="small muted">{lesson.prerequisites.length ? 'Learn first: ' + lesson.prerequisites.map(id => findLesson(id)?.title).join(', ') : 'Start here · no prior lessons required'}</p>
       <div data-testid="lesson-progress" data-done={done}>
         <ProgressBar
-          value={ratio}
+          value={complete ? 1 : ratio}
           label={lesson.title}
-          text={complete ? t('lesson.sectionsComplete') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
+          text={complete ? t('status.completed') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
         />
       </div>
     </Card>
