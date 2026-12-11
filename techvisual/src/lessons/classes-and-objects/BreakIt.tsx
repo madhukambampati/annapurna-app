@@ -7,7 +7,7 @@ import { act, createAccount, invariantHolds, setEncapsulated, type AccountAction
 const ACTIONS: AccountAction[] = ['deposit', 'withdraw', 'depositNegative', 'setDirectly'];
 const TONES: Record<Outcome, Tone> = { applied: 'info', rejected: 'ok', compileError: 'ok' };
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [s, setS] = useState(() => createAccount(false));
   const valid = invariantHolds(s);
 
@@ -59,6 +59,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
           }),
         }))}
       />
+      {checkpoint?.(!valid, valid && s.encapsulated && s.events.some(e => e.outcome === 'compileError'))}
     </div>
   );
 }

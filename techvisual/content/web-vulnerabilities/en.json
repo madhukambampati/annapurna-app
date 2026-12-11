@@ -249,6 +249,17 @@
     }
   ],
   "strings": {
+    "review.binding": "Record a passing parameter-binding check",
+    "review.encoding": "Record a passing output-encoding check",
+    "review.approved": "Both safeguards have passing evidence. The release review can proceed.",
+    "review.hold": "A check is missing evidence. Hold the release and review the missing item.",
+    "review.evidence": "Checks with evidence",
+    "review.check": "Defensive check",
+    "review.result": "Review result",
+    "review.query": "Database receives input as separate parameter values",
+    "review.comment": "Comment renders as text in the page",
+    "review.present": "Passing evidence recorded",
+    "review.missing": "Evidence missing",
     "exp.query": "How the query is built",
     "exp.query.concat": "Build SQL by string concatenation",
     "exp.query.escape": "Hand-written escaping of quotes",

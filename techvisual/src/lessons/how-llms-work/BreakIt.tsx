@@ -9,7 +9,7 @@ import {
 
 const TONES: Record<ContextEventType, Tone> = { sent: 'info', dropped: 'warn', summarised: 'ok', remembered: 'ok', forgot: 'bad', full: 'info' };
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [s, setS] = useState<ContextState>(() => createContextState());
   const v = contextView(s);
   const last = [...s.events].reverse().find((e) => e.type === 'remembered' || e.type === 'forgot');
@@ -73,6 +73,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
           text: text(`break.event.${e.type}`, { n: e.n, count: e.count ?? 0, tokens: e.tokens ?? 0 }),
         }))}
       />
+      {checkpoint?.(status === 'forgot', status === 'remembered' && s.summarise)}
     </div>
   );
 }

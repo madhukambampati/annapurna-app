@@ -26,7 +26,7 @@ export interface TfWorld {
 }
 
 export const OFFICE_CIDR = '203.0.113.0/24';
-const IMAGES = [
+export const IMAGES = [
   { id: 'ami-0c55b159cbfafe1f0', name: 'ubuntu-22.04-2025-03' },
   { id: 'ami-0e1f2a3b4c5d6e7f8', name: 'ubuntu-24.04-2026-11' },
 ] as const;
@@ -36,7 +36,7 @@ const START: Infra = { sshCidr: '0.0.0.0/0', bucketPublic: true, instanceType: '
 export const initialTf = (): TfWorld => ({ initialized: false, config: { ...START }, cloud: { ...START, manualMysqlRule: true }, savedPlan: null, events: [] });
 
 const same = (a: Infra, b: Infra) => a.sshCidr === b.sshCidr && a.bucketPublic === b.bucketPublic && a.instanceType === b.instanceType && a.ami === b.ami;
-const validCidr = (s: string) => /^(\d{1,3}\.){3}\d{1,3}\/(\d|[12]\d|3[0-2])$/.test(s) && s.split('/')[0]!.split('.').every((n) => Number(n) <= 255);
+export const validCidr = (s: string) => /^(\d{1,3}\.){3}\d{1,3}\/(\d|[12]\d|3[0-2])$/.test(s) && s.split('/')[0]!.split('.').every((n) => Number(n) <= 255);
 
 interface Plan {
   lines: string[];

@@ -13,7 +13,12 @@ describe('the ten authored workshops', () => {
       expect(LESSONS.some((lesson) => lesson.id === id), id).toBe(true);
       const guide = (ACTIVITIES[id] ?? CODE_GUIDES[id])!;
       expect(guide.predict.question, id).not.toBe(guide.validate.question);
-      for (const q of [guide.predict, guide.validate]) expect(q.options[q.correct], id).toBeTruthy();
+      for (const q of [guide.predict, guide.validate]) {
+        expect(q.options[q.correct], id).toBeTruthy();
+        const hints = q.options.flatMap((_, i) => i === q.correct ? [] : [q.hints?.[i]]);
+        expect(hints.every(Boolean), id).toBe(true);
+        expect(new Set(hints).size, id).toBe(hints.length);
+      }
     }
   });
 

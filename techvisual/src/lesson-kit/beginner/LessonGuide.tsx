@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { LessonContent } from '../../content/schema';
 import { AnswerCheck } from './AnswerCheck';
 import { LESSON_PREVIEWS } from './lessonPredictions';
@@ -23,6 +24,7 @@ export function LessonGuide({ lessonId, content }: { lessonId: string; content: 
     <section className="lesson-guide" aria-labelledby="lesson-guide-heading">
       <h2 id="lesson-guide-heading">Learn by doing</h2>
       <p>{content.problem.paragraphs[0]}</p>
+      <p><Link className="btn btn--primary" to="#guided-practice">Start guided workshop</Link></p>
       {preview && <details className="workshop-terms"><summary>Words used in this lesson</summary><dl>{preview.terms.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl></details>}
       <nav aria-label="Guided lesson sequence">
         <ol className="lesson-guide__steps">

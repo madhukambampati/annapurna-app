@@ -33,7 +33,7 @@
     ]
   },
   "experiment": {
-    "intro": "Several threads each add 1 to a shared counter many times. Choose how many threads, how many additions each, and whether a lock protects the counter."
+    "intro": "Several threads each add 1 to a shared counter many times. Choose how many threads, how many additions each, and whether a lock protects the counter. For the same settings this simulation repeats one illustrative loss count. On a real machine, the order in which threads run can change between runs, so the number of lost additions can vary."
   },
   "breakIt": {
     "intro": "Eight tasks of 1 second each run in standard Python on a 4-core machine. Choose the kind of work, threads or processes, and how many workers."

@@ -23,9 +23,14 @@ import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
 import { hasWorkshop } from './beginner/pilots';
 import { LessonGuide } from './beginner/LessonGuide';
+import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
 
 const Workshop = lazy(() => import('./beginner/Workshop').then((module) => ({ default: module.Workshop })));
+
+const GuidedLesson = lazy(() => import('./beginner/GuidedLesson'));
+
+const AssignmentBench = lazy(() => import('./AssignmentBench').then(m => ({ default: m.AssignmentBench })));
 
 function DeepDive({ children, label }: { children: ReactNode; label: string }) {
   return <details className="lesson-deep-dive"><summary>{label}</summary>{children}</details>;
@@ -33,12 +38,14 @@ function DeepDive({ children, label }: { children: ReactNode; label: string }) {
 
 /** Props every lesson's experiment and break-it panels receive. */
 export interface PanelProps {
+  checkpoint?: (broken: boolean, repaired: boolean) => ReactNode;
   text: TextFn;
   /** Call when the learner has meaningfully interacted (records progress). */
   onInteract: () => void;
 }
 
 export interface StandardLessonProps {
+  models?: { experiment: PanelModel; breakIt: PanelModel };
   lessonId: string;
   content: LessonContent;
   diagram: DiagramConfig;
@@ -74,7 +81,7 @@ const TOC = [
  * The fixed lesson structure (see LESSON_SCHEMA.md). A lesson supplies
  * content, a diagram configuration and two panels; everything else is shared.
  */
-export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice }: StandardLessonProps) {
+export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice, models }: StandardLessonProps) {
   const { hash } = useLocation();
   useEffect(() => {
     const id = hash.slice(1);
@@ -108,6 +115,9 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   const practiceLab = next ? undefined : LABS.find((l) => l.prerequisites.includes(lessonId));
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
+  const guided = !pilot && hash === '#guided-practice';
+  const remaining = SECTION_IDS.filter(id => !progress.lessons[lessonId]?.sections.includes(id));
+
   return (
     <article className="lesson" data-lesson-id={lessonId}>
       <PageHeader
@@ -127,6 +137,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <LastReviewed date={content._meta.lastReviewed} />
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
         </div>
+        {prerequisites.length > 0 && <p className="small">Learn first: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
         <div data-testid="lesson-progress-bar">
           <ProgressBar
             value={ratio}
@@ -134,7 +145,13 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
             text={isLessonComplete(progress, lessonId) ? t('lesson.sectionsComplete') : t('lesson.progress', { done, total: SECTION_IDS.length })}
           />
         </div>
+          {remaining.length > 0 && <details className="lesson-deep-dive"><summary>Parts left to complete ({remaining.length})</summary>
+            <ul>{remaining.map(id => <li key={id}><Link to={'#' + id}>{t(TOC.find(([section]) => section === id)![1])}</Link></li>)}</ul>
+          </details>}
       </PageHeader>
+      {guided ? <Suspense fallback={<p role="status">Loading guided practice…</p>}>
+        <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} onProgress={recordWorkshopProgress} />
+      </Suspense> : <>
 
       {pilot ? (
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
@@ -301,6 +318,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
         <p>{content.assignment.task}</p>
+        <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>
         <ol>
           {content.assignment.steps.map((s, i) => <li key={i}>{s}</li>)}
         </ol>
@@ -377,6 +395,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           </p>
         </aside>
       )}
+      </>}
     </article>
   );
 }

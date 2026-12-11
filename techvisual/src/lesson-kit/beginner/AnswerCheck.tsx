@@ -10,11 +10,11 @@ export function AnswerCheck({ question, onSolved, reveal = false }: { question: 
     <fieldset className="workshop-check">
       <legend>{question.question}</legend>
       {question.options.map((option, i) => (
-        <button className="btn" type="button" aria-pressed={selected === i} key={option} onClick={() => {
+        <button className="btn" type="button" data-verdict={selected === i ? (correct ? 'correct' : 'retry') : undefined} aria-pressed={selected === i} key={option} onClick={() => {
           setSelected(i);
           if (i === question.correct) onSolved?.();
         }}>
-          {option}{showAnswer && i === question.correct && <span className="workshop-option-note">Correct answer</span>}
+          {selected === i && <span aria-hidden="true">{correct ? '✓ ' : '× '}</span>}{option}{showAnswer && i === question.correct && <span className="workshop-option-note">Correct answer</span>}
         </button>
       ))}
       {selected !== undefined && (

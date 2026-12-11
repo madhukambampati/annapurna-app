@@ -66,3 +66,17 @@ src/lessons/<id>/content.test.ts # lessonContentSuite(...)
 src/lessons/<id>/Lesson.tsx      # StandardLesson + Experiment + BreakIt
 e2e/<id>.spec.ts (or a shared lesson spec)
 ```
+
+### Guided practice in every published lesson
+
+The ten featured activities provide individually authored workshops. The remaining
+lessons expose a guided route at the lesson URL with `#guided-practice`.
+The complete reference lesson and all of its section links remain accessible.
+For declarative simulations the workshop selects contrasting outcomes from the
+lesson's own bounded control values. Learners first trace the diagram, make a
+prediction, manipulate the experiment and then reproduce a target outcome.
+The repair must be verified in the same simulation in which the fault was
+demonstrated. Lessons with custom simulations provide explicit failure and
+recovery predicates. The final check asks the learner to select a repair for a
+different incident from the lesson's troubleshooting cases. The scored quiz
+continues to use its own questions.

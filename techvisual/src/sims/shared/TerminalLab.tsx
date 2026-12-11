@@ -19,7 +19,7 @@ interface State<W> {
  * world, a terminal wired to the simulation, the task list (checked after every
  * change) and the list of simplifications. Each lab supplies a pure `LabSim`.
  */
-export function TerminalLab<W>({ lab, sim, panel, panelTitle }: { lab: Lab; sim: LabSim<W>; panel: (world: W) => ReactNode; panelTitle: string }) {
+export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snapshot?: { load: () => W | undefined; save: (world: W) => void }; lab: Lab; sim: LabSim<W>; panel: (world: W) => ReactNode; panelTitle: string }) {
   const init = (): State<W> => ({ world: sim.initial(), term: emptyTerminal(sim.banner), commands: [] });
   const [state, dispatch] = useReducer((s: State<W>, a: { type: 'run'; line: string } | { type: 'reset' }): State<W> => {
     if (a.type === 'reset') return init();
@@ -37,7 +37,8 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle }: { lab: Lab; sim:
     );
     const line = a.line.trim();
     return { world, term, commands: line ? [...s.commands, line].slice(-300) : s.commands };
-  }, undefined, init);
+  }, undefined, () => ({ ...init(), world: snapshot?.load() ?? sim.initial() }));
+  useEffect(() => { snapshot?.save(state.world); }, [state.world, snapshot]);
   const progress = useProgress();
   const update = useProgressUpdate();
   const done = progress.labs[lab.id]?.tasks ?? [];

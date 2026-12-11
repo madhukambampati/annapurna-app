@@ -4,6 +4,9 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+- Add complete guided workshops to the other 102 published lessons. Learners predict an outcome, run the technology-specific simulation, demonstrate a fault, verify a repair and solve a transfer case.
+- Add a coding foundations sequence, named remaining lesson parts, assignment rehearsals, targeted feedback and a first-lab starting point. Reloading Terraform preserves the simulated workspace and saved plan.
+
 - Feature the same guided workshops in Learn and Visual Learning. Add distinct prediction questions with explanations and glossaries to the eight interactive lessons covered by the December 11 audit.
 - Award Terraform drift task credit from the simulated cloud state. Add keyboard and pointer panning to zoomed diagrams, larger mobile link targets, locally saved assignment checklists, and visible saved quiz scores.
 - Clarify the variable-label example, cap leaked connections at pool capacity, distinguish sequential and overlapping waits, and deduplicate quiz instructions and empty code headings.

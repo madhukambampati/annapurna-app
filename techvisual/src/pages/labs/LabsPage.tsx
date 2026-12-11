@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Card, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { LABS, labPath, PLANNED_LABS } from '../../data/labs';
 import { LABS_PAGE } from '../../data/pages';
@@ -16,6 +17,7 @@ export default function LabsPage() {
   return (
     <>
       <PageHeader title={LABS_PAGE.title} intro={<p>{LABS_PAGE.intro}</p>} crumbs={crumbs} />
+      <section><h2>Your first lab</h2><p>Open the Linux server and choose “Check which disk is full”. Read the Use% column to find the filesystem that needs attention.</p><Link className="btn" to={labPath('linux-server')}>Start the Linux server lab</Link></section>
       <h2 id="labs-available">Available labs</h2>
       <ul className="card-grid" data-testid="lab-list" aria-labelledby="labs-available">
         {LABS.map((l) => {

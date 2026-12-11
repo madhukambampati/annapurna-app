@@ -34,3 +34,10 @@ describe('local TechVisual study notes', () => {
     }
   });
 });
+
+it.each([
+  ['Why changing b also changes a?', 'lesson:variables-types-memory'],
+  ['What is a hash?', 'lesson:hashing'],
+])('answers the beginner question %s from local notes', (q, source) => {
+  expect(findStudyNote(q)?.source).toBe(source);
+});

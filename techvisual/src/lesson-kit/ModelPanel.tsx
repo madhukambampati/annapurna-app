@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { RadioGroup, Slider, Toggle } from './controls';
 import { EventLog } from './EventLog';
-import { initialInputs, type Inputs, type PanelModel } from './model';
+import { initialInputs, type Inputs, type Outcome, type PanelModel } from './model';
 import type { PanelProps } from './StandardLesson';
 import type { TextFn } from './text';
 
 const cell = (text: TextFn, c: string | number) => (typeof c === 'string' && c.startsWith('@') ? text(c.slice(1)) : String(c));
 
 /** Renders any PanelModel: controls, metrics, optional table, status line and events. */
-export function ModelPanel({ model, text, onInteract }: PanelProps & { model: PanelModel }) {
-  const [inputs, setInputs] = useState<Inputs>(() => initialInputs(model));
+export function ModelPanel({ model, text, onInteract, start, checkResult, visualComparison }: PanelProps & { model: PanelModel; start?: Inputs; visualComparison?: boolean; checkResult?: (outcome: Outcome) => React.ReactNode }) {
+  const [inputs, setInputs] = useState<Inputs>(() => start ?? initialInputs(model));
   const [previous, setPrevious] = useState<Inputs>();
   const set = (id: string, v: Inputs[string]) => {
     if (inputs[id] === v) return;
@@ -25,6 +25,7 @@ export function ModelPanel({ model, text, onInteract }: PanelProps & { model: Pa
     const end = cell(text, metric.value);
     return start !== undefined && start !== end ? [{ label: metric.labelKey, start, end }] : [];
   });
+  const baseline = visualComparison ? model.evaluate(start ?? initialInputs(model)) : undefined;
   const t = model.testId;
 
   return (
@@ -95,6 +96,19 @@ export function ModelPanel({ model, text, onInteract }: PanelProps & { model: Pa
         <p className={`status-line status-line--${o.status}`} role="status" data-testid={`${t}-status`} data-status={o.statusKey}>
           {text(o.statusKey, o.vars)}
         </p>
+        {baseline && <div className="workshop-comparison"><h4>Starting run and current run</h4>
+          <p>{text(baseline.statusKey, baseline.vars)} → {text(o.statusKey, o.vars)}</p>
+          {o.metrics.map(metric => {
+            const baselineValue = baseline.metrics.find(m => m.labelKey === metric.labelKey)?.value;
+            if (typeof baselineValue !== 'number' || typeof metric.value !== 'number' || Math.min(baselineValue, metric.value) < 0) return null;
+            const scale = Math.max(baselineValue, metric.value, 1);
+            return <div key={metric.labelKey} className="workshop-measure"><strong>{text(metric.labelKey)}</strong>
+              <span>Start {baselineValue}</span><meter aria-label={text(metric.labelKey) + ' at start'} min={0} max={scale} value={baselineValue} />
+              <span>Now {metric.value}</span><meter aria-label={text(metric.labelKey) + ' now'} min={0} max={scale} value={metric.value} />
+            </div>;
+          })}
+        </div>}
+        {checkResult?.(o)}
         {before && (
           <details className="lesson-deep-dive" data-testid={`${t}-comparison`}>
             <summary>Compare before and after</summary>

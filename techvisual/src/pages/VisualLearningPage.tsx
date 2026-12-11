@@ -18,7 +18,7 @@ export default function VisualLearningPage() {
       <WorkshopCatalogue />
       <section aria-labelledby="animated-lessons-heading">
         <h2 id="animated-lessons-heading">More interactive lessons</h2>
-        <p>Follow a suggested order through diagrams, experiments and failure exercises. Open any activity when you need it.</p>
+        <p>Open a lesson and choose Start guided workshop. Step through a diagram, make a prediction, change a working model and verify your repair.</p>
         <ul className="card-grid">
           {LESSON_SEQUENCE.filter((id) => !hasWorkshop(id)).map((id) => (
             <LessonCard key={id} lesson={findLesson(id)!} showTopic />

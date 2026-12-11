@@ -12,7 +12,7 @@ const STATUS_TONE: Record<AgentEventType | 'ready', string> = {
   ready: 'busy', done: 'ok', stopped: 'busy', blocked: 'ok', runaway: 'overloaded', injected: 'overloaded', down: 'busy', up: 'busy',
 };
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [s, setS] = useState<AgentState>(() => createAgentState());
   const last = s.events.filter((e) => OUTCOMES.includes(e.type)).at(-1);
   const status = last?.type ?? 'ready';
@@ -48,6 +48,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
         testId="agent-log"
         items={s.events.map((e) => ({ key: String(e.n), type: e.type, tone: TONES[e.type], text: text(`break.event.${e.type}`, { n: e.n, calls: e.calls ?? 0 }) }))}
       />
+      {checkpoint?.(status === 'runaway', status === 'done' && !s.weatherDown)}
     </div>
   );
 }

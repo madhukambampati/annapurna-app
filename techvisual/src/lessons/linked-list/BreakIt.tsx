@@ -14,7 +14,7 @@ interface LlEvent {
 const TONES: Record<EventType, Tone> = { insertRight: 'ok', insertWrong: 'bad', cycle: 'warn', done: 'ok', stuck: 'bad', detected: 'ok' };
 const MAX_EVENTS = 6;
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [list, setList] = useState<LinkedList>(() => createList());
   const [detect, setDetect] = useState(false);
   const [events, setEvents] = useState<LlEvent[]>([]);
@@ -83,6 +83,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
           text: text(`break.event.${e.type}`, { n: e.n, values: e.values, start: e.start }),
         }))}
       />
+      {checkpoint?.(lost.length > 0, lost.length === 0 && inserted && !cycle)}
     </div>
   );
 }

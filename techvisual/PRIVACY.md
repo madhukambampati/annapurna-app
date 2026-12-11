@@ -67,3 +67,9 @@ and browser headers. They receive no question, reply, account, or learning
 progress. The model can remain in browser origin-private storage so it does
 not need to be downloaded each time. Use **Remove downloaded model** on
 Learning Help to clear it. It is separate from progress export and reset.
+
+The Terraform lab keeps a bounded snapshot under `techvisual.terraform.v1`.
+It contains simulated configuration, resource state, the saved plan and a
+fixed vocabulary of task events. Command history and free-text rehearsal notes
+are kept in component memory. Importing a progress backup clears the previous
+simulation snapshot. Delete all local data clears both storage keys.

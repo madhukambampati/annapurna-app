@@ -1,6 +1,6 @@
 import { Card, LevelBadge, Minutes, ProgressBar } from './ui';
 import { useI18n } from '../i18n/useI18n';
-import { lessonPath, type LessonEntry } from '../lessons/registry';
+import { findLesson, lessonPath, type LessonEntry } from '../lessons/registry';
 import { isLessonComplete, lessonRatio, SECTION_IDS } from '../platform/progress/model';
 import { useProgress } from '../platform/progress/store';
 import { findTopic } from '../data/topics';
@@ -25,6 +25,7 @@ export function LessonCard({ lesson, showTopic }: { lesson: LessonEntry; showTop
         </>
       }
     >
+      <p className="small muted">{lesson.prerequisites.length ? 'Learn first: ' + lesson.prerequisites.map(id => findLesson(id)?.title).join(', ') : 'Start here · no prior lessons required'}</p>
       <div data-testid="lesson-progress" data-done={done}>
         <ProgressBar
           value={ratio}

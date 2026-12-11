@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { findLesson, lessonPath } from '../../lessons/registry';
 import { ACTIVITIES, CODE_GUIDES } from './activities';
 import { AnswerCheck } from './AnswerCheck';
 import { CodeWorkspace, type Evidence } from './CodeWorkspace';
@@ -118,6 +120,7 @@ export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgres
             Continue to {STAGES[index + 1]}
           </button>
         )}
+        {index === 7 && verified.has(index) && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
         {index === 7 && verified.has(index) && <a className="btn btn--primary" href="#quiz">Take the lesson quiz</a>}
       </div>
     </section>

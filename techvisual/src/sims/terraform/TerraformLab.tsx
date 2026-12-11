@@ -1,3 +1,4 @@
+import { terraformSnapshot } from './snapshot';
 import type { Lab } from '../../data/labs';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
@@ -26,5 +27,5 @@ function Panel(w: TfWorld) {
 }
 
 export default function TerraformLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={TF_SIM} panel={Panel} panelTitle="Production web stack (AWS, simulated)" />;
+  return <TerminalLab snapshot={terraformSnapshot} lab={lab} sim={TF_SIM} panel={Panel} panelTitle="Production web stack (AWS, simulated)" />;
 }

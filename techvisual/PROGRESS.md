@@ -4,7 +4,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Beginner visual workshop rollout on `techvisual/fresher-roadmaps`.
+Full-catalogue guided practice and preview validation on `techvisual/fresher-roadmaps`.
+
+## 2026-12-11 Retest and remaining lesson modules
+
+- All 112 published lessons now have an eight-stage workshop. The original ten keep their purpose-built workspaces. The additional 102 use the existing lesson diagrams, experiments and failure models, and end with a troubleshooting transfer question. No lesson URL or progress ID changed.
+- 95 additional lessons use model-driven practice. Seven custom lessons verify outcomes inside their original simulations. Examples include a linked list retaining its nodes, a context summary restoring a name, and a load balancer serving requests after recovery.
+- The coding foundations sequence, prerequisite labels and remaining-section links clarify the next step. Assignments now include a browser rehearsal, space for a local observation, and an optional tool setup primer. The lab catalogue has a first exercise.
+- All ten featured workshops have separate feedback for every prediction and validation distractor. Study Help answers the retested shared-list and hash-table questions in four languages. The concurrency counter explains repeatable simulated losses.
+- Terraform can restore the simulated configuration, cloud state and saved plan after a refresh. Its transcript stays transient. The regular reset, progress import and local data deletion manage the workspace separately from task credit.
+- The existing 15 labs, 23 paths and project catalogue remain available. This release changes practice inside lessons and the Terraform lab. It adds no new project, external account or paid service.
+- Development checks passed the locked install, lint, TypeScript, 1,979 unit tests across 279 files and the static preview build. An initial desktop run passed 103 browser checks including all 102 added workshops through completion and a Terraform saved-plan reload. Final-candidate browser validation is recorded separately.
+- Independent technical review and observation of real beginners remain pending. The next content task is a learner walkthrough of the coding sequence and a later workshop.
 
 ## 2026-12-11 Full QA audit follow-up
 
@@ -261,7 +272,5 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 
 ## Next implementation task
 
-Run an observed walkthrough of the first ten workshops with learners who are
-new to coding. Record where they need help, then use those observations to
-prioritise further authored visual workshops across the other lessons.
+Observe first-time learners attempting the coding sequence and a later guided workshop independently. Record where they get stuck, whether they can explain their repair, and which technical illustrations need more detail.
 Independent technical review and real-device checks remain open.

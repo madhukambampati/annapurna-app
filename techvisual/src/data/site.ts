@@ -71,6 +71,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       paragraphs: ['TechVisual uses your browser\'s local storage, on your device only, for:'],
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
+        'The Terraform lab saves its simulated configuration, resources and saved plan on this device so you can resume after a refresh. Command history and assignment rehearsal notes last only for the current session. Progress exports include task credit. The simulated workspace is stored separately and resets on import or deletion.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
         'Preferences: colour theme, and whether the optional Read aloud for diagrams is on (off unless you turn it on). Read aloud uses your browser\'s built-in voice and TechVisual sends nothing anywhere for it; some browsers use an online voice from the browser maker, which is covered by their privacy policy. An old voice-narration setting from earlier versions is deleted automatically.',
       ],

@@ -151,3 +151,14 @@
   .workshop-packet, .code-studio__memory [data-changed='true'] { animation: none; }
 }
 .workshop-option-note { margin-inline-start: 0.5rem; font-size: 0.8em; font-weight: 700; color: var(--ok-strong); }
+
+.workshop-check [data-verdict="correct"] { border: 2px solid var(--ok); }
+.workshop-check [data-verdict="retry"] { border: 2px solid var(--bad); }
+#guided-practice .workshop-stages li[aria-current="step"] { font-weight: 700; text-decoration: underline; }
+#guided-practice .workshop-stages li { padding: .35rem .5rem; }
+.workshop-comparison { margin-block: 1rem; border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
+.workshop-measure { display: grid; grid-template-columns: minmax(4em, auto) minmax(3em, 1fr); gap: .2rem .7rem; margin-block: .5rem; }
+.workshop-measure strong { grid-column: 1 / -1; }
+.workshop-measure meter { width: 100%; align-self: center; }
+.coding-rail { display: flex; flex-wrap: wrap; gap: .2rem 1.75rem; padding-inline-start: 1.5rem; }
+.coding-rail a { display: inline-flex; align-items: center; min-height: 44px; }

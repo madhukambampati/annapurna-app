@@ -16,6 +16,24 @@ interface StudyNote {
 
 export const STUDY_NOTES: readonly StudyNote[] = [
   {
+    terms: ['changing b also changes a', 'changing b changes a', 'changing b also change a', 'changing b change a', 'b changes a', 'two names one list', 'shared reference', 'list alias', 'రెండు పేర్లు', 'दो नाम'], source: 'lesson:variables-types-memory',
+    answers: {
+      en: 'If a is a list and you set b = a, both names point to the same list. Adding a ticket through b changes what you see through a. Assigning b a different list moves only that name. For separate outer lists, use b = a.copy(). Objects nested inside can still be shared.',
+      te: 'a ఒక జాబితా అయితే b = a చేసినప్పుడు రెండు పేర్లూ ఒకే జాబితాను సూచిస్తాయి. b ద్వారా అంశం చేరిస్తే a ద్వారా కూడా కనిపిస్తుంది. b = a.copy() చేస్తే వేరే బయటి జాబితా వస్తుంది. లోపల ఉన్న వస్తువులు ఇంకా పంచుకోవచ్చు.',
+      hi: 'अगर a एक सूची है और आप b = a लिखते हैं, दोनों नाम एक ही सूची को दिखाते हैं। b से जोड़ा गया टिकट a से भी दिखता है। b = a.copy() से अलग बाहरी सूची मिलती है। भीतर की वस्तुएँ अब भी साझा हो सकती हैं।',
+      'te-Latn': 'a oka list aithe b ki a assign cheste rendu perlu ade list ni chupistayi. b dvara ticket add cheste a lo kuda kanipistundi. a.copy() ni b ki assign cheste separate outer list vastundi. Lopala unna objects inka share avvachu.',
+    },
+  },
+  {
+    terms: ['what is a hash', 'hash table', 'hash bucket', 'hash ante', 'హాష్', 'हैश'], source: 'lesson:hashing',
+    answers: {
+      en: 'Imagine sorting name cards into drawers. A hash function computes a value from a key such as a name. A hash table uses that value to choose a bucket, then compares keys inside the bucket. Two different names may land in the same bucket. That is a collision.',
+      te: 'పేర్ల కార్డులను సొరుగుల్లో వేరు చేస్తున్నట్టు ఊహించుకోండి. హాష్ ఫంక్షన్ పేరు నుంచి ఒక విలువ లెక్కిస్తుంది. ఆ విలువతో సొరుగు ఎంచుకుని అందులో పేరు సరిపోలుస్తాం. రెండు పేర్లకు ఒకే సొరుగు వస్తే దాన్ని కొలిజన్ అంటారు.',
+      hi: 'सोचिए कि नाम के कार्ड दराज़ों में रखने हैं। हैश फ़ंक्शन नाम से एक मान निकालता है। हैश तालिका उस मान से दराज़ चुनती है और फिर कुंजी मिलाती है। दो अलग नाम एक ही दराज़ में जाएँ तो इसे कोलिज़न कहते हैं।',
+      'te-Latn': 'Perla cards ni sorugullo pedutunnattu uhinchandi. Hash function peru nunchi oka value lekkistundi. Aa value tho bucket enchukoni andulo key saripolustam. Rendu perlu ade bucket loki vaste danini collision antaru.',
+    },
+  },
+  {
     terms: ['ai engineer', 'ai engineering', 'ai road map', 'ఏఐ ఇంజనీర్', 'एआई इंजीनियर'], source: 'path:ai-engineer',
     answers: {
       en: 'For a first AI engineering project, learn Python, compare training and inference in the ML lab, and call an LLM from Python or start with a mock response. Add document sources and one bounded tool, then publish a runnable demo with evaluation examples.',

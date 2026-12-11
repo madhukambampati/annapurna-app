@@ -12,7 +12,7 @@ const TONES: Record<BreakEvent['type'], Tone> = {
 };
 const RUN_INTERVAL_MS = 1200;
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [state, setState] = useState(() => createBreakState(SERVER_IDS));
   const [running, setRunning] = useState(false);
 
@@ -128,6 +128,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
         testId="break-log"
         items={state.events.map((e, i) => ({ key: `${e.second}-${i}-${e.type}`, type: e.type, tone: TONES[e.type], text: describe(e) }))}
       />
+      {checkpoint?.(state.last.failed > 0, state.second > 0 && state.last.ok > 0 && state.last.failed === 0 && state.servers.every(s => s.up && s.inRotation))}
     </div>
   );
 }

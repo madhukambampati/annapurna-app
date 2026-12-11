@@ -42,7 +42,7 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
       const next = fn(current);
       if (next !== current) save(next);
     },
-    replace: save,
+    replace(p) { store.remove(STORAGE_KEYS.terraform); save(p); },
     clearAll() {
       for (const key of Object.values(STORAGE_KEYS)) store.remove(key);
       state = emptyProgress();

@@ -214,3 +214,13 @@ Never evaluate learner text as host JavaScript or shell commands. Workshop
 narration starts only on learner action, follows the active step, supports
 pause and resume, and uses local device voices when available. Captions work
 without a voice. Diagram narration keeps its existing behaviour.
+
+### Extend the workshop sequence to the full published catalogue
+
+The additional guided lessons reuse the original diagrams, state transitions,
+measurements and failure cases. The branch retains the ten featured workspaces.
+A model-based workshop checks the simulated outcome. Custom panels check
+lesson-specific evidence, such as a repaired linked list or a successful server
+tick after a failure. The web-security workshop uses defensive release evidence.
+Workshop results update existing section credit and the scored quiz remains
+separate. The learner can return to the original lesson at any point.

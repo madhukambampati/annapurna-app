@@ -10,7 +10,7 @@ import {
 const TONES: Record<HashEventType, Tone> = { inserted: 'info', resized: 'ok', found: 'ok', lost: 'bad', mutated: 'warn', blocked: 'ok', full: 'info' };
 const SLOW_CHAIN = 4;
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [s, setS] = useState<BreakState>(() => createBreakState());
   const lengths = chainLengths(s);
   const longest = Math.max(0, ...lengths);
@@ -63,6 +63,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
           text: text(`break.event.${e.type}`, { n: e.n, count: e.count ?? 0, size: e.size ?? 0, key: e.key ?? '', comparisons: e.comparisons ?? 0 }),
         }))}
       />
+      {checkpoint?.(lost, s.immutable && s.events.some(e => e.type === 'blocked') && !lost)}
     </div>
   );
 }

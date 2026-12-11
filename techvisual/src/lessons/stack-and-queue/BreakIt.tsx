@@ -4,7 +4,7 @@ import { EventLog } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { logCall, MAX_N, runFactorial, STACK_LIMIT, type CallEvent } from './sim';
 
-export function BreakIt({ text, onInteract }: PanelProps) {
+export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
   const [n, setN] = useState(5);
   const [baseCase, setBaseCase] = useState(true);
   const [iterative, setIterative] = useState(false);
@@ -73,6 +73,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
           text: text(`break.event.${e.outcome}`, { n: e.n, arg: e.arg, depth: e.depth, result: e.result ?? 0 }),
         }))}
       />
+      {checkpoint?.(ran?.outcome === 'overflow', ran?.result === 120 && n === 5 && baseCase && !iterative)}
     </div>
   );
 }
