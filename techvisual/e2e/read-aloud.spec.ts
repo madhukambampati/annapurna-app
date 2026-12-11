@@ -9,7 +9,7 @@ import { lessonUrl } from './urls';
 async function fakeSpeech(page: Page, withVoice = true) {
   await page.addInitScript((hasVoice) => {
     const w = window as unknown as Record<string, unknown>;
-    const log = { spoken: [] as string[], cancels: 0 };
+    const log = { spoken: [] as string[], cancels: 0, pauses: 0, resumes: 0 };
     w.__speech = log;
     let current: { onend?: () => void } | null = null;
     w.__endSpeech = () => {
@@ -35,6 +35,8 @@ async function fakeSpeech(page: Page, withVoice = true) {
         log.cancels += 1;
         current = null;
       },
+      pause() { log.pauses++; },
+      resume() { log.resumes++; },
       addEventListener() {},
       removeEventListener() {},
     };
@@ -42,7 +44,7 @@ async function fakeSpeech(page: Page, withVoice = true) {
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true });
   }, withVoice);
 }
-const speech = (page: Page) => page.evaluate(() => (window as unknown as { __speech: { spoken: string[]; cancels: number } }).__speech);
+const speech = (page: Page) => page.evaluate(() => (window as unknown as { __speech: { spoken: string[]; cancels: number; pauses: number; resumes: number } }).__speech);
 const endSpeech = (page: Page) => page.evaluate(() => (window as unknown as { __endSpeech: () => void }).__endSpeech());
 
 test('Read aloud is offered, off by default, and silent until turned on', async ({ page }) => {
@@ -137,4 +139,24 @@ test('the caption sits above the diagram on a phone', async ({ page }) => {
   const caption = await page.getByTestId('step-description').boundingBox();
   const diagram = await page.getByTestId('diagram-viewport').first().boundingBox();
   expect(caption && diagram && caption.y < diagram.y).toBeTruthy();
+});
+
+test('workshop captions stay silent until opt-in, then follow the active learning step', async ({ page }) => {
+  await fakeSpeech(page);
+  await page.goto(lessonUrl('variables-types-memory'));
+  const workshop = page.getByTestId('visual-workshop');
+  await workshop.getByRole('button', { name: 'Run next line' }).click();
+  expect((await speech(page)).spoken).toEqual([]);
+  await workshop.getByRole('button', { name: 'Read this step aloud' }).click();
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('labelled shelf');
+  await workshop.getByRole('button', { name: 'Pause narration' }).click();
+  await workshop.getByRole('button', { name: 'Resume narration' }).click();
+  expect((await speech(page)).pauses).toBe(1);
+  expect((await speech(page)).resumes).toBe(1);
+  await workshop.getByRole('button', { name: 'Continue to Predict' }).click();
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('There are 2 apples');
+  await workshop.getByRole('button', { name: 'Turn narration off' }).click();
+  await workshop.getByRole('button', { name: '3', exact: true }).click();
+  await workshop.getByRole('button', { name: 'Continue to Interact' }).click();
+  expect((await speech(page)).spoken).toHaveLength(2);
 });

@@ -4,6 +4,9 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+- Add ten beginner visual workshops, a line-by-line Python workspace, and guided See-to-Validate navigation throughout the catalogue. Keep the existing lesson material in place with expandable technical sections and add opt-in workshop narration.
+- Add one-click practice for the simulated labs and a visual milestone map for career roadmaps.
+
 - Add the Inference Engineering specialization with a four-step roadmap, an animated model-serving lesson, a browser benchmarking lab, a portfolio project with an optional localhost Python starter, and dedicated interview and assessment practice.
 
 - Restore level-two headings in five catalogues so keyboard and assistive-technology navigation follows the page hierarchy (TV-012).

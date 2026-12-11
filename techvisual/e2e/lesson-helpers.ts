@@ -91,6 +91,7 @@ export function standardLessonTests(opts: {
       await expect(items).toHaveCount(5);
       const last = items.last();
       await expect(last.locator('.interview__answer')).toBeHidden();
+      await page.getByText('Show interview questions', { exact: true }).click();
       await last.locator('summary').click();
       await expect(last.locator('.interview__answer')).toHaveText(c.interview[4]!.answer);
     });
@@ -98,6 +99,7 @@ export function standardLessonTests(opts: {
     test('fits the screen and has no accessibility violations', async ({ page }) => {
       await expectNoHorizontalOverflow(page);
       await opts.interact?.(page);
+      await page.getByText('Show interview questions', { exact: true }).click();
       await page.getByTestId('interview-item').first().locator('summary').click();
       await expectNoHorizontalOverflow(page);
       await expectNoA11yViolations(page);

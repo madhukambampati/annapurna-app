@@ -1,3 +1,4 @@
+import { LabLaunch } from '../shared/LabLaunch';
 import { useEffect, useReducer, useState } from 'react';
 import { Terminal } from '../../components/Terminal';
 import type { Lab } from '../../data/labs';
@@ -143,6 +144,7 @@ export default function KubernetesLab({ lab }: { lab: Lab }) {
 
         <section className="lab__terminal" aria-labelledby="terminal-heading">
           <h2 id="terminal-heading">Terminal</h2>
+          <LabLaunch labId={lab.id} onRun={(line) => dispatch({ type: 'run', line })} />
           <Terminal
             state={state.term}
             onRun={(line) => dispatch({ type: 'run', line })}

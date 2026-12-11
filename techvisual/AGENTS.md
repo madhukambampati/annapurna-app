@@ -59,9 +59,10 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
   never influence technical content or assessments. Never invent sponsors.
 
 ## Permanent product decisions (owner, 2026-12-07)
-- **Audio narration stays disabled** until its quality is acceptable (D-017).
-  Never re-enable it, autoplay speech, or add paid text-to-speech without the
-  owner's approval.
+- **Narration is optional and off initially.** Keep diagram Read aloud (D-020)
+  and opt-in workshop step narration. Workshops use local device voices, retain
+  written captions, and must never download voice assets or use paid speech APIs.
+  Ignore and clear the retired narration preference.
 - **Visual learning is the core.** Every lesson has an animated diagram with a
   simple view and a technical view (D-019); diagrams must never overlap or draw
   arrows through boxes (`src/lessons/layout.test.ts`).

@@ -54,13 +54,31 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
       <ProgressBar value={count / roadmap.steps.length} label="Roadmap checklist progress" text={`${count} of ${roadmap.steps.length} steps complete`} />
       <p className="small muted">Check off a step when you can meet its finish condition. The checklist is saved in this browser.</p>
       {next && <p className="small"><strong>Up next</strong> {next.title}</p>}
+      <ol className="milestone-map" aria-label="Roadmap milestones" data-testid="milestone-map">
+        {roadmap.steps.map((step, i) => {
+          const status = doneSteps.has(step.id) ? 'done' : next?.id === step.id ? 'current' : 'ahead';
+          return (
+            <li key={step.id}>
+              <button className="btn" type="button" data-state={status} aria-current={status === 'current' ? 'step' : undefined} aria-controls={`milestone-${step.id}`} onClick={() => {
+                const target = document.getElementById(`milestone-${step.id}`);
+                if (!(target instanceof HTMLDetailsElement)) return;
+                target.open = true;
+                target.querySelector('summary')?.focus();
+              }}>
+                <span>{i + 1} · {status === 'done' ? 'Complete' : status === 'current' ? 'Up next' : 'Later'}</span>
+                <strong>{step.title}</strong>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
       <ol className="guided-roadmap__steps">
         {roadmap.steps.map((step, index) => {
           const done = doneSteps.has(step.id);
           const completedFromEarlier = doneByPreviousPath(step.completedByPath);
           return (
             <li key={step.id} className="skill" data-step={step.id}>
-              <details open={startingStep === step.id}>
+              <details id={`milestone-${step.id}`} open={startingStep === step.id}>
                 <summary>
                   Step {index + 1}. {step.title}
                   {done && <span className="badge badge--status-done">Complete</span>}

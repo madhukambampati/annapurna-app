@@ -6,6 +6,7 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import type { LabSim } from './labSim';
 import { LabResetControls } from './LabResetControls';
+import { LabLaunch } from './LabLaunch';
 
 interface State<W> {
   world: W;
@@ -62,6 +63,7 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle }: { lab: Lab; sim:
         </section>
         <section className="lab__terminal" aria-labelledby="terminal-heading">
           <h2 id="terminal-heading">Terminal</h2>
+          <LabLaunch labId={lab.id} onRun={(line) => dispatch({ type: 'run', line })} />
           <Terminal
             state={state.term}
             onRun={(line) => dispatch({ type: 'run', line })}

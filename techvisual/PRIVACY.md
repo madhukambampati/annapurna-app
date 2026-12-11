@@ -43,6 +43,11 @@ fields are dropped, ids must match `^[a-z0-9][a-z0-9-]*$`, counts are bounded.
 
 ## Narration
 
+Workshop captions can be read with an installed local voice after the learner
+starts them. The workshop preference is kept for the page session only.
+The Python workspace interprets a small supported language subset inside the
+browser. Code entered in that workspace is neither uploaded nor saved.
+
 Read aloud is off by default (DECISIONS.md D-020). When a learner turns it on,
 diagram captions are spoken by the browser's built-in speech engine
 (Web Speech API). Depending on the browser and voice, the operating system or

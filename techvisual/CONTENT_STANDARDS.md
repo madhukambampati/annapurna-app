@@ -141,3 +141,14 @@ Also add the lesson's title and summary to `src/i18n/ui/en.json` and `te.json`
 3. Run `npm run lint && npm run typecheck && npm test && npm run test:e2e`.
 4. Owner reviews technical accuracy (English) and language (Telugu), then
    changes `status` to `approved` and updates `lastReviewed`.
+
+## Beginner workshop review
+
+- Start with an everyday situation and the objects the learner can see.
+- Ask a prediction before exposing the result. Let the learner change one
+  input, see the evidence and explain what changed in plain language.
+- Include one safe failure, an actionable repair and a separate validation
+  check. Keep deeper commands and terms available from the same lesson.
+- Verify the full activity by keyboard and at phone width. Ask a new learner
+  to explain the outcome in their own words before claiming the lesson has
+  passed a beginner comprehension review.

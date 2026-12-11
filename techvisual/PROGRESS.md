@@ -4,7 +4,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Inference Engineering specialization on `techvisual/fresher-roadmaps`.
+Beginner visual workshop rollout on `techvisual/fresher-roadmaps`.
+
+## 2026-12-11 Beginner visual learning
+
+- Redesigned ten lessons around See, Predict, Interact, Understand, Practise, Break, Fix and Validate. Find them at the top of Learn. Topics include variables, loops, web requests, APIs, SQL joins, Docker, Kubernetes, CI releases, RAG and inference serving.
+- Added a local Python-subset interpreter that executes short programs and shows active lines, variables, loop iterations, output and errors. It has no host execution, modules or network access.
+- The eight non-code workshops use domain-specific environments and reuse existing simulation functions where available. The original diagrams, exercises, section URLs, quizzes and saved progress remain accessible.
+- The rest of the catalogue now has guided links to lesson-specific diagrams, experiments and failures. Model-based panels show changes between input choices. Long explanations, commands, troubleshooting tables and interviews open on demand. Labs have technology-specific starter actions, and every career roadmap has a clickable milestone map.
+- Workshop narration uses an optional local voice and synchronized captions. Real novice learning outcomes still need observation with first-time learners.
+- Lint and strict type checking passed. All 1,973 unit tests passed across 278 files. The broader desktop and mobile Chromium regression passed 177 of 180 cases with three existing viewport skips, including a route check for all 112 complete lesson structures.
+- The final static build produced 296 pages and a 4.1 MiB offline download. All 44 workshop and narration checks passed on that build in desktop and mobile Chromium.
 
 ## 2026-12-10 Inference Engineering
 
@@ -242,7 +252,8 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
-Review the fresher guides and translations with learners, benchmark optional
-inference on entry-level devices, and have a human review the checkout
-projects, canary rollout, Kubernetes repairs, and newer lessons. Add
-Lighthouse and manual screen-reader checks to the reviewed page types.
+
+Run an observed walkthrough of the first ten workshops with learners who are
+new to coding. Record where they need help, then use those observations to
+prioritise further authored visual workshops across the other lessons.
+Independent technical review and real-device checks remain open.

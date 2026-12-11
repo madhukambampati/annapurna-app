@@ -10,11 +10,21 @@ const cell = (text: TextFn, c: string | number) => (typeof c === 'string' && c.s
 /** Renders any PanelModel: controls, metrics, optional table, status line and events. */
 export function ModelPanel({ model, text, onInteract }: PanelProps & { model: PanelModel }) {
   const [inputs, setInputs] = useState<Inputs>(() => initialInputs(model));
+  const [previous, setPrevious] = useState<Inputs>();
   const set = (id: string, v: Inputs[string]) => {
-    setInputs((x) => ({ ...x, [id]: v }));
+    if (inputs[id] === v) return;
+    setPrevious(inputs);
+    setInputs({ ...inputs, [id]: v });
     onInteract();
   };
   const o = model.evaluate(inputs);
+  const before = previous ? model.evaluate(previous) : undefined;
+  const beforeMetrics = new Map(before?.metrics.map((metric) => [metric.labelKey, cell(text, metric.value)]));
+  const changes = o.metrics.flatMap((metric) => {
+    const start = beforeMetrics.get(metric.labelKey);
+    const end = cell(text, metric.value);
+    return start !== undefined && start !== end ? [{ label: metric.labelKey, start, end }] : [];
+  });
   const t = model.testId;
 
   return (
@@ -85,6 +95,22 @@ export function ModelPanel({ model, text, onInteract }: PanelProps & { model: Pa
         <p className={`status-line status-line--${o.status}`} role="status" data-testid={`${t}-status`} data-status={o.statusKey}>
           {text(o.statusKey, o.vars)}
         </p>
+        {before && (
+          <details className="lesson-deep-dive" data-testid={`${t}-comparison`}>
+            <summary>Compare before and after</summary>
+            {changes.length > 0 ? (
+              <dl className="model-comparison">
+                {changes.map(({ label, start, end }) => (
+                  <div key={label}>
+                    <dt>{text(label)}</dt>
+                    <dd>Before <strong>{start}</strong></dd>
+                    <dd>Now <strong>{end}</strong></dd>
+                  </div>
+                ))}
+              </dl>
+            ) : <p>The displayed measurements stayed the same. Look at the status and events for changes.</p>}
+          </details>
+        )}
         {o.events && (
           <EventLog
             heading={text('model.events')}

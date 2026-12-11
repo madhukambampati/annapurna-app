@@ -61,9 +61,9 @@ function voicesSnapshot(): SpeechSynthesisVoice[] {
 const noVoices: SpeechSynthesisVoice[] = [];
 
 /** The voice for `lang`, or null when narration is not possible here. */
-export function useVoice(lang: string): SpeechSynthesisVoice | null {
+export function useVoice(lang: string, localOnly = false): SpeechSynthesisVoice | null {
   const voices = useSyncExternalStore(subscribeVoices, voicesSnapshot, () => noVoices);
-  return pickVoice(voices, lang);
+  return pickVoice(localOnly ? voices.filter((voice) => voice.localService) : voices, lang);
 }
 
 /** Only one thing speaks at a time across the page; each speaker has an id. */
@@ -73,6 +73,14 @@ const setSpeaker = (id: symbol | null) => {
   currentSpeaker = id;
   listeners.forEach((l) => l());
 };
+
+export function pauseSpeaking(id: symbol) {
+  if (currentSpeaker === id) synth()?.pause();
+}
+
+export function resumeSpeaking(id: symbol) {
+  if (currentSpeaker === id) synth()?.resume();
+}
 
 export function stopSpeaking() {
   synth()?.cancel();
@@ -103,6 +111,7 @@ export function speak(id: symbol, text: string, voice: SpeechSynthesisVoice, onD
     finish();
   };
   setSpeaker(id);
+  if (s.paused) s.resume();
   s.speak(u);
 }
 

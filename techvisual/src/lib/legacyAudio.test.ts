@@ -4,7 +4,7 @@ import { storage, STORAGE_KEYS } from './storage';
 
 const sources = import.meta.glob<string>('../**/*.{ts,tsx}', { eager: true, query: '?raw', import: 'default' });
 
-describe('old narration is gone; Read aloud is the only speech', () => {
+describe('old narration stays disabled and speech is opt-in', () => {
   it('deletes an old preference and cancels speech', () => {
     storage.set(STORAGE_KEYS.narration, JSON.stringify({ on: true }));
     const cancel = vi.fn();
@@ -13,7 +13,7 @@ describe('old narration is gone; Read aloud is the only speech', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('only src/lib/speech.ts talks to speech synthesis, and only the diagram Read aloud uses it', () => {
+  it('only the diagram and workshop opt-in controls may use the speech service', () => {
     const offenders = Object.entries(sources)
       .filter(([p]) => !/(^|\/)(speech|legacyAudio)(\.test)?\.ts$/.test(p))
       .filter(([, src]) => /ListenButton|SpeechSynthesisUtterance|speechSynthesis\.speak/.test(src))
@@ -22,7 +22,7 @@ describe('old narration is gone; Read aloud is the only speech', () => {
       .filter(([p]) => !/(^|\/)speech(\.test)?\.ts$/.test(p))
       .filter(([, src]) => /from '[./]*\/?(lib\/)?speech'/.test(src))
       .map(([p]) => p);
-    expect(importers).toEqual(['../engine/react/useReadAloud.ts']);
+    expect(importers.sort()).toEqual(['../engine/react/useReadAloud.ts', '../lesson-kit/beginner/WorkshopSpeech.tsx']);
     expect(Object.keys(sources).length).toBeGreaterThan(100);
     expect(offenders).toEqual([]);
   });

@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { visit } from '../../platform/progress/model';
-import { useProgressUpdate } from '../../platform/progress/store';
+import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
 
@@ -41,6 +41,8 @@ function LabView({ lab }: { lab: Lab }) {
   const { t } = useI18n();
   const update = useProgressUpdate();
   const Sim = LAB_COMPONENTS[lab.id]!;
+  const completed = useProgress().labs[lab.id]?.tasks ?? [];
+  const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
   const crumbs = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.labs'), path: '/labs' },
@@ -75,6 +77,11 @@ function LabView({ lab }: { lab: Lab }) {
           })}
         </p>
       )}
+      <section className="next-step lab-onramp" aria-labelledby="lab-next-heading">
+        <h2 id="lab-next-heading">{nextTask ? 'Your next lab task' : 'Lab tasks complete'}</h2>
+        {nextTask && <p><strong>{nextTask.title}</strong> {nextTask.detail}</p>}
+        {nextTask && <p className="small">Start with the one-click action to see how the lab responds. Use the task hints if you get stuck.</p>}
+      </section>
       <Suspense fallback={<p>Loading the simulation…</p>}>
         <Sim lab={lab} />
       </Suspense>

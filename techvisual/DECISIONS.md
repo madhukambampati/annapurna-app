@@ -199,3 +199,18 @@ its CDN. Browser-native AI varies by browser and model availability.
 Hosted inference would add per-user cost and would send questions off-device.
 The UI identifies generated explanations and preserves the authored notes
 where available.
+
+## Visual workshops and optional local narration (2026-12-11)
+
+Use the existing lesson, progress, terminal and simulation engines. Ten
+foundation lessons have authored workshops with the sequence See, Predict,
+Interact, Understand, Practise, Break, Fix and Validate. Other lessons use a
+guide into their own existing diagram, experiment, failure and quiz. Keep
+original sections and anchor links. Long explanations, commands and interview
+questions are collapsed until opened.
+
+The Python starter uses a bounded interpreter for the supported subset.
+Never evaluate learner text as host JavaScript or shell commands. Workshop
+narration starts only on learner action, follows the active step, supports
+pause and resume, and uses local device voices when available. Captions work
+without a voice. Diagram narration keeps its existing behaviour.

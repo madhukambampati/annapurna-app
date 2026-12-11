@@ -105,6 +105,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await expect(items).toHaveCount(5);
       const first = items.first();
       await expect(first.locator('.interview__answer')).toBeHidden();
+      await page.getByText('Show interview questions', { exact: true }).click();
       await first.locator('summary').click();
       await expect(first.locator('.interview__answer')).toHaveText(c.interview[0]!.answer);
     });
@@ -114,6 +115,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await page.getByTestId('break-crash-s2').click();
       await breakNext(page);
       await page.getByTestId('exp-slow').check();
+      await page.getByText('Show interview questions', { exact: true }).click();
       await page.getByTestId('interview-item').first().locator('summary').click();
       await expectNoA11yViolations(page);
       await expectNoHorizontalOverflow(page);
@@ -125,6 +127,7 @@ test('progress is saved in localStorage', async ({ page }) => {
   await page.goto(lessonUrl('load-balancing'));
   await page.getByTestId('exp-slow').check();
   await page.getByTestId('break-crash-s1').click();
+  await page.getByText('Show interview questions', { exact: true }).click();
   await page.getByTestId('interview-item').first().locator('summary').click();
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
   await expect

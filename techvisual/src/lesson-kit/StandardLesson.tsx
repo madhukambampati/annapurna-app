@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { DiagramViews } from '../engine/react/DiagramViews';
@@ -20,6 +20,15 @@ import { LessonSection } from './LessonSection';
 import { SimulationNote } from './SimulationNote';
 import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
+import { hasWorkshop } from './beginner/pilots';
+import { LessonGuide } from './beginner/LessonGuide';
+import type { Evidence } from './beginner/CodeWorkspace';
+
+const Workshop = lazy(() => import('./beginner/Workshop').then((module) => ({ default: module.Workshop })));
+
+function DeepDive({ children, label }: { children: ReactNode; label: string }) {
+  return <details className="lesson-deep-dive"><summary>{label}</summary>{children}</details>;
+}
 
 /** Props every lesson's experiment and break-it panels receive. */
 export interface PanelProps {
@@ -67,7 +76,12 @@ const TOC = [
 export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice }: StandardLessonProps) {
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash === '#references') document.getElementById('references')?.scrollIntoView();
+    const id = hash.slice(1);
+    if (!id) return;
+    const section = document.getElementById(id);
+    const disclosure = section?.querySelector<HTMLDetailsElement>(':scope > details') ?? (section instanceof HTMLDetailsElement ? section : undefined);
+    if (disclosure) disclosure.open = true;
+    section?.scrollIntoView();
   }, [hash, lessonId]);
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
@@ -76,8 +90,16 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   const mark = useLessonProgress(lessonId);
   const progress = useProgress();
   const analogyRef = useSeenOnce(useCallback(() => mark('analogy'), [mark]));
-  const explanationRef = useSeenOnce(useCallback(() => mark('explanation'), [mark]));
+  const explanationRef = useSeenOnce<HTMLDivElement>(useCallback(() => mark('explanation'), [mark]));
   const onDiagramDone = useCallback(() => mark('diagram'), [mark]);
+  const pilot = hasWorkshop(lessonId);
+  const recordWorkshopProgress = (event: Evidence) => {
+    if (event === 'see') mark('analogy');
+    if (event === 'understand') mark('explanation');
+    if (event === 'interact') mark('diagram');
+    if (event === 'interact' || event === 'practise') mark('experiment');
+    if (event === 'break' || event === 'fix') mark('breakIt');
+  };
   const ratio = lessonRatio(progress, lessonId);
   const done = Math.round(ratio * SECTION_IDS.length);
   const next = nextLessonFor(lessonId);
@@ -112,15 +134,24 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         </div>
       </PageHeader>
 
-      <nav className="lesson__toc" aria-label={`${content.title}: contents`}>
-        <ol>
-          {TOC.map(([id, key]) => (
-            <li key={id}>
-              <a href={`#${id}`}>{t(key)}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {pilot ? (
+        <Suspense fallback={<p role="status">Loading guided practice…</p>}>
+          <Workshop lessonId={lessonId} onProgress={recordWorkshopProgress} />
+        </Suspense>
+      ) : <LessonGuide content={content} />}
+
+      <details className="lesson-deep-dive lesson-deep-dive--contents">
+        <summary>All lesson sections</summary>
+        <nav className="lesson__toc" aria-label={`${content.title}: contents`}>
+          <ol>
+            {TOC.map(([id, key]) => (
+              <li key={id}>
+                <a href={`#${id}`}>{t(key)}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
 
       <LessonSection id="objectives" heading={t('section.objectives')}>
         <ul className="lesson__points" data-testid="objectives">
@@ -163,14 +194,17 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       <LessonSection
         id="explanation"
         heading={t('section.explanation')}
-        ref={explanationRef}
       >
-        {content.explanation.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-        {content.explanation.points && (
-          <ul className="lesson__points">
-            {content.explanation.points.map((p, i) => <li key={i}>{p}</li>)}
-          </ul>
-        )}
+        <DeepDive label="Open the technical explanation">
+          <div ref={explanationRef}>
+          {content.explanation.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          {content.explanation.points && (
+            <ul className="lesson__points">
+              {content.explanation.points.map((p, i) => <li key={i}>{p}</li>)}
+            </ul>
+          )}
+          </div>
+        </DeepDive>
       </LessonSection>
 
       <LessonSection id="experiment" heading={t('section.experiment')}>
@@ -183,14 +217,16 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="config" heading={t('section.config')}>
-        <p>{content.config.intro}</p>
-        {content.config.examples.map((e, i) => (
-          <div key={i} className="config-example">
-            <h3>{e.title}</h3>
-            <CodeBlock code={e.code} language={e.language} />
-            <p>{e.explanation}</p>
-          </div>
-        ))}
+        <DeepDive label="Show configuration and commands">
+          <p>{content.config.intro}</p>
+          {content.config.examples.map((e, i) => (
+            <div key={i} className="config-example">
+              <h3>{e.title}</h3>
+              <CodeBlock code={e.code} language={e.language} />
+              <p>{e.explanation}</p>
+            </div>
+          ))}
+        </DeepDive>
       </LessonSection>
 
       <LessonSection id="mistakes" heading={t('section.mistakes')}>
@@ -213,28 +249,30 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="troubleshooting" heading={t('section.troubleshooting')}>
-        <div className="table-wrap">
-          <table className="troubleshooting-table" data-testid="troubleshooting">
-            <thead>
-              <tr>
-                <th scope="col">Symptom</th>
-                <th scope="col">Likely cause</th>
-                <th scope="col">How to check</th>
-                <th scope="col">Fix</th>
-              </tr>
-            </thead>
-            <tbody>
-              {content.troubleshooting.map((row, i) => (
-                <tr key={i}>
-                  <th scope="row">{row.symptom}</th>
-                  <td data-label="Likely cause">{row.cause}</td>
-                  <td data-label="How to check">{row.check}</td>
-                  <td data-label="Fix">{row.fix}</td>
+        <DeepDive label="Show symptoms, causes and fixes">
+          <div className="table-wrap">
+            <table className="troubleshooting-table" data-testid="troubleshooting">
+              <thead>
+                <tr>
+                  <th scope="col">Symptom</th>
+                  <th scope="col">Likely cause</th>
+                  <th scope="col">How to check</th>
+                  <th scope="col">Fix</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {content.troubleshooting.map((row, i) => (
+                  <tr key={i}>
+                    <th scope="row">{row.symptom}</th>
+                    <td data-label="Likely cause">{row.cause}</td>
+                    <td data-label="How to check">{row.check}</td>
+                    <td data-label="Fix">{row.fix}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DeepDive>
       </LessonSection>
 
       <LessonSection id="workplace" heading={t('section.workplace')}>
@@ -242,7 +280,9 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="interview" heading={t('section.interview')}>
-        <InterviewPrep items={content.interview} intro={t('interview.intro')} onOpen={() => mark('interview')} />
+        <DeepDive label="Show interview questions">
+          <InterviewPrep items={content.interview} intro={t('interview.intro')} onOpen={() => mark('interview')} />
+        </DeepDive>
       </LessonSection>
 
       <LessonSection id="quiz" heading={t('section.quiz')}>

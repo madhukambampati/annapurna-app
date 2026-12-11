@@ -16,8 +16,8 @@ export function useLessonProgress(lessonId: string): (section: SectionId) => voi
 }
 
 /** Calls `onSeen` once when the element has been scrolled into view. */
-export function useSeenOnce(onSeen: () => void) {
-  const ref = useRef<HTMLElement | null>(null);
+export function useSeenOnce<T extends HTMLElement = HTMLElement>(onSeen: () => void) {
+  const ref = useRef<T | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
