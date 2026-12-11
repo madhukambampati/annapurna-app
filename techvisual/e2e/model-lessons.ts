@@ -1,4 +1,8 @@
 /** Lessons built on the declarative ModelLesson kit; model-lessons.spec.ts tests each one. */
+import * as inference from '../src/lessons/llm-inference-serving/sim';
+import { beginner as inferenceBeginner } from '../src/lessons/llm-inference-serving/beginner';
+import { diagram as inferenceDiagram } from '../src/lessons/llm-inference-serving/diagram';
+import inferenceEn from '../content/llm-inference-serving/en.json' with { type: 'json' };
 import type { DiagramConfig } from '../src/engine/types';
 import type { PanelModel } from '../src/lesson-kit/model';
 import * as linuxFilesystemPaths from '../src/lessons/linux-filesystem-paths/sim';
@@ -505,5 +509,6 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'ml-training-overfitting', content: mlTrainingOverfittingEn, diagram: mlTrainingOverfittingDiagram, beginner: mlTrainingOverfittingBeginner, panels: [mlTrainingOverfitting.EXPERIMENT, mlTrainingOverfitting.BREAK_IT] },
   { id: 'neural-networks-gradient-descent', content: neuralNetworksGradientDescentEn, diagram: neuralNetworksGradientDescentDiagram, beginner: neuralNetworksGradientDescentBeginner, panels: [neuralNetworksGradientDescent.EXPERIMENT, neuralNetworksGradientDescent.BREAK_IT] },
   { id: 'mlops-model-drift', content: mlopsModelDriftEn, diagram: mlopsModelDriftDiagram, beginner: mlopsModelDriftBeginner, panels: [mlopsModelDrift.EXPERIMENT, mlopsModelDrift.BREAK_IT] },
+  { id: 'llm-inference-serving', content: inferenceEn, diagram: inferenceDiagram, beginner: inferenceBeginner, panels: [inference.EXPERIMENT, inference.BREAK_IT] },
   { id: 'llm-production-cost-latency', content: llmProductionCostLatencyEn, diagram: llmProductionCostLatencyDiagram, beginner: llmProductionCostLatencyBeginner, panels: [llmProductionCostLatency.EXPERIMENT, llmProductionCostLatency.BREAK_IT] },
 ];

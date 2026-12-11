@@ -302,6 +302,42 @@ export const LABS: readonly Lab[] = [
     ],
   },
   {
+    id: 'inference-serving',
+    title: 'Inference serving benchmark lab',
+    summary: 'Measure a synthetic model server. Compare serial and continuous batching, recover from insufficient GPU memory and inspect a burst overload.',
+    topic: 'ai',
+    level: 'intermediate',
+    minutes: 35,
+    tags: ['inference engineering', 'model serving', 'benchmark', 'continuous batching', 'quantization', 'gpu memory', 'ttft'],
+    intro: [
+      'You operate a simulated 8B ticket-assistant model on one GPU. Your team wants faster responses and needs to understand what happens when more requests arrive than the server can admit.',
+      'Change settings, run an identical synthetic workload and compare p95 time to first token (TTFT), output tokens per second, memory and rejected requests. The terminal runs a queue and memory model locally. It does not contact an inference server.',
+    ],
+    prerequisites: ['llm-inference-serving'],
+    tasks: [
+      {
+        id: 'baseline', title: 'Measure the serial baseline',
+        detail: 'Run the steady workload with serial scheduling. Save throughput and p95 time to first token as your baseline.',
+        hints: ['Type show config to inspect the starting settings.', 'Run benchmark steady with the default configuration.'],
+      },
+      {
+        id: 'compare', title: 'Compare continuous batching',
+        detail: 'Run the same steady workload with continuous batching and higher output throughput. Keep weights, VRAM and prompt length the same.',
+        hints: ['Change one parameter at a time.', 'Run set scheduler continuous, then benchmark steady.'],
+      },
+      {
+        id: 'recover', title: 'Recover from a model that cannot load',
+        detail: 'Run a BF16 configuration on 16 GiB to reproduce the startup failure. Stay on 16 GiB and benchmark a passing steady run using INT8 weights.',
+        hints: ['Two bytes per BF16 weight already use about 14.9 GiB before runtime overhead.', 'Run set vram 16, benchmark steady, set weights int8, then benchmark steady.'],
+      },
+      {
+        id: 'overload', title: 'Explain a burst rejection',
+        detail: 'Run a burst on a configuration that loads, then inspect rejected requests and distinguish queue saturation from a startup failure.',
+        hints: ['Try long prompts or serial admission to make the queue fill faster.', 'Run set prompt 8192, benchmark burst, then show requests.'],
+      },
+    ],
+  },
+  {
     id: 'ai-evaluation',
     title: 'AI evaluation lab: grade a RAG assistant',
     summary: 'Grade eight answers from a retrieval-augmented support assistant for faithfulness, diagnose retrieval, generation and missing-knowledge failures, and measure a top-k change.',

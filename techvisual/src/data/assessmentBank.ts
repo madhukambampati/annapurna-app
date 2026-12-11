@@ -15,14 +15,14 @@ import type { Assessment } from './assessments';
 export interface BankQuestion extends QuizQuestion {
   topic: string;
   /** Where the material is taught. */
-  source: { title: string; url: string };
+  source: { title: string; url: string; lessonId?: string };
 }
 
 const content = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
 
 const lessonQuestions: BankQuestion[] = LESSONS.flatMap((l) => {
   const c = content[`../../content/${l.id}/en.json`];
-  return (c?.quiz ?? []).map((q) => ({ ...q, id: `lesson-${l.id}-${q.id}`, topic: l.topic, source: { title: l.title, url: lessonPath(l) } }));
+  return (c?.quiz ?? []).map((q) => ({ ...q, id: `lesson-${l.id}-${q.id}`, topic: l.topic, source: { title: l.title, url: lessonPath(l), lessonId: l.id } }));
 });
 
 const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {
@@ -42,7 +42,10 @@ const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {
 
 export const QUESTION_BANK: readonly BankQuestion[] = [...lessonQuestions, ...scenarioQuestions];
 
-export const assessmentPool = (a: Assessment) => QUESTION_BANK.filter((q) => a.topics.length === 0 || a.topics.includes(q.topic));
+export const assessmentPool = (a: Assessment) => QUESTION_BANK.filter((q) => (
+  (a.topics.length === 0 || a.topics.includes(q.topic))
+  && (!a.lessonIds || (q.source.lessonId !== undefined && a.lessonIds.includes(q.source.lessonId)))
+));
 
 /** The questions for one attempt: a seeded random draw, so an attempt is reproducible from its seed. */
 export function drawQuestions(a: Assessment, seed: number): BankQuestion[] {

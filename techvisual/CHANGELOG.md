@@ -4,6 +4,8 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+- Add the Inference Engineering specialization with a four-step roadmap, an animated model-serving lesson, a browser benchmarking lab, a portfolio project with an optional localhost Python starter, and dedicated interview and assessment practice.
+
 - Restore level-two headings in five catalogues so keyboard and assistive-technology navigation follows the page hierarchy (TV-012).
 - Check authentication before order lookup in the API lab, require a graceful Linux signal before forced termination, and validate Terraform images against the simulated inventory (TV-025, TV-030, TV-031).
 - Edit 79 quiz questions to reduce answer-length cues in lessons and assessment draws, and verify that a single missing clue still keeps incident choices locked (TV-001, TV-002).

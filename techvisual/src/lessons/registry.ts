@@ -1244,6 +1244,17 @@ export const LESSONS: readonly LessonEntry[] = [
     prerequisites: ['rag', 'ai-agent-loop'],
     tags: ['llmops', 'llm cost', 'latency', 'prompt caching', 'model routing', 'fallbacks', 'observability', 'prompt versioning'],
   },
+  {
+    id: 'llm-inference-serving',
+    topic: 'ai',
+    slug: 'llm-inference-serving',
+    title: 'LLM inference serving and GPU capacity',
+    summary: 'Trace prefill and decode, tune continuous batching and reason about KV cache memory, latency and throughput.',
+    level: 'intermediate',
+    minutes: 40,
+    prerequisites: ['how-llms-work', 'attention-transformers', 'http-methods-status-codes'],
+    tags: ['inference engineering', 'model serving', 'vllm', 'quantization', 'gpu', 'continuous batching', 'kv cache', 'ttft', 'throughput'],
+  },
 ];
 
 export function findLesson(id: string | undefined): LessonEntry | undefined {

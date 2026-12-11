@@ -724,6 +724,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [OWASP: Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/)
 
+### LLM inference serving and GPU capacity (reviewed 2026-12-10)
+
+- [vLLM OpenAI-compatible server](https://github.com/vllm-project/vllm/blob/main/docs/serving/online_serving/openai_compatible_server.md)
+- [vLLM optimization and tuning](https://github.com/vllm-project/vllm/blob/main/docs/configuration/optimization.md)
+- [vLLM quantization formats](https://github.com/vllm-project/vllm/blob/main/docs/features/quantization/README.md)
+- [vLLM serving metrics](https://github.com/vllm-project/vllm/blob/main/docs/design/metrics.md)
+
 ## Comparisons
 
 ### Containers vs virtual machines

@@ -37,6 +37,62 @@ const STAR = 'Use the STAR structure: Situation, Task, Action, Result. Keep the 
 
 export const INTERVIEW_SETS: readonly InterviewSet[] = [
   {
+    pathId: 'inference-engineering',
+    intro: 'Practise diagnosing slow or overloaded model servers. Explain what you would measure, how you would isolate the cause and what would justify a rollout.',
+    questions: [
+      {
+        id: 'prefill-decode', kind: 'concept', level: 'beginner',
+        question: 'Walk through one streamed request from arrival to the final token. Where does the KV cache fit?',
+        intent: 'Separate gateway, queue, prompt processing and iterative generation.',
+        answer: ['Validate and tokenize the input, queue it, then admit it when budget allows. Prefill processes the prompt and builds its KV state. The server samples and streams tokens as decoding proceeds. Cache space is released when a sequence finishes or is cancelled.'],
+        rubric: ['Separates waiting from prompt compute', 'Explains how earlier keys and values are reused', 'Describes streaming and releasing capacity'],
+        redFlags: ['Says prefill repeats for all prior tokens on every decode step'],
+        followUps: ['What can increase first-token latency while keeping decode speed the same?'],
+        practice: ['lesson:llm-inference-serving'],
+      },
+      {
+        id: 'weight-kv-budget', kind: 'hands-on', level: 'intermediate',
+        question: 'Estimate weight memory for an 8B BF16 model. How could it fail on a free 16 GiB GPU?',
+        intent: 'Check units and separate model weights, runtime overhead and per-request memory.',
+        answer: ['Eight billion times two bytes is about 14.9 GiB of weights. With 2 GiB for overhead it exceeds 16 GiB before adding KV state. A supported weight-only format may reduce weight memory, while context, concurrency and KV precision still determine cache usage.'],
+        rubric: ['Uses bytes per parameter and converts to GiB', 'Accounts for runtime and cache memory', 'Requires checking format and quality after quantization'],
+        redFlags: ['Assumes weight quantization halves every memory allocation'],
+        followUps: ['What changes if every active request doubles its context?'],
+        practice: ['lesson:attention-transformers', 'lab:inference-serving'],
+      },
+      {
+        id: 'latency-regression', kind: 'scenario', level: 'advanced',
+        question: 'Output tokens per second rise after a change, but users say responses start slowly. How would you investigate?',
+        intent: 'Distinguish aggregate output rate from user-facing tail latency.',
+        answer: ['Compare p95 client TTFT, prompt lengths, admission delay and inter-token timings over the same load. Check rejected and cancelled requests alongside successes. Change one setting at a time on the same fixture and revert if user-facing targets remain outside limits.'],
+        rubric: ['Uses p95 TTFT and request outcomes', 'Checks queue and prefill evidence', 'Defines a controlled comparison and rollback condition'],
+        redFlags: ['Reports only aggregate output tokens per second'],
+        followUps: ['When would reducing concurrency help?', 'How would you check for a prompt length shift?'],
+        practice: ['lab:inference-serving', 'lesson:performance-load-testing'],
+      },
+      {
+        id: 'compare-batching', kind: 'hands-on', level: 'intermediate',
+        question: 'Design a fair benchmark to compare serial admission and continuous batching.',
+        intent: 'Ask for a reproducible workload, stable controls and useful reporting.',
+        answer: ['Pin model, precision and runtime, warm up consistently, vary only the setting and reuse the same arrival pattern, prompt fixture and output cap. Record p95 TTFT, total latency, output throughput, memory and rejected requests. Repeat enough runs to identify noisy results.'],
+        rubric: ['Keeps model and fixture constant', 'Measures latency and throughput with a denominator', 'Discloses repeat count and hardware'],
+        redFlags: ['Compares different models and reports a single best run'],
+        followUps: ['How would you label results from a browser simulation?'],
+        practice: ['project:inference-serving-benchmark'],
+      },
+      {
+        id: 'communicate-tradeoff', kind: 'behavioural', level: 'intermediate',
+        question: 'Describe a time you had to communicate a performance improvement that came with a reliability trade-off.',
+        intent: 'Look for clear evidence, ownership and an appropriately limited recommendation.',
+        answer: [STAR, 'Use a TechVisual lab example if you have no work example. Explain the target, the comparison you ran, a failure case and the recommendation you made. Identify synthetic evidence clearly.'],
+        rubric: ['States the goal and personal role', 'Uses specific before-and-after evidence', 'Explains limits and the decision'],
+        redFlags: ['Presents synthetic data as real production traffic'],
+        followUps: ['What evidence would change your recommendation?'],
+        practice: ['project:inference-serving-benchmark'],
+      },
+    ],
+  },
+  {
     pathId: 'qa-automation',
     intro: 'QA automation and SDET interviews mix testing judgement, coding for test frameworks, API testing and debugging flaky tests. Expect at least one live exercise: write a test, review a test, or design a framework.',
     questions: [

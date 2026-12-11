@@ -4,9 +4,15 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Retest follow-up on `techvisual/fresher-roadmaps`. This
-preview branch includes the consolidated TechVisual features from
-`claude/techvisual-master-build-4ulm8o` at `3e9090f`.
+Inference Engineering specialization on `techvisual/fresher-roadmaps`.
+
+## 2026-12-10 Inference Engineering
+
+- Added the four-step checklist and foundations at `/career-paths/inference-engineering`, linked from AI Engineer and Machine Learning Engineer.
+- Published the animated LLM inference serving lesson, the four-task inference benchmark lab, one portfolio project, one interview set and a serving-specific assessment. The catalogue now has 23 careers, 112 lessons and 15 labs.
+- The lesson and lab share a local deterministic model, including a waiting queue, prefill, decode, request outcomes, and peak reserved GPU memory. The simulated 512-token steady fixture completed 12 of 12 requests in each mode. Switching from serial to continuous scheduling changed p95 TTFT from 4,020 to 80 ms and output throughput from 45.0 to 117.1 tokens/s. The long-prompt burst exposed four queue rejections in 20 requests after the separate INT8 startup recovery.
+- Added an optional Python standard-library starter for an existing local Ollama model. Synthetic stream, error and percentile tests passed. Real GPU performance and model quality were outside this simulated benchmark.
+- Lint and type checking passed. All 1,962 unit tests passed across 277 files. The scoped desktop and mobile Chromium run passed 21 checks with one existing desktop-only SEO check skipped on mobile. The static build includes all six new learning URLs and 292 sitemap entries. Each official reference linked from the new lesson returned HTTP 200.
 
 ## 2026-12-09 retest report
 

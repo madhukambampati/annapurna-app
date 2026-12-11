@@ -7,6 +7,8 @@ export interface Assessment {
   /** Career path this assessment supports, if any. */
   pathId?: string;
   topics: string[];
+  /** Restrict a specialised assessment to questions from these published lessons. */
+  lessonIds?: readonly string[];
   /** Questions per attempt (capped by the bank size). */
   count: number;
 }
@@ -16,6 +18,7 @@ export const ASSESSMENTS: readonly Assessment[] = [
   { id: 'devops', title: 'DevOps fundamentals', summary: 'Linux, networking, containers, Kubernetes, CI/CD, Git and infrastructure as code, with incident questions.', pathId: 'devops', topics: ['linux', 'networking', 'docker', 'kubernetes', 'cicd', 'iac', 'git'], count: 20 },
   { id: 'cloud', title: 'Cloud and infrastructure', summary: 'Cloud identity, networking, load balancing, containers, Kubernetes and databases in production.', pathId: 'cloud', topics: ['cloud', 'networking', 'system-design', 'docker', 'kubernetes', 'iac', 'databases'], count: 20 },
   { id: 'ai-engineering', title: 'AI engineering', summary: 'How LLMs work, RAG, agents and the production issues AI systems run into.', pathId: 'ai-engineer', topics: ['ai'], count: 15 },
+  { id: 'inference-engineering', title: 'Inference engineering', summary: 'Prefill, decode, KV cache, GPU capacity, continuous batching and how to interpret a serving benchmark.', pathId: 'inference-engineering', topics: ['ai'], lessonIds: ['llm-inference-serving', 'attention-transformers'], count: 8 },
   { id: 'agentic-ai', title: 'Agentic AI', summary: 'LLMs, agents and tool calling, plus the API and security knowledge that safe agents depend on.', pathId: 'agentic-ai', topics: ['ai', 'apis', 'security'], count: 15 },
   { id: 'backend-data', title: 'Backend, databases and streaming', summary: 'Data structures, databases, Kafka and API behaviour under real-world failure.', pathId: 'backend', topics: ['programming', 'databases', 'kafka', 'apis', 'system-design'], count: 15 },
   { id: "qa-engineer", title: "Software QA fundamentals", summary: "Test design, defect management, APIs and basic SQL for manual and exploratory testers.", pathId: "qa-engineer", topics: ["testing", "apis", "databases"], count: 15 },

@@ -26,6 +26,7 @@ const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: La
   terraform: lazy(() => import('../../sims/terraform/TerraformLab')),
   'incident-response': lazy(() => import('../../sims/incident/IncidentLab')),
   'ui-automation': lazy(() => import('../../sims/ui-tests/UiTestsLab')),
+  'inference-serving': lazy(() => import('../../sims/inference/InferenceLab')),
   'ml-training': lazy(() => import('../../sims/ml/MlLab')),
 };
 

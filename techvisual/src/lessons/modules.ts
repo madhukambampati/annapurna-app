@@ -110,6 +110,7 @@ export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>
   'ml-training-overfitting': lazy(() => import('./ml-training-overfitting/Lesson')),
   'neural-networks-gradient-descent': lazy(() => import('./neural-networks-gradient-descent/Lesson')),
   'mlops-model-drift': lazy(() => import('./mlops-model-drift/Lesson')),
+  'llm-inference-serving': lazy(() => import('./llm-inference-serving/Lesson')),
   'llm-production-cost-latency': lazy(() => import('./llm-production-cost-latency/Lesson')),
   'git-commits-history': lazy(() => import('./git-commits-history/Lesson')),
   'linux-users-permissions': lazy(() => import('./linux-users-permissions/Lesson')),

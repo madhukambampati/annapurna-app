@@ -114,6 +114,7 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'model-context-protocol',
   'ai-guardrails',
   'llm-production-cost-latency',
+  'llm-inference-serving',
   'testing-llm-rag',
   'llm-evaluation',
 ];

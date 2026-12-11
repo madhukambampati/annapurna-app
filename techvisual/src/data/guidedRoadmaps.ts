@@ -33,6 +33,7 @@ const terraformReference = { label: 'Terraform language documentation', href: 'h
 const aiGuide: GuidedRoadmap = {
   start: 'Start with Python and build up to an AI application you can explain, test, and demonstrate. Use the browser labs before installing local tools.',
   preparation: ['lesson:open-a-website'],
+  connections: [{ label: 'Specialise in Inference Engineering', href: '/career-paths/inference-engineering' }],
   steps: [
     {
       id: 'python', title: 'Learn Python and save your first script',
@@ -85,6 +86,49 @@ const aiGuide: GuidedRoadmap = {
       doneWhen: 'Another learner can reproduce your demo and understand one trade-off from your README and evaluation results.',
       resources: ['lab:ai-evaluation', 'lesson:llm-production-cost-latency', 'project:rag-assistant'],
       references: [{ label: 'GitHub guide to READMEs', href: 'https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes' }],
+    },
+  ],
+};
+
+const inferenceGuide: GuidedRoadmap = {
+  start: 'Learn to operate one model-serving endpoint. If Python, HTTP or tokens are new to you, take the linked foundations first. Each required exercise works in your browser.',
+  preparation: ['path:ai-engineer', 'lesson:how-llms-work', 'lesson:linux-services-logs'],
+  connections: [
+    { label: 'AI Engineer foundations', href: '/career-paths/ai-engineer' },
+    { label: 'Machine Learning Engineer roadmap', href: '/career-paths/ml-engineer' },
+  ],
+  steps: [
+    {
+      id: 'serve', title: 'Trace your first model-server request',
+      learn: 'Separate calling an API from running the service. Follow a request through validation, tokenization, queueing, prefill, decode and streaming.',
+      practice: 'Step through both diagram views and write down when a request enters the queue, when its KV cache appears and when you first see output.',
+      doneWhen: 'You can explain which stages affect time to first token and what causes the delay between streamed output tokens.',
+      resources: ['lesson:http-methods-status-codes', 'lesson:llm-inference-serving'],
+      references: [{ label: 'vLLM OpenAI-compatible server', href: 'https://github.com/vllm-project/vllm/blob/main/docs/serving/online_serving/openai_compatible_server.md' }],
+    },
+    {
+      id: 'memory', title: 'Fit a model into a GPU memory budget',
+      learn: 'Learn how model parameters, numerical precision, runtime overhead and the keys and values of active sequences use device memory.',
+      practice: 'Use the lab to reproduce a BF16 startup failure on 16 GiB. Switch to INT8 and verify a successful steady benchmark on the same simulated device.',
+      doneWhen: 'Your calculation distinguishes model weight memory from the context and concurrency that drive KV cache use.',
+      resources: ['lesson:attention-transformers', 'lab:inference-serving'],
+      references: [{ label: 'vLLM quantization formats', href: 'https://github.com/vllm-project/vllm/blob/main/docs/features/quantization/README.md' }],
+    },
+    {
+      id: 'measure', title: 'Compare scheduling and diagnose overload',
+      learn: 'Learn how continuous batching reuses freed slots and how to compare p95 first-token latency, output throughput, and failures.',
+      practice: 'Benchmark serial and continuous scheduling on the same steady fixture. Run a burst and inspect per-request results before recommending a serving limit.',
+      doneWhen: 'You can show which configuration meets your latency and rejection targets for the fixed workload and explain when it fails.',
+      resources: ['lab:inference-serving', 'lesson:performance-load-testing'],
+      references: [{ label: 'vLLM optimization and tuning', href: 'https://github.com/vllm-project/vllm/blob/main/docs/configuration/optimization.md' }],
+    },
+    {
+      id: 'portfolio', title: 'Publish a benchmark and a rollback plan',
+      learn: 'Separate synthetic evidence from measured behaviour. Document the hardware and runtime, workload, model precision, result denominator, and quality limits.',
+      practice: 'Finish the benchmark project. The simulated run is enough. If a model is already installed locally, run the Python starter at two concurrency levels and report those measurements separately.',
+      doneWhen: 'A reviewer can repeat your benchmark from the README and explain what evidence would make you revert a configuration.',
+      resources: ['project:inference-serving-benchmark', 'interview:inference-engineering', 'assessment:inference-engineering'],
+      references: [{ label: 'Ollama streaming generation API', href: 'https://docs.ollama.com/api/generate' }],
     },
   ],
 };
@@ -193,6 +237,7 @@ const cloudGuide: GuidedRoadmap = {
 const guides: Record<string, GuidedRoadmap> = {
   ...otherGuides,
   'ai-engineer': aiGuide,
+  'inference-engineering': inferenceGuide,
   'network-engineer': networkingGuide,
   cloud: cloudGuide,
 };

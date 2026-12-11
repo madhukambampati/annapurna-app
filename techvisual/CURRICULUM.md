@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **111**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **14** published, **0** planned.
+Published lessons: **112**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **15** published, **0** planned.
 
 ## Foundations
 
@@ -229,6 +229,7 @@ Published:
 - [Neural networks and gradient descent](/learn/ai/neural-networks-gradient-descent) — advanced, 30 min
 - [MLOps: deploying models and catching drift](/learn/ai/mlops-model-drift) — advanced, 30 min
 - [Running LLM apps in production: cost, latency and fallbacks](/learn/ai/llm-production-cost-latency) — advanced, 30 min
+- [LLM inference serving and GPU capacity](/learn/ai/llm-inference-serving) — intermediate, 40 min
 
 ## Security
 
@@ -253,6 +254,7 @@ Published:
 - **Kafka lab: lag on sale day** (`/labs/kafka`, Apache Kafka & streaming): 5 tasks.
 - **Database lab: the slow orders page** (`/labs/database`, Databases): 5 tasks.
 - **API testing lab: verify contracts and find bugs** (`/labs/api-testing`, Software testing & QA): 5 tasks.
+- **Inference serving benchmark lab** (`/labs/inference-serving`, AI & Agentic AI): 4 tasks.
 - **AI evaluation lab: grade a RAG assistant** (`/labs/ai-evaluation`, AI & Agentic AI): 5 tasks.
 - **Linux server lab: the full disk** (`/labs/linux-server`, Linux): 5 tasks.
 - **Docker lab: containers that will not cooperate** (`/labs/docker`, Docker & containers): 5 tasks.

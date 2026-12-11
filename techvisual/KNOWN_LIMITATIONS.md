@@ -1,23 +1,23 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-08.
+form. Updated 2026-12-10.
 
 ## Content coverage
-- **111 published lessons; none planned** (QA TV-006). Every lesson in the
+- **112 published lessons; none planned** (QA TV-006). Every lesson in the
   planned curriculum is built, including the beginner on-ramps the round 2
   audit asked for (QA TV-026, TV-027). See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
-- **All 22 career paths have full guidance** (what the job is, a typical week,
+- **All 23 career paths have full guidance** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
   assessment. Every skill on every roadmap now has at least one TechVisual
   lesson or lab. The 15 lessons added last (requirements to LLM production)
   have not yet had a technical review by a person.
-- **14 labs published** (Kubernetes cluster, networking, Kafka, database, API
+- **15 labs published** (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
-  incident response, UI test automation, machine learning). Every career path
+  incident response, UI test automation, machine learning, inference serving). Every career path
   has at least one lab. Their worlds are small, fixed models: for example a
   20,000-row seeded table, six Kafka partitions, eight evaluation cases, four
   Terraform resources, and model scores from fixed formulas. Each lab lists
@@ -29,6 +29,11 @@ form. Updated 2026-12-08.
 - **English only.** Telugu drafts are kept in the repository but not served.
 
 ## Simulation fidelity
+- **Inference engineering** uses a deterministic single-device model. Its fixed
+  scheduler rounds and memory estimates teach how to make a comparison.
+  Real kernel performance, output quality and GPU capacity need measurement on
+  the selected hardware and model. A learner-owned Ollama or vLLM server is
+  optional and runs separately from TechVisual.
 - Terminals accept only the commands each lab or incident implements; no real
   shell, no pipes or redirects. Output is modelled, not captured from real
   clusters, and simplified (for example fewer columns and fixed names).

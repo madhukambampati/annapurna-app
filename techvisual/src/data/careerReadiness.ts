@@ -38,6 +38,10 @@ export const CAREER_READINESS: Readonly<Record<string, CareerReadiness>> = {
     instruction: 'Start with Python. The first milestone teaches the coding basics you will use for ML practice and HTTP model requests.',
     resources: ['lesson:variables-types-memory', 'lesson:control-flow-functions'],
   },
+  'inference-engineering': {
+    instruction: 'Start once you can write a small Python script, inspect an HTTP request and explain how an LLM generates tokens. If those are new, use the AI Engineer foundations first.',
+    resources: ['path:ai-engineer', 'lesson:http-methods-status-codes', 'lesson:how-llms-work'],
+  },
   'agentic-ai': {
     instruction: 'Before adding tools, write a small program that sends a model request, validates JSON, and handles a failed call. Use the AI Engineer Python and model API steps to build that skill.',
     resources: ['path:ai-engineer', 'lesson:structured-output'],

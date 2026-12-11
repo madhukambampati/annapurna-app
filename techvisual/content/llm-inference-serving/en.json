@@ -1,0 +1,172 @@
+{
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-10" },
+  "title": "LLM inference serving and GPU capacity",
+  "metaDescription": "Trace prefill and decode, estimate KV cache and GPU memory, and tune continuous batching against synthetic latency and throughput targets.",
+  "objectives": [
+    "Trace a streamed LLM request through admission, prompt prefill and token-by-token decoding.",
+    "Estimate weight and KV cache memory and explain which part weight quantization changes.",
+    "Use p95 time to first token, output throughput and rejection rates to select a serving configuration."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team runs an 8-billion-parameter model behind its ticket assistant. One request streams quickly. After a feature launch, many users wait seconds for the first word and some receive an overload error.",
+      "You own the inference service. Find out whether the bottleneck is model residency, prompt work, decoding capacity or the waiting queue. Your recommendation needs a benchmark with the same prompt and output lengths before and after the change."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a shared translation desk. A clerk queues new jobs, checks that each fits on the desk and reads the source before replying. Work already read stays on the desk so the translator can consult it while continuing.",
+      "If the desk handles only one job at a time, a short reply can wait behind a long one. With continuous batching, the translator can work a little on several replies and give an empty slot to the next job as soon as one finishes."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "The client sends text or messages to a serving endpoint. The server tokenizes them, validates the context limit and places accepted requests in a queue. A scheduler decides which sequences to admit under a token, memory or concurrency budget.",
+      "Prefill processes the prompt tokens together using causal attention and creates key and value tensors for the prefix. Many real decoder-only runtimes also obtain the first-token logits from the end of prefill. During decode, the model generates subsequent tokens one at a time per sequence and adds their keys and values to the cache. Streaming lets the client display partial results as they arrive.",
+      "Continuous batching adds and removes sequences between scheduling rounds. The GPU processes multiple sequences in one step while preserving the order of tokens within each sequence. Large prompts can still delay short requests. Some runtimes chunk prefill so prompt processing and decode can share the scheduling budget.",
+      "Estimate weight memory as parameter count multiplied by bytes per weight. Eight billion BF16 parameters need about 14.9 GiB before runtime overhead. In the lab, 32 layers × 8 KV heads × 128 values × 2 tensors × 2 bytes gives 128 KiB of BF16 KV cache per token. One sequence with 8,192 cached tokens needs 1 GiB at that shape, before any paging overhead or sharing. Weight-only INT8 or INT4 can free memory while leaving the KV cache precision unchanged.",
+      "Track client time to first token (TTFT), time between output tokens, total latency, request failures and output tokens per second. TTFT includes waiting and prompt work, while output throughput is aggregate production over elapsed time. A p95 TTFT of 800 ms means about 95% of measured successful requests started streaming within 800 ms. Report rejected requests separately so the healthiest-looking percentile cannot hide dropped load."
+    ]
+  },
+  "experiment": { "intro": "Run the same synthetic request mix on a 24 GiB device. Switch from one active sequence to continuous batching. Then change prompt length and see how waiting, first-token latency and throughput change." },
+  "breakIt": { "intro": "Send a burst of long requests to a simulated 16 GiB device. First make the model fit. Then distinguish successful startup from handling the entire burst." },
+  "config": {
+    "intro": "Try the browser lab first. The following commands are optional for a machine with a compatible vLLM installation, suitable hardware and an already downloaded, supported model. The example binds the service to your own machine.",
+    "examples": [
+      {
+        "title": "Serve an already downloaded model with bounded concurrency",
+        "language": "bash",
+        "code": "vllm serve /path/to/local-model --served-model-name inference-demo \\\n  --host 127.0.0.1 --port 8000 --max-model-len 2048 --max-num-seqs 8",
+        "explanation": "Replace the path with your local model directory. The context limit includes prompt and generation, and max-num-seqs bounds sequences processed per scheduling iteration. Inspect available KV blocks and startup errors before sending load. Quantization settings depend on the model format, hardware and runtime version."
+      },
+      {
+        "title": "Read local serving metrics",
+        "language": "bash",
+        "code": "curl --fail http://127.0.0.1:8000/metrics",
+        "explanation": "Use the server metrics to compare running and waiting requests, KV cache use and latency histograms. Measure TTFT independently from the client too, since server metrics omit some client-side and network delay."
+      }
+    ]
+  },
+  "mistakes": [
+    { "mistake": "Claiming the GPU has enough room because the weights fit.", "fix": "Budget runtime overhead and per-sequence KV memory under realistic context lengths and concurrency." },
+    { "mistake": "Comparing throughput with different prompt lengths or hiding failed requests.", "fix": "Hold the fixture, output cap and arrival pattern constant. Record the denominator, percentile and rejected requests." },
+    { "mistake": "Assuming four-bit weights automatically make decode faster or produce equivalent answers.", "fix": "Check kernel support and measure both serving performance and task quality for the exact quantized model." }
+  ],
+  "troubleshooting": [
+    { "symptom": "The server fails before it accepts traffic.", "cause": "Weights and runtime allocations exceed available device memory.", "check": "Compare startup logs and baseline free VRAM with estimated weights and overhead.", "fix": "Use a supported quantized artifact, free memory or select a smaller model. Verify readiness with a real request." },
+    { "symptom": "p95 TTFT grows under sustained load.", "cause": "Requests wait for slots or long prefills occupy scheduling capacity.", "check": "Compare queue depth, prompt token distribution and output-token timing.", "fix": "Evaluate chunked prefill and tune admitted concurrency. Bound context and apply backpressure before the queue grows without limit." },
+    { "symptom": "The server is ready but rejects a burst.", "cause": "The waiting queue fills faster than requests finish.", "check": "Check the rejection reason, admitted context, output length and the arrival rate.", "fix": "Keep the queue bounded. Compare batching and request limits and document the trade-off in a repeatable load test." }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "An inference engineer runs a baseline, changes one serving knob, and compares latency percentiles, throughput, goodput and resource use. Goodput counts successful requests that meet an agreed target per unit time.",
+      "Before promoting a model or kernel, the team checks representative shorter and longer prompts, warms the model, records precision and device configuration, and agrees on rollback triggers for capacity, errors and answer quality."
+    ]
+  },
+  "interview": [
+    { "question": "Why does a longer prompt usually change time to first token?", "answer": "The server has more prompt tokens to tokenize and prefill. Queueing and a cached prefix also change TTFT. Hold arrival rate and cache conditions constant before attributing the difference." },
+    { "question": "How is continuous batching different from one fixed batch?", "answer": "The scheduler can remove finished sequences and admit new work at iteration boundaries instead of waiting for every sequence in the initial batch to finish." },
+    { "question": "What stays in a KV cache?", "answer": "Attention keys and values for earlier tokens, by layer and KV head. Reusing them avoids generating those tensors again. The cache grows with active sequence lengths." },
+    { "question": "A new model serves more tokens per second but more customers abandon it. What would you check?", "answer": "Check p95 TTFT, per-token delay, rejection rates and the prompt mix. Better aggregate throughput can coincide with a worse latency tail or more requests waiting." },
+    { "question": "What evidence would justify a quantized rollout?", "answer": "Show the exact artifact and hardware, memory and latency results at fixed load, evaluated answer quality, and an agreed rollback threshold." }
+  ],
+  "quiz": [
+    { "id": "serving-prefill", "prompt": "Which stage processes prompt tokens to build the initial KV cache?", "options": ["Queue admission", "Prefill", "Token detokenization", "Output stream delivery"], "correct": [1], "explanation": "Prefill processes the input sequence and produces the attention keys and values used during decoding." },
+    { "id": "serving-kv", "prompt": "You change only the model weights from BF16 to INT8. What happens to the BF16 KV cache bytes per token?", "options": ["They halve", "They double on every request", "They stay the same", "They shrink with the waiting queue"], "correct": [2], "explanation": "KV tensors use their own precision and shape. Quantizing weights can free space without changing the KV cost per token." },
+    { "id": "serving-tail", "prompt": "Which metric best captures how long slower successful requests wait before seeing output?", "options": ["Aggregate tokens per second", "Model load duration", "Mean completed request size", "p95 time to first token"], "correct": [3], "explanation": "Client p95 time to first token measures the latency tail until streaming begins. Count failures separately." },
+    { "id": "serving-overload", "prompt": "The model loads but the waiting queue fills. What is a suitable operating response?", "options": ["Bound admission and measure rejections", "Retry every request immediately", "Ignore failed requests in the report", "Increase every context limit at the same time"], "correct": [0], "explanation": "Backpressure prevents unlimited waiting and protects latency. Compare the rejection rate and completed requests against your workload target." },
+    { "id": "serving-comparison", "prompt": "How should you compare two scheduler settings?", "options": ["Warm one setting for longer", "Keep the same request fixture", "Compare different models at different arrival rates", "Report only the fastest completed request"], "correct": [1], "explanation": "Holding prompts, output caps, model, warmup and arrival pattern steady isolates the scheduler as the main change." },
+    { "id": "serving-capacity", "prompt": "Which change reduces KV bytes reserved per request in this lab?", "options": ["Allow more sequences to start together", "Change weight precision only", "Use fewer prompt tokens", "Make the waiting queue longer"], "correct": [2], "explanation": "Each reserved token adds a fixed number of KV bytes in the teaching model. Reducing the context reservation uses less memory." }
+  ],
+  "assignment": {
+    "task": "Produce a one-page recommendation for the ticket assistant's inference settings.",
+    "steps": [
+      "Run the serial and continuous 512-token steady experiments. Record p95 TTFT, aggregate output rate and peak reserved memory.",
+      "Try the 16 GiB BF16 burst and recover with INT8. Record when requests still fail and why successful latency alone is insufficient.",
+      "Describe one real measurement you would need before deployment, such as quality on a fixed evaluation set or device memory consumed by actual kernels."
+    ],
+    "doneWhen": ["Someone else can reproduce your results from the workload, settings and request counts. Your report labels the lab measurements as simulated."]
+  },
+  "summary": [
+    "A serving request may queue, prefill its prompt, decode output tokens and stream them back to the client.",
+    "Weights, runtime workspace and active KV state compete for capacity. Context length and concurrency matter alongside parameter count.",
+    "Compare latency, throughput, failures and quality on a fixed workload before changing production settings."
+  ],
+  "simplifications": [
+    { "simplified": "The lab schedules one prefill chunk and up to four decode sequences per fixed tick, emitting new tokens from the next tick after prefill.", "reality": "Real schedulers, kernels and hardware determine how token work interleaves. The first token may be sampled from prompt prefill logits, and iteration durations vary." },
+    { "simplified": "The model reserves the full prompt and response budget per admitted sequence and estimates packed weight memory.", "reality": "Allocators can page and share blocks, cancel work, preempt sequences and allocate temporary tensors. Quantized weights also have scales, metadata and kernel-specific padding." }
+  ],
+  "references": [
+    { "title": "vLLM OpenAI-compatible server", "url": "https://github.com/vllm-project/vllm/blob/main/docs/serving/online_serving/openai_compatible_server.md" },
+    { "title": "vLLM optimization and tuning", "url": "https://github.com/vllm-project/vllm/blob/main/docs/configuration/optimization.md" },
+    { "title": "vLLM quantization formats", "url": "https://github.com/vllm-project/vllm/blob/main/docs/features/quantization/README.md" },
+    { "title": "vLLM serving metrics", "url": "https://github.com/vllm-project/vllm/blob/main/docs/design/metrics.md" }
+  ],
+  "strings": {
+    "node.client": "Client",
+    "note.client": "Sends a prompt and reads streamed output",
+    "node.queue": "Scheduler",
+    "note.queue": "Waits for an active slot and KV capacity",
+    "node.prefill": "Prefill",
+    "note.prefill": "Processes prompt tokens and initializes KV state",
+    "node.decode": "Decode",
+    "note.decode": "Generates tokens as requests join and leave",
+    "step.submit": "The client submits a prompt and output cap. The server tokenizes it and adds it to the waiting queue after validation.",
+    "why.submit": "Admission limits protect the service when arrivals outpace completed requests. The user's first-token clock has already started.",
+    "packet.submit": "Prompt + output cap",
+    "step.admit": "The scheduler starts the oldest request when it has an active slot and enough estimated KV capacity. Otherwise the request waits.",
+    "why.admit": "A model can load successfully and still lack space for all concurrent requests. Reserved memory grows with context.",
+    "packet.admit": "Admitted request",
+    "step.prefill": "The worker processes the prompt and initializes its attention state. Decode continues from that state without recomputing prior keys and values.",
+    "why.prefill": "Long prompts need more prefill work. The diagram shows phases of the same worker rather than a mandatory transfer between GPUs.",
+    "packet.prefill": "Prompt KV state",
+    "step.stream": "Decode generates and streams tokens. Finished sequences leave the active batch, release their reservation and make room for waiting requests.",
+    "why.stream": "Continuous batching refills open slots between iterations, so aggregate output throughput and one request's latency can move differently.",
+    "packet.stream": "Streamed token",
+    "b.intro": "Follow one translation request through a shared desk. Switch to the technical view to see how those steps map to a model server.",
+    "b.node.client": "Reader",
+    "b.note.client": "Asks for a translation",
+    "b.node.queue": "Waiting list",
+    "b.note.queue": "Keeps track of work and space",
+    "b.node.prefill": "Read the source",
+    "b.note.prefill": "Keep useful notes close at hand",
+    "b.node.decode": "Write the reply",
+    "b.note.decode": "Send it in pieces as it is written",
+    "b.step.submit": "The reader sends a passage to translate. The clerk puts it on the waiting list.",
+    "b.why.submit": "The reader starts waiting as soon as they ask.",
+    "b.step.admit": "The clerk checks for desk space and moves the next passage in when it fits.",
+    "b.why.admit": "Several long assignments can fill the desk even if the translator is ready.",
+    "b.step.prefill": "The translator reads the passage and keeps notes to use while writing.",
+    "b.why.prefill": "A long passage takes longer to read. The notes save rereading work.",
+    "b.step.stream": "The translator sends the reply in pieces. A finished translation opens a slot for the next reader.",
+    "b.why.stream": "More than one reply can move forward while each reader still gets their words in order.",
+    "exp.scheduler": "Scheduling mode",
+    "exp.serial": "Serial, one active sequence",
+    "exp.continuous": "Continuous, up to four",
+    "exp.prompt": "Base prompt length",
+    "exp.prompt.512": "512 tokens",
+    "exp.prompt.2048": "2,048 tokens",
+    "exp.prompt.8192": "8,192 tokens",
+    "exp.status.within": "The completed requests meet the simulated p95 first-token target of 1,000 ms.",
+    "exp.status.slow": "First-token latency exceeds the simulated target. Compare waiting time and prefill workload.",
+    "exp.m.ttft": "p95 time to first token",
+    "exp.m.queue": "p95 queue time",
+    "exp.m.throughput": "Output throughput",
+    "exp.m.peak": "Peak reserved VRAM",
+    "break.weights": "Weight precision",
+    "break.weights.bf16": "BF16",
+    "break.weights.int8": "INT8",
+    "break.weights.int4": "INT4",
+    "break.vram": "Device memory",
+    "break.vram.8": "8 GiB",
+    "break.vram.16": "16 GiB",
+    "break.vram.24": "24 GiB",
+    "break.status.load": "Startup fails. The model and runtime exceed the device budget before KV state is allocated.",
+    "break.status.rejected": "The server loads but rejects some burst requests. Check the reservation and waiting-queue limits.",
+    "break.status.served": "The server loads and completes every request in this synthetic burst.",
+    "break.m.resident": "Weights plus overhead",
+    "break.m.completed": "Completed requests",
+    "break.m.rejected": "Rejected requests",
+    "break.m.peak": "Peak reserved VRAM"
+  }
+}

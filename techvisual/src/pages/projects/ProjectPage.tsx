@@ -57,7 +57,7 @@ function ProjectView({ p }: { p: Project }) {
       {p.starters && (
         <section aria-labelledby="starters-heading">
           <h2 id="starters-heading">Starter files</h2>
-          <p>Download and run these on your own machine. They use synthetic data and need no accounts, servers or credentials; set <code>TECHVISUAL_ORIGIN</code> to the address serving this site for the browser specs.</p>
+          <p>{p.starterIntro ?? <>Download and run these on your own machine. They use synthetic data and need no accounts, servers or credentials. For the browser specs, set <code>TECHVISUAL_ORIGIN</code> to the address serving this site.</>}</p>
           <ul className="link-list" data-testid="starters">
             {p.starters.map((f) => (
               <li key={f.file}>

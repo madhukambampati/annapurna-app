@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/careers.ts` or `src/data/skills.ts`.
 
-22 career paths. **22** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
+23 career paths. **23** have full guidance, roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
 
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|
@@ -11,6 +11,7 @@
 | [DevOps Engineer](/career-paths/devops) | Full | 17 | 6 |
 | [Cloud Engineer](/career-paths/cloud) | Full | 16 | 6 |
 | [AI Engineer](/career-paths/ai-engineer) | Full | 15 | 6 |
+| [Inference Engineering](/career-paths/inference-engineering) | Full | 9 | 5 |
 | [Agentic AI Engineer](/career-paths/agentic-ai) | Full | 13 | 6 |
 | [AI Quality Engineer](/career-paths/ai-quality) | Full | 9 | 5 |
 | [Platform Engineer](/career-paths/platform) | Full | 11 | 5 |
@@ -78,6 +79,16 @@ Build applications on large language models: prompting, RAG, tool calling, evalu
 - **Intermediate:** Retrieval-augmented generation, AI agents and tool calling, Backend services, Testing fundamentals
 - **Advanced:** Evaluating AI systems, AI security and guardrails, Production AI engineering, Observability
 - **Tools:** Python or TypeScript, An LLM provider SDK or local models (Ollama, llama.cpp), Vector databases (pgvector, Qdrant, Chroma), Embedding models, Evaluation frameworks, Model Context Protocol (MCP), Docker
+
+## Inference Engineering
+
+Serve LLMs and measure how batching, quantization and GPU memory affect latency, throughput and reliability.
+
+- **Foundations:** Programming fundamentals, HTTP APIs, Linux command line
+- **Beginner:** How LLMs work, Containers and Docker
+- **Intermediate:** Model serving and GPU memory, Performance testing
+- **Advanced:** Inference benchmarks and overload, Observability
+- **Tools:** Python, Ollama (optional local runtime), vLLM (optional compatible hardware), Prometheus-style metrics, Docker
 
 ## Agentic AI Engineer
 

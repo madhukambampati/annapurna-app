@@ -37,9 +37,43 @@ export interface Project {
   workbench?: 'checkout-contract' | 'checkout-browser' | 'release-evidence';
   /** Starter files under /starters/ the learner can download and run locally. */
   starters?: { file: string; label: string }[];
+  starterIntro?: string;
 }
 
 export const PROJECTS: readonly Project[] = [
+  {
+    id: 'inference-serving-benchmark',
+    title: 'Inference serving benchmark and capacity report',
+    summary: 'Compare model-serving settings, explain a capacity failure and publish a reproducible latency and throughput report.',
+    level: 'intermediate', paths: ['inference-engineering', 'ai-engineer', 'ml-engineer'], topic: 'ai', hours: '3–5 hours',
+    tags: ['inference engineering', 'vllm', 'ollama', 'benchmark', 'gpu memory', 'latency', 'throughput'],
+    brief: [
+      'A ticket assistant gets slower when several users submit long requests together. Recommend a serving configuration with evidence. Trace the path from API client to scheduler to model worker and streaming response.',
+      'Complete the project entirely in the browser with the synthetic lab. If you already have a local model running, collect real measurements with the optional Python starter and keep the two sets of results separate.',
+    ],
+    requirements: [
+      'A fixed workload and output cap, a serial baseline and a batching comparison with the other knobs unchanged.',
+      'p95 time to first token, completed and rejected requests, output tokens per second, and the lab’s peak reserved device memory.',
+      'Separate simulated data and optional measured data. State sample size, warmup policy, model precision, hardware and any unavailable metrics.',
+      'A rollback threshold and a quality check. Use synthetic inputs and keep any optional runtime and credentials off the public internet.',
+    ],
+    steps: [
+      { id: 'setup', text: 'Draw Client → queue and scheduler → model worker → streamed response. Use the serving lesson diagram and mark where you would measure first-token latency and failures.' },
+      { id: 'baseline', text: 'Run benchmark steady with the lab defaults. Record its 12-request fixture, configuration, p95 latency, output rate, and reserved memory.' },
+      { id: 'compare', text: 'Set the scheduler to continuous and rerun the exact steady fixture. Compute the throughput difference and report whether both settings meet the 1,000 ms first-token target.' },
+      { id: 'failure', text: 'Reproduce the 16 GiB BF16 startup failure and recover with INT8. Run a long-prompt burst, inspect the rejected requests and explain how admission limits change the result.' },
+      { id: 'report', text: 'Write a README with reproduction commands and a results table. Recommend one configuration, cite a limitation, and state a threshold that would trigger rollback.' },
+    ],
+    starters: [{ file: 'inference-benchmark.py', label: 'Download the optional localhost Python benchmark' }],
+    starterIntro: 'Optional real measurements use Python 3 and a model you already have in Ollama on 127.0.0.1. Run python inference-benchmark.py --model YOUR_LOCAL_TAG --concurrency 1, then repeat with --concurrency 4. Replace YOUR_LOCAL_TAG with a tag shown by ollama list. The script makes bounded calls to localhost and requests no downloads.',
+    stretch: [
+      'If your hardware supports vLLM, use the local serving configuration in the lesson. Compare repeated runs, document the model and GPU, and check whether a throughput gain changes tail latency.',
+      'Run a short task-quality evaluation for two model artifacts. State the pass criteria and include failures alongside performance results.',
+    ],
+    showcase: ['A diagram with the timing points marked', 'The baseline, comparison and failure results with reproduction steps', 'A one-paragraph recommendation that separates lab estimates from measured results'],
+    tools: ['TechVisual browser lab', 'Python 3 standard library (optional)', 'Ollama or vLLM on your own hardware (optional)'],
+    practice: ['lesson:llm-inference-serving', 'lab:inference-serving', 'interview:inference-engineering'],
+  },
   {
     id: 'api-test-framework',
     title: 'API test automation framework',

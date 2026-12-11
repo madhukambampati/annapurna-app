@@ -87,6 +87,7 @@ export const otherGuides: Record<string, GuidedRoadmap> = {
     ],
   },
   'ml-engineer': {
+    connections: [{ label: 'Specialise in Inference Engineering', href: '/career-paths/inference-engineering' }],
     start: 'Train a small model and track what changes between data, evaluation, and what people see after deployment.',
     steps: [
       step('data', 'Prepare data with Python and SQL', 'Learn lists, functions, queries, missing values, and data leakage.', 'Build a small cleaned dataset and document what each input column represents.', 'You can reproduce the dataset and identify anything that leaks the label.', 'lesson:control-flow-functions', 'lesson:sql-tables-joins', 'lesson:data-quality-lineage'),

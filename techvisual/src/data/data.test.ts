@@ -24,10 +24,9 @@ describe('skill graph and career paths', () => {
     }
   });
 
-  it('there are 22 career paths with unique ids, known skills and valid related paths', () => {
-    expect(CAREER_PATHS).toHaveLength(22);
+  it('career paths have unique ids, known skills and valid related paths', () => {
     const ids = new Set(CAREER_PATHS.map((p) => p.id));
-    expect(ids.size).toBe(22);
+    expect(ids.size).toBe(CAREER_PATHS.length);
     for (const p of CAREER_PATHS) {
       for (const s of pathSkills(p)) expect(SKILLS.some((k) => k.id === s), `${p.id}: ${s}`).toBe(true);
       expect(new Set(pathSkills(p)).size, `${p.id} duplicate skills`).toBe(pathSkills(p).length);

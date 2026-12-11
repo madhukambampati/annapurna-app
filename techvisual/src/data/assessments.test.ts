@@ -62,6 +62,13 @@ describe('assessment question bank', () => {
     for (const rate of rates.positions) expect(rate).toBeCloseTo(0.25, 1);
   });
 
+  it('inference engineering draws questions only from its serving and attention lessons', () => {
+    const inference = ASSESSMENTS.find((a) => a.id === 'inference-engineering')!;
+    const questions = assessmentPool(inference);
+    expect(new Set(questions.map((q) => q.source.lessonId))).toEqual(new Set(['llm-inference-serving', 'attention-transformers']));
+    expect(drawQuestions(inference, 1)).toHaveLength(8);
+  });
+
   it('draws are reproducible from the seed and differ between seeds', () => {
     const a = ASSESSMENTS.find((x) => x.id === 'devops')!;
     expect(drawQuestions(a, 42).map((q) => q.id)).toEqual(drawQuestions(a, 42).map((q) => q.id));

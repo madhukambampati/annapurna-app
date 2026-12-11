@@ -2,10 +2,11 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/projects.ts`.
 
-13 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
+14 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
 
 | Project | Level | Effort | Paths |
 |---|---|---|---|
+| [Inference serving benchmark and capacity report](/projects/inference-serving-benchmark) | intermediate | 3–5 hours | inference-engineering, ai-engineer, ml-engineer |
 | [API test automation framework](/projects/api-test-framework) | intermediate | 15–25 hours | qa-automation, qa-engineer |
 | [Stable end-to-end UI test suite](/projects/ui-e2e-suite) | intermediate | 15–20 hours | qa-automation |
 | [Containerised app with a full CI/CD pipeline](/projects/cicd-container-pipeline) | intermediate | 15–25 hours | devops, platform |
@@ -19,6 +20,17 @@
 | [Checkout API contract tests (runnable)](/projects/checkout-api-contract) | beginner | 1–2 hours | qa-automation, qa-engineer |
 | [Checkout browser automation with Playwright (runnable)](/projects/checkout-browser-automation) | intermediate | 2–4 hours | qa-automation, qa-engineer |
 | [Checkout release evidence report](/projects/checkout-release-evidence) | intermediate | 1–2 hours | qa-automation, qa-engineer |
+
+## Inference serving benchmark and capacity report
+
+Compare model-serving settings, explain a capacity failure and publish a reproducible latency and throughput report.
+
+Requirements:
+
+- A fixed workload and output cap, a serial baseline and a batching comparison with the other knobs unchanged.
+- p95 time to first token, completed and rejected requests, output tokens per second, and the lab’s peak reserved device memory.
+- Separate simulated data and optional measured data. State sample size, warmup policy, model precision, hardware and any unavailable metrics.
+- A rollback threshold and a quality check. Use synthetic inputs and keep any optional runtime and credentials off the public internet.
 
 ## API test automation framework
 
