@@ -6,6 +6,9 @@ interface CareerReadiness {
 }
 
 export const CAREER_READINESS: Readonly<Record<string, CareerReadiness>> = {
+  'etl-testing': { instruction: 'Begin with rows and keys, then compare the same order before and after a conversion.', resources: ['lesson:sql-tables-joins'] },
+  aws: { instruction: 'Trace a request to a server and distinguish object storage from a virtual disk before choosing AWS permissions.', resources: ['lesson:open-a-website', 'lesson:cloud-storage-types'] },
+  azure: { instruction: 'Learn what an identity proves and which permissions a signed-in app still needs before using Azure roles.', resources: ['lesson:authn-vs-authz'] },
   'qa-engineer': {
     instruction: 'This is the starting path for new testers. Begin with manual cases and bug reports, then add the technical skills you need for each check.',
     resources: ['lesson:requirements-acceptance-criteria'],

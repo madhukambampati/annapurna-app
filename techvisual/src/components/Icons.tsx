@@ -25,7 +25,7 @@ const roles: Record<string, keyof typeof shapes> = {
   'qa-engineer': 'test', 'qa-automation': 'code', devops: 'devops', cloud: 'cloud', 'ai-engineer': 'ai',
   'agentic-ai': 'agent', 'network-engineer': 'network', 'ai-quality': 'test', 'data-engineer': 'data',
   'data-analyst': 'data', 'database-engineer': 'data', 'ml-engineer': 'ai', 'inference-engineering': 'ai',
-  'solutions-architect': 'network', sre: 'devops', security: 'test', platform: 'grid',
+  aws: 'cloud', azure: 'cloud', 'etl-testing': 'data', 'solutions-architect': 'network', sre: 'devops', security: 'test', platform: 'grid',
 };
 
 export function CareerIcon({ id }: { id: string }) {

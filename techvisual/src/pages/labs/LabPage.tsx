@@ -14,6 +14,8 @@ import NotFoundPage from '../NotFoundPage';
 
 const NextStudy = lazy(() => import('../../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 
+const GuidedLab = lazy(() => import('../../sims/guided/GuidedLab'));
+
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
   'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
   networking: lazy(() => import('../../sims/networking/NetworkingLab')),
@@ -35,14 +37,14 @@ const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: La
 export default function LabPage() {
   const { labId } = useParams();
   const lab = findLab(labId);
-  if (!lab || !LAB_COMPONENTS[lab.id]) return <NotFoundPage />;
+  if (!lab || (!lab.guide && !LAB_COMPONENTS[lab.id])) return <NotFoundPage />;
   return <LabView key={lab.id} lab={lab} />;
 }
 
 function LabView({ lab }: { lab: Lab }) {
   const { t } = useI18n();
   const update = useProgressUpdate();
-  const Sim = LAB_COMPONENTS[lab.id]!;
+  const Sim = lab.guide ? GuidedLab : LAB_COMPONENTS[lab.id]!;
   const progress = useProgress();
   const completed = progress.labs[lab.id]?.tasks ?? [];
   const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
@@ -83,7 +85,7 @@ function LabView({ lab }: { lab: Lab }) {
       <section className="next-step lab-onramp" aria-labelledby="lab-next-heading">
         <h2 id="lab-next-heading">{nextTask ? 'Your next lab task' : 'Lab tasks complete'}</h2>
         {nextTask && <p><strong>{nextTask.title}</strong> {nextTask.detail}</p>}
-        {nextTask && <p className="small">Start with the one-click action to see how the lab responds. Use the task hints if you get stuck.</p>}
+        {nextTask && !lab.guide && <p className="small">Start with the one-click action to see how the lab responds. Use the task hints if you get stuck.</p>}
       </section>
       <Suspense fallback={<p>Loading the simulation…</p>}>
         <Sim lab={lab} />

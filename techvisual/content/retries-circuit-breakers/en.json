@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Retries, idempotency and circuit breakers",
   "metaDescription": "Retry a payment API safely: backoff, idempotency keys against double charges, timeouts, and circuit breakers that stop one slow service taking everything down.",
@@ -29,7 +29,8 @@
       "Retry only failures that may succeed later: timeouts, connection errors, 429 Too Many Requests and 503 Service Unavailable. Never retry 400 Bad Request or 401 Unauthorized, because the same request will fail the same way. Limit the number of attempts.",
       "Wait between attempts with exponential backoff (for example 100 ms, 200 ms, 400 ms) plus random jitter, so thousands of clients do not retry at the same instant. Without backoff, retries during an outage multiply the load and make recovery slower: a retry storm.",
       "A request is idempotent if repeating it has the same effect as doing it once. GET, PUT and DELETE are meant to be; POST usually is not. For non-idempotent operations such as payments, the client sends a unique Idempotency-Key header; the server stores the key with the result and returns the stored result for any repeat, instead of charging again.",
-      "Every remote call needs a timeout. A circuit breaker counts failures to a dependency. After too many it opens: calls fail immediately without waiting, and the caller can use a fallback (a cached value, 'try again later', a queue). After a pause it lets a trial request through (half-open), and closes again if it succeeds."
+      "Every remote call needs a timeout. A circuit breaker counts failures to a dependency. After too many it opens: calls fail immediately without waiting, and the caller can use a fallback (a cached value, 'try again later', a queue). After a pause it lets a trial request through (half-open), and closes again if it succeeds.",
+      "A service boundary gives one team responsibility for a business operation and its data. Let ordering save an order and an outbox event together. A separate process delivers the event to shipping. If delivery repeats, shipping can record the unique event ID and create the parcel in one transaction to prevent duplicate dispatch."
     ],
     "points": [
       "Retry transient failures only, with a limit, backoff and jitter.",
@@ -256,7 +257,8 @@
     {
       "title": "MDN: HTTP 429 Too Many Requests",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"
-    }
+    },
+    {"title": "Microsoft microservice boundaries", "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries"}
   ],
   "strings": {
     "node.shop": "shop service",

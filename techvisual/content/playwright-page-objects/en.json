@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Playwright and the Page Object Model",
   "metaDescription": "Choose Playwright locators that survive UI changes, see how auto-waiting replaces sleeps, and keep a growing suite maintainable with page objects.",
@@ -29,7 +29,8 @@
       "Playwright locators describe how to find an element when it is needed. getByRole('button', { name: 'Add to cart' }) finds it by its accessible role and name, as a screen reader would. getByLabel, getByPlaceholder and getByText follow user-visible text, and getByTestId uses a data-testid attribute agreed with developers. CSS and XPath paths that depend on nesting and classes break when the markup is restyled.",
       "Locators are strict: if one matches more than one element when you act on it, Playwright throws a strict-mode violation instead of guessing. Fix it by scoping, for example page.getByRole('region', { name: 'Product' }).getByRole('button', { name: 'Add to cart' }), not by taking the first match.",
       "Actions auto-wait: before clicking, Playwright waits until the element is attached, visible, stable, enabled and receives events. Web-first assertions such as await expect(locator).toHaveText('Paid') retry until they pass or time out. That replaces fixed waits like waitForTimeout(3000), which make tests slow when the app is fast and flaky when it is slow.",
-      "The Page Object Model puts a page's locators and actions in a class: LoginPage has email, password and signIn(), and a method login(user, password). Tests call these methods and keep their assertions about business outcomes. When the login form changes, you edit one class, not every test. Playwright fixtures can create page objects for each test."
+      "The Page Object Model puts a page's locators and actions in a class: LoginPage has email, password and signIn(), and a method login(user, password). Tests call these methods and keep their assertions about business outcomes. When the login form changes, you edit one class, not every test. Playwright fixtures can create page objects for each test.",
+      "A parallel run uses multiple workers. Separate browser contexts do not isolate a shared customer record on the server. Give each test its own cart, name output files by worker and test, and compare the observed totals and reports with a serial run before accepting the speed-up."
     ],
     "points": [
       "Prefer getByRole, getByLabel and getByTestId over CSS and XPath paths.",
@@ -254,7 +255,8 @@
     {
       "title": "Playwright docs: Best practices",
       "url": "https://playwright.dev/docs/best-practices"
-    }
+    },
+    {"title": "Playwright parallelism", "url": "https://playwright.dev/docs/test-parallel"}
   ],
   "strings": {
     "node.spec": "Test (spec)",

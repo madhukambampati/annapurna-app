@@ -145,7 +145,7 @@ function careerPages(): SitePage[] {
         return { href: resource.url, text: resource.title };
       })) : '';
       const steps = guide ? h.h2('Step-by-step roadmap') + h.p(guide.start)
-        + `<ol>${guide.steps.map((step) => `<li><strong>${e(step.title)}</strong>${h.ps([step.learn, step.practice, step.doneWhen])}</li>`).join('')}</ol>`
+        + `<ol>${guide.steps.map((step) => `<li><strong>${e(step.title)}</strong>${h.ps([step.learn, step.practice, step.doneWhen])}${h.links(step.resources.map(key => { const item = findDoc(key)!; return { href: item.url, text: item.title }; }))}</li>`).join('')}</ol>`
         : '';
       return {
         head: {
@@ -155,7 +155,7 @@ function careerPages(): SitePage[] {
           breadcrumbs: crumbs,
           noindex: !p.focus,
         },
-        noscript: wrap(crumbs, h.h1(p.title) + before + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Tools') + h.ul(p.tools)),
+        noscript: wrap(crumbs, h.h1(p.title) + before + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Industry examples · some require external training') + h.ul(p.tools)),
       };
     }),
   ];

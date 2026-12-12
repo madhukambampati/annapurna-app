@@ -4,7 +4,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Beginner navigation, interface handoff and preview validation on `techvisual/fresher-roadmaps`.
+Career coverage fixes and Cloudflare preview validation on `techvisual/fresher-roadmaps`.
+
+## 2026-12-12 All-courses audit
+
+- The report tested `5f197be`. Its 187 covered, 53 partial and 12 missing skill placements were reviewer judgements on that build. No automatic pass or reclassification is claimed.
+- Kept all 112 lesson routes, the 15 previous labs, projects, existing career checklist IDs, section credit and local progress format. Expanded 20 lesson explanations, with references and assignment links. No new registration, backend, model, analytics, payment or storage key.
+- Replaced teaching and readiness claims with counts of linked material and completed activities. Tool names are now industry examples. Curated milestone links and tests require directly related practice or a lesson in the expanded study sequence for each of 271 skill placements across 26 paths.
+- Added 22 labs with 52 task checks, sources, reset controls and transfer questions. The three largest gaps have dedicated responsive form, REST persistence and grouped sales exercises. The other 16 shared gaps have guided simulations from request tracing to a numerical training loop. See CURRICULUM.md for the full list.
+- ETL Testing, AWS and Azure each have a three-step introductory route, a dedicated lab, a five-question assessment and interview practice. Provider-specific scope is limited to private object access. No accounts or live infrastructure are involved.
+- Local validation passed a clean locked install, ESLint, TypeScript, 2,086 tests in 281 files and a preview build with 327 prerendered pages, 323 indexable. All 22 lab references returned HTTP 200. The full link checker with the environment proxy reported 374 accessible, zero confirmed missing and five unverified older references. All 779 output files were checked for the deployment credentials, with no matches. No analytics beacon script in the HTML.
+- The initial Chromium run found inaccurate dropdown locators in three new tests. Switching to accessible combobox names yielded 14 passes on desktop and at 375px. Expanded the suite to cover the other 15 labs. The remaining release checks are the wider browser run and deployed preview verification.
+- Known limitations include the existing Vite chunk size warning, bounded exercises and pending independent learner and content reviews. Next task is to retest the revised paths against the audit rubric and verify the five external references that blocked automated requests.
 
 ## 2026-12-11 Guided learning and interface handoff
 

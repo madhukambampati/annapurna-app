@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Linux services and system logs",
   "metaDescription": "How systemd starts, restarts and enables services, what Restart= and the start limit do, and how to find the right error fast with journalctl.",
@@ -29,7 +29,10 @@
       "systemd is the first process on most Linux systems (PID 1). It starts everything else and manages units; a service unit is a file such as /etc/systemd/system/app.service that says what command to run (ExecStart), as which user, and what to do when it stops. systemctl start, stop and restart act now; systemctl enable makes the service start at every boot. systemctl status app shows whether it is active (running), inactive (dead) or failed, its main PID, recent log lines and the last exit code.",
       "Restart= decides what happens when the process exits. no never restarts; on-failure restarts after a non-zero exit, a signal or a timeout; always restarts even after a clean exit, which suits servers but turns a one-off job into an endless loop. To stop a broken service from restarting forever, systemd limits starts: by default more than 5 starts within 10 seconds gives \"start request repeated too quickly\" and the unit stays failed until you fix it and run systemctl reset-failed or restart it.",
       "Anything a service writes to stdout or stderr goes to the journal, with the unit name, time, PID and priority attached. journalctl alone shows everything, which on a busy server is tens of thousands of lines. Narrow it: -u app for one unit, --since \"10 min ago\" or --since today for a time window, -p err for errors and worse, -b for this boot or -b -1 for the previous one, -f to follow new lines, and -n 50 for the last 50.",
-      "By default on some distributions the journal is volatile: it lives in memory under /run/log/journal and is lost at reboot, which is exactly when you most want to know what happened. Create /var/log/journal (or set Storage=persistent in journald.conf) to keep it on disk, and set a size limit. Many teams also ship logs to a central system so they survive the server entirely."
+      "By default on some distributions the journal is volatile: it lives in memory under /run/log/journal and is lost at reboot, which is exactly when you most want to know what happened. Create /var/log/journal (or set Storage=persistent in journald.conf) to keep it on disk, and set a size limit. Many teams also ship logs to a central system so they survive the server entirely.",
+      "Start an observability dashboard with request rate, error share and latency. A metric summarises many events. A trace follows one request. Each timed operation is a span. Match the trace ID to a log entry to inspect what happened during a slow request.",
+      "If successes take longer, inspect the latency distribution even when the error count is flat. Prometheus can calculate rates from counters. Grafana can display the measurements. Compare equivalent windows after a fix and check both errors and delay.",
+      "On call, record when customers were affected, what changed and how recovery was measured. A blameless postmortem explains how the release process allowed the failure. A rollback limits immediate impact. Assign someone to add the missing readiness gate and schedule a drill to verify that it blocks an unhealthy release."
     ]
   },
   "experiment": {
@@ -239,7 +242,9 @@
     {
       "title": "journald.conf(5): Storage=",
       "url": "https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html"
-    }
+    },
+    {"title": "Prometheus query basics", "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"},
+    {"title": "Google SRE postmortem culture", "url": "https://sre.google/sre-book/postmortem-culture/"}
   ],
   "strings": {
     "node.you": "You (shell)",

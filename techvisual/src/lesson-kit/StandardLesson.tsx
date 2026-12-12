@@ -329,6 +329,8 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
+        {LABS.filter(lab => lab.guide && lab.prerequisites.includes(lessonId)).map(lab =>
+          <p key={lab.id}>Guided practice · <Link to={labPath(lab.id)}>{lab.title}</Link></p>)}
         <p>{content.assignment.task}</p>
         <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>
         <ol>

@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **112**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **15** published, **0** planned.
+Published lessons: **112**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **37** published, **0** planned.
 
 ## Foundations
 
@@ -264,3 +264,25 @@ Published:
 - **Incident response lab: checkout errors after a deploy** (`/labs/incident-response`, CI/CD & DevOps): 5 tasks.
 - **UI test automation lab: flaky, brittle and inaccessible** (`/labs/ui-automation`, Software testing & QA): 4 tasks.
 - **Machine learning lab: train, check and monitor a churn model** (`/labs/ml-training`, AI & Agentic AI): 5 tasks.
+- **Build a checkout with HTML, CSS and JavaScript** (`/labs/responsive-checkout`, Programming foundations): 3 tasks. [MDN web forms](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms)
+- **Build a REST order service** (`/labs/rest-orders`, APIs & microservices): 4 tasks. [MDN HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- **Clean sales data and build a chart with SQL** (`/labs/sales-analysis`, Data engineering): 3 tasks. [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
+- **Build an observability dashboard** (`/labs/request-dashboard`, CI/CD & DevOps): 3 tasks. [Prometheus query basics](https://prometheus.io/docs/prometheus/latest/querying/basics/)
+- **Plan tests through the SDLC and STLC** (`/labs/test-pyramid`, Software testing & QA): 2 tasks. [ISTQB Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level)
+- **Review IAM access after single sign-on** (`/labs/role-review`, Cybersecurity): 2 tasks. [Microsoft Zero Trust](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
+- **Connect a private cloud subnet by VPN** (`/labs/private-network`, Cloud computing): 2 tasks. [AWS Site-to-Site VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html)
+- **Go on call and write a blameless postmortem** (`/labs/blameless-review`, CI/CD & DevOps): 2 tasks. [Google SRE postmortem culture](https://sre.google/sre-book/postmortem-culture/)
+- **Elicit a refund rule and map the process** (`/labs/map-refunds`, Software testing & QA): 2 tasks. [UK service manual on user stories](https://www.gov.uk/service-manual/agile-delivery/writing-user-stories)
+- **Enforce roles on an invoice API** (`/labs/api-roles`, APIs & microservices): 2 tasks. [OAuth access token scope](https://www.rfc-editor.org/rfc/rfc6749#section-3.3)
+- **Separate orders and shipping** (`/labs/service-boundaries`, APIs & microservices): 2 tasks. [Microsoft microservice boundaries](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries)
+- **Choose a managed database and rehearse recovery** (`/labs/managed-recovery`, Cloud computing): 2 tasks. [AWS RDS availability](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)
+- **Run independent tests in parallel** (`/labs/parallel-runs`, Software testing & QA): 2 tasks. [Playwright parallelism](https://playwright.dev/docs/test-parallel)
+- **Recover an order detail route** (`/labs/detail-route`, Programming foundations): 2 tasks. [React Router routing](https://reactrouter.com/start/declarative/routing)
+- **Preserve a draft and prepare a mobile release** (`/labs/mobile-release`, Programming foundations): 2 tasks. [Android app publishing](https://developer.android.com/studio/publish)
+- **Monitor a VPN route** (`/labs/vpn-monitor`, Networking): 2 tasks. [Google SRE monitoring](https://sre.google/sre-book/monitoring-distributed-systems/)
+- **Train a one-weight neuron** (`/labs/gradient-loop`, AI & Agentic AI): 2 tasks. [PyTorch optimisation loop](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
+- **Repair and replay a daily data pipeline** (`/labs/pipeline-replay`, Data engineering): 2 tasks. [Apache Airflow best practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
+- **Test a prompt and a tool contract** (`/labs/prompt-contract`, AI & Agentic AI): 2 tasks. [JSON Schema objects](https://json-schema.org/understanding-json-schema/reference/object)
+- **ETL testing · reconcile a daily load** (`/labs/etl-reconciliation`, Data engineering): 3 tasks. [AWS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
+- **AWS · read a private Amazon S3 object from EC2** (`/labs/aws-s3-access`, Cloud computing): 3 tasks. [AWS S3 policy resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
+- **Azure · read a private blob with managed identity** (`/labs/azure-blob-access`, Cloud computing): 3 tasks. [Microsoft Azure blob data roles](https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access)

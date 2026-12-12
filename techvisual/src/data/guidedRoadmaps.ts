@@ -1,4 +1,5 @@
 import type { ItemKey } from './types';
+import { withPractice } from './stepPractice';
 import { otherGuides } from './otherGuides';
 
 export interface GuideLink {
@@ -242,5 +243,5 @@ const guides: Record<string, GuidedRoadmap> = {
   cloud: cloudGuide,
 };
 
-export const guidedRoadmap = (id: string): GuidedRoadmap | undefined => guides[id];
+export const guidedRoadmap = (id: string): GuidedRoadmap | undefined => guides[id] && withPractice(id, guides[id]);
 export const roadmapListId = (id: string) => `roadmap-${id}`;

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Neural networks and gradient descent",
   "metaDescription": "See how neural networks compute predictions through layers, weights and activations, and how training uses a loss function, backpropagation, gradient descent, learning rates and early stopping.",
@@ -30,7 +30,8 @@
       "Training repeats a loop over batches of labelled data: a forward pass makes predictions; a loss function (cross-entropy for classification, mean squared error for regression) measures error; backpropagation uses the chain rule to compute the gradient of the loss for every weight; an optimiser updates the weights.",
       "Gradient descent moves each weight a small step against its gradient. The learning rate sets the step size: too small and training crawls; too large and the loss oscillates or explodes. Optimisers such as SGD with momentum and Adam adapt steps, and schedulers reduce the learning rate over time.",
       "One epoch is one pass over the training data. Watch training and validation loss together: if validation loss rises while training loss falls, the network is overfitting. Early stopping, dropout, weight decay and data augmentation help.",
-      "Deep learning powers vision, speech and language. Transformers, used in large language models, are neural networks built from attention layers and trained with the same loop at a much larger scale, usually with frameworks such as PyTorch and on GPUs."
+      "Deep learning powers vision, speech and language. Transformers, used in large language models, are neural networks built from attention layers and trained with the same loop at a much larger scale, usually with frameworks such as PyTorch and on GPUs.",
+      "For one input of 1, prediction equals the weight. With target 2, squared loss is (weight − 2)² and the gradient is 2 × (weight − 2). Starting at zero, the gradient is −4. Subtracting 0.25 × −4 gives weight 1, so loss falls from 4 to 1. Run the training loop again with a larger learning rate to see how a step can overshoot."
     ]
   },
   "experiment": {

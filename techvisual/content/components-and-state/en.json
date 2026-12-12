@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Components, state and re-rendering",
   "metaDescription": "Learn how React and similar frameworks build UIs from components, pass data as props, keep it in state, re-render on change and update only the parts of the DOM that differ.",
@@ -30,7 +30,8 @@
       "In React, the UI is a function of state. When state changes (for example with setState or useState's setter), React calls the affected components again to get a new description of the UI, compares it with the previous one (reconciliation), and applies only the differences to the real DOM.",
       "A component re-renders when its state changes or its parent re-renders. State placed high in the tree re-renders many children; keep state as close as possible to the components that use it, and lift it only as high as needed to share it. Memoisation (React.memo, useMemo) can skip work when props are unchanged.",
       "Keep one source of truth: derive values instead of copying them into extra state. For data shared across many components, use context or a store, and for server data use a fetching library (such as TanStack Query) that caches responses and handles loading, errors and refetching.",
-      "Frameworks also provide routing (which component shows for which URL) and tooling for testing components, often with Testing Library and Playwright."
+      "Frameworks also provide routing (which component shows for which URL) and tooling for testing components, often with Testing Library and Playwright.",
+      "A route such as /orders/7 maps an address to a detail view. Read the public order ID from the URL so a direct visit survives a refresh. The host must serve the app on that route. During a failed fetch, retain the selected ID and show a retry action. Avoid displaying a late response from a previously selected order."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "React: Choosing the state structure",
       "url": "https://react.dev/learn/choosing-the-state-structure"
-    }
+    },
+    {"title": "React Router routing", "url": "https://reactrouter.com/start/declarative/routing"}
   ],
   "strings": {
     "exp.stateAt": "Where the basket count state lives",

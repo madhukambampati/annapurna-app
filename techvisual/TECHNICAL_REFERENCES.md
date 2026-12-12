@@ -27,12 +27,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Pro Git: Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
 - [git-revert documentation](https://git-scm.com/docs/git-revert)
 
-### SQL tables, keys and joins (reviewed 2026-12-08)
+### SQL tables, keys and joins (reviewed 2026-12-12)
 
 - [PostgreSQL documentation: Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html)
 - [PostgreSQL documentation: Constraints (primary and foreign keys)](https://www.postgresql.org/docs/current/ddl-constraints.html)
 - [SQLite documentation: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
 - [PostgreSQL documentation: Comparison Functions and Operators (IS NULL)](https://www.postgresql.org/docs/current/functions-comparison.html)
+- [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
 
 ### Linux users, groups and permissions (reviewed 2026-12-08)
 
@@ -172,19 +173,21 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Martin Fowler: Eradicating non-determinism in tests](https://martinfowler.com/articles/nonDeterminism.html)
 - [Google Testing Blog: Flaky tests at Google and how we mitigate them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
 
-### Prompt engineering and structured output (reviewed 2026-12-06)
+### Prompt engineering and structured output (reviewed 2026-12-12)
 
 - [Anthropic documentation: Prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
 - [Anthropic documentation: Tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)
 - [OpenAI documentation: Structured outputs](https://platform.openai.com/docs/guides/structured-outputs)
 - [OWASP Top 10 for LLM Applications: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+- [JSON Schema objects](https://json-schema.org/understanding-json-schema/reference/object)
 
-### Retries, idempotency and circuit breakers (reviewed 2026-12-06)
+### Retries, idempotency and circuit breakers (reviewed 2026-12-12)
 
 - [AWS Builders' Library: Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 - [Stripe API documentation: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 - [Martin Fowler: CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html)
 - [MDN: HTTP 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)
+- [Microsoft microservice boundaries](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries)
 
 ### Regions and availability zones (reviewed 2026-12-06)
 
@@ -213,24 +216,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Martin Fowler: Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)
 - [GitLab CI/CD documentation](https://docs.gitlab.com/ee/ci/)
 
-### Test case design techniques (reviewed 2026-12-06)
+### Test case design techniques (reviewed 2026-12-12)
 
 - [ISTQB Certified Tester Foundation Level syllabus (section 4.2.2, Boundary Value Analysis)](https://www.istqb.org/certifications/certified-tester-foundation-level)
 - [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
 
-### HTTP methods, status codes and headers (reviewed 2026-12-06)
+### HTTP methods, status codes and headers (reviewed 2026-12-12)
 
 - [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods)
 - [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
 - [MDN: Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
+- [MDN HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
 
-### Identity and access management (IAM) (reviewed 2026-12-06)
+### Identity and access management (IAM) (reviewed 2026-12-12)
 
 - [AWS IAM: Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 - [AWS IAM: Security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 - [Google Cloud: IAM overview](https://cloud.google.com/iam/docs/overview)
 - [Microsoft Learn: What is Azure role-based access control?](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
+- [AWS S3 policy resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
+- [Microsoft Azure blob data roles](https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access)
 
 ### Dockerfiles and image layers (reviewed 2026-12-06)
 
@@ -239,12 +245,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Docker docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
 - [Docker docs: Build secrets](https://docs.docker.com/build/building/secrets/)
 
-### Playwright and the Page Object Model (reviewed 2026-12-06)
+### Playwright and the Page Object Model (reviewed 2026-12-12)
 
 - [Playwright docs: Locators](https://playwright.dev/docs/locators)
 - [Playwright docs: Page object models](https://playwright.dev/docs/pom)
 - [Playwright docs: Auto-waiting (actionability)](https://playwright.dev/docs/actionability)
 - [Playwright docs: Best practices](https://playwright.dev/docs/best-practices)
+- [Playwright parallelism](https://playwright.dev/docs/test-parallel)
 
 ### Kubernetes Services and Ingress (reviewed 2026-12-06)
 
@@ -288,12 +295,14 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Docker docs: docker container stop](https://docs.docker.com/reference/cli/docker/container/stop/)
 - [Kubernetes docs: Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
 
-### Linux services and system logs (reviewed 2026-12-08)
+### Linux services and system logs (reviewed 2026-12-12)
 
 - [systemd.service(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
 - [journalctl(1)](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)
 - [systemctl(1)](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
 - [journald.conf(5): Storage=](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html)
+- [Prometheus query basics](https://prometheus.io/docs/prometheus/latest/querying/basics/)
+- [Google SRE postmortem culture](https://sre.google/sre-book/postmortem-culture/)
 
 ### CPU, memory and disk troubleshooting (reviewed 2026-12-08)
 
@@ -421,12 +430,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Ragas documentation: Metrics](https://docs.ragas.io/en/stable/concepts/metrics/)
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
 
-### Authentication: API keys, OAuth and JWT (reviewed 2026-12-08)
+### Authentication: API keys, OAuth and JWT (reviewed 2026-12-12)
 
 - [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749)
 - [RFC 7636: Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636)
 - [RFC 8725: JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
 - [OWASP: REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+- [OAuth access token scope](https://www.rfc-editor.org/rfc/rfc6749#section-3.3)
 
 ### REST vs GraphQL vs gRPC (reviewed 2026-12-08)
 
@@ -483,11 +493,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes: Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 - [Kubernetes: RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)
 
-### Virtual networks, subnets and security groups (reviewed 2026-12-08)
+### Virtual networks, subnets and security groups (reviewed 2026-12-12)
 
 - [AWS: How Amazon VPC works](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html)
 - [AWS: Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Microsoft Learn: Azure Virtual Network overview](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)
+- [AWS Site-to-Site VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html)
 
 ### Object, block and file storage (reviewed 2026-12-08)
 
@@ -495,11 +506,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Amazon S3: Storage classes](https://aws.amazon.com/s3/storage-classes/)
 - [Microsoft Learn: Introduction to Azure Storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction)
 
-### High availability and disaster recovery (reviewed 2026-12-08)
+### High availability and disaster recovery (reviewed 2026-12-12)
 
 - [AWS: Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
 - [Google Cloud: Disaster recovery planning guide](https://cloud.google.com/architecture/dr-scenarios-planning-guide)
 - [Google SRE book: Embracing risk](https://sre.google/sre-book/embracing-risk/)
+- [AWS RDS availability](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)
 
 ### Cloud cost optimisation (reviewed 2026-12-08)
 
@@ -567,11 +579,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Confluent: Exactly-once semantics in Kafka](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/)
 - [Apache Kafka: Producer configs](https://kafka.apache.org/documentation/#producerconfigs)
 
-### ETL vs ELT (reviewed 2026-12-08)
+### ETL vs ELT (reviewed 2026-12-12)
 
 - [dbt: What is ELT?](https://www.getdbt.com/blog/extract-load-transform)
 - [dbt docs: Incremental models](https://docs.getdbt.com/docs/build/incremental-models)
 - [Databricks: What is medallion architecture?](https://www.databricks.com/blog/what-is-medallion-architecture)
+- [Apache Airflow best practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
 
 ### Batch vs stream processing (reviewed 2026-12-08)
 
@@ -585,11 +598,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Delta Lake documentation](https://docs.delta.io/latest/index.html)
 - [Apache Parquet: File format](https://parquet.apache.org/docs/file-format/)
 
-### Data quality and lineage (reviewed 2026-12-08)
+### Data quality and lineage (reviewed 2026-12-12)
 
 - [dbt docs: Data tests](https://docs.getdbt.com/docs/build/data-tests)
 - [Great Expectations documentation](https://docs.greatexpectations.io/docs/)
 - [OpenLineage](https://openlineage.io/docs/)
+- [AWS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
 
 ### Attention and transformers (reviewed 2026-12-08)
 
@@ -603,11 +617,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
 - [RFC 9106: Argon2](https://www.rfc-editor.org/rfc/rfc9106)
 
-### Authentication vs authorisation (reviewed 2026-12-08)
+### Authentication vs authorisation (reviewed 2026-12-12)
 
 - [OWASP API Security Top 10: API1 Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
 - [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/)
+- [Microsoft Zero Trust](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 
 ### Common web vulnerabilities (reviewed 2026-12-08)
 
@@ -635,17 +650,19 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [CISA: Software Bill of Materials](https://www.cisa.gov/sbom)
 - [OWASP CycloneDX](https://cyclonedx.org/)
 
-### Requirements and acceptance criteria (reviewed 2026-12-08)
+### Requirements and acceptance criteria (reviewed 2026-12-12)
 
 - [Agile Alliance: User stories](https://agilealliance.org/glossary/user-stories/)
 - [Cucumber: Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
 - [Agile Alliance: Three amigos](https://agilealliance.org/glossary/three-amigos/)
+- [UK service manual on user stories](https://www.gov.uk/service-manual/agile-delivery/writing-user-stories)
 
-### How a browser renders a page (reviewed 2026-12-08)
+### How a browser renders a page (reviewed 2026-12-12)
 
 - [web.dev: Critical rendering path](https://web.dev/articles/critical-rendering-path)
 - [web.dev: Web Vitals](https://web.dev/articles/vitals)
 - [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
+- [MDN web forms](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms)
 
 ### Web accessibility testing (reviewed 2026-12-08)
 
@@ -659,17 +676,19 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [k6: Load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/)
 - [Apache JMeter user manual](https://jmeter.apache.org/usermanual/index.html)
 
-### Components, state and re-rendering (reviewed 2026-12-08)
+### Components, state and re-rendering (reviewed 2026-12-12)
 
 - [React: State, a component's memory](https://react.dev/learn/state-a-components-memory)
 - [React: Render and commit](https://react.dev/learn/render-and-commit)
 - [React: Choosing the state structure](https://react.dev/learn/choosing-the-state-structure)
+- [React Router routing](https://reactrouter.com/start/declarative/routing)
 
-### Mobile apps: lifecycle and offline sync (reviewed 2026-12-08)
+### Mobile apps: lifecycle and offline sync (reviewed 2026-12-12)
 
 - [Android: The activity lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle)
 - [Android: Build an offline-first app](https://developer.android.com/topic/architecture/data-layer/offline-first)
 - [Apple: Managing your app's life cycle](https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle)
+- [Android app publishing](https://developer.android.com/studio/publish)
 
 ### Data modelling: normalisation and star schemas (reviewed 2026-12-08)
 
@@ -677,11 +696,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kimball Group: Dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/)
 - [MongoDB: Data modeling](https://www.mongodb.com/docs/manual/data-modeling/)
 
-### Routing, switching and VLANs (reviewed 2026-12-08)
+### Routing, switching and VLANs (reviewed 2026-12-12)
 
 - [Linux ip-route(8) manual](https://man7.org/linux/man-pages/man8/ip-route.8.html)
 - [Cloudflare: What is routing?](https://www.cloudflare.com/learning/network-layer/what-is-routing/)
 - [Cloudflare: What is BGP?](https://www.cloudflare.com/learning/security/glossary/what-is-bgp/)
+- [Google SRE monitoring](https://sre.google/sre-book/monitoring-distributed-systems/)
 
 ### Threat detection with logs and a SIEM (reviewed 2026-12-08)
 
@@ -707,7 +727,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [scikit-learn: Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html)
 - [Google: Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course)
 
-### Neural networks and gradient descent (reviewed 2026-12-08)
+### Neural networks and gradient descent (reviewed 2026-12-12)
 
 - [PyTorch: Optimizing model parameters](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
 - [Google ML Crash Course: Neural networks](https://developers.google.com/machine-learning/crash-course/neural-networks)

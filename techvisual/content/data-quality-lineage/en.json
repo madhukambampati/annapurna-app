@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Data quality and lineage",
   "metaDescription": "Stop bad data reaching dashboards with tests, data contracts and freshness checks, and use table and column lineage to find the cause of a broken metric in minutes.",
@@ -30,7 +30,8 @@
       "Data tests check these automatically on every run: not null, unique, accepted values, relationships between tables, ranges, row-count changes and distributions. Tools include dbt tests, Great Expectations and Soda. Critical tests should stop the pipeline; softer ones warn.",
       "Data contracts agree the schema, meaning and quality rules between a producing team and consumers. Contract checks in the producer's CI catch breaking changes, such as a unit change or a dropped column, before release.",
       "Data observability adds monitoring across tables: freshness, volume, schema changes and anomalies in distributions, with alerts to the owning team.",
-      "Lineage maps how data flows from sources through transforms to dashboards, at table or column level. It speeds up root-cause analysis (what upstream changed?) and impact analysis (which dashboards and models break if I change this?). It can be extracted from dbt, SQL parsing or the OpenLineage standard, and shown in catalogues like DataHub or OpenMetadata."
+      "Lineage maps how data flows from sources through transforms to dashboards, at table or column level. It speeds up root-cause analysis (what upstream changed?) and impact analysis (which dashboards and models break if I change this?). It can be extracted from dbt, SQL parsing or the OpenLineage standard, and shown in catalogues like DataHub or OpenMetadata.",
+      "For ETL testing, trace a single order from a source amount of 250 cents to a target amount of $2.50. Compare key frequencies before and after the load, then compare converted amounts by ID. Equal counts can hide a duplicate replacing a missing order. Replay the batch and confirm that neither row count nor revenue increases."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "OpenLineage",
       "url": "https://openlineage.io/docs/"
-    }
+    },
+    {"title": "AWS data validation", "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"}
   ],
   "strings": {
     "exp.checks": "Data tests on the load",

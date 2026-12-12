@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Authentication: API keys, OAuth and JWT",
   "metaDescription": "How APIs know who is calling: API keys, OAuth 2.0 with the authorization code flow and PKCE, access and refresh tokens, and how to validate a JWT's signature, expiry, audience and scopes.",
@@ -29,7 +29,8 @@
       "Authentication answers \"who is calling?\"; authorisation answers \"what may they do?\". An API key is a long random secret that identifies a calling application or account. It is simple for server-to-server use, but it usually has broad permissions and no expiry, so store it in a secrets manager, send it only over HTTPS in a header, scope it narrowly and rotate it. Never put API keys in mobile apps or browser code.",
       "OAuth 2.0 lets a user grant an application limited access without sharing their password. In the authorization code flow with PKCE, the app redirects the user to the authorization server with a code challenge; the user logs in and consents; the server redirects back with a short-lived code; the app exchanges the code plus the code verifier for an access token (and usually a refresh token). OpenID Connect adds an ID token that tells the app who logged in. For service-to-service calls, the client credentials flow gives a token to the service itself.",
       "Access tokens are often JWTs: base64url-encoded header and claims (sub, iss, aud, exp, scope) plus a signature. Anyone can decode a JWT, so it must never hold secrets, and the API must verify it: check the signature with the issuer's public key (from its JWKS endpoint), allow only the expected algorithms (never \"none\"), and check exp, iss and aud, then the scopes or roles for the requested action. Unauthenticated requests get 401; authenticated but not allowed get 403.",
-      "Keep access tokens short-lived (minutes) because self-contained JWTs cannot easily be revoked; use refresh tokens, stored securely and rotated on use, to get new ones, and revoke refresh tokens on logout or compromise. In browsers, prefer HttpOnly, Secure, SameSite cookies or a backend-for-frontend over storing tokens in localStorage, where any injected script can read them."
+      "Keep access tokens short-lived (minutes) because self-contained JWTs cannot easily be revoked; use refresh tokens, stored securely and rotated on use, to get new ones, and revoke refresh tokens on logout or compromise. In browsers, prefer HttpOnly, Secure, SameSite cookies or a backend-for-frontend over storing tokens in localStorage, where any injected script can read them.",
+      "For role-based access control (RBAC), a valid token establishes only part of the decision. Check that the caller has the required scope and role for this operation on this particular invoice. In the lab, a viewer cannot edit even with write scope. A real service must also enforce ownership or tenant boundaries."
     ]
   },
   "experiment": {
@@ -245,7 +246,8 @@
     {
       "title": "OWASP: REST Security Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
-    }
+    },
+    {"title": "OAuth access token scope", "url": "https://www.rfc-editor.org/rfc/rfc6749#section-3.3"}
   ],
   "strings": {
     "exp.token": "Token received",

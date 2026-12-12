@@ -1,7 +1,7 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-11.
+form. Updated 2026-12-12.
 
 ## Guided study
 - Reading and lab times are estimates. Guided projects use a 90-minute allowance, other untimed activities 30 minutes. They exclude independent portfolio work.
@@ -16,12 +16,12 @@ form. Updated 2026-12-11.
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
-- **All 23 career paths have full guidance** (what the job is, a typical week,
+- **26 career paths have guidance** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
   assessment. Every skill on every roadmap now has at least one TechVisual
   lesson or lab. The 15 lessons added last (requirements to LLM production)
   have not yet had a technical review by a person.
-- **15 labs published** (Kubernetes cluster, networking, Kafka, database, API
+- **37 labs published** including 22 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
   incident response, UI test automation, machine learning, inference serving). Every career path
   has at least one lab. Their worlds are small, fixed models: for example a
@@ -35,6 +35,9 @@ form. Updated 2026-12-11.
 - **English only.** Telugu drafts are kept in the repository but not served.
 
 ## Simulation fidelity
+- AWS and Azure start with one private storage workload apiece. ETL Testing uses one small sales batch. These are introductory routes. Provider certifications, full policy evaluation, vendor tool courses and live infrastructure are outside these exercises.
+- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 112 existing lessons. No automated test establishes full curriculum coverage or professional competence.
+- The sales exercise accepts the displayed join and grouping with COUNT(*) or SUM(amount). The database terminal retains its own SQL subset. Service storage survives the simulated restart only. The checkout shows illustrative source code and fixed controls. The monitoring panel uses synthetic samples. Fourteen other short cases model a limited set of configuration decisions. External technical review is pending.
 - **Inference engineering** uses a deterministic single-device model. Its fixed
   scheduler rounds and memory estimates teach how to make a comparison.
   Real kernel performance, output quality and GPU capacity need measurement on

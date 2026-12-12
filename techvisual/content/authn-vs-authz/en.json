@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Authentication vs authorisation",
   "metaDescription": "Authentication proves identity; authorisation decides access. Learn MFA and passkeys, sessions and tokens, RBAC and ABAC, and how to prevent broken object-level authorisation.",
@@ -30,7 +30,8 @@
       "After login, the app keeps you signed in with a session cookie or a token (often a JWT). Single sign-on uses an identity provider via OpenID Connect or SAML, so apps never see passwords.",
       "Authorisation (authz) decides what an authenticated identity may do. Role-based access control (RBAC) grants permissions to roles; attribute-based access control (ABAC) uses attributes such as owner, department, time or resource tags. Relationship-based models (like Google Zanzibar) handle sharing.",
       "Check authorisation on the server, on every request and for every object. Broken object-level authorisation (BOLA, also called IDOR) is the most common API flaw: an endpoint trusts an ID from the request without checking ownership. Hiding buttons in the UI is not authorisation.",
-      "Follow least privilege: give users and services only what they need, deny by default, and centralise policy (for example with OPA or Cedar) so rules are consistent and testable. Return 401 when authentication is missing or invalid, and 403 when an authenticated user is not allowed."
+      "Follow least privilege: give users and services only what they need, deny by default, and centralise policy (for example with OPA or Cedar) so rules are consistent and testable. Return 401 when authentication is missing or invalid, and 403 when an authenticated user is not allowed.",
+      "Single sign-on (SSO) lets applications rely on an identity provider. Role-based access control (RBAC) assigns permissions such as reading a report to a role. Signing in to one application does not give a user every role in another. Under zero trust, an internal network location alone cannot establish permission. Verify the identity and requested action for each protected resource."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "FIDO Alliance: Passkeys",
       "url": "https://fidoalliance.org/passkeys/"
-    }
+    },
+    {"title": "Microsoft Zero Trust", "url": "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview"}
   ],
   "strings": {
     "exp.factor": "How users sign in",

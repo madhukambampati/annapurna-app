@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Test case design techniques",
   "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
@@ -29,7 +29,9 @@
       "Equivalence partitioning divides inputs into groups the system should treat the same way. For ages 18 to 65 there are three: below 18 (reject), 18 to 65 (accept), above 65 (reject). If 40 works, 41 almost certainly does too, so one value per partition is enough.",
       "Boundary value analysis tests the edges of each partition: 17 and 18, 65 and 66. Off-by-one mistakes, such as writing < instead of <=, are among the most common bugs, and they hide exactly there. Partitions plus boundaries give a small set with high bug-finding power.",
       "Negative testing covers input outside every valid partition: empty fields, text in a number field, decimals, negative numbers, very long strings, special characters. Requirements rarely mention them, so implementations often crash or accept them.",
-      "For rules that combine several conditions, a decision table lists every combination of conditions and the expected result, so none is forgotten. When there are many independent parameters, pairwise (all-pairs) testing covers every pair of values with far fewer cases than every combination."
+      "For rules that combine several conditions, a decision table lists every combination of conditions and the expected result, so none is forgotten. When there are many independent parameters, pairwise (all-pairs) testing covers every pair of values with far fewer cases than every combination.",
+      "The software development life cycle (SDLC) covers the work from a requirement through operation. The software testing life cycle (STLC) overlaps it. Review the rule, plan the risks, prepare cases and data, run checks, report defects and retest fixes before summarising residual risk.",
+      "Use the test pyramid to choose the cheapest useful evidence. Try many discount boundaries in a small function, fewer integration tests to check saved totals and a small number of complete browser purchases. The right balance depends on where failures occur."
     ],
     "points": [
       "One value per equivalence partition represents the whole group.",

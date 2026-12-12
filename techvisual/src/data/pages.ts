@@ -28,7 +28,7 @@ export const SEARCH_PAGE: PageCopy = {
 
 export const CAREER_PAGE: PageCopy = {
   title: 'Career paths',
-  description: 'Free career roadmaps for QA automation, DevOps, cloud, AI engineering and 18 more IT roles: skills in order, tools, projects, interviews and assessments.',
+  description: 'Free career roadmaps for QA automation, DevOps, cloud, AI engineering and more. Find guided practice, projects, interviews and assessments.',
   intro:
     'Choose the job you are aiming for and follow its roadmap from foundations to advanced skills. Each skill links to lessons, labs, troubleshooting scenarios and projects. Nothing assumes you already know Linux, networking or programming: foundations come first.',
 };
@@ -53,9 +53,9 @@ export const HOME = {
 
 export const LABS_PAGE: PageCopy = {
   title: 'Interactive labs',
-  description: 'Free hands-on labs with a simulated terminal: run kubectl against a simulated Kubernetes cluster, break things safely and fix them. No sign-up, nothing to install.',
+  description: 'Free hands-on labs and guided simulations. Try SQL, build a form or run kubectl against a simulated Kubernetes cluster, break things safely and fix them. No sign-up, nothing to install.',
   intro:
-    'Labs give you a simulated environment and a terminal. You complete realistic tasks, see the system react, and can break things without consequences. Everything runs in your browser; no real servers or accounts are involved.',
+    'Explore a guided simulation or practise in a virtual terminal. You complete realistic tasks, see the system react, and can break things without consequences. Everything runs in your browser; no real servers or accounts are involved.',
 };
 
 export const TROUBLESHOOTING_PAGE: PageCopy = {

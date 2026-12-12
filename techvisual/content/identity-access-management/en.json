@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Identity and access management (IAM)",
   "metaDescription": "Watch a cloud request get allowed or denied: identity policies, explicit and implicit deny, roles with short-lived credentials, and least privilege.",
@@ -29,7 +29,9 @@
       "A principal is who makes a request: a user, an application, a service. Authentication proves the identity, for example with a password plus MFA for a person, or a signed request for a program. Authorisation then decides whether that identity may perform the action on the resource.",
       "Permissions are written as policies: statements with an effect (Allow or Deny), actions (such as s3:GetObject), resources (such as one bucket) and optional conditions. Policies attach to identities (identity policies), to resources (such as a bucket policy) and, in AWS, to whole accounts through organisation guardrails (service control policies).",
       "Evaluation follows one rule in a simplified AWS model: everything starts denied. If any applicable policy explicitly denies the request, it is denied. Otherwise, if a policy allows it, it is allowed. Otherwise it stays denied (implicit deny). Azure RBAC and Google Cloud IAM differ in detail but share the ideas of roles, scopes and deny-by-default.",
-      "Roles hold permissions without permanent credentials. An application on a server or in a pipeline assumes a role and receives credentials that expire, often after an hour. If they leak, the window is short. Long-lived access keys never expire unless someone rotates them, so a leaked key can be used for months."
+      "Roles hold permissions without permanent credentials. An application on a server or in a pipeline assumes a role and receives credentials that expire, often after an hour. If they leak, the window is short. Long-lived access keys never expire unless someone rotates them, so a leaked key can be used for months.",
+      "On AWS, an EC2 instance profile can supply an IAM role to an application. The app uses temporary credentials. For a private S3 report, allow s3:GetObject on the object resource arn:aws:s3:::shop/reports/*. Listing keys uses a different action on the bucket. Confirm a report read succeeds and an unrelated object read fails.",
+      "On Azure, App Service can use a managed identity to request a Microsoft Entra token. For blob reads, assign Storage Blob Data Reader at the reports container. Generic Reader inspects management information and lacks blob read permissions. Check inherited assignments at the account too, because a wider grant can include sibling containers."
     ],
     "points": [
       "Authentication: who are you? Authorisation: what may you do?",
@@ -268,7 +270,9 @@
     {
       "title": "Microsoft Learn: What is Azure role-based access control?",
       "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
-    }
+    },
+    {"title": "AWS S3 policy resources", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html"},
+    {"title": "Microsoft Azure blob data roles", "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"}
   ],
   "strings": {
     "node.app": "Application",

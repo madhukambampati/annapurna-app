@@ -4,6 +4,12 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-12 Career coverage audit
+
+- Changed coverage labels and identified the tool lists as industry examples. Added explicit practice links to the guided sequence for each audited skill.
+- Expanded 20 lessons and added 22 guided labs, including a keyboard-operated checkout, an order API, grouped sales analysis and request tracing. Each has observed checks, hints and a source.
+- Added introductory ETL Testing, AWS and Azure paths with role questions, interview practice and assessments. No cloud account or paid service is used.
+
 ### 2026-12-11 Guided learning and interface update
 
 - Added a four-action network simulation, two beginner entry points and interest filters for all 23 paths.

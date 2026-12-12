@@ -126,7 +126,7 @@ export default function MyLearningPage() {
         <h2 id="path-heading">Career path</h2>
         {path ? (
           <p data-testid="my-path">
-            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link>: {pathSkills(path).filter((s) => statuses[s]?.status === 'done').length} of {pathSkills(path).length} skills done.
+            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link>: {pathSkills(path).filter((s) => statuses[s]?.status === 'done').length} of {pathSkills(path).length} skill resource lists completed.
           </p>
         ) : (
           <p>

@@ -8,9 +8,9 @@ import { pageTitle } from '../../seo/meta';
 import { CAREER_PAGE } from '../../data/pages';
 
 const interests = [
-  { title: 'Find mistakes', ids: ['qa-engineer', 'qa-automation', 'ai-quality'] },
+  { title: 'Find mistakes', ids: ['qa-engineer', 'qa-automation', 'ai-quality', 'etl-testing'] },
   { title: 'Build apps', ids: ['frontend', 'backend', 'fullstack', 'mobile'] },
-  { title: 'Keep services running', ids: ['devops', 'cloud', 'platform', 'sre', 'network-engineer'] },
+  { title: 'Keep services running', ids: ['devops', 'cloud', 'aws', 'azure', 'platform', 'sre', 'network-engineer'] },
   { title: 'Work with AI', ids: ['ai-engineer', 'agentic-ai', 'ml-engineer', 'inference-engineering'] },
   { title: 'Understand data', ids: ['data-analyst', 'data-engineer', 'database-engineer'] },
   { title: 'Protect information', ids: ['security'] },

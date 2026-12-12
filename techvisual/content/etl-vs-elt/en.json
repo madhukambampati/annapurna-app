@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "ETL vs ELT",
   "metaDescription": "ETL transforms data before loading; ELT loads raw data and transforms it in the warehouse. Learn the trade-offs, tools like dbt, and how to make loads idempotent.",
@@ -30,7 +30,8 @@
       "Extract, Load, Transform (ELT) loads raw data first into a lake or the warehouse, then transforms it with the warehouse's own compute, typically SQL managed by dbt. Cloud warehouses (BigQuery, Snowflake, Redshift, Databricks) made storage cheap and compute elastic, so ELT became the common default.",
       "Keeping raw data is the key benefit: new questions can be answered from history, bugs in transforms can be fixed and rebuilt, and lineage is clear. The costs are storing more and governing sensitive raw data.",
       "Layers are usually raw (or bronze) as landed, staging (or silver) cleaned and typed, and marts (or gold) modelled for business use, such as fact and dimension tables.",
-      "Every load should be idempotent: running it twice gives the same result. Replace a date partition, or MERGE (upsert) on a business key, instead of blindly appending. Incremental loads use a watermark like updated_at or change data capture (CDC)."
+      "Every load should be idempotent: running it twice gives the same result. Replace a date partition, or MERGE (upsert) on a business key, instead of blindly appending. Incremental loads use a watermark like updated_at or change data capture (CDC).",
+      "An orchestrator tracks task dependencies. Extract the daily batch, validate keys, then load and publish. If validation fails, hold the report. A backfill reruns an earlier period. Replacing that day atomically or merging on stable keys can make the retry idempotent, so it leaves the same rows after two successful runs."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "Databricks: What is medallion architecture?",
       "url": "https://www.databricks.com/blog/what-is-medallion-architecture"
-    }
+    },
+    {"title": "Apache Airflow best practices", "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"}
   ],
   "strings": {
     "exp.style": "Pipeline style",

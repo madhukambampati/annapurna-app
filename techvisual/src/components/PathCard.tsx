@@ -22,6 +22,6 @@ export function PathCard({ path }: { path: CareerPath }) {
     </div>
     {active
       ? <ProgressBar value={percent / 100} label={path.title} text={`${percent}% · ${percent === 100 ? 'Checklist complete' : 'Continue'}`} />
-      : <div className="tags"><span>{path.id === 'qa-automation' ? 'Manual QA first' : path.id === 'inference-engineering' ? 'Specialisation' : 'From scratch'}</span>{path.tools.map(tool => tool.split(' (')[0]!).filter(tool => tool.length < 24).slice(0, 1).map(tool => <span key={tool}>{tool}</span>)}</div>}
+      : <div className="tags"><span>{path.id === 'qa-automation' ? 'Manual QA first' : path.id === 'inference-engineering' ? 'Specialisation' : 'From scratch'}</span></div>}
   </li>;
 }

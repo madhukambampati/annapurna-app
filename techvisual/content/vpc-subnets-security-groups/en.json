@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Virtual networks, subnets and security groups",
   "metaDescription": "How cloud networks are built: VPCs and subnets, route tables, internet and NAT gateways, public versus private placement, and stateful security groups versus network ACLs.",
@@ -30,7 +30,8 @@
       "Each subnet has a route table. A public subnet has a route 0.0.0.0/0 to an internet gateway, so resources with public IPs can be reached from the internet. A private subnet has no such route; its resources cannot be reached from outside. For outbound internet access (patches, external APIs), private subnets route through a NAT gateway in a public subnet. VPC endpoints give private access to cloud services without the internet.",
       "Security groups are stateful firewalls attached to resources (instances, load balancers, databases). They contain only allow rules; replies to allowed traffic are permitted automatically. Rules can reference other security groups, such as \"allow 5432 from app-sg\", which is clearer and safer than IP ranges. Default inbound is deny.",
       "Network ACLs are stateless rules on subnets, with allow and deny entries evaluated in order; return traffic needs its own rule. They are useful as a coarse extra layer, for example to block a known bad range, while security groups do most of the work.",
-      "A typical layout: load balancers in public subnets, application and database servers in private subnets, NAT gateways per zone for outbound access, security groups chained from load balancer to app to database, and flow logs to see accepted and rejected traffic."
+      "A typical layout: load balancers in public subnets, application and database servers in private subnets, NAT gateways per zone for outbound access, security groups chained from load balancer to app to database, and flow logs to see accepted and rejected traffic.",
+      "To connect an office to a VPC privately, a site-to-site VPN encrypts traffic between gateways. Configure matching routes to the remote subnet and a return path. Check the tunnel state, the destination route and the inbound service rule separately. An established tunnel alone tells you little about which services are reachable."
     ]
   },
   "experiment": {
@@ -242,7 +243,8 @@
     {
       "title": "Microsoft Learn: Azure Virtual Network overview",
       "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview"
-    }
+    },
+    {"title": "AWS Site-to-Site VPN", "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"}
   ],
   "strings": {
     "exp.subnet": "Subnet for the database server",

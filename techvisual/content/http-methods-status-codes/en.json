@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "HTTP methods, status codes and headers",
   "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
@@ -29,7 +29,10 @@
       "Methods state intent. GET reads, POST creates or triggers an action, PUT replaces a resource, PATCH changes part of it, DELETE removes it. GET is safe (it must not change anything). GET, PUT and DELETE are idempotent: repeating them has the same effect as doing them once. POST and PATCH usually are not, which matters for retries.",
       "Status codes come in classes. 2xx means success: 200 OK, 201 Created (with a Location header pointing to the new resource), 204 No Content. 4xx means the client must change the request: 400 Bad Request, 401 Unauthorized (not authenticated: no or invalid credentials), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict, 422 Unprocessable Content (well-formed but invalid data), 429 Too Many Requests. 5xx means the server failed: 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout.",
       "Headers carry metadata. Content-Type says how to read the body. Authorization carries credentials. Cache-Control says who may cache a response and for how long. Retry-After says when to try again after 429 or 503. CORS headers (Access-Control-Allow-Origin) tell browsers whether a page from another origin may read the response.",
-      "API tests should assert all three parts: the exact status code, the important headers, and the body's shape and values. A 200 response with an error message in the body, or a 500 for invalid input, are bugs even if the client 'works'."
+      "API tests should assert all three parts: the exact status code, the important headers, and the body's shape and values. A 200 response with an error message in the body, or a 500 for invalid input, are bugs even if the client 'works'.",
+      "To build a REST service, give orders an address. A POST to /orders sends a proposed quantity. The handler authenticates the caller, checks permission to create an order, then performs input validation. Here a missing identity returns 401, a read-only role returns 403 and a quantity of zero returns 400.",
+      "Persistence means a receipt still exists after the program restarts. Write the validated order to durable storage and wait for the commit before returning 201 with its ID. A GET can then look up the saved order. In the lab, GET /orders/latest returns 404 before the first successful write.",
+      "If storage is temporarily unavailable, respond with a safe error such as 503. Keep diagnostic details in protected logs. A response can also get lost after a successful commit. Before retrying a purchase, use a stable request identifier so one intention creates one order."
     ],
     "points": [
       "Safe: GET. Idempotent: GET, PUT, DELETE. Not idempotent: POST, usually PATCH.",
@@ -265,7 +268,8 @@
     {
       "title": "MDN: Cross-Origin Resource Sharing (CORS)",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
-    }
+    },
+    {"title": "MDN HTTP response status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"}
   ],
   "strings": {
     "node.client": "client",

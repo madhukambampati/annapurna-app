@@ -239,3 +239,15 @@ Use the existing CSS theme variables for navy navigation, teal actions and
 amber progress. Choose deeper teal for light-theme button backgrounds and
 text so the controls have sufficient contrast. Preserve educational signal
 colours inside simulations.
+
+## D-024 Separate resource coverage from mastery (2026-12-12)
+
+The career coverage audit found that a related lesson could make an entire
+skill appear taught. Report material availability only. Treat role tool lists
+as industry examples and exclude them from catalogue search tags. Require a
+direct lesson or lab for each listed skill in the expanded guided steps.
+
+Use the existing lab routes and task records for the new activities. Keep
+input, simulated storage and evidence in memory. Only completed task IDs and
+the existing progress fields persist. Introductory provider tracks model one
+workload and use its evidence for their own assessment questions.

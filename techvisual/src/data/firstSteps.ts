@@ -12,6 +12,9 @@ function example(work: string, situation: string, first: string, second: string,
 }
 
 export const introductions: Readonly<Record<string, Introduction>> = {
+  'etl-testing': example('Check that reports match the original records.', 'Three orders went in. Three came out. Is that enough evidence?', 'Yes, the counts match', 'Compare the order IDs too', 1, 'A duplicate can take the place of a missing order.'),
+  aws: example('Give a cloud application access to just the files it needs.', 'A report viewer needs one folder. What would you grant?', 'Read only those reports', 'Edit every folder', 0, 'Start with the smallest set of actions and files the job requires.'),
+  azure: example('Connect a hosted app to storage without saving a password in code.', 'A viewer can see storage settings. Can it read a private report?', 'Always', 'Check file access separately', 1, 'Viewing resource settings and reading the stored data are different permissions.'),
   'qa-engineer': example('Check that a feature works for the people using it.', 'One ticket costs $3. You add two and the cart shows $3. What should you report?', 'Expected $6, saw $3', 'The price looks low', 0, 'Two tickets should cost $6. Giving the steps and both amounts helps someone reproduce the problem.'),
   'qa-automation': example('Teach a computer to repeat a test you can already run by hand.', 'You want to check a shopping cart after every update. What do you need first?', 'A faster computer', 'An example with a known total', 1, 'First work out the total by hand. That gives the automated check a result to compare against.'),
   'ai-quality': example('Check whether an AI answer is accurate and useful.', 'The policy says returns are allowed for 14 days. A helpful sounding assistant says 30. How should it score for accuracy?', 'Pass', 'Fail', 1, 'The policy sets the correct answer. A friendly tone can be rated separately.'),

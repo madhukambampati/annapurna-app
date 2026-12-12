@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Prompt engineering and structured output",
   "metaDescription": "Turn an LLM into a reliable data extractor: clear instructions, examples, JSON schemas, low temperature and validation, plus injection and truncation failures.",
@@ -29,7 +29,8 @@
       "A good prompt states the task, the rules and the output format explicitly. Vague instructions leave choices to the model: date formats, number formats, currency symbols or codes. Specific instructions remove those choices. A few worked examples (few-shot prompting) show the expected format more clearly than any description.",
       "Asking for JSON in the prompt usually works, but sometimes the model adds a sentence before it, misses a bracket or renames a key. Structured output features (JSON mode, response schemas, or tool calling with a schema) constrain the output to a schema, so it always parses and has the required keys and types.",
       "Temperature controls randomness. For extraction, use a low temperature so the same input gives the same output. A schema guarantees shape, not truth: the model can still put the wrong number in the right field. Validate in code: types, ranges, and business rules such as line items adding up to the total. On failure, retry with the validation error or send the item for human review.",
-      "Documents are untrusted input. Text inside an invoice that says 'ignore your instructions' is a prompt injection. Mark documents clearly as data, never give extraction prompts tools or permissions they do not need, and validate outputs regardless."
+      "Documents are untrusted input. Text inside an invoice that says 'ignore your instructions' is a prompt injection. Mark documents clearly as data, never give extraction prompts tools or permissions they do not need, and validate outputs regardless.",
+      "A prompt can include a system instruction, a worked example and an output schema. For a price quote, show an integer quantity in the example. Check every response independently. A quoted number is a string and a purchase request exceeds a quote-only tool policy, even if both responses are valid JSON."
     ],
     "points": [
       "Be explicit: task, rules, format, and what to do when a value is missing.",
@@ -247,7 +248,8 @@
     {
       "title": "OWASP Top 10 for LLM Applications: Prompt injection",
       "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
-    }
+    },
+    {"title": "JSON Schema objects", "url": "https://json-schema.org/understanding-json-schema/reference/object"}
   ],
   "strings": {
     "node.doc": "invoice PDF",

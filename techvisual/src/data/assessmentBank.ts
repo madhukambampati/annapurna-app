@@ -1,10 +1,11 @@
 /**
  * Assessments: timed-free, multiple-choice checks drawn from a question bank.
- * The bank is built from published material only: every lesson quiz, plus a
+ * The bank is built from published material only: published lesson quizzes, dedicated lab questions and a
  * root-cause question for every troubleshooting scenario (with its key
  * evidence). Nothing here is invented separately, so every question links back
  * to where it is taught.
  */
+import { specialistQuestions } from './specialistPractice';
 import type { LessonContent } from '../content/schema';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { QuizQuestion } from '../platform/quiz/quiz';
@@ -15,7 +16,7 @@ import type { Assessment } from './assessments';
 export interface BankQuestion extends QuizQuestion {
   topic: string;
   /** Where the material is taught. */
-  source: { title: string; url: string; lessonId?: string };
+  source: { title: string; url: string; lessonId?: string; labId?: string };
 }
 
 const content = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
@@ -40,10 +41,11 @@ const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {
   };
 });
 
-export const QUESTION_BANK: readonly BankQuestion[] = [...lessonQuestions, ...scenarioQuestions];
+export const QUESTION_BANK: readonly BankQuestion[] = [...lessonQuestions, ...scenarioQuestions, ...specialistQuestions()];
 
 export const assessmentPool = (a: Assessment) => QUESTION_BANK.filter((q) => (
   (a.topics.length === 0 || a.topics.includes(q.topic))
+  && (q.source.labId === a.labId)
   && (!a.lessonIds || (q.source.lessonId !== undefined && a.lessonIds.includes(q.source.lessonId)))
 ));
 

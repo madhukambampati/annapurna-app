@@ -288,3 +288,17 @@ the milestone check. Choosing a topic takes precedence until the learner
 returns to their career plan. The topic choice and successful workshop
 validation are optional fields in version 2 progress. Old records remain
 readable. No additional storage key or remote service is needed.
+
+## Guided skill practice
+
+`src/data/stepPractice.ts` adds exercises to stable milestone IDs before
+`journey` expands prerequisites. `skillLabs.ts` contains the catalogue,
+task goals and sources. The lazy `src/sims/guided` module binds React controls
+to deterministic models. Small decision exercises return evidence, verified
+task numbers and optional numerical state for the next trial. Other exercises
+handle the browser form, request lifecycle, SQL subset and trace samples.
+All use the existing lab reset, bookmark, progress and next-study APIs.
+
+`specialistPractice.ts` supplies the three introductory paths with separate
+interview rubrics and scored questions. Each has a dedicated lab ID in the
+assessment pool so AWS and Azure questions stay with their source.

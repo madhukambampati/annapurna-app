@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "High availability and disaster recovery",
   "metaDescription": "Design for failure: availability targets and multi-zone redundancy, RTO and RPO, and when to choose backup and restore, pilot light, warm standby or active-active.",
@@ -30,7 +30,8 @@
       "High availability (HA) handles common failures automatically: run instances in at least two zones behind a load balancer with health checks, use managed databases with multi-zone standbys, avoid single points of failure (one NAT, one instance, one DNS provider), and design stateless services that can be replaced.",
       "Disaster recovery (DR) handles rare, large failures: a region outage, data corruption, ransomware or a bad deployment that deletes data. Two targets drive it. RTO (recovery time objective) is how long the business can be down. RPO (recovery point objective) is how much data, in time, it can lose.",
       "Common DR strategies, from cheapest and slowest to most expensive and fastest: backup and restore (hours of RTO, RPO equal to backup frequency); pilot light (data replicated, minimal core running, scale up on failover); warm standby (a smaller full copy running); and multi-site active-active (all regions serve traffic, near-zero RTO and RPO, but complex data consistency).",
-      "Plans only count if tested. Automate infrastructure with code so it can be recreated, keep backups immutable and in another account or region, write runbooks, and run regular restore tests and failover drills (game days). Remember that replication copies mistakes too: point-in-time backups protect against corruption."
+      "Plans only count if tested. Automate infrastructure with code so it can be recreated, keep backups immutable and in another account or region, write runbooks, and run regular restore tests and failover drills (game days). Remember that replication copies mistakes too: point-in-time backups protect against corruption.",
+      "With a managed database the provider operates parts of the service, such as host maintenance. You still select the availability configuration, retention and restore procedure. Test an outage and an accidental deletion separately. The standby may copy the deletion, so practise restoring an earlier backup and reconciling later changes."
     ]
   },
   "experiment": {
@@ -242,7 +243,8 @@
     {
       "title": "Google SRE book: Embracing risk",
       "url": "https://sre.google/sre-book/embracing-risk/"
-    }
+    },
+    {"title": "AWS RDS availability", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"}
   ],
   "strings": {
     "exp.zones": "Availability zones running the service",

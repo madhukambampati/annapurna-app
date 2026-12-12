@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Mobile apps: lifecycle and offline sync",
   "metaDescription": "Understand the Android and iOS app lifecycle, save and restore state when the OS kills your app, and build offline-first features with local storage, sync queues and safe retries.",
@@ -30,7 +30,8 @@
       "Save important UI state when the app leaves the foreground (for example with SavedStateHandle on Android or state restoration on iOS) and keep unsaved user input in local storage. On launch, restore it so the user continues where they were.",
       "Offline-first apps write to a local database (SQLite, Room, Core Data, Realm) first, then sync to the server in the background. A sync queue records pending changes and the UI shows their status.",
       "Networks fail mid-request, so retries are normal. Give each change a client-generated ID and make the server treat repeats as the same request (idempotency) to avoid duplicates. Use exponential backoff and platform schedulers such as WorkManager or BGTaskScheduler.",
-      "When the same item changes on two devices, apply a clear conflict rule: last write wins, field-level merge, or asking the user. Cross-platform frameworks such as Flutter and React Native follow the same lifecycle and sync principles."
+      "When the same item changes on two devices, apply a clear conflict rule: last write wins, field-level merge, or asking the user. Cross-platform frameworks such as Flutter and React Native follow the same lifecycle and sync principles.",
+      "A background process can disappear before a final callback. Save a non-sensitive draft in app-private persistent storage during editing and verify it after a cold start. For Android publishing, check the signing configuration and increase the version code before testing an upgrade from the last release. These checks cover only part of store review."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "Apple: Managing your app's life cycle",
       "url": "https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle"
-    }
+    },
+    {"title": "Android app publishing", "url": "https://developer.android.com/studio/publish"}
   ],
   "strings": {
     "exp.save": "Save screen state when the app goes to the background",

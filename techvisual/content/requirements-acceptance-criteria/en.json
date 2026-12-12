@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Requirements and acceptance criteria",
   "metaDescription": "Write user stories with clear, testable acceptance criteria in given-when-then form, agree examples with the team, and catch misunderstandings before they become defects.",
@@ -30,7 +30,8 @@
       "Agile teams write requirements as user stories: \"As a <user>, I want <goal>, so that <benefit>.\" The story is a reminder to have a conversation, not a full specification.",
       "Acceptance criteria are the rules that decide whether a story is done. Good criteria are specific, testable and cover errors and edge cases, not just the happy path. Many teams write them as Given-When-Then scenarios, which map directly to BDD tools like Cucumber.",
       "In a \"three amigos\" session, an analyst, developer and tester walk through concrete examples. Examples expose hidden assumptions far better than abstract rules, and become test cases.",
-      "A definition of ready (the story is clear enough to start) and a definition of done (built, tested, documented) keep quality consistent. The earlier a misunderstanding is found, the cheaper it is: a question in refinement costs minutes; a production defect costs days."
+      "A definition of ready (the story is clear enough to start) and a definition of done (built, tested, documented) keep quality consistent. The earlier a misunderstanding is found, the cheaper it is: a question in refinement costs minutes; a production defect costs days.",
+      "For requirements elicitation, ask the cashier and the refund approver to walk through real examples. “Small refunds are automatic” leaves a boundary unclear. Ask who approves exactly $50 and $51. Draw a process map with one decision and two exits, then ask both people to run the examples through it."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "Agile Alliance: Three amigos",
       "url": "https://agilealliance.org/glossary/three-amigos/"
-    }
+    },
+    {"title": "UK service manual on user stories", "url": "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories"}
   ],
   "strings": {
     "exp.criteria": "Acceptance criteria on the story",

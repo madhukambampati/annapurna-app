@@ -4,6 +4,7 @@
  * their own answer. Questions reflect common interview themes; real
  * interviews vary by company.
  */
+import { specialistInterviews } from './specialistPractice';
 import type { ItemKey, Level } from './types';
 
 export type QuestionKind = 'concept' | 'scenario' | 'hands-on' | 'behavioural';
@@ -36,6 +37,7 @@ export const KIND_LABEL: Record<QuestionKind, string> = { concept: 'Concept', sc
 const STAR = 'Use the STAR structure: Situation, Task, Action, Result. Keep the situation short and spend most of the time on what you did and what changed.';
 
 export const INTERVIEW_SETS: readonly InterviewSet[] = [
+  ...specialistInterviews,
   {
     pathId: 'inference-engineering',
     intro: 'Practise diagnosing slow or overloaded model servers. Explain what you would measure, how you would isolate the cause and what would justify a rollout.',

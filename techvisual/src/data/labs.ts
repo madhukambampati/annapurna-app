@@ -2,6 +2,7 @@
  * Interactive labs: simulated environments with a terminal and tasks. Every
  * lab is a browser simulation; no real infrastructure is created.
  */
+import { skillLabs } from './skillLabs';
 import type { Level } from './types';
 
 export interface LabTask {
@@ -25,6 +26,7 @@ export interface Lab {
   tasks: LabTask[];
   /** Lessons to read first (lesson ids). */
   prerequisites: string[];
+  guide?: { skill: string; source: string; reference: string };
 }
 
 export interface PlannedLab {
@@ -775,6 +777,7 @@ export const LABS: readonly Lab[] = [
       },
     ],
   },
+  ...skillLabs,
 ];
 
 /** Labs that are designed but not built yet. Shown as planned, never as pages. */

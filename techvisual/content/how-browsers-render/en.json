@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "How a browser renders a page",
   "metaDescription": "Follow a page from download to pixels: HTML to DOM, CSS to CSSOM, render-blocking JavaScript, layout, paint and compositing, and how this drives Core Web Vitals such as LCP.",
@@ -30,7 +30,10 @@
       "The browser parses HTML into the DOM (Document Object Model), a tree of elements, and CSS into the CSSOM. A classic <script> pauses HTML parsing while it downloads and runs; defer and module scripts do not.",
       "DOM and CSSOM combine into a render tree. The browser then runs layout (calculating sizes and positions), paint (filling pixels) and composite (combining layers on the GPU). Changing width or top triggers layout again; changing transform or opacity usually only needs compositing.",
       "Google's Core Web Vitals measure user experience: LCP (Largest Contentful Paint, aim for 2.5 s or less), INP (Interaction to Next Paint, 200 ms or less) and CLS (Cumulative Layout Shift, 0.1 or less). Measure with Lighthouse, PageSpeed Insights and browser dev tools.",
-      "Common fixes: defer non-critical JavaScript, size and compress images (modern formats such as WebP or AVIF, responsive srcset), set width and height to avoid layout shift, and avoid reading and writing layout properties in alternation in loops."
+      "Common fixes: defer non-critical JavaScript, size and compress images (modern formats such as WebP or AVIF, responsive srcset), set width and height to avoid layout shift, and avoid reading and writing layout properties in alternation in loops.",
+      "A checkout can look finished and still fail for someone who uses a keyboard. Start with semantic HTML. Use a heading for the task, a form for the purchase, a label whose for value matches the input ID, and a submit button. A plain div supplies none of the button’s built-in keyboard behaviour.",
+      "For responsive CSS, shrink the available space. Flexbox with wrapping can move the button to the next row. Grid can use auto-fit and minmax to create fewer columns when space runs out. Test at a phone width and with larger text.",
+      "Use JavaScript to listen for the form’s submit event. Read the input from the DOM, convert the string to a number, check the range and write the calculated total with textContent. A local preview can prevent navigation. A real purchase must also be checked by the server."
     ]
   },
   "experiment": {
@@ -236,7 +239,8 @@
     {
       "title": "MDN: Introduction to the DOM",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction"
-    }
+    },
+    {"title": "MDN web forms", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms"}
   ],
   "strings": {
     "exp.script": "How the JavaScript is loaded",

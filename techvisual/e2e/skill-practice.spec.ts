@@ -1,0 +1,136 @@
+import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+test('a keyboard user can fix and submit the ticket form', async ({ page }) => {
+  await page.goto('/labs/responsive-checkout');
+  await page.getByLabel('Use a labelled form').check();
+  await page.getByLabel('Narrow preview').check();
+  await page.getByLabel('CSS layout').selectOption('grid');
+  await page.getByText('Check fit', { exact:true }).click();
+  const quantity = page.getByLabel('Tickets at $4');
+  await quantity.fill('3');
+  await quantity.press('Enter');
+  await expect(page.getByText(/No handler ran/)).toBeVisible();
+  await page.getByLabel('Connect submit listener').check();
+  await quantity.press('Enter');
+  await expect(page.getByText('Bill · $12')).toBeVisible();
+  await expect(page.getByText('Lab tasks complete')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});
+
+test('checkout API rejects bad writes and survives process restart', async ({ page }) => {
+  await page.goto('/labs/rest-orders');
+  const send = page.getByText('Send request', { exact: true });
+  await page.getByLabel('Require sign-in and check role').check();
+  await page.getByLabel('Validate quantity').check();
+  await send.click();
+  await page.getByRole('combobox', { name: 'Identity', exact: true }).selectOption('reader');
+  await send.click();
+  await page.getByRole('combobox', { name: 'Identity', exact: true }).selectOption('clerk');
+  await send.click();
+  await page.getByLabel('Quantity', { exact:true }).fill('2');
+  await page.getByLabel('Storage connected').uncheck();
+  await send.click();
+  await expect(page.locator('.bench pre')).toContainText(/503[\s\S]*400[\s\S]*403[\s\S]*401/);
+  await page.getByLabel('Storage connected').check();
+  await send.click();
+  await page.getByText('Restart service', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Request', exact: true }).selectOption('GET');
+  await send.click();
+  await expect(page.locator('.bench pre')).toContainText('200 {"id":1,"quantity":"2"}');
+  await expect(page.getByText('Lab tasks complete')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Lab tasks complete')).toBeVisible();
+  await page.getByTestId('lab-start-over').click();
+  await page.getByTestId('lab-start-over-confirm').click();
+  await expect(page.getByText(/0 of 4 checks complete/)).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
+
+test('an analyst can clean, join, aggregate and verify a chart', async ({ page }) => {
+  await page.goto('/labs/sales-analysis');
+  await page.getByLabel('Deduplicate by order ID').check();
+  await page.getByLabel('Exclude unknown amounts').check();
+  await page.getByText('Load revenue example').click();
+  await page.getByText('Run query', { exact:true }).click();
+  await page.getByRole('combobox', { name: 'Dashboard', exact: true }).selectOption('bar');
+  await expect(page.getByText('East · 60')).toBeVisible();
+  const share = page.getByLabel(/East share/);
+  await share.fill('90');
+  await page.getByText('Check share').click();
+  await expect(page.getByText(/Divide East revenue/)).toBeVisible();
+  await share.fill('60');
+  await page.getByText('Check share').click();
+  await expect(page.getByText('Lab tasks complete')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});
+
+test('trace a latency spike and check recovery', async ({ page }) => {
+  await page.goto('/labs/request-dashboard');
+  const service = page.getByRole('combobox', { name: 'Service', exact: true });
+  await service.selectOption('slow');
+  await page.getByRole('combobox', { name: 'Panel', exact: true }).selectOption('latency');
+  await page.getByText('Sample panel').click();
+  await page.getByRole('button', { name:/Database · 620/ }).click();
+  await service.selectOption('healthy');
+  await page.getByText('Sample panel').click();
+  await expect(page.getByText('Lab tasks complete')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});
+
+for (const [path, lab, runs] of [
+  ['aws', 'aws-s3-access', [[1,0,0],[1,2,0],[1,2,1]]],
+  ['azure', 'azure-blob-access', [[1,0,0],[1,1,1],[1,1,2]]],
+  ['etl-testing', 'etl-reconciliation', [[0,0,0],[1,1,0],[1,1,1]]],
+] as const) {
+  test(path + ' guides from a career milestone into its own lab', async ({ page }) => {
+    await page.goto('/career-paths/' + path);
+    await expect(page.getByText(/skills with material here/)).toBeVisible();
+    const guide = page.getByTestId('guided-roadmap');
+    const link = guide.locator('a[href="/labs/' + lab + '"]').first();
+    await guide.locator('.milestone-map button').nth(1).click();
+    await link.click();
+    for (const values of runs) {
+      for (const [i,v] of values.entries()) await page.locator('.bench select').nth(i).selectOption(String(v));
+      await page.getByText('Run example', {exact:true}).click();
+    }
+    await expect(page.getByText('Lab tasks complete')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expectNoA11yViolations(page);
+  });
+}
+
+// These are actions a learner can take, independent of the simulation's scoring logic.
+for (const [lab, sequence] of Object.entries({
+  'test-pyramid': [[1,1,0], [1,1,2]],
+  'role-review': [[0,2,1], [1,2,1]],
+  'private-network': [[1,1,1], [1,1,2]],
+  'blameless-review': [[1,1,0], [1,1,1]],
+  'map-refunds': [[1,0], [1,1]],
+  'api-roles': [[1,1,0], [1,1,1]],
+  'service-boundaries': [[1,0,0], [1,1,1]],
+  'managed-recovery': [[2,0], [2,1]],
+  'parallel-runs': [[1,0,0], [1,1,1]],
+  'detail-route': [[1,0,0], [1,1,0], [1,0,1]],
+  'mobile-release': [[1,0,0], [1,1,1]],
+  'vpn-monitor': [[0,1,0], [0,0,1]],
+  'gradient-loop': [[1],[2],[2],[2],[2]],
+  'pipeline-replay': [[0,1,0], [1,1,1]],
+  'prompt-contract': [[1,1,1], [2,1,1]],
+})) {
+  test(lab + ' checks recovery and explains the concept', async ({ page }) => {
+    await page.goto('/labs/' + lab);
+    for (const values of sequence) {
+      for (const [i,value] of values.entries()) await page.locator('.bench select').nth(i).selectOption(String(value));
+      await page.getByText('Run example', { exact: true }).click();
+    }
+    await expect(page.getByText('Lab tasks complete')).toBeVisible();
+    await page.locator('.bench-concept button').first().click();
+    await expect(page.getByTestId('workshop-answer')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expectNoA11yViolations(page);
+  });
+}

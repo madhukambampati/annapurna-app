@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-12"
   },
   "title": "Routing, switching and VLANs",
   "metaDescription": "Learn how switches forward frames with MAC tables, how VLANs and trunks separate traffic, how routers choose paths with routing tables and longest-prefix match, and where OSPF and BGP fit.",
@@ -30,7 +30,8 @@
       "VLANs (virtual LANs) split one physical switch network into separate broadcast domains: staff, servers, phones and guests. Access ports carry one VLAN; trunk ports carry several, tagged with 802.1Q. Devices in different VLANs can only talk through a router or layer-3 switch, where firewall rules can control traffic.",
       "Routers work at layer 3. Each has a routing table of destination prefixes and next hops. For each packet it picks the most specific matching route (longest prefix match); a default route (0.0.0.0/0) catches everything else. With no match, the packet is dropped and an ICMP \"unreachable\" may be returned.",
       "Routes are static (configured by hand) or learned by routing protocols: OSPF inside an organisation, BGP between organisations and across the internet. Hosts use a default gateway for any destination outside their subnet.",
-      "Network engineers also manage firewalls, VPNs, NAT and monitoring (SNMP, flow logs), increasingly with automation tools such as Ansible and configuration in Git. Cloud networks follow the same ideas with route tables and security groups."
+      "Network engineers also manage firewalls, VPNs, NAT and monitoring (SNMP, flow logs), increasingly with automation tools such as Ansible and configuration in Git. Cloud networks follow the same ideas with route tables and security groups.",
+      "Compare monitoring probes to the local gateway and a remote VPN destination. If the gateway replies and the remote service stops responding, check whether the tunnel is up and the remote subnet route is present. A missing reply has no measured round-trip time. Track packet loss separately from delay."
     ]
   },
   "experiment": {
@@ -236,7 +237,8 @@
     {
       "title": "Cloudflare: What is BGP?",
       "url": "https://www.cloudflare.com/learning/security/glossary/what-is-bgp/"
-    }
+    },
+    {"title": "Google SRE monitoring", "url": "https://sre.google/sre-book/monitoring-distributed-systems/"}
   ],
   "strings": {
     "exp.vlans": "Number of VLANs (staff, servers, phones, guests...)",

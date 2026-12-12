@@ -1,5 +1,5 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-12" },
   "title": "SQL tables, keys and joins",
   "metaDescription": "Start SQL here: tables, rows and columns, primary and foreign keys, and how INNER and LEFT JOIN combine two tables, with the bugs keys prevent.",
   "objectives": [
@@ -25,7 +25,10 @@
       "A table stores one kind of thing. Each row is one item (one customer) and each column is one attribute (id, name), with a fixed type. A primary key is a column, or set of columns, whose value is unique and never NULL in every row, such as customers.id. It is how you point at exactly one row.",
       "Related data goes in its own table. orders has its own primary key, id, plus a customer_id column holding the id of the customer who placed it. Declaring customer_id as a foreign key that REFERENCES customers(id) makes the database reject an order for a customer that does not exist, and refuse (or cascade) deleting a customer who still has orders.",
       "A join combines rows from two tables. SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id = c.id pairs each customer with each of their orders. An INNER JOIN (the default JOIN) returns only pairs where the ON condition is true, so a customer with no orders does not appear. A LEFT JOIN returns every row of the left table, filling the right table's columns with NULL where nothing matched.",
-      "Three bugs are worth remembering. Forget the ON condition (or join on the wrong column) and every customer is paired with every order, a cross join. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high."
+      "Three bugs are worth remembering. Forget the ON condition (or join on the wrong column) and every customer is paired with every order, a cross join. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high.",
+      "Before making a chart, decide what a row means. If it represents an order, compare the order IDs, resolve duplicates and count unknown amounts separately. A customer may legitimately place two orders for the same price. Joining to multiple matching customer rows would inflate both the count and the sum.",
+      "To aggregate a joined table, GROUP BY region forms one group per region. SELECT region, SUM(amount) FROM sales GROUP BY region returns one total per group. COUNT(*) counts rows even if the amount is unknown. SUM ignores nulls, so state which sales are missing.",
+      "Use a bar chart to compare categories from a common zero baseline. For a regional share divide its revenue by all known revenue in the same period. With $60 in East and $40 in West, East accounts for 60%. A missing West sale could change that conclusion."
     ]
   },
   "experiment": {
@@ -188,7 +191,8 @@
     { "title": "PostgreSQL documentation: Joins Between Tables", "url": "https://www.postgresql.org/docs/current/tutorial-join.html" },
     { "title": "PostgreSQL documentation: Constraints (primary and foreign keys)", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" },
     { "title": "SQLite documentation: Foreign Key Support", "url": "https://www.sqlite.org/foreignkeys.html" },
-    { "title": "PostgreSQL documentation: Comparison Functions and Operators (IS NULL)", "url": "https://www.postgresql.org/docs/current/functions-comparison.html" }
+    { "title": "PostgreSQL documentation: Comparison Functions and Operators (IS NULL)", "url": "https://www.postgresql.org/docs/current/functions-comparison.html" },
+    {"title": "PostgreSQL joins and aggregates", "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"}
   ],
   "strings": {
     "node.query": "SQL query",

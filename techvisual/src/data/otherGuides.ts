@@ -5,6 +5,30 @@ const step = (
 ): Milestone => ({ id, title, learn, practice, doneWhen, resources });
 
 export const otherGuides: Record<string, GuidedRoadmap> = {
+  'etl-testing': {
+    start: 'Take one receipt through a daily load, checking the keys and amounts at every step.',
+    steps: [
+      step('mapping', 'Write a source-to-target rule', 'Learn how a receipt ID identifies a row and how to express cents as dollars.', 'Write the expected target row for a 250-cent receipt. Add a missing ID case.', 'You can give the expected result and reject rule for each input.', 'lesson:sql-tables-joins', 'lab:map-refunds', 'lab:test-pyramid'),
+      step('reconcile', 'Investigate mismatched records', 'Compare counts, unique keys and totals before trusting a report.', 'Find the duplicate and missing order, repair the conversion and retest.', 'Both rows reconcile to the source and the batch totals $6.50.', 'lesson:data-quality-lineage', 'lab:etl-reconciliation'),
+      step('rerun', 'Prove a daily retry is safe', 'Learn why a failed batch should be isolated before publishing results.', 'Replay a corrected load and record a defect with the before and after evidence.', 'You can repeat the run without duplicates and explain the cost of checking keys.', 'lab:pipeline-replay', 'lesson:sql-indexes-query-plans', 'project:sql-performance-report'),
+    ],
+  },
+  aws: {
+    start: 'Trace a report request to an EC2 instance, then follow the role it uses to read S3.',
+    steps: [
+      step('objects', 'Locate a report in S3', 'Distinguish a virtual computer, a bucket and an object key.', 'Sketch the flow from a browser to EC2 and label the S3 bucket shop and key reports/today.csv.', 'You can identify which service runs code and which stores objects.', 'lesson:open-a-website', 'lesson:cloud-storage-types', 'lesson:regions-availability-zones'),
+      step('role', 'Grant the instance a narrow role', 'Learn how an instance profile supplies temporary role credentials and how an IAM resource limits access.', 'Compare ListBucket and GetObject, then test the private prefix and a write.', 'Only a read of the required report succeeds in your test matrix.', 'lab:role-review', 'lab:aws-s3-access'),
+      step('resilience', 'Plan for a failed dependency', 'Separate network reachability, IAM permissions and database recovery.', 'Model a private network and a zone outage for the report catalogue. Record recovery assumptions.', 'The design names a working route and explains why a standby alone cannot undo deletion.', 'lab:private-network', 'lab:managed-recovery', 'project:terraform-cloud-network'),
+    ],
+  },
+  azure: {
+    start: 'Plan a private report viewer on App Service, using a managed identity to read blobs.',
+    steps: [
+      step('blob', 'Locate a report in Blob Storage', 'Learn the difference between an app, a storage account, a container and a blob.', 'Draw a request through App Service to today.csv in reports. Put payroll in a sibling container.', 'You can point out the smallest container scope for this workload.', 'lesson:open-a-website', 'lesson:regions-availability-zones', 'lesson:cloud-storage-types'),
+      step('identity', 'Assign a blob data role', 'Learn why a management Reader role is insufficient for a token-based blob read.', 'Enable the identity and compare roles at account and container scope. Test an upload.', 'Your app can read reports but cannot upload or read payroll.', 'lab:role-review', 'lab:azure-blob-access'),
+      step('recovery', 'Document availability and restore checks', 'Distinguish an access denial from a missing network path or a lost record.', 'Trace a private route, then plan recovery for the database indexing your reports.', 'You can demonstrate a reachable subnet and explain the backup needed for deleted records.', 'lab:private-network', 'lab:managed-recovery', 'project:terraform-cloud-network'),
+    ],
+  },
   'qa-engineer': {
     start: 'Start your manual testing foundation here. Use one checkout throughout: read its requirements, test it by hand, report a defect, and make a release recommendation.',
     steps: [
@@ -131,7 +155,7 @@ export const otherGuides: Record<string, GuidedRoadmap> = {
     start: 'Choose one question about a public or synthetic dataset. Produce a result another person can check.',
     steps: [
       step('question', 'Define the question and inspect the data', 'Learn row grain, missing values, units, and basic data checks.', 'Write the question and profile the source data before calculating anything.', 'You can explain which rows are in scope and which are excluded.', 'lesson:data-quality-lineage', 'lesson:requirements-acceptance-criteria'),
-      step('query', 'Answer the question with SQL', 'Learn filtering, grouping, joins, and checking denominators.', 'Build a query and manually check it against a small sample.', 'The result matches your hand calculation and joins do not inflate the totals.', 'lesson:sql-tables-joins', 'lab:database'),
+      step('query', 'Answer the question with SQL', 'Learn filtering, grouping, joins, and checking denominators.', 'Use the database terminal for simple filters. Open the sales chart lab for JOIN and GROUP BY, then check the totals by hand.', 'The result matches your hand calculation and joins do not inflate the totals.', 'lesson:sql-tables-joins', 'lab:database'),
       step('report', 'Publish a brief decision report', 'Learn to communicate a finding, its uncertainty, and next steps.', 'Publish your query, one chart, and a short discussion of the data limits.', 'Another analyst can reproduce your result from the supplied data.', 'lesson:data-modelling-normalisation', 'project:sql-performance-report'),
     ],
   },

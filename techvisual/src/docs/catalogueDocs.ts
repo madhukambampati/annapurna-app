@@ -43,7 +43,7 @@ function curriculum(): string {
     }
   }
   out.push('## Labs\n');
-  for (const l of LABS) out.push(`- **${l.title}** (\`/labs/${l.id}\`, ${topicName(l.topic)}): ${l.tasks.length} tasks.`);
+  for (const l of LABS) out.push(`- **${l.title}** (\`/labs/${l.id}\`, ${topicName(l.topic)}): ${l.tasks.length} tasks.${l.guide ? ` [${l.guide.reference}](${l.guide.source})` : ''}`);
   for (const l of PLANNED_LABS) out.push(`- Planned: **${l.title}** (${topicName(l.topic)}) — ${l.summary}`);
   return out.join('\n') + '\n';
 }
@@ -51,18 +51,18 @@ function curriculum(): string {
 function careerPaths(): string {
   const out = [HEADER('Career paths', 'change `src/data/careers.ts` or `src/data/skills.ts`.')];
   const focus = CAREER_PATHS.filter((p) => p.focus);
-  out.push(`${CAREER_PATHS.length} career paths. **${focus.length}** have full guidance, roadmaps, interview sets and assessments${focus.length < CAREER_PATHS.length ? '; the others are early drafts, marked as such on the site and excluded from the sitemap' : ''}. Featured on the home page: ${FEATURED_PATH_IDS.join(', ')}.\n`);
+  out.push(`${CAREER_PATHS.length} career paths. **${focus.length}** have guided roadmaps, interview sets and assessments${focus.length < CAREER_PATHS.length ? '; the others are early drafts, marked as such on the site and excluded from the sitemap' : ''}. Featured on the home page: ${FEATURED_PATH_IDS.join(', ')}.\n`);
   out.push('| Path | Status | Skills | Interview questions |\n|---|---|---|---|');
   for (const p of CAREER_PATHS) {
     const iv = INTERVIEW_SETS.find((s) => s.pathId === p.id);
-    out.push(`| [${p.title}](/career-paths/${p.id}) | ${p.focus ? 'Full' : 'Draft'} | ${pathSkills(p).length} | ${iv ? iv.questions.length : '—'} |`);
+    out.push(`| [${p.title}](/career-paths/${p.id}) | ${p.focus ? 'Guided' : 'Draft'} | ${pathSkills(p).length} | ${iv ? iv.questions.length : '—'} |`);
   }
   out.push('');
   for (const p of focus) {
     out.push(`## ${p.title}\n\n${p.summary}\n`);
     const stages: [string, string[]][] = [['Foundations', p.foundations], ['Beginner', p.beginner], ['Intermediate', p.intermediate], ['Advanced', p.advanced]];
     for (const [name, ids] of stages) out.push(`- **${name}:** ${ids.map((s) => findSkill(s)?.name ?? s).join(', ')}`);
-    out.push(`- **Tools:** ${p.tools.join(', ')}\n`);
+    out.push(`- **Industry examples (some require external training)** ${p.tools.join(', ')}\n`);
   }
   return out.join('\n') + '\n';
 }

@@ -20,7 +20,7 @@ import NotFoundPage from '../NotFoundPage';
 import { GuidedRoadmap } from './GuidedRoadmap';
 
 const STATUS_TEXT: Record<SkillStatus, string> = {
-  done: 'Done',
+  done: 'Linked activities complete',
   inProgress: 'In progress',
   available: 'Ready to start',
   locked: 'Finish the skills before it first',
@@ -74,7 +74,7 @@ function PathView({ path }: { path: CareerPath }) {
       <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
         <div className="lesson__meta">
           <span className="meta-chip" data-testid="path-coverage">
-            {coverageText(coverage)} · {doneSkills} done by you
+            {coverageText(coverage)} · {doneSkills} resource lists completed
           </span>
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
@@ -172,14 +172,15 @@ function PathView({ path }: { path: CareerPath }) {
       </details>
 
       <section aria-labelledby="tools-heading">
-        <h2 id="tools-heading">Tools and technologies</h2>
+        <h2 id="tools-heading">Industry tools and technologies</h2>
+        <p>These are examples you may encounter at work. Some need separate training outside TechVisual. The roadmap links to the activities available here.</p>
         <ul className="chip-list">{path.tools.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
       {path.completion.length > 0 && (
         <section aria-labelledby="completion-heading">
           <h2 id="completion-heading">Completion criteria</h2>
-          <p className="muted">What "finished" means for this path on TechVisual. It shows readiness to apply, not a qualification.</p>
+          <p className="muted">What "finished" means for this path on TechVisual. This checklist records practice. It cannot certify job readiness.</p>
           <ul>{path.completion.map((c) => <li key={c}>{c}</li>)}</ul>
         </section>
       )}
