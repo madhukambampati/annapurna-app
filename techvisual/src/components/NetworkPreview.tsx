@@ -1,90 +1,120 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import { Icon } from './Icons';
+import stack from '../assets/web-stack.webp';
+import smallStack from '../assets/web-stack-small.webp';
+
+const layers = [
+  { name: 'Browser', icon: 'monitor', detail: 'The browser on your device asks for a page and displays the result.' },
+  { name: 'Web server', icon: 'server', detail: 'The server runs the website’s code. Here, it looks up the courses you can take.' },
+  { name: 'Database', icon: 'data', detail: 'The database stores course records and returns the ones the server requests.' },
+] as const;
 
 const steps = [
   ['Send a request', 'What happens when you open a website?'],
-  ['Return the page', 'The internet carries your request to a server.'],
-  ['Stop the server', 'The server sends the page back to your laptop.'],
-  ['Restart the server', 'The server is offline. A new request gets no page.'],
+  ['Return the page', 'The internet carries your request to the server. It looks up courses in the database.'],
+  ['Stop the server', 'The server sends the page back. Your browser displays the courses.'],
+  ['Restart the server', 'The server is offline. A new request cannot reach the courses.'],
 ] as const;
 
-/** A simplified round trip. The dotted route is the network, the moving light is the message. */
+// All drawing coordinates use the same 3:2 projection as the illustration.
+const connectors = [
+  'M 443,61 H 420 Q 412,61 407,66 L 389,84',
+  'M 137,163 H 154 Q 164,163 170,169 L 191,188',
+  'M 462,282 H 439 Q 430,282 424,276 L 409,261',
+];
+const stops = [[389,84], [191,188], [409,261]] as const;
+const wires = [
+  'M30 166 88 191V207L161 239', 'M60 264 129 264 191 238', 'M73 311 112 311 188 277',
+  'M591 162 513 195 513 208 446 237', 'M582 305 505 270H467', 'M532 343 475 343 400 308',
+];
+// Front edge of each circuit plane, matched to the surrounding optical traces.
+const planes = [
+  'M132 115Q130 123 142 127L292 190Q300 194 308 190L458 127Q469 122 468 115',
+  'M133 187Q131 194 143 200L292 262Q300 266 308 262L458 200Q469 196 468 187',
+  'M127 249Q126 258 139 264L292 329Q300 333 308 329L463 263Q475 258 473 249',
+];
+
+const journeys = [
+  '', 'M389 84 L432 103 432 139 300 195 191 149V188L191 220 300 267 409 220V261',
+  'M409 261V220 L300 267 191 220V188L191 149 300 195 432 139V103L389 84', 'M389 84 L432 103 432 139 300 195 191 149V188',
+];
+
+/** A three-tier course website simulation, separate from the static site being viewed. */
 export function NetworkPreview() {
   const [step, setStep] = useState(0);
+  const [inspected, inspect] = useState<number>();
+  const figure = useRef<HTMLElement>(null);
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [paused, pause] = useState(false);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (!figure.current || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(!!entry?.isIntersecting));
+    observer.observe(figure.current);
+    return () => observer.disconnect();
+  }, []);
   const [action, caption] = steps[step]!;
   const down = step === 3;
+  const selected = inspected ?? [undefined, 2, 0, 1][step];
   return (
-    <figure className="network-preview" data-step={step}>
-      <svg className="network-scene" viewBox="0 0 520 289" role="img" aria-label="Simulation of a laptop reaching a website through the internet and a web server">
-        <defs>
-          <linearGradient id="case" x2="1" y2="1"><stop stopColor="#e6f8ff"/><stop offset=".55" stopColor="#92c2ee"/><stop offset="1" stopColor="#528ed1"/></linearGradient>
-          <linearGradient id="front" x2="0" y2="1"><stop stopColor="#245aa2"/><stop offset="1" stopColor="#112b59"/></linearGradient>
-          <linearGradient id="rack" x2="1" y2="0"><stop stopColor="#214984"/><stop offset="1" stopColor="#4079c2"/></linearGradient>
-          <linearGradient id="mist" x2=".3" y2="1"><stop stopColor="#e3ffff"/><stop offset="1" stopColor="#57e5dc"/></linearGradient>
-          <linearGradient id="glass" x2="1" y2="1"><stop stopColor="#0b1b39"/><stop offset="1" stopColor="#194977"/></linearGradient>
-          <pattern id="isogrid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 0 72 36M0 36 72 0" stroke="#85d6ff" strokeOpacity=".14" fill="none"/><circle cx="36" cy="18" r="1.5" fill="#5fd9f0" opacity=".4"/></pattern>
-          <radialGradient id="fade"><stop offset=".5" stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
-          <mask id="grid-mask"><ellipse cx="260" cy="150" rx="268" ry="150" fill="url(#fade)"/></mask>
-          <filter id="halo" x="-80%" width="260%" y="-80%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
-          <path id="wire" d="M131 184 245 126Q260 118 275 126L418 197"/>
-        </defs>
-        <rect width="520" height="289" mask="url(#grid-mask)" fill="url(#isogrid)"/>
-        <g fill="none" stroke="#37ead8">
-          <use href="#wire" strokeWidth="7" opacity=".45" filter="url(#halo)"/>
-          <use href="#wire" strokeWidth="2.5" strokeDasharray="6 5"/>
-          <path d="M24 154 118 107 158 127M339 122 388 98 490 149M202 238 260 267 330 232" opacity=".42"/>
-        </g>
-        {[0,1,2].map(i => <g key={i} transform={`translate(0 ${-i*10})`}>
-          <path d="M205 123 260 96 315 123 260 151Z" fill="#113562" stroke="#38dddf" opacity={0.45 + i*.25}/>
-        </g>)}
-        <g transform="translate(0 -5)">
-          <path d="M220 107a22 22 0 0 1-3-44 36 36 0 0 1 69-7 26 26 0 0 1 7 51Z" fill="#199eaf" stroke="#3bdcce" strokeWidth="2"/>
-          <path d="M217 100a22 22 0 0 1-3-44 36 36 0 0 1 69-7 26 26 0 0 1 7 51Z" fill="url(#mist)" stroke="#d2ffff" strokeWidth="2"/>
-          <path d="M241 83V59m-8 8 8-8 8 8m17-10v24m-8-8 8 8 8-8" fill="none" stroke="#0b7189" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-        </g>
-        <g transform="translate(55 62)" strokeLinejoin="round">
-          <path d="M14 18 24 13 118 58 122 143 114 148 14 100Z" fill="#72a3df" stroke="#94c5ff" strokeWidth="2"/>
-          <path d="M14 18 114 65 115 148 14 100Z" fill="#061b3c" stroke="#aedaff" strokeWidth="3"/>
-          <g transform="matrix(1 .47 0 1 20 28)">
-            <rect width="88" height="66" rx="2" fill="url(#glass)"/>
-            {[0,1,2].map(i=><circle key={i} cx={6+i*5} cy="5" r="1.5" fill={['#fda4af','#fcd34d','#42edde'][i]}/>)}
-            {down ? <path d="m36 26 16 16m0-16L36 42" stroke="#ff8792" strokeWidth="4"/> : step === 2 ?
-              <g fill="#4dd7db"><rect x="6" y="13" width="76" height="25" rx="2"/><rect x="6" y="42" width="36" height="17" rx="2"/><rect x="46" y="42" width="36" height="17" rx="2"/></g> :
-              <g fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" stroke="#54e7d7"><path d="m33 26-11 10 11 10m22-20 11 10-11 10"/><path d="M48 20 40 52" stroke="#ffca5e"/></g>}
+    <figure ref={figure} className="network-preview" data-paused={paused || !visible} data-step={step} aria-label="Interactive web request simulation">
+      <div className="network-stage">
+        <img src={stack} srcSet={smallStack + ' 720w, ' + stack + ' 1200w'} sizes="(max-width: 760px) 100vw, 700px"
+          width="1200" height="800" alt="" fetchPriority="high" />
+        <svg className="network-scene" viewBox="0 0 600 400" role="img" aria-label="A browser requests a course page from a web server. The server reads the course list from a database.">
+          <defs>
+            <radialGradient id="signal"><stop stopColor="white"/><stop offset=".24" stopColor="currentColor"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
+          </defs>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {!down && <g className="current-lines">
+              {wires.map((d,i) => <path className="fibre" key={i} d={d} pathLength="100" />)}
+              {[158,201,300,398,441].map(x => {
+                const y = 129 + (142 - Math.abs(x - 300)) * .46;
+                return <path key={x} className="port-light" d={`M${x} ${y}v132`} pathLength="100"/>;
+              })}
+            </g>}
+            {planes.map((d, i) => <path key={d} d={d} pathLength="100"
+              className={'rim tier-' + i} data-selected={selected === i} />)}
+            {connectors.map((d,i) => (
+              <g key={i} className={'stack-link tier-' + i} data-selected={i === selected}>
+                <path d={d} stroke="currentColor"/>
+                <circle cx={stops[i]![0]} cy={stops[i]![1]} r="12" fill="url(#signal)" opacity=".7"/>
+                <circle cx={stops[i]![0]} cy={stops[i]![1]} r="3.2" stroke="#fff" fill="currentColor" />
+              </g>
+            ))}
+            {step !== 0 && <g key={step} className="trip">
+              <path d={journeys[step]} className="trail" stroke="currentColor" strokeWidth="3" pathLength="100" />
+              <path d={journeys[step]} className="message" stroke="#fff" strokeWidth="6" pathLength="100" />
+            </g>}
           </g>
-          <path d="M-42 128 59 176 115 148V155L59 183-42 135Z" fill="#5085bf" stroke="#7fb3f3"/>
-          <path d="M14 100 115 148 59 176-42 128Z" fill="url(#case)" stroke="#c5e7ff" strokeWidth="1.5"/>
-          <g transform="matrix(1 .475 -1 .5 15 105)" fill="#193d6a">
-            {[0,1,2,3].map(row => <g key={row}>
-              {Array.from({length: 10}, (_, col) => <rect key={col} x={col*9} y={row*7} width="7" height="5" rx="1.2"/>)}
-            </g>)}
-            <rect x="32" y="31" width="26" height="14" rx="2" opacity=".38"/>
-          </g>
-        </g>
-        <g transform="translate(342 78)" strokeLinejoin="round">
-          {[2,1,0].map(i=><g key={i} transform={`translate(0 ${i*31})`}>
-            <path d="M0 30 64 0 140 35 76 66Z" fill="url(#case)" stroke="#a5d7ff" strokeWidth="1.6"/>
-            <path d="M76 66 140 35V62L76 94Z" fill="url(#rack)" stroke="#76ace2"/>
-            <path d="M0 30 76 66V94L0 58Z" fill="url(#front)" stroke="#72b8ed" strokeWidth="1.4"/>
-            <g transform="matrix(1 .47 0 1 6 40)">
-              <rect width="64" height="12" rx="4" fill="#081e42"/>
-              <circle cx="7" cy="6" r="3.3" fill={down ? '#ff838d' : '#45ead1'}/>
-              <circle cx="17" cy="6" r="2.3" fill="#fcd179"/>
-              <path d="M33 6h25" stroke="#5484ba" strokeWidth="2"/>
-            </g>
-            <path d="m89 71 40-20" stroke="#5d9de4" strokeWidth="3"/>
-          </g>)}
-        </g>
-        <g fill="#ecfcff" fontSize="14" fontWeight="600" textAnchor="middle">
-          <text x="257" y="168">Internet</text><text x="111" y="275">Laptop</text><text x="415" y="262">Web server</text>
-        </g>
-        <g fill="#ffc851"><circle cx="180" cy="159" r="4"/><circle cx="319" cy="148" r="4"/></g>
-        {step > 0 && <g key={step} className="packet">
-          <circle r="10" fill="#ffcb60" filter="url(#halo)"/><circle r="5" fill="#fff5c1" stroke="#ffbf35" strokeWidth="2"/>
-        </g>}
-      </svg>
-      <figcaption><span aria-live="polite"><small>Network simulation</small>{caption}</span>
-        <button type="button" onClick={() => setStep((step + 1) % steps.length)}><Icon name="play"/>{action}</button>
+          {down && <g transform="translate(300 214)" stroke="#ffc3cb" strokeWidth="2.5" strokeLinecap="round">
+            <circle fill="#941e42" r="15"/><path d="M-5 -5 5 5M-5 5 5-5"/>
+          </g>}
+        </svg>
+        {layers.map((layer,i) => (
+          <button key={layer.icon} type="button" className={'stack-label tier-' + i} aria-pressed={inspected === i}
+            title={layer.detail} data-selected={i === selected} onClick={() => inspect(i === inspected ? undefined : i)}>
+            <Icon name={layer.icon} />{i === 1 && down ? 'Offline' : layer.name}
+          </button>
+        ))}
+      </div>
+      <figcaption>
+        <div className="sim-tools">
+          <button type="button" className="sim-step" onClick={() => { inspect(undefined); setStep((step + 1) % steps.length); }}>
+            <Icon name={down ? 'refresh' : 'play'}/>{action}
+          </button>
+          {!reduced &&
+            <button type="button" aria-label={paused ? 'Resume motion' : 'Pause motion'} title={paused ? 'Resume motion' : 'Pause motion'}
+              className="sim-reset motion-toggle" onClick={() => pause(!paused)}>
+              <Icon name={paused ? 'play' : 'pause'} />
+            </button>}
+          {(step !== 0 || inspected !== undefined) &&
+            <button type="button" aria-label="Reset simulation" className="sim-reset" onClick={() => { setStep(0); inspect(undefined); }}><Icon name="refresh"/></button>}
+        </div>
+        <span aria-live="polite" className={step === 0 && inspected === undefined ? 'visually-hidden' : 'sim-caption'}>
+          {inspected === undefined ? caption : down && inspected === 1 ? 'The web server is offline. Restart it to accept requests again.' : layers[inspected]!.detail}
+        </span>
       </figcaption>
     </figure>
   );

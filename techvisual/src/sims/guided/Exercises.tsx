@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RequestTrace, SalesBars, SampleGauge, TicketStrip } from './ExerciseVisuals';
 import { cleanSales, groupSales, handleOrder, sample, salesQuery, type Order, type Receipt } from './models';
 
 export type ExerciseProps = { pass: (number: number) => void };
@@ -11,10 +12,12 @@ export function Checkout({ pass }: ExerciseProps) {
   const [quantity, setQuantity] = useState('1');
   const [message, setMessage] = useState('No bill yet');
   const [broken, setBroken] = useState(false);
+  const [billed, bill] = useState<number | null>(null);
   const fits = narrow && layout !== 'fixed';
   const submit = () => {
-    if (!wired) { setBroken(true); setMessage('No handler ran. The bill stayed empty.'); return; }
-    if (!/^[1-9]$/.test(quantity)) { setMessage('Enter 1 to 9 tickets.'); return; }
+    if (!wired) { bill(null); setBroken(true); setMessage('No handler ran. The bill stayed empty.'); return; }
+    if (!/^[1-9]$/.test(quantity)) { bill(null); setMessage('Enter 1 to 9 tickets.'); return; }
+    bill(Number(quantity) * 4);
     setMessage('Bill · $' + Number(quantity) * 4 + (!broken ? ' · Disconnect the listener, submit once, then reconnect it.' : !fits ? ' · Check a responsive layout in narrow preview.' : quantity !== '3' ? ' · To verify the repair, submit 3 tickets and check for $12.' : ''));
     if (broken && quantity === '3' && fits) pass(3);
   };
@@ -37,6 +40,7 @@ export function Checkout({ pass }: ExerciseProps) {
         <button type="submit" className="btn btn--primary">Calculate bill</button>
       </form> : <div className={'bench-' + layout}><div>Tickets at $4</div><div>Calculate bill (plain text)</div></div>}
     </div>
+    {semantic && <TicketStrip quantity={quantity} wired={wired} billed={billed} />}
     <p role="status">{message}</p>
     <p>The DOM is the browser’s working copy of the page. A listener runs a function when an event happens. This one reads the quantity and updates the bill.</p>
     <pre>{semantic ? '<form>\n  <label for="qty">Tickets at $4</label>\n  <input id="qty">\n  <button>Calculate bill</button>\n</form>\n<output id="bill"></output>' : '<div>Tickets at $4</div>\n<div>Calculate bill</div>'}</pre>
@@ -55,6 +59,7 @@ form.addEventListener("submit", event => {
 export function Service({ pass }: ExerciseProps) {
   const [req, set] = useState<Order>({ actor: 'guest', method: 'POST', quantity: '0', online: true, protect: false, validate: false });
   const [receipt, save] = useState<Receipt | null>(null);
+  const [trace, capture] = useState<{ order: Order; status: number; run: number }>();
   const [verified, verify] = useState<number[]>([]);
   const [restart, setRestart] = useState(false);
   const [safe, setSafe] = useState(false);
@@ -64,6 +69,7 @@ export function Service({ pass }: ExerciseProps) {
     const { status, body, receipt: next } = handleOrder(req, receipt);
     record(req.actor + ' · ' + req.method + (req.method === 'POST' ? ' /orders' : ' /orders/latest') + ' → ' + status + ' ' + body);
     save(next);
+    capture({ order: req, status, run: (trace?.run ?? 0) + 1 });
     if (status === 401 || status === 403) {
       if (req.method === 'POST') {
         const codes = [...new Set([...verified, status])];
@@ -87,7 +93,8 @@ export function Service({ pass }: ExerciseProps) {
         <label key={key}><input type="checkbox" checked={req[key]} onChange={e => set({ ...req, [key]: e.target.checked })} /> {label}</label>)}
     </div>
     <button type="button" className="btn btn--primary" onClick={send}>Send request</button>{' '}
-    <button type="button" className="btn" onClick={() => { setRestart(true); log(['Service restarted · request history cleared']); }}>Restart service</button>
+    <button type="button" className="btn" onClick={() => { setRestart(true); capture(undefined); log(['Service restarted · request history cleared']); }}>Restart service</button>
+    <RequestTrace key={trace?.run} order={req} status={trace?.order === req ? trace.status : undefined} />
     <p>Access responses observed · {verified.join(', ') || 'none'}</p>
     <p>Storage · {receipt ? 'Receipt #' + receipt.id + ' · quantity ' + receipt.quantity : 'empty'}</p>
     <pre aria-live="polite">{history.join('\n') || 'Waiting for a request'}</pre>
@@ -125,7 +132,8 @@ export function Sales({ pass }: ExerciseProps) {
     <p role="status">{message}</p>
     {result && <>
       <label>Dashboard<select value={chart} onChange={e => choose(e.target.value)}><option value="table">Numbers</option><option value="bar">Bar chart</option></select></label>
-      {result.groups.map(row => <p key={row.name}>{row.name} · {row.value} {chart === 'bar' && <meter aria-label={row.name} value={row.value ?? 0} max={total} />}</p>)}
+      {chart === 'bar' ? <SalesBars groups={result.groups} total={total} revenue={result.revenue} /> :
+        result.groups.map(row => <p key={row.name}>{row.name} · {row.value}</p>)}
       <label>East share of known revenue (%)<input inputMode="numeric" value={answer} maxLength={3} onChange={e => enter(e.target.value)} /></label>
       <button className="btn" onClick={() => {
         if (!unique || !known || !result.revenue || chart !== 'bar') return show('Use clean rows, SUM and a bar chart first.');
@@ -138,7 +146,7 @@ export function Sales({ pass }: ExerciseProps) {
 
 export function Dashboard({ pass }: ExerciseProps) {
   const [fault, change] = useState('healthy');
-  const [panel, select] = useState('rate');
+  const [panel, select] = useState<'rate' | 'errors' | 'latency'>('rate');
   const [seen, remember] = useState(false);
   const [feedback, show] = useState('');
   const s = sample(fault);
@@ -146,10 +154,10 @@ export function Dashboard({ pass }: ExerciseProps) {
     <p>A Prometheus counter records a cumulative count. A Grafana panel can graph a query such as <code>rate(requests_total[5m])</code> in requests per second. Here we use exact counts from ten seconds of synthetic traffic. Real rates use sampled counters.</p>
     <div className="bench-controls">
       <label>Service<select value={fault} onChange={e => { change(e.target.value); show(''); }}><option value="healthy">Normal</option><option value="slow">Slow database</option><option value="errors">Failed writes</option></select></label>
-      <label>Panel<select value={panel} onChange={e => { select(e.target.value); show(''); }}><option value="rate">Request rate</option><option value="errors">Error share</option><option value="latency">Mean latency</option></select></label>
+      <label>Panel<select value={panel} onChange={e => { select(e.target.value as typeof panel); show(''); }}><option value="rate">Request rate</option><option value="errors">Error share</option><option value="latency">Mean latency</option></select></label>
     </div>
     <p>Baseline · 1 request/s · 0% errors · 80 ms</p>
-    <p>{panel === 'latency' ? s.latency + ' ms' : panel === 'errors' ? s.errors + '% errors' : s.rate + ' request/s'} <meter aria-label="Panel value" value={panel === 'latency' ? s.latency : panel === 'errors' ? s.errors : s.rate} max={panel === 'latency' ? 800 : panel === 'errors' ? 100 : 2} /></p>
+    <SampleGauge data={s} panel={panel} />
     <button className="btn" onClick={() => {
       if (panel !== 'latency') return show('This panel cannot show the delay. Which metric measures elapsed time?');
       if (fault === 'slow') { pass(1); remember(true); show('Mean latency jumped to 680 ms even though every request succeeded.'); }
@@ -157,11 +165,20 @@ export function Dashboard({ pass }: ExerciseProps) {
       else show(fault === 'errors' ? 'Failed writes change the error share. Select Slow database to investigate a delay.' : 'This is the baseline. Sample Slow database before validating recovery.');
     }}>Sample panel</button>
     <pre>{'Log · trace=01 POST /orders ' + s.first.status + ' duration=' + s.first.duration + 'ms'}</pre>
-    <p>Trace 01 · choose the slow operation. Nested spans can overlap in production.</p>
-    {s.spans.map(([name,ms]) => <button key={name} className="btn bench-span" onClick={() => {
-      if (fault === 'slow' && name === 'Database') { pass(2); remember(true); show('Database time dominates. Restore normal service and compare the same panel.'); }
-      else show(fault !== 'slow' ? 'This trace has no database slowdown. Switch to Slow database first.' : name + ' took ' + ms + ' ms. Find the operation that accounts for most of the 680 ms.');
-    }}>{name} · {ms} ms <meter aria-hidden="true" value={ms} max={700} /></button>)}
+    <p>Trace 01 · choose the slow operation. These spans run in sequence. Nested spans can overlap in production.</p>
+    <div className="trace-timeline">
+      <div className="trace-timeline__axis"><span>0 ms</span><span>350 ms</span><span>700 ms</span></div>
+      {s.spans.map(([name,ms],i) => <button key={name} className="btn bench-span" onClick={() => {
+        if (fault === 'slow' && name === 'Database') { pass(2); remember(true); show('Database time dominates. Restore normal service and compare the same panel.'); }
+        else show(fault !== 'slow' ? 'This trace has no database slowdown. Switch to Slow database first.' : name + ' took ' + ms + ' ms. Find the operation that accounts for most of the 680 ms.');
+      }}>{name} · {ms} ms
+        <svg aria-hidden="true" viewBox="0 0 700 22">
+          <rect width="700" height="22" rx="8" fill="var(--track)" />
+          <path d="M350 0v22" stroke="var(--text-muted)" strokeWidth="2" />
+          <rect className="trace-timeline__duration" x={s.spans.slice(0,i).reduce((total, [, duration]) => total + duration, 0)} y="1" width={ms} height="20" rx="7" fill="var(--accent)" />
+        </svg>
+      </button>)}
+    </div>
     <p role="status">{feedback}</p>
   </>;
 }

@@ -8,6 +8,7 @@ export interface TimelineControlLabels {
   prev: string;
   restart: string;
   progress: string;
+  seek: string;
 }
 
 export function TimelineControls({
@@ -43,6 +44,18 @@ export function TimelineControls({
       <button type="button" className="icon-btn" onClick={() => dispatch({ type: 'next' })} disabled={isAtEnd(state)} aria-label={labels.next} title={labels.next} data-testid="ctrl-next">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
+      {state.total > 1 && (
+        <div className="timeline-seek">
+          <div aria-hidden="true" className="timeline-seek__ticks">
+            {Array.from({ length: state.total }, (_, i) => (
+              <span key={i} className={i <= state.index ? 'is-filled' : ''}/>
+            ))}
+          </div>
+          <input type="range" aria-label={labels.seek} aria-valuetext={labels.progress}
+            min="1" max={state.total} step="1" value={state.index + 1} data-testid="ctrl-seek"
+            onChange={e => dispatch({ type: 'goto', index: e.currentTarget.valueAsNumber - 1 })}/>
+        </div>
+      )}
       <span className="timeline-controls__progress" data-testid="step-progress">{labels.progress}</span>
     </div>
   );

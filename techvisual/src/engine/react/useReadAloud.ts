@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LANGUAGE_TAGS } from '../../i18n/languages';
 import { useI18n } from '../../i18n/useI18n';
-import { speak, stopSpeaking, useReadAloudPref, useSpeaker, useVoice } from '../../lib/speech';
+import { pauseSpeaking, resumeSpeaking, speak, stopSpeaking, useReadAloudPref, useSpeaker, useVoice } from '../../lib/speech';
 
 /** Longest a step waits for the voice before Play moves on anyway (some browsers never fire `end`). */
 export const MAX_SPEECH_WAIT_MS = 30_000;
@@ -16,6 +16,8 @@ export interface ReadAloudControl {
   voice: SpeechSynthesisVoice | null;
   speakerId: symbol;
   speaking: boolean;
+  pause: () => void;
+  resume: () => void;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface ReadAloudControl {
  */
 export function useStepReadAloud(): ReadAloudControl {
   const { lang } = useI18n();
-  const voice = useVoice(LANGUAGE_TAGS[lang]);
+  const voice = useVoice(LANGUAGE_TAGS[lang], true);
   const [pref, setOn] = useReadAloudPref();
   const { id, speaking } = useSpeaker();
   const [stuck, setStuck] = useState(false);
@@ -39,7 +41,10 @@ export function useStepReadAloud(): ReadAloudControl {
     };
   }, [speaking]);
 
-  return { available: voice !== null, on, setOn, holding: on && speaking && !stuck, voice, speakerId: id, speaking };
+  return { available: voice !== null, on, setOn, holding: on && speaking && !stuck, voice, speakerId: id, speaking,
+    pause: () => { if (on) pauseSpeaking(id); },
+    resume: () => { if (on) resumeSpeaking(id); },
+  };
 }
 
 /** Reads the current step aloud whenever it changes, while Read aloud is on. */

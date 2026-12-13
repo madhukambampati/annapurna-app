@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { createTimeline, timelineReducer, type TimelineAction, type TimelineState } from '../timeline';
 
 /** Shortest time each step is shown while playing, in milliseconds. */
@@ -28,6 +28,7 @@ export function readingTimeMs(text: string, speed = 1): number {
 export function useTimeline(total: number, stepMs = DEFAULT_STEP_MS, hold = false): [TimelineState, (a: TimelineAction) => void] {
   const [state, dispatch] = useReducer(timelineReducer, total, createTimeline);
   const holdRef = useRef(hold);
+  const elapsed = useRef({ index: 0, fraction: 0 });
   // The step whose timer ran out while held; it advances when the hold is released.
   const dueRef = useRef<number | null>(null);
 
@@ -37,13 +38,21 @@ export function useTimeline(total: number, stepMs = DEFAULT_STEP_MS, hold = fals
 
   useEffect(() => {
     dueRef.current = null;
-    if (!state.playing) return;
     const index = state.index;
+    if (elapsed.current.index !== index) elapsed.current = { index, fraction: 0 };
+    if (!state.playing) return;
+    const current = elapsed.current;
+    const start = performance.now();
+    const left = (1 - elapsed.current.fraction) * stepMs;
     const id = window.setTimeout(() => {
       if (holdRef.current) dueRef.current = index;
       else dispatch({ type: 'tick' });
-    }, stepMs);
-    return () => window.clearTimeout(id);
+    }, left);
+    return () => {
+      window.clearTimeout(id);
+      // Preserve the fraction read through a pause or speed change.
+      current.fraction = Math.min(1, current.fraction + (performance.now() - start) / stepMs);
+    };
   }, [state.playing, state.index, stepMs]);
 
   useEffect(() => {
@@ -54,5 +63,10 @@ export function useTimeline(total: number, stepMs = DEFAULT_STEP_MS, hold = fals
     }
   }, [hold, state.index, state.playing]);
 
-  return [state, dispatch];
+  const control = useCallback((action: TimelineAction) => {
+    // Restart on the first frame has the same index but needs a fresh timer.
+    if (action.type === 'restart' || action.type === 'reset') elapsed.current = { index: 0, fraction: 0 };
+    dispatch(action);
+  }, []);
+  return [state, control];
 }

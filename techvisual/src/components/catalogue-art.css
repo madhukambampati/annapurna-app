@@ -1,0 +1,61 @@
+.card.card--illustrated {
+  --art-inset: clamp(1rem, 2vw, 1.35rem);
+  padding: var(--art-inset);
+}
+
+.card__art {
+  margin: calc(-1 * var(--art-inset)) calc(-1 * var(--art-inset)) .3rem;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.catalogue-art {
+  --d-face: #b698ff;
+  --d-edge: white;
+  --d-light: color-mix(in srgb, var(--d-face) 48%, white);
+  --d-shade: color-mix(in srgb, var(--d-face) 57%, #151839);
+  display: block;
+  width: 100%;
+  height: clamp(4.4rem, 7vw, 5rem);
+  background:
+    radial-gradient(circle, #bdcfff29 .75px, transparent 1px) center / 14px 14px,
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--d-face) 22%, transparent), transparent 71%),
+    linear-gradient(130deg, #161336, #09102a);
+}
+
+.catalogue-art:is([data-topic="testing"], [data-topic="databases"], [data-topic="security"]) { --d-face: #45e6bc; }
+.catalogue-art:is([data-topic="networking"], [data-topic="apis"], [data-topic="cloud"]) { --d-face: #4cdbfa; }
+.catalogue-art:is([data-topic="docker"], [data-topic="kubernetes"], [data-topic="system-design"]) { --d-face: #76aaff; }
+.catalogue-art:is([data-topic="git"], [data-topic="kafka"], [data-topic="cicd"]) { --d-face: #ff94a6; }
+.catalogue-art:is([data-topic="linux"], [data-topic="data-engineering"]) { --d-face: #ffc068; }
+
+.catalogue-art__side {
+  --d-face: #9eaef0;
+  --d-light: #e8edff;
+  --d-shade: #606db6;
+}
+
+.catalogue-art__signal {
+  stroke: var(--d-light);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 100;
+  stroke-dashoffset: 8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalogue-art__subject {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .28s ease-out;
+  }
+  .card:is(:hover, :focus-within) .catalogue-art__subject { transform: scale(1.1); }
+  .card:is(:hover, :focus-within) .catalogue-art__signal {
+    animation: catalogue-link 1.05s ease-in-out both;
+  }
+}
+
+@keyframes catalogue-link {
+  to { stroke-dashoffset: -100; }
+}

@@ -157,3 +157,25 @@ for (const [lab, sequence] of Object.entries({
     await expectNoA11yViolations(page);
   });
 }
+
+test('a learner can compare Selenium runs without overwriting controls or checks', async ({ page }) => {
+  await page.goto('/labs/selenium');
+  const run = page.getByRole('button', { name: 'Run example' });
+  const outcome = page.locator('.bench-results');
+  await run.click();
+  await expect(outcome).toContainText('Timeout. No match');
+  const locator = page.getByRole('combobox', { name: 'Locator' });
+  await locator.selectOption('1');
+  await page.getByRole('combobox', { name: 'Wait for' }).selectOption('1');
+  await run.click();
+  await expect(outcome).toContainText('Clicked once');
+  await page.getByRole('button', { name: 'Compare with run 1' }).click();
+  await expect(outcome).toContainText('Timeout. No match');
+  await expect(outcome).toContainText('.pay-old');
+  await expect(locator).toHaveValue('1');
+  await page.getByRole('button', { name: 'Return to run 2' }).click();
+  await expect(outcome).toContainText('receipt 17 confirmed');
+  await expect(page.locator('.bench')).toContainText('1 of 3 checks complete');
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});

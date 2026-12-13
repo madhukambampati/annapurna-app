@@ -1,3 +1,4 @@
+import { CatalogueArt } from '../../components/CatalogueArt';
 import { Link } from 'react-router-dom';
 import { Card, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { LABS, labPath, PLANNED_LABS } from '../../data/labs';
@@ -25,6 +26,7 @@ export default function LabsPage() {
           return (
             <Card
               key={l.id}
+              art={<CatalogueArt topic={l.topic} item={l.id} />}
               to={labPath(l.id)}
               title={l.title}
               summary={l.summary}

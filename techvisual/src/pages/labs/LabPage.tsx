@@ -12,6 +12,7 @@ import { isLabComplete, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+import GuidedScene from '../../sims/guided/GuidedScene';
 
 const NextStudy = lazy(() => import('../../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 
@@ -60,16 +61,19 @@ function LabView({ lab }: { lab: Lab }) {
   useEffect(() => update((p) => visit(p, itemKey('lab', lab.id), new Date())), [lab.id, update]);
 
   return (
-    <article className="lab-page" data-testid="lab-page" data-lab={lab.id}>
+    <article className={lab.guide ? 'lab-page lab-page--guided' : 'lab-page'} data-testid="lab-page" data-lab={lab.id}>
       <PageHeader title={lab.title} eyebrow={`Interactive lab · ${findTopic(lab.topic)?.name ?? ''}`} crumbs={crumbs} intro={lab.intro.map((p) => <p key={p}>{p}</p>)}>
         <div className="lesson__meta">
           <LevelBadge level={lab.level} />
           <Minutes minutes={lab.minutes} />
           <BookmarkButton itemKey={itemKey('lab', lab.id)} label={lab.title} />
         </div>
+        {lab.guide && <GuidedScene id={lab.id} completed={lab.tasks.map(task => completed.includes(task.id))}/>}
       </PageHeader>
+      <div className="lab-notes">
       <p className="notice" role="note">
-        Everything here is a simulation running in your browser. No real cluster, server or account is used, and nothing you type leaves your device.
+        {lab.guide ? 'Browser simulation · Your inputs stay on this device.' :
+          'Everything here is a simulation running in your browser. No real cluster, server or account is used, and nothing you type leaves your device.'}
       </p>
       {lab.prerequisites.length > 0 && (
         <p>
@@ -85,6 +89,7 @@ function LabView({ lab }: { lab: Lab }) {
           })}
         </p>
       )}
+      </div>
       <section className="next-step lab-onramp" aria-labelledby="lab-next-heading">
         <h2 id="lab-next-heading">{nextTask ? 'Your next lab task' : 'Lab tasks complete'}</h2>
         {nextTask && <p><strong>{nextTask.title}</strong> {nextTask.detail}</p>}

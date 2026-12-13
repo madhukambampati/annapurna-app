@@ -1,0 +1,40 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { CAREER_PATHS } from '../../data/careers';
+import { I18nProvider } from '../../i18n/I18nProvider';
+import CareerPathsPage from './CareerPathsPage';
+
+function openDirectory() {
+  render(<MemoryRouter><I18nProvider lang="en"><CareerPathsPage/></I18nProvider></MemoryRouter>);
+  return screen.getByRole('searchbox', { name: 'Search career paths by role or tool' });
+}
+
+describe('career discovery', () => {
+  it('combines interest with a private search, announces counts and lets learners start over', () => {
+    const input = openDirectory();
+    const marker = 'private-query-418';
+    fireEvent.change(input, { target: { value: 'Power BI' } });
+    expect(screen.getByRole('heading', { name: 'Matching paths (1)' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Data Analyst' })).toHaveAttribute('href', '/career-paths/data-analyst');
+    fireEvent.click(screen.getByRole('button', { name: 'Find mistakes' }));
+    expect(screen.getByText('No matching career paths')).toBeVisible();
+    fireEvent.change(input, { target: { value: marker } });
+    expect(document.title + location.href + JSON.stringify(localStorage)).not.toContain(marker);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(CAREER_PATHS.length);
+  });
+
+  it('can clear an acronym without losing the active interest', () => {
+    const input = openDirectory();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep services running' }));
+    fireEvent.change(input, { target: { value: 'SRE' } });
+    expect(screen.getByRole('link', { name: 'Site Reliability Engineer' })).toBeVisible();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Keep services running' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('link', { name: 'AI Engineer' })).toBeNull();
+  });
+});

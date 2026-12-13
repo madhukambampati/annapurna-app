@@ -4,7 +4,19 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Career coverage fixes and Cloudflare preview validation on `techvisual/fresher-roadmaps`.
+Visual learning and interaction polish on `techvisual/fresher-roadmaps`. Preview validation is in progress.
+
+## 2026-12-13 Interactive visual learning
+
+- Began with `577aebe`. Kept the catalogue of 117 lessons, 42 labs and 26 career paths, project catalogue, addressable routes, local progress schema, theme controls and existing learning exercises. No new lesson, lab or project completions are claimed.
+- The home simulation illustrates the browser, server and database with inspectable tiers. Request, response, server outage and recovery have corresponding captions and visual states. Background motion pauses off screen or on demand. Fonts and original artwork are bundled locally.
+- Added career filtering and keyboard-accessible maps linked to actual checklist progress. Catalogue cards show activity illustrations. The lesson player supports seeking, packet trails, synchronized pause and remaining reading time. Fixed the first-frame restart timer. Checking only the last frame cannot complete a multi-step sequence.
+- All 27 guided labs have progress artwork. The 23 guided experiments keep two in-memory results to compare. Four specialized exercises show visual traces of learner actions. The remaining 15 dedicated simulations retain their individual interfaces.
+- No added trackers, accounts, model downloads, external fonts, storage keys or paid infrastructure. No production changes.
+- Clean locked install, catalogue regeneration, lint, typecheck, 2,211 Vitest checks in 292 files and preview build passed. 342 pages were prerendered with 338 indexable. Checked the generated HTML including the 404 page for missing asset references. Offline download 4.9 MiB.
+- Local cold Chromium tests at 360 × 640 with 6× CPU slowdown and 1.6 Mbps measured LCP of 1,804 ms for home, 3,352 for RAG, 2,396 for Docker, 2,556 for CrashLoopBackOff and 3,480 for DevOps. All met the 4,500 ms target. These are synthetic timings.
+- Homepage checks from 320 to 1,920 CSS pixels found no horizontal overflow in 12 viewports. Automated accessibility checks passed at 375 and 1,440 pixels. The career finder passed role and tool filtering checks at four widths. The first desktop browser checks passed dark-mode audits, keyboard operation, reduced motion, zoom, playback and pan.
+- Next task is to verify comparisons and saved progress in the built preview, followed by a beginner walkthrough with touch and screen-reader users. GitHub CI and Cloudflare verification are separate from the local results above. Manual device checks and earlier audit items without reproduction inputs remain open.
 
 ## 2026-12-13 Retest of preview 418716dd
 

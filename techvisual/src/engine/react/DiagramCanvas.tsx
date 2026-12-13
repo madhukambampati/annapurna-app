@@ -1,29 +1,38 @@
-import { useMemo } from 'react';
-import {
-  connectorSegment, labelOffset, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_END, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT,
-} from '../geometry';
+import { useId, useMemo, type CSSProperties } from 'react';
+import { connectorSegment, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT } from '../geometry';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
+import { ems, messagePosition, nodeLines } from './diagramText';
 import { NodeIcon } from './NodeIcon';
 
 export interface DiagramCanvasProps {
   scene: Scene;
   frame: ResolvedFrame;
-  /** Resolve a content key to text in the active language. */
   text: (key: string) => string;
-  /** Localised generic state name, e.g. "down". */
   stateLabel: (state: NodeState) => string;
-  /** Accessible name for the whole figure. */
   title: string;
   reducedMotion: boolean;
+  /** Small illustrations can use a larger footprint if the scene has no status or note rows. */
+  illustration?: boolean;
 }
 
-/**
- * Renders one frame of a diagram as SVG. The SVG is a labelled image; the
- * step description next to it is the text alternative for what changes.
- */
-export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMotion }: DiagramCanvasProps) {
-  const nodeMap = useMemo(() => new Map(scene.nodes.map((n) => [n.id, n] as const)), [scene.nodes]);
+/** Labelled SVG with a full text alternative in the step caption and facts. */
+export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMotion, illustration }: DiagramCanvasProps) {
+  const uid = useId();
   const hh = scene.tallNodes ? TALL_NODE_HALF_HEIGHT : NODE_HALF_HEIGHT;
+  const segments = useMemo(() => {
+    const nodes = new Map(scene.nodes.map(n => [n.id, n] as const));
+    return new Map(scene.connectors.map(c => {
+      const seg = connectorSegment(c, nodes, hh);
+      // A horizontal connection meets the illustrated plinth rather than an
+      // invisible box edge. Vertical links still clear the title underneath.
+      if (seg && illustration && seg.start.y === seg.end.y) {
+        const extension = Math.sign(seg.end.x - seg.start.x) * (NODE_HALF_WIDTH - 46);
+        seg.start.x -= extension;
+        seg.end.x += extension;
+      }
+      return [c.id, seg] as const;
+    }));
+  }, [scene, hh, illustration]);
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
     if (n.quiet && state === 'healthy') return '';
     const key = n.stateLabelKeys?.[state];
@@ -40,75 +49,79 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
-        <marker id="tv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 10 5 0 10z" fill="currentColor" />
+        <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 10 5 0 10 3 5Z" />
         </marker>
+        <linearGradient id={`${uid}-glass`} x1="0" y1="0" x2="0.3" y2="1">
+          <stop stopColor="#fff" stopOpacity=".095"/>
+          <stop offset="1" stopColor="#050a1d" stopOpacity=".22"/>
+        </linearGradient>
       </defs>
-
       <g className="diagram__connectors">
-        {scene.connectors.map((c) => {
-          const seg = connectorSegment(c, nodeMap, hh);
+        {scene.connectors.map(c => {
+          const seg = segments.get(c.id);
           if (!seg || frame.hiddenConnectors.has(c.id)) return null;
           const active = frame.activeConnectors.has(c.id);
           const mid = pointAlong(seg, 0.5);
+          // A reverse reply can travel against the graph's usual direction.
+          // Its travelling chevron replaces the fixed pointer during this step.
+          const sending = frame.packets.some(p => p.connectorId === c.id);
           return (
             <g key={c.id} className={`connector${active ? ' is-active' : ''}${c.directed ? ' is-directed' : ''}`} data-connector={c.id}>
-              <line x1={seg.start.x} y1={seg.start.y} x2={seg.end.x} y2={seg.end.y} markerEnd={c.directed ? 'url(#tv-arrow)' : undefined} />
-              {c.labelKey && (
-                <text x={mid.x} y={mid.y - 8} textAnchor="middle" className="connector__label">
-                  {text(c.labelKey)}
-                </text>
-              )}
+              <line x1={seg.start.x} y1={seg.start.y} x2={seg.end.x} y2={seg.end.y}
+                markerEnd={c.directed && !sending ? `url(#${uid}-arrow)` : undefined} />
+              {c.labelKey && <text x={mid.x} y={mid.y - 8} textAnchor="middle" className="connector__label">{text(c.labelKey)}</text>}
             </g>
           );
         })}
       </g>
 
       <g className="diagram__nodes">
-        {scene.nodes.filter((n) => !frame.hiddenNodes.has(n.id)).map((n) => (
+        {scene.nodes.filter(n => !frame.hiddenNodes.has(n.id)).map(n => (
           <DiagramNodeView
             key={n.id}
+            glass={`url(#${uid}-glass)`}
             node={n}
             label={text(n.labelKey)}
             state={frame.nodeStates[n.id] ?? 'healthy'}
             stateText={nodeStateText(n, frame.nodeStates[n.id] ?? 'healthy')}
             note={frame.nodeNotes[n.id] ? text(frame.nodeNotes[n.id]!) : undefined}
             halfHeight={hh}
+            large={!!illustration}
             active={frame.activeNodes.has(n.id)}
           />
         ))}
       </g>
 
       <g className="diagram__packets">
-        {frame.packets.map((p) => {
-          const c = scene.connectors.find((x) => x.id === p.connectorId);
-          const seg = c && connectorSegment(c, nodeMap, hh);
-          if (!seg) return null;
-          const from = pointAlong(seg, PACKET_START, p.direction);
-          const to = pointAlong(seg, PACKET_END, p.direction);
-          const off = labelOffset(seg);
+        {frame.packets.map(p => {
+          const seg = segments.get(p.connectorId);
+          if (!seg || frame.hiddenConnectors.has(p.connectorId)) return null;
+          const length = Math.hypot(seg.end.x - seg.start.x, seg.end.y - seg.start.y);
+          // Compact layouts have short links. Keep the arrow head off the nodes.
+          const inset = Math.min(.45, Math.max(PACKET_START, 10 / length));
+          const from = pointAlong(seg, inset, p.direction);
+          const to = pointAlong(seg, 1 - inset, p.direction);
+          const angle = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI;
+          const name = p.labelKey ? text(p.labelKey) : undefined;
+          const position = name && messagePosition(scene, hh, seg, name);
           const tone = p.tone ?? 'request';
-          // Keyed by step so the CSS animation restarts each time a step is shown.
           return (
-            <g
-              key={`${frame.step.id}-${p.id}`}
-              className={`packet packet--${tone}${reducedMotion ? ' is-static' : ''}`}
-              data-packet={p.id}
-              style={
-                {
-                  '--from-x': `${from.x}px`,
-                  '--from-y': `${from.y}px`,
-                  '--to-x': `${to.x}px`,
-                  '--to-y': `${to.y}px`,
-                } as React.CSSProperties
-              }
-            >
-              <circle r="9" />
-              {p.labelKey && (
-                <text x={off.dx} y={off.dy + 4} textAnchor={off.anchor} className="packet__label">
-                  {text(p.labelKey)}
-                </text>
-              )}
+            <g key={`${frame.step.id}-${p.id}`} className={`transfer transfer--${tone}`} data-direction={p.direction}>
+              <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} pathLength="1" className="transfer__trail"/>
+              {position && <text x={position.x} y={position.y + 4} className="packet__label" textAnchor="middle">{name}</text>}
+              <g
+                className={`packet packet--${tone}${reducedMotion ? ' is-static' : ''}`}
+                data-packet={p.id}
+                style={{
+                  '--from-x': `${from.x}px`, '--from-y': `${from.y}px`,
+                  '--to-x': `${to.x}px`, '--to-y': `${to.y}px`,
+                } as CSSProperties}
+              >
+                <circle className="packet__halo" r="11"/>
+                <circle className="packet__body" r="7.5"/>
+                <path className="packet__direction" transform={`rotate(${angle})`} d="M-3 -3.5 3 0 -3 3.5"/>
+              </g>
             </g>
           );
         })}
@@ -117,15 +130,24 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   );
 }
 
+function fit(value: string, fontSize: number, width: number) {
+  return ems(value) * fontSize > width ? { textLength: width, lengthAdjust: 'spacingAndGlyphs' } : {};
+}
+
 function DiagramNodeView({
-  node, label, state, stateText, active, note, halfHeight,
+  node, label, state, stateText, active, note, halfHeight, glass, large,
 }: {
-  node: DiagramNode; label: string; state: NodeState; stateText: string; active: boolean; note?: string; halfHeight: number;
+  node: DiagramNode; label: string; state: NodeState; stateText: string; active: boolean;
+  note?: string; halfHeight: number; glass: string; large: boolean;
 }) {
   const w = NODE_HALF_WIDTH * 2;
   const h = halfHeight * 2;
-  const tall = halfHeight > NODE_HALF_HEIGHT;
-  const labelY = tall ? h / 2 - 11 : h / 2 - 3;
+  const width = large ? w - 16 : w - 56;
+  const lines = nodeLines(label, 13.5, width);
+  const notes = note ? nodeLines(note, 11.5, w - 16) : [];
+  const centre = (h - notes.length * 12) / 2;
+  const labelY = large ? 69 - (lines.length - 1) * 9 : centre + 5 - (stateText ? 8 : 0) - (lines.length - 1) * 7;
+  const size = large ? (lines.length > 1 ? 40 : 46) : 33;
   return (
     <g
       className={`node node--${state} node--kind-${node.kind}${active ? ' is-active' : ''}`}
@@ -133,24 +155,40 @@ function DiagramNodeView({
       data-node={node.id}
       data-state={state}
     >
-      <rect className="node__box" width={w} height={h} rx="10" />
-      <svg x="8" y={tall ? 10 : (h - 24) / 2} width="24" height="24" viewBox="0 0 24 24" className="node__icon" aria-hidden="true">
-        <NodeIcon kind={node.kind} />
+      {large ? (
+        <g className="node__platform">
+          {active && <ellipse className="node__halo" cx="72" cy="40" rx="50" ry="12"/>}
+          <ellipse cx="72" cy="42" rx="46" ry="10" fill="var(--d-shade)" opacity=".65"/>
+          <ellipse cx="72" cy="40" rx="46" ry="10" fill="var(--d-fill)" stroke="var(--d-border)" strokeWidth="1.5"/>
+          <ellipse cx="72" cy="40" rx="34" ry="6.5" fill={glass} stroke="var(--d-face)" opacity=".62"/>
+        </g>
+      ) : (
+        <>
+          {active && <rect x="-3" y="-3" className="node__halo" width={w+6} height={h+6} rx="16"/>}
+          <rect className="node__box" width={w} height={h} rx="13"/>
+          <rect width={w} height={h} rx="13" fill={glass}/>
+        </>
+      )}
+      <svg x={large ? (w-size)/2 : 7} y={large ? 0 : centre-size/2} width={size} height={size}
+        viewBox="0 0 24 24" className="node__icon" aria-hidden="true">
+        <NodeIcon kind={node.kind}/>
       </svg>
-      <text x="38" y={labelY} className="node__label">
-        {label}
+      <text className="node__label" textAnchor={large ? 'middle' : 'start'}>
+        {lines.map((part, i) => <tspan key={i} x={large ? w/2 : 46} y={labelY + i*15} {...fit(part, 13.5, width)}>{part}</tspan>)}
       </text>
       {stateText && (
-        <text x="38" y={labelY + 16} className="node__state">
-          {stateText}
-        </text>
+        <g transform={`translate(46 ${labelY + lines.length * 15 + 1})`}>
+          {state === 'healthy' ? <circle cx="3" cy="-4" r="3" className="node__state"/>
+            : state === 'down' ? <path className="node__cross" d="M0 -7 6 -1 M0 -1 6 -7"/>
+            : <path className="node__state" d="M-1 0 3 -8 7 0Z"/>}
+          <text x="11" className="node__state" {...fit(stateText, 11.5, width - 11)}>{stateText}</text>
+        </g>
       )}
       {note && (
-        <text x="10" y={h - 9} className="node__note" data-note>
-          {note}
+        <text className="node__note" data-note textAnchor="middle" key={note}>
+          {notes.map((part, i) => <tspan key={i} x={w/2} y={h - 8 - (notes.length-1-i)*12} {...fit(part, 11.5, w - 16)}>{part}</tspan>)}
         </text>
       )}
-      {state === 'down' && <path className="node__cross" d={`M${w - 18} 6l12 12M${w - 6} 6l-12 12`} />}
     </g>
   );
 }

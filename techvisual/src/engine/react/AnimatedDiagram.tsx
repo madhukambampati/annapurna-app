@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
@@ -13,6 +13,8 @@ import { ReadAloudToggle } from './ReadAloud';
 import { useSpeakStep, useStepReadAloud } from './useReadAloud';
 import { ViewControls } from './ViewControls';
 import { ZOOM_LEVELS } from './viewZoom';
+import type { TimelineAction } from '../timeline';
+import './diagram.css';
 
 export interface AnimatedDiagramProps {
   config: DiagramConfig;
@@ -31,7 +33,12 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const reducedMotion = useReducedMotion();
   const compact = useMediaQuery(COMPACT_QUERY);
   const scene = useMemo(() => sceneForLayout(config.scene, compact), [config.scene, compact]);
+  // Keep labels and icons anchored when a later step adds notes or states.
+  const illustration = useMemo(() => !!config.scene.tallNodes &&
+    config.scene.nodes.every(n => n.quiet && !n.noteKey && (!n.state || n.state === 'healthy')) &&
+    config.steps.every(s => !s.nodeNotes && !s.nodeStates), [config]);
   const [speed, setSpeed] = useState(1);
+  const [frozen, setFrozen] = useState(false);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
   const [dragging, setDragging] = useState(false);
   const figureRef = useRef<HTMLElement>(null);
@@ -61,10 +68,23 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const caption = captionFor(frame);
   useSpeakStep(readAloud, state.index, facts.why ? `${caption} ${facts.why}` : caption);
 
-  const atEnd = state.index === state.total - 1;
+  // A seek to the last frame alone must not award a diagram completion.
+  const visited = useRef(new Set<number>());
   useEffect(() => {
-    if (atEnd) onFinished?.();
-  }, [atEnd, onFinished]);
+    if (visited.current.has(state.index)) return;
+    visited.current.add(state.index);
+    if (visited.current.size === state.total) onFinished?.();
+  }, [state.index, state.total, onFinished]);
+
+  // Manual stepping plays the new frame once. An explicit pause suspends
+  // the current transfer and narration together until playback resumes.
+  const control = (action: TimelineAction) => {
+    const pause = action.type === 'toggle' && state.playing;
+    setFrozen(pause);
+    if (pause) readAloud.pause();
+    else if (frozen) readAloud.resume();
+    dispatch(action);
+  };
 
   const startPan = (event: PointerEvent<HTMLDivElement>) => {
     if (zoom <= 1 || event.pointerType === 'touch' || event.button !== 0) return;
@@ -103,6 +123,8 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}${dragging ? ' animated-diagram__canvas--dragging' : ''}`}
         data-testid="diagram-viewport"
         data-zoom={zoom}
+        data-frozen={frozen}
+        style={{ '--d-flight': `${1400/speed}ms` } as CSSProperties}
         role={zoom > 1 ? 'region' : undefined}
         aria-label={zoom > 1 ? t('diagram.label', { title }) : undefined}
         aria-describedby={zoom > 1 ? panHintId : undefined}
@@ -119,14 +141,16 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           stateLabel={(s) => t(`nodeState.${s}`)}
           title={t('diagram.label', { title })}
           reducedMotion={reducedMotion}
+          illustration={illustration}
         />
         </div>
       </div>
       <TimelineControls
         state={state}
-        dispatch={dispatch}
+        dispatch={control}
         labels={{
           group: t('controls.label'),
+          seek: t('controls.seek'),
           play: t('controls.play'),
           pause: t('controls.pause'),
           next: t('controls.next'),

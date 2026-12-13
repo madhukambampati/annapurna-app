@@ -1,3 +1,4 @@
+import { CatalogueArt } from './CatalogueArt';
 import { Card, LevelBadge, Minutes, ProgressBar } from './ui';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson, lessonPath, type LessonEntry } from '../lessons/registry';
@@ -14,6 +15,7 @@ export function LessonCard({ lesson, showTopic, onOpen }: { lesson: LessonEntry;
   return (
     <Card
       onOpen={onOpen}
+      art={<CatalogueArt topic={lesson.topic} item={lesson.id} />}
       to={lessonPath(lesson)}
       title={lesson.title}
       summary={lesson.summary}

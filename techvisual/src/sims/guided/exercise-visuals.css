@@ -1,0 +1,64 @@
+/* Every graphic finishes in the measured state, even with motion disabled. */
+.run-view:is(.ticket-strip, .request-trace, .sales-bars, .sample-gauge) {
+  color: var(--rv-white);
+  font-variant-numeric: tabular-nums;
+}
+.run-view:is(.ticket-strip, .request-trace, .sales-bars, .sample-gauge) figcaption,
+.run-view.ticket-strip > div:last-child, .sample-gauge__limits, .trace-timeline__axis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .25rem .75rem;
+}
+.run-view:is(.ticket-strip, .request-trace, .sales-bars, .sample-gauge) figcaption span,
+.sample-gauge__limits {
+  color: var(--rv-muted);
+  font-size: .85rem;
+  font-weight: 500;
+}
+.ticket-strip__slots {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(.15rem, 1vw, .5rem);
+  margin: 1.2rem 0;
+}
+.ticket-strip__slots svg {
+  fill: var(--rv-track);
+  max-height: 4rem;
+}
+.ticket-strip__slots svg[data-filled=true] { fill: var(--rv-cyan); }
+.ticket-strip__slots svg[data-filled=true]:nth-child(even) { fill: var(--rv-lilac); }
+.run-view.ticket-strip strong { color: var(--rv-cyan); }
+
+.request-trace [data-tone=muted] { color: var(--rv-muted); }
+.request-trace [data-tone=warn] { color: var(--rv-warn); }
+.request-trace [data-tone=pass] { color: var(--rv-pass); }
+.request-trace [data-tone=fail] { color: var(--rv-fail); }
+.run-view.request-trace > svg { margin: 1rem auto .45rem; }
+.request-trace__labels {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  text-align: center;
+  line-height: 1.4;
+  font-size: clamp(.8rem, 2.7vw, .95rem);
+}
+.request-trace__labels strong { display: block; font-size: .96em; }
+.run-view.sales-bars > div { margin-block: .8rem; }
+.run-view.sales-bars svg { margin-top: .35rem; }
+.run-view.sample-gauge > svg { margin: 1rem auto .4rem; max-width: 19rem; }
+.sample-gauge__limits { max-width: 18rem; margin: auto; justify-content: space-between; }
+.trace-timeline__axis { font-size: .85rem; color: var(--text-muted); padding-inline: .9rem; }
+.bench .trace-timeline .bench-span { text-align: left; }
+.trace-timeline .bench-span svg { width: 100%; height: auto; display: block; margin-block: .3rem; stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-strip__slots svg { transition: fill .22s, transform .22s; }
+  .ticket-strip__slots svg[data-filled=true] { transform: translateY(-.2rem); }
+  .request-trace__packet { stroke-dasharray: 70; animation: bench-forward .33s ease-out both; }
+  .request-trace svg > g:nth-child(2) .request-trace__packet { animation-delay: .33s; }
+  .sales-bars__amount { animation: bench-total .45s ease-out; }
+  .sample-gauge__arc { transition: stroke-dashoffset .45s ease-out, stroke .45s; }
+  .trace-timeline__duration { transition: width .45s ease-out; }
+}
+@keyframes bench-forward { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
+@keyframes bench-total { from { transform: scaleX(0); } to { transform: scaleX(1); } }

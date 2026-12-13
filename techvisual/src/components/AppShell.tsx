@@ -52,16 +52,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <nav className="primary-nav" aria-label={t('nav.primary')}>
             <ul>
-              {NAV_ITEMS.filter((i) => i.primary).map((i) => (
+              {NAV_ITEMS.filter((i) => i.path === '/' || (i.primary && i.path !== '/my-learning')).map((i) => (
                 <li key={i.path}>
                   <NavLink to={i.path}>{t(i.short ?? i.label)}</NavLink>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="site-header__tools">
-            <HeaderSearch />
-            <ThemeToggle />
+          <div className="more-wrap">
             <button
               ref={toggleRef}
               type="button"
@@ -78,7 +76,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
               </svg>
               <span>{menuOpen ? t('nav.closeMenu') : t('nav.menu')}</span>
+              <b>{t('nav.more')} <Icon name="chevron"/></b>
             </button>
+          </div>
+          <div className="site-header__tools">
+            <HeaderSearch />
+            <ThemeToggle />
+            <NavLink className="learning-link" to="/my-learning"><Icon name="cap"/>{t('nav.myLearning')}</NavLink>
           </div>
         </div>
         <div id={menuId} className="menu-panel" hidden={!menuOpen} data-testid="menu-panel">
@@ -100,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="container site-main">
+      <main id="main" tabIndex={-1} className="container site-main" data-home={pathname === '/' || undefined}>
         <PageErrorBoundary resetKey={pathname}>
           {(progress.careerPath || progress.studyTopic) && <Suspense fallback={null}><StudyBanner /></Suspense>}
           <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
@@ -137,10 +141,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function BrandMark() {
   return (
-    <svg className="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M2 21 16 28 30 21" stroke="#33b7ba" />
-      <path d="M2 15 16 22 30 15" stroke="#63e5d5" />
-      <path d="M1 9 16 1 31 9 16 17Z" fill="#5ce5d2" stroke="none"/>
+    <svg className="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="brand-prism" x1="0" y1=".2" x2="1" y2=".8">
+          <stop stopColor="#ceafff"/><stop offset=".55" stopColor="#955aff"/><stop offset="1" stopColor="#655aff"/>
+        </linearGradient>
+        <linearGradient id="brand-base"><stop stopColor="#8e73ff"/><stop offset="1" stopColor="#45cfff"/></linearGradient>
+      </defs>
+      <path fill="url(#brand-prism)" d="m2 10 16-8a4 4 0 0 1 4 0l16 8q2 1 0 2L22 20a4 4 0 0 1-4 0L2 12q-2-1 0-2Z"/>
+      <path fill="#9074ff" d="m2 19 5-2.5L18 22a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 21q-2-1 0-2Z"/>
+      <path fill="url(#brand-base)" d="m2 28 5-2.5L18 31a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 30q-2-1 0-2Z"/>
     </svg>
   );
 }
@@ -149,6 +159,17 @@ function HeaderSearch() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function showSearch(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      if (input.current?.offsetWidth) input.current.select();
+      else navigate('/search');
+    }
+    document.addEventListener('keydown', showSearch);
+    return () => document.removeEventListener('keydown', showSearch);
+  }, [navigate]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search');
@@ -160,6 +181,8 @@ function HeaderSearch() {
       </label>
       <input
         id="header-search-input"
+        ref={input}
+        aria-keyshortcuts="Control+k Meta+k"
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -173,6 +196,7 @@ function HeaderSearch() {
           <path d="M16 16l4.5 4.5" />
         </svg>
       </button>
+      <kbd aria-hidden="true">{navigator.platform?.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
     </form>
   );
 }

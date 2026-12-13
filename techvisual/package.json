@@ -21,6 +21,8 @@
     "docs:catalogue": "node scripts/gen-docs.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "@fontsource/noto-sans-devanagari": "5.3.2",
     "@fontsource/noto-sans-telugu": "^5.3.0",
     "@wllama/wllama": "4.0.0",

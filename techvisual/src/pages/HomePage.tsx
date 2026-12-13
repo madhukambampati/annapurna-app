@@ -16,12 +16,12 @@ export default function HomePage() {
     <>
       <section className="welcome" aria-labelledby="home-title">
         <div className="welcome__copy">
-          <div className="free-note"><span aria-hidden="true">✓</span> {t('home.free')}</div>
+          <div className="free-note"><Icon name="ai"/> {t('home.free')}</div>
           <h1 id="home-title">{t('home.title')} <em>{t('home.emphasis')}</em></h1>
           <p>{t('home.blurb')}</p>
           <div className="hero__actions">
             <Link to="/career-paths" className="btn btn--primary" data-testid="cta-paths">{t('home.choose')} <Icon name="arrow"/></Link>
-            <Link to="/learn" className="btn" data-testid="cta-learn">{t('home.explore')}</Link>
+            <Link to="/learn" className="btn" data-testid="cta-learn"><Icon name="learn"/>{t('home.explore')}</Link>
           </div>
         </div>
         <NetworkPreview />

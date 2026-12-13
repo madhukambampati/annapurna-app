@@ -146,3 +146,25 @@ test('interest filters cover every career once and each starting action leads to
     await expectNoHorizontalOverflow(page);
   }
 });
+
+test('the web request can be inspected by keyboard and respects motion preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const demo = page.getByRole('figure', { name: 'Interactive web request simulation' });
+  await demo.getByRole('button', { name: 'Database' }).press('Enter');
+  await expect(demo).toContainText('stores course records');
+  await demo.getByRole('button', { name: 'Pause motion' }).click();
+  await expect(demo.locator('.fibre').first()).toHaveCSS('animation-play-state', 'paused');
+  await demo.getByRole('button', { name: 'Resume motion' }).click();
+  await expect(demo.locator('.fibre').first()).toHaveCSS('animation-play-state', 'running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(demo.getByRole('button', { name: 'Pause motion' })).toHaveCount(0);
+  await demo.getByRole('button', { name: 'Send a request' }).click();
+  await expect(demo.locator('.trip .message')).toHaveCSS('animation-name', 'none');
+  await expect(demo).toContainText('carries your request');
+  const inlineSearch = page.getByTestId('header-search');
+  const wide = await inlineSearch.isVisible();
+  await page.keyboard.press('Control+k');
+  if (wide) await expect(inlineSearch).toBeFocused();
+  else await expect(page).toHaveURL(/\/search$/);
+});

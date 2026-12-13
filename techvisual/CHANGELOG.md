@@ -4,6 +4,16 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-13 Interactive maps, request tracing and lab comparisons
+
+- Inspect a browser, server and database on the homepage. Follow a page request, take the server offline and restore it. Pause the motion or use the device’s reduced motion setting.
+- Search careers by role or tool. Use a numbered map to open a milestone or continue from the first unfinished task.
+- Identify lessons and labs by illustrated scenes. Scrub through a lesson animation, pause a packet mid-flight or change speed without losing the remaining reading time.
+- Inspect visual feedback in the 27 guided labs. In the 23 with a Run example button, compare the latest two results without rerunning or changing the controls.
+- Refreshed navigation, mobile layouts, keyboard search (Ctrl or Command + K), typography and both themes. Fonts and artwork ship with the site.
+
+
+
 ### 2026-12-13 Follow-up to preview 418716dd
 
 - Added beginner lessons, interactive simulations and 15-question assessments for Selenium, Cypress, Jenkins, Spark and Power BI. Linked each to related career milestones.

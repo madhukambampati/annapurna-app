@@ -75,12 +75,13 @@ export function BookmarkButton({ itemKey, label }: { itemKey: ItemKey; label: st
 
 /** Card linking to a published item. */
 export function Card({
-  to, title, summary, eyebrow, meta, testId, children, onOpen, headingLevel = 3,
+  to, title, summary, eyebrow, art, meta, testId, children, onOpen, headingLevel = 3,
 }: {
   to?: string;
   title: string;
   summary?: string;
   eyebrow?: string;
+  art?: ReactNode;
   meta?: ReactNode;
   testId?: string;
   onOpen?: () => void;
@@ -89,7 +90,8 @@ export function Card({
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <li className={`card${to ? '' : ' card--planned'}`} data-testid={testId}>
+    <li className={`card${to ? '' : ' card--planned'}${art ? ' card--illustrated' : ''}`} data-testid={testId}>
+      {art && <div className="card__art" aria-hidden="true">{art}</div>}
       {eyebrow && <p className="card__eyebrow">{eyebrow}</p>}
       <Heading className="card__title">{to ? <Link to={to} onClick={onOpen} className="card__link">{title}</Link> : title}</Heading>
       {summary && <p className="card__summary">{summary}</p>}

@@ -42,6 +42,60 @@ describe('AnimatedDiagram', () => {
     expect(description()).toBe(en.strings['step.idle']);
   });
 
+  it('seeks through state changes and never awards completion for skipping to the end', () => {
+    const finished = vi.fn();
+    setup(finished);
+    const seek = screen.getByRole('slider', { name: 'Choose an animation step' });
+    const go = (step: number) => fireEvent.change(seek, { target: { value: String(step) } });
+    go(total);
+    expect(finished).not.toHaveBeenCalled();
+    expect(description()).toBe(en.strings['step.success']);
+    expect(document.querySelector('[data-direction="reverse"] .packet--response')).toBeInTheDocument();
+    go(5);
+    expect(document.querySelector('[data-node="db"]')).toHaveAttribute('data-state', 'down');
+    expect(document.querySelector('[data-direction="reverse"] .packet--error')).toBeInTheDocument();
+    go(2);
+    expect(document.querySelector('[data-node="db"]')).toHaveAttribute('data-state', 'healthy');
+    expect(document.querySelector('[data-direction="forward"] .packet--request')).toBeInTheDocument();
+    for (let i = 3; i <= total; i++) go(i);
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses the transfer and resumes only the remaining caption time at the new speed', () => {
+    vi.useFakeTimers();
+    setup();
+    const canvas = screen.getByTestId('diagram-viewport');
+    const toggle = screen.getByTestId('ctrl-play');
+    fireEvent.click(screen.getByTestId('ctrl-next'));
+    fireEvent.click(toggle);
+    const time = readingTimeMs(en.strings['step.request']);
+    act(() => vi.advanceTimersByTime(1000));
+    fireEvent.click(toggle);
+    expect(canvas).toHaveAttribute('data-frozen', 'true');
+    act(() => vi.advanceTimersByTime(time));
+    expect(description()).toBe(en.strings['step.request']);
+    fireEvent.change(screen.getByTestId('ctrl-speed'), { target: { value: '2' } });
+    fireEvent.click(toggle);
+    expect(canvas).toHaveAttribute('data-frozen', 'false');
+    act(() => vi.advanceTimersByTime(Math.round((time - 1000) / 2) + 1));
+    expect(description()).toBe(en.strings['step.query']);
+  });
+
+  it('restarts the reading timer even when already on the first step', () => {
+    vi.useFakeTimers();
+    setup();
+    const toggle = screen.getByTestId('ctrl-play');
+    const time = readingTimeMs(en.strings['step.idle']);
+    fireEvent.click(toggle);
+    act(() => vi.advanceTimersByTime(1000));
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    fireEvent.click(toggle);
+    act(() => vi.advanceTimersByTime(time - 1));
+    expect(description()).toBe(en.strings['step.idle']);
+    act(() => vi.advanceTimersByTime(1));
+    expect(description()).toBe(en.strings['step.request']);
+  });
+
   it('shows node failure and recovery states', () => {
     setup();
     const next = screen.getByRole('button', { name: 'Next step' });

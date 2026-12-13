@@ -5,10 +5,22 @@ export type LabVisual =
   | { kind: 'polls'; reads: string[] }
   | { kind: 'pipeline'; online: boolean; passed: boolean; report: boolean }
   | { kind: 'partitions'; timeline: { slot: number; start: number; duration: number }[] }
-  | { kind: 'sales'; rows: { region: number; price: number; selected: boolean }[] };
+  | { kind: 'sales'; rows: { region: number; price: number; selected: boolean }[] }
+  | { kind: 'pyramid'; counts: [number, number, number]; time: number }
+  | { kind: 'policy'; identity: string; decisions: [string, boolean | null][] }
+  | { kind: 'network'; tunnel: boolean; route: boolean; app: boolean; replies?: number }
+  | { kind: 'incident'; reverted: boolean; measured: boolean; prevention: boolean }
+  | { kind: 'refund'; cases: [number, string][] }
+  | { kind: 'shipping'; saved: boolean; queued: boolean; parcels: number }
+  | { kind: 'budget'; cost: number; hours: number; minutes: number; backup: boolean }
+  | { kind: 'workers'; parallel: boolean; collision: boolean; separate: boolean }
+  | { kind: 'browser'; hasId: boolean; failed: boolean }
+  | { kind: 'mobile'; restored: boolean; signed: boolean; newer: boolean }
+  | { kind: 'loss'; weight: number; next: number; reset?: boolean }
+  | { kind: 'batch'; rows: { id: string; dollars?: number }[] };
 
 export interface Trial {
-  visual?: LabVisual;
+  visual: LabVisual;
   evidence: string[];
   checks: number[];
   memory?: number;
@@ -17,9 +29,8 @@ export interface Experiment {
   controls: [string, ...string[]][];
   run: (a: number, b: number, c: number, previous: number) => Trial;
 }
-function outcome(evidence: string[], checks: boolean[], state: number | LabVisual = 0): Trial {
-  const memory = typeof state === 'number' ? state : 0;
-  return { ...(typeof state === 'number' ? {} : { visual: state }), evidence, checks: checks.flatMap((ok, i) => ok ? [i + 1] : []), memory };
+function outcome(evidence: string[], checks: boolean[], visual: LabVisual, memory = 0): Trial {
+  return { visual, evidence, checks: checks.flatMap((ok, i) => ok ? [i + 1] : []), memory };
 }
 
 export const experiments: Record<string, Experiment> = {
@@ -118,7 +129,8 @@ export const experiments: Record<string, Experiment> = {
         mix === 2 ? '3 integration checks · 2 s each. A wrong stored total exposes a mapping error.' : 'No isolated check of the saved total.',
         mix ? '1 extra browser check · 20 s. Exercises the complete purchase.' : 'No extra browser check.',
         'Example suite · ' + time + ' seconds. The pyramid favours many cheap checks and a few expensive journeys.',
-      ], [!!review && !!unit, !!review && !!unit && mix === 2 && time <= 30]);
+      ], [!!review && !!unit, !!review && !!unit && mix === 2 && time <= 30],
+      { kind: 'pyramid', counts: [(unit ? 0 : 10) + (mix ? 1 : 0), mix === 2 ? 3 : 0, unit ? 10 : 0], time });
     },
   },
   'role-review': {
@@ -129,7 +141,9 @@ export const experiments: Record<string, Experiment> = {
       return outcome([
         check ? (expired ? 'Session expired · sign in again.' : 'Identity verified.') : 'Missing session check · internal location cannot prove identity.',
         'GET report · ' + (read ? 'allowed' : 'denied'), 'Edit report · ' + (write ? 'allowed' : 'denied'),
-      ], [!!check && read && !write, !!expired && role === 2 && !read && !write]);
+      ], [!!check && read && !write, !!expired && role === 2 && !read && !write],
+      { kind: 'policy', identity: check ? (expired ? 'Expired session' : 'Verified identity') : 'Network only',
+        decisions: [['Read report', read], ['Edit report', write]] });
     },
   },
   'private-network': {
@@ -140,7 +154,8 @@ export const experiments: Record<string, Experiment> = {
         'Office · 10.1.0.12 → 10.2.0.8', !route ? 'No matching private route.' : !tunnel ? 'Route points at a disconnected tunnel.' : 'Encrypted path to app subnet available.',
         'HTTPS · ' + (connected ? 'reachable' : 'blocked'),
         'Other TCP ports · ' + (connected && rule === 1 ? 'also permitted' : 'blocked'),
-      ], [connected, connected && rule === 2]);
+      ], [connected, connected && rule === 2],
+      { kind: 'network', tunnel: !!tunnel, route: !!route, app: connected });
     },
   },
   'blameless-review': {
@@ -152,7 +167,8 @@ export const experiments: Record<string, Experiment> = {
         undo ? '09:04 restored previous version.' : '09:04 investigation continues. No mitigation.',
         measure ? '09:06 checkout errors · ' + (undo ? '0 of 100 attempts in the sample.' : '40 of 100 attempts.') : 'Green build. Customer recovery unknown.',
         prevention === 1 ? 'Release team owns the missing gate. Friday drill must block an unhealthy build.' : 'No verifiable change to the release process.',
-      ], [recovered, recovered && prevention === 1]);
+      ], [recovered, recovered && prevention === 1],
+      { kind: 'incident', reverted: !!undo, measured: !!measure, prevention: prevention === 1 });
     },
   },
   'map-refunds': {
@@ -161,7 +177,8 @@ export const experiments: Record<string, Experiment> = {
       const route = (amount: number) => amount < 50 || boundary === 2 || (boundary === 1 && amount === 50) ? 'automatic refund' : 'manager approval';
       return outcome([example ? 'Manager · Through $50 is automatic. Above $50 send it to me.' : 'Manager · Yes. The rule remains unclear.',
         ...[50,51].map(amount => 'Request $' + amount + ' → compare limit → ' + route(amount)),
-      ], [!!example, !!example && boundary === 1]);
+      ], [!!example, !!example && boundary === 1],
+      { kind: 'refund', cases: [50,51].map(amount => [amount, route(amount)]) });
     },
   },
   'api-roles': {
@@ -169,7 +186,9 @@ export const experiments: Record<string, Experiment> = {
     run(valid, write, editor) {
       const status = !valid ? '401 · authenticate first' : !write || !editor ? '403 · no write permission' : '200 · invoice updated';
       return outcome(['PATCH /invoices/7 · ' + status, 'Same request with expired credentials · 401, unchanged.'],
-        [!!valid && !!write && !editor, !!valid && !!write && !!editor]);
+        [!!valid && !!write && !editor, !!valid && !!write && !!editor],
+        { kind: 'policy', identity: valid ? 'Valid token' : 'Expired token',
+          decisions: [['Update invoice', !!valid && !!write && !!editor], ['Expired token retry', false]] });
     },
   },
   'service-boundaries': {
@@ -178,7 +197,8 @@ export const experiments: Record<string, Experiment> = {
       const parcels = up ? outbox && !unique ? 2 : 1 : 0;
       return outcome([outbox ? 'Order saved. Event 42 recorded in the same transaction.' : up ? 'Direct write couples two databases. No outbox event.' : 'Order blocked by shipping downtime.',
         'Queued events · ' + (outbox && !up ? 1 : 0), 'Parcels · ' + parcels, parcels > 1 ? 'Duplicate dispatch.' : 'No duplicate dispatch.'],
-      [!!outbox && !up, !!outbox && !!up && parcels === 1]);
+      [!!outbox && !up, !!outbox && !!up && parcels === 1],
+      { kind: 'shipping', saved: !!outbox || !!up, queued: !!outbox && !up, parcels });
     },
   },
   'managed-recovery': {
@@ -187,7 +207,8 @@ export const experiments: Record<string, Experiment> = {
       const [cost, hours, minutes] = [[50,6,4],[40,1,60],[80,1,3]][db]!;
       const within = cost! + 5 * backup <= 90 && hours! <= 2 && minutes! <= 5;
       return outcome(['Cost units · ' + (cost! + 5 * backup), 'Staff hours · ' + hours, 'Zone outage · ' + minutes + ' minutes to serve traffic',
-        backup ? 'Restore the last pre-deletion backup separately, then reconcile later changes.' : 'Live copies contain the same deletion. No earlier copy.'], [within, within && !!backup]);
+        backup ? 'Restore the last pre-deletion backup separately, then reconcile later changes.' : 'Live copies contain the same deletion. No earlier copy.'], [within, within && !!backup],
+      { kind: 'budget', cost: cost! + 5 * backup, hours: hours!, minutes: minutes!, backup: !!backup });
     },
   },
   'parallel-runs': {
@@ -197,7 +218,8 @@ export const experiments: Record<string, Experiment> = {
       return outcome(['Worker 1 adds one · expected 1, saw ' + (collision ? '3 · fail' : '1 · pass'),
         'Worker ' + (parallel ? 2 : 1) + ' adds two · expected 2, saw ' + (collision ? '3 · fail' : '2 · pass'),
         'Reports retained · ' + (separate ? '2' : '1 · overwritten'), 'Elapsed · ' + (parallel ? 4 : 8) + ' seconds'],
-      [collision, !!parallel && !collision && !!separate]);
+      [collision, !!parallel && !collision && !!separate],
+      { kind: 'workers', parallel: !!parallel, collision, separate: !!separate });
     },
   },
   'detail-route': {
@@ -208,7 +230,7 @@ export const experiments: Record<string, Experiment> = {
       return outcome(['/orders/7 · application served', url ? 'Parameter id=7 · GET /api/orders/7' : 'Fresh component · no stored ID',
         !url ? 'Selection missing' : fail ? 'Loading → timeout. Offer a retry.' : 'Loading → order 7 · paid',
         retry && !previous ? 'Simulate a timeout before retrying.' : 'URL unchanged.'],
-      [!!url && !timeout && !retry, recovered], fail ? 1 : 0);
+      [!!url && !timeout && !retry, recovered], { kind: 'browser', hasId: !!url, failed: fail }, fail ? 1 : 0);
     },
   },
   'mobile-release': {
@@ -216,7 +238,8 @@ export const experiments: Record<string, Experiment> = {
     run(file, signed, newer) {
       return outcome(['Save “Buy milk” → terminate process → reopen', file ? 'Draft restored · Buy milk' : 'Empty field. Process memory was discarded.',
         !signed ? 'Signing check failed.' : !newer ? 'Version code already used.' : 'Local release checks passed. No store submission.'],
-      [!!file, !!file && !!signed && !!newer]);
+      [!!file, !!file && !!signed && !!newer],
+      { kind: 'mobile', restored: !!file, signed: !!signed, newer: !!newer });
     },
   },
   'vpn-monitor': {
@@ -225,7 +248,8 @@ export const experiments: Record<string, Experiment> = {
       const reachable = !down && !missing;
       return outcome(['Local router · 5/5 replies · 2 ms', 'VPN · ' + (down ? 'down' : 'up'),
         !reachable ? 'Remote service · 0/5 replies · 100% loss · delay unknown' : clear ? 'Remote service · 5/5 replies · 45 ms' : 'Remote service · 4/5 replies · 20% loss · 230 ms'],
-      [!down && !!missing, reachable && !!clear]);
+      [!down && !!missing, reachable && !!clear],
+      { kind: 'network', tunnel: !down, route: !missing, app: reachable, replies: !reachable ? 0 : clear ? 5 : 4 });
     },
   },
   'gradient-loop': {
@@ -234,11 +258,11 @@ export const experiments: Record<string, Experiment> = {
       const gradient = 2 * (weight - 2);
       const next = weight - [0,1.25,0.25][rate]! * gradient;
       const before = (weight - 2) ** 2, after = (next - 2) ** 2;
-      if (Math.abs(next) > 100) return outcome(['Weight exceeded the exercise limit. Restarting at zero.'], [false,false]);
+      if (Math.abs(next) > 100) return outcome(['Weight exceeded the exercise limit. Restarting at zero.'], [false,false], { kind: 'loss', weight, next: 0, reset: true });
       return outcome(['Prediction = weight × 1 = ' + weight.toFixed(3) + ' · target 2',
         'Loss = (prediction − target)² = ' + before.toFixed(4), 'Gradient = 2 × (prediction − target) = ' + gradient.toFixed(3),
         'Next weight = weight − rate × gradient = ' + next.toFixed(3), 'New loss · ' + after.toFixed(4)],
-      [after > before, after < before && after < 0.1], next);
+      [after > before, after < before && after < 0.1], { kind: 'loss', weight, next }, next);
     },
   },
   'pipeline-replay': {
@@ -248,7 +272,8 @@ export const experiments: Record<string, Experiment> = {
       const rows = blocked ? 0 : replace ? 2 : 4;
       return outcome(['Extract · 2 orders', blocked ? 'Validation stopped both attempts. Report unchanged.' : !good ? 'Reported a missing ID too late. Invalid rows already written.' : 'Keys valid. Load the same day twice.',
         'Rows after retry · ' + rows, rows === 4 ? 'Double counted the day.' : 'No duplicate batch.'],
-      [blocked, !!good && !!first && rows === 2]);
+      [blocked, !!good && !!first && rows === 2],
+      { kind: 'batch', rows: Array.from({ length: rows }, (_, i) => ({ id: i % 2 ? (good ? 'B' : '') : 'A' })) });
     },
   },
   'prompt-contract': {
@@ -263,7 +288,8 @@ export const experiments: Record<string, Experiment> = {
           !enforce ? 'The gate still accepts text as a quantity. Require an integer from 1 to 9.' :
           !allowed ? (valid ? 'The purchase tool is outside this contract. Try a quote request.' : 'The gate caught the string. Use the worked example to produce a number.') :
           'Both checks passed. To test rejection, also run a request with a quoted quantity.',
-        'Calls made · 0. Validate the user’s permission separately.'], [!allowed && !valid, allowed && !!enforce && !!strict]);
+        'Calls made · 0. Validate the user’s permission separately.'], [!allowed && !valid, allowed && !!enforce && !!strict],
+      { kind: 'policy', identity: 'Tool policy', decisions: [['Proposal', allowed], ['Actual call', null]] });
     },
   },
   'etl-reconciliation': {
@@ -280,7 +306,8 @@ export const experiments: Record<string, Experiment> = {
         'Missing · ' + (missing.map(r => r.id).join(', ') || 'none') + ' · Duplicate · ' + (duplicate ? 'A' : 'none'),
         'Key and amount comparison · ' + (match ? 'match' : 'mismatch'),
         'After two loads · ' + replay.length + ' rows · $' + replay.reduce((sum,r) => sum + r.dollars,0).toFixed(2)],
-      [duplicate && !!missing.length, match, match && replay.length === 2]);
+      [duplicate && !!missing.length, match, match && replay.length === 2],
+      { kind: 'batch', rows: replay });
     },
   },
   'aws-s3-access': {
@@ -291,7 +318,9 @@ export const experiments: Record<string, Experiment> = {
         'Allow s3:' + ['ListBucket · arn:aws:s3:::shop','GetObject · arn:aws:s3:::shop/*','GetObject · arn:aws:s3:::shop/reports/*'][policy],
         'GetObject private/pay.csv · ' + (privateRead ? 'allowed' : 'denied'),
         (write ? 'PutObject' : 'GetObject') + ' reports/today.csv · ' + (read && !write ? 'allowed' : 'denied')],
-      [!!identity && !policy && !write, read && !privateRead && !write, read && !privateRead && !!write]);
+      [!!identity && !policy && !write, read && !privateRead && !write, read && !privateRead && !!write],
+      { kind: 'policy', identity: identity ? 'Report role' : 'No role',
+        decisions: [['Read payroll', privateRead], [write ? 'Write report' : 'Read report', read && !write]] });
     },
   },
   'azure-blob-access': {
@@ -303,7 +332,9 @@ export const experiments: Record<string, Experiment> = {
         'Payroll container read · ' + (data && !scope ? 'allowed' : 'denied'),
         'Reports container read · ' + (data ? 'allowed' : 'denied'),
         scope === 2 ? 'Upload · ' + (data && role === 2 ? 'allowed' : 'denied') : 'Upload not attempted.'],
-      [!!identity && !role && scope !== 2, narrow && scope === 1, narrow && scope === 2]);
+      [!!identity && !role && scope !== 2, narrow && scope === 1, narrow && scope === 2],
+      { kind: 'policy', identity: identity ? 'App identity' : 'No identity',
+        decisions: [['Read payroll', data && !scope], ['Read report', data], ['Upload', scope === 2 ? data && role === 2 : null]] });
     },
   },
 };

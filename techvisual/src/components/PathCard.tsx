@@ -6,11 +6,16 @@ import { useProgress } from '../platform/progress/store';
 import { CareerIcon, Icon } from './Icons';
 import { ProgressBar } from './ui';
 
+// Quadrants in the two locally bundled career artwork sheets.
+const covers = ['ai-engineer', 'qa-automation', 'devops', 'cloud', 'qa-engineer', 'agentic-ai', 'network-engineer', 'inference-engineering'];
+
 export function PathCard({ path }: { path: CareerPath }) {
   const p = useProgress();
   const { steps, minutes, percent } = journey(path.id, p);
+  const cover = covers.indexOf(path.id);
   const active = path.id === p.careerPath || percent > 0;
-  return <li className="path-tile" data-testid={`path-${path.id}`}>
+  return <li className="path-tile" data-cover={cover >= 0 ? cover : undefined} data-testid={`path-${path.id}`}>
+    {cover >= 0 && <div className="path-art" aria-hidden="true"><span /></div>}
     <div className="path-tile__top">
       <CareerIcon id={path.id} />
       <h3><Link className="card__link" to={`/career-paths/${path.id}`}>{path.title}</Link></h3>

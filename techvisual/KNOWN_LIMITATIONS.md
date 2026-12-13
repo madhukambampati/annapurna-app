@@ -3,6 +3,15 @@
 Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-13.
 
+## Visual interactions
+
+- The homepage illustrates one dynamic course website in a browser simulation. It uses an isometric illustration and SVG overlays. TechVisual itself still serves static files.
+- Eight highlighted careers have custom cover illustrations. Other careers use icons. All career checklists use the same interactive map. Catalogue illustrations reuse motifs for related concepts.
+- Comparing two runs is limited to the current session of a guided experiment. Resetting or leaving the lab clears the comparison. Saved task completion still follows the normal local progress rules. The 15 dedicated simulation labs retain their own controls.
+- Responsive browser emulation cannot establish experience with a real touch screen, a screen reader or a low-memory phone.
+
+
+
 ## Guided study
 - Reading and lab times are estimates. Guided projects use a 90-minute allowance, other untimed activities 30 minutes. They exclude independent portfolio work.
 - A shared badge URL shows public criteria. Each browser calculates its own checklist status.

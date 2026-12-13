@@ -33,42 +33,43 @@ export default function HomeCatalogue() {
       {hasHistory && <Suspense fallback={null}><ContinueLearning /></Suspense>}
       <section aria-labelledby="paths-heading" className="path-section">
         <div className="section-bar">
-          <h2 id="paths-heading">Explore career paths</h2>
-          <Link to="/career-paths">View all {CAREER_PATHS.length} <Icon name="arrow"/></Link>
+          <h2 id="paths-heading">Career paths</h2>
+          <Link to="/career-paths">View all {CAREER_PATHS.length} paths <Icon name="arrow"/></Link>
         </div>
         <ul className="path-grid">
-          {['ai-engineer','qa-automation','devops','cloud','qa-engineer','network-engineer','agentic-ai','inference-engineering'].map(id =>
+          {['ai-engineer','qa-automation','devops','cloud','qa-engineer','agentic-ai','network-engineer','inference-engineering'].map(id =>
             <PathCard key={id} path={CAREER_PATHS.find(p => p.id === id)!} />)}
         </ul>
       </section>
-      <section aria-labelledby="lessons-heading">
-        <h2 id="lessons-heading">Try a visual lesson</h2>
-        <ul className="card-grid" data-testid="lesson-list">
-          {FEATURED_LESSONS.map((id) => (
-            <LessonCard key={id} lesson={findLesson(id)!} showTopic />
-          ))}
-        </ul>
-        <p>
-          <Link to="/learn">Browse every technology →</Link>
-        </p>
-      </section>
+      <div className="home-next">
+        <section aria-labelledby="lessons-heading" className="featured-lessons">
+          <div className="section-bar"><h2 id="lessons-heading">Visual lessons</h2>
+            <Link to="/learn">Browse technologies <Icon name="arrow"/></Link>
+          </div>
+          <ul className="card-grid" data-testid="lesson-list">
+            {FEATURED_LESSONS.map((id) => (
+              <LessonCard key={id} lesson={findLesson(id)!} showTopic />
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="how-heading">
-        <h2 id="how-heading">How TechVisual works</h2>
-        <ul className="card-grid card-grid--four">
-          {HOME.pillars.map((p) => (
-            <Card key={p.to} to={p.to} title={p.title} summary={p.text} />
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="how-heading">
+          <h2 id="how-heading">How TechVisual works</h2>
+          <ul className="card-grid card-grid--four">
+            {HOME.pillars.map((p) => (
+              <Card key={p.to} to={p.to} title={p.title} summary={p.text} />
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="free-heading" className="callout">
-        <h2 id="free-heading">{HOME.freeTitle}</h2>
-        {HOME.free.map((p) => <p key={p}>{p}</p>)}
-        <p>
-          <Link to="/about">Why TechVisual is free</Link> · <Link to="/privacy">Privacy</Link>
-        </p>
-      </section>
+        <section aria-labelledby="free-heading" className="callout">
+          <h2 id="free-heading">{HOME.freeTitle}</h2>
+          {HOME.free.map((p) => <p key={p}>{p}</p>)}
+          <p>
+            <Link to="/about">Why TechVisual is free</Link> · <Link to="/privacy">Privacy</Link>
+          </p>
+        </section>
+      </div>
     </>
   );
 }

@@ -264,3 +264,19 @@ Learning Help prefers an authored note when one matches. An English
 question can fall back to a passage from a relevant published lesson. This
 keeps the basic interaction local and shows the learner where to read more.
 The optional model remains opt-in.
+
+## D-026 Tie visual feedback to learner actions (2026-12-13)
+
+The homepage needs to show how a request travels before a learner knows
+the names of the parts. An original compressed WebP provides depth. A
+responsive SVG and three labelled buttons share its projection. The paths
+follow the request state, with a text explanation for each transition.
+A small image variant serves narrow screens. The fonts use local variable
+subsets, with copyright and license information in public/font-licenses.txt.
+
+Career maps derive their active and completed stops from existing checklist
+data. A shared lesson player draws the resolved frame even after a seek.
+Lab traces consume the same output as the check results. Each guided
+experiment keeps at most two runs in component memory. Reviewing an earlier
+run does not submit another check. These changes add no storage keys,
+third-party requests, paid services or changes to learner records.

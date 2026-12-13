@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { findStudyLink } from '../../data/studyLinks';
+import { isItemDone } from '../../data/completion';
+import { useI18n } from '../../i18n/useI18n';
 import { CAREER_READINESS } from '../../data/careerReadiness';
 import { roadmapListId, type GuidedRoadmap as Roadmap } from '../../data/guidedRoadmaps';
 import { duration, journey } from '../../data/journey';
@@ -11,10 +13,12 @@ import { findPath } from '../../data/careers';
 import { Icon } from '../../components/Icons';
 import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
 import { TicketCounter } from './TicketCounter';
+import { RoadmapTrack } from './RoadmapTrack';
 import { setCareerPath, toggleChecklistItem } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 
 export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Roadmap }) {
+  const { t } = useI18n();
   const progress = useProgress();
   const update = useProgressUpdate();
   const listId = roadmapListId(pathId);
@@ -28,12 +32,15 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
     el?.scrollIntoView({ block: 'start' });
   }, [hash]);
   const visible = selected ?? current?.id;
-  useEffect(() => {
-    const currentButton = document.querySelector('.milestone-map button[aria-current=step]');
-    const list = currentButton?.closest('ol');
-    if (!list || !currentButton || list.scrollWidth <= list.clientWidth) return;
-    list.scrollLeft += currentButton.getBoundingClientRect().left - list.getBoundingClientRect().left - 5;
-  }, [current?.id]);
+  function visit(id: string) {
+    setSelected(id);
+    const target = document.getElementById(`milestone-${id}`);
+    if (!(target instanceof HTMLDetailsElement)) return;
+    target.open = true;
+    target.querySelector('summary')?.focus({ preventScroll: true });
+    // The previous step may collapse while React commits the selection.
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  }
   const intro = introductions[pathId]!;
   const first = current && nextResource(current.resources, progress);
   const path = findPath(pathId)!;
@@ -47,75 +54,78 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
   return (
     <section aria-labelledby="guided-roadmap-heading" className="guided-roadmap" data-testid="guided-roadmap">
       <div className="journey-head journey-box">
-        <div>
-          <div className="eyebrow">Your roadmap</div>
+        <div className="roadmap-overview">
+          <div className="eyebrow"><Icon name="path"/> Your roadmap</div>
           <h2 id="guided-roadmap-heading">{current ? `Step ${steps.indexOf(current) + 1} · ${current.title}` : 'Checklist complete'}</h2>
           <p><span>{done} of {steps.length} steps complete</span> · ≈ {duration(minutes)} total</p>
           <ProgressBar value={percent / 100} label="Roadmap checklist progress" text={`${percent}%`} />
+          {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={follow}>
+            {percent ? 'Continue' : 'Start with'} {first.title} <Icon name="arrow"/>
+          </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>Check your work</a> :
+            <Link className="btn" to="#roadmap-badge">View checklist badge</Link>}
         </div>
-        {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={follow}>
-          {percent ? 'Continue' : 'Start with'} {first.title} <Icon name="arrow"/>
-        </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => setSelected(current.id)}>Check your work</a> :
-          <Link className="btn" to="#roadmap-badge">View checklist badge</Link>}
+        <RoadmapTrack steps={steps} onVisit={visit} />
       </div>
       {done === 0 && <div className="first-decision journey-box">
-        <p className="eyebrow">Try the job · 30 seconds</p>
+        <p className="eyebrow"><Icon name="play"/> Try the job · 30 seconds</p>
         <AnswerCheck question={{ question: intro.situation, options: intro.choices, correct: intro.answer, reason: intro.why }} reveal />
       </div>}
       <div className="journey-layout">
-        <ol className="milestone-map" aria-label="Roadmap milestones" data-testid="milestone-map">
-          {steps.map((step, i) => (
-            <li key={step.id}>
-              <button className="btn" type="button" data-state={step.done ? 'done' : current === step ? 'current' : 'ahead'}
-                aria-current={current === step ? 'step' : undefined} aria-controls={`milestone-${step.id}`}
-                onClick={() => {
-                  setSelected(step.id);
-                  const target = document.getElementById(`milestone-${step.id}`);
-                  if (!(target instanceof HTMLDetailsElement)) return;
-                  target.open = true;
-                  target.querySelector('summary')?.focus();
-                }}>
-                <span className="node">{step.done ? '✓' : i + 1}</span>
-                <strong>{step.title}</strong>
-                <span>{step.done ? 'Complete' : current === step ? 'You are here' : 'Later'} · {duration(step.minutes)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
         <ol className="guided-roadmap__steps">
           {steps.map((step, index) => (
-            <li key={step.id} className="skill" data-step={step.id}>
+            <li key={step.id} className="skill" data-step={step.id} data-state={step.done ? 'done' : current === step ? 'current' : 'ahead'}>
               <details id={`milestone-${step.id}`} open={visible === step.id}>
-                <summary>Step {index + 1}. {step.title}{step.done && <span className="badge badge--status-done">Complete</span>}</summary>
+                <summary>
+                  <span>Step {index + 1}. {step.title}</span>
+                  <span className="milestone-meta">
+                    {step.done ? <span className="badge badge--status-done">Complete</span> : current === step ? <span className="milestone-current">You are here</span> : null}
+                    {duration(step.minutes)}
+                  </span>
+                </summary>
                 <div className="guided-roadmap__content">
-                  <p><strong>Learn</strong> {step.learn}</p>
-                  <ol className="study-order">
-                    {step.resources.map(key => {
-                      const resource = findStudyLink(key)!;
-                      return <li key={key}>
-                        <Link className="study-link" to={resource.url} onClick={follow}>{resource.title}</Link>
-                        {!roadmap.steps[index]!.resources.includes(key) && <small>Foundation</small>}
-                      </li>;
-                    })}
-                  </ol>
-                  <p><strong>Practice</strong> {step.practice}</p>
-                  {pathId === 'ai-engineer' && step.id === 'python' && <TicketCounter/>}
-                  <p><strong>Done when</strong> {step.doneWhen}</p>
-                  {(step.download || step.references) && <ul className="link-list">
-                    {step.download && <li><a href={step.download.href} download>{step.download.label}</a></li>}
-                    {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
-                  </ul>}
-                  {step.inherited ? (
-                    <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
-                  ) : (
-                    <label className="quiz__opt">
-                      <input type="checkbox" checked={step.done} onChange={() => {
-                        update(p => toggleChecklistItem(setCareerPath(p, pathId), listId, step.id, new Date()));
-                        setSelected(undefined);
-                      }} />
-                      <span>Mark Step {index + 1} complete</span>
-                    </label>
-                  )}
+                  <div className="milestone-material">
+                    <p><strong>Learn</strong> {step.learn}</p>
+                    <ol className="study-order">
+                      {step.resources.map((key, i) => {
+                        const resource = findStudyLink(key)!;
+                        const completed = isItemDone(progress, key) || (resource.kind === 'path' && step.inherited);
+                        const next = current === step && first?.key === key;
+                        return <li key={key} data-next={next} data-completed={completed}>
+                          <span className="resource-index" aria-hidden="true">{completed ? '✓' : i + 1}</span>
+                          <span>
+                            <small id={`kind-${step.id}-${i}`}>
+                              {t(`kind.${resource.kind}`)}
+                              {!roadmap.steps[index]!.resources.includes(key) && ' · Foundation'}
+                              {completed ? ' · Complete' : next ? ' · Up next' : ''}
+                            </small>
+                            <Link className="study-link" to={resource.url} onClick={follow}
+                              aria-describedby={`kind-${step.id}-${i}`}>{resource.title}</Link>
+                          </span>
+                          <Icon name="arrow"/>
+                        </li>;
+                      })}
+                    </ol>
+                  </div>
+                  <div className="milestone-practice">
+                    <p><strong>Practice</strong> {step.practice}</p>
+                    {pathId === 'ai-engineer' && step.id === 'python' && <TicketCounter/>}
+                    <p><strong>Done when</strong> {step.doneWhen}</p>
+                    {(step.download || step.references) && <ul className="link-list">
+                      {step.download && <li><a href={step.download.href} download>{step.download.label}</a></li>}
+                      {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
+                    </ul>}
+                    {step.inherited ? (
+                      <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
+                    ) : (
+                      <label className="quiz__opt">
+                        <input type="checkbox" checked={step.done} onChange={() => {
+                          update(p => toggleChecklistItem(setCareerPath(p, pathId), listId, step.id, new Date()));
+                          setSelected(undefined);
+                        }} />
+                        <span>Mark Step {index + 1} complete</span>
+                      </label>
+                    )}
+                  </div>
                 </div>
               </details>
             </li>

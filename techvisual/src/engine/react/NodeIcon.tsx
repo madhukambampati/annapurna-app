@@ -1,189 +1,175 @@
 import type { NodeKind } from '../types';
 
-/** Simple line icons drawn in a 24x24 box. Decorative: labels carry meaning. */
+// Layered SVG glyphs share the surrounding node's state palette. Their edges
+// stay crisp under zoom, without downloading icon fonts or raster textures.
+const ink = '#0b1834';
+const dark = 'var(--d-shade)';
+const mid = 'var(--d-face)';
+const light = 'var(--d-light)';
+const edge = 'var(--d-edge)';
+const line = { fill: 'none', stroke: light, strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+function Cube() {
+  return (
+    <g stroke={ink} strokeWidth=".5" strokeLinejoin="round">
+      <path fill={mid} d="m2 7 10 5v11L2 18Z"/>
+      <path fill={dark} d="m22 7-10 5v11l10-5Z"/>
+      <path fill={light} d="M2 7 12 2l10 5-10 5Z"/>
+    </g>
+  );
+}
+
+function Server() {
+  return (
+    <g stroke={ink} strokeWidth=".6" strokeLinejoin="round">
+      <path d="M1 5 7 1h16l-6 4Z" fill={light}/>
+      <path d="M17 5 23 1v6l-6 4Z" fill={dark}/>
+      <rect x="1" y="5" width="16" height="6" rx="1.2" fill={mid}/>
+      <circle cx="4" cy="8" r="1.1" fill={edge} stroke="none"/>
+      <path d="M8 8h6" strokeWidth="1.5" strokeLinecap="round"/>
+    </g>
+  );
+}
+
 export function NodeIcon({ kind }: { kind: NodeKind }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   switch (kind) {
     case 'person':
-      return (
-        <g {...common}>
-          <circle cx="12" cy="7.5" r="3.5" />
-          <path d="M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5" />
-        </g>
-      );
+      return <>
+        <path d="M3 21c0-5 4-8 9-8s9 3 9 8a30 20 0 0 1-18 0" fill={dark}/>
+        <path d="M3 21c0-5 4-8 9-8 2 4 2 8-1 9Z" fill={mid}/>
+        <circle cx="12" cy="6.8" r="5" fill={light}/>
+        <path d="m9 13 3 4 3-4" fill={edge}/>
+      </>;
     case 'book':
-      return (
-        <g {...common}>
-          <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
-        </g>
-      );
+      return <>
+        <path d="M1 6h22v15H1z" fill={dark}/>
+        <path d="M12 6Q7 3 2 4v14q5-1 10 2Z" fill={light}/>
+        <path d="M12 6q5-3 10-2v14q-5-1-10 2Z" fill={mid}/>
+        <path d="m4 8 5 .7M4 11l5 .7M4 14l3 .5M17 3v8l2-2 1 1V3" stroke={dark} fill={dark}/>
+      </>;
     case 'checklist':
-      return (
-        <g {...common}>
-          <rect x="5" y="4" width="14" height="17" rx="1.5" />
-          <path d="M9 4V2.8h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h.5M15 16.5h.5" />
-        </g>
-      );
+      return <>
+        <rect x="4" y="3" width="16" height="20" rx="2" fill={mid}/>
+        <rect x="6" y="5" width="12" height="16" rx=".6" fill={light}/>
+        <rect x="9" y="1" width="6" height="5" rx="1" fill={dark}/>
+        <path {...line} d="m8 10 1 1 2-2m-3 7 1 1 2-2m2-5h3m-3 6h3" stroke={ink}/>
+      </>;
     case 'letter':
-      return (
-        <g {...common}>
-          <rect x="3" y="5.5" width="18" height="13" rx="1.5" />
-          <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
-        </g>
-      );
+      return <>
+        <rect x="1" y="5" width="22" height="15" rx="1.5" fill={dark}/>
+        <path d="M1 19 10 11h4l9 8-1 1H2Z" fill={mid}/>
+        <path d="M1 6 12 15 23 6l-1-1H2Z" fill={light}/>
+      </>;
     case 'box':
-      return (
-        <g {...common}>
-          <path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4zM3.5 7.5L12 11.5l8.5-4M12 11.5v9" />
-        </g>
-      );
+      return <>
+        <Cube/>
+        <path d="m6 5 10 5v4l2-1V9L8 4Z" fill={ink} opacity=".7"/>
+      </>;
     case 'client':
-      return (
-        <g {...common}>
-          <rect x="3" y="4" width="18" height="12" rx="1.5" />
-          <path d="M8 20h8M12 16v4" />
-        </g>
-      );
+      return <>
+        <rect x="2.2" y="3.2" width="19.6" height="14.8" rx="2" fill={dark} stroke={light}/>
+        <path d="M4 5h16v11H4z" fill={ink}/>
+        <path d="M2 18h20l2 3H0Z" fill={light}/>
+        <path {...line} d="m9 8-3 2.5L9 13m6-5 3 2.5-3 2.5m-4 1 2-7" stroke={mid}/>
+        <path d="M9 19h6" stroke={dark}/>
+      </>;
     case 'server':
-      return (
-        <g {...common}>
-          <rect x="4" y="3" width="16" height="7" rx="1.5" />
-          <rect x="4" y="14" width="16" height="7" rx="1.5" />
-          <path d="M8 6.5h.01M8 17.5h.01" />
-        </g>
-      );
+      return <>
+        <g transform="translate(0 11)"><Server/></g>
+        <g transform="translate(0 6)"><Server/></g>
+        <g transform="translate(0 1)"><Server/></g>
+      </>;
     case 'database':
-      return (
-        <g {...common}>
-          <ellipse cx="12" cy="5.5" rx="7" ry="2.5" />
-          <path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />
-        </g>
-      );
+      return <>
+        {[14,9,4].map(y => <g key={y} transform={`translate(0 ${y})`}>
+          <path d="M3 0v5a9 3.5 0 0 0 18 0V0Z" fill={mid} stroke={ink} strokeWidth=".8"/>
+          <path d="M13 0v8q7 0 7.5-3V0" fill={dark}/>
+          <path d="M6 4v1" stroke={edge} strokeWidth="1.4" strokeLinecap="round"/>
+        </g>)}
+        <ellipse cx="12" cy="4.5" rx="9" ry="3.5" fill={light}/>
+      </>;
     case 'loadBalancer':
-      return (
-        <g {...common}>
-          <circle cx="12" cy="5" r="2.5" />
-          <path d="M12 7.5V12M12 12l-6 6M12 12l6 6M12 12v7" />
-        </g>
-      );
+      return <>
+        <path {...line} d="M12 6v12M4 18v-6h16v6"/>
+        <rect x="7" y="1.5" width="10" height="6" rx="2" fill={mid}/>
+        {[4,12,20].map(x => <circle key={x} cx={x} cy="19" r="3" fill={light}/>)}
+      </>;
     case 'dns':
-      return (
-        <g {...common}>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" />
-        </g>
-      );
+      return <>
+        <circle cx="12" cy="12" r="10" fill={dark} stroke={light} strokeWidth="1.2"/>
+        <ellipse cx="12" cy="12" rx="5" ry="10" fill={mid} fillOpacity=".45" stroke={light}/>
+        <path d="M3 8q9-3 18 0M3 16q9 3 18 0M12 2v20M2 12h20" stroke={light} fill="none"/>
+      </>;
     case 'cache':
-      return (
-        <g {...common}>
-          <path d="M13 2 5 13h6l-1 9 8-11h-6z" />
-        </g>
-      );
+      return <>
+        <path d="m14 1-12 13h8L9 23l13-14h-9Z" fill={light}/>
+        <path d="M9 23 16 12H5l-3 2h8Z" fill={mid}/>
+      </>;
     case 'image':
-      return (
-        <g {...common}>
-          <path d="M6 3h9l4 4v14H6z" />
-          <path d="M15 3v4h4M9 12h7M9 16h7" />
-        </g>
-      );
-    case 'container':
-      return (
-        <g {...common}>
-          <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" />
-          <path d="M4 7.5 12 12l8-4.5M12 12v9" />
-        </g>
-      );
-    case 'cluster':
-      return (
-        <g {...common}>
-          <rect x="3" y="3" width="8" height="8" rx="1.5" />
-          <rect x="13" y="3" width="8" height="8" rx="1.5" />
-          <rect x="3" y="13" width="8" height="8" rx="1.5" />
-          <rect x="13" y="13" width="8" height="8" rx="1.5" />
-        </g>
-      );
-    case 'pod':
-      return (
-        <g {...common}>
-          <circle cx="12" cy="12" r="8" />
-          <circle cx="12" cy="12" r="3" />
-        </g>
-      );
-    case 'api':
-      return (
-        <g {...common}>
-          <path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16" />
-        </g>
-      );
-    case 'test':
-      return (
-        <g {...common}>
-          <path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V3" />
-          <path d="M7.5 15h9" />
-        </g>
-      );
-    case 'file':
-      return (
-        <g {...common}>
-          <path d="M6 3h8l4 4v14H6z" />
-          <path d="M14 3v4h4M9 11h6M9 14h6M9 17h4" />
-        </g>
-      );
     case 'registry':
-      return (
-        <g {...common}>
-          <path d="M4 8l8-4 8 4-8 4z" />
-          <path d="M4 12l8 4 8-4M4 16l8 4 8-4" />
-        </g>
-      );
+      return <>
+        {[dark,mid,light].map((color, i) => <path key={i} transform={`translate(0 ${10-5*i})`} d="m1 7 11-5 11 5-11 5Z" fill={color} stroke={ink} strokeWidth=".6"/>)}
+        {kind === 'registry' && <path d="m9 6 3 3 4-4" {...line} stroke={ink}/>}
+      </>;
+    case 'container':
+      return <>
+        <Cube/>
+        <path d="M5 11v6m3-4.5v6m8-6v6m3-7.5v6" stroke={ink} strokeWidth="1.5"/>
+      </>;
+    case 'cluster':
+      return <>
+        {[[6,0],[0,10],[12,10]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y}) scale(.52)`}><Cube/></g>)}
+      </>;
+    case 'pod':
+      return <>
+        <path d="M12 1 22 6.5v11L12 23 2 17.5v-11Z" stroke={light} fill={ink}/>
+        <g transform="translate(5 5) scale(.58)"><Cube/></g>
+      </>;
+    case 'api':
+      return <>
+        <rect x="1" y="3" width="22" height="18" rx="3" fill={dark} stroke={mid}/>
+        <path {...line} d="M8 9 5 12l3 3m8-6 3 3-3 3m-5 2 2-10" stroke={edge}/>
+      </>;
+    case 'test':
+      return <>
+        <path {...line} d="M8 2h8m-6 0v7L3 21q9 2 18 0L14 9V2" fill={dark}/>
+        <path d="M8 14q4 3 8 0l3 6H5Z" fill={mid}/>
+        <circle cx="12" cy="12" r="1.2" fill={light}/>
+      </>;
+    case 'file':
+      return <>
+        <path d="M4 2h10l6 6v14H4Z" fill={mid}/>
+        <path d="M14 2v6h6" fill={light}/>
+        <path d="M7 11h10m-10 3h10M7 17h6" stroke={ink} strokeWidth="1.3"/>
+      </>;
     case 'class':
-      return (
-        <g {...common}>
-          <rect x="3" y="4" width="18" height="16" rx="1.5" />
-          <path d="M3 9h18M3 14h18" />
-        </g>
-      );
+      return <>
+        <rect x="2" y="3" width="20" height="18" rx="2" fill={dark} stroke={light}/>
+        <path d="M2 4h20v5H2z" fill={mid}/>
+        <path {...line} d="M6 13h12M6 17h7"/>
+      </>;
     case 'object':
-      return (
-        <g {...common}>
-          <circle cx="12" cy="12" r="8" />
-          <path d="M8.5 10h7M8.5 14h5" />
-        </g>
-      );
+      return <>
+        <Cube/>
+        <path d="m5 12 4 2m-4 1 4 2" stroke={ink} strokeWidth="1.4"/>
+      </>;
     case 'function':
-      return (
-        <g {...common}>
-          <path d="M14 4h-1.5A2.5 2.5 0 0 0 10 6.5V18a2 2 0 0 1-2 2H7M7 11h7" />
-          <path d="M15 13l4 5M19 13l-4 5" />
-        </g>
-      );
+      return <path {...line} strokeWidth="2.2" d="M15 4h-2q-2 0-3 3L8 17q-.5 3-4 3M5 10h10m-1 4 5 6m-5 0 5-6"/>;
     case 'slot':
-      return (
-        <g {...common}>
-          <rect x="4" y="6" width="16" height="12" rx="2" />
-          <path d="M9 6v12" />
-        </g>
-      );
+      return <>
+        <rect x="2" y="5" width="20" height="14" rx="2" fill={dark} stroke={light}/>
+        <path d="M8 5v14M16 5v14" stroke={light}/>
+        <path d="M10 7h4v10h-4Z" fill={mid}/>
+      </>;
     case 'model':
-      // A chip with a spark: a trained model.
-      return (
-        <g {...common}>
-          <rect x="5" y="5" width="14" height="14" rx="2.5" />
-          <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
-          <path d="M12 8.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" />
-        </g>
-      );
+      return <>
+        <path {...line} d="M9 1v22M15 1v22M1 9h22M1 15h22"/>
+        <rect x="4" y="4" width="16" height="16" rx="3" fill={dark} stroke={mid}/>
+        <path d="M12 6q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" fill={edge}/>
+      </>;
     case 'tool':
-      return (
-        <g {...common}>
-          <path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5a1.4 1.4 0 0 0 0 2l1 1a1.4 1.4 0 0 0 2 0l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.3-.5-.5-2.3z" />
-        </g>
-      );
-    default:
-      return (
-        <g {...common}>
-          <rect x="4" y="4" width="16" height="16" rx="3" />
-        </g>
-      );
+      return <path d="M13 3a6 6 0 0 0-2 7L2 19l3 3 9-9a6 6 0 0 0 7-8l-4 4-3-3 4-4a6 6 0 0 0-5 1" stroke={light} fill={mid}/>;
+    case 'generic':
+      return <Cube/>;
   }
 }

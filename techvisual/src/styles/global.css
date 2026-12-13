@@ -104,9 +104,6 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 }
 .brand { min-height: 44px; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
 .brand__mark { width: 2rem; height: 2rem; }
-.brand__mark rect { fill: var(--accent); }
-.brand__mark circle { fill: var(--accent-text); }
-.brand__mark path { stroke: var(--accent-text); stroke-width: 2; fill: none; }
 
 .lang-switcher ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
 .lang-switcher a, .lang-switcher__current {

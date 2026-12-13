@@ -1,0 +1,224 @@
+/* A common viewing surface for diagrams. The player shell follows the active
+   site theme, while the stage preserves the contrast of its light paths. */
+figure.animated-diagram {
+  padding: clamp(.5rem, 1.5vw, 1rem);
+  border-radius: 1.2rem;
+  box-shadow: 0 12px 36px -24px #11153a42;
+  container-type: inline-size;
+}
+.animated-diagram .animated-diagram__now {
+  align-items: center;
+  background: none;
+  color: var(--text);
+  padding: .2rem .25rem .65rem;
+  gap: .85rem;
+}
+.animated-diagram .animated-diagram__now-step {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: .35rem .65rem;
+  border-radius: .55rem;
+}
+.animated-diagram__canvas {
+  --stage: #091026;
+  --d-rail: #6178a0;
+  --d-lit: #74dfff;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at center, #97b9ff27 .7px, transparent 1px) center / 20px 20px,
+    radial-gradient(ellipse at 15% 95%, #186b9647, transparent 55%),
+    radial-gradient(ellipse at 95% 5%, #644bcc52, transparent 60%),
+    linear-gradient(155deg, #101a39, var(--stage) 56%);
+  border-radius: .85rem;
+  box-shadow: inset 0 0 0 1px #a8c5ff26;
+}
+.animated-diagram__canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.animated-diagram__canvas--zoomed .diagram { max-height: none; }
+.animated-diagram .diagram { color: #fff; }
+.diagram .connector line {
+  stroke: var(--d-rail);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.diagram .connector.is-active line {
+  stroke: var(--d-lit);
+  stroke-width: 2;
+  stroke-dasharray: 2.5 4.5;
+}
+.animated-diagram .diagram marker path { fill: #90a5cb; }
+.diagram .connector__label, .diagram .packet__label {
+  fill: #eaf4ff;
+  stroke: var(--stage);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 600;
+}
+.diagram .node {
+  --d-face: #82a7eb;
+  --d-light: #c6d9ff;
+  --d-shade: #365790;
+  --d-edge: #f3fbff;
+  --d-fill: #142242;
+  --d-border: #526b9a;
+  --d-status: #72e9b4;
+}
+.diagram .node.is-active {
+  --d-face: #35d0ff;
+  --d-light: #a5f3ff;
+  --d-shade: #146db4;
+  --d-fill: #103763;
+  --d-border: var(--d-face);
+}
+.diagram .node.node--kind-model {
+  --d-face: #b295ff;
+  --d-light: #e6d9ff;
+  --d-shade: #6940b1;
+  --d-fill: #2c2555;
+  --d-border: #9671e9;
+}
+.diagram .node--kind-model.is-active { --d-fill: #462887; --d-border: #ceadff; }
+.diagram .node.node--degraded {
+  --d-face: #ffbd56;
+  --d-light: #ffe0a3;
+  --d-shade: #9e5707;
+  --d-fill: #4c3019;
+  --d-border: var(--d-face);
+  --d-status: var(--d-light);
+}
+.diagram .node.node--down {
+  --d-face: #ff747f;
+  --d-light: #ffb6bd;
+  --d-shade: #9f2948;
+  --d-fill: #4c1a2d;
+  --d-border: var(--d-face);
+  --d-status: var(--d-light);
+}
+.diagram .node .node__box, .diagram .node.is-active .node__box {
+  fill: var(--d-fill);
+  stroke: var(--d-border);
+  stroke-width: 1.3;
+}
+.diagram .node.is-active .node__box { stroke-width: 2; }
+.diagram .node .node__cross { stroke: var(--d-status); stroke-width: 2; }
+.diagram .node__halo { fill: none; stroke: var(--d-face); stroke-width: 6; opacity: .16; }
+.diagram .node.is-active .node__icon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--d-face) 44%, transparent)); }
+.animated-diagram .diagram .node__label {
+  fill: #f4f9ff;
+  font-size: 13.5px;
+  font-weight: 680;
+  letter-spacing: -.015em;
+}
+.diagram .node .node__icon, .diagram .node .node__label { opacity: 1; }
+.diagram .node .node__state { fill: var(--d-status); font-size: 11.5px; font-weight: 600; }
+.diagram .node .node__note { fill: #d1e4ff; font-size: 11.5px; font-weight: 520; }
+.diagram .transfer { --d-flow: var(--d-lit); }
+.diagram .transfer--response { --d-flow: #68f5bc; }
+.diagram .transfer--error { --d-flow: #ff828d; }
+.diagram .transfer__trail {
+  stroke: var(--d-flow);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: .85;
+}
+.diagram .transfer .packet__label { fill: var(--d-flow); }
+.diagram .transfer .packet { offset-path: none; animation: none; }
+.diagram .packet .packet__halo { fill: var(--d-flow); opacity: .28; stroke: none; }
+.diagram .packet .packet__body { fill: var(--d-flow); stroke: var(--stage); stroke-width: 1.4; }
+.diagram .packet__direction { stroke: var(--stage); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .diagram .transfer:not(:has(.is-static)) .transfer__trail {
+    animation: tv-draw-track var(--d-flight) ease-in-out both;
+  }
+  .diagram .transfer .packet:not(.is-static) { animation: tv-packet var(--d-flight) ease-in-out both; }
+  .diagram .node__halo { animation: tv-activate .65s ease-out both; }
+  .diagram .node__note { animation: tv-new-note .3s ease-out both; }
+  .animated-diagram__canvas[data-frozen=true] .diagram :is(.transfer .packet, .transfer .transfer__trail, .node__halo, .node__note) {
+    animation-play-state: paused;
+  }
+}
+@keyframes tv-draw-track { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tv-activate { from { stroke-width: 1; opacity: .72; } }
+@keyframes tv-new-note { from { opacity: 0; transform: translateY(3px); } }
+
+/* One native keyboard and touch control handles every jump, even for long
+   timelines. Ticks indicate the available captioned steps and are decorative. */
+.animated-diagram .timeline-controls { gap: .4rem; margin: .6rem 0 0; }
+.animated-diagram .timeline-controls__progress { color: var(--text); font-weight: 600; }
+.animated-diagram .timeline-controls .icon-btn--primary { box-shadow: 0 4px 14px -5px var(--accent); }
+.timeline-seek {
+  position: relative;
+  flex: 1 1 7rem;
+  margin-inline: .55rem;
+  height: 44px;
+}
+.timeline-seek__ticks {
+  position: absolute; inset: 0 9px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(var(--border),var(--border)) center / 100% 3px no-repeat;
+}
+.timeline-seek__ticks span {
+  position: relative;
+  background: var(--text-muted);
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+}
+.timeline-seek__ticks :first-child { margin-left: -3px; }
+.timeline-seek__ticks :last-child { margin-right: -3px; }
+.timeline-seek__ticks .is-filled { background: var(--accent); }
+.timeline-seek input[type=range] {
+  appearance: none;
+  position: relative;
+  display: block;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+}
+.timeline-seek input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 3px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 1.5px var(--accent);
+}
+.timeline-seek input::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 3px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 1.5px var(--accent);
+}
+.timeline-seek input::-moz-range-track { background: transparent; }
+.animated-diagram .view-controls {
+  margin-top: .6rem;
+  border-top: 1px solid var(--border);
+  padding: .6rem 0;
+}
+.animated-diagram .view-controls__speed { font-weight: 600; }
+.animated-diagram .view-controls__speed select { padding-inline: .65rem; border-radius: .65rem; }
+.animated-diagram .step-facts { margin: 0; padding: .75rem .5rem; border-top: 1px solid var(--border); gap: .55rem; }
+.animated-diagram .step-facts dt { font-size: .88rem; }
+.animated-diagram .step-facts__row--change dt { color: var(--accent-strong); }
+@container (max-width: 30rem) {
+  .animated-diagram .timeline-seek { flex-basis: 100%; order: -1; margin: 0 .35rem; }
+  .animated-diagram .timeline-controls { margin-top: 0; }
+  .animated-diagram .view-controls { gap: .22rem; }
+  .animated-diagram .view-controls__speed select { padding-inline: .35rem; }
+  .animated-diagram .view-controls__zoom { gap: .1rem; }
+  .animated-diagram .step-facts__row { grid-template-columns: 1fr; gap: 0; }
+}
+@container (max-width: 18rem) {
+  .animated-diagram .timeline-controls { justify-content: center; }
+  .animated-diagram .timeline-controls__progress { width: 100%; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram .node__box { transition: none; }
+}
+@media (forced-colors: active) {
+  .animated-diagram__canvas { forced-color-adjust: none; }
+  .timeline-seek input[type=range] { appearance: auto; }
+  .timeline-seek__ticks { display: none; }
+}

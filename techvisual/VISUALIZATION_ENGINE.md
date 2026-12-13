@@ -34,13 +34,21 @@ All are unit-tested (`src/engine/*.test.ts`).
 
 - `AnimatedDiagram` renders the caption strip above the canvas (step n of N
   and the step description in an `aria-live="polite"` region), the scene, and
-  `TimelineControls` (play/pause, previous, next, restart). `ViewControls`
+  `TimelineControls` (play/pause, previous, next, restart and a step slider). `ViewControls`
   holds speed, zoom, full screen and the optional Read aloud toggle (D-020).
 - `useTimeline(total, stepMs, hold)` drives autoplay. Each step lasts its
   caption's reading time (`readingTimeMs`), divided by the speed. When Read
   aloud is on, `hold` keeps the step until the sentence ends (30 s at most).
   `prefers-reduced-motion` disables packet movement; the caption still changes
-  per step.
+  per step. Pausing preserves the fraction of caption time already elapsed.
+  Restart resets that fraction even on step one. Visiting every frame in
+  the current player triggers the completion callback. Seeking straight to
+  the final frame of a longer sequence does not.
+- The homepage uses a smaller independent model with four states. SVG
+  paths align to the projection of the local three-layer illustration.
+  Inspecting a tier changes the explanation without advancing the request.
+  The offline state stops the request at the server. Motion can be paused,
+  and the scene stops animating when off screen.
 
 ## Accessibility contract
 
@@ -51,7 +59,7 @@ Colour is never the only signal (node state labels are drawn as text).
 ## View controls (`ViewControls.tsx`, `viewZoom.ts`)
 
 - **Speed**: 0.5×, 1×, 1.5×, 2× (`ctrl-speed`). Autoplay waits
-  `DEFAULT_STEP_MS / speed` per step.
+  `readingTimeMs(caption, speed)` per step, subject to the voice hold.
 - **Zoom**: 1×, 1.5×, 2×, 3× (`ctrl-zoom-in`, `ctrl-zoom-out`, `ctrl-zoom-reset`).
   The diagram is drawn wider inside a labelled, focusable viewport at zoom
   levels above 1×. Pan by dragging with a mouse or pen, scrolling with touch,

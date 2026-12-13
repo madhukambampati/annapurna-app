@@ -11,17 +11,19 @@ import { RunVisual } from './RunVisual';
 import { experiments, type Trial } from './experiments';
 import '../../styles/guided-lab.css';
 
+type Run = { number: number; trial: Trial; inputs: number[] };
+
 function Experiment({ lab, pass }: ExerciseProps & { lab: Lab }) {
   const model = experiments[lab.id]!;
   const [inputs, set] = useState(model.controls.map(() => 0));
-  const [result, report] = useState<Trial>();
-  const [changed, mark] = useState(false);
-  const [runs, count] = useState(0);
+  const [[latest, previous], report] = useState<[Run?, Run?]>([]);
+  const [compare, showPrevious] = useState(false);
+  const current = compare ? previous : latest;
+  const changed = current?.inputs.some((value, i) => value !== inputs[i]);
   const run = () => {
-    const next = model.run(inputs[0]!, inputs[1] ?? 0, inputs[2] ?? 0, result?.memory ?? 0);
-    report(next);
-    count(runs + 1);
-    mark(false);
+    const next = model.run(inputs[0]!, inputs[1] ?? 0, inputs[2] ?? 0, latest?.trial.memory ?? 0);
+    report([{ number: (latest?.number ?? 0) + 1, inputs, trial: next }, latest]);
+    showPrevious(false);
     next.checks.forEach(pass);
   };
   return <>
@@ -30,18 +32,26 @@ function Experiment({ lab, pass }: ExerciseProps & { lab: Lab }) {
       <label key={label}>{label}
         <select value={inputs[i]} onChange={e => {
           set(inputs.map((v,j) => i === j ? Number(e.target.value) : v));
-          mark(true);
         }}>{values.map((value,n) => <option key={value} value={n}>{value}</option>)}</select>
         {lab.id === 'blameless-review' && i === 2 && inputs[i] === 1 &&
           <small>The release team will require a health check and test a failure on Friday.</small>}
       </label>)}</div>
-    <button className="btn btn--primary" onClick={run}>Run example</button>
-    <div role="status">
-      {result && <div className="bench-results">
-        <strong>Run {runs}{changed && ' · previous settings'}</strong>
-        {result.visual && <RunVisual view={result.visual} />}
-        <ul>{result.evidence.map(line => <li key={line}>{line}</li>)}</ul>
-        <p>{result.checks.length ? 'Verified this run · ' + result.checks.map(n => lab.tasks[n-1]!.title).join(' · ') : 'No matching check yet. Compare the evidence with the task below.'}</p>
+    <div className="bench-actions">
+      <button className="btn btn--primary" onClick={run}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2 14 8 4 14Z" fill="currentColor"/></svg>
+        Run example
+      </button>
+      {previous && latest && <button className="btn" onClick={() => showPrevious(!compare)}>
+        {compare ? 'Return to run ' + latest.number : 'Compare with run ' + previous.number}
+      </button>}
+    </div>
+    <div role="status" aria-atomic="true">
+      {current && <div className="bench-results">
+        <strong>Run {current.number}{changed && ' · previous settings'}</strong>
+        <p className="bench-settings">{current.inputs.map((v, i) => model.controls[i]![v + 1]).join(' · ')}</p>
+        <RunVisual key={current.number} view={current.trial.visual} />
+        <ul>{current.trial.evidence.map(line => <li key={line}>{line}</li>)}</ul>
+        <p className="bench-verdict">{current.trial.checks.length ? 'Verified this run · ' + current.trial.checks.map(n => lab.tasks[n-1]!.title).join(' · ') : 'No matching check yet. Compare the evidence with the task below.'}</p>
       </div>}
     </div>
   </>;
@@ -59,7 +69,12 @@ export default function GuidedLab({ lab }: { lab: Lab }) {
     : <Experiment lab={lab} pass={pass} />;
   return <div className="guided-lab">
     <section className="bench" aria-label="Practice workspace">
-      <h2>Try it yourself</h2>
+      <div className="bench-head">
+        <h2>Try it yourself</h2>
+        <div className="bench-progress" aria-hidden="true">
+          {lab.tasks.map(t => <span key={t.id} data-pass={done.includes(t.id)}/>)}
+        </div>
+      </div>
       <div key={generation}>
         {activity}
         <details className="bench-concept" open={done.length === lab.tasks.length}>
