@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Debugging flaky tests",
+  "introduction": {
+    "question": "What makes a test flaky?",
+    "meaning": "A flaky test is a software check that sometimes passes and sometimes fails on unchanged code.",
+    "purpose": "You can look for changes in timing or shared information before blaming the app.",
+    "example": "A ticket check expects seat 8 to be free. Another check sometimes books it first. Giving each check its own seat removes the clash.",
+    "check": "A calendar check fails only around midnight. What might be changing?",
+    "answer": "The date. The check may start on one day and finish on the next."
+  },
   "metaDescription": "Find why an automated test passes locally and fails on CI: fixed sleeps, shared test data, test order, clocks and retries that hide the real failure rate.",
   "objectives": [
     "Define a flaky test and explain why flakiness destroys trust in a suite.",

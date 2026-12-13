@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Data modelling: normalisation and star schemas",
+  "introduction": {
+    "question": "What is data modelling?",
+    "meaning": "Data modelling means deciding which facts to store, how to group them and how to connect related facts.",
+    "purpose": "You can keep a fact in one place so every record that uses it stays up to date.",
+    "example": "A library links five loans to one reader’s card number. Changing the reader’s current phone number takes just one edit.",
+    "check": "Three clubs need one student’s current address. Where could the school keep it?",
+    "answer": "In one student record. Each club can use the student number to find that address."
+  },
   "metaDescription": "Learn entities, keys and relationships, normalise application tables to avoid update anomalies, design star schemas for analytics, and decide when a document database fits better.",
   "objectives": [
     "Identify entities, relationships, primary keys and foreign keys.",

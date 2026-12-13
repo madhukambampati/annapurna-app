@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Linux services and system logs",
+  "introduction": {
+    "question": "How do Linux services and system logs work together?",
+    "meaning": "A service is a task Linux manages, often in the background. System logs record events and their times.",
+    "purpose": "You can use logs to investigate why something stopped working.",
+    "example": "A school printer stops accepting jobs. The printing service reports a missing folder. Restoring it and restarting the service gets printing moving again.",
+    "check": "Email stopped at noon yesterday. Which messages would you read first?",
+    "answer": "Mail service logs around noon yesterday. They cover the right task and time."
+  },
   "metaDescription": "How systemd starts, restarts and enables services, what Restart= and the start limit do, and how to find the right error fast with journalctl.",
   "objectives": [
     "Start, stop, restart, enable and check a service with systemctl, and read its status.",
@@ -27,7 +35,7 @@
   "explanation": {
     "paragraphs": [
       "systemd is the first process on most Linux systems (PID 1). It starts everything else and manages units; a service unit is a file such as /etc/systemd/system/app.service that says what command to run (ExecStart), as which user, and what to do when it stops. systemctl start, stop and restart act now; systemctl enable makes the service start at every boot. systemctl status app shows whether it is active (running), inactive (dead) or failed, its main PID, recent log lines and the last exit code.",
-      "Restart= decides what happens when the process exits. no never restarts; on-failure restarts after a non-zero exit, a signal or a timeout; always restarts even after a clean exit, which suits servers but turns a one-off job into an endless loop. To stop a broken service from restarting forever, systemd limits starts: by default more than 5 starts within 10 seconds gives \"start request repeated too quickly\" and the unit stays failed until you fix it and run systemctl reset-failed or restart it.",
+      "Restart= sets the automatic restart policy. With Restart=no, systemd leaves the service stopped. With Restart=on-failure, it retries after a failure such as exit code 1, a crash or a timeout. For services other than Type=oneshot, systemd normally treats termination by SIGHUP, SIGINT, SIGTERM or SIGPIPE as clean, just like exit code 0. With Restart=always, even a clean exit can trigger a restart. An explicit systemctl stop prevents automatic restart under any of these policies. A start limit stops rapid repeated failures. If you see “start request repeated too quickly”, fix the underlying problem, clear the counter with systemctl reset-failed and start the service again.",
       "Anything a service writes to stdout or stderr goes to the journal, with the unit name, time, PID and priority attached. journalctl alone shows everything, which on a busy server is tens of thousands of lines. Narrow it: -u app for one unit, --since \"10 min ago\" or --since today for a time window, -p err for errors and worse, -b for this boot or -b -1 for the previous one, -f to follow new lines, and -n 50 for the last 50.",
       "By default on some distributions the journal is volatile: it lives in memory under /run/log/journal and is lost at reboot, which is exactly when you most want to know what happened. Create /var/log/journal (or set Storage=persistent in journald.conf) to keep it on disk, and set a size limit. Many teams also ship logs to a central system so they survive the server entirely.",
       "Start an observability dashboard with request rate, error share and latency. A metric summarises many events. A trace follows one request. Each timed operation is a span. Match the trace ID to a log entry to inspect what happened during a slow request.",
@@ -109,7 +117,7 @@
     },
     {
       "question": "What does Restart=on-failure do?",
-      "answer": "systemd restarts the service when it exits with a non-zero code, is killed by a signal or times out, but not after a clean exit with status 0."
+      "answer": "Within its start limits, systemd restarts the service after failures such as a crash, a timeout or an unsuccessful exit code. An ordinary long-running service that exits with status 0 or ends on SIGTERM normally stays stopped because systemd considers that a clean exit."
     },
     {
       "question": "Why might systemd stop restarting a crashing service?",
@@ -141,17 +149,17 @@
     },
     {
       "id": "svc-onfailure",
-      "prompt": "With Restart=on-failure, when does systemd restart the service?",
+      "prompt": "A service has Restart=on-failure and has not hit its start limit. When does systemd normally retry?",
       "options": [
         "After every exit, even status 0",
         "Never, only at boot",
-        "After a non-zero exit or a signal",
+        "After a crash or timeout",
         "Only when you run restart"
       ],
       "correct": [
         2
       ],
-      "explanation": "A clean exit (status 0) is not a failure, so it is not restarted."
+      "explanation": "A crash or timeout counts as a failure. An exit code of 0 is clean. For services other than Type=oneshot, termination by SIGHUP, SIGINT, SIGTERM or SIGPIPE also counts as clean by default."
     },
     {
       "id": "svc-limit",

@@ -9,6 +9,7 @@ import { CATALOG, findDoc } from '../../data/catalog';
 import { findLesson } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
+import { definitionSource } from '../../platform/tutor/definitions';
 import { LANGUAGES, MAX_QUESTION, STUDY_NOTES, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
 import { MODEL_NAME, MAX_CONTEXT, type TutorRequest, type TutorResponse } from '../../platform/tutor/protocol';
 import type { ItemKey } from '../../data/types';
@@ -45,9 +46,17 @@ function getLessonForQuestion(question: string) {
   return search(CATALOG, terms.join(' '), { kinds: ['lesson'] }, 1)[0]?.doc.key;
 }
 
+const tutorIntroPrompt = 'Can you explain this lesson in simple words?';
+const simpleLesson = /\b(explain this lesson|this lesson in (simple (words|terms)|plain english))\b/i;
+
 // Search only published lesson prose. A matching excerpt is not generated advice.
-function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean) {
+function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean, useIntro: boolean) {
+  const { meaning, purpose, example } = content.introduction;
+  if (useIntro) {
+    return [meaning, purpose, example].join(' ');
+  }
   const parts = [
+    meaning + ' ' + purpose,
     ...content.explanation.paragraphs, ...content.summary, ...content.analogy.paragraphs,
     ...content.troubleshooting.map(t => [t.symptom, t.cause, t.check, t.fix].join(' ')),
     ...content.mistakes.map(t => t.mistake + ' ' + t.fix),
@@ -61,7 +70,7 @@ function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean) 
   });
   const best = scores.sort((a,b) => b.score - a.score)[0];
   if (best?.score) return best.part;
-  if (inLesson && /example|analogy|simpler|simple words/i.test(text)) return content.analogy.paragraphs[0];
+  if (inLesson && /example|analogy/i.test(text)) return example;
   if (inLesson && /this|lesson|summary|explain|again/i.test(text)) return content.summary.join(' ');
 }
 
@@ -176,18 +185,21 @@ export default function TutorPage() {
     if (!text || asking) return;
     setQuestion('');
     setStatus('');
-    const note = findStudyNote(text, lesson?.id);
-    const matched = note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
+    const definition = language === 'en' ? definitionSource(text) : undefined;
+    const useIntro = !!definition || (language === 'en' && !!lesson && simpleLesson.test(text));
+    const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
+    const matched = definition ?? note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? messages.at(-1)?.source;
     const start = { id: ++entryCount.current, question: text, language, source };
-    if (model !== 'ready' || !useModel || !source || !workerRef.current) {
-      let answer = note?.answers[language];
+    const topicDefinition = definition?.startsWith('topic:') ? findDoc(definition)?.summary : undefined;
+    if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition) {
+      let answer = topicDefinition ?? note?.answers[language];
       if (!answer && language === 'en' && source?.startsWith('lesson:') && matched) {
         setAsking(true);
         const content = await loadContent<LessonContent>(source.slice(7), 'en').catch(() => null);
         setAsking(false);
         if (content) {
-          const detail = lessonExcerpt(content, text, !!lesson);
+          const detail = lessonExcerpt(content, text, !!lesson, useIntro);
           if (detail) answer = 'From “' + content.title + '” — ' + detail;
         }
       }
@@ -201,7 +213,8 @@ export default function TutorPage() {
     let context = note?.answers[language] ?? '';
     if (!context && source.startsWith('lesson:')) {
       const content = await loadContent<LessonContent>(source.slice(7), 'en').catch(() => null);
-      if (content) context = `${content.title}. ${content.summary.join(' ')} ${context} ${content.explanation.paragraphs[0] ?? ''}`;
+      if (content) context = [content.title, content.introduction.meaning, content.introduction.purpose,
+        content.introduction.example, ...content.summary, content.explanation.paragraphs[0]].join(' ');
     }
     if (workerRef.current !== worker) return;
     worker.postMessage({ type: 'ask', language, context: context.slice(0, MAX_CONTEXT), question: text } satisfies TutorRequest);
@@ -238,6 +251,8 @@ export default function TutorPage() {
           </div>
         </form>
         <ul className="chip-list" aria-label="Example questions">
+          {lesson && language === 'en' && <li><button className="btn" type="button"
+            onClick={() => setQuestion(tutorIntroPrompt)}>{tutorIntroPrompt}</button></li>}
           {SUGGESTIONS[language].map((suggestion) => (
             <li key={suggestion}><button type="button" className="btn" lang={LANGUAGES[language].tag} onClick={() => setQuestion(suggestion)}>{suggestion}</button></li>
           ))}

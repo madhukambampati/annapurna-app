@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Secrets management",
+  "introduction": {
+    "question": "What does secrets management involve?",
+    "meaning": "Secrets management means storing passwords and other private access details safely, controlling who can use them and replacing them when needed.",
+    "purpose": "You can give an app access without sharing a password with the whole team.",
+    "example": "A booking app gets its email password from a protected store. It can send reminders without showing staff the password.",
+    "check": "A shop has separate tools for stock counts and payroll. Which needs the payroll password?",
+    "answer": "Only the payroll tool. Counting stock needs no access to pay records."
+  },
   "metaDescription": "Keep secrets out of code with secret stores, dynamic credentials, workload identity and OIDC, rotation and secret scanning, plus what to do when a credential leaks.",
   "objectives": [
     "Explain why secrets must not live in code, images or logs.",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import redirects from '../../public/_redirects?raw';
 import { LESSONS, lessonPath } from '../lessons/registry';
+import { lessonContent } from './sitePages';
 import { headTags } from './meta';
 import { escapeHtml, fileForPath, headersFile, inlineStylesheets, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
 
@@ -41,6 +42,25 @@ describe('prerendered pages', () => {
     expect(files).toContain('learn/kubernetes/self-healing.html');
     for (const l of LESSONS) expect(files).toContain(fileForPath(lessonPath(l)));
     expect(files.some((f) => f.startsWith('en/') || f.startsWith('te/'))).toBe(false);
+  });
+
+  it('gives each lesson its own definition, purpose, example and unscored question, even without JavaScript', () => {
+    const meanings = new Set<string>();
+    const examples = new Set<string>();
+    for (const lesson of LESSONS) {
+      const html = pages.find(p => p.path === lessonPath(lesson))!.noscriptHtml;
+      const intro = lessonContent(lesson.id).introduction;
+      let previous = -1;
+      for (const field of ['question', 'meaning', 'purpose', 'example', 'check', 'answer'] as const) {
+        const pos = html.indexOf(escapeHtml(intro[field]), previous + 1);
+        expect(pos, lesson.id + ' ' + field).toBeGreaterThan(previous);
+        previous = pos;
+      }
+      meanings.add(intro.meaning);
+      examples.add(intro.example);
+    }
+    expect(meanings.size).toBe(LESSONS.length);
+    expect(examples.size).toBe(LESSONS.length);
   });
 
   it('have unique paths, titles and descriptions for indexable pages', () => {

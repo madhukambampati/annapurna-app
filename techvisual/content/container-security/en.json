@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Container security basics",
+  "introduction": {
+    "question": "What does container security protect?",
+    "meaning": "A container gives an app a separate space to run. Container security limits what that app can read, change or use on the computer.",
+    "purpose": "You can protect other files if the app makes a mistake.",
+    "example": "A photo viewer can read family pictures but cannot delete them. A faulty cleanup feature tries to erase one and the computer refuses.",
+    "check": "A music player only plays songs. Does it need permission to change your contacts?",
+    "answer": "No. Playing music requires no changes to your address book."
+  },
   "metaDescription": "Limit what an attacker can do in a container: run as non-root, drop capabilities, use read-only filesystems, avoid privileged mode and the Docker socket, and scan images.",
   "objectives": [
     "Explain why containers are not a strong security boundary by default.",

@@ -1,12 +1,20 @@
 {
   "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-12" },
   "title": "SQL tables, keys and joins",
+  "introduction": {
+    "question": "What is a join in SQL?",
+    "meaning": "SQL is a language for working with tables of rows and columns. A join pairs rows from two tables using a rule.",
+    "purpose": "You can connect facts stored on separate lists.",
+    "example": "One table lists Mira as student 7. Another gives student 7 a score of 90. Joining by student number shows Mira scored 90.",
+    "check": "Two runners share a name. Should their times be matched by name or unique race number?",
+    "answer": "The race number, because it identifies just one runner."
+  },
   "metaDescription": "Start SQL here: tables, rows and columns, primary and foreign keys, and how INNER and LEFT JOIN combine two tables, with the bugs keys prevent.",
   "objectives": [
     "Describe a relational table as rows and columns, and explain why each table has a primary key.",
     "Use a foreign key to link one table to another, and say what it stops you from doing.",
     "Write an INNER JOIN and a LEFT JOIN and predict exactly which rows each returns.",
-    "Spot three classic join bugs: a missing ON condition, a WHERE that undoes a LEFT JOIN, and duplicated rows from bad keys."
+    "Spot three classic join bugs: an accidental CROSS JOIN, a WHERE that undoes a LEFT JOIN, and duplicated rows from bad keys."
   ],
   "problem": {
     "paragraphs": [
@@ -25,7 +33,7 @@
       "A table stores one kind of thing. Each row is one item (one customer) and each column is one attribute (id, name), with a fixed type. A primary key is a column, or set of columns, whose value is unique and never NULL in every row, such as customers.id. It is how you point at exactly one row.",
       "Related data goes in its own table. orders has its own primary key, id, plus a customer_id column holding the id of the customer who placed it. Declaring customer_id as a foreign key that REFERENCES customers(id) makes the database reject an order for a customer that does not exist, and refuse (or cascade) deleting a customer who still has orders.",
       "A join combines rows from two tables. SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id = c.id pairs each customer with each of their orders. An INNER JOIN (the default JOIN) returns only pairs where the ON condition is true, so a customer with no orders does not appear. A LEFT JOIN returns every row of the left table, filling the right table's columns with NULL where nothing matched.",
-      "Three bugs are worth remembering. Forget the ON condition (or join on the wrong column) and every customer is paired with every order, a cross join. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high.",
+      "Three bugs are worth remembering. CROSS JOIN pairs every customer with every order, even orders they never placed. In PostgreSQL a plain INNER JOIN needs ON or USING. Leaving out the condition causes a syntax error. SQLite allows this omission and pairs all rows. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high.",
       "Before making a chart, decide what a row means. If it represents an order, compare the order IDs, resolve duplicates and count unknown amounts separately. A customer may legitimately place two orders for the same price. Joining to multiple matching customer rows would inflate both the count and the sum.",
       "To aggregate a joined table, GROUP BY region forms one group per region. SELECT region, SUM(amount) FROM sales GROUP BY region returns one total per group. COUNT(*) counts rows even if the amount is unknown. SUM ignores nulls, so state which sales are missing.",
       "Use a bar chart to compare categories from a common zero baseline. For a regional share divide its revenue by all known revenue in the same period. With $60 in East and $40 in West, East accounts for 60%. A missing West sale could change that conclusion."
@@ -56,7 +64,7 @@
   },
   "mistakes": [
     {
-      "mistake": "Leaving out the ON condition or joining on the wrong columns.",
+      "mistake": "Using CROSS JOIN by mistake or matching the wrong columns.",
       "fix": "Always join on the key relationship (o.customer_id = c.id) and check the row count against what you expect."
     },
     {
@@ -75,9 +83,9 @@
   "troubleshooting": [
     {
       "symptom": "A report's total is higher than the sum of the orders table.",
-      "cause": "A join matched some rows more than once, through a missing ON condition or a key that is not unique.",
+      "cause": "A join matched some rows more than once, because of a CROSS JOIN or a key that is not unique.",
       "check": "Compare COUNT(*) of the join with COUNT(*) of the main table, and look for duplicate key values with GROUP BY ... HAVING COUNT(*) > 1.",
-      "fix": "Correct the ON condition, deduplicate the data and add a PRIMARY KEY or UNIQUE constraint."
+      "fix": "Join on the intended key. If a key should be unique, investigate duplicates and enforce uniqueness."
     },
     {
       "symptom": "Some customers or orders are missing from a report.",
@@ -113,7 +121,7 @@
     },
     {
       "question": "Why can a join return more rows than either table has?",
-      "answer": "One row can match many rows in the other table, and with a missing or wrong ON condition every row matches every row, giving a cross join."
+      "answer": "One row can match many rows in the other table. A CROSS JOIN returns every possible pair of rows, so three customers and four orders give twelve pairs."
     },
     {
       "question": "How would you test that an API saved related data correctly?",
@@ -137,10 +145,10 @@
     },
     {
       "id": "sql-cross",
-      "prompt": "3 customers and 4 orders are joined, but the ON condition was forgotten. How many rows come back?",
+      "prompt": "A CROSS JOIN combines 3 customers with 4 orders. How many rows does it return before any filtering?",
       "options": ["3", "4", "7", "12"],
       "correct": [3],
-      "explanation": "Without a condition every customer is paired with every order: 3 × 4 = 12."
+      "explanation": "A CROSS JOIN pairs each customer with all four orders. That gives 3 × 4 = 12 rows."
     },
     {
       "id": "sql-fk",
@@ -163,7 +171,7 @@
       "Create customers and orders with the primary and foreign keys from the example, and insert the sample rows.",
       "Run the INNER JOIN and the LEFT JOIN and explain the row counts (3 and 4).",
       "Write a query that lists customers who have never ordered.",
-      "Remove the ON condition and explain the new row count.",
+      "Run SELECT * FROM customers CROSS JOIN orders and explain why the sample data gives nine rows.",
       "Try to insert an order for customer 9 and to delete Asha; read both error messages (in SQLite run PRAGMA foreign_keys = ON first)."
     ],
     "doneWhen": [
@@ -175,7 +183,7 @@
     "A table holds one kind of thing; a primary key identifies each row.",
     "A foreign key links a row to its parent and stops orphan rows.",
     "INNER JOIN keeps only matches; LEFT JOIN keeps every left row, with NULLs for no match.",
-    "Check join row counts: missing ON conditions and bad keys duplicate rows, and WHERE can undo a LEFT JOIN."
+    "Check row counts. An unintended CROSS JOIN or a non-unique key can repeat orders, and WHERE can undo a LEFT JOIN."
   ],
   "simplifications": [
     {
@@ -183,11 +191,13 @@
       "reality": "Real databases choose a join algorithm (nested loop, hash join or merge join) and use indexes on the key columns; EXPLAIN shows the plan."
     },
     {
-      "simplified": "Only INNER and LEFT joins are shown.",
-      "reality": "SQL also has RIGHT, FULL OUTER and CROSS joins, and self-joins of a table with itself."
+      "simplified": "The experiment compares INNER, LEFT and CROSS joins.",
+      "reality": "SQL also has RIGHT and FULL OUTER joins. You can even join a table to itself."
     }
   ],
   "references": [
+    { "title": "PostgreSQL documentation on joined tables", "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html" },
+    { "title": "SQLite documentation on join syntax", "url": "https://www.sqlite.org/lang_select.html" },
     { "title": "PostgreSQL documentation: Joins Between Tables", "url": "https://www.postgresql.org/docs/current/tutorial-join.html" },
     { "title": "PostgreSQL documentation: Constraints (primary and foreign keys)", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" },
     { "title": "SQLite documentation: Foreign Key Support", "url": "https://www.sqlite.org/foreignkeys.html" },
@@ -233,14 +243,14 @@
     "why.pk": "Without a unique key, \"customer 2\" could mean two different rows.",
     "why.fk": "The foreign key is the link that a join follows.",
     "why.query": "A join puts back together data that was split across tables.",
-    "why.match": "The ON condition decides which rows belong together; forget it and every row matches every row.",
+    "why.match": "The ON condition decides which rows belong together. A CROSS JOIN produces all possible pairs.",
     "why.inner": "INNER JOIN keeps only matches; rows without a partner disappear silently.",
     "why.left": "Use LEFT JOIN when every row of the first table must appear.",
     "why.protect": "Constraints stop bad data at the door instead of in a broken report later.",
     "exp.kind": "Join",
     "exp.kind.inner": "INNER JOIN ... ON o.customer_id = c.id",
     "exp.kind.left": "LEFT JOIN ... ON o.customer_id = c.id",
-    "exp.kind.cross": "JOIN with the ON condition forgotten",
+    "exp.kind.cross": "CROSS JOIN",
     "exp.filter": "Add WHERE o.total > 50",
     "exp.h.name": "c.name",
     "exp.h.order": "o.id",
@@ -252,7 +262,7 @@
     "exp.status.inner": "{n} rows: only customers with matching orders. A customer without orders is left out.",
     "exp.status.left": "{n} rows: every customer, with NULL where there is no matching order.",
     "exp.status.leftFiltered": "{n} rows: the WHERE removed the NULL rows, so this LEFT JOIN now behaves like an INNER JOIN. Put the condition in ON to keep every customer.",
-    "exp.status.cross": "{n} rows: without ON, every customer is paired with every order. Totals from this would be badly wrong.",
+    "exp.status.cross": "{n} rows remain. CROSS JOIN pairs every customer with every order before filtering, so adding those totals can count an order repeatedly.",
     "break.change": "Risky change",
     "break.change.orphan": "INSERT an order (60) for customer 9, who does not exist",
     "break.change.deleteParent": "DELETE customer Asha, who has two orders",

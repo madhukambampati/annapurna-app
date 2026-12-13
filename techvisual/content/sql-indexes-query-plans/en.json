@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "SQL indexes and query plans",
+  "introduction": {
+    "question": "What is a database index?",
+    "meaning": "A database stores organised information. An index is a lookup list that helps it find matching entries quickly.",
+    "purpose": "You can read the query plan, a list of search steps, to see whether the database used the index.",
+    "example": "A clinic indexes appointment numbers. Looking up 305 takes the receptionist straight to that booking.",
+    "check": "A shop finds parcels by tracking number. Should it index colours or tracking numbers?",
+    "answer": "Tracking numbers. They match the detail used to find each parcel."
+  },
   "metaDescription": "Why a query that was fast becomes slow as a table grows, how a B-tree index finds rows, how to read EXPLAIN, and when an index is not used or costs more than it saves.",
   "objectives": [
     "Explain what a sequential scan and an index scan do, and why one gets slower as the table grows and the other barely does.",

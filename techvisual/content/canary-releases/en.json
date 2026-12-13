@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Blue-green and canary releases",
+  "introduction": {
+    "question": "How do blue-green and canary releases differ?",
+    "meaning": "A blue-green release switches everyone between two ready versions of an app. A canary release sends a small share of users to the new version first.",
+    "purpose": "You can limit how many users encounter problems.",
+    "example": "A music app tries a new player with 5 of 100 listeners. When songs skip, the other 95 still have the old player.",
+    "check": "A school switches everyone to a second, ready website. Which approach is this?",
+    "answer": "Blue-green. All students switch together to the other site."
+  },
   "metaDescription": "Compare big-bang, blue-green and canary releases on the same bad deploy: how many users see the bug, how fast you roll back and what it costs.",
   "objectives": [
     "Describe big-bang, rolling, blue-green and canary releases and their trade-offs.",

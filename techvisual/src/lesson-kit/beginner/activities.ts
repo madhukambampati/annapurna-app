@@ -15,14 +15,14 @@ const part = (id: string, kind: Part['kind'], label: string, detail: string, sig
 export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
   'variables-types-memory': {
     heading: 'Put values in memory',
-    see: 'Imagine a labelled shelf. The label apples lets you find the number you put there. Run the first line to put 2 on the shelf.',
+    see: 'Python is a language for writing instructions. Think of memory as a labelled shelf. In apples = 2, the = tells Python to store the value on the right under the name on the left. Run just the first line, then predict what happens next.',
     starter: 'apples = 2\napples = apples + 1\nprint(apples)',
     broken: 'apples = "2"\napples = apples + 1\nprint(apples)',
     target: '5',
     predict: check('There are 2 apples. What should the screen show after adding one?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and saves the result under the same name.', ['2 is the starting value. The next line adds one before print runs.', '', 'The 1 is what you add to the apples already there. Start by counting the original apples.']),
     interact: 'Run one line at a time. Watch the apples slot and notice when output first appears.',
     understand: 'A variable is a name that points to a value. The right side of = is worked out first. The left side is the name to update. print shows a value on the screen.',
-    practise: 'Edit the starting number so the program prints 5. Then run your version and check the output.',
+    practise: 'Change the 2 in the first line. Leave the + 1 alone. Can you make the screen show 5? Run your version to check.',
     break: 'Load the broken example and run it. The quotes make 2 a piece of text.',
     fix: 'Remove the quotes around 2 and run the program again. Confirm that 3 appears.',
     validate: check('Which line updates apples using its current value?', ['print(apples)', 'apples = 1', 'apples = apples + 1'], 2, 'Python reads the current value before it updates the name.', ["Printing reads the value. Which line also stores a new value?", "Assigning 1 replaces the old number without reading it.", ""]),
@@ -30,7 +30,7 @@ export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
   },
   'control-flow-functions': {
     heading: 'Watch a loop count deliveries',
-    see: 'A delivery worker puts two parcels on a shelf per trip. Run the first line to start with an empty shelf, then predict the result of three trips.',
+    see: 'A delivery worker puts two parcels on a shelf per trip. The loop repeats a trip for each number in range(3), which gives 0, 1 and 2. Run just the first line to start with an empty shelf, then predict the result.',
     starter: 'total = 0\nfor trip in range(3):\n    total = total + 2\nprint(total)',
     broken: 'total = 0\nfor trip in range(3):\ntotal = total + 2\nprint(total)',
     target: '8',

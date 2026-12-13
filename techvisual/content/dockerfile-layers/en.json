@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Dockerfiles and image layers",
+  "introduction": {
+    "question": "What are Dockerfiles and image layers?",
+    "meaning": "A Dockerfile tells Docker how to package an app and its files into an image. A layer records files added, changed or removed during a step.",
+    "purpose": "You can save time by reusing unchanged layers.",
+    "example": "A game packages its music first and its title picture last. After a title change, Docker reuses the saved music layer.",
+    "check": "A map app packages maps before icons. Only icons change. Which layer can Docker reuse?",
+    "answer": "The maps layer. Its files and earlier steps stayed the same."
+  },
   "metaDescription": "Build a Docker image layer by layer, see which layers the cache reuses, and fix slow builds, huge images and secrets left in layers.",
   "objectives": [
     "Read a Dockerfile and explain which instructions create image layers.",

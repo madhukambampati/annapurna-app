@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Git commits and history",
+  "introduction": {
+    "question": "What is a Git commit?",
+    "meaning": "Git is a tool that tracks changes to files. A commit records a version of the project with the changes you selected.",
+    "purpose": "You can compare two commits to see when a mistake appeared.",
+    "example": "A café saves a menu twice. Tea costs £2 in the first commit and £3 in the second.",
+    "check": "A poster says Friday in one commit and Saturday in the next. Which has the original date?",
+    "answer": "The first commit. Saving the Saturday version kept the earlier version in the history."
+  },
   "metaDescription": "Start Git here: the working directory, the staging area and commits, how each commit points to its parent, and why rewriting shared history hurts.",
   "objectives": [
     "Name Git's three areas (working directory, staging area, repository) and move a change through them with git add and git commit.",

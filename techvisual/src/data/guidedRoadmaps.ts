@@ -38,7 +38,7 @@ const aiGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'python', title: 'Learn Python and save your first script',
-      learn: 'Start in your browser. Store a number under a name, print its value and use a loop to count tickets. Then see how the downloadable example groups records by priority.',
+      learn: 'Python is a language for writing instructions a computer can follow. A variable is a name for a value. A loop repeats instructions. Count support requests called tickets in your browser and print the total. The downloadable script groups tickets by priority.',
       practice: 'Run the ticket counter below. Make it print 5, then 0. Save your script using Save script. For a bigger challenge, run the full ticket starter locally and test a missing priority.',
       doneWhen: 'You can save your script, predict the count before running it and explain why an empty queue prints 0.',
       resources: ['lesson:variables-types-memory', 'lesson:control-flow-functions'],
@@ -50,7 +50,7 @@ const aiGuide: GuidedRoadmap = {
     },
     {
       id: 'ml', title: 'Understand machine learning and model evaluation',
-      learn: 'Learn what a model learns during training, what inference does with new data, and why you keep evaluation examples separate. Understand overfitting and data leakage.',
+      learn: 'Machine learning teaches a model to spot patterns in examples. Training builds these patterns. Inference uses them to predict. Strong training results and poor results on fresh examples suggest overfitting. Prevent data leakage by keeping test examples and their answers out of training.',
       practice: 'In the ML lab, compare a simple model with a more complex one. Record their training and test results and explain which one you would choose.',
       doneWhen: 'You can explain training, inference, and a held-out test set using your own lab results.',
       resources: ['lesson:ml-training-overfitting', 'lab:ml-training'],
@@ -58,7 +58,7 @@ const aiGuide: GuidedRoadmap = {
     },
     {
       id: 'llm-api', title: 'Call a language model from Python',
-      learn: 'Learn what HTTP and JSON are, how a model uses tokens and instructions, and how to handle timeouts, invalid responses, and structured output.',
+      learn: 'A language model writes text in small pieces called tokens. An API lets Python request an answer. HTTP defines how requests and replies travel. Send instructions, check replies in a structured text format called JSON and handle missing fields or a reply that takes too long.',
       practice: 'Try requests and errors in the browser API lab. If your device can run a local model, call the local Ollama API with Python and ask it to classify one ticket. Develop against a saved JSON response if you need a lightweight option.',
       doneWhen: 'Your script validates the response fields and handles an unavailable service or invalid response without crashing.',
       resources: ['lesson:http-methods-status-codes', 'lab:api-testing', 'lesson:how-llms-work', 'lesson:structured-output'],
@@ -66,7 +66,7 @@ const aiGuide: GuidedRoadmap = {
     },
     {
       id: 'retrieval', title: 'Answer questions using your own documents',
-      learn: 'Learn how text gets split into chunks, how search finds useful passages, and how retrieval-augmented generation (RAG) passes them to a model.',
+      learn: 'Retrieval means finding information that helps answer a question. Split documents into short passages called chunks. Search for relevant chunks and give them to a model before it writes an answer. This is retrieval-augmented generation (RAG). Showing the source helps a reader check the result.',
       practice: 'Use a few public or synthetic help articles. Start with keyword retrieval. Return the source article with each answer and handle questions your articles cannot answer.',
       doneWhen: 'You can show one supported answer with its source and one question that correctly returns “I don’t know.”',
       resources: ['lesson:rag', 'lesson:tokenization-embeddings', 'project:rag-assistant'],
@@ -74,7 +74,7 @@ const aiGuide: GuidedRoadmap = {
     },
     {
       id: 'agent', title: 'Give an agent one bounded tool',
-      learn: 'Understand the tool-call loop, input validation, step limits, and when a regular workflow is simpler.',
+      learn: 'An agent is a program that chooses its next action based on a goal and previous results. It can ask a tool to perform a task, inspect the result and repeat. Check inputs and limit steps. A fixed sequence is simpler when every task follows the same rules.',
       practice: 'Build a read-only tool that looks up a sample ticket by ID. Cap calls, validate the ID, and handle a tool error. Keep this exercise on synthetic data.',
       doneWhen: 'Your demo shows a successful lookup, a rejected invalid input, and the agent stopping after an error or reaching its step limit.',
       resources: ['lesson:ai-agent-loop', 'lesson:ai-guardrails', 'project:tool-using-agent'],
@@ -82,7 +82,7 @@ const aiGuide: GuidedRoadmap = {
     },
     {
       id: 'portfolio', title: 'Test and publish a portfolio project',
-      learn: 'Evaluate retrieval, answer quality, latency, and failure handling. Learn to explain what you measured and what your app can reliably do.',
+      learn: 'A portfolio project shows what you built and how well it works. Check whether your assistant finds the right passages and gives supported answers. Measure response time and record how it handles failures so someone else can judge when to trust it.',
       practice: 'Turn your ticket assistant into a portfolio project. Include a run guide, diagram, short demo, and a table of ten tests covering supported, missing, and ambiguous questions. A local recording and source repo are enough.',
       doneWhen: 'Another learner can reproduce your demo and understand one trade-off from your README and evaluation results.',
       resources: ['lab:git', 'lab:ai-evaluation', 'lesson:llm-production-cost-latency', 'project:rag-assistant'],
@@ -101,7 +101,7 @@ const inferenceGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'serve', title: 'Trace your first model-server request',
-      learn: 'Separate calling an API from running the service. Follow a request through validation, tokenization, queueing, prefill, decode and streaming.',
+      learn: 'Model serving means running a model to answer requests. Callers use an agreed interface called an API. The server checks input, splits it into tokens and queues the request. Processing the prompt is prefill. Generating more tokens is decoding. Streaming delivers them as they appear.',
       practice: 'Step through both diagram views and write down when a request enters the queue, when its KV cache appears and when you first see output.',
       doneWhen: 'You can explain which stages affect time to first token and what causes the delay between streamed output tokens.',
       resources: ['lesson:http-methods-status-codes', 'lesson:llm-inference-serving'],
@@ -109,7 +109,7 @@ const inferenceGuide: GuidedRoadmap = {
     },
     {
       id: 'memory', title: 'Fit a model into a GPU memory budget',
-      learn: 'Learn how model parameters, numerical precision, runtime overhead and the keys and values of active sequences use device memory.',
+      learn: 'A graphics processing unit (GPU) is a chip that runs many calculations together. Its memory holds learned numbers, working space and saved keys and values for each active request. Those saved calculations form the KV cache. Compare how number precision and simultaneous requests affect space.',
       practice: 'Use the lab to reproduce a BF16 startup failure on 16 GiB. Switch to INT8 and verify a successful steady benchmark on the same simulated device.',
       doneWhen: 'Your calculation distinguishes model weight memory from the context and concurrency that drive KV cache use.',
       resources: ['lesson:attention-transformers', 'lab:inference-serving'],
@@ -117,7 +117,7 @@ const inferenceGuide: GuidedRoadmap = {
     },
     {
       id: 'measure', title: 'Compare scheduling and diagnose overload',
-      learn: 'Learn how continuous batching reuses freed slots and how to compare p95 first-token latency, output throughput, and failures.',
+      learn: 'Scheduling decides which requests run next. Continuous batching fills spaces as requests finish. Compare failures and tokens produced per second. To spot slow replies, compare p95, the time by which at least 95% of successful requests receive their first token.',
       practice: 'Benchmark serial and continuous scheduling on the same steady fixture. Run a burst and inspect per-request results before recommending a serving limit.',
       doneWhen: 'You can show which configuration meets your latency and rejection targets for the fixed workload and explain when it fails.',
       resources: ['lab:inference-serving', 'lesson:performance-load-testing'],
@@ -125,7 +125,7 @@ const inferenceGuide: GuidedRoadmap = {
     },
     {
       id: 'portfolio', title: 'Publish a benchmark and a rollback plan',
-      learn: 'Separate synthetic evidence from measured behaviour. Document the hardware and runtime, workload, model precision, result denominator, and quality limits.',
+      learn: 'A benchmark is a repeatable performance test. Separate simulated results from real measurements. Record the device, software, requests, number precision, how many requests each result covers and what quality you checked. A rollback plan says when and how to restore the previous settings.',
       practice: 'Finish the benchmark project. The simulated run is enough. If a model is already installed locally, run the Python starter at two concurrency levels and report those measurements separately.',
       doneWhen: 'A reviewer can repeat your benchmark from the README and explain what evidence would make you revert a configuration.',
       resources: ['project:inference-serving-benchmark', 'interview:inference-engineering', 'assessment:inference-engineering'],
@@ -139,7 +139,7 @@ const networkingGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'request', title: 'Trace what happens when a website opens',
-      learn: 'Meet the client, server, network interface, gateway, DNS, and HTTP. Understand that names, addresses, and ports answer different questions.',
+      learn: 'A web request is a browser asking a server for a page. The browser is the client. DNS finds an address for a name. A port identifies the service. HTTP defines the exchange. Trace how your network connection and gateway carry the request between networks.',
       practice: 'Play the website request diagram, introduce a DNS failure, and draw the normal path from browser to server.',
       doneWhen: 'You can explain why a failed name lookup stops the browser before it sends an HTTP request.',
       resources: ['lesson:open-a-website', 'lab:networking'],
@@ -147,7 +147,7 @@ const networkingGuide: GuidedRoadmap = {
     },
     {
       id: 'addressing', title: 'Read an IP address and plan two subnets',
-      learn: 'Learn IPv4 addresses, network prefixes, private address ranges, subnet masks, and default gateways.',
+      learn: 'An IP address directs data to a network connection. A subnet groups addresses sharing a starting part called a prefix. Use a mask to identify that part of a private IPv4 address. The default gateway handles other destinations when no more specific route applies.',
       practice: 'Carve out two /26 subnets from 192.168.10.0/24 and leave room for two more. Record their ranges and gateways, then try the routing tasks in the networking lab.',
       doneWhen: 'You can tell whether two addresses share a subnet and explain when their traffic needs a router.',
       resources: ['lesson:ip-subnets', 'lab:networking'],
@@ -155,7 +155,7 @@ const networkingGuide: GuidedRoadmap = {
     },
     {
       id: 'transport', title: 'Follow ports, TCP, UDP, and encrypted traffic',
-      learn: 'Compare connection-oriented TCP with UDP datagrams. See where DNS and TLS fit, and what a successful connection can prove.',
+      learn: 'A port number directs traffic to a service. TCP retries missing pieces and delivers data in order. UDP sends separate messages without those guarantees. HTTPS uses TLS to protect web traffic. Compare a failed DNS name lookup with a blocked connection and a page error.',
       practice: 'Compare a successful HTTPS request with a failed name lookup and a blocked port. Write which parts of the path each observation verifies.',
       doneWhen: 'You can separate name resolution, reachability, and application errors when given their symptoms.',
       resources: ['lesson:tcp-udp', 'lesson:certificates-tls', 'lab:networking'],
@@ -166,7 +166,7 @@ const networkingGuide: GuidedRoadmap = {
     },
     {
       id: 'routing', title: 'Connect networks with switches, routers, and rules',
-      learn: 'Learn how switching, VLANs, routing tables, NAT, and firewall rules change a packet’s path.',
+      learn: 'A switch connects devices within a network. A router forwards messages between networks using a list of routes. Virtual networks called VLANs separate groups on shared switches. Address translation (NAT) rewrites addresses. Firewall rules decide which messages may cross. Trace one message to see each decision.',
       practice: 'Draw separate office and guest networks. Decide which paths should be allowed and verify one intended block in the browser lab.',
       doneWhen: 'You can point to the device and rule that allow or block traffic between two networks.',
       resources: ['lesson:routing-vlans', 'lesson:reverse-proxy-nat', 'lab:networking'],
@@ -174,7 +174,7 @@ const networkingGuide: GuidedRoadmap = {
     },
     {
       id: 'network-portfolio', title: 'Troubleshoot a fault and document the network',
-      learn: 'Use DNS lookup, reachability checks, route tracing, and request evidence to narrow down failures. Read packet captures only from environments you own or are authorized to inspect.',
+      learn: 'Network troubleshooting means finding where a connection fails. Check the name lookup, whether the destination answers, the route taken and the web reply. A packet capture records travelling messages. Inspect captures only from networks you own or have permission to examine.',
       practice: 'Solve a network fault in TechVisual. Publish a small topology, subnet table, expected traffic rules, and an incident report with symptoms, evidence, and the verification step.',
       doneWhen: 'Someone can follow your report to reproduce the diagnosis using the browser lab.',
       resources: ['lesson:network-troubleshooting', 'lab:networking', 'lab:linux-server'],
@@ -189,7 +189,7 @@ const cloudGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'systems', title: 'Learn Linux and basic networking',
-      learn: 'Know how to find files, see running processes, read logs, and trace a request through DNS, IP addresses, and ports.',
+      learn: 'Linux is software that manages files and running programs called processes. Logs record events. Find a missing file or check why an app stopped. Trace a request through name lookup (DNS), a network address (IP address) and a numbered service entrance called a port.',
       practice: 'Fix a Linux lab task and trace a connection in the networking lab. Keep the observations that pointed to each problem.',
       doneWhen: 'You can check whether a service is listening, explain which port it uses, and describe how a client reaches it.',
       resources: ['lesson:linux-filesystem-paths', 'lab:linux-server', 'lab:networking'],
@@ -197,7 +197,7 @@ const cloudGuide: GuidedRoadmap = {
     },
     {
       id: 'provider', title: 'Pick one provider and map the core services',
-      learn: 'Understand regions, zones, virtual machines, containers, serverless, and object, block, and file storage. Choose AWS, Azure, or Google Cloud for examples.',
+      learn: 'A cloud provider rents computing and storage online. Regions are locations divided into zones. Pick Amazon Web Services (AWS), Azure or Google Cloud. Compare virtual computers, packaged apps in containers and provider-managed serverless computing. Match object, block and file storage to items, disks and folders.',
       practice: 'Draw a tiny website and choose where the app, static files, and backups belong. Name the equivalent services in your chosen provider and check its documentation.',
       doneWhen: 'You can explain why the website and database might need different storage and what a zone outage would affect.',
       resources: ['lesson:regions-availability-zones', 'lesson:cloud-storage-types', 'lesson:docker-image-vs-container'],
@@ -209,7 +209,7 @@ const cloudGuide: GuidedRoadmap = {
     },
     {
       id: 'network-iam', title: 'Design a private network and least-privilege access',
-      learn: 'Understand virtual networks, subnets, routes, firewall rules, identities, roles, and permissions. Provider scopes and defaults vary.',
+      learn: 'A private network links computers away from public access. Subnets group addresses. Routes choose paths and firewall rules filter traffic. Least privilege gives each user or app only the permissions it needs. Compare how providers assign groups of permissions called roles and where they apply.',
       practice: 'Draw a public-facing web tier and a private data tier. Add a role that reads only the objects it needs, then diagnose a simulated access failure.',
       doneWhen: 'You can explain which rule governs traffic and which permission governs access to an object.',
       resources: ['lesson:vpc-subnets-security-groups', 'lesson:identity-access-management', 'scenario:s3-access-denied'],
@@ -217,7 +217,7 @@ const cloudGuide: GuidedRoadmap = {
     },
     {
       id: 'terraform', title: 'Review infrastructure changes with Terraform',
-      learn: 'Understand configuration, state, drift, and the difference between previewing and applying changes.',
+      learn: 'Terraform sets up computers and services from written instructions called configuration. State links those instructions to actual resources. Drift means the two no longer match. Review the plan to preview corrections before applying them, especially if something would be replaced or deleted.',
       practice: 'In the Terraform lab, review a plan for adding and changing resources. Explain one unexpected change and compare the next plan after correcting it.',
       doneWhen: 'You can describe what the plan would change and spot a replacement or deletion before applying anything.',
       resources: ['lesson:terraform-plan-apply', 'lab:terraform', 'lesson:infrastructure-drift'],
@@ -225,7 +225,7 @@ const cloudGuide: GuidedRoadmap = {
     },
     {
       id: 'operate', title: 'Design for failure, monitor it, and show your work',
-      learn: 'Understand load balancing, backups, recovery objectives, logs, alerts, and cost drivers. A budget alert is a notification and may arrive after charges accrue.',
+      learn: 'Reliability means keeping a service working through failures. Load balancing shares traffic across computers. Keep backups and decide how quickly to recover and how much data you can lose. Use logs and alerts to spot problems. Track costs because budget warnings can arrive after charges build up.',
       practice: 'Publish a design for a small service. Include an architecture diagram, estimated cost with assumptions, a Terraform plan from the simulator, and a runbook for a zone outage.',
       doneWhen: 'A reviewer can see how your design recovers, which costs could grow, and how you would verify a fix.',
       resources: ['lesson:ha-disaster-recovery', 'lesson:cloud-cost-optimisation', 'lab:incident-response'],

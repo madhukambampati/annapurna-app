@@ -1,6 +1,14 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-13" },
   "title": "CPU, memory and disk troubleshooting",
+  "introduction": {
+    "question": "What do the CPU, memory and disk do?",
+    "meaning": "The CPU is the part of a computer that runs instructions. Memory holds work in progress. The disk stores files even after the power goes off.",
+    "purpose": "You can spot which part needs attention.",
+    "example": "A laptop has plenty of memory, yet a photo won’t save. Moving old videos off its full disk makes room for the photo.",
+    "check": "Where does a text editor keep your unsaved changes while you type?",
+    "answer": "In memory. It holds work in progress while the editor runs."
+  },
   "metaDescription": "A slow or broken Linux server, step by step: load average and top for CPU, free and the OOM killer for memory, df, du and deleted-but-open files for disk.",
   "objectives": [
     "Check CPU, memory and disk in order, and pick the tool that shows each one's cause.",
@@ -23,7 +31,7 @@
   "explanation": {
     "paragraphs": [
       "CPU: uptime shows the load average over 1, 5 and 15 minutes, roughly the number of processes running or waiting to run. Compare it with the number of cores (nproc): a load of 8 on a 4-core machine means work is queueing. top (press P to sort by CPU, M by memory) shows which process is responsible; 380% CPU means it is using almost four cores. In top's header, a high wa (I/O wait) means processes are waiting on the disk rather than the CPU.",
-      "Memory: free -h shows total, used, free, buff/cache and available. Linux uses spare memory as page cache for files, so free is usually small and that is healthy. The column that matters is available, which counts cache that can be reclaimed instantly. When available reaches zero, the system swaps if it has swap, which makes everything slow, or the kernel's OOM killer ends the process using the most memory. dmesg or journalctl -k shows \"Out of memory: Killed process\", and the process exits with 137.",
+      "Linux uses spare memory to keep copies of recently used files in a cache. In free -h, the free column counts unused memory. The available column estimates how much new programs can use without swapping, including memory Linux can reclaim from caches. Swapping moves some data from memory to storage and can slow a busy system. If Linux cannot meet a memory request within the relevant limits, its out-of-memory (OOM) killer may stop a process. The kernel normally scores eligible processes using factors such as memory use and the adjustment in oom_score_adj. There is no fixed threshold in the available column. Look in dmesg or journalctl -k for an out-of-memory message naming the process.",
       "Disk: df -h shows how full each filesystem is; at 100% applications fail to write, databases stop and logs are lost. du -sh /var/* | sort -h then narrows down which directory, and which file, is large. df -i shows inodes: a disk can be \"full\" with space left when millions of tiny files used up every inode. A common trap: deleting a huge log file that a process still has open frees nothing, because the space is released only when the last handle closes. lsof +L1 lists deleted-but-open files; restart the process, or truncate the file instead of deleting it.",
       "Work in order, CPU then memory then disk, and look before you act: note the numbers, find the process or file, and fix the cause (a runaway loop, a memory leak, a log that is never rotated) rather than only the symptom. Then add monitoring and alerts so the next one is caught at 80%, not 100%."
     ]
@@ -60,8 +68,8 @@
   "troubleshooting": [
     {
       "symptom": "The app was killed and exited with 137, with no error in its own log.",
-      "cause": "The kernel's OOM killer ended it when memory ran out.",
-      "check": "journalctl -k or dmesg for \"Out of memory: Killed process\".",
+      "cause": "The kernel may have stopped the process to free memory. Status 137 alone cannot confirm that.",
+      "check": "Check journalctl -k or dmesg for an out-of-memory message matching the process and time.",
       "fix": "Find the leak or reduce memory use, set sensible limits, or add memory; do not just restart it."
     },
     {
@@ -86,7 +94,7 @@
   "interview": [
     { "question": "How do you interpret a load average of 6 on a server?", "answer": "Compare it with the core count. On 2 cores, work is queueing and the machine is overloaded; on 16 cores, it is lightly loaded. Then check whether the load is CPU or I/O wait." },
     { "question": "free shows 150 MB free on a 16 GB server. Is that a problem?", "answer": "Not by itself. Linux fills spare memory with page cache. Look at available: if it is high, the system is fine." },
-    { "question": "What is the OOM killer?", "answer": "The kernel mechanism that, when memory is exhausted, kills the process it scores as the best to free memory, usually the largest. It is logged in the kernel log and the process exits with 137." },
+    { "question": "What is the OOM killer?", "answer": "When Linux cannot satisfy a memory request, its out-of-memory killer can end a process to release memory. The choice depends on which processes are eligible, their memory use and score adjustments. A shell often reports status 137 after SIGKILL. Check the kernel log to confirm why it happened." },
     { "question": "You deleted a 30 GB log file but df still shows the disk full. Why?", "answer": "A process still has the file open, so its blocks are not freed until the handle closes. lsof +L1 shows it; restart the process or truncate instead of deleting." },
     { "question": "What are inodes and how can they run out?", "answer": "Inodes store each file's metadata; a filesystem has a fixed number. Millions of tiny files can use them all while space remains, causing \"No space left on device\"." }
   ],
@@ -100,10 +108,10 @@
     },
     {
       "id": "res-available",
-      "prompt": "Which column of free -h tells you how much memory applications can still use?",
+      "prompt": "Which column in free -h estimates how much memory new programs could use without swapping?",
       "options": ["free", "shared", "available", "used"],
       "correct": [2],
-      "explanation": "available includes cache the kernel can reclaim instantly."
+      "explanation": "The available estimate includes unused memory and some space Linux can reclaim from caches."
     },
     {
       "id": "res-deleted",
@@ -144,7 +152,7 @@
   "summary": [
     "Check CPU, memory and disk in order; collect evidence before you restart anything.",
     "Load average only makes sense next to the core count; top shows the process.",
-    "Low free memory is normal; low available memory, swapping and OOM kills are not.",
+    "Low free memory alone can be normal. Investigate persistently low available memory, heavy swapping or out-of-memory kills.",
     "df and du find what filled a disk; df -i checks inodes; lsof +L1 finds deleted files still held open."
   ],
   "simplifications": [
@@ -153,6 +161,7 @@
   ],
   "references": [
     { "title": "Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds", "url": "https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55" },
+    { "title": "Linux manual on out-of-memory scoring and adjustments", "url": "https://man7.org/linux/man-pages/man5/proc_pid_oom_score_adj.5.html" },
     { "title": "free(1) manual page", "url": "https://man7.org/linux/man-pages/man1/free.1.html" },
     { "title": "proc(5): /proc/loadavg and /proc/meminfo", "url": "https://man7.org/linux/man-pages/man5/proc.5.html" },
     { "title": "Brendan Gregg: The USE Method", "url": "https://www.brendangregg.com/usemethod.html" }
@@ -192,8 +201,8 @@
     "packet.rotate": "truncate",
     "step.load": "An alert says the server is slow. uptime shows a load average of 7.9 on a machine with 4 cores (nproc): about twice as much work as it can run at once.",
     "step.top": "top, sorted by CPU, shows report-worker at 380%: a runaway loop using almost all four cores. That is the CPU problem's cause.",
-    "step.free": "free -h shows only 0.2 GiB free, which looks alarming, but 5.1 GiB available. The rest is page cache that the kernel hands back instantly. Memory is fine.",
-    "step.oom": "Later, a memory leak in the same worker pushes available to zero. With no swap, the kernel's OOM killer ends it: \"Out of memory: Killed process\" in dmesg, exit 137.",
+    "step.free": "free -h shows 0.2 GiB free and 5.1 GiB available. The estimate includes space Linux can reclaim from caches, so the small free figure alone is no cause for alarm.",
+    "step.oom": "Later, a worker leaks memory. Linux cannot meet a memory request and stops that worker. The shell reports 137 and the kernel log confirms an out-of-memory kill.",
     "step.df": "Next day, writes start failing. df -h shows /var at 100%. Databases and services that need to write now fail.",
     "step.du": "du -sh /var/* | sort -h, then /var/log/*, leads to app.log at 38 GB: it was never rotated.",
     "step.deleted": "Someone runs rm app.log, but df still shows 100%. The app still has the file open, so the space is not freed. lsof +L1 lists it.",
@@ -201,7 +210,7 @@
     "why.load": "Load average only means something next to the core count.",
     "why.top": "Once you know the resource, find the process.",
     "why.free": "Look at available, not free.",
-    "why.oom": "Exit 137 with no app error often means an OOM kill.",
+    "why.oom": "Status 137 can follow any SIGKILL. Check the kernel log for evidence of an out-of-memory kill.",
     "why.df": "A full disk breaks everything that writes.",
     "why.du": "Narrow down level by level.",
     "why.deleted": "Space is freed only when the last open handle closes.",
@@ -251,8 +260,8 @@
     "break.m.available": "available (GiB)",
     "break.m.swap": "Swap used (GiB)",
     "break.status.ok": "Healthy: plenty of memory is free and available.",
-    "break.status.cacheFine": "free looks tiny, but available is high: the kernel is using spare memory as file cache and will hand it back instantly. Nothing to fix.",
-    "break.status.tight": "Little memory available. The next spike will cause swapping or an OOM kill; investigate the app's memory now.",
+    "break.status.cacheFine": "Free memory is low, yet available memory is high. Linux can reclaim space from the file cache when needed.",
+    "break.status.tight": "Available memory is low. Another spike could cause heavy swapping or an out-of-memory kill. Check which app is growing.",
     "break.status.swapping": "The app needs more than the machine has, so pages are going to swap. Everything slows down sharply.",
     "break.status.oom": "Out of memory and no swap: the OOM killer ends the app (exit 137) and logs it in the kernel log.",
     "b.intro": "When a computer is slow, check three things in turn: is it overworked, out of working space, or out of storage?",

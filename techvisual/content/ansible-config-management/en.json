@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Ansible and configuration management",
+  "introduction": {
+    "question": "How does Ansible help with configuration management?",
+    "meaning": "Configuration management keeps computers set up as intended. Ansible is a tool that follows written instructions to check and change settings across many computers.",
+    "purpose": "You can fix differences without visiting each machine.",
+    "example": "A classroom has 12 computers. Ansible checks for a drawing program and installs it on the two that lack it.",
+    "check": "Nine of ten clocks show the required time zone. How many need changing?",
+    "answer": "Just one. The other nine already match the intended setting."
+  },
   "metaDescription": "Configure fleets of servers with Ansible: inventories, playbooks, idempotent modules, handlers, roles, check mode and rolling batches, and how it complements Terraform.",
   "objectives": [
     "Explain configuration management and how it complements provisioning tools such as Terraform.",

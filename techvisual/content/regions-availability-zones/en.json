@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Regions and availability zones",
+  "introduction": {
+    "question": "How are cloud regions and availability zones different?",
+    "meaning": "A cloud region is an area where a company rents out computing power. Availability zones are separate locations within a region designed to keep failures apart.",
+    "purpose": "You can keep an app online during a local failure.",
+    "example": "A weather site runs in two zones. When one loses power, the other handles all visits.",
+    "check": "A shop runs four copies of its app in one zone. What if that zone goes offline?",
+    "answer": "All four become unreachable because they share that zone."
+  },
   "metaDescription": "Place servers across cloud availability zones and regions, fail an instance, a zone or a region, and find the hidden single points of failure.",
   "objectives": [
     "Explain what regions and availability zones are and what failures each protects against.",

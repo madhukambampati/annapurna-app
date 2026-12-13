@@ -23,6 +23,7 @@ import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
 import { hasWorkshop } from './beginner/pilots';
 import { LessonGuide } from './beginner/LessonGuide';
+import { LessonIntro } from './beginner/LessonIntro';
 import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
 
@@ -83,15 +84,23 @@ const TOC = [
  * content, a diagram configuration and two panels; everything else is shared.
  */
 export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice, models }: StandardLessonProps) {
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
+  const [entryKey] = useState(key);
+  // A shared workshop link needs the same context as the lesson. In-page
+  // navigation from "Start guided workshop" can jump straight to the controls.
+  const directWorkshop = key === entryKey && (hash === '#guided-practice' || hash === '#visual-practice');
   useEffect(() => {
+    if (directWorkshop) {
+      document.getElementById('lesson-intro')?.scrollIntoView();
+      return;
+    }
     const id = hash.slice(1);
     if (!id) return;
     const section = document.getElementById(id);
     const disclosure = section?.querySelector<HTMLDetailsElement>(':scope > details') ?? (section instanceof HTMLDetailsElement ? section : undefined);
     if (disclosure) disclosure.open = true;
     section?.scrollIntoView();
-  }, [hash, lessonId]);
+  }, [hash, lessonId, directWorkshop]);
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
   const topic = findTopic(entry.topic)!;
@@ -134,6 +143,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           { name: entry.title, path: lessonPath(entry) },
         ]}
       >
+        <LessonIntro key={lessonId} intro={content.introduction} lessonId={lessonId} />
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
           <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
@@ -160,15 +170,19 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         <NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} />
       </Suspense>}
       {guided ? <Suspense fallback={<p role="status">Loading guided practice…</p>}>
-        <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} onProgress={recordWorkshopProgress} />
+        <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} focusOnStart={!directWorkshop} onProgress={recordWorkshopProgress} />
       </Suspense> : <>
 
       {pilot ? (
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
-          <Workshop lessonId={lessonId} onProgress={recordWorkshopProgress} />
+          <Workshop lessonId={lessonId} meaning={content.introduction.meaning} onProgress={recordWorkshopProgress} />
         </Suspense>
       ) : <LessonGuide lessonId={lessonId} content={content} />}
 
+      <div className="lesson-reference">
+        <h2>Go deeper at your own pace</h2>
+        <p>New to this topic? Start with the workshop. Come back to the full lesson below when you want more detail or need help with the quiz.</p>
+      </div>
       <details className="lesson-deep-dive lesson-deep-dive--contents">
         <summary>All lesson sections</summary>
         <nav className="lesson__toc" aria-label={`${content.title}: contents`}>

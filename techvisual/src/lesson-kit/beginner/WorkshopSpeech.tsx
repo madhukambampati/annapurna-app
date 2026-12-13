@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { pauseSpeaking, resumeSpeaking, speak, stopSpeaking, useSpeaker, useVoice } from '../../lib/speech';
 
-export function WorkshopSpeech({ caption }: { caption: string }) {
+export function WorkshopSpeech({ caption, label = 'Read this step aloud' }: { caption: string; label?: string }) {
   const voice = useVoice('en', true);
   const { id, speaking } = useSpeaker();
   const [enabled, setEnabled] = useState(false);
@@ -14,7 +14,7 @@ export function WorkshopSpeech({ caption }: { caption: string }) {
 
   if (!voice) return null;
   return (
-    <div className="workshop-actions" aria-label="Narration playback">
+    <div className="workshop-actions" role="group" aria-label="Narration playback">
       <button className="btn" type="button" onClick={() => {
         if (!enabled) {
           setEnabled(true);
@@ -28,7 +28,7 @@ export function WorkshopSpeech({ caption }: { caption: string }) {
           pauseSpeaking(id);
           setPausedAt(caption);
         }
-      }}>{!speaking ? 'Read this step aloud' : paused ? 'Resume narration' : 'Pause narration'}</button>
+      }}>{!speaking ? label : paused ? 'Resume narration' : 'Pause narration'}</button>
       {enabled && <button className="btn" type="button" onClick={() => { stopSpeaking(); setPausedAt(null); setEnabled(false); }}>Turn narration off</button>}
     </div>
   );

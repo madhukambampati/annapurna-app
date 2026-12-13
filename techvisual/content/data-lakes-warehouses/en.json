@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Data lakes, warehouses and lakehouses",
+  "introduction": {
+    "question": "How do a data lake, a warehouse and a lakehouse store information?",
+    "meaning": "A data lake holds different kinds of files. A warehouse organises records into tables for reports. A lakehouse manages tables using files in a lake.",
+    "purpose": "You can choose storage that suits your questions.",
+    "example": "A museum keeps photos in a lake. A warehouse table lists paintings by year, so staff can count them by decade.",
+    "check": "A farm wants tables over existing lake files. Which option fits?",
+    "answer": "A lakehouse. It tracks which files belong to each table."
+  },
   "metaDescription": "Compare data lakes, warehouses and lakehouses: object storage, Parquet, partitioning, and open table formats like Iceberg and Delta Lake for ACID tables on cheap storage.",
   "objectives": [
     "Describe data lakes, warehouses and lakehouses.",

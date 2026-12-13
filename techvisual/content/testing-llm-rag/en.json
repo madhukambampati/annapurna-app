@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Testing LLM and RAG applications",
+  "introduction": {
+    "question": "How do you test an LLM answer that uses RAG?",
+    "meaning": "A large language model (LLM) writes answers. Retrieval-augmented generation (RAG) finds passages to help it answer. Testing checks both the passages and the reply.",
+    "purpose": "You can spot whether the search or the writing went wrong.",
+    "example": "A chatbot finds the correct timetable showing a noon train. It says the train leaves at two. The writing step failed.",
+    "check": "A museum chatbot finds a different museum’s opening hours. Which step failed first?",
+    "answer": "The search found the wrong museum."
+  },
   "metaDescription": "How to test applications built on language models: golden datasets, deterministic checks, retrieval metrics, LLM-as-judge, handling non-determinism, prompt-injection suites and quality gates in CI.",
   "objectives": [
     "Build a golden dataset of questions with expected facts and sources for an LLM or RAG feature.",
@@ -26,14 +34,14 @@
   },
   "explanation": {
     "paragraphs": [
-      "Start with a golden dataset: realistic questions (from logs where possible, with personal data removed), the facts a good answer must contain, the documents that should be retrieved, and cases where the right answer is \"I don't know\". 50 to 200 cases catch most regressions; grow the set from every production bug.",
+      "Build a golden dataset, a collection of realistic test questions with the facts and source documents each answer needs. Remove personal information. Include common tasks, unusual cases and questions the app should decline to answer. No fixed number of tests guarantees coverage. Add a test whenever a new bug appears.",
       "Test in layers. Deterministic checks are cheap and exact: valid JSON against a schema, required fields, citations that point to real documents, length limits, no forbidden content. Retrieval checks measure the search step on its own: recall@k (did the expected document appear in the top k?) and precision. Generation checks score the answer: required facts present, faithfulness to the retrieved context, and relevance, often with an LLM-as-judge using a written rubric, calibrated against human labels.",
       "Models are non-deterministic, so a single run is weak evidence. Use temperature 0 where the product allows, assert on properties instead of exact text, run important cases several times and use majority or average scores, and compare aggregate metrics with thresholds (\"faithfulness at least 0.9\") rather than single answers. Pin model versions in tests, because a provider update changes behaviour.",
       "Add adversarial suites: prompt injection (in the question and inside retrieved documents), requests outside policy, and attempts to leak the system prompt or personal data. Run the suite in CI on every change to prompts, models, retrieval settings or the index, store results per run, and fail the build when metrics drop below the baseline by more than an agreed margin. Keep monitoring in production too: sampled answers, user feedback and drift in retrieval scores."
     ]
   },
   "experiment": {
-    "intro": "A correct RAG app is tested with 200 test cases on every CI run. Choose the model temperature and how many times each case runs (passing on a majority), and see how many tests fail by chance."
+    "intro": "This simulation uses 200 examples to test a working RAG app on each build. Change the model temperature and how often each test runs. A majority of runs must pass. Watch how many tests fail by chance."
   },
   "breakIt": {
     "intro": "A change introduces one regression. Choose the regression and the single check your pipeline runs, and see whether the build catches it."

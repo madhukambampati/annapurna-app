@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Test case design techniques",
+  "introduction": {
+    "question": "How do I design a test case?",
+    "meaning": "A test case describes a situation, what to try and what result to expect. Test design means choosing situations likely to reveal mistakes.",
+    "purpose": "You can check a rule with just a few examples.",
+    "example": "A cinema allows four tickets per booking. Four tickets succeed and five are refused, so both sides of the limit work.",
+    "check": "Free delivery starts at £20. Which whole-pound totals test that boundary?",
+    "answer": "£19 and £20. Only the second total qualifies for free delivery."
+  },
   "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
   "objectives": [
     "Split an input into equivalence partitions and choose one value from each.",

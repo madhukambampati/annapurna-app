@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Identity and access management (IAM)",
+  "introduction": {
+    "question": "What is identity and access management?",
+    "meaning": "Identity and access management, or IAM, checks who is making a request and controls what they can do.",
+    "purpose": "You can share information without giving everyone permission to change it.",
+    "example": "A student signs into a school portal. The student can see their marks. Only a teacher can change them.",
+    "check": "A photographer needs to upload new pictures. Should they automatically get permission to delete old ones?",
+    "answer": "No. Uploading and deleting are separate actions. Granting only the required permission protects existing photos."
+  },
   "metaDescription": "Watch a cloud request get allowed or denied: identity policies, explicit and implicit deny, roles with short-lived credentials, and least privilege.",
   "objectives": [
     "Explain authentication versus authorisation and the parts of a policy: principal, action, resource, effect.",

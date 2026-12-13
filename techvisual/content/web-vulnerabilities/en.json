@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Common web vulnerabilities",
+  "introduction": {
+    "question": "What is a web vulnerability?",
+    "meaning": "Web vulnerabilities are weaknesses in websites that can expose private details or allow unwanted changes.",
+    "purpose": "You can recognise when a website needs better protection.",
+    "example": "A school accidentally makes its pupil directory public. Restricting the directory to authorised staff keeps visitors from seeing pupils’ addresses.",
+    "check": "A club website lets any visitor change the meeting date. Only organisers should have that power. What is missing?",
+    "answer": "A permission check. The site should confirm the visitor is an organiser before saving changes."
+  },
   "metaDescription": "How SQL injection, XSS, CSRF and SSRF work, with defences: parameterised queries, output encoding, Content Security Policy, SameSite cookies, CSRF tokens and allow-lists.",
   "objectives": [
     "Explain injection, XSS, CSRF and SSRF.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Authentication vs authorisation",
+  "introduction": {
+    "question": "How do authentication and authorisation work together?",
+    "meaning": "Authentication checks who you are. Authorisation checks whether you have permission to do something.",
+    "purpose": "You can work out why signing in still leaves some actions unavailable.",
+    "example": "Maya signs in to her school account. The school recognises her as a pupil, so she can read her marks. Only teachers can change them.",
+    "check": "A colleague can open a shared calendar. Which check decides whether they can add an event?",
+    "answer": "Authorisation. Adding an event requires permission to edit the calendar."
+  },
   "metaDescription": "Authentication proves identity; authorisation decides access. Learn MFA and passkeys, sessions and tokens, RBAC and ABAC, and how to prevent broken object-level authorisation.",
   "objectives": [
     "Distinguish authentication from authorisation.",

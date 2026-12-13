@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Mobile apps: lifecycle and offline sync",
+  "introduction": {
+    "question": "What is a mobile app’s lifecycle?",
+    "meaning": "An app’s lifecycle covers what happens when you open it, switch away, return or close it.",
+    "purpose": "Saving your work on the phone protects it if the phone stops the app.",
+    "example": "A reading app saves page 18 before a call. The phone closes the app. When it opens again, page 18 appears.",
+    "check": "A shopping list is saved only on your phone while offline. Can your tablet see the changes yet?",
+    "answer": "No. The phone still needs to send the changes once it reconnects."
+  },
   "metaDescription": "Understand the Android and iOS app lifecycle, save and restore state when the OS kills your app, and build offline-first features with local storage, sync queues and safe retries.",
   "objectives": [
     "Describe the main app lifecycle states on Android and iOS.",

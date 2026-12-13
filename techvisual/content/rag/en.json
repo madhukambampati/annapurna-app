@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "RAG: answers from your own documents",
+  "introduction": {
+    "question": "What is retrieval-augmented generation, or RAG?",
+    "meaning": "RAG means finding relevant information first and giving it to an AI program to help it write an answer.",
+    "purpose": "You can ask about your documents and check replies against them.",
+    "example": "A parent asks about lunch. The system finds Friday’s menu and answers that Friday’s meal is rice and beans.",
+    "check": "A shop changed its return policy yesterday. Which document should the system find for today’s shoppers?",
+    "answer": "The updated policy. The old rules could give shoppers the wrong deadline."
+  },
   "metaDescription": "See how retrieval-augmented generation works: chunks are embedded, the closest ones are retrieved and the model answers from them. Then break it with a stale index.",
   "analogy": {
     "paragraphs": [
@@ -17,7 +25,7 @@
     "paragraphs": [
       "A language model only knows what was in its training data, which is months old and does not include your private documents. RAG fixes this without retraining: it retrieves relevant text at question time and adds it to the prompt.",
       "Indexing happens ahead of time. Documents are split into chunks of a few hundred tokens, and an embedding model turns each chunk into a vector: a list of numbers that captures its meaning, so similar texts get similar vectors. The vectors are stored in a vector database (or a vector index in an ordinary database).",
-      "At question time the question is embedded with the same model and the database returns the k chunks whose vectors are closest, usually by cosine similarity. Many systems also add keyword search (hybrid search) and a re-ranker that re-scores the top results more carefully.",
+      "In this example the same model turns questions and passages into numbers. Another approach uses two models trained together to place related questions and passages close together in a shared space. The database returns the k closest chunks, usually by cosine similarity. Many systems also add keyword search (hybrid search) and a re-ranker that re-scores the top results more carefully.",
       "The retrieved chunks are pasted into the prompt with an instruction such as \"Answer only from the sources below and cite them\". The model then writes an answer grounded in that text, and the application can show the sources so a person can check them.",
       "Most RAG failures are retrieval failures, not model failures. If the right chunk is not retrieved (k too small, poor chunking, weak embeddings), the model has nothing to ground on. If the index is stale, it faithfully repeats outdated facts. Retrieving too much adds cost and distracting text. Evaluate retrieval separately (did the right chunk come back?) from generation (was the answer faithful to it?).",
       "The demo on this page uses simple word-overlap \"embeddings\" so every score can be checked. Real embedding models also match synonyms and paraphrases, but the pipeline and the failure modes are the same."
@@ -41,7 +49,7 @@
     },
     {
       "question": "What are embeddings and a vector database?",
-      "answer": "An embedding model maps text to a fixed-length vector so that texts with similar meaning are close together in that space. A vector database stores these vectors with their chunks and metadata and answers nearest-neighbour queries quickly, usually with an approximate index such as HNSW, by cosine similarity or dot product. The question must be embedded with the same model as the documents, and changing the model means re-embedding everything."
+      "answer": "An embedding model maps text to a fixed-length vector so that texts with similar meaning are close together in that space. A vector database stores these vectors with their chunks and metadata and answers nearest-neighbour queries quickly, usually with an approximate index such as HNSW, by cosine similarity or dot product. Question and document vectors need a shared space. One model can encode both, or two compatible models can be trained together. When the space changes, rebuild the stored vectors."
     },
     {
       "question": "How do you choose chunk size and top-k?",
@@ -237,8 +245,8 @@
       "fix": "Split on document structure (headings, paragraphs), use a few hundred tokens with overlap, and test retrieval quality on real questions."
     },
     {
-      "mistake": "Embedding questions and documents with different models.",
-      "fix": "Use the same embedding model (and version) for both; re-index when you change it."
+      "mistake": "Comparing question and document vectors from incompatible models.",
+      "fix": "Use one model for both or a pair trained to work together. Rebuild the index if you change the document embeddings."
     },
     {
       "mistake": "Only evaluating final answers.",
@@ -306,17 +314,17 @@
     },
     {
       "id": "rag-same",
-      "prompt": "Why must questions and chunks use the same embedding model?",
+      "prompt": "What makes it meaningful to compare question and passage vectors during retrieval?",
       "options": [
         "It is cheaper to call one model than two",
-        "They must share an embedding space",
+        "The vectors share an embedding space",
         "Vector databases require it by law",
         "It keeps the chunks short enough to embed"
       ],
       "correct": [
         1
       ],
-      "explanation": "Each model has its own vector space; distances only mean something within one model."
+      "explanation": "The numbers need a shared meaning for distance to reflect similarity. One model can provide this, or two models trained together can share that space."
     },
     {
       "id": "rag-debug",
@@ -378,6 +386,10 @@
     {
       "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)",
       "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering (Karpukhin et al., 2020)",
+      "url": "https://aclanthology.org/2020.emnlp-main.550/"
     },
     {
       "title": "Sentence Transformers documentation",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Message queues and event-driven design",
+  "introduction": {
+    "question": "How does a message queue help programs work at different speeds?",
+    "meaning": "A message queue holds requests until another program can handle them. An event, such as a file arriving, can trigger a request.",
+    "purpose": "You can keep using an app while slower work waits its turn.",
+    "example": "A student sends three assignments to a printer. One starts printing and two wait in the queue.",
+    "check": "A photo app queues a request to shrink an image. Is the smaller image ready yet?",
+    "answer": "Possibly, but acceptance only means the request entered the queue."
+  },
   "metaDescription": "How message queues decouple services: backlogs and consumer scaling, acknowledgements, at-least-once delivery, idempotent consumers, dead-letter queues and pub/sub.",
   "objectives": [
     "Explain how a queue decouples producers and consumers and absorbs spikes.",

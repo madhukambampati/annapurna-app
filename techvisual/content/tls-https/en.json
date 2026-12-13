@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "TLS and HTTPS",
+  "introduction": {
+    "question": "How do HTTPS and TLS protect a web visit?",
+    "meaning": "HTTPS is a way to exchange web pages securely. It uses TLS to check the site’s identity, scramble messages for privacy and detect changes in transit.",
+    "purpose": "You can recognise the limits of that protection.",
+    "example": "A student submits exam answers over HTTPS. Someone watching the network sees scrambled data and cannot read the answers.",
+    "check": "An unfamiliar shop uses HTTPS. Does that prove it will deliver your order?",
+    "answer": "No. HTTPS protects the connection. It cannot promise that the seller is honest."
+  },
   "metaDescription": "What HTTPS protects, how the TLS handshake proves the server's identity with a certificate and agrees encryption keys, why TLS 1.3 is faster, and why turning off certificate checks is dangerous.",
   "objectives": [
     "Explain what TLS provides: encryption, integrity and proof of the server's identity.",

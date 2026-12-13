@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Running LLM apps in production: cost, latency and fallbacks",
+  "introduction": {
+    "question": "How do LLM apps handle delays?",
+    "meaning": "A large language model, or LLM, is a program that generates text. Latency is how long you wait for a response.",
+    "purpose": "You can plan a backup when a reply takes too long.",
+    "example": "A library assistant usually answers questions about opening hours. After five seconds without a reply, the app shows the official timetable.",
+    "check": "A train assistant stops answering. What could still help a passenger check departures?",
+    "answer": "A link to the live departure board provides a reliable alternative."
+  },
   "metaDescription": "Run LLM features in production: estimate token costs, route between models, use prompt caching and streaming, set timeouts and fallbacks, version prompts and monitor cost, latency and quality.",
   "objectives": [
     "Estimate the cost of an LLM feature from tokens and traffic.",

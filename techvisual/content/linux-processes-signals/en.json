@@ -1,6 +1,14 @@
 {
   "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
   "title": "Linux processes and signals",
+  "introduction": {
+    "question": "What are processes and signals in Linux?",
+    "meaning": "A process is a running copy of a program. A signal is a message that can ask it to pause, continue or stop.",
+    "purpose": "You can control one task without disturbing others.",
+    "example": "Two processes are converting songs. A pause signal goes to the first. The second finishes while the first waits.",
+    "check": "Should you force a drawing app to quit if it needs time to save?",
+    "answer": "No. Request a stop first. A forced stop leaves no time to save."
+  },
   "metaDescription": "What a Linux process is, how to find one with ps and top, what SIGTERM, SIGINT, SIGKILL and SIGSTOP do, what exit codes 137 and 143 mean, and why containers need graceful shutdown.",
   "objectives": [
     "Find a running process and its PID, parent and state with ps, pgrep and top.",

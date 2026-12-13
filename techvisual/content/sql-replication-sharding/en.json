@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "SQL replication and sharding",
+  "introduction": {
+    "question": "What is the difference between database replication and sharding?",
+    "meaning": "A database stores organised records. Replication keeps copies of the same records on different computers. Sharding divides records among computers.",
+    "purpose": "You can share reading work or divide a large collection.",
+    "example": "A library splits 1,000 book records equally between two computers. Each holds 500 different records. That is sharding.",
+    "check": "Two ticket offices each have a copy of the entire timetable. Which method is this?",
+    "answer": "Replication. Both offices hold the same information, so either can answer a timetable question."
+  },
   "metaDescription": "How a primary streams changes to read replicas, why async replicas lag and can lose writes on failover, and how a shard key spreads or concentrates data.",
   "objectives": [
     "Explain how a primary streams its write-ahead log to replicas, and the difference between asynchronous and synchronous replication.",

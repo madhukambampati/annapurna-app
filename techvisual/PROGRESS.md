@@ -4,7 +4,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Visual learning and interaction polish on `techvisual/fresher-roadmaps`. Preview validation is in progress.
+Beginner course consistency and report retesting on `techvisual/fresher-roadmaps`. Preview validation is in progress.
+
+## 2026-12-13 Definitions before exercises
+
+- Started from `dfd5bbe`. Kept the 117 lesson routes, 42 labs, 26 career paths, projects, exercises, completion rules, local progress and backup format. No new completed lessons, labs or projects are claimed.
+- All 117 published English lessons now have an introductory question, meaning, purpose, everyday example and optional unscored question with a worked answer. Direct links to the two workshop types include the introduction. The Python example lets learners change a count before reading code. The editor explains assignment and display, then pauses for prediction. Full lessons are separated from the introductory activity.
+- Updated 17 technology overviews, 87 Learn steps and all 42 lab introductions. Explained how the optional career question and skill resource counts relate to progress. Added the same introductory text to the static fallback, on-device English narration and local Learning Help. A compact generated index lets Help retrieve the matching lesson for each introductory question. No added account, paid service, tracking or learner data transfer.
+- Compared rounds 5 and 6 with these changes in [REPORT_REVIEW.md](REPORT_REVIEW.md). The supplied report is historical evidence. It did not test this revision. The TechVisual tagline and preview indexing policy are unchanged.
+- Clean locked install, catalogue generation, lint, type check and static build passed. Prerender produced 342 pages, 338 sitemap entries and a 369-file optional offline download of 5.0 MiB. Reference checker found 398 reachable links, none confirmed missing and five unverified due to HTTP 403 or 503.
+- Vitest passed 2,216 tests in 293 files using one shared test worker with a 30-second timeout. An additional isolated run of 36 checks in five suites passed. These retests followed a stale catalogue check during editing and a 5-second search test timeout under concurrent browser load.
+- After rebuilding to match the final wording, all 68 focused Playwright checks passed on desktop and 375px mobile Chromium. Coverage included keyboard and accessibility checks, the two Python workshops, narration with simulated voices, roadmap prerequisites and resuming progress, local Help, direct links and navigation. All 117 built HTML lessons contained the six fields in order. All 343 HTML files including the error page passed the linked-asset scan. The full sharded browser suite remains a separate CI check.
+- Pending external technical review, human beginner observation and physical device testing. No production release. Next implementation task is local typo recovery in search and relevant Help suggestions for unmatched questions, followed by a depth review of the cloud networking skill.
 
 ## 2026-12-13 Interactive visual learning
 

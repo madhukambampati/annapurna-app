@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Evaluating LLM applications",
+  "introduction": {
+    "question": "What does it mean to evaluate an LLM app?",
+    "meaning": "A large language model, or LLM, is a program that generates text. Evaluation checks its replies against clear rules for a task.",
+    "purpose": "You can see whether an update makes answers more useful.",
+    "example": "A museum assistant must give correct opening hours. Its reply says nine, while the official timetable says ten. That reply fails.",
+    "check": "A travel assistant gives the correct departure time for the wrong train. Is the answer accurate?",
+    "answer": "No. Both details must match the requested journey."
+  },
   "metaDescription": "Build an eval set, grade outputs with code checks and an LLM judge, and learn when a score change is real and when a judge can be trusted.",
   "objectives": [
     "Design an evaluation set that covers normal, edge and adversarial cases.",

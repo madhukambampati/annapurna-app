@@ -21,6 +21,13 @@ import { LESSONS, lessonPath } from '../lessons/registry';
 const content = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
 const lessonContent = (id: string) => content[`../../content/${id}/en.json`];
 
+// Help needs the question index only. Keep the full lesson in its own lazy chunk.
+export function lessonQuestions() {
+  return JSON.stringify(Object.fromEntries(LESSONS.map(({ id }) =>
+    [id, lessonContent(id)!.introduction.question],
+  )), null, 2) + '\n';
+}
+
 const HEADER = (title: string, what: string) =>
   `# TechVisual — ${title}\n\n> Generated from the site data by \`npm run docs:catalogue\`. Do not edit by hand: ${what}\n`;
 const topicName = (id: string) => TOPICS.find((t) => t.id === id)?.name ?? id;

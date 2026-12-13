@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Kafka consumer groups and rebalancing",
+  "introduction": {
+    "question": "How does rebalancing help a Kafka consumer group?",
+    "meaning": "Kafka stores messages in lists. A consumer group is a team of programs that share the reading. Rebalancing changes which program reads each list.",
+    "purpose": "You can keep updates moving when a program stops.",
+    "example": "Two programs read bus updates, one for each route. When one stops, Kafka assigns both lists to the remaining program.",
+    "check": "A new reader joins a group handling four lists. How could it help?",
+    "answer": "It can take over some lists, leaving the other readers less work."
+  },
   "metaDescription": "How Kafka consumer groups share partitions, what triggers rebalances, why slow processing causes rebalance storms, and how poll settings and cooperative rebalancing help.",
   "objectives": [
     "Explain how a consumer group divides partitions among its members.",

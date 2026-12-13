@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Network troubleshooting",
+  "introduction": {
+    "question": "What does network troubleshooting involve?",
+    "meaning": "Network troubleshooting means checking each step of a connection to find where communication breaks down.",
+    "purpose": "You can narrow the search before changing settings.",
+    "example": "A bus app fails on home Wi-Fi and works on mobile data. The app and phone stayed the same, so the home connection is worth checking.",
+    "check": "A school website replies that a page is missing. Did the browser reach the site?",
+    "answer": "Yes. A reply came back. The page address could be wrong even though the connection worked."
+  },
   "metaDescription": "A layer-by-layer method for \"it can't connect\": check DNS with dig, the port with nc, TLS and HTTP with curl -v, and the server with ss, and learn why ping misleads and how DNS TTLs delay changes.",
   "objectives": [
     "Work through a connection failure layer by layer: name, route, port, TLS, application.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-13"
   },
   "title": "Jenkins pipelines and build evidence",
+  "introduction": {
+    "question": "What is a Jenkins pipeline?",
+    "meaning": "Jenkins runs tasks automatically. A pipeline is a written sequence of steps for preparing and checking software.",
+    "purpose": "You can run the same checks after each change and keep a record of what happened.",
+    "example": "A calculator update makes 2 plus 3 display 6. The pipeline stops the update from being packaged and saves the failed check.",
+    "check": "A spelling app passes every check. Does that mean pupils already have the update?",
+    "answer": "No. Checking the update and sending it to pupils are separate steps."
+  },
   "metaDescription": "Run a simulated Jenkins build, see why work queues, stop a failed package and keep its test report for diagnosis.",
   "objectives": [
     "Observe a failed build without a report.",

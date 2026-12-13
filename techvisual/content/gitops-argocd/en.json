@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "GitOps with Argo CD",
+  "introduction": {
+    "question": "How does Argo CD help with GitOps?",
+    "meaning": "Git tracks changes to files. GitOps keeps the intended setup of an app in Git. Argo CD compares those instructions with what is actually running.",
+    "purpose": "You can see what changed and decide when to apply it.",
+    "example": "A team approves version 4 of a booking app in Git. Version 3 is still running. Argo CD flags the difference.",
+    "check": "Updates require manual approval. Does saving a new plan alone update the app?",
+    "answer": "No. Argo CD waits for approval to apply the plan."
+  },
   "metaDescription": "GitOps keeps deployments in Git. Learn how Argo CD pulls and syncs manifests, detects and self-heals drift, promotes by pull request and rolls back by git revert.",
   "objectives": [
     "Explain GitOps principles: declarative config, Git as source of truth, pull-based reconciliation.",

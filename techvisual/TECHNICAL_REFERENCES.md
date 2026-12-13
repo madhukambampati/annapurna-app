@@ -6,12 +6,14 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ## Lessons
 
-### Variables, types and memory (reviewed 2026-12-07)
+### Variables, types and memory (reviewed 2026-12-13)
 
 - [Python documentation: Data model (objects, values and types)](https://docs.python.org/3/reference/datamodel.html)
 - [Python documentation: copy — shallow and deep copy](https://docs.python.org/3/library/copy.html)
 - [The Java Tutorials: Primitive data types](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html)
 - [Java SE API: Math.addExact](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#addExact(int,int))
+- [MDN Web Docs — JavaScript addition](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition)
+- [Java Language Specification — Compound assignment operators](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26.2)
 
 ### Linux filesystem and paths (reviewed 2026-12-08)
 
@@ -29,6 +31,8 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### SQL tables, keys and joins (reviewed 2026-12-12)
 
+- [PostgreSQL documentation on joined tables](https://www.postgresql.org/docs/current/queries-table-expressions.html)
+- [SQLite documentation on join syntax](https://www.sqlite.org/lang_select.html)
 - [PostgreSQL documentation: Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html)
 - [PostgreSQL documentation: Constraints (primary and foreign keys)](https://www.postgresql.org/docs/current/ddl-constraints.html)
 - [SQLite documentation: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
@@ -129,6 +133,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 ### RAG: answers from your own documents (reviewed 2026-12-06)
 
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)](https://arxiv.org/abs/2005.11401)
+- [Dense Passage Retrieval for Open-Domain Question Answering (Karpukhin et al., 2020)](https://aclanthology.org/2020.emnlp-main.550/)
 - [Sentence Transformers documentation](https://www.sbert.net/)
 - [pgvector: open-source vector similarity search for Postgres](https://github.com/pgvector/pgvector)
 
@@ -146,12 +151,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Terraform documentation: refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
 - [OpenTofu documentation](https://opentofu.org/docs/)
 
-### Kubernetes probes, requests and limits (reviewed 2026-12-06)
+### Kubernetes probes, requests and limits (reviewed 2026-12-13)
 
 - [Kubernetes documentation: Resource management for pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
 - [Kubernetes documentation: Configure liveness, readiness and startup probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 - [Kubernetes documentation: Pod quality of service classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
 - [Kubernetes documentation: Node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+- [Kubernetes documentation: Pod lifecycle and container restarts](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
 
 ### Rolling updates and rollbacks (reviewed 2026-12-06)
 
@@ -173,13 +179,14 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Martin Fowler: Eradicating non-determinism in tests](https://martinfowler.com/articles/nonDeterminism.html)
 - [Google Testing Blog: Flaky tests at Google and how we mitigate them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
 
-### Prompt engineering and structured output (reviewed 2026-12-12)
+### Prompt engineering and structured output (reviewed 2026-12-13)
 
 - [Anthropic documentation: Prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
 - [Anthropic documentation: Tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)
 - [OpenAI documentation: Structured outputs](https://platform.openai.com/docs/guides/structured-outputs)
 - [OWASP Top 10 for LLM Applications: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
 - [JSON Schema objects](https://json-schema.org/understanding-json-schema/reference/object)
+- [OpenAI Cookbook: Reproducibility and variation between model responses](https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter)
 
 ### Retries, idempotency and circuit breakers (reviewed 2026-12-12)
 
@@ -209,12 +216,14 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
 - [Anthropic documentation: Mitigate jailbreaks and prompt injections](https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 
-### Continuous integration pipelines (reviewed 2026-12-06)
+### Continuous integration pipelines (reviewed 2026-12-13)
 
 - [GitHub Actions documentation](https://docs.github.com/en/actions)
 - [GitHub documentation: Caching dependencies](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/caching-dependencies-to-speed-up-workflows)
 - [Martin Fowler: Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)
 - [GitLab CI/CD documentation](https://docs.gitlab.com/ee/ci/)
+- [GitHub documentation: Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+- [GitHub documentation: Self-hosted runners](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners)
 
 ### Test case design techniques (reviewed 2026-12-12)
 
@@ -295,7 +304,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Docker docs: docker container stop](https://docs.docker.com/reference/cli/docker/container/stop/)
 - [Kubernetes docs: Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
 
-### Linux services and system logs (reviewed 2026-12-12)
+### Linux services and system logs (reviewed 2026-12-13)
 
 - [systemd.service(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
 - [journalctl(1)](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)
@@ -304,9 +313,10 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Prometheus query basics](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 - [Google SRE postmortem culture](https://sre.google/sre-book/postmortem-culture/)
 
-### CPU, memory and disk troubleshooting (reviewed 2026-12-08)
+### CPU, memory and disk troubleshooting (reviewed 2026-12-13)
 
 - [Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds](https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55)
+- [Linux manual on out-of-memory scoring and adjustments](https://man7.org/linux/man-pages/man5/proc_pid_oom_score_adj.5.html)
 - [free(1) manual page](https://man7.org/linux/man-pages/man1/free.1.html)
 - [proc(5): /proc/loadavg and /proc/meminfo](https://man7.org/linux/man-pages/man5/proc.5.html)
 - [Brendan Gregg: The USE Method](https://www.brendangregg.com/usemethod.html)
@@ -423,15 +433,16 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Atlassian: Jira workflows explained](https://www.atlassian.com/software/jira/guides/workflows/overview)
 - [Mozilla: Bug writing guidelines](https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html)
 
-### Testing LLM and RAG applications (reviewed 2026-12-08)
+### Testing LLM and RAG applications (reviewed 2026-12-13)
 
 - [OpenAI Cookbook: Getting started with evals](https://cookbook.openai.com/examples/evaluation/getting_started_with_openai_evals)
 - [Anthropic documentation: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests)
 - [Ragas documentation: Metrics](https://docs.ragas.io/en/stable/concepts/metrics/)
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
 
-### Authentication: API keys, OAuth and JWT (reviewed 2026-12-12)
+### Authentication: API keys, OAuth and JWT (reviewed 2026-12-13)
 
+- [RFC 7519 · JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519)
 - [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749)
 - [RFC 7636: Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636)
 - [RFC 8725: JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
@@ -451,7 +462,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Redis: Client-side caching and patterns](https://redis.io/docs/latest/develop/clients/client-side-caching/)
 - [AWS: Caching best practices](https://aws.amazon.com/caching/best-practices/)
 
-### Replication and consistency (reviewed 2026-12-08)
+### Replication and consistency (reviewed 2026-12-13)
 
 - [PostgreSQL: High availability, load balancing and replication](https://www.postgresql.org/docs/current/high-availability.html)
 - [Apache Cassandra: Consistency levels](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html)
@@ -493,8 +504,11 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes: Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 - [Kubernetes: RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)
 
-### Virtual networks, subnets and security groups (reviewed 2026-12-12)
+### Virtual networks, subnets and security groups (reviewed 2026-12-13)
 
+- [AWS subnet types and availability zones](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html)
+- [Google Cloud VPC networks and subnets](https://docs.cloud.google.com/vpc/docs/vpc)
+- [Azure Virtual Network FAQ](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq)
 - [AWS: How Amazon VPC works](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html)
 - [AWS: Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Microsoft Learn: Azure Virtual Network overview](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)
@@ -555,7 +569,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [OWASP: Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)
 
-### Kafka topics, partitions and offsets (reviewed 2026-12-08)
+### Kafka topics, partitions and offsets (reviewed 2026-12-13)
 
 - [Apache Kafka: Introduction](https://kafka.apache.org/intro)
 - [Apache Kafka documentation: Design](https://kafka.apache.org/documentation/#design)
@@ -567,9 +581,10 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Confluent: Consumer group protocol](https://developer.confluent.io/courses/architecture/consumer-group-protocol/)
 - [KIP-429: Kafka consumer incremental rebalance protocol](https://cwiki.apache.org/confluence/display/KAFKA/KIP-429%3A+Kafka+Consumer+Incremental+Rebalance+Protocol)
 
-### Kafka consumer lag (reviewed 2026-12-08)
+### Kafka consumer lag (reviewed 2026-12-13)
 
 - [Apache Kafka: Monitoring](https://kafka.apache.org/documentation/#monitoring)
+- [Apache Kafka consumer API and offset positions](https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
 - [KEDA: Apache Kafka scaler](https://keda.sh/docs/latest/scalers/apache-kafka/)
 - [LinkedIn Burrow: Kafka consumer lag checking](https://github.com/linkedin/Burrow)
 
@@ -605,7 +620,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [OpenLineage](https://openlineage.io/docs/)
 - [AWS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
 
-### Attention and transformers (reviewed 2026-12-08)
+### Attention and transformers (reviewed 2026-12-13)
 
 - [Vaswani et al. (2017): Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 - [Jay Alammar: The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)

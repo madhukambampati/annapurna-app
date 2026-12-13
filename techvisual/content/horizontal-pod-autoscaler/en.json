@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Horizontal Pod Autoscaler",
+  "introduction": {
+    "question": "What does the Horizontal Pod Autoscaler do?",
+    "meaning": "The Horizontal Pod Autoscaler changes how many copies of an app run as its workload changes. Kubernetes manages those copies in units called pods.",
+    "purpose": "You can handle busy periods without running extra copies all day.",
+    "example": "A school opens exam results. Two copies get busy, so the autoscaler starts two more to share the work.",
+    "check": "A quiet app has three copies and a minimum of two. How many can it remove?",
+    "answer": "One. Removing two would leave fewer than the minimum."
+  },
   "metaDescription": "See how the Kubernetes Horizontal Pod Autoscaler turns CPU utilisation into a replica count, and why spikes, missing requests and flapping defeat it.",
   "objectives": [
     "Explain how the HPA computes the desired number of replicas.",

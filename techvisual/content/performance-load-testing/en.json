@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Load and performance testing",
+  "introduction": {
+    "question": "What does a load test tell me about performance?",
+    "meaning": "Performance testing measures speed and reliability. A load test measures both by imitating the expected number of people using an app together.",
+    "purpose": "You can spot delays before a busy day.",
+    "example": "A school expects 100 pupils to check results together. Imitating that crowd takes six seconds per page, missing the two-second goal.",
+    "check": "A booking system expects 50 people at once. Is a fast test with one person enough?",
+    "answer": "No. When 50 people share the system, responses may take longer."
+  },
   "metaDescription": "Plan load, stress, spike and soak tests with tools like k6 and JMeter, read p95 and p99 latency, throughput and error rate, and set pass or fail thresholds in CI.",
   "objectives": [
     "Name the main types of performance test and when to use each.",

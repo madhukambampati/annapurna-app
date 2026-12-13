@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Cloud cost optimisation",
+  "introduction": {
+    "question": "What is cloud cost optimisation?",
+    "meaning": "Cloud cost optimisation means reducing what you pay for rented computer power and storage while keeping the service reliable.",
+    "purpose": "You can spend money on what people actually use.",
+    "example": "A club pays $2 per hour for a practice computer. Cutting idle time by three hours saves $6 in running charges.",
+    "check": "A smaller computer saves $10 a month but makes video calls freeze. Does it meet the goal?",
+    "answer": "No. The lower bill comes at the cost of reliable calls."
+  },
   "metaDescription": "Cut cloud bills without hurting reliability: cost visibility with tags, rightsizing, autoscaling, savings plans and spot, idle resource clean-up, storage tiers and data transfer.",
   "objectives": [
     "Break down a cloud bill by service, owner and environment using tags.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "How does load balancing work?",
+  "introduction": {
+    "question": "What is load balancing?",
+    "meaning": "Load balancing means sharing incoming work among computers that can do the same job. A load balancer decides which computer gets each request.",
+    "purpose": "You can prevent one computer from handling a whole rush alone.",
+    "example": "Six fans ask for scores. Three computers take turns responding, so each handles two requests.",
+    "check": "Eight students each request a results page once. Two computers take turns. How many requests does each handle?",
+    "answer": "Four. Alternating between two computers splits the eight requests evenly."
+  },
   "metaDescription": "Learn load balancing visually: how one entry point spreads requests across servers, how health checks detect failures, and how traffic recovers.",
   "analogy": {
     "paragraphs": [

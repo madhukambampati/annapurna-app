@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Exceptions and error handling",
+  "introduction": {
+    "question": "How does error handling deal with exceptions?",
+    "meaning": "An exception interrupts a program’s usual steps when something goes wrong. Error handling tells the program how to respond.",
+    "purpose": "You can tell someone what went wrong and offer a way forward.",
+    "example": "A music app tries to open a deleted song. It reports the missing file and plays the next track.",
+    "check": "A drawing app cannot save to a full disk. What message would help the artist?",
+    "answer": "The disk is full and the drawing is unsaved. This suggests saving elsewhere."
+  },
   "metaDescription": "How exceptions are raised and travel up the call stack, why catch-all handlers hide bugs, how to validate input and return clear errors, and how finally and with stop resource leaks.",
   "objectives": [
     "Explain how an exception travels up the call stack until a handler catches it.",

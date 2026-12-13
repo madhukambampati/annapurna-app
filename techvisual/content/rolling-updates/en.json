@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Rolling updates and rollbacks",
+  "introduction": {
+    "question": "What is a rolling update?",
+    "meaning": "A rolling update replaces running copies of an app a few at a time. A rollback restores an earlier version.",
+    "purpose": "You can update an app during opening hours.",
+    "example": "A library has three copies of its search app running. A new copy starts answering searches before one old copy stops. Three copies still serve readers.",
+    "check": "One updated copy of a bus app shows wrong fares. What would a rollback do?",
+    "answer": "It would restore the previous version with the correct fare calculation."
+  },
   "metaDescription": "Watch a Kubernetes Deployment replace pods wave by wave, tune maxSurge and maxUnavailable, and roll back a bad release before users notice.",
   "objectives": [
     "Explain how a Deployment uses two ReplicaSets to roll out a new version.",

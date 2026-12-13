@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Neural networks and gradient descent",
+  "introduction": {
+    "question": "How does a neural network learn?",
+    "meaning": "A neural network makes predictions through layers of calculations. Gradient descent estimates which way to adjust the numbers in those calculations to reduce errors.",
+    "purpose": "You can check whether each adjustment improves a prediction.",
+    "example": "A trip took 20 minutes. An adjustment changes the estimate from 12 to 17 minutes, just 3 minutes short.",
+    "check": "A £10 item’s estimated price jumps from £8 to £14. Did it improve?",
+    "answer": "No. The error grew from £2 to £4. The adjustment went too far."
+  },
   "metaDescription": "See how neural networks compute predictions through layers, weights and activations, and how training uses a loss function, backpropagation, gradient descent, learning rates and early stopping.",
   "objectives": [
     "Describe layers, weights, biases and activation functions.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "What happens when you open a website?",
+  "introduction": {
+    "question": "How does a browser find a website?",
+    "meaning": "A browser is an app that displays web pages. A lookup service called DNS helps it find the internet address for a website name.",
+    "purpose": "You can remember a name instead of a string of numbers.",
+    "example": "A browser finds the college website’s address, asks for the timetable and displays the reply.",
+    "check": "A browser has a recent, valid address for a news site. Must it look it up for every page?",
+    "answer": "No. The browser can reuse that address while it stays valid."
+  },
   "metaDescription": "Follow a web address step by step: DNS lookup, TCP connection, TLS handshake and HTTP request. Then break DNS, the server or the certificate and see what fails.",
   "analogy": {
     "paragraphs": [

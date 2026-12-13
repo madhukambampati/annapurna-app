@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Kafka delivery guarantees",
+  "introduction": {
+    "question": "Why do Kafka delivery guarantees matter?",
+    "meaning": "Kafka passes messages between programs. Delivery guarantees describe whether a program might miss a message or handle it twice after a failure.",
+    "purpose": "You can make repeated messages safe to handle.",
+    "example": "A library receives the same loan request twice. It recognises the request number and records one loan.",
+    "check": "A game awards ten points for a win. It counts the same win twice. How many extra points appear?",
+    "answer": "Ten extra points. The game counted one win twice."
+  },
   "metaDescription": "At-most-once, at-least-once and exactly-once delivery in Kafka: producer acks and idempotence, when to commit offsets, transactions, and idempotent consumers for safe side effects.",
   "objectives": [
     "Explain at-most-once, at-least-once and exactly-once semantics.",

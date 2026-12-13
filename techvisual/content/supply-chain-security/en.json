@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Software supply chain security",
+  "introduction": {
+    "question": "What is software supply chain security?",
+    "meaning": "An app’s supply chain includes the parts and tools used to make and deliver it. Security checks verify their origins and guard against unwanted changes.",
+    "purpose": "You can find apps affected by a safety warning.",
+    "example": "Version 3 of a map tool has a fault. A parts list shows the travel app uses it, so its team investigates.",
+    "check": "A warning names version 2 of a calendar tool. Why record version numbers?",
+    "answer": "A tool’s name alone cannot identify apps using the affected version."
+  },
   "metaDescription": "Secure dependencies, builds and artifacts: lockfiles, private registries, dependency confusion, SBOMs, Sigstore signing, SLSA provenance and admission policies.",
   "objectives": [
     "Name the main software supply chain attack types.",

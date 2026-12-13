@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "ETL vs ELT",
+  "introduction": {
+    "question": "When do ETL and ELT change the data they move?",
+    "meaning": "Extract means collect data, transform means change it and load means store it at the destination. ETL transforms before loading. ELT loads first.",
+    "purpose": "You can control which details reach a new system.",
+    "example": "A school removes names before loading survey answers into a reporting tool. With ETL, the tool never receives the names.",
+    "check": "A shop saves individual receipts in its reporting tool, then totals them there. Which approach is this?",
+    "answer": "ELT. The tool loads the receipts before calculating totals."
+  },
   "metaDescription": "ETL transforms data before loading; ELT loads raw data and transforms it in the warehouse. Learn the trade-offs, tools like dbt, and how to make loads idempotent.",
   "objectives": [
     "Explain the difference between ETL and ELT.",

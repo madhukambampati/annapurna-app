@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Data quality and lineage",
+  "introduction": {
+    "question": "How do data quality and lineage help me trust a report?",
+    "meaning": "Data quality describes how well information fits its purpose. Lineage shows where the information came from and how it changed.",
+    "purpose": "You can trace a surprising number back to its cause.",
+    "example": "A class of 20 shows 21 pupils. Following the count back to the register reveals one pupil listed twice.",
+    "check": "A rainfall report misses Tuesday. Which record could show whether the reading ever arrived?",
+    "answer": "The original weather log shows whether the reading was missing before the report."
+  },
   "metaDescription": "Stop bad data reaching dashboards with tests, data contracts and freshness checks, and use table and column lineage to find the cause of a broken metric in minutes.",
   "objectives": [
     "Name the main dimensions of data quality.",

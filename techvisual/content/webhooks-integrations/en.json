@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Webhooks and customer integrations",
+  "introduction": {
+    "question": "What is a webhook?",
+    "meaning": "A webhook is an automatic message that one app sends to another when something happens.",
+    "purpose": "You can keep two apps in step without repeatedly asking whether anything changed.",
+    "example": "A courier marks a parcel as delivered. Its app sends a webhook to the shop, which updates the order page.",
+    "check": "A booking app cancels a lesson. Which app should send the cancellation to the school calendar?",
+    "answer": "The booking app. It knows about the change first and can notify the calendar."
+  },
   "metaDescription": "Integrate with customer systems using polling or webhooks, verify HMAC signatures, acknowledge fast and process asynchronously, make handlers idempotent, respect rate limits and debug safely.",
   "objectives": [
     "Compare full polling, incremental polling and webhooks.",

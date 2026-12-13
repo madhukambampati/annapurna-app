@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "SQL locks and deadlocks",
+  "introduction": {
+    "question": "When does a database lock become a deadlock?",
+    "meaning": "A lock protects a stored record by making competing edits wait. A deadlock happens when tasks wait for each other in a circle.",
+    "purpose": "You can distinguish a delay from a complete standstill.",
+    "example": "Two bookings each hold one seat and need the other. Cancelling one frees its seat so the other booking can finish.",
+    "check": "Three clerks wait for a fourth to finish editing. Is that a deadlock?",
+    "answer": "No. The fourth can finish and release the lock. There is no circle."
+  },
   "metaDescription": "How row locks make concurrent writers wait, why opposite lock orders deadlock, how PostgreSQL detects and aborts one transaction, and how to prevent and retry.",
   "objectives": [
     "Explain why a transaction that updates a row makes other writers of that row wait until it commits or rolls back.",

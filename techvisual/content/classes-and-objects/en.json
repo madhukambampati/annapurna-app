@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Classes, objects and OOP",
+  "introduction": {
+    "question": "What are classes and objects in a program?",
+    "meaning": "A class describes what one kind of thing can remember and do. An object is an individual thing a program creates from that description.",
+    "purpose": "You can reuse one design while keeping separate details.",
+    "example": "Two Player objects start with five points each. One scores a point. Their scores are now six and five.",
+    "check": "A rental app creates three bikes from one Bike class. How many bike objects exist?",
+    "answer": "Three. They share one design, yet each has its own details."
+  },
   "metaDescription": "Learn classes and objects visually: a class is a blueprint, objects keep their own data, references can share one object, and encapsulation, inheritance and polymorphism keep code safe and flexible.",
   "analogy": {
     "paragraphs": [

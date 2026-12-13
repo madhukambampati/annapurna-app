@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Reverse proxies and NAT",
+  "introduction": {
+    "question": "What do a reverse proxy and NAT do?",
+    "meaning": "A reverse proxy forwards web requests to the right computer. Network address translation (NAT) changes addresses as messages cross networks.",
+    "purpose": "You can distinguish directing visitors from sharing an internet address.",
+    "example": "A shop’s reverse proxy sends searches to one computer and payments to another. Customers use one website.",
+    "check": "A phone and laptop share a public address. What directs replies to the right device?",
+    "answer": "NAT. It tracks outgoing connections so replies return to the device that asked."
+  },
   "metaDescription": "How NAT lets many private machines share one public IP, why busy NAT gateways run out of ports, and how a reverse proxy terminates TLS, routes requests and passes on the client's IP safely.",
   "objectives": [
     "Explain how source NAT rewrites private addresses and ports to a public address and maps replies back.",

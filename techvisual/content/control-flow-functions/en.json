@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Control flow and functions",
+  "introduction": {
+    "question": "How do control flow and functions work?",
+    "meaning": "Control flow decides which instruction runs next. A loop repeats instructions. A function groups instructions so a program can use them again.",
+    "purpose": "You can predict a program’s result.",
+    "example": "A fare function charges children 3 coins and adults 5. A loop runs it for two children and one adult. The total is 11 coins.",
+    "check": "A quiz runs a scoring function for each correct answer. Four answers are correct, two wrong. How many runs?",
+    "answer": "Four. Only correct answers trigger the function."
+  },
   "metaDescription": "How if/else, for and while loops decide what a program does next, why nested loops get slow, why some loops never end, and how functions take arguments and return values.",
   "objectives": [
     "Read and write if / elif / else conditions and predict which branch runs.",

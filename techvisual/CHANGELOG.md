@@ -4,6 +4,14 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-13 Beginner introductions
+
+- Open any of the 117 lessons to read the meaning, purpose and a familiar example. Try a second question and reveal the reasoning without affecting your score.
+- Add or remove an apple and see the name stay the same as the number changes. Continue into the existing Python exercise.
+- Find plain-language explanations on 17 topic pages, in 87 roadmap steps across 26 careers, and at the start of 42 labs.
+- Use an on-device English voice when available or ask Learning Help for a simpler explanation. Direct workshop links and pages loaded without JavaScript include the same starting material.
+- Corrected examples involving Python and JavaScript, SQL joins, Git merges, Linux services and memory, Kafka, Kubernetes, AI, cloud networking and other lesson details. Replaced a cloud provisioning assignment with a browser exercise.
+
 ### 2026-12-13 Interactive maps, request tracing and lab comparisons
 
 - Fixed a brief drop in text contrast when switching between light and dark themes.

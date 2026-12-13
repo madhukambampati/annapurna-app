@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Requirements and acceptance criteria",
+  "introduction": {
+    "question": "How do acceptance criteria help me check a requirement?",
+    "meaning": "A requirement describes what a product must do. Acceptance criteria are conditions you can test to see whether it meets that need.",
+    "purpose": "You can agree on success before building anything.",
+    "example": "A library needs loan reminders. One condition says a reminder must arrive one day before a book is due. A Friday return gets a Thursday reminder.",
+    "check": "A lift must carry up to six people. Does it pass if it refuses six?",
+    "answer": "No. The limit includes six passengers."
+  },
   "metaDescription": "Write user stories with clear, testable acceptance criteria in given-when-then form, agree examples with the team, and catch misunderstandings before they become defects.",
   "objectives": [
     "Write a user story in the who, what and why format.",

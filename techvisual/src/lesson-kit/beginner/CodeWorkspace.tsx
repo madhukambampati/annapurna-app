@@ -39,6 +39,7 @@ export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; 
 
   return (
     <div className="code-studio" data-testid="python-workspace">
+      {stage === 'See' && <p>Each numbered line is part of the program. <code>print</code> shows a value on the screen. Nothing is sent to a printer.</p>}
       <div className="workshop-actions">
         <button className="btn btn--primary" type="button" onClick={() => run(false)} disabled={shown > 0 && (complete || stage === 'See')}>Run next line</button>
         {stage !== 'See' && <button className="btn" type="button" onClick={() => run(true)}>Run to the end</button>}
@@ -82,7 +83,10 @@ export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; 
           <textarea value={source} onChange={(e) => replace(e.target.value)} rows={5} maxLength={MAX_SOURCE} spellCheck={false} autoCapitalize="off" autoComplete="off" />
         </label>
       )}
-      <p className="small muted">Local Python subset: whole numbers, text, variables, +, print and one-level range loops.</p>
+      <details className="workshop-terms small">
+        <summary>What Python can I run here?</summary>
+        <p>This practice tool runs in your browser without installing anything. It supports whole numbers, text, variables, addition, <code>print</code> and simple loops with <code>range</code>. It cannot run loops inside other loops or full Python programs.</p>
+      </details>
     </div>
   );
 }

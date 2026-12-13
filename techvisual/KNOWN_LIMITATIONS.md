@@ -13,10 +13,17 @@ form. Updated 2026-12-13.
 
 
 ## Guided study
+- English Help recognises lesson headings and selected beginner questions.
+  Catalogue matching can still miss misspellings and unfamiliar phrasing.
+  Relevant suggestions for unanswered questions remain open work.
+- The introductory questions are ungraded self-checks. The site shows a worked
+  answer and does not evaluate spoken explanations. Passing automated checks
+  establishes coverage and interaction behaviour. First-time learner comprehension
+  still needs observation with actual beginners. English narration requires a
+  compatible local voice.
 - Reading and lab times are estimates. Guided projects use a 90-minute allowance, other untimed activities 30 minutes. They exclude independent portfolio work.
 - A shared badge URL shows public criteria. Each browser calculates its own checklist status.
 - The ticket counter runs a bounded teaching subset of Python. Use Save script to keep edits. In-progress simulation state and workshop screens can reset on reload. Passed checks, quiz results and section credit are retained.
-- First-time learner comprehension, including a timed homepage test, still needs observation with real learners.
 
 ## Content coverage
 - **117 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI

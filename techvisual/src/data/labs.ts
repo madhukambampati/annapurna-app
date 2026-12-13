@@ -45,6 +45,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['kubectl', 'pods', 'deployments', 'rollout', 'drain', 'node failure', 'ImagePullBackOff'],
     intro: [
+      'A Kubernetes cluster is a group of computers called nodes that work together to run apps. By spreading copies of an app across nodes, you can keep serving users when one computer stops.',
       'This lab gives you a small simulated cluster with three worker nodes and one Deployment called web. You work with the same kubectl commands you would use on a real cluster, and the diagram shows what the control plane does in response.',
       'The tasks follow situations DevOps and platform engineers handle every week: confirming self-healing, scaling for traffic, surviving a node failure, recovering from a bad release and draining a node before maintenance.',
     ],
@@ -104,6 +105,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['dig', 'dns', 'curl', 'netcat', 'traceroute', 'firewall', 'ufw', '/etc/hosts', 'ss', 'timeout'],
     intro: [
+      'An API is a way for one program to ask another for information or an action. Checking how the request travels across the network helps you find where it stops.',
       'A colleague reports that the shop API is unreachable from their laptop. You get a shell on the laptop and SSH access to the API server. Everything is simulated, but the commands and their output follow real Linux tools.',
       'The lab practises the order experienced engineers check things in: name resolution, the path, the port, then the service. It also shows two traps: dig ignores /etc/hosts, and a failing ping does not mean a service is down.',
     ],
@@ -158,6 +160,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['kafka', 'partitions', 'consumer group', 'lag', 'rebalance', 'keys', 'ordering', 'scaling'],
     intro: [
+      'Kafka stores messages. A consumer is a program that reads them. Lag measures how far its saved position is behind the end of the list. Growing lag can warn you that customers may wait longer for updates.',
       'The shop writes every order to the Kafka topic orders. The email-service consumer group reads it to send confirmation emails. On a normal day two consumers keep up easily. Today a sale will bring almost four times the traffic.',
       'You will use the real Kafka CLI commands to inspect the topic and the group, see why one key always lands in the same partition, and find out how many consumers the group needs, and why adding more than the partition count does not help.',
     ],
@@ -208,6 +211,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['sql', 'explain', 'explain analyze', 'index', 'b-tree', 'seq scan', 'composite index', 'selectivity', 'postgresql'],
     intro: [
+      'A database index is a guide to where matching records are stored. The right index can speed up a search by letting the database skip most of the rows.',
       'The "My orders" page is slow for busy customers. It runs one query against the orders table, which has 20,000 rows here (real tables often have millions). You get a SQL console with PostgreSQL-style output.',
       'You will read EXPLAIN output, add an index and measure the difference, learn why an index on a column with few distinct values is often ignored, and see why the order of columns in a composite index matters.',
     ],
@@ -260,6 +264,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['api testing', 'curl', 'status codes', 'assertions', 'negative testing', 'authorization', 'pagination', 'boundary values', 'rest'],
     intro: [
+      'An API is a way for programs to make requests and receive replies. Its contract describes the reply each request should get. Testing that promise helps you catch mistakes even when someone enters unexpected information.',
       'A release candidate of the shop API is ready for testing. The developers report that their happy-path smoke checks passed. Three bugs hide in cases nobody tried. One of your checks will verify that the authentication guard works.',
       'You send requests with curl and check responses with expect, a small stand-in for the assertions you would write in REST Assured, Playwright or pytest. A bug is recorded only when your assertion states the correct behaviour and the API fails it, which is exactly how an automated test catches a regression.',
     ],
@@ -312,6 +317,7 @@ export const LABS: readonly Lab[] = [
     minutes: 35,
     tags: ['inference engineering', 'model serving', 'benchmark', 'continuous batching', 'quantization', 'gpu memory', 'ttft'],
     intro: [
+      'Inference serving means running a trained model to answer incoming requests. Measuring how long people wait for the first part of an answer helps you tell when the service is getting too busy.',
       'You operate a simulated 8B ticket-assistant model on one GPU. Your team wants faster responses and needs to understand what happens when more requests arrive than the server can admit.',
       'Change settings, run an identical synthetic workload and compare p95 time to first token (TTFT), output tokens per second, memory and rejected requests. The terminal runs a queue and memory model locally. It does not contact an inference server.',
     ],
@@ -348,6 +354,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['llm evaluation', 'rag', 'faithfulness', 'hallucination', 'retrieval', 'top-k', 'groundedness', 'eval set', 'ai quality'],
     intro: [
+      'Retrieval-augmented generation, or RAG, means looking up information before writing an answer. Comparing the answer with the passages the assistant found helps you spot claims it cannot support.',
       'Acme Travel\'s support assistant answers questions from a handbook using retrieval-augmented generation. Before a release, the AI quality team runs a fixed evaluation set and grades every answer. You will do that grading for eight questions.',
       'You will separate two questions that are easy to mix up: is the answer supported by what was retrieved (faithfulness), and is it right? Then you will find where each failure starts, because the fix for a retrieval failure is different from the fix for a generation failure or a gap in the documents.',
     ],
@@ -402,6 +409,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['df', 'du', 'journalctl', 'systemctl', 'top', 'kill', 'SIGKILL', 'lsof', 'chmod', 'disk full', 'ENOSPC'],
     intro: [
+      'A server is a computer that provides a service to other computers. Linux is the software that manages this server and its storage. When space runs out, even a running app can stop accepting new work.',
       'You are on call and two alerts fire together: the shop API is down and the root disk is above 95%. You get a shell on the server. Everything is simulated, but the commands and their output follow real Linux tools.',
       'The lab practises the habits that matter on a real server: measure before deleting, read the service log before restarting, try a gentle signal before a forceful one, and give files the smallest permission that works.',
     ],
@@ -451,6 +459,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['docker run', 'ports', '-p', 'docker logs', 'environment variables', 'volumes', 'multi-stage build', 'image size'],
     intro: [
+      'A Docker container is a separate space where an app runs with the files and tools it needs. Knowing which files live inside that space helps you keep important data when you replace the container.',
       'You join a team that runs its shop in containers. On your laptop the web container cannot be reached, the API container stops straight away, database data disappears and the web image is over 1 GB. Docker is simulated, but the commands and messages match the real CLI.',
       'These are the four problems people meet in their first week with Docker. Each one has a clear cause you can see with docker ps, docker logs and docker images.',
     ],
@@ -504,6 +513,7 @@ export const LABS: readonly Lab[] = [
     minutes: 25,
     tags: ['git branch', 'git switch', 'git commit', 'merge conflict', 'git revert', 'git reset', 'git push', 'protected branch'],
     intro: [
+      'Git records changes to a project. A branch lets you work on a separate version of its files. You can then compare your changes with a teammate’s and combine the parts you both need.',
       'You work in a small shop repository with a teammate. main already has a 20% tax change; a feature branch adds a discount to the same lines; and someone pushed a test setting to main by mistake. Git is simulated, but the commands and messages follow real Git.',
       'The lab practises what you do with Git every day at work, and the one rule that saves teams the most pain: never rewrite history that others have pulled. Undo it with a new commit instead.',
     ],
@@ -550,6 +560,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['IDOR', 'broken access control', 'SQL injection', 'authorization', '401 vs 403', 'secrets', 'key rotation', 'OWASP Top 10', 'curl'],
     intro: [
+      'Access control determines who may view information or perform an action. Checking permissions for each request helps keep one customer’s private details safe from other customers.',
       'Your team asked you to test a copy of the shop API before launch. It is at http://shop.local and only exists in this simulation. You log in as the customer alice and check whether the API lets you see or do things you should not.',
       'Every task follows the same loop real security work uses: prove the flaw with a request, apply the fix, then re-run the same request to show it is closed. Only test systems you own or have written permission to test.',
     ],
@@ -602,6 +613,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['terraform init', 'terraform plan', 'terraform apply', 'drift', 'security groups', 'S3 public access', 'forces replacement', 'saved plan'],
     intro: [
+      'Terraform uses files to describe how you want computers and other resources set up. A difference between those settings and the actual setup is called drift. Spotting drift helps you find unexpected changes before they cause trouble.',
       'A small production stack (a security group, an S3 bucket and a web server) is managed by Terraform. Someone opened the database port in the AWS console during a late-night debug session, SSH is open to the world, and the assets bucket allows public access. The cloud is simulated.',
       'The lab practises reading a plan before applying it: what Terraform will change in place, what it will destroy and create again, and what changed outside Terraform.',
     ],
@@ -648,6 +660,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['on-call', 'alerts', 'metrics', 'logs', 'distributed tracing', 'timeouts', 'rollback', 'status page', 'postmortem'],
     intro: [
+      'An incident is a problem that disrupts a service. Incident response is how a team limits the damage and restores service. A clear plan helps you get people working again while the team investigates the cause.',
       'At 14:20 your pager fires: one in eight checkouts is failing. You have the alert, dashboards, logs, traces, the deploy history and the power to roll back. Everything is simulated, and time only moves when you run sleep.',
       'The lab follows the order experienced on-call engineers use: understand the impact, communicate early, mitigate first, then find the root cause without blaming anyone.',
     ],
@@ -694,6 +707,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['Playwright', 'flaky tests', 'waitForTimeout', 'web-first assertions', 'locators', 'getByRole', 'strict mode', 'axe', 'accessibility'],
     intro: [
+      'An automated user interface test repeats actions a person takes on a screen and checks the result. A flaky test sometimes fails even when the app stays the same. Fixing it helps you trust the next warning.',
       'The checkout suite fails about one run in five and nobody trusts it. You can run the tests, read and edit the specs, look at the page HTML and run an accessibility scan. The browser and test runner are simulated; API response times follow a fixed sequence so you can reproduce every failure.',
       'The lab shows why good locators and good accessibility go together: a test that finds a button by its role and name only works if a screen reader can find it too.',
     ],
@@ -740,6 +754,7 @@ export const LABS: readonly Lab[] = [
     minutes: 30,
     tags: ['training', 'validation', 'test set', 'missing values', 'data leakage', 'overfitting', 'underfitting', 'decision tree', 'drift', 'retraining'],
     intro: [
+      'A machine learning model learns patterns from examples to make predictions. A churn model predicts which customers might leave a service. Checking it against new examples helps you judge whether to trust its predictions.',
       'The product team wants to know which customers are likely to cancel. You have 5,000 customer rows, split into training, validation and test sets. Training is simulated: scores come from fixed formulas, so every run gives the same numbers.',
       'The lab walks through the mistakes that most often make a model look good in a notebook and fail in production: missing values, a feature that is only known after the event, a model that memorises its training data, and data that changes after launch.',
     ],

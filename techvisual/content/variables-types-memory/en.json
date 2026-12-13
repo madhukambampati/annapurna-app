@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-07"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Variables, types and memory",
+  "introduction": {
+    "question": "What is a variable?",
+    "meaning": "A variable is a name for a value, such as a number. A program is a set of instructions for a computer. It uses that name to find the value again.",
+    "purpose": "You can look up a changing number by the same name.",
+    "example": "You have two apples. The name is apples and the value is 2. After one more apple, the value becomes 3.",
+    "check": "A bus has 12 passengers. Two get on. If the variable is called passengers, what changes?",
+    "answer": "The value changes from 12 to 14. The name stays passengers."
+  },
   "metaDescription": "Start programming here: what a variable really is, why a value has a type, why a number can overflow, and why two names can change the same list.",
   "objectives": [
     "Explain a variable as a name that refers to a value stored in memory.",
@@ -27,9 +35,9 @@
   "explanation": {
     "paragraphs": [
       "A variable is a name your program uses to refer to a value. In Python, age = 42 creates (or finds) an integer object 42 in memory and binds the name age to it. In Java or C, int age = 42 reserves a fixed-size slot named age and writes 42 into it. Either way, reading age later gives you the value.",
-      "Every value has a type, which decides how its bits are read and what you can do with it: add two ints, join two strings, append to a list. Statically typed languages such as Java check types before the program runs; dynamically typed languages such as Python and JavaScript check them as each line runs, so \"1\" + 1 fails only when that line executes.",
-      "Fixed-size types have limits. A signed 8-bit integer holds -128 to 127 and a 32-bit int holds about plus or minus 2.1 billion. Going past the maximum wraps around to the minimum in Java and C# (in C it is undefined behaviour). Python's int grows as needed, so it never overflows, but it uses more memory as it grows.",
-      "Some values can be changed in place (mutable: lists, dictionaries, most objects) and some cannot (immutable: numbers, strings, tuples). b = a never copies anything: it puts a second name on the same object. With a number that is harmless, because b += 1 makes b refer to a new number. With a list, b.append(3) changes the one shared list, so a sees the change. Use a.copy() or list(a) when you need an independent list."
+      "A type tells a program what it can do with a value. For example, 1 is a number and \"1\" is text. Java checks many type rules before a program runs. Python and JavaScript check types as the code runs, but their rules differ. In Python, \"1\" + 1 raises a TypeError because text and a number cannot be added this way. In JavaScript, the number becomes text and the result is \"11\".",
+      "Some whole numbers have a fixed range. A signed 8-bit number can hold −128 to 127. In Java, adding 1 to a byte holding 127 produces the wider number 128. Storing it back as a byte with an explicit cast or with += gives −128. This is called wrapping. Other languages may handle overflow differently. Python integers grow to fit, within available memory.",
+      "In Python, b = a makes both names refer to the same object. If a is a list, adding an item with b.append(3) changes the list that both names refer to. If a is a number, b += 1 gives b a new value and leaves a unchanged. For a separate list, a.copy() copies the outer list. Objects inside it can still be shared."
     ]
   },
   "experiment": {
@@ -152,7 +160,7 @@
     },
     {
       "id": "vars-byte",
-      "prompt": "A signed 8-bit integer holds 127. You add 1 in Java. What does it hold?",
+      "prompt": "In Java, a byte called count holds 127. After count += 1, what does count hold?",
       "options": [
         "128",
         "-128",
@@ -162,7 +170,7 @@
       "correct": [
         1
       ],
-      "explanation": "127 is the maximum, so it wraps around to the minimum, -128."
+      "explanation": "Java calculates 128 and converts it back to a byte. The value wraps to −128."
     },
     {
       "id": "vars-static",
@@ -211,7 +219,7 @@
   "summary": [
     "A variable is a name that refers to a value in memory.",
     "A type decides what a value means and what you can do with it.",
-    "Fixed-size integers wrap around past their maximum; Python ints grow instead.",
+    "The fixed-size values in this exercise wrap when stored. Python integers can grow as needed.",
     "b = a shares an object; copy mutable data when two names must be independent."
   ],
   "simplifications": [
@@ -244,6 +252,14 @@
     {
       "title": "Java SE API: Math.addExact",
       "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#addExact(int,int)"
+    },
+    {
+      "title": "MDN Web Docs — JavaScript addition",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition"
+    },
+    {
+      "title": "Java Language Specification — Compound assignment operators",
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26.2"
     }
   ],
   "strings": {

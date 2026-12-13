@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "How a browser renders a page",
+  "introduction": {
+    "question": "What happens when a browser renders a page?",
+    "meaning": "Rendering is how a browser turns page files into what you see. It works out the size and position of each part, then draws it.",
+    "purpose": "You can explain why a page looks different on a phone.",
+    "example": "A heading fits on one line on a laptop. On a phone it wraps onto two lines, moving the article lower.",
+    "check": "A button turns green without moving or changing size. What work remains?",
+    "answer": "The browser draws the new colour using the same layout."
+  },
   "metaDescription": "Follow a page from download to pixels: HTML to DOM, CSS to CSSOM, render-blocking JavaScript, layout, paint and compositing, and how this drives Core Web Vitals such as LCP.",
   "objectives": [
     "Describe the roles of HTML, CSS and JavaScript.",

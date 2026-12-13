@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Artifacts and container registries",
+  "introduction": {
+    "question": "What are software artifacts and container registries?",
+    "meaning": "An artifact is a file or package produced when software is built. A container registry stores versions of packaged apps that computers can download and run.",
+    "purpose": "You can find the exact version that worked earlier.",
+    "example": "A puzzle app’s newest version loses scores. The team retrieves the previous tested package from its registry and restores that version.",
+    "check": "A museum wants to reuse last year’s exhibit app. What would help besides its name?",
+    "answer": "The exact package identifier distinguishes one version from another."
+  },
   "metaDescription": "Build once and promote the same artifact through every environment: versioning, immutable tags, image digests, registries, signing, retention policies and pull-through caches.",
   "objectives": [
     "Explain artifacts and why to build once and promote the same artifact.",

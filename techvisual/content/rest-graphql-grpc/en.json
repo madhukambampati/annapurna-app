@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "REST vs GraphQL vs gRPC",
+  "introduction": {
+    "question": "How do REST, GraphQL and gRPC let programs ask for things?",
+    "meaning": "REST gives items web addresses. GraphQL lets a program name the details it wants. With gRPC, a program asks another to perform a named task using an agreed message format.",
+    "purpose": "You can choose how two apps exchange information.",
+    "example": "A weather app asks for just the temperature through GraphQL. It receives 24 degrees without the full forecast.",
+    "check": "A library gives each book a web address. Which approach fits?",
+    "answer": "REST gives each book an address a program can request."
+  },
   "metaDescription": "How REST, GraphQL and gRPC differ in round trips, payloads, contracts and caching, why GraphQL resolvers cause N+1 queries, and where gRPC fits between services.",
   "objectives": [
     "Describe how REST, GraphQL and gRPC model and transport an API call.",

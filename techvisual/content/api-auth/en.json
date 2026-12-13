@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Authentication: API keys, OAuth and JWT",
+  "introduction": {
+    "question": "What does API authentication check?",
+    "meaning": "An API is a way for programs to make requests of each other. Authentication checks the identity of the person or app making a request.",
+    "purpose": "You can protect your records from people who know your name.",
+    "example": "A library app asks for Mina’s loans. The library checks her digital sign-in pass before listing her borrowed books.",
+    "check": "A school confirms your identity. Does that alone let you change grades?",
+    "answer": "No. The school must also check whether you have permission to edit grades."
+  },
   "metaDescription": "How APIs know who is calling: API keys, OAuth 2.0 with the authorization code flow and PKCE, access and refresh tokens, and how to validate a JWT's signature, expiry, audience and scopes.",
   "objectives": [
     "Choose between API keys, OAuth 2.0 and session cookies for a given kind of client.",
@@ -28,13 +36,13 @@
     "paragraphs": [
       "Authentication answers \"who is calling?\"; authorisation answers \"what may they do?\". An API key is a long random secret that identifies a calling application or account. It is simple for server-to-server use, but it usually has broad permissions and no expiry, so store it in a secrets manager, send it only over HTTPS in a header, scope it narrowly and rotate it. Never put API keys in mobile apps or browser code.",
       "OAuth 2.0 lets a user grant an application limited access without sharing their password. In the authorization code flow with PKCE, the app redirects the user to the authorization server with a code challenge; the user logs in and consents; the server redirects back with a short-lived code; the app exchanges the code plus the code verifier for an access token (and usually a refresh token). OpenID Connect adds an ID token that tells the app who logged in. For service-to-service calls, the client credentials flow gives a token to the service itself.",
-      "Access tokens are often JWTs: base64url-encoded header and claims (sub, iss, aud, exp, scope) plus a signature. Anyone can decode a JWT, so it must never hold secrets, and the API must verify it: check the signature with the issuer's public key (from its JWKS endpoint), allow only the expected algorithms (never \"none\"), and check exp, iss and aud, then the scopes or roles for the requested action. Unauthenticated requests get 401; authenticated but not allowed get 403.",
+      "An access token can be a JSON Web Token (JWT). JWTs can be signed, encrypted or both. This example uses a signed, unencrypted JWT. Anyone holding it can decode the header and the claims, such as the user ID and expiry time. Keep secrets out of those claims. The API checks the signature with the trusted issuer’s public key, allows only the expected signing algorithm and checks the expiry (exp), issuer (iss) and intended audience (aud). An invalid token gets 401. A valid token without permission for the action gets 403.",
       "Keep access tokens short-lived (minutes) because self-contained JWTs cannot easily be revoked; use refresh tokens, stored securely and rotated on use, to get new ones, and revoke refresh tokens on logout or compromise. In browsers, prefer HttpOnly, Secure, SameSite cookies or a backend-for-frontend over storing tokens in localStorage, where any injected script can read them.",
       "For role-based access control (RBAC), a valid token establishes only part of the decision. Check that the caller has the required scope and role for this operation on this particular invoice. In the lab, a viewer cannot edit even with write scope. A real service must also enforce ownership or tenant boundaries."
     ]
   },
   "experiment": {
-    "intro": "An API receives a JWT in the Authorization header. Choose the token it receives and whether the API fully validates it or only decodes the claims."
+    "intro": "An API expects a signed, unencrypted JWT in the Authorization header. Choose the token it receives and compare decoding the claims with validating the token."
   },
   "breakIt": {
     "intro": "Choose how long access tokens stay valid and how many users are active. A stolen token works until it expires; shorter tokens mean more refresh calls."
@@ -57,7 +65,7 @@
       {
         "title": "A decoded access token",
         "language": "json",
-        "explanation": "The payload is readable by anyone; the signature, not secrecy, is what makes it trustworthy.",
+        "explanation": "Anyone holding this signed, unencrypted token can read its claims. Verify the signature and check the claims before trusting them.",
         "code": "{\n  \"iss\": \"https://auth.example.com/\",\n  \"sub\": \"user_8123\",\n  \"aud\": \"https://api.example.com\",\n  \"scope\": \"orders:read profile\",\n  \"iat\": 1796630400,\n  \"exp\": 1796631300\n}"
       }
     ]
@@ -84,7 +92,7 @@
     {
       "symptom": "Every call returns 401 after working for a while.",
       "cause": "The access token expired and the client does not refresh it.",
-      "check": "Decode the token (jwt.io or a local tool) and compare exp with the current time.",
+      "check": "Use a trusted local tool to inspect the signed token and compare exp with the current time. Keep real tokens out of online tools.",
       "fix": "Refresh before expiry or on the first 401, then retry once."
     },
     {
@@ -120,7 +128,7 @@
       "answer": "The app sends the user to the authorization server with a code challenge; the user logs in and consents; the server redirects back with a code; the app exchanges the code plus the verifier for tokens. PKCE stops a stolen code being used by someone else."
     },
     {
-      "question": "How should an API validate a JWT?",
+      "question": "How should an API validate a JWT signed with the issuer’s private key?",
       "answer": "Verify the signature with the issuer's public key from its JWKS endpoint, allow only expected algorithms, check exp, iss and aud, then check scopes or roles for the action."
     },
     {
@@ -131,9 +139,9 @@
   "quiz": [
     {
       "id": "auth-decode",
-      "prompt": "Can anyone read the claims in a JWT?",
+      "prompt": "Can someone holding a signed, unencrypted JWT read its claims?",
       "options": [
-        "Yes, they are only base64url",
+        "Yes, by decoding the payload",
         "No, they are encrypted",
         "Only the issuer can read them",
         "Only with the refresh token"
@@ -141,7 +149,7 @@
       "correct": [
         0
       ],
-      "explanation": "Standard signed JWTs are encoded, not encrypted; never put secrets in them."
+      "explanation": "The payload uses base64url encoding, which anyone can decode. A signature helps detect changes. Encryption is a separate protection."
     },
     {
       "id": "auth-tamper",
@@ -217,7 +225,7 @@
   "summary": [
     "API keys identify applications; OAuth lets users grant limited access without passwords.",
     "Authorization code flow with PKCE: redirect, consent, code, exchange for tokens.",
-    "Always verify a JWT's signature, algorithm, exp, iss, aud and scopes.",
+    "For a signed JWT access token, verify the signature and allowed algorithm, then check expiry, issuer, audience and permissions.",
     "Short-lived access tokens plus revocable, rotating refresh tokens."
   ],
   "simplifications": [
@@ -231,6 +239,10 @@
     }
   ],
   "references": [
+    {
+      "title": "RFC 7519 · JSON Web Token (JWT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519"
+    },
     {
       "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
       "url": "https://www.rfc-editor.org/rfc/rfc6749"

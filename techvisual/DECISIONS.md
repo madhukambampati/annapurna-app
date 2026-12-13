@@ -280,3 +280,16 @@ Lab traces consume the same output as the check results. Each guided
 experiment keeps at most two runs in component memory. Reviewing an earlier
 run does not submit another check. These changes add no storage keys,
 third-party requests, paid services or changes to learner records.
+
+## D-027 Explain the concept before the example (2026-12-13)
+
+Learners coming from a career path may be meeting the subject for the
+first time. A definition in the fourth step or a closed glossary arrives
+too late. Store the meaning, purpose, worked example and transfer question
+together in the existing English lesson chunk. Require those fields in
+content validation and use the same text in the browser and static HTML.
+
+Keep all eight workshop stages and the existing completion evidence.
+The introduction requires no click, account, storage migration or extra
+network request. Learners can reveal the answer without affecting scores.
+Retain deep links for returning learners who selected a specific section.

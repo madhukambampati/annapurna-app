@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Components, state and re-rendering",
+  "introduction": {
+    "question": "What are components and state?",
+    "meaning": "A component is a reusable part of a screen. Its state is the information it remembers while you use it.",
+    "purpose": "You can change what a component shows by updating the information it remembers.",
+    "example": "A music player remembers whether a song is playing. When the song starts, the play button changes to a pause button.",
+    "check": "What must a light switch on a screen remember to show the right symbol?",
+    "answer": "It needs to remember whether the light is on or off. That is its state."
+  },
   "metaDescription": "Learn how React and similar frameworks build UIs from components, pass data as props, keep it in state, re-render on change and update only the parts of the DOM that differ.",
   "objectives": [
     "Explain components, props and state.",

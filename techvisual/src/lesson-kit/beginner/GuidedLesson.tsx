@@ -38,13 +38,15 @@ function TargetRun({ model, text, repair, onPass }: { model: PanelModel; text: T
   </>;
 }
 
-export default function GuidedLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, models, onProgress }: StandardLessonProps & { onProgress: (e: Evidence) => void }) {
+export default function GuidedLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, models, onProgress, focusOnStart }: StandardLessonProps & { onProgress: (e: Evidence) => void; focusOnStart: boolean }) {
   const [stage, setStage] = useState(0);
   const [passed, setPassed] = useState(false);
   const [seen, setSeen] = useState(false);
   const [operated, setOperated] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [stage]);
+  useEffect(() => {
+    if (stage > 0 || focusOnStart) heading.current?.focus();
+  }, [stage, focusOnStart]);
   const finishDiagram = useCallback(() => setSeen(true), []);
   const text = makeText(content.strings);
   const example = LESSON_PREVIEWS[lessonId];
@@ -82,7 +84,11 @@ export default function GuidedLesson({ lessonId, content, diagram, beginner, Exp
   return <section className="workshop" id="guided-practice" aria-label="Guided workshop">
     <div className="workshop__intro"><h2>Guided workshop</h2><Link to="#objectives">Return to the full lesson</Link></div>
     <StageStrip current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
-    <div className="workshop__instruction"><h3 ref={heading} tabIndex={-1}>{STAGES[stage]} · {stage + 1} of 8</h3><p>{captions[stage]}</p><WorkshopSpeech caption={captions[stage]!} /></div>
+    <div className="workshop__instruction">
+      <h3 ref={heading} tabIndex={-1}>{STAGES[stage]} · {stage + 1} of 8</h3>
+      <p>{captions[stage]}</p>
+      <WorkshopSpeech caption={stage === 0 ? content.introduction.meaning + ' ' + captions[0] : captions[stage]!} />
+    </div>
     {stage === 0 && <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={finishDiagram} />}
     <div onChangeCapture={() => setPassed(false)} onClickCapture={e => { if (e.target instanceof Element && e.target.closest('button')) setPassed(false); }}>
     {(stage === 1 || stage === 7) && <AnswerCheck key={stage} question={stage === 1 ? predict : validate} onSolved={() => {

@@ -1,6 +1,14 @@
 {
   "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
   "title": "Git merge conflicts",
+  "introduction": {
+    "question": "What is a Git merge conflict?",
+    "meaning": "Git tracks file changes. A merge conflict happens when Git needs help combining edits.",
+    "purpose": "You can keep useful changes from both people.",
+    "example": "One teacher changes a notice from Monday to Friday. Another adds Room 6 to the same line. The combined notice reads Friday, Room 6.",
+    "check": "Two edits give one concert ticket different prices. Should you keep both?",
+    "answer": "No. Confirm the agreed price with the organisers. Git can show edits but cannot decide the price."
+  },
   "metaDescription": "Read conflict markers, resolve a merge conflict so both changes survive, finish or abort the merge, and catch the semantic conflicts Git cannot see.",
   "objectives": [
     "Read conflict markers and say which side came from which branch.",

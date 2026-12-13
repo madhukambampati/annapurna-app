@@ -1,5 +1,4 @@
 import { CatalogueArt } from '../../components/CatalogueArt';
-import { topicQuestions } from '../../data/firstSteps';
 import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
 import { useI18n } from '../../i18n/useI18n';
@@ -28,7 +27,7 @@ export default function LearnPage() {
                   art={<CatalogueArt topic={tp.id} />}
                   to={`/learn/${tp.id}`}
                   title={tp.name}
-                  summary={topicQuestions[tp.id]}
+                  summary={tp.summary}
                   testId={`topic-${tp.id}`}
                   meta={
                     <span className="meta-chip">

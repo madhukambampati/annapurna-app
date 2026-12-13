@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "What happens when a Kubernetes node fails?",
+  "introduction": {
+    "question": "What happens when a Kubernetes node fails?",
+    "meaning": "Kubernetes manages apps across computers called nodes. A node failure means one of those computers stops working.",
+    "purpose": "You can leave room on other computers for replacement copies.",
+    "example": "Two computers each run one copy of a ticket app. One fails. After a wait, Kubernetes starts a replacement on the other, which has room.",
+    "check": "A photo app loses a copy. Can a replacement start if every remaining computer is full?",
+    "answer": "No. Each replacement needs enough free computing power and memory."
+  },
   "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
   "analogy": {
     "paragraphs": [

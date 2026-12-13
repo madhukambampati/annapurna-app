@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "IP addresses and subnets",
+  "introduction": {
+    "question": "What are IP addresses and subnets?",
+    "meaning": "An IP address tells a network where to send information. A subnet groups a range of addresses within that network.",
+    "purpose": "You can plan for extra devices.",
+    "example": "A classroom has ten usable addresses. Eight tablets and one printer each take one. That leaves one address for a laptop.",
+    "check": "A studio has 16 addresses. Two are reserved and 12 are taken. How many cameras can get new addresses?",
+    "answer": "Two. Removing two reserved addresses leaves 14 usable ones, and 12 are already taken."
+  },
   "metaDescription": "What an IPv4 address and a CIDR prefix such as /24 mean, how many hosts a subnet holds, private ranges, and how a host decides to send directly or through its default gateway.",
   "objectives": [
     "Read an IPv4 address with a CIDR prefix (10.0.1.0/24) and work out its subnet mask and size.",

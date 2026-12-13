@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Certificates and TLS",
+  "introduction": {
+    "question": "How do website certificates and TLS protect a connection?",
+    "meaning": "TLS sets rules for sending information privately over a network. A certificate is a digital document that helps your browser check a site’s identity.",
+    "purpose": "You can understand why a browser might warn you before you sign in.",
+    "example": "A browser verifies a clinic’s site and starts a protected connection. Others on the network cannot read the appointment details as they travel.",
+    "check": "A certificate names a different site. Why pause?",
+    "answer": "The browser cannot verify the site you meant to visit."
+  },
   "metaDescription": "Run TLS certificates in production: chains of trust, intermediates, private CAs, ACME and cert-manager renewals, expiry monitoring and mutual TLS between services.",
   "objectives": [
     "Explain how certificate chains create trust.",

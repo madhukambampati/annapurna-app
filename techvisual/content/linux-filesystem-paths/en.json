@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Linux filesystem and paths",
+  "introduction": {
+    "question": "What is a file path in Linux?",
+    "meaning": "Linux is software that manages a computer’s files and programs. A path names the folders you follow to reach a file.",
+    "purpose": "You can use a path to tell two files with the same name apart.",
+    "example": "The School and Family folders each contain a photo called Picnic. The path through Family finds the family picture.",
+    "check": "A song is inside Jazz, which is inside Music. From Music, which folder comes next?",
+    "answer": "Jazz comes next because it contains the song."
+  },
   "metaDescription": "Start Linux here: one directory tree from /, your home directory, the current directory, and how absolute and relative paths are resolved.",
   "objectives": [
     "Describe the Linux filesystem as one tree that starts at / and name what lives in /etc, /home, /var/log and /tmp.",

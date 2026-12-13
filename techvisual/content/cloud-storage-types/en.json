@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Object, block and file storage",
+  "introduction": {
+    "question": "How do object, block and file storage work in the cloud?",
+    "meaning": "Cloud storage uses space on a provider’s computers. Object storage keeps named items. Block storage acts like a disk. File storage organises files into folders you can share.",
+    "purpose": "You can match the storage to your app’s needs.",
+    "example": "A radio station stores each finished show as a named object. Its app retrieves one episode by name.",
+    "check": "A drawing program expects an attached disk. Which type fits?",
+    "answer": "Block storage provides a disk the computer can use."
+  },
   "metaDescription": "Choose the right cloud storage: object storage for files at scale, block volumes for databases and disks, shared file systems for common folders, plus classes and lifecycle rules.",
   "objectives": [
     "Describe object, block and file storage and how applications access each.",

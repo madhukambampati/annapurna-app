@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "TCP and UDP: streams and datagrams",
+  "introduction": {
+    "question": "What is the difference between TCP and UDP?",
+    "meaning": "TCP and UDP send data over networks. TCP retries missing pieces and delivers data in order. UDP sends separate messages without guaranteeing arrival or order.",
+    "purpose": "You can decide whether your app needs to retry.",
+    "example": "A game sends positions using UDP. One update disappears. The next arrives, and the player jumps ahead.",
+    "check": "Can TCP deliver a story’s ending before the missing middle?",
+    "answer": "No. TCP holds later pieces until the gap is filled or the connection fails."
+  },
   "metaDescription": "How TCP's handshake, acknowledgements and retransmissions give reliable ordered delivery, why UDP is used for calls, games and DNS, and what refused and timed-out connections mean.",
   "objectives": [
     "Describe the TCP three-way handshake and how acknowledgements and retransmission make delivery reliable and ordered.",

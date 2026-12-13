@@ -8,7 +8,7 @@ Published lessons: **117**. Planned lessons (not built, shown as "Planned" on th
 
 ### Programming foundations (`/learn/programming`)
 
-How programs store data, make decisions and organise code. The base every other topic builds on.
+Programming means writing instructions a computer can follow to remember information, make decisions and repeat tasks.
 
 Published:
 
@@ -27,7 +27,7 @@ Published:
 
 ### Networking (`/learn/networking`)
 
-How data moves between computers: addresses, names, ports, protocols, and what breaks along the way.
+A network connects devices so they can exchange information. Networking is how we get messages to the right device.
 
 Published:
 
@@ -41,7 +41,7 @@ Published:
 
 ### Linux (`/learn/linux`)
 
-The operating system behind most servers and containers: files, permissions, processes, services and logs.
+Linux is an operating system. It manages files, runs programs and decides who can use a computer’s resources.
 
 Published:
 
@@ -53,7 +53,7 @@ Published:
 
 ### Git & source control (`/learn/git`)
 
-How teams track changes, branch, merge and review code without overwriting each other.
+Git keeps a history of changes to files so people can work together, compare edits and recover earlier versions.
 
 Published:
 
@@ -67,7 +67,7 @@ Published:
 
 ### Software testing & QA (`/learn/testing`)
 
-How teams find defects before users do: test design, API and UI automation, flaky tests and release decisions.
+Software testing checks what an app does against what people expect. Quality assurance helps teams prevent mistakes and catch them early.
 
 Published:
 
@@ -85,7 +85,7 @@ Published:
 
 ### APIs & microservices (`/learn/apis`)
 
-How services talk to each other over HTTP, how they authenticate, and how distributed systems fail.
+An API is a set of rules for programs to ask each other for information or actions. Microservices are small programs that share a larger job.
 
 Published:
 
@@ -97,7 +97,7 @@ Published:
 
 ### System design (`/learn/system-design`)
 
-How large systems stay fast and available: scaling, caching, replication and graceful failure.
+System design means deciding how the parts of an app work together so it stays fast and reliable as more people use it.
 
 Published:
 
@@ -112,7 +112,7 @@ Published:
 
 ### Docker & containers (`/learn/docker`)
 
-Package an application with everything it needs and run it the same way everywhere.
+Docker packages an app with the files it needs. A container gives that app a separate place to run on a compatible computer.
 
 Published:
 
@@ -124,7 +124,7 @@ Published:
 
 ### Kubernetes (`/learn/kubernetes`)
 
-Run containers across many machines with automatic scheduling, scaling, healing and rollouts.
+Kubernetes manages apps running in containers. It finds computers to run them on and can replace failed copies automatically.
 
 Published:
 
@@ -138,7 +138,7 @@ Published:
 
 ### Cloud computing (`/learn/cloud`)
 
-Rent computing, storage and networking on demand from AWS, Azure or Google Cloud, and design for failure and cost.
+Cloud computing lets you use computers and storage over a network without buying the equipment yourself.
 
 Published:
 
@@ -151,7 +151,7 @@ Published:
 
 ### Infrastructure as Code (`/learn/iac`)
 
-Describe infrastructure in files, review it like code, and let tools like Terraform create it.
+Infrastructure as code means describing the computers, storage and connections you need in files so a tool can set them up again.
 
 Published:
 
@@ -163,7 +163,7 @@ Published:
 
 ### CI/CD & DevOps (`/learn/cicd`)
 
-Build, test and release software automatically and safely, many times a day.
+DevOps brings together the people who build and run software. CI/CD automates checks and prepares changes for release.
 
 Published:
 
@@ -178,7 +178,7 @@ Published:
 
 ### Databases (`/learn/databases`)
 
-Store and query data reliably: tables, indexes, transactions, replication and the locks that slow things down.
+A database is an organised collection of information. It lets an app store, find and update records reliably.
 
 Published:
 
@@ -191,7 +191,7 @@ Published:
 
 ### Apache Kafka & streaming (`/learn/kafka`)
 
-Move events between systems in real time with topics, partitions and consumer groups.
+Kafka records messages so different programs can read them at their own pace. Streaming means processing new messages as they arrive.
 
 Published:
 
@@ -202,7 +202,7 @@ Published:
 
 ### Data engineering (`/learn/data-engineering`)
 
-Build pipelines that collect, clean and model data for analytics and machine learning.
+Data engineering means collecting information, fixing problems in it and organising it so people can use it for reports or decisions.
 
 Published:
 
@@ -217,7 +217,7 @@ Published:
 
 ### AI & Agentic AI (`/learn/ai`)
 
-How large language models generate text, how RAG grounds them in your data, and how agents use tools.
+Artificial intelligence helps computers do tasks such as recognising patterns. An AI agent can choose actions and use tools to reach a goal.
 
 Published:
 
@@ -240,7 +240,7 @@ Published:
 
 ### Cybersecurity (`/learn/security`)
 
-Protect systems and data: identity, encryption, secure coding and the most common vulnerabilities.
+Cybersecurity is the work of protecting devices, accounts and information from harm or unauthorised access.
 
 Published:
 

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Docker image vs container",
+  "introduction": {
+    "question": "What are a Docker image and a container?",
+    "meaning": "A Docker image packages an app and its files. A container gives a copy of the app its own space to run.",
+    "purpose": "You can start several copies from the same package.",
+    "example": "Two teachers run separate quiz containers from one image. One teacher stops her quiz. The other keeps running.",
+    "check": "A shop stops one of three containers. How many keep running, and what happens to the image?",
+    "answer": "Two keep running. Stopping a container leaves the image available for reuse."
+  },
   "metaDescription": "See the difference between a Docker image and a container: build, push, pull and run, how layers are shared, and why data disappears when a container is removed.",
   "analogy": {
     "paragraphs": [

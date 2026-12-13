@@ -7,7 +7,29 @@ behaviour lives in code (`src/lessons/<lesson-id>/`). `validateLessonContent`
 (`src/content/validate.ts`) enforces the rules below in every lesson's
 `content.test.ts`, so a lesson with a missing part cannot pass CI.
 
-## The 20 parts (page order)
+## The opening of every English lesson
+
+`introduction` belongs to the lesson JSON. The page, direct workshop link,
+English help prompt and static fallback use the same text. Place it under
+the title and before any exercise. It adds no progress requirement.
+
+| Field | Purpose | Maximum characters |
+|---|---|---|
+| `question` | Name the idea in a learner's question ending in a question mark | 85 |
+| `meaning` | Define it without assuming familiarity with tools or code | 211 |
+| `purpose` | Say what the learner can do with it or what problem it solves | 175 |
+| `example` | Work through a familiar situation, including the outcome | 240 |
+| `check` | Ask about a different situation using the same idea | 175 |
+| `answer` | Explain how to reach the answer, revealed on request | 195 |
+
+All fields are required, plain text and distinct. The first four are available
+to the opt-in local reader. Reading or revealing an answer earns no credit.
+Run `npm run docs:catalogue` to refresh `src/data/lessonQuestions.json`
+when a heading changes. Use a unique question per lesson. The Help tests
+check that each heading finds its own lesson even without punctuation.
+Check the English content, prerender and browser tests after changes.
+
+## The 20 lesson parts
 
 | # | Part | Source | Rule enforced |
 |---|---|---|---|

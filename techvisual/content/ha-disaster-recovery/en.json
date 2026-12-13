@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "High availability and disaster recovery",
+  "introduction": {
+    "question": "How do high availability and disaster recovery differ?",
+    "meaning": "High availability keeps a service working when part of it fails. Disaster recovery brings the service and its information back after serious damage.",
+    "purpose": "You can plan both how to stay open and how to reopen.",
+    "example": "A radio station has two computers ready to stream music. One fails and the other takes over. Listeners keep hearing music.",
+    "check": "A flood destroys the school office. Staff restore records from a safe copy. Which plan helped?",
+    "answer": "Disaster recovery helped them restore the lost records."
+  },
   "metaDescription": "Design for failure: availability targets and multi-zone redundancy, RTO and RPO, and when to choose backup and restore, pilot light, warm standby or active-active.",
   "objectives": [
     "Explain availability percentages, SLOs and how redundancy improves them.",

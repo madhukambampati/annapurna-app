@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Playwright and the Page Object Model",
+  "introduction": {
+    "question": "What is a page object in Playwright?",
+    "meaning": "Playwright is a tool that operates a browser to test websites. A page object groups the instructions for using one page.",
+    "purpose": "You can reuse the same steps across several tests.",
+    "example": "Two train booking tests use one page object to choose a route. One checks fares and the other checks journey times.",
+    "check": "Two library tests search by title. One checks availability and one checks the author. Which steps could they share?",
+    "answer": "Both can reuse the steps to enter a title and search."
+  },
   "metaDescription": "Choose Playwright locators that survive UI changes, see how auto-waiting replaces sleeps, and keep a growing suite maintainable with page objects.",
   "objectives": [
     "Choose resilient Playwright locators: role, label and test id over CSS paths.",

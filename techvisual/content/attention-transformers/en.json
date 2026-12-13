@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Attention and transformers",
+  "introduction": {
+    "question": "How does attention help a transformer use context?",
+    "meaning": "A transformer is a type of computer model that can process text. Attention is a calculation that gives some words more influence than others.",
+    "purpose": "You can see why a translation changes with the surrounding words.",
+    "example": "In “the bat flew out of the cave”, words like “flew” and “cave” point to the animal.",
+    "check": "In “she played a note on the piano”, which word makes “note” sound musical?",
+    "answer": "“Piano” suggests a musical instrument, so “note” likely means a sound."
+  },
   "metaDescription": "How self-attention works with queries, keys and values, why transformers replaced RNNs, multi-head attention, positional encoding, context windows and the KV cache.",
   "objectives": [
     "Explain self-attention with queries, keys and values.",
@@ -21,20 +29,20 @@
   "analogy": {
     "paragraphs": [
       "When you read \"it\", you glance back over the sentence and ask which earlier word fits. \"Big\" makes \"trophy\" the obvious match.",
-      "Attention does this for every word at once: each word scores every other word for relevance and mixes in their meaning."
+      "In this example, attention can use words on both sides of “it”. The later word “big” helps resolve the earlier word “it”."
     ]
   },
   "explanation": {
     "paragraphs": [
       "Each token embedding is projected into three vectors: a query, a key and a value. The attention score between two tokens is the dot product of one's query and the other's key, scaled and passed through softmax to get weights. Each token's output is the weighted sum of all values.",
       "Multi-head attention runs several attention operations in parallel, each learning different relations (grammar, coreference, position). A transformer block is attention followed by a feed-forward network, with residual connections and normalisation; models stack dozens of blocks.",
-      "Attention has no built-in sense of order, so positional information (sinusoidal, learned, or rotary embeddings like RoPE) is added. Decoder-only models such as GPT-style LLMs use causal masking so each token sees only earlier tokens, which makes next-token prediction possible.",
+      "Attention needs position information to distinguish word order. Models can use sinusoidal, learned or rotary position encodings such as RoPE. A model that reads the whole sentence can use words on either side of a token. A model predicting the next token uses a causal mask. Each position can attend to itself and earlier positions, while the mask hides later tokens so the answer stays hidden during training.",
       "Transformers process all positions in parallel during training, unlike RNNs, which made training on huge datasets practical. That is the main reason they replaced recurrent networks.",
-      "The cost: every token attends to every other, so compute and memory grow with the square of context length. During generation, a KV cache stores earlier keys and values so each new token is cheap, but the cache uses a lot of GPU memory. Long-context models use techniques like FlashAttention, sliding windows and grouped-query attention."
+      "In full self-attention, doubling the number of tokens roughly quadruples the number of token pairs to compare. A causal mask excludes future positions, but the number of allowed pairs still grows quadratically. During generation, the model can reuse earlier keys and values from a KV cache. Keeping that cache uses more memory as the context grows. Long-context models use techniques like FlashAttention, sliding windows and grouped-query attention."
     ]
   },
   "experiment": {
-    "intro": "Change the end of the sentence and the number of attention heads, and see what \"it\" attends to."
+    "intro": "This simulation uses the whole sentence. Change its ending and the number of attention heads to see what “it” attends to."
   },
   "breakIt": {
     "intro": "Increase the context length and turn the KV cache on or off, and watch the time per generated token."
@@ -45,7 +53,7 @@
       {
         "title": "Scaled dot-product attention (NumPy)",
         "language": "python",
-        "explanation": "The core formula: softmax(QK^T / sqrt(d)) V, with a causal mask.",
+        "explanation": "The causal mask hides scores above the diagonal. The diagonal stays visible so each token can attend to itself as well as earlier tokens.",
         "code": "import numpy as np\n\ndef attention(Q, K, V, causal=True):\n    d = Q.shape[-1]\n    scores = Q @ K.T / np.sqrt(d)\n    if causal:\n        scores += np.triu(np.full(scores.shape, -1e9), k=1)\n    w = np.exp(scores - scores.max(axis=-1, keepdims=True))\n    w /= w.sum(axis=-1, keepdims=True)\n    return w @ V, w"
       },
       {
@@ -111,7 +119,7 @@
     },
     {
       "question": "Why does cost grow with context length?",
-      "answer": "Each token attends to every other, so attention is quadratic in length."
+      "answer": "With full self-attention, each of n tokens can attend to n positions. Standard causal attention allows 1 through n positions across the rows. Both pair counts grow quadratically."
     },
     {
       "question": "What is a KV cache?",
@@ -181,17 +189,17 @@
     },
     {
       "id": "at-mask",
-      "prompt": "Causal masking lets each token see...",
+      "prompt": "Which positions can token 3 attend to with a standard causal mask in a four-token sequence numbered 1 to 4?",
       "options": [
-        "Only earlier tokens",
-        "Only later tokens",
-        "No other tokens",
-        "Only its own value"
+        "Positions 1, 2 and 3",
+        "Positions 1 and 2 only",
+        "Positions 3 and 4 only",
+        "All four positions"
       ],
       "correct": [
         0
       ],
-      "explanation": "It enables next-token prediction."
+      "explanation": "The mask allows the current position and every earlier position. Token 3 can use itself and tokens 1 and 2. Token 4 is hidden."
     }
   ],
   "assignment": {
@@ -209,7 +217,7 @@
     ]
   },
   "summary": [
-    "Attention lets every token weigh every other token.",
+    "Attention combines information from visible tokens. A causal mask hides future positions.",
     "Queries match keys; values are mixed.",
     "Transformers stack attention and feed-forward blocks.",
     "Cost grows quadratically; the KV cache helps generation."
@@ -272,14 +280,14 @@
     "n.project.qkv": "Q, K, V for every token",
     "p.project.0": "project",
     "step.score": "The query of \"it\" is compared with every key. Softmax turns the scores into weights that add up to 1: trophy 0.81, suitcase 0.12.",
-    "why.score": "Every token can look at every earlier token in one step, however far away.",
+    "why.score": "This example uses the whole sentence. A causal mask would hide the later word “big” from “it”.",
     "n.score.scores": "trophy 0.81",
     "p.score.0": "Q·K",
     "step.mix": "The output for \"it\" is a weighted sum of values, so it now carries the meaning of \"trophy\". Many heads do this in parallel, learning different patterns.",
     "why.mix": "Stacking layers of attention and feed-forward blocks builds rich context.",
     "n.mix.out": "it = mostly trophy",
     "p.mix.0": "weighted values",
-    "step.cache": "When generating, keys and values of earlier tokens are stored in a KV cache, so each new token only computes its own query against them.",
+    "step.cache": "During generation, each new token contributes its own query, key and value. The model reuses cached keys and values from earlier tokens.",
     "why.cache": "Without the cache, every token would redo the whole context.",
     "n.cache.out": "KV cache reused",
     "p.cache.0": "next token",
@@ -294,7 +302,7 @@
     "b.step.s0": "The word \"it\" asks: which earlier word am I about?",
     "b.why.s0": "Each word looks for what matters to it.",
     "b.n.s0.ask": "trophy or suitcase?",
-    "b.step.s1": "It scores every other word for relevance; \"big\" makes \"trophy\" the best match.",
+    "b.step.s1": "Here the whole sentence is visible. The later word “big” makes “trophy” the best match for “it”.",
     "b.why.s1": "Context changes which words matter.",
     "b.n.s1.look": "trophy: high",
     "b.step.s2": "It takes on the meaning of the best-matching words.",

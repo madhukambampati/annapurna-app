@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "SQL transactions and ACID",
+  "introduction": {
+    "question": "What is a SQL transaction?",
+    "meaning": "SQL is a language for working with stored records. A transaction groups changes so you can save or cancel them together.",
+    "purpose": "You can avoid half-finished updates. That’s one of four protections known as ACID.",
+    "example": "A pupil switches classes. Adding her to the new class fails. Cancelling both changes keeps her in her original class.",
+    "check": "A library records a loan and marks a book unavailable in one transaction. What if the librarian cancels?",
+    "answer": "Cancellation undoes both changes. The book stays available."
+  },
   "metaDescription": "What BEGIN, COMMIT and ROLLBACK guarantee, what atomicity, consistency, isolation and durability mean in practice, and how two buyers can both buy the last item.",
   "objectives": [
     "Group related statements in a transaction with BEGIN, COMMIT and ROLLBACK, and explain what happens on a crash or error.",

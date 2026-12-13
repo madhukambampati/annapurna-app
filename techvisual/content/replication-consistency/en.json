@@ -2,13 +2,21 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Replication and consistency",
+  "introduction": {
+    "question": "What do replication and consistency mean for saved information?",
+    "meaning": "Replication keeps copies on several computers. Consistency rules tell you which changes you can expect to see when you read the information.",
+    "purpose": "You can decide where a delay in showing changes is safe.",
+    "example": "A fan adds a vote. One scoreboard shows 51 votes while another still shows 50 until its copy catches up.",
+    "check": "A cinema has one seat left. Should it rely on an old copy to confirm a sale?",
+    "answer": "No. Someone may already have bought that seat."
+  },
   "metaDescription": "Leader-follower replication, replication lag, quorums (R + W > N), read-your-writes and the CAP and PACELC trade-offs, with a quorum and partition simulator.",
   "objectives": [
     "Explain leader-follower and leaderless replication and replication lag.",
-    "Use R + W > N to reason about quorum consistency.",
+    "Use R + W > N to check whether read and write groups must share a replica.",
     "Name consistency models: strong, read-your-writes, monotonic and eventual.",
     "Explain the CAP and PACELC trade-offs with concrete examples."
   ],
@@ -27,14 +35,14 @@
   "explanation": {
     "paragraphs": [
       "Replication keeps copies of data on several machines for availability, durability and read scaling. In leader-follower replication, one leader accepts writes and streams changes to followers. Synchronous replication waits for followers before confirming a write (safer, slower); asynchronous does not (faster, but followers lag and an unreplicated write can be lost on failover).",
-      "Leaderless systems (Cassandra, DynamoDB-style) write to and read from several replicas. With N replicas, writes waiting for W acknowledgements and reads asking R replicas, R + W > N ensures every read overlaps the latest write. N=3, W=2, R=2 tolerates one failure. Lower W or R is faster but can return stale data.",
+      "In a system such as Cassandra, a key has N replicas. A write waits for W replicas to confirm the update. A read waits for R replies. With the same set of replicas, R + W > N guarantees that at least one replica is in both groups. If two of three replicas confirm a write, any two replies must include at least one of them. The database still needs a rule for choosing between versions, especially when writes happen at the same time.",
       "Consistency models describe what readers can see. Strong (linearizable) consistency behaves like a single copy. Read-your-writes guarantees a user sees their own changes. Monotonic reads never go back in time. Eventual consistency only promises that replicas converge when writes stop. Many apps mix them: strong for payments, eventual for like counts.",
       "CAP says that during a network partition, a system must choose consistency (refuse some requests) or availability (answer with possibly stale or conflicting data). PACELC adds that else, in normal operation, it trades latency against consistency. Conflicts from availability are resolved by last-write-wins, version vectors or CRDTs, each with costs.",
       "Practical techniques: route a user's reads to the leader for a few seconds after they write; read from replicas only when their lag is below a threshold; include a version or timestamp so the client can detect stale reads; and monitor replication lag."
     ]
   },
   "experiment": {
-    "intro": "Choose the number of replicas, how many must acknowledge each write, and how many are read. Watch consistency, latency and failure tolerance."
+    "intro": "Choose the number of copies of one item and how many replies each read and write needs. Watch for overlap, delay and failure tolerance. The simulator caps each reply count at the number of copies."
   },
   "breakIt": {
     "intro": "A network partition cuts one region off for a while. Choose whether the system prefers consistency or availability, and how long the partition lasts."
@@ -51,7 +59,7 @@
       {
         "title": "Quorum consistency in Cassandra (CQL)",
         "language": "sql",
-        "explanation": "With replication factor 3, QUORUM reads and writes (2 of 3) overlap, so reads see the latest acknowledged write.",
+        "explanation": "With three replicas for one key, QUORUM needs two replies. Each read shares at least one replica with each completed write. Cassandra compares timestamps to resolve competing updates.",
         "code": "CREATE KEYSPACE shop WITH replication = {'class': 'NetworkTopologyStrategy', 'dc1': 3};\n\nCONSISTENCY QUORUM;\nUPDATE shop.users SET name = 'Ana' WHERE id = 7;\nSELECT name FROM shop.users WHERE id = 7;"
       },
       {
@@ -113,7 +121,7 @@
     },
     {
       "question": "Explain R + W > N.",
-      "answer": "With N replicas, if writes wait for W and reads ask R, any read set overlaps any write set when R + W > N, so the read sees the latest acknowledged write."
+      "answer": "For the same N replicas, a read waits for R replies and a write waits for W confirmations. If their sum exceeds N, the groups must overlap. The database still has to resolve conflicting versions."
     },
     {
       "question": "What does CAP say?",
@@ -131,7 +139,7 @@
   "quiz": [
     {
       "id": "rc-quorum",
-      "prompt": "N=3. Which setting guarantees reads see the latest write?",
+      "prompt": "One key has three fixed replicas. Which setting guarantees a read and a completed write share at least one replica?",
       "options": [
         "W=2, R=2",
         "W=1, R=1",
@@ -141,7 +149,7 @@
       "correct": [
         0
       ],
-      "explanation": "2 + 2 = 4 > 3, so read and write sets always overlap."
+      "explanation": "Two confirmations and two read replies cannot come from four different replicas when only three exist. The groups overlap because 2 + 2 > 3."
     },
     {
       "id": "rc-lag",
@@ -216,7 +224,7 @@
   },
   "summary": [
     "Replication adds availability and read capacity, but replicas lag.",
-    "R + W > N makes quorum reads see the latest write.",
+    "For a fixed set of N replicas, R + W > N guarantees that the read and write groups overlap.",
     "Choose consistency per data type: strong, read-your-writes or eventual.",
     "Partitions force a choice between consistency and availability."
   ],
@@ -248,10 +256,10 @@
     "exp.n": "Replicas (N)",
     "exp.w": "Write acknowledgements (W)",
     "exp.r": "Replicas read (R)",
-    "exp.status.consistent": "Consistent: every read overlaps the latest write, and one replica can fail.",
-    "exp.status.stale": "Fast, but a read can miss the latest write (R + W is not greater than N).",
-    "exp.status.fragile": "Consistent, but losing one replica blocks reads or writes.",
-    "exp.m.strong": "Reads always see the latest write",
+    "exp.status.consistent": "Every read and completed write share a replica. At least one replica can fail without blocking either operation.",
+    "exp.status.stale": "A read can miss a completed write because the groups may share no replicas.",
+    "exp.status.fragile": "The groups overlap. Losing even one replica blocks reads, writes or both.",
+    "exp.m.strong": "Read and write overlap guaranteed",
     "exp.m.write": "Write latency (ms)",
     "exp.m.read": "Read latency (ms)",
     "exp.m.tol": "Replica failures tolerated",
@@ -286,7 +294,7 @@
     "n.staleRead.client": "sees v1!",
     "p.staleRead.0": "read",
     "step.quorum": "With a quorum (N=3, W=2, R=2), a write waits for two replicas and a read asks two, so they always overlap.",
-    "why.quorum": "R + W > N guarantees a read sees the latest acknowledged write.",
+    "why.quorum": "For the same N replicas, R + W > N means at least one replica takes part in both operations.",
     "n.quorum.leader": "v2",
     "n.quorum.f1": "v2",
     "step.partition": "If the network splits the regions, a system must choose: refuse writes on one side (consistency) or accept them and reconcile later (availability).",

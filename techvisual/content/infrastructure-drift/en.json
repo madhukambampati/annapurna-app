@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Infrastructure drift",
+  "introduction": {
+    "question": "What is infrastructure drift?",
+    "meaning": "Infrastructure drift happens when the computers or settings you have differ from the setup your saved instructions describe.",
+    "purpose": "You can spot a mismatch before an automatic update undoes a useful change.",
+    "example": "A library’s plan keeps backups for 7 days. A librarian changes the service to keep them for 30 days. The saved plan still says 7.",
+    "check": "A site’s plan calls for two computers. One breaks and only one remains. Is that drift?",
+    "answer": "Yes. The running setup now differs from the plan."
+  },
   "metaDescription": "Infrastructure drift happens when real resources stop matching their code. Learn how console changes cause it, how to detect it with scheduled plans, and how to reconcile it.",
   "objectives": [
     "Explain what infrastructure drift is and its common causes.",

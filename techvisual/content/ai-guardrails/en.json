@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Guardrails and AI security",
+  "introduction": {
+    "question": "What are AI guardrails?",
+    "meaning": "AI guardrails are rules and checks that restrict what an AI assistant can read, share or do.",
+    "purpose": "You can let an assistant help with a task while keeping control of important decisions.",
+    "example": "A calendar assistant suggests a meeting. The calendar requires approval before sending invitations, so nobody gets an unexpected invite.",
+    "check": "A writing assistant should only suggest edits. Does it need permission to delete documents?",
+    "answer": "No. Suggesting text needs no deletion rights. Removing that permission protects the originals."
+  },
   "metaDescription": "Defend an AI agent with tools against direct and indirect prompt injection and data leaks using layered guardrails: least privilege, approvals and filters.",
   "objectives": [
     "Describe direct and indirect prompt injection and data leakage in LLM applications.",

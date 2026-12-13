@@ -52,9 +52,20 @@ export interface QuizItem {
   explanation: string;
 }
 
+/** The first explanation, shared by lesson pages and their guided workshops. */
+export interface LessonIntroduction {
+  question: string;
+  meaning: string;
+  purpose: string;
+  example: string;
+  check: string;
+  answer: string;
+}
+
 export interface LessonContent {
   _meta: ContentMeta;
   title: string;
+  introduction: LessonIntroduction;
   /** <meta name="description">, roughly 120–160 characters. */
   metaDescription: string;
   /** Learning objectives: what the learner can do afterwards. */

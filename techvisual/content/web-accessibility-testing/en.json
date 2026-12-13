@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Web accessibility testing",
+  "introduction": {
+    "question": "What does web accessibility testing check?",
+    "meaning": "Web accessibility testing checks whether people with different abilities can read, understand and use a website.",
+    "purpose": "You can find barriers that keep people from finishing a task.",
+    "example": "A reader enlarges the text on a bus timetable. The times cover the route names. More space between lines makes both readable again.",
+    "check": "A keyboard user can open a menu but cannot reach its links. Is the menu usable for them?",
+    "answer": "No. They need to reach and choose a link to visit another page."
+  },
   "metaDescription": "Learn WCAG basics, semantic HTML and the accessibility tree, then test pages with axe, the keyboard, a screen reader and zoom to find the barriers automated tools miss.",
   "objectives": [
     "Explain the four WCAG principles.",

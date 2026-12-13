@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-13"
   },
   "title": "Power BI slicers and filter context",
+  "introduction": {
+    "question": "What is a Power BI slicer?",
+    "meaning": "Power BI makes reports. A slicer lets you choose which records a connected chart includes.",
+    "purpose": "You can look at one group without deleting any information.",
+    "example": "A school has 12 swimmers and 8 runners. Selecting swimming in the report shows 12 swimmers. The runners’ records remain available.",
+    "check": "A library lent 7 books on Monday and 5 on Tuesday. What total should appear with both days selected?",
+    "answer": "12 books. The total includes loans from both selected days."
+  },
   "metaDescription": "Build a regional sales calculation. Change a slicer, follow a relationship to the sales table and explain why a disconnected chart shows the wrong amount.",
   "objectives": [
     "Record the disconnected East value.",

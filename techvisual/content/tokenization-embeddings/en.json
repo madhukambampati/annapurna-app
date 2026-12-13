@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Tokenization and embeddings",
+  "introduction": {
+    "question": "What are tokenization and embeddings?",
+    "meaning": "Tokenization splits text into small pieces called tokens. An embedding is a list of numbers that represents features of text, including its meaning.",
+    "purpose": "You can find related text even when the wording differs.",
+    "example": "A search for cheap flights finds an article titled “Low-cost air travel” because the two embeddings are similar.",
+    "check": "Which helps a music app match “calm songs” with “relaxing tunes” by meaning?",
+    "answer": "Embeddings. The app can compare their numbers to find related phrases."
+  },
   "metaDescription": "See how text becomes tokens (and why some languages cost more), then how embeddings turn meaning into vectors that semantic search compares.",
   "objectives": [
     "Explain what a token is and why token counts drive cost, speed and context limits.",

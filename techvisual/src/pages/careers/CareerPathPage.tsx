@@ -80,6 +80,7 @@ function PathView({ path }: { path: CareerPath }) {
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
         </div>
+        <p className="small muted">Roadmap steps track your checklist. A resource list counts as complete when you finish every linked activity for one skill in the detailed skill map.</p>
       </PageHeader>
 
       {!path.focus && (

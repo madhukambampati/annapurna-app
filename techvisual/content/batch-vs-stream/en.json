@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Batch vs stream processing",
+  "introduction": {
+    "question": "How do batch and stream processing differ?",
+    "meaning": "Batch processing handles a collected set of records together. Stream processing keeps working as new records arrive.",
+    "purpose": "You can choose how long people should wait for an update.",
+    "example": "A pool totals admissions in a batch each evening. A stream of entries and exits updates the swimmer count on a live display.",
+    "check": "A parking sign must show a free space as soon as a car leaves. Which approach fits?",
+    "answer": "Stream processing. Each departure can update the sign straight away."
+  },
   "metaDescription": "Batch processes data in scheduled chunks; streaming processes events continuously. Learn latency and cost trade-offs, event time, windows, watermarks and late events.",
   "objectives": [
     "Compare batch and stream processing on latency, cost and complexity.",

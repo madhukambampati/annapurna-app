@@ -1,6 +1,14 @@
 {
   "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
   "title": "Git rebase, cherry-pick and revert",
+  "introduction": {
+    "question": "How do Git rebase, cherry-pick and revert differ?",
+    "meaning": "Git tracks saved edits. Rebase replays edits on a new starting version. Cherry-pick copies a chosen edit. Revert adds an edit that undoes an earlier one.",
+    "purpose": "You can reuse work without retyping it.",
+    "example": "A menu draft includes new dishes and a separate spelling fix. Cherry-pick brings just the spelling fix to today’s menu.",
+    "check": "A teammate corrected your map. How can you replay private route edits on that version?",
+    "answer": "Use rebase. The corrected map becomes your new starting point."
+  },
   "metaDescription": "How git rebase replays commits with new ids, when cherry-pick copies a single commit, how revert safely undoes one, and why force pushes need --force-with-lease.",
   "objectives": [
     "Explain what git rebase does to your commits and how its result differs from a merge.",

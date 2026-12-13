@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Rate limiting",
+  "introduction": {
+    "question": "What is rate limiting?",
+    "meaning": "Rate limiting sets how many requests a service accepts from someone in a period of time.",
+    "purpose": "You can keep a busy visitor from taking up everyone else’s turn.",
+    "example": "A photo site allows each person three uploads per minute. A fourth upload in that minute has to wait.",
+    "check": "A game allows five guesses per player each round. Jo has used all five. Can Ana still use hers?",
+    "answer": "Yes. The game counts guesses separately for each player."
+  },
   "metaDescription": "How rate limiters protect APIs: token bucket, fixed and sliding windows, 429 Too Many Requests with Retry-After, shared counters in Redis, and client backoff.",
   "objectives": [
     "Explain why APIs rate-limit and what to limit by (key, user, IP, route).",

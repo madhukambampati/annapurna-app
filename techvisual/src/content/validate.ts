@@ -1,5 +1,5 @@
 import { questionProblems } from '../platform/quiz/quiz';
-import { CONTENT_STATUSES, INTERVIEW_QUESTION_COUNT, MIN_QUIZ_QUESTIONS, type LessonContent } from './schema';
+import { CONTENT_STATUSES, INTERVIEW_QUESTION_COUNT, MIN_QUIZ_QUESTIONS, type LessonContent, type LessonIntroduction } from './schema';
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 
@@ -39,8 +39,27 @@ export function validateLessonContent(content: LessonContent, requiredKeys: stri
 const PLACEHOLDER = /\b(TODO|TBD|lorem ipsum|placeholder|FIXME|coming soon)\b/i;
 const list = (v: unknown, min: number): v is string[] => Array.isArray(v) && v.length >= min && v.every(nonEmpty);
 
+const introLimits = { question: 85, meaning: 211, purpose: 175, example: 240, check: 175, answer: 195 } satisfies Record<keyof LessonIntroduction, number>;
+
+function validateIntroduction(intro: LessonIntroduction): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const key of Object.keys(introLimits) as (keyof LessonIntroduction)[]) {
+    const value = intro?.[key];
+    if (!nonEmpty(value)) {
+      problems.push(`missing introduction.${key}`);
+      continue;
+    }
+    if (value.length > introLimits[key]) problems.push(`introduction.${key} exceeds ${introLimits[key]} characters`);
+    if (seen.has(value.trim())) problems.push(`introduction.${key} repeats an earlier field`);
+    if ((key === 'question' || key === 'check') && !value.trim().endsWith('?')) problems.push(`introduction.${key} needs a question`);
+    seen.add(value.trim());
+  }
+  return problems;
+}
+
 function validateFullStructure(c: LessonContent): string[] {
-  const p: string[] = [];
+  const p = validateIntroduction(c.introduction);
   if (!list(c.objectives, 3)) p.push('objectives needs at least 3 items');
   if (!list(c.problem?.paragraphs, 1)) p.push('problem needs paragraphs');
   if (!nonEmpty(c.config?.intro) || !Array.isArray(c.config?.examples) || c.config.examples.length < 1) p.push('config needs an intro and examples');

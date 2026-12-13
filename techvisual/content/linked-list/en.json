@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Linked lists",
+  "introduction": {
+    "question": "What is a linked list?",
+    "meaning": "A linked list is a chain of items. Each item points to the next, and the last marks the end.",
+    "purpose": "You can add a stop by changing two links.",
+    "example": "A bus route links the park to the station. Adding a school stop links the park to the school and the school to the station.",
+    "check": "A tour goes from museum to garden to lake. If the garden closes, what follows the museum?",
+    "answer": "The lake. Linking to it directly skips the closed garden."
+  },
   "metaDescription": "See how a linked list stores items as nodes joined by pointers, why inserting at the front is instant, why the order of pointer updates matters, and how a cycle traps a loop forever.",
   "analogy": {
     "paragraphs": [

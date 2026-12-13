@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Kubernetes Services and Ingress",
+  "introduction": {
+    "question": "How do Kubernetes Services and Ingress work together?",
+    "meaning": "Kubernetes manages running apps. A Service gives an app a stable address. Ingress rules direct incoming web requests to a Service based on the site name or page requested.",
+    "purpose": "You can offer several apps through one website.",
+    "example": "A college site sends timetables to its scheduling Service and grades to its results Service.",
+    "check": "A library app restarts at a different address. What address can other apps keep using?",
+    "answer": "The Service address. It stays the same when the running copy changes."
+  },
   "metaDescription": "Follow a request from the internet through a load balancer, an Ingress rule and a Service to a pod, and debug 404, 502 and 503 errors.",
   "objectives": [
     "Explain why pods need a Service and how selectors and endpoints work.",

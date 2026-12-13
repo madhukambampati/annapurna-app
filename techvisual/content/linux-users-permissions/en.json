@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Linux users, groups and permissions",
+  "introduction": {
+    "question": "What are Linux file permissions?",
+    "meaning": "Linux file permissions control who can read, change or run a file. A group can share permissions.",
+    "purpose": "You can share work while protecting it from accidental edits.",
+    "example": "A teacher gives the class permission to read a timetable. Students can see the times. Only the teacher can change them.",
+    "check": "A club member can read a poster but cannot save a correction. Which permission might be missing?",
+    "answer": "Write permission. This lets someone change the file’s contents."
+  },
   "metaDescription": "How Linux decides who may read, write or run a file: users, groups, the rwx bits for owner, group and others, chmod, chown, and what sudo really changes.",
   "objectives": [
     "Read the permission string in ls -l output and say what the owner, the group and everyone else may do.",

@@ -68,6 +68,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
       </div>
       {done === 0 && <div className="first-decision journey-box">
         <p className="eyebrow"><Icon name="play"/> Try the job · 30 seconds</p>
+        <p>Take a guess or skip ahead to Step 1. This question is just for practice and won’t affect your progress.</p>
         <AnswerCheck question={{ question: intro.situation, options: intro.choices, correct: intro.answer, reason: intro.why }} reveal />
       </div>}
       <div className="journey-layout">

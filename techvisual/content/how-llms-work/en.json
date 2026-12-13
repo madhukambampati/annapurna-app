@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "How an LLM writes a reply",
+  "introduction": {
+    "question": "How does a large language model write a reply?",
+    "meaning": "A large language model, or LLM, is a program trained to predict the next piece of text. It repeats this to build a reply.",
+    "purpose": "You can draft a message, then check the facts yourself.",
+    "example": "A model continues “Our shop opens at” with “nine” and then “each morning”. The shop actually opens at ten.",
+    "check": "A model gives a train time. Does a clear sentence prove the time is right?",
+    "answer": "No. Predicting likely words does not check the timetable."
+  },
   "metaDescription": "See how a large language model writes: text becomes tokens, the model scores every possible next token, and temperature decides how adventurous the pick is.",
   "analogy": {
     "paragraphs": [

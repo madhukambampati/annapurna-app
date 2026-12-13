@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "HTTP methods, status codes and headers",
+  "introduction": {
+    "question": "What do HTTP methods, status codes and headers tell me?",
+    "meaning": "HTTP sets the rules for web requests and replies. A method names the action, a status code reports the result and headers carry extra details.",
+    "purpose": "You can tell why a page failed to load.",
+    "example": "A browser asks for a menu using GET. The restaurant replies with status 404, meaning menu not found.",
+    "check": "Which part of a weather report reply might identify its format as a picture?",
+    "answer": "A header. It can describe the format of the reply."
+  },
   "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
   "objectives": [
     "Choose the right HTTP method and explain safe and idempotent methods.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "How do hash tables work?",
+  "introduction": {
+    "question": "What is a hash table?",
+    "meaning": "A hash table pairs labels with information. It turns each label into a number that tells the computer where to look.",
+    "purpose": "You can usually find what you need without reading every entry.",
+    "example": "A shop pairs product codes with prices. Looking up T4 finds the tea price of £3.",
+    "check": "A timetable pairs each flight number with a gate. For flight 52 at gate 8, which number is the lookup label?",
+    "answer": "52. The flight number tells the program where to find the gate."
+  },
   "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
   "analogy": {
     "paragraphs": [

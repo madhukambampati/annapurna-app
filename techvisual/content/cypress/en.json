@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-13"
   },
   "title": "Cypress queries and retryable assertions",
+  "introduction": {
+    "question": "What does Cypress do?",
+    "meaning": "Cypress tests websites. It can repeat a check until the expected result appears or time runs out.",
+    "purpose": "You can give a page time to update without repeating an action that changes it.",
+    "example": "A test sends one message. Cypress checks twice before the sent message appears. The friend receives one copy.",
+    "check": "A vote takes a moment to appear. Should the test vote again or check the result again?",
+    "answer": "Check the result again. Another vote could change the count."
+  },
   "metaDescription": "Compare a single read with a retrying Cypress check. Follow a delayed receipt, diagnose a timeout and keep a purchase from being repeated.",
   "objectives": [
     "Record a successful check with one click.",

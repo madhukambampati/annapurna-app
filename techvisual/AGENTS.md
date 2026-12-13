@@ -67,6 +67,12 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
   simple view and a technical view (D-019); diagrams must never overlap or draw
   arrows through boxes (`src/lessons/layout.test.ts`).
 - **Beginner-friendly explanations and technical accuracy are both mandatory.**
+  Explain the main idea in everyday language before the first example,
+  command, diagram, prediction or exercise. Apply this rule to topic pages,
+  roadmap steps, labs and lessons, including direct workshop links. For
+  lessons, write all six introduction fields in LESSON_SCHEMA.md. Keep the
+  definition and purpose visible without a click. The self-check is optional,
+  unscored and independent of completion. Test all entry routes and narration.
   Each step says what happens, who acts, why, what moves, what changes and what
   comes next.
 - **Interactives must teach something.** No decorative widgets; every control

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-13"
   },
   "title": "Apache Spark partitions and slow tasks",
+  "introduction": {
+    "question": "How does Apache Spark divide work?",
+    "meaning": "Apache Spark processes large amounts of information. It divides the information into groups called partitions so several tasks can run together.",
+    "purpose": "You can spot when one group delays the result.",
+    "example": "Two tasks count journeys at the same time. One takes 2 seconds and the other takes 6. The total needs both counts.",
+    "check": "Three tasks start together and take 3, 4 and 8 seconds. When are all three finished?",
+    "answer": "After 8 seconds. Everyone waits for the slowest task."
+  },
   "metaDescription": "Split a small dataset into tasks, measure the slowest partition and follow partial totals through a Spark aggregation.",
   "objectives": [
     "Run a one-slot scan.",

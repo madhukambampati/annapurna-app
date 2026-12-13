@@ -32,6 +32,22 @@ sets and comparisons. The lesson structure itself is defined in
 
 ## Lessons (detail)
 
+Start with the meaning and purpose of one idea. Assume the learner has
+never seen a line of code. Introduce a useful term before asking the learner
+to interpret a symbol, inspect a diagram or run anything. Give a concrete
+example with an observable result, then let the learner explain a second
+case and check the reasoning. Keep that answer hidden until requested.
+
+For example, define a variable as a name a program uses to remember a
+value. Show the name staying the same while the number of apples changes.
+Ask what happens when passengers board a bus. The first example should
+give the learner enough information to answer without looking anything up.
+
+Apply the same order to the topic summary, the Learn text on each career
+milestone and the introduction to each lab. Preserve prerequisites and
+clearly identify simplified or simulated behaviour. Allow new learners
+to try the existing eight workshop steps at their own pace.
+
 > Telugu is paused for now (owner decision, 2026-12-05). New lessons need only
 > `en.json`; `lessonContentSuite` checks Telugu parity whenever a `te.json` exists.
 

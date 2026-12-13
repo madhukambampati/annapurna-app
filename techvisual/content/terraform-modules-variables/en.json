@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Terraform modules and variables",
+  "introduction": {
+    "question": "How do Terraform modules use variables?",
+    "meaning": "Terraform sets up computing services from written instructions. A module is a reusable group of instructions. Variables are named settings you can supply each time.",
+    "purpose": "You can reuse one plan for several teams with different needs.",
+    "example": "Two classes use the same storage module. Changing the class name gives each class its own named storage space.",
+    "check": "Two clubs need identical websites except for their names. What could be a variable?",
+    "answer": "The site name changes while the setup stays the same."
+  },
   "metaDescription": "Reuse Terraform with modules: input variables with types and validation, outputs, locals, per-environment tfvars files, and pinned module versions that avoid surprise plans.",
   "objectives": [
     "Write a Terraform module with typed, validated variables and outputs.",

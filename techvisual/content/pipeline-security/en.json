@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Pipeline security",
+  "introduction": {
+    "question": "What does pipeline security protect?",
+    "meaning": "A pipeline is a series of automatic steps that prepare, test and publish software. Pipeline security protects it by limiting each step’s permissions.",
+    "purpose": "You can keep a test from accidentally changing a live website.",
+    "example": "A spellchecker reads draft articles. Only the publishing step can change the news site, so a faulty spellchecker leaves published stories untouched.",
+    "check": "A tool counts photos in a gallery. Should it have permission to delete them?",
+    "answer": "No. Counting only needs permission to see the list of photos."
+  },
   "metaDescription": "Secure CI/CD pipelines: keep secrets out of logs, use short-lived OIDC credentials, least-privilege tokens, safe handling of fork pull requests, pinned actions and security gates.",
   "objectives": [
     "Explain why CI/CD pipelines are high-value targets.",

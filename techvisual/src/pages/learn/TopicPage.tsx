@@ -52,11 +52,11 @@ function TopicView({ id }: { id: string }) {
   });
   return (
     <>
-      <PageHeader title={topic.name} intro={<p>{topicQuestions[id]}</p>} crumbs={crumbs} />
+      <PageHeader title={topic.name} intro={<p>{topic.summary}</p>} crumbs={crumbs} />
       {start && first && (
         <section aria-labelledby="topic-start-heading" className="next-step" data-testid="topic-start">
           <h2 id="topic-start-heading">{target ? 'Start here' : 'Topic lessons complete'}</h2>
-          <p>{topic.summary}</p>
+          <p>{topicQuestions[id]}</p>
           <p>{start.instruction}</p>
           {target && target !== first && <p>
             <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>{target.topic !== id ? 'Learn the foundation' : 'Continue'} · {target.title} →</Link>

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Caching and CDNs",
+  "introduction": {
+    "question": "How do caching and a CDN help a page load faster?",
+    "meaning": "Caching saves a copy for later use. A content delivery network (CDN) can keep copies on computers near visitors.",
+    "purpose": "You can avoid a long trip across the internet for every download.",
+    "example": "A college in Delhi publishes a map. Students in Toronto get the map from a nearby copy.",
+    "check": "A café changes its online menu. Why might customers still see yesterday’s prices?",
+    "answer": "A saved copy may still show the old menu until it updates."
+  },
   "metaDescription": "How caches and CDNs cut latency and database load: hit ratio, TTLs, cache-aside, invalidation, Cache-Control headers and how to prevent a cache stampede.",
   "objectives": [
     "Explain cache hits, misses, hit ratio and TTL.",

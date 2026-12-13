@@ -9,6 +9,11 @@ import type { LessonContent } from './schema';
 const lesson = (over: Partial<LessonContent> = {}): LessonContent => ({
   _meta: { language: 'te', status: 'machine-drafted, needs owner review', lastReviewed: '2026-12-04' },
   title: 'T',
+  introduction: {
+    question: 'What is a queue?', meaning: 'A queue is a line with a front and a back.',
+    purpose: 'It keeps requests in order.', example: 'The first person in line gets the first ticket.',
+    check: 'Mia joins before Ben. Who goes first?', answer: 'Mia, because she arrived first.',
+  },
   metaDescription: 'D',
   analogy: { paragraphs: ['a'] },
   explanation: { paragraphs: ['e'] },
@@ -31,6 +36,16 @@ const lesson = (over: Partial<LessonContent> = {}): LessonContent => ({
 });
 
 describe('validateLessonContent', () => {
+  it('requires short, distinct introductions and a question with an answer in English', () => {
+    const sample = lesson({ _meta: { language: 'en', status: 'draft', lastReviewed: '2026-12-13' } });
+    const bad = { ...sample.introduction, meaning: '', purpose: 'x'.repeat(176), check: 'Guess', answer: sample.introduction.example };
+    const problems = validateLessonContent({ ...sample, introduction: bad });
+    expect(problems).toEqual(expect.arrayContaining([
+      'missing introduction.meaning', 'introduction.purpose exceeds 175 characters',
+      'introduction.check needs a question', 'introduction.answer repeats an earlier field',
+    ]));
+  });
+
   it('accepts complete content', () => {
     expect(validateLessonContent(lesson(), ['k'])).toEqual([]);
   });

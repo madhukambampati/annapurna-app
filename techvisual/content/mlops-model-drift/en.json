@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "MLOps: deploying models and catching drift",
+  "introduction": {
+    "question": "What are MLOps and model drift?",
+    "meaning": "A model makes predictions from patterns it learned. MLOps is the work of releasing and maintaining models. Drift means the information or patterns change.",
+    "purpose": "You can spot when predictions become less useful.",
+    "example": "A bakery predicts demand from old sales. A new school opens nearby and the bakery starts running out of rolls every weekday.",
+    "check": "After a new road opens, how could you check a travel time model?",
+    "answer": "Compare new estimates with actual journeys. Older results describe the previous roads."
+  },
   "metaDescription": "Learn MLOps: reproducible training pipelines, experiment tracking, model registries, CI/CD and canary deployment for models, and monitoring for data drift, concept drift and accuracy decay.",
   "objectives": [
     "Version data, code and models so training is reproducible.",

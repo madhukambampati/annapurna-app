@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Multi-stage builds and image size",
+  "introduction": {
+    "question": "How can a multi-stage Docker build make an app smaller?",
+    "meaning": "A Docker build packages an app. A multi-stage build prepares it in steps and can leave out tools that only helped create it.",
+    "purpose": "You can keep downloads small and still deliver a working app.",
+    "example": "A website builder creates 40 pages. The final package contains the pages and a program to serve them. The builder stays behind.",
+    "check": "Can a game omit the sound player it needs during play?",
+    "answer": "No. The game still needs it to play sounds."
+  },
   "metaDescription": "Use multi-stage Docker builds to ship only build output: pick slim or distroless bases, add a .dockerignore, cache dependency layers, and cut pull time and CVEs.",
   "objectives": [
     "Write a multi-stage Dockerfile that separates build and runtime.",

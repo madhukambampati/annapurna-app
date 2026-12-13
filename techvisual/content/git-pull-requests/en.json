@@ -1,6 +1,14 @@
 {
   "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
   "title": "Pull request workflows",
+  "introduction": {
+    "question": "What is a pull request?",
+    "meaning": "A pull request proposes changes to a shared project. It shows the edits and gives teammates a place to discuss them.",
+    "purpose": "You can catch mistakes before your changes reach everyone.",
+    "example": "A club proposes a new sign-up form. A reviewer spots a missing date. The author adds it before the team accepts the form.",
+    "check": "A new page passes every automatic check. Does that mean a teammate approved it?",
+    "answer": "No. Tests check programmed rules. Only the reviewer can confirm their approval."
+  },
   "metaDescription": "How a change goes from a branch to main through a pull request: CI checks, code review, branch protection, merge strategies, and why small pull requests get better reviews.",
   "objectives": [
     "Describe the pull request flow: branch, push, open, CI, review, update, approve, merge.",

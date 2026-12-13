@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Terraform plan and apply",
+  "introduction": {
+    "question": "What is the difference between Terraform plan and apply?",
+    "meaning": "Terraform sets up computers and networks from a written description. Plan previews the changes. Apply carries them out.",
+    "purpose": "You can spot an expensive mistake before it costs you money.",
+    "example": "A school wants one extra computer for an exam. A typing mistake puts ten on the plan. The school corrects the number before applying.",
+    "check": "A plan shows two new computers. Nobody runs apply. How many has Terraform added?",
+    "answer": "None. A preview leaves the existing computers unchanged."
+  },
   "metaDescription": "See how Terraform compares your code with its state and the real cloud, prints a plan of creates, updates and destroys, and applies it safely.",
   "objectives": [
     "Explain the init, plan and apply workflow and what each step reads and writes.",

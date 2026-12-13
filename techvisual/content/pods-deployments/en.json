@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-07"
   },
   "title": "Pods, Deployments and ReplicaSets",
+  "introduction": {
+    "question": "What is a pod in Kubernetes?",
+    "meaning": "Kubernetes manages apps across computers. A pod is one or more packaged programs that Kubernetes runs together on the same computer.",
+    "purpose": "You can set the number of copies to keep running in a plan called a Deployment.",
+    "example": "A music app needs two copies. One pod disappears. Kubernetes spots the gap and starts a replacement.",
+    "check": "A library wants four copies of its search app. Two remain. How many replacements does it need?",
+    "answer": "Two. Two existing copies plus two replacements make four."
+  },
   "metaDescription": "Start Kubernetes here: what a pod is, why you almost never create one by hand, and how a Deployment and its ReplicaSet keep the right number running.",
   "objectives": [
     "Explain what a pod is and how it relates to a container.",

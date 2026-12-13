@@ -273,6 +273,24 @@ The 17 technology pages use the shared lesson sequence to order their cards
 and display introductory links. Coverage tests require every published lesson
 to appear and every first-lesson prerequisite to be linked.
 
+## Beginner lesson entry
+
+`StandardLesson` renders one `LessonIntro` before the lesson guide or
+workshop. Each route reads its own validated JSON chunk. The initial
+history entry distinguishes a direct workshop visit from an in-page
+start action. Direct visits show the introduction. Starting a workshop
+from the lesson focuses the first step. Other fragment links retain
+their specific destinations. Introductory examples and the answer
+disclosure use only component or browser state. None writes progress.
+
+The static fallback and the English Learning Help prompt reuse this
+content. The Help route uses a small generated question index to match a
+published English heading to its lesson. Only the matching lesson is
+loaded for the answer. If a question is more specific, such as a question
+about Terraform variables, normal study note and catalogue matching apply.
+The local narrator speaks the introduction only on request and leaves
+the answer for the learner to reveal.
+
 ## Guided study
 
 The catalogue stays the source of resource IDs. `src/data/journey.ts` expands

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Concurrency and threads",
+  "introduction": {
+    "question": "How do threads support concurrency?",
+    "meaning": "Concurrency means several tasks progress over the same period. Threads are separate sequences of instructions inside one program. They can share information.",
+    "purpose": "You can spot where tasks might interfere.",
+    "example": "Two booking threads both see seat 8 as free. Each promises it to a different buyer. Taking turns checking and reserving prevents that mistake.",
+    "check": "Music plays while lyrics load. Must both threads run at exactly the same instant?",
+    "answer": "No. They can take turns and still progress during the same song."
+  },
   "metaDescription": "How threads share memory, why counter += 1 loses updates without a lock, how locks and thread-safe structures fix races, and when threads, processes or async actually speed work up.",
   "objectives": [
     "Explain how threads in one process share memory and why that causes race conditions.",

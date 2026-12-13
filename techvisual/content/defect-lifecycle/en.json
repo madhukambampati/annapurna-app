@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Defect lifecycle and bug reports",
+  "introduction": {
+    "question": "What is the defect lifecycle?",
+    "meaning": "A defect is a software fault. Its lifecycle covers how a team reports, investigates and resolves it.",
+    "purpose": "You can show what went wrong and check the repair.",
+    "example": "A calendar saves Friday events on Thursday. A tester records the steps. After a repair, repeating them saves the event on Friday.",
+    "check": "An alarm rang at seven. What information would reveal a defect?",
+    "answer": "The requested time. If the alarm was set for eight that morning, it rang early."
+  },
   "metaDescription": "How a bug moves from New to Closed, what a bug report needs so developers can reproduce it first time, and how severity differs from priority.",
   "objectives": [
     "Write a bug report that a developer can reproduce without asking questions.",

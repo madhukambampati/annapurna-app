@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Terraform state and locking",
+  "introduction": {
+    "question": "What does Terraform state remember, and why lock it?",
+    "meaning": "Terraform sets up computers from written instructions. State links those instructions to actual computers. A lock lets one update change that record at a time.",
+    "purpose": "You can update the right machine without overwriting someone else’s work.",
+    "example": "A school’s plan names two computers, East and West. State links East to machine 87. Only 87 gets East’s storage upgrade.",
+    "check": "Does locking shared state also lock a separate laptop copy?",
+    "answer": "No. A lock protects one record. Everyone must share it."
+  },
   "metaDescription": "See why Terraform keeps state, what remote backends and state locking prevent, and how drift, state rm and committed state files cause incidents.",
   "objectives": [
     "Explain what the Terraform state file records and why plans depend on it.",

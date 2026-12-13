@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Asynchronous programming",
+  "introduction": {
+    "question": "What is asynchronous programming?",
+    "meaning": "Asynchronous programming lets a program make progress on one task while it waits for another to finish.",
+    "purpose": "You can keep an app responsive while it waits for a reply.",
+    "example": "A chat app starts uploading a photo. While the photo travels, the app still accepts typing. A second message is ready when the upload finishes.",
+    "check": "Drawing a map pin requires an address. Can the app draw it while awaiting that address?",
+    "answer": "No. That step depends on the answer. Only independent tasks can proceed."
+  },
   "metaDescription": "How async and await let one thread overlap many network waits on an event loop, why awaiting calls one by one is slow, and how a blocking call or a missing await breaks everything.",
   "objectives": [
     "Explain how an event loop runs many tasks on one thread by switching at each await.",

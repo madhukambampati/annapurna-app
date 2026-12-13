@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Retries, idempotency and circuit breakers",
+  "introduction": {
+    "question": "How can an app retry a request safely?",
+    "meaning": "A retry repeats a request. Idempotency means repeating it has the same effect as doing it once. A circuit breaker pauses requests after repeated failures.",
+    "purpose": "You can recover from a missed reply without making the same change twice.",
+    "example": "A reminder app sets an alarm to seven twice. Both attempts leave one alarm set for seven.",
+    "check": "A game adds five points on every attempt. Is that action idempotent?",
+    "answer": "No. Two attempts add ten points, changing the result."
+  },
   "metaDescription": "Retry a payment API safely: backoff, idempotency keys against double charges, timeouts, and circuit breakers that stop one slow service taking everything down.",
   "objectives": [
     "Decide when a failed call is safe to retry.",

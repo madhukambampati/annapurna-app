@@ -2,10 +2,18 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Kafka consumer lag",
-  "metaDescription": "Kafka consumer lag is the gap between the newest record and a consumer's committed offset. Learn to read it per partition, convert it to time, alert on it and scale with it.",
+  "introduction": {
+    "question": "What does Kafka consumer lag tell me?",
+    "meaning": "Kafka stores messages in lists. A program called a consumer reads them. Lag measures how far its saved position trails the end of a list.",
+    "purpose": "You can tell when updates are falling behind.",
+    "example": "A scoreboard is two scores behind. Four more arrive while the display is frozen. The gap grows to six.",
+    "check": "A parcel tracker is five updates behind. It records three and none arrive. What is its lag?",
+    "answer": "Two positions. The tracker has caught up by three."
+  },
+  "metaDescription": "Kafka consumer lag measures the gap between a partition’s end offset and a group’s committed offset. Learn how to spot growing delays and alert on them.",
   "objectives": [
     "Define consumer lag from log-end and committed offsets.",
     "Distinguish offset lag from time lag and explain which matters to users.",
@@ -26,8 +34,8 @@
   },
   "explanation": {
     "paragraphs": [
-      "For each partition, lag is the log-end offset (the newest record) minus the consumer group's committed offset (how far it has processed). Group lag is the sum across partitions. Lag above zero is normal for a moment; steadily growing lag means consumers are slower than producers.",
-      "Offset lag counts records; time lag estimates how old the oldest unprocessed record is, which is what users notice. A lag of 50,000 records can be one second for a fast consumer or an hour for a slow one. Tools such as Burrow, kafka-lag-exporter or managed Kafka metrics can report both.",
+      "The end offset points to the position just after the last record. The committed offset tells a consumer group where to resume reading. For each partition, subtract the committed offset from the end offset to find the group’s lag. Add those gaps to find total group lag.",
+      "Suppose the latest record has offset 99 and the group would resume at 98. The end offset is 100, so lag is two positions. This gap estimates unfinished work. Some offsets can be missing, and a group can save progress before or after it finishes the work. To measure delay, check the age of waiting records or estimate how long a new record will wait at the current processing rate.",
       "Look per partition. A single hot partition (a busy key), a stuck consumer (a poison message, a deadlock) or a consumer that left the group shows up as one partition with growing lag while others are fine. Alerting on group averages hides these cases.",
       "Common causes of lag: traffic spikes, slow downstream systems, too few partitions or consumers, frequent rebalances, and expensive processing. Fixes include scaling consumers up to the partition count (KEDA can autoscale on lag), batching and async I/O, fixing poison messages, better keys for hot partitions and adding partitions for future growth.",
       "Alert on time lag above a service objective (for example \"emails sent within 5 minutes\") and on lag that has grown steadily for a period, per partition, rather than on any non-zero value."
@@ -45,7 +53,7 @@
       {
         "title": "Lag per partition",
         "language": "bash",
-        "explanation": "CURRENT-OFFSET is committed, LOG-END-OFFSET is newest, LAG is the difference, for each partition.",
+        "explanation": "CURRENT-OFFSET is the group’s saved position for resuming. LOG-END-OFFSET is the position after the last record. In partition 0, subtracting 88,120 from 88,130 gives a lag of 10 positions.",
         "code": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group email\n# GROUP  TOPIC   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG\n# email  orders  0          88120           88130           10\n# email  orders  3          1150000         1870000         720000"
       },
       {
@@ -109,11 +117,11 @@
   "interview": [
     {
       "question": "What is consumer lag?",
-      "answer": "For each partition, the log-end offset minus the group's committed offset: how many records the group has not yet processed."
+      "answer": "For each partition, subtract the offset where the group would resume from the end offset. The result is a distance in positions. It can differ from the number of unfinished records."
     },
     {
       "question": "Offset lag versus time lag?",
-      "answer": "Offset lag counts records behind; time lag estimates how old the oldest unprocessed record is. Time lag reflects user impact."
+      "answer": "Offset lag measures the gap between two positions. Time lag measures a delay, such as how long the oldest waiting record has waited. The same offset gap can mean very different delays."
     },
     {
       "question": "Why monitor lag per partition?",
@@ -141,7 +149,7 @@
       "correct": [
         0
       ],
-      "explanation": "Lag is end minus committed."
+      "explanation": "The end offset is 1,000. Subtract the saved position of 900 to get a gap of 100 positions."
     },
     {
       "id": "kl-time",
@@ -228,12 +236,20 @@
     {
       "simplified": "Each consumer handles exactly 1,500 events a second on any partition.",
       "reality": "Consumers can own several partitions and per-record cost varies."
+    },
+    {
+      "simplified": "Each offset in the gap represents one waiting record.",
+      "reality": "Removed records can leave gaps. A committed offset is a saved position, so it can lag behind completed work or run ahead of it."
     }
   ],
   "references": [
     {
       "title": "Apache Kafka: Monitoring",
       "url": "https://kafka.apache.org/documentation/#monitoring"
+    },
+    {
+      "title": "Apache Kafka consumer API and offset positions",
+      "url": "https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"
     },
     {
       "title": "KEDA: Apache Kafka scaler",
@@ -271,15 +287,15 @@
     "node.cons": "Consumer",
     "note.cons": "committed 1,150,000",
     "step.ends": "Producers append to partition 3; its log-end offset is now 1,204,000.",
-    "why.ends": "The end offset is the newest record.",
+    "why.ends": "The newest record here has offset 1,203,999. The end offset is one position beyond it.",
     "n.ends.part": "end 1,204,000",
     "p.ends.0": "append",
-    "step.committed": "The consumer's committed offset is 1,150,000: it has processed everything before that.",
-    "why.committed": "Committed offset marks progress.",
+    "step.committed": "The group has committed offset 1,150,000. If it restarts, it will resume reading from that position.",
+    "why.committed": "A saved position tells the group where to resume. It cannot prove that every earlier task succeeded.",
     "n.committed.cons": "committed 1,150,000",
     "p.committed.0": "fetch",
-    "step.lag": "Lag is the difference: 54,000 records. At 900 records a second, that is a minute of delay.",
-    "why.lag": "Offset lag says how many; time lag says how late, which is what users feel.",
+    "step.lag": "The gap is 54,000 positions. Here each position holds one waiting record. At 900 records per second, a new arrival waits about 60 seconds.",
+    "why.lag": "Offset lag measures the gap. The time estimate depends on how quickly the consumer processes records.",
     "n.lag.mon": "lag 54,000 (60 s)",
     "step.alert": "The monitor alerts when time lag on any partition passes 5 minutes, and an autoscaler adds consumers when lag keeps rising.",
     "why.alert": "Alert per partition and on trend, not on a group average.",

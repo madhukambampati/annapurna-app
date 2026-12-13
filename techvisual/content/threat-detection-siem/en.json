@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Threat detection with logs and a SIEM",
+  "introduction": {
+    "question": "How does a SIEM help a security team?",
+    "meaning": "A log is a record of events. A SIEM is a tool that brings logs together and flags unusual activity.",
+    "purpose": "You can compare events across computers to decide which alerts need attention.",
+    "example": "An alert flags a late sign-in. The staff rota shows that the employee was working a night shift, a possible explanation.",
+    "check": "An alert shows a sign-in from a new city. What could explain it?",
+    "answer": "The person may be travelling. The team needs more evidence before deciding what happened."
+  },
   "metaDescription": "Collect identity, cloud and endpoint logs into a SIEM, write behaviour-based detection rules mapped to MITRE ATT&CK, tune false positives and triage alerts with enrichment and runbooks.",
   "objectives": [
     "Name the log sources most useful for detecting attacks.",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Machine learning: training, validation and overfitting",
+  "introduction": {
+    "question": "What is machine learning?",
+    "meaning": "Machine learning is a way of teaching a computer to find patterns in examples and use them to make predictions.",
+    "purpose": "Testing on fresh examples helps you see whether the patterns work in new situations.",
+    "example": "A program studies photos of ripe and unripe bananas. It then correctly identifies eight out of ten new photos.",
+    "check": "A program has studied 100 handwritten numbers. Which numbers would best test what it learned?",
+    "answer": "Numbers written by new people. They show whether the program can handle unfamiliar handwriting."
+  },
   "metaDescription": "Learn supervised machine learning basics: features and labels, training, validation and test splits, underfitting and overfitting, data leakage, and how to measure a model honestly.",
   "objectives": [
     "Explain supervised learning with features and labels.",

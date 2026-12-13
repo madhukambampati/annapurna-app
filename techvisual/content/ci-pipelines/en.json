@@ -2,9 +2,17 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Continuous integration pipelines",
+  "introduction": {
+    "question": "What is a continuous integration pipeline?",
+    "meaning": "Continuous integration means combining small changes to a shared program frequently. A pipeline is a sequence of automated steps that can check those changes.",
+    "purpose": "You can catch mistakes while you still remember what you changed.",
+    "example": "An automatic check finds that two £4 items cost only £4 after a change. The team fixes the total before release.",
+    "check": "A new timetable hides Sunday trains. What could a pipeline check?",
+    "answer": "It could search for a known Sunday train and check that it appears."
+  },
   "metaDescription": "Follow a pull request through a CI pipeline: cache, lint, parallel tests and a build artifact. Speed it up, then see what makes CI untrustworthy.",
   "objectives": [
     "Describe the stages of a CI pipeline and what each one proves.",
@@ -15,7 +23,7 @@
   "problem": {
     "paragraphs": [
       "Ten developers merge changes into the same codebase every day. Without automation, nobody knows whether the combined code still builds and passes its tests until someone tries to release it, and then the problems of a whole week arrive at once.",
-      "Continuous integration runs the same checks on every push and pull request, on a clean machine, and blocks merging until they pass. Problems are found minutes after they are introduced, by the person who introduced them."
+      "Continuous integration helps teams combine small changes frequently and check the result automatically. Teams choose which events start checks and whether passing those checks is required before merging."
     ]
   },
   "analogy": {
@@ -26,13 +34,13 @@
   },
   "explanation": {
     "paragraphs": [
-      "A CI service (GitHub Actions, GitLab CI, Jenkins, CircleCI and others) listens for events such as a push or a pull request. It starts a fresh runner, checks out the commit, installs dependencies and runs the steps in the workflow file stored in the repository.",
+      "A continuous integration (CI) service runs a series of jobs called a pipeline. The workflow sets the triggers, such as opening a pull request or pushing changes to a chosen branch. A runner is the machine or process that executes a job. A hosted runner may start fresh, while a self-hosted one may retain files from earlier jobs. This example uses a clean environment, checks out the chosen version of the code and installs its required libraries.",
       "Typical stages are formatting and linting, unit tests, a build, integration tests and end-to-end tests. Their results are reported back to the pull request as status checks. Branch protection makes those checks required, so a red pull request cannot be merged.",
       "Speed matters because developers wait for it. Cache dependencies between runs, run independent jobs in parallel, put fast checks first so simple mistakes fail in a minute, and split slow suites across machines. Some teams run the slowest suites only on the main branch or nightly, accepting that a few bugs are found after merge.",
       "A pipeline is only useful if it is trusted. Lockfiles pin exact dependency versions so the build does not change overnight. Secrets come from the CI service's secret store, never from the repository, and secret scanning catches keys committed by mistake. The successful build produces a versioned artifact, such as a container image, that later stages deploy unchanged."
     ],
     "points": [
-      "Every push and pull request runs the same checks on a clean runner.",
+      "Choose which events run each check. Start from a known environment so leftover files cannot change the result.",
       "Required checks plus branch protection keep main green.",
       "Cache, parallelise and fail fast to keep feedback within minutes.",
       "Pin dependencies, keep secrets out of Git, and build an artifact once."
@@ -51,7 +59,7 @@
         "title": ".github/workflows/ci.yml",
         "language": "yaml",
         "code": "name: ci\non:\n  pull_request:\n  push:\n    branches: [main]\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }   # dependency cache\n      - run: npm ci                                # exact versions from the lockfile\n      - run: npm run lint                          # fast checks first\n      - run: npm run typecheck\n  test:\n    needs: checks\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: { suite: [unit, integration, e2e] }  # three jobs in parallel\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }\n      - run: npm ci\n      - run: npm run test:${{ matrix.suite }}",
-        "explanation": "Lint and type checks run first and stop the pipeline in a minute or two on a simple mistake. The three test suites then run as parallel jobs. npm ci installs exactly what the lockfile says."
+        "explanation": "Here GitHub Actions runs checks on pull requests and pushes to main. The hosted runner starts each job in a fresh environment. After lint and type checks pass, three test jobs can run in parallel. npm ci installs versions from the lockfile."
       },
       {
         "title": "Building the artifact once",
@@ -112,7 +120,7 @@
   "interview": [
     {
       "question": "What is continuous integration?",
-      "answer": "Merging work into a shared branch frequently, with every change automatically built and tested on a clean machine, so integration problems are found within minutes and main stays releasable."
+      "answer": "Developers combine small changes frequently. Automated builds and tests give rapid feedback when the combined code breaks. Teams configure when checks run and how each job gets a controlled environment."
     },
     {
       "question": "How do you make a slow pipeline faster?",
@@ -134,17 +142,17 @@
   "quiz": [
     {
       "id": "ci-what",
-      "prompt": "What does a CI pipeline run on?",
+      "prompt": "Which setup best protects a CI job from files left behind by a previous run?",
       "options": [
         "The developer's laptop, using the tools they already have installed",
-        "A clean runner for every push or pull request",
+        "A clean runner or isolated, freshly prepared workspace for each job",
         "Production servers, so tests see the real environment",
         "Only on release day"
       ],
       "correct": [
         1
       ],
-      "explanation": "A fresh environment makes results repeatable and independent of any one machine."
+      "explanation": "A fresh workspace rules out leftover project files. Reused runners can retain state, so teams must choose isolation and cleanup deliberately. Workflow settings decide when jobs run."
     },
     {
       "id": "ci-protect",
@@ -219,7 +227,7 @@
     ]
   },
   "summary": [
-    "CI runs the same checks on every change on a clean runner.",
+    "CI checks combined changes automatically. Workflows choose the triggers, and a clean workspace helps keep checks repeatable.",
     "Required checks and branch protection keep main releasable.",
     "Caching, parallel jobs and fail-fast ordering keep feedback fast.",
     "Lockfiles, a secret store and one promoted artifact keep CI trustworthy."
@@ -250,6 +258,14 @@
     {
       "title": "GitLab CI/CD documentation",
       "url": "https://docs.gitlab.com/ee/ci/"
+    },
+    {
+      "title": "GitHub documentation: Events that trigger workflows",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+    },
+    {
+      "title": "GitHub documentation: Self-hosted runners",
+      "url": "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners"
     }
   ],
   "strings": {
@@ -277,7 +293,7 @@
     "packet.green": "✓ passed",
     "packet.image": "image",
     "step.push": "A developer pushes a branch and opens pull request #42.",
-    "step.trigger": "The pull request event starts the workflow on a fresh CI runner, which checks out the exact commit.",
+    "step.trigger": "This workflow starts when a pull request opens. A fresh runner checks out the exact version of the code to test.",
     "step.cache": "Dependencies are restored from the cache, keyed by the lockfile, instead of downloading everything again.",
     "step.lint": "Fast checks run first: formatting, lint and types finish in about a minute.",
     "step.test": "Unit, integration and end-to-end suites run as three parallel jobs.",
@@ -315,9 +331,9 @@
     "break.event.redMerge": "Without required checks, a developer merges while tests are still red.",
     "model.events": "What happens",
     "model.noEvents": "Nothing happened yet.",
-    "why.push": "Every change, from anyone, gets the same checks.",
-    "why.trigger": "A fresh runner and the exact commit make results repeatable.",
-    "why.cache": "Caching dependencies saves minutes on every run.",
+    "why.push": "This team runs the same basic checks on each proposed change.",
+    "why.trigger": "A clean workspace keeps files from previous runs out of this job.",
+    "why.cache": "Reusing saved downloads can shorten setup when the cache matches.",
     "why.lint": "Quick checks first give feedback in about a minute.",
     "why.test": "Running suites in parallel keeps the whole pipeline fast.",
     "why.fail": "Blocking the merge keeps broken code out of main.",

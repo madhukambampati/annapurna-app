@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-13"
   },
   "title": "Selenium WebDriver and explicit waits",
+  "introduction": {
+    "question": "What is an explicit wait in Selenium?",
+    "meaning": "Selenium lets a test operate a browser. An explicit wait checks repeatedly for a condition until it is met or time runs out.",
+    "purpose": "You can check that a page is ready even when it loads slowly.",
+    "example": "A photo editor shows Save while loading. The test waits until Save is available and clicks once.",
+    "check": "Street names appear after a map opens. What must a test wait for to read one?",
+    "answer": "The street label must be visible. The map itself may appear earlier."
+  },
   "metaDescription": "Follow one checkout through a browser. Choose a reliable locator, wait for a usable Pay button and check that a receipt actually appears.",
   "objectives": [
     "Compare a disabled button with a clickable one.",

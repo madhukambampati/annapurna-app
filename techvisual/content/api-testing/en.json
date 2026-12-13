@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "How does API testing work?",
+  "introduction": {
+    "question": "What is API testing?",
+    "meaning": "An API lets one program ask another for information or an action. API testing checks the reply and what actually happened.",
+    "purpose": "You can test a feature before its buttons are ready.",
+    "example": "A cinema app asks for two seats. The reply confirms two, yet only one is reserved. The test catches the mistake.",
+    "check": "A library app renews a book for seven days. What should a test check beyond the success message?",
+    "answer": "The due date. It should move seven days later."
+  },
   "metaDescription": "Learn API testing visually: arrange, act and assert, which assertions catch which bugs, and how a failing test suite blocks a bad deploy until it is fixed.",
   "analogy": {
     "paragraphs": [

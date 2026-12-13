@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-12"
   },
   "title": "Routing, switching and VLANs",
+  "introduction": {
+    "question": "How do switching and routing move information?",
+    "meaning": "A network is a group of connected devices. Switching moves information within a local network. Routing moves it between networks.",
+    "purpose": "You can separate devices into groups and decide which groups may communicate.",
+    "example": "A school uses shared equipment to create two separate local networks, called VLANs. Only the teachers’ network can reach the staff printer.",
+    "check": "Two shops use different networks. What connects them for a stock check?",
+    "answer": "Routing. The request has to cross from one network to another."
+  },
   "metaDescription": "Learn how switches forward frames with MAC tables, how VLANs and trunks separate traffic, how routers choose paths with routing tables and longest-prefix match, and where OSPF and BGP fit.",
   "objectives": [
     "Explain the difference between switching (layer 2) and routing (layer 3).",

@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "RBAC and network policies",
+  "introduction": {
+    "question": "How do RBAC and network policies differ in Kubernetes?",
+    "meaning": "Kubernetes manages running apps. Role-based access control (RBAC) decides which management actions a person or program may take. Network policies control which apps can communicate.",
+    "purpose": "You can choose the rule that fits the problem.",
+    "example": "A school lets support staff check whether a learning app is running. Their role gives them no permission to stop it.",
+    "check": "Which rule could block a games app from connecting to a payroll app?",
+    "answer": "A network policy, because the issue is a connection between apps."
+  },
   "metaDescription": "Least privilege in Kubernetes: Roles, ClusterRoles, bindings and service accounts for API access, and default-deny NetworkPolicies that control which pods can talk.",
   "objectives": [
     "Explain how Kubernetes authenticates and authorises API requests with RBAC.",

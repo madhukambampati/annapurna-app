@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "The AI agent loop",
+  "introduction": {
+    "question": "What is an AI agent loop?",
+    "meaning": "An AI agent is a program that works towards a goal. It repeats a loop of choosing an action, using a tool and checking the result.",
+    "purpose": "You can give it tasks where each step depends on the last.",
+    "example": "An assistant checks study rooms. The first is full, so it checks another and reports a free room.",
+    "check": "An assistant needs two available books. Its first search finds one. Has it finished?",
+    "answer": "No. It needs another book or must explain why it cannot finish."
+  },
   "metaDescription": "See how an AI agent works: the model plans, calls a tool, reads the result and repeats until the goal is met. Then watch a failing tool and a prompt injection break it.",
   "analogy": {
     "paragraphs": [

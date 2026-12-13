@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-06"
   },
   "title": "Stacks and queues",
+  "introduction": {
+    "question": "How do a stack and a queue differ?",
+    "meaning": "A stack gives you the most recently added item first. A queue gives you the item that has waited longest.",
+    "purpose": "You can choose the order that suits the job.",
+    "example": "A red book goes onto a pile, then a blue one. Taking the top book gives you blue first. That pile works like a stack.",
+    "check": "Asha calls before Ravi. A help desk puts both calls in a queue. Who gets help first?",
+    "answer": "Asha. Her call entered the queue first."
+  },
   "metaDescription": "See stacks and queues side by side: last in, first out versus first in, first out, the call stack behind every function call, and how missing a base case causes a stack overflow.",
   "analogy": {
     "paragraphs": [

@@ -64,7 +64,7 @@ function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activi
   );
 }
 
-export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgress: (event: Evidence) => void }) {
+export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; meaning: string; onProgress: (event: Evidence) => void }) {
   const progress = useProgress();
   const activity = ACTIVITIES[lessonId];
   const code = CODE_GUIDES[lessonId];
@@ -105,7 +105,7 @@ export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgres
       <div className="workshop__instruction">
         <h3 tabIndex={-1} ref={ref}>{stage} <span>· {index + 1} of {STAGES.length}</span></h3>
         {index !== 1 && index !== 7 && <p>{instruction}</p>}
-        <WorkshopSpeech caption={instruction} />
+        <WorkshopSpeech caption={index === 0 ? meaning + ' ' + instruction : instruction} />
       </div>
       {index === 1 && <AnswerCheck question={guide.predict} onSolved={() => mark()} />}
       {index === 7 && <AnswerCheck question={guide.validate} onSolved={() => {
@@ -115,7 +115,7 @@ export function Workshop({ lessonId, onProgress }: { lessonId: string; onProgres
       <div hidden={!showLab}>
         {code ? <CodeWorkspace guide={code} stage={stage} onEvidence={mark} /> : activity && <TechnologyWorkspace activity={activity} stage={stage} onEvidence={mark} />}
       </div>
-      <details className="workshop-terms"><summary>Words used in this activity</summary><dl>{guide.terms.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl></details>
+      <details className="workshop-terms" open={index === 0}><summary>Words used in this activity</summary><dl>{guide.terms.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl></details>
       <div className="workshop-actions">
         {index > 0 && <button className="btn" type="button" onClick={() => go(index - 1)}>Previous</button>}
         {index < STAGES.length - 1 && (

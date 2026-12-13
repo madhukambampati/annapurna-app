@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Architecture trade-offs and decision records",
+  "introduction": {
+    "question": "What is a software architecture decision?",
+    "meaning": "A software architecture decision is a choice about how to organise a program, connect its parts or store its information.",
+    "purpose": "Recording what you gain and give up helps you revisit a choice when circumstances change.",
+    "example": "A hiking app stores maps on the phone. Walkers can use them offline, but the maps take up space.",
+    "check": "A photo app keeps pictures only online. What happens when a traveller loses their connection?",
+    "answer": "They cannot fetch photos. Opening them now depends on a connection."
+  },
   "metaDescription": "Make architecture decisions from requirements and quality attributes, compare options on cost, risk and reversibility, choose monolith or microservices wisely, and record choices in ADRs.",
   "objectives": [
     "Identify functional requirements and quality attributes that drive a design.",

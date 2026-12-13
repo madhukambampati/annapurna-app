@@ -119,6 +119,11 @@ function lessonPages(): SitePage[] {
       noscript: wrap(
         crumbs,
         `<p>${e(topic.name)}</p>` + h.h1(c.title) +
+          h.h2(c.introduction.question) + h.p(c.introduction.meaning) +
+          h.h2(ui['intro.purpose']) + h.p(c.introduction.purpose) +
+          h.h2(ui['intro.example']) + h.p(c.introduction.example) +
+          h.h2(ui['intro.check']) + h.p(c.introduction.check) +
+          `<details><summary>${e(ui['intro.reveal'])}</summary>${h.p(c.introduction.answer)}</details>` +
           h.h2(ui['section.objectives']) + h.ul(c.objectives ?? []) +
           h.h2(ui['section.analogy']) + h.ps(c.analogy.paragraphs) +
           h.h2(ui['section.explanation']) + h.ps(c.explanation.paragraphs) +

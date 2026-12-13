@@ -107,10 +107,26 @@ test('wrong-script and incomplete model replies fall back to the selected study 
 test('lesson questions get a local explanation with the model disabled', async ({ page }) => {
   for (const id of ['variables-types-memory', 'hashing', 'sql-tables-joins', 'ci-pipelines', 'api-testing']) {
     await page.goto('/help?lesson=' + id);
-    await page.getByLabel('Your question').fill('Can you explain this lesson in simple words?');
+    await page.getByRole('button', { name: 'Can you explain this lesson in simple words?' }).click();
     await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    const intro = JSON.parse(readFileSync('content/' + id + '/en.json', 'utf8')).introduction;
+    await expect(page.getByRole('log')).toContainText([intro.meaning, intro.purpose, intro.example].join(' '));
     await expect(page.getByRole('log')).toContainText('From TechVisual study notes');
     await expect(page.getByRole('log').getByRole('link').first()).toHaveAttribute('href', /^\/learn\//);
+  }
+});
+
+test('general Help gives the same definitions as the introductory lessons', async ({ page }) => {
+  await page.goto('/help');
+  for (const [question, expected] of [
+    ['What is a variable?', 'A variable is a name for a value'],
+    ['What is a loop?', 'A loop repeats instructions'],
+    ['What is a database?', 'A database is an organised collection'],
+    ['What does a test case mean?', 'A test case describes a situation'],
+  ] as const) {
+    await page.getByLabel('Your question').fill(question);
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(page.locator('.tutor__answer').last()).toContainText(expected);
   }
 });
 

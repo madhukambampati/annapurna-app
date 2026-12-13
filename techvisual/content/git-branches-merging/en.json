@@ -5,6 +5,14 @@
     "lastReviewed": "2026-12-08"
   },
   "title": "Git branches and merging",
+  "introduction": {
+    "question": "What is a branch in Git?",
+    "meaning": "Git tracks changes to files. A branch is a named line of work that can change separately from the main version.",
+    "purpose": "You can try an idea and merge it into the main version later.",
+    "example": "A designer tries a larger title on a branch. The main poster keeps its small title until the designer merges the change.",
+    "check": "An editor tries a different headline on a separate branch. Does the main headline change immediately?",
+    "answer": "No. The edit stays separate until the editor merges it."
+  },
   "metaDescription": "What a Git branch really is, how to work on one without disturbing main, the difference between a fast-forward and a merge commit, and why merge conflicts happen.",
   "objectives": [
     "Explain that a branch is a movable pointer to a commit, and create and switch branches with git switch.",
@@ -36,7 +44,7 @@
     "intro": "You branched feature from main. Choose how many commits were made on feature and on main since then, and see what git merge feature does on main."
   },
   "breakIt": {
-    "intro": "config.yml starts with timeout: 20 and retries: 3. Change one line on main and one on feature, then merge, and see which combinations merge cleanly and which stop with a conflict."
+    "intro": "The simulation shows two settings from separate parts of config.yml. The timeout starts at 20 and retries at 3. Change one setting on each branch and compare the merge results."
   },
   "config": {
     "intro": "The everyday branch and merge commands.",
@@ -166,7 +174,7 @@
     },
     {
       "id": "branch-conflict",
-      "prompt": "main changes timeout to 10 and feature changes retries to 5, in the same file. What happens on merge?",
+      "prompt": "In the same file, main changes timeout to 10 and feature changes retries to 5. Ten unchanged lines separate the two edits. What happens on a normal merge?",
       "options": [
         "A conflict on both lines",
         "Feature's version wins",
@@ -176,7 +184,7 @@
       "correct": [
         2
       ],
-      "explanation": "Different lines changed on each side merge cleanly in a three-way merge."
+      "explanation": "Git can combine these separate edits. Changes on adjacent lines can conflict even if each branch edited a different line."
     },
     {
       "id": "branch-finish",
@@ -214,8 +222,8 @@
   ],
   "simplifications": [
     {
-      "simplified": "Conflicts are shown per line of one file.",
-      "reality": "Git works on hunks of changed lines and also reports conflicts such as one side editing a file the other deleted or renamed."
+      "simplified": "The simulation treats timeout and retries as two settings separated by unchanged lines.",
+      "reality": "Git compares groups of changed lines. Even edits on adjacent lines can conflict, as can editing a file that the other branch deleted."
     },
     {
       "simplified": "Merging is the only way to combine branches.",
@@ -280,7 +288,7 @@
     "why.work": "Work on a branch is isolated until you merge it.",
     "why.mainMoves": "On a team, main almost always moves while you work.",
     "why.merge": "The two parents record where both lines of work came from.",
-    "why.conflict": "Conflicts happen only where both sides changed the same lines.",
+    "why.conflict": "Overlapping changes can leave Git unable to choose which version to keep.",
     "why.resolve": "You decide the right result; Git records it.",
     "why.delete": "Deleting a merged branch loses nothing.",
     "exp.ahead": "New commits on feature",
@@ -313,7 +321,7 @@
     "break.r.merged": "merged automatically",
     "break.r.stopped": "stopped: fix conflicts, add, commit",
     "break.status.nothing": "Neither branch changed config.yml, so it merges unchanged.",
-    "break.status.clean": "Merged cleanly: each line was changed on at most one side, so Git took that change.",
+    "break.status.clean": "Git merged the changes because the edits were in separate parts of the file or only one branch changed it.",
     "break.status.same": "Merged cleanly: both sides made the identical change, so there is nothing to choose between.",
     "break.status.conflict": "Conflict: both branches changed the same line to different values since the merge base. Git stops and asks you to decide.",
     "b.intro": "A branch is your own draft copy of the work, so you can experiment without disturbing anyone, then bring the changes back.",
@@ -341,6 +349,6 @@
     "b.why.1": "git switch -c makes your draft.",
     "b.why.2": "Work on a branch does not affect main.",
     "b.why.3": "git merge brings the branch's changes into main.",
-    "b.why.4": "Conflicts only happen where both changed the same line."
+    "b.why.4": "Here the two drafts give different temperatures for the same recipe."
   }
 }

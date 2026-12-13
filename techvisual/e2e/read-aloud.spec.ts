@@ -149,6 +149,7 @@ test('workshop captions stay silent until opt-in, then follow the active learnin
   expect((await speech(page)).spoken).toEqual([]);
   await workshop.getByRole('button', { name: 'Read this step aloud' }).click();
   await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('labelled shelf');
+  expect((await speech(page)).spoken.at(-1)).toMatch(/^A variable is .*labelled shelf/);
   await workshop.getByRole('button', { name: 'Pause narration' }).click();
   await workshop.getByRole('button', { name: 'Resume narration' }).click();
   expect((await speech(page)).pauses).toBe(1);
@@ -159,4 +160,16 @@ test('workshop captions stay silent until opt-in, then follow the active learnin
   await workshop.getByRole('button', { name: '3', exact: true }).click();
   await workshop.getByRole('button', { name: 'Continue to Interact' }).click();
   expect((await speech(page)).spoken).toHaveLength(2);
+});
+
+test('the introduction is opt-in and explains the name before giving the example', async ({ page }) => {
+  await fakeSpeech(page);
+  await page.goto(lessonUrl('variables-types-memory'));
+  const intro = page.locator('#lesson-intro');
+  await expect(intro).toBeVisible();
+  expect((await speech(page)).spoken).toEqual([]);
+  await intro.getByRole('button', { name: 'Listen to the introduction' }).click();
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toMatch(/^What is a variable\? A variable is .*two apples/);
+  expect((await speech(page)).spoken[0]).not.toContain('passengers');
+  await intro.getByRole('button', { name: 'Turn narration off' }).click();
 });
