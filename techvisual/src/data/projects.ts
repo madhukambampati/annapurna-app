@@ -3,6 +3,7 @@
  * learner builds on their own machine or a free tier, with a checklist they
  * tick locally. TechVisual does not host or grade the code.
  */
+import { scienceProjects } from './scienceProjects';
 import type { ItemKey, Level } from './types';
 
 export interface ProjectStep {
@@ -41,6 +42,7 @@ export interface Project {
 }
 
 export const PROJECTS: readonly Project[] = [
+  ...scienceProjects,
   {
     id: 'inference-serving-benchmark',
     title: 'Inference serving benchmark and capacity report',

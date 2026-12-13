@@ -4,6 +4,13 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-13 Computer Science courses
+
+- Choose **Data Structures**, **Algorithms** or **Quantum Computing** from the homepage, the path finder or Explore Technologies. Each course has a five-step roadmap, a lab, a portfolio project, interview practice and a 15-question assessment.
+- Try 16 new guided workshops. Watch values move through an array, trace search routes and compare expected quantum measurements with the outcomes observed in a simulation.
+- Insert and delete records, restore a heap, repair binary search and measure circuits in three new browser labs. Download optional Python starters for ticket scheduling, order lookup and paired measurements.
+- Keep the original Programming links and saved activity when taking stacks and queues, linked lists and hashing as part of Data Structures.
+
 ### 2026-12-13 QA Automation path retest
 
 - Read or listen to key terms before the first workshop on all 117 lessons. In 18 tool lessons, open **Try it here or set up locally** to pick a browser activity or follow the optional setup checklist. Use the Windows or macOS/Linux commands in the Python guides.

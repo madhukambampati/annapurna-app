@@ -59,3 +59,11 @@
 @keyframes catalogue-link {
   to { stroke-dashoffset: -100; }
 }
+
+.science-art[data-topic="data-structures"] { --d-face: #45e6bc; }
+.science-art[data-topic="algorithms"] { --d-face: #4cdbfa; }
+.path-tile > .science-art { height: 7.75rem; padding-block: .7rem; border-radius: .8rem; }
+#domain-computer-science { scroll-margin-top: 6rem; }
+@media (min-width: 58rem) {
+  .path-grid.science-courses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

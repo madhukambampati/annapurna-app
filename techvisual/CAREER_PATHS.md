@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/careers.ts` or `src/data/skills.ts`.
 
-26 career paths. **26** have guided roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
+26 career paths and 3 subject courses. **29** have guided roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
 
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|
@@ -32,6 +32,9 @@
 | [ETL Testing](/career-paths/etl-testing) | Guided | 6 | 6 |
 | [AWS object access basics](/career-paths/aws) | Guided | 7 | 6 |
 | [Azure blob access basics](/career-paths/azure) | Guided | 7 | 6 |
+| [Data Structures](/career-paths/data-structures) | Guided | 5 | 5 |
+| [Algorithms](/career-paths/algorithms) | Guided | 5 | 5 |
+| [Quantum Computing](/career-paths/quantum-computing) | Guided | 5 | 5 |
 
 ## Software QA Engineer
 
@@ -292,4 +295,34 @@ Connect Azure App Service to private Blob Storage with a managed identity.
 - **Intermediate:** Identity and access management, Azure managed identity and Blob Storage, Cloud networking and security
 - **Advanced:** Cloud architecture
 - **Industry examples (some require external training)** Azure App Service, Microsoft Entra ID, Azure Blob Storage
+
+## Data Structures
+
+Organise records by position, arrival order, name, relationship or priority. Explain which operations each arrangement makes easier.
+
+- **Foundations:** Positions in an array
+- **Beginner:** Ordered collections
+- **Intermediate:** Lookup by key, Representing connections
+- **Advanced:** Priority scheduling
+- **Industry examples (some require external training)** Arrays, Linked lists, Hash tables, Python collections, Min-heaps
+
+## Algorithms
+
+Solve problems in precise steps, measure the work and explain when a different approach gives a better result.
+
+- **Foundations:** Counting search effort
+- **Beginner:** Stable and unstable sorts
+- **Intermediate:** Moving windows, Branching decisions
+- **Advanced:** Choosing an algorithm
+- **Industry examples (some require external training)** Python, Binary search, Sorting, Graph traversal, Dynamic programming
+
+## Quantum Computing
+
+Build small quantum circuits in a simulator, interpret measurements and test claims about what quantum computers can do.
+
+- **Foundations:** Bits, qubits and probability
+- **Beginner:** Circuit operations
+- **Intermediate:** Reading paired results, Noise and correction
+- **Advanced:** Quantum algorithm limits
+- **Industry examples (some require external training)** State vectors, Quantum gates, Circuit simulation, Python, Qiskit
 

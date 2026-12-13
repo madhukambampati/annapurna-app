@@ -11,6 +11,8 @@ export interface CareerPath {
   summary: string;
   /** True when the path has full guidance written (intro, week, completion, portfolio). */
   focus: boolean;
+  /** Subject-based learning paths share the roadmap and local progress UI. */
+  course?: boolean;
   intro: string[];
   whoFor: string;
   dayToDay: string[];
@@ -415,7 +417,53 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     completion: ['Demonstrate data and management role differences in the blob lab.', 'Pass the Azure blob access assessment with 70% or more.'],
     portfolio: ['Prepare an identity diagram and compare an account assignment with a container assignment. Include the observed denial for payroll.'],
   },
+  {
+    id: 'data-structures', title: 'Data Structures', course: true, focus: true,
+    summary: 'Organise records by position, arrival order, name, relationship or priority. Explain which operations each arrangement makes easier.',
+    whoFor: 'First-time programmers, job seekers and developers reviewing how collections work.',
+    intro: [
+      'A data structure gives information a shape and rules for using it. A row makes a numbered position easy to find. A queue tells us who has been waiting longest.',
+      'Start with three records you can move by hand. Finish by designing a fair rule for handling urgent support requests alongside ordinary ones.',
+    ],
+    dayToDay: ['Choose a collection for looking up orders by number.', 'Check that deleting an item preserves the remaining records.', 'Resolve ties between requests with equal priority.'],
+    foundations: ['array-storage'], beginner: ['linear-collections'], intermediate: ['key-lookups', 'graph-storage'], advanced: ['priority-scheduling'],
+    tools: ['Arrays', 'Linked lists', 'Hash tables', 'Python collections', 'Min-heaps'], related: ['algorithms', 'backend', 'ml-engineer'],
+    completion: ['Finish the seven lessons and demonstrate insertion, deletion and priority removal in the workbench.', 'Document the ticket dispatch rule, including how ties are handled.', 'Pass the Data Structures assessment with 70% or more.'],
+    portfolio: ['Show a trace of your queue on a busy morning. Include the request IDs, priority rule and test evidence for tied deadlines.'],
+  },
+  {
+    id: 'algorithms', title: 'Algorithms', course: true, focus: true,
+    summary: 'Solve problems in precise steps, measure the work and explain when a different approach gives a better result.',
+    whoFor: 'Beginners who want to understand problem solving, and developers preparing for technical interviews.',
+    intro: [
+      'An algorithm is a set of instructions for solving a problem. Two algorithms can produce the same answer with very different amounts of work.',
+      'Try a hand search before reading code. Then use patterns from sorting, route finding and optimisation to recognise what can be skipped safely.',
+    ],
+    dayToDay: ['Choose a search strategy for a changing order list.', 'Trace a missed record to an assumption about sorting.', 'Compare memory and time costs before recommending a change.'],
+    foundations: ['search-analysis'], beginner: ['record-ordering'], intermediate: ['window-scans', 'route-search'], advanced: ['optimal-subproblems'],
+    tools: ['Python', 'Binary search', 'Sorting', 'Graph traversal', 'Dynamic programming'], related: ['data-structures', 'backend', 'ai-engineer'],
+    completion: ['Complete the six lessons and recover a failed binary search in the lab.', 'Show the cost of preparing data in your search comparison.', 'Pass the Algorithms assessment with 70% or more.'],
+    portfolio: ['Compare two searches using the same inputs, including a missing key. Explain the decision with a short trace and highlight where the result would change.'],
+  },
+  {
+    id: 'quantum-computing', title: 'Quantum Computing', course: true, focus: true,
+    summary: 'Build small quantum circuits in a simulator, interpret measurements and test claims about what quantum computers can do.',
+    whoFor: 'Curious beginners exploring quantum information. The browser exercises require no programming or specialist hardware.',
+    intro: [
+      'Quantum computers use physical systems called qubits. To understand what they do, begin by comparing one measured result with the pattern across many repeated runs.',
+      'Use the simulator to predict, inspect and explain a two-qubit experiment. Further study for research or engineering roles includes linear algebra, complex numbers, physics and programming.',
+    ],
+    dayToDay: ['Predict the results of a short circuit.', 'Check how the order of gates affects a result.', 'Report sampling variation and identify assumptions that could fail on a device.'],
+    foundations: ['qubit-basics'], beginner: ['gate-sequences'], intermediate: ['paired-qubits', 'measurement-errors'], advanced: ['quantum-search'],
+    tools: ['State vectors', 'Quantum gates', 'Circuit simulation', 'Python', 'Qiskit'], related: ['algorithms', 'data-structures'],
+    completion: ['Complete the six lessons and four circuit lab tasks.', 'Report ideal and noisy pair counts with an explicit simulation label.', 'Pass the Quantum Computing assessment with 70% or more.'],
+    portfolio: ['Reproduce a simple interference experiment, include the circuit and counts, and explain which conclusions would need further experiments.'],
+  },
 ];
+
+export const pathTags = (path: CareerPath) => path.course
+  ? ['computer science', 'course', 'roadmap', ...(path.id === 'quantum-computing' ? ['qubit', 'qiskit'] : ['dsa'])]
+  : ['career path', 'roadmap'];
 
 export const findPath = (id: string | undefined) => CAREER_PATHS.find((p) => p.id === id);
 

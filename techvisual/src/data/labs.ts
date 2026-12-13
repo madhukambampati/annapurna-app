@@ -2,6 +2,8 @@
  * Interactive labs: simulated environments with a terminal and tasks. Every
  * lab is a browser simulation; no real infrastructure is created.
  */
+import { dsaLabs } from './dsaLabs';
+import { quantumLab } from './quantumLab';
 import { skillLabs } from './skillLabs';
 import type { Level } from './types';
 
@@ -792,6 +794,8 @@ export const LABS: readonly Lab[] = [
       },
     ],
   },
+  ...dsaLabs,
+  quantumLab,
   ...skillLabs,
 ];
 

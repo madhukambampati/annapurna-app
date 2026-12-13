@@ -1,0 +1,294 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Entanglement and paired measurements",
+  "introduction": {
+    "question": "What does it mean for two qubits to be entangled?",
+    "meaning": "Entanglement means two qubits share a state that cannot be built by preparing each separately, even with shared random instructions.",
+    "purpose": "You can spot patterns in pairs of results that each list alone hides.",
+    "example": "An entangled pair might give 00 or 11 with equal chances. Each side sees a random bit, yet the two readings match.",
+    "check": "Can the left log alone prove that an unknown pair source produces matching results?",
+    "answer": "No. You need the right record too."
+  },
+  "vocabulary": {
+    "Correlation": "A pattern between results that you can see by comparing them in pairs.",
+    "Bell pair": "Two qubits in a particular strongly entangled state. This lesson uses the state called Phi plus.",
+    "Z measurement": "The usual 0 or 1 readout.",
+    "X measurement": "An alternative readout. In this circuit you apply H just before the usual measurement.",
+    "Controlled X": "A two-qubit gate also called CNOT. On basic states it flips the target exactly when the control is 1.",
+    "Joint probability": "The chance of a complete pair of outcomes, with the left result written first here."
+  },
+  "metaDescription": "Compare an entangled pair with a pair of matching classical records. Switch how you measure and check what one observer can learn alone.",
+  "objectives": [
+    "Predict which pairs can occur in the basic measurement.",
+    "Compare a Bell pair with a classical mixture using two measurement choices.",
+    "Explain why a local observer cannot use the pair to receive a message."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A device claims to deliver entangled pairs. It produces two files of bits. Every line in one file matches the corresponding line in the other. A normal program could have copied the same random bit twice. How could you tell those two preparations apart?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A teacher chooses red or blue at random and puts identical coloured cards in two envelopes. Each student sees a random colour, and their colours always match.",
+      "That explains how agreement can occur with ordinary objects. Now compare two different ways to read a pair of qubits. A Bell pair keeps a relationship that a random choice between just 00 and 11 loses."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Label the qubits left and right. Start with both in 0. H on the left gives a combination of 00 and 10. Apply controlled X with the left as control and the right as target. The 00 contribution stays 00. The 10 contribution becomes 11. The two contributions keep their relative phase and form the Bell state called Phi plus.",
+      "When both detectors use Z, a fresh Bell pair gives 00 or 11 with equal chances. A device choosing one of those two basic states at random gives exactly the same statistics. The table lists probabilities for a fresh pair each time, with the left detector first.",
+      "For an X measurement, put H just before the usual Z readout on that side. When both detectors use X, the ideal Bell pair still gives only 00 or 11. For a random mixture of basic 00 and 11 states, the two H gates make all four readouts equally likely. The chance of agreement falls to half.",
+      "If only one side measures in X while the other uses Z, both preparations here give four equally likely pairs. These controls compare two specified sources. The exercise does not perform a Bell inequality test or certify an unknown device.",
+      "The left detector alone always reads 1 half the time, whichever setting the right side picks. The right side cannot choose an individual random result to encode a message. Observers need an ordinary communication channel to compare records."
+    ],
+    "points": [
+      "The shared state determines joint probabilities.",
+      "Compare a new batch for each pair of measurement choices.",
+      "When analysing separate files, align the two readings from the same trial."
+    ]
+  },
+  "experiment": {
+    "intro": "Keep both detectors in Z. Replace the Bell pair with a random 00 or 11 and compare. Then set both detectors to X and switch sources again. Check the two individual percentages as well as the agreement."
+  },
+  "breakIt": {
+    "intro": "Start with the Bell pair and matching Z settings. Reverse the right detector labels to break the agreement. Restore the labels, then see how a different left setting changes the result."
+  },
+  "config": {
+    "intro": "Optional local simulation using Python 3.12 and Qiskit 2.6.3. Save this as demo.py in a new folder. In a terminal there, run python3 -m venv .venv, then .venv/bin/python -m pip install qiskit==2.6.3 and .venv/bin/python demo.py. On Windows use py for python3 and .venv\\Scripts\\python.exe for .venv/bin/python. Only installation needs a download. No account or quantum hardware is involved.",
+    "examples": [
+      {
+        "title": "Read the Bell probabilities in two settings",
+        "language": "python",
+        "code": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\npair = QuantumCircuit(2)\npair.h(1)\npair.cx(1, 0)\nfor basis in (\"Z\", \"X\"):\n    circuit = pair.copy()\n    if basis == \"X\":\n        circuit.h(1)\n        circuit.h(0)\n    state = Statevector.from_instruction(circuit)\n    print(basis, state.probabilities().round(3))",
+        "explanation": "Both lines show 0.5, 0, 0 and 0.5 for 00, 01, 10 and 11. Qiskit prints qubit 1 on the left, so this example uses qubit 1 as control. The X setting uses fresh preparation followed by two H gates."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Taking matching Z records as conclusive evidence of entanglement.",
+      "fix": "Compare both candidate sources with X on both sides too."
+    },
+    {
+      "mistake": "Treating an X measurement as applying the X gate.",
+      "fix": "Use H followed by the usual measurement to read in the X basis."
+    },
+    {
+      "mistake": "Trying to send a chosen bit by changing one measurement setting.",
+      "fix": "Inspect the other side alone. Its local probabilities stay 50% each."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The Bell pair now gives only 01 and 10 in Z.",
+      "cause": "One detector uses the opposite bit labels.",
+      "check": "Inspect whether the right detector has reversed labels.",
+      "fix": "Restore the original right detector labels and repeat the Z comparison."
+    },
+    {
+      "symptom": "The ideal Bell pair agrees only half the time.",
+      "cause": "One detector uses X and the other uses Z.",
+      "check": "Compare the two detector settings.",
+      "fix": "Select the same setting on both sides and prepare new pairs."
+    },
+    {
+      "symptom": "The sources look identical when you try to distinguish them.",
+      "cause": "Both detectors are using Z for every comparison.",
+      "check": "Check which measurement choice was used for the second batch.",
+      "fix": "Use X on both sides and compare the two sources in fresh runs."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A device team tests a pair source by recording both settings, the trial number and the two readouts. Before attributing weaker agreement to the hardware, they check wire order and detector labels. They report counts and uncertainty for every setting."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What makes this state entangled?",
+      "answer": "The amplitudes for 00 and 11 form a coherent joint state. No separate single-qubit states can reproduce that pure state."
+    },
+    {
+      "question": "Why include a random mixture in the model?",
+      "answer": "It gives a concrete source of matching Z results without entanglement. A second measurement choice exposes the difference."
+    },
+    {
+      "question": "What is the role of controlled X?",
+      "answer": "It sends the 10 contribution to 11 and leaves 00 alone, tying the second qubit to the first without reading it."
+    },
+    {
+      "question": "Why cannot one detector see the other setting?",
+      "answer": "The separate distribution stays half 0 and half 1. The change appears only when the two records are compared."
+    },
+    {
+      "question": "Does every entangled pair always agree?",
+      "answer": "No. Correlation patterns depend on the state and the chosen measurements. This lesson uses one particular Bell pair."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pair-setup",
+      "prompt": "What does controlled X do to 10 if the left bit controls the right?",
+      "options": [
+        "00",
+        "01",
+        "11",
+        "10"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A control of 1 flips the right bit from 0 to 1."
+    },
+    {
+      "id": "pair-table",
+      "prompt": "For Phi plus in Z on both sides, how likely is the particular pair 11?",
+      "options": [
+        "50%",
+        "25%",
+        "100%",
+        "0%"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The two allowed pairs 00 and 11 have equal probability."
+    },
+    {
+      "id": "pair-control",
+      "prompt": "Which comparison distinguishes Phi plus from a random mixture of 00 and 11 in this experiment?",
+      "options": [
+        "Both detectors in Z",
+        "Only the left in X",
+        "Only the right in X",
+        "Both detectors in X"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Both X settings preserve full agreement for Phi plus and halve it for the mixture."
+    },
+    {
+      "id": "pair-single",
+      "prompt": "The right detector switches to X. How likely is the left Z detector to read 1 for Phi plus?",
+      "options": [
+        "0%",
+        "50%",
+        "100%",
+        "25%"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The local result stays fair even though pair agreement changes."
+    },
+    {
+      "id": "pair-x",
+      "prompt": "Which operation immediately before a Z read implements the X measurement here?",
+      "options": [
+        "Apply an X gate",
+        "Apply a second Z read",
+        "Apply an H gate",
+        "Skip the final read"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "H changes the measurement basis so a final Z read tests the X alternatives."
+    }
+  ],
+  "assignment": {
+    "task": "Compare two proposed sources of paired readings.",
+    "steps": [
+      "Record agreement for each source with Z on both sides and then X on both sides.",
+      "Set only one detector to X. Compare all four rows with the individual percentages.",
+      "Write a two-sentence verdict on which observation distinguishes the proposed sources."
+    ],
+    "doneWhen": [
+      "Your comparison identifies a useful setting and an inconclusive one.",
+      "Your explanation separates pair agreement from the local chance of a 1."
+    ]
+  },
+  "summary": [
+    "A Bell pair can have random local results and a precise joint pattern.",
+    "Matching Z results also occur with ordinary shared randomness.",
+    "Testing different settings reveals more than either local record alone."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The two source choices are the ideal Phi plus state and an equal mixture of 00 and 11.",
+      "reality": "Real devices can produce many other states. A rigorous test needs a specified protocol, calibrated measurements and uncertainty estimates."
+    },
+    {
+      "simplified": "The table gives exact joint probabilities.",
+      "reality": "Detectors must collect and pair up many individual readings to estimate the same numbers."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · Operations on multiple qubits",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-multiple-qubits"
+    },
+    {
+      "title": "Microsoft Learn · The qubit in quantum computing",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit"
+    },
+    {
+      "title": "Andy Matuschak and Michael Nielsen · Quantum computing for the very curious",
+      "url": "https://quantum.country/qcvc"
+    },
+    {
+      "title": "Qiskit · Python package and local setup",
+      "url": "https://pypi.org/project/qiskit/"
+    }
+  ],
+  "strings": {
+    "exp.records": "Replace the Bell pair with a random 00 or 11",
+    "exp.left": "Measure left in X instead of Z",
+    "exp.right": "Measure right in X instead of Z",
+    "break.swap": "Reverse the labels on the right detector",
+    "break.different": "Change only the left detector to X",
+    "match": "Equal outcomes (%)",
+    "left": "Left reads 1 (%)",
+    "right": "Right reads 1 (%)",
+    "pair": "Left then right",
+    "chance": "Probability",
+    "exp.match": "Every pair matches. Each individual detector still has an equal chance of either answer.",
+    "exp.half": "The two readings match only half the time. All four pairs have equal chances.",
+    "break.opposite": "Every pair disagrees. One detector’s labels are reversed.",
+    "b.intro": "Follow one colour choice into two envelopes and compare the cards.",
+    "b.node0": "Teacher",
+    "b.node1": "Two envelopes",
+    "b.node2": "Open both",
+    "b.node3": "Compare",
+    "b.step0": "The teacher chooses red and makes two red cards.",
+    "b.why0": "One choice determines both colours in this example.",
+    "b.packet0": "Red",
+    "b.step1": "Each student opens one envelope and writes down the colour.",
+    "b.why1": "Neither student needs a signal from the other.",
+    "b.packet1": "Two reds",
+    "b.step2": "The students compare their records. Both say red.",
+    "b.why2": "Ordinary matching records alone cannot establish entanglement.",
+    "b.packet2": "Match",
+    "tech.node0": "Bell pair",
+    "tech.node1": "Left Z",
+    "tech.node2": "Right Z",
+    "tech.node3": "Compare",
+    "tech.step0": "A Hadamard gate followed by controlled X prepares Phi plus.",
+    "tech.why0": "Both 00 and 11 contribute to this joint state.",
+    "tech.step1": "Both detectors use Z on the same pair. In one possible trial each reads 1.",
+    "tech.why1": "Neither side gets to choose the result. Each separate list looks random.",
+    "tech.step2": "The records meet through an ordinary comparison. This trial gives 11.",
+    "tech.why2": "Over fresh trials 00 and 11 are equally likely. Mismatched pairs have zero chance here.",
+    "tech.intro": "The two detector records meet only after the measurements. The arrows show the experimental setup and the later comparison.",
+    "tech.note0": "Phi plus",
+    "tech.note1": "Left reads 1",
+    "tech.note2": "Right reads 1",
+    "tech.note3": "11 · match"
+  }
+}

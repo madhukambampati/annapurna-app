@@ -2,10 +2,13 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/projects.ts`.
 
-14 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
+17 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
 
 | Project | Level | Effort | Paths |
 |---|---|---|---|
+| [Design a fair support ticket queue](/projects/ticket-priority) | beginner | 1–2 hours | data-structures, backend |
+| [Audit a missing order search](/projects/search-audit) | intermediate | 1–2 hours | algorithms, backend, qa-automation |
+| [Measure the reliability of a simulated qubit pair](/projects/quantum-evidence) | intermediate | 1–2 hours | quantum-computing |
 | [Inference serving benchmark and capacity report](/projects/inference-serving-benchmark) | intermediate | 3–5 hours | inference-engineering, ai-engineer, ml-engineer |
 | [API test automation framework](/projects/api-test-framework) | intermediate | 15–25 hours | qa-automation, qa-engineer |
 | [Stable end-to-end UI test suite](/projects/ui-e2e-suite) | intermediate | 15–20 hours | qa-automation |
@@ -20,6 +23,36 @@
 | [Checkout API contract tests (runnable)](/projects/checkout-api-contract) | beginner | 1–2 hours | qa-automation, qa-engineer |
 | [Checkout browser automation with Playwright (runnable)](/projects/checkout-browser-automation) | intermediate | 2–4 hours | qa-automation, qa-engineer |
 | [Checkout release evidence report](/projects/checkout-release-evidence) | intermediate | 1–2 hours | qa-automation, qa-engineer |
+
+## Design a fair support ticket queue
+
+Dispatch urgent requests first while keeping equal-priority tickets in arrival order.
+
+Requirements:
+
+- Use synthetic tickets only. Record a unique ID, priority and arrival sequence for each one. Treat urgency and arrival as separate values.
+- Dispatch each ID exactly once. If priorities tie, compare arrival numbers before comparing IDs.
+- Include an empty queue check and a counterexample to serving strictly by arrival.
+
+## Audit a missing order search
+
+Investigate a lookup that reports an existing order as missing. Compare two fixes and recommend a strategy.
+
+Requirements:
+
+- Run both methods on the same synthetic data. Include a target at the front, one at the end and a missing key.
+- Count one check per inspected element. Keep preparation costs separate from search counts.
+- Record the input that fails, the bad branch and the corrected output. Avoid claims about real response time based on counts alone.
+
+## Measure the reliability of a simulated qubit pair
+
+Prepare a pair, collect results and explain how errors change the number of matching readings.
+
+Requirements:
+
+- Keep the preparation and 1,000 shots fixed. Change the independent readout error per digit from 0% to 10%.
+- Record counts for 00, 01, 10 and 11. Identify mismatches as 01 or 10 and verify that the counts add up.
+- Separate predicted rates from observed counts. Include a limit of the model and an alternative explanation for a mismatch.
 
 ## Inference serving benchmark and capacity report
 

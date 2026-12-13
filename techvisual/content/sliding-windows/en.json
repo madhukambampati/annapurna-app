@@ -1,0 +1,332 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Sliding windows and two pointers",
+  "introduction": {
+    "question": "What is a sliding window?",
+    "meaning": "A window is a group of neighbouring items in a list. Sliding it means moving the group along the list, keeping the items that still fit.",
+    "purpose": "You can update a total without counting the same days over and over.",
+    "example": "A shop serves 4, 1 and 3 customers on consecutive days. The first two days total 5. Dropping 4 and adding 3 gives 4 for the next two days.",
+    "check": "You walk 2, 6 and 5 kilometres on three days. How far do you walk on the last two?",
+    "answer": "11 kilometres. The first pair totals 8. Remove 2 from that total and add 5."
+  },
+  "vocabulary": {
+    "Contiguous": "Next to each other in the original order, with no gaps.",
+    "Window width": "How many consecutive items the group contains.",
+    "Running sum": "A total that you update when something enters or leaves the group.",
+    "Pointer": "Here a number marking a position in the list.",
+    "Two pointers": "Two positions that move according to a rule, often from opposite ends.",
+    "Target": "The exact total you are looking for."
+  },
+  "metaDescription": "Find the busiest run of days without adding the same figures again. Move two markers to find a pair of prices that fits an exact budget.",
+  "objectives": [
+    "Update a fixed-width total by removing and adding one value.",
+    "Find the highest total across consecutive days.",
+    "Explain which end to move when two sorted prices miss a target."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A café needs extra staff for its busiest three consecutive days. The counts are 4, 1, 3, 2 and 5. Picking the three largest numbers ignores the calendar. The owner also wants to combine two different menu items to make an exact price. These questions need different rules."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine a cardboard frame that reveals exactly three squares on a calendar. Slide it one square to the right. Two numbers stay visible. The old left number leaves and a new one enters on the right.",
+      "Now picture one finger on the cheapest menu item and one on the most expensive. Their positions can move independently. The gap between them can shrink."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Start with the first three counts. The running sum is 4 + 1 + 3 = 8. Slide once by subtracting 4 and adding 2 to get 6. Slide once more by subtracting 1 and adding 5 to get 10. The busiest stretch is days 3 through 5. Keep a separate best total so a later quiet stretch cannot erase an earlier winner.",
+      "For n days and a valid width k there are n−k+1 windows. Adding k items for every window repeats work. After the first sum, each slide replaces just two contributions. The full scan takes O(n) time and can use O(1) extra space when the list is already stored. Start the best total with the first window so negative values also work.",
+      "For the pair question, use prices sorted from smallest to largest. With 1, 2, 3, 4, 5 and a target of 8, the ends give 6. Even pairing 1 with the largest price misses the target by 2, so discard 1. Then 2 + 5 is still low. Finally 3 + 5 gives 8.",
+      "If a pair total is too high, even the smallest available partner makes the right price too high. Move the right pointer left. Stop when the two positions meet to avoid using the same item twice. Each move rules out one position, so the scan is linear after sorting. Never sort daily counts for the calendar question, since sorting changes which days are neighbours."
+    ]
+  },
+  "experiment": {
+    "intro": "Each visitor placed one order. The café received 4, 1, 3, 2 and 5 orders over five days. Pick the number of consecutive days to count and set a target. As the window slides, watch which count leaves and which enters."
+  },
+  "breakIt": {
+    "intro": "Now find two different entries that add to 8 in the sorted list 1, 2, 3, 4, 5. The pointers mark opposite ends. Reverse the rule for a low sum. Which useful number vanishes first? Switch the rule back and verify the pair."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as sliding_windows_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Find the busiest consecutive stretch",
+        "language": "python",
+        "code": "def busiest(days, width):\n    if not 1 <= width <= len(days):\n        raise ValueError(\"Choose a width that fits the list\")\n    total = sum(days[i] for i in range(width))\n    best, first = total, 0\n    for right in range(width, len(days)):\n        total += days[right] - days[right - width]\n        if total > best:\n            best, first = total, right - width + 1\n    return first + 1, best\n\nprint(busiest([4, 1, 3, 2, 5], 3))",
+        "explanation": "The output (3, 10) means the winning stretch starts on day 3 and totals 10. The loop adds days[right] and drops the day one width earlier. The extra one in the return line converts a zero-based position to a calendar day. Equal totals keep the earlier start."
+      },
+      {
+        "title": "Search a sorted menu with two pointers",
+        "language": "python",
+        "code": "def find_pair(prices, target):\n    left, right = 0, len(prices) - 1\n    while left < right:\n        total = prices[left] + prices[right]\n        if total == target:\n            return prices[left], prices[right]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n\nprint(find_pair([1, 2, 3, 4, 5], 8))\nprint(find_pair([4], 8))",
+        "explanation": "The first run prints (3, 5). The second prints None. Requiring left to be strictly less than right prevents taking the single item twice."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Adding the new day without removing the old one.",
+      "fix": "Update both ends and verify the group still spans exactly the requested width."
+    },
+    {
+      "mistake": "Sorting daily counts before finding a consecutive peak.",
+      "fix": "Preserve date order for a window. Use sorted prices only for the separate pair search."
+    },
+    {
+      "mistake": "Allowing both markers to use the same item.",
+      "fix": "Continue only while the left position is strictly before the right one."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Every later total is higher than a fresh count of the same days.",
+      "cause": "The first item from the old window stayed in the sum.",
+      "check": "Compare the first two windows and identify the only day that left.",
+      "fix": "Subtract the leaving day before adding the entering day."
+    },
+    {
+      "symptom": "The menu has a valid pair, yet the scan reports no match.",
+      "cause": "The larger price was discarded when the sum was too small.",
+      "check": "Write down the sum of the two ends and which marker moved first.",
+      "fix": "On ascending prices move the left marker right when the sum is too small."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A monitoring team tracks the busiest five consecutive minutes of a sale. It compares the rolling calculation with totals counted by hand on a short sample. A minute with no sales needs an explicit zero. A missing measurement needs investigation before anyone can treat it as a quiet minute."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How does a window differ from any group of items?",
+      "answer": "A window includes every item between its endpoints. A general selection may skip items."
+    },
+    {
+      "question": "Why are there n−k+1 windows?",
+      "answer": "A group of width k can start at positions 0 through n−k inclusive. Counting both ends adds one."
+    },
+    {
+      "question": "Can a fixed-width rolling sum handle negative numbers?",
+      "answer": "Yes. Subtract the leaving value with its sign and add the entering one. Initialise the best result from an actual window."
+    },
+    {
+      "question": "Why does the pair scan need sorted prices?",
+      "answer": "The order guarantees the largest or smallest possible partner. Without that guarantee, discarding one end can lose a valid pair."
+    },
+    {
+      "question": "What changes for a live stream of counts?",
+      "answer": "Old values may no longer be available by position. A queue holding the most recent k values can identify the next one to remove, at a cost of O(k) memory."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sliding-windows-1",
+      "prompt": "How many width-three windows fit in five days?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "Five"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The valid start days are 1, 2 and 3. Starting at 4 would need a sixth day."
+    },
+    {
+      "id": "sliding-windows-2",
+      "prompt": "A total of 13 loses 5 and gains 4. What is the new total?",
+      "options": [
+        "12",
+        "13",
+        "17",
+        "22"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Subtract the departing 5 before adding the arriving 4."
+    },
+    {
+      "id": "sliding-windows-3",
+      "prompt": "Which set of days is contiguous?",
+      "options": [
+        "Days 1, 2, 4",
+        "Days 2, 4, 5",
+        "Days 1, 3, 5",
+        "Days 3, 4, 5"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The last group includes every day from its first through its last."
+    },
+    {
+      "id": "sliding-windows-4",
+      "prompt": "Sorted prices are 2, 4, 6, 9. The target is 8. Which end can you discard first?",
+      "options": [
+        "The 2 on the left",
+        "The 9 on the right",
+        "Both ends together",
+        "Neither end yet"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Even the smallest partner makes 9 too large. Keeping 2 makes a solution with 6 possible."
+    },
+    {
+      "id": "sliding-windows-5",
+      "prompt": "A single item costs 4. Can a pair of different items cost 8 in this list?",
+      "options": [
+        "Yes, by doubling it",
+        "Yes, by sorting first",
+        "No, only one item exists",
+        "No, prices must be odd"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The two markers would refer to the same item, which breaks the distinct-position rule."
+    }
+  ],
+  "assignment": {
+    "task": "Advise the café on staffing and menu bundles.",
+    "steps": [
+      "Write each three-day group and total by hand, then compare with the sliding trace.",
+      "Find the highest two-day total. Explain which day entered and left on the winning slide.",
+      "Demonstrate a missed price pair, repair the direction and describe why the discarded price cannot help."
+    ],
+    "doneWhen": [
+      "Your notes show consecutive day ranges, a verified pair of different items and an explanation of both movement rules."
+    ]
+  },
+  "summary": [
+    "A fixed window keeps adjacent values and a constant width.",
+    "The running total drops one value and gains one per slide.",
+    "Two pointers can narrow a sorted pair search using the sum at the ends."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The counts already form a complete list in date order.",
+      "reality": "A live feed needs a buffer for old values, and may require a policy for late or missing records."
+    }
+  ],
+  "references": [
+    {
+      "title": "USACO Guide on two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Python documentation on queues with deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.intro": "Which three days in a row brought the most people to the café? Follow the highlighted days. The frame always covers three neighbours.",
+    "b.node.A": "Day 1",
+    "b.start.A": "4 people",
+    "b.node.B": "Day 2",
+    "b.start.B": "1 person",
+    "b.node.C": "Day 3",
+    "b.start.C": "3 people",
+    "b.node.D": "Day 4",
+    "b.start.D": "2 people",
+    "b.node.E": "Day 5",
+    "b.start.E": "5 people",
+    "b.node.H": "Total · Best",
+    "b.start.H": "Count first",
+    "b.step.first": "Cover days 1, 2 and 3. We have 4 + 1 + 3 = 8 visitors.",
+    "b.why.first": "This is the first complete group of three. It is also the biggest group we have seen so far.",
+    "b.note.firstH": "8 · 8",
+    "b.step.replace": "Slide one day forward. Remove the 4 visitors from day 1 and add the 2 from day 4.",
+    "b.why.replace": "The 1 visitor from day 2 and the 3 from day 3 were already counted.",
+    "b.note.replaceA": "4 left",
+    "b.note.replaceD": "2 entered",
+    "b.note.replaceH": "8 − 4 + 2 = 6",
+    "b.move.replace0": "+2",
+    "b.step.compare": "Days 2 through 4 brought 6 people. The best group so far still had 8.",
+    "b.why.compare": "Keeping both totals lets us compare the new group with the previous winner.",
+    "b.note.compareH": "6 · 8",
+    "b.note.compareD": "2 people",
+    "b.step.last": "Move to days 3, 4 and 5. One visitor leaves the count and five enter. The new total is 6 − 1 + 5 = 10.",
+    "b.why.last": "Days 3 and 4 are inside both groups. The only changes are at the edges.",
+    "b.note.lastA": "4 people",
+    "b.note.lastB": "1 left",
+    "b.note.lastE": "5 entered",
+    "b.note.lastH": "6 − 1 + 5 = 10",
+    "b.move.last0": "+5",
+    "b.step.finish": "Ten beats eight. Schedule extra staff for days 3 through 5.",
+    "b.why.finish": "There is no day 6 to add. All three possible starting days have been checked.",
+    "b.note.finishB": "1 person",
+    "b.note.finishE": "5 people",
+    "b.note.finishH": "10 · 10",
+    "tech.intro": "Now choose two different items for exactly 8. The menu is sorted by price. The left and right markers show which pair to check.",
+    "tech.node.A": "Price 1",
+    "tech.start.A": "Left marker",
+    "tech.node.B": "Price 2",
+    "tech.start.B": "Available",
+    "tech.node.C": "Price 3",
+    "tech.start.C": "Available",
+    "tech.node.D": "Price 4",
+    "tech.start.D": "Available",
+    "tech.node.E": "Price 5",
+    "tech.start.E": "Right marker",
+    "tech.node.H": "Target 8",
+    "tech.start.H": "Check ends",
+    "tech.step.ends": "Start with the cheapest and costliest items. The first sum is 1 + 5 = 6.",
+    "tech.why.ends": "Even the most expensive partner cannot bring 1 up to 8. Every pair using 1 falls short.",
+    "tech.note.endsH": "6 is too low",
+    "tech.step.move": "Rule out price 1 and move the left marker to price 2.",
+    "tech.why.move": "Keeping price 5 lets us try a larger total. Moving the right marker instead would reduce the sum.",
+    "tech.note.moveA": "Ruled out",
+    "tech.note.moveB": "Left marker",
+    "tech.note.moveH": "2 + 5",
+    "tech.move.move0": "Left",
+    "tech.step.check": "The next pair gives 2 + 5 = 7. This is still too low.",
+    "tech.why.check": "All remaining partners for price 2 cost at most 5. We can rule out price 2 as well.",
+    "tech.note.checkH": "7 is too low",
+    "tech.step.match": "Slide the left marker to price 3. The sum is now 3 + 5 = 8.",
+    "tech.why.match": "Both markers point to different items and the sum matches. The search can stop.",
+    "tech.note.matchB": "Ruled out",
+    "tech.note.matchC": "Left marker",
+    "tech.note.matchH": "8 · exact",
+    "tech.move.match0": "Left",
+    "tech.step.checkRule": "Each move discarded one price. What if a sum had been too large?",
+    "tech.why.checkRule": "Move the right marker to a cheaper item. Stop if the markers meet so you never take the same item twice.",
+    "tech.note.checkRuleH": "3 and 5",
+    "exp.width": "Days per window",
+    "exp.goal": "Minimum orders in a window",
+    "exp.best": "Largest total",
+    "exp.start": "First day of the best window",
+    "exp.windows": "Windows checked",
+    "exp.startDay": "Start day",
+    "exp.values": "Window",
+    "exp.update": "Change",
+    "exp.total": "Sum",
+    "exp.met": "The best window begins on day {first}. Its {best} orders meet the target of {target}.",
+    "exp.short": "The best window has {best} orders. No window of this width reaches {target}.",
+    "break.reverse": "Discard the larger end when the sum is too small",
+    "break.pairs": "Pairs checked",
+    "break.answer": "Pair found",
+    "break.none": "None",
+    "break.remaining": "Remaining values",
+    "break.ends": "Ends",
+    "break.move": "Action",
+    "break.left": "Drop left",
+    "break.right": "Drop right",
+    "break.match": "Keep pair",
+    "break.found": "The pointers meet the target with 3 + 5. Moving the smaller end inward raised the sum each time.",
+    "break.lost": "Dropping 5 after checking 1 + 5 lost the only valid pair. No two remaining entries can reach 8."
+  }
+}

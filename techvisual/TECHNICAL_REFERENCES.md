@@ -792,6 +792,110 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Selenium waits](https://www.selenium.dev/documentation/webdriver/waits/)
 - [Selenium element interactions](https://www.selenium.dev/documentation/webdriver/elements/interactions/)
 
+### What is a data structure? Arrays and positions (reviewed 2026-12-13)
+
+- [Open Data Structures — Array-Based Lists](https://opendatastructures.org/ods-python/2_Array_Based_Lists.html)
+- [Python documentation — More on Lists](https://docs.python.org/3/tutorial/datastructures.html)
+- [Python documentation — Arrays of numeric values](https://docs.python.org/3/library/array.html)
+
+### Binary search trees and ordered lookups (reviewed 2026-12-13)
+
+- [Princeton Algorithms · Binary search trees](https://algs4.cs.princeton.edu/32bst/)
+- [Open Data Structures · Binary trees](https://opendatastructures.org/ods-python/6_Binary_Trees.html)
+- [Python documentation · Data structures](https://docs.python.org/3/tutorial/datastructures.html)
+
+### Graphs, neighbour lists and connection tables (reviewed 2026-12-13)
+
+- [Open Data Structures · Graphs](https://opendatastructures.org/ods-python/12_Graphs.html)
+- [Princeton Algorithms · Directed graphs](https://algs4.cs.princeton.edu/42digraph/)
+- [Python documentation · deque and other containers](https://docs.python.org/3/library/collections.html)
+
+### Priority queues and min-heaps (reviewed 2026-12-13)
+
+- [Python documentation · heapq](https://docs.python.org/3/library/heapq.html)
+- [Princeton Algorithms · Priority queues](https://algs4.cs.princeton.edu/24pq/)
+- [Open Data Structures · Heaps](https://opendatastructures.org/ods-python/10_Heaps.html)
+
+### Algorithms, search and complexity (reviewed 2026-12-13)
+
+- [Princeton Algorithms on analysing running time](https://algs4.cs.princeton.edu/14analysis/)
+- [Python documentation on searching sorted lists](https://docs.python.org/3/library/bisect.html)
+- [NIST Dictionary of Algorithms on binary search](https://xlinux.nist.gov/dads/HTML/binarySearch.html)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### Insertion sort and selection sort (reviewed 2026-12-13)
+
+- [Princeton Algorithms on elementary sorts](https://algs4.cs.princeton.edu/21elementary/)
+- [Python Sorting HOWTO on key functions and stability](https://docs.python.org/3/howto/sorting.html)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### Sliding windows and two pointers (reviewed 2026-12-13)
+
+- [USACO Guide on two pointers and sliding windows](https://usaco.guide/silver/two-pointers)
+- [Python documentation on queues with deque](https://docs.python.org/3/library/collections.html#collections.deque)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### Recursion and backtracking (reviewed 2026-12-13)
+
+- [Princeton Introduction to Programming in Python on recursion](https://introcs.cs.princeton.edu/python/23recursion/)
+- [NIST Dictionary of Algorithms on backtracking](https://xlinux.nist.gov/dads/HTML/backtrack.html)
+- [Python documentation on using a list as a stack](https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### Graph traversal with breadth-first and depth-first search (reviewed 2026-12-13)
+
+- [Princeton Algorithms on undirected graphs](https://algs4.cs.princeton.edu/41graph/)
+- [Python documentation on queues with deque](https://docs.python.org/3/library/collections.html#collections.deque)
+- [Breadth-first search and path reconstruction](https://cp-algorithms.com/graph/breadth-first-search.html)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### Greedy choices and dynamic programming (reviewed 2026-12-13)
+
+- [Runestone Academy on dynamic programming and making change](https://runestone.academy/ns/books/published/pythonds3/Recursion/DynamicProgramming.html)
+- [CP-Algorithms introduction to dynamic programming](https://cp-algorithms.com/dynamic_programming/intro-to-dp.html)
+- [Python documentation on memoization](https://docs.python.org/3/library/functools.html#functools.cache)
+- [Python documentation on running a file in IDLE](https://docs.python.org/3/library/idle.html)
+
+### What is quantum computing? Bits and qubits (reviewed 2026-12-13)
+
+- [Microsoft Learn · What is quantum computing?](https://learn.microsoft.com/en-us/azure/quantum/overview-understanding-quantum-computing)
+- [Microsoft Learn · The qubit in quantum computing](https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit)
+- [Google Quantum AI · Cirq basics](https://quantumai.google/cirq/start/basics)
+
+### Quantum gates, superposition and measurement (reviewed 2026-12-13)
+
+- [Microsoft Learn · The qubit in quantum computing](https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit)
+- [PennyLane · Hadamard matrix and examples](https://docs.pennylane.ai/en/stable/code/api/pennylane.Hadamard.html)
+- [Google Quantum AI · Cirq basics](https://quantumai.google/cirq/start/basics)
+- [Qiskit · Python package and local setup](https://pypi.org/project/qiskit/)
+
+### Quantum interference and phase (reviewed 2026-12-13)
+
+- [Microsoft Learn · The qubit in quantum computing](https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit)
+- [PennyLane · PhaseShift matrix and examples](https://docs.pennylane.ai/en/stable/code/api/pennylane.PhaseShift.html)
+- [PennyLane · Hadamard matrix and examples](https://docs.pennylane.ai/en/stable/code/api/pennylane.Hadamard.html)
+- [Qiskit · Python package and local setup](https://pypi.org/project/qiskit/)
+
+### Entanglement and paired measurements (reviewed 2026-12-13)
+
+- [Microsoft Learn · Operations on multiple qubits](https://learn.microsoft.com/en-us/azure/quantum/concepts-multiple-qubits)
+- [Microsoft Learn · The qubit in quantum computing](https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit)
+- [Andy Matuschak and Michael Nielsen · Quantum computing for the very curious](https://quantum.country/qcvc)
+- [Qiskit · Python package and local setup](https://pypi.org/project/qiskit/)
+
+### Quantum noise and error correction (reviewed 2026-12-13)
+
+- [Microsoft Learn · Introduction to quantum error correction](https://learn.microsoft.com/en-us/azure/quantum/concepts-error-correction)
+- [Simon Devitt, William Munro and Kae Nemoto · Quantum error correction for beginners](https://arxiv.org/abs/0905.2794)
+- [Microsoft Learn · Operations on multiple qubits](https://learn.microsoft.com/en-us/azure/quantum/concepts-multiple-qubits)
+
+### Quantum algorithms, search and practical limits (reviewed 2026-12-13)
+
+- [Microsoft Learn · Theory of Grover’s search algorithm](https://learn.microsoft.com/en-us/azure/quantum/concepts-grovers)
+- [Microsoft Learn · Quantum oracles](https://learn.microsoft.com/en-us/azure/quantum/concepts-oracles)
+- [Lov Grover · A fast quantum mechanical algorithm for database search](https://arxiv.org/abs/quant-ph/9605043)
+- [Peter Shor · Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer](https://arxiv.org/abs/quant-ph/9508027)
+
 ## Comparisons
 
 ### Containers vs virtual machines

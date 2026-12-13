@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **117**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **42** published, **0** planned.
+Published lessons: **133**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **45** published, **0** planned.
 
 ## Foundations
 
@@ -62,6 +62,48 @@ Published:
 - [Git merge conflicts](/learn/git/merge-conflicts) — intermediate, 25 min
 - [Git rebase, cherry-pick and revert](/learn/git/rebase-cherry-pick-and-revert) — intermediate, 25 min
 - [Pull request workflows](/learn/git/pull-request-workflows) — beginner, 20 min
+
+## Computer Science
+
+### Data Structures (`/learn/data-structures`)
+
+A data structure is a way of organising information. See how the arrangement changes the work it takes to find a record, insert an item or choose the next job.
+
+Published:
+
+- [What is a data structure? Arrays and positions](/learn/data-structures/array-operations) — beginner, 22 min
+- [Stacks and queues](/learn/programming/stacks-and-queues) — beginner, 20 min
+- [Linked lists](/learn/programming/linked-lists) — beginner, 20 min
+- [How do hash tables work?](/learn/programming/hashing) — beginner, 25 min
+- [Binary search trees and ordered lookups](/learn/data-structures/binary-search-trees) — beginner, 25 min
+- [Graphs, neighbour lists and connection tables](/learn/data-structures/graph-representations) — intermediate, 27 min
+- [Priority queues and min-heaps](/learn/data-structures/priority-heaps) — intermediate, 28 min
+
+### Algorithms (`/learn/algorithms`)
+
+An algorithm is a set of steps for solving a problem. Try two ways to find the same record, count the checks and discover when a shortcut gives the wrong answer.
+
+Published:
+
+- [Algorithms, search and complexity](/learn/algorithms/search-complexity) — beginner, 25 min
+- [Insertion sort and selection sort](/learn/algorithms/sorting-algorithms) — beginner, 25 min
+- [Sliding windows and two pointers](/learn/algorithms/sliding-windows) — intermediate, 30 min
+- [Recursion and backtracking](/learn/algorithms/recursion-backtracking) — intermediate, 30 min
+- [Graph traversal with breadth-first and depth-first search](/learn/algorithms/graph-traversal) — intermediate, 30 min
+- [Greedy choices and dynamic programming](/learn/algorithms/dynamic-programming) — advanced, 35 min
+
+### Quantum Computing (`/learn/quantum-computing`)
+
+Quantum computing uses the way tiny physical systems behave to process information. Explore how a sequence of operations changes the chances of each result.
+
+Published:
+
+- [What is quantum computing? Bits and qubits](/learn/quantum-computing/bits-and-qubits) — beginner, 25 min
+- [Quantum gates, superposition and measurement](/learn/quantum-computing/quantum-gates) — beginner, 25 min
+- [Quantum interference and phase](/learn/quantum-computing/quantum-interference) — intermediate, 30 min
+- [Entanglement and paired measurements](/learn/quantum-computing/quantum-entanglement) — intermediate, 30 min
+- [Quantum noise and error correction](/learn/quantum-computing/quantum-noise) — intermediate, 30 min
+- [Quantum algorithms, search and practical limits](/learn/quantum-computing/quantum-algorithms) — advanced, 35 min
 
 ## Software engineering & testing
 
@@ -269,6 +311,9 @@ Published:
 - **Incident response lab: checkout errors after a deploy** (`/labs/incident-response`, CI/CD & DevOps): 5 tasks.
 - **UI test automation lab: flaky, brittle and inaccessible** (`/labs/ui-automation`, Software testing & QA): 4 tasks.
 - **Machine learning lab: train, check and monitor a churn model** (`/labs/ml-training`, AI & Agentic AI): 5 tasks.
+- **Structure workbench · arrays and heaps** (`/labs/structure-workbench`, Data Structures): 4 tasks.
+- **Algorithm race · search and sort** (`/labs/algorithm-race`, Algorithms): 4 tasks.
+- **Quantum circuit lab** (`/labs/quantum-circuits`, Quantum Computing): 4 tasks.
 - **Build a checkout with HTML, CSS and JavaScript** (`/labs/responsive-checkout`, Programming foundations): 3 tasks. [MDN web forms](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms)
 - **Build a REST order service** (`/labs/rest-orders`, APIs & microservices): 4 tasks. [MDN HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
 - **Clean sales data and build a chart with SQL** (`/labs/sales-analysis`, Data engineering): 3 tasks. [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)

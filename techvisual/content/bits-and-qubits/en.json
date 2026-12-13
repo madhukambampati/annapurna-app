@@ -1,0 +1,293 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "What is quantum computing? Bits and qubits",
+  "introduction": {
+    "question": "What is quantum computing, and what is a qubit?",
+    "meaning": "A computer follows instructions to work with information. A bit stores 0 or 1. A quantum computer uses qubits, physical systems whose states can combine both possibilities before a reading.",
+    "purpose": "You can predict how often an answer might appear.",
+    "example": "An ideal qubit has equal chances of 0 and 1. One trial gives 1. Another fresh trial might give 0.",
+    "check": "What can a single reading of 0 tell you about the next fresh try?",
+    "answer": "With the same fresh preparation, either result still has a 50% chance. The last read does not decide the next one."
+  },
+  "vocabulary": {
+    "Bit": "One place for a 0 or a 1, like a switch that can be off or on.",
+    "Qubit": "A quantum bit. It can be prepared in a combination of two basic states that a measurement can distinguish.",
+    "State": "The description you use to predict how a system will behave.",
+    "Measurement": "An operation that gives an ordinary result and can change the state you measured.",
+    "Probability": "A chance, from 0% for impossible to 100% for certain.",
+    "Shot": "One complete run, starting with a fresh preparation and ending with a recorded result."
+  },
+  "metaDescription": "Start with a light switch. Discover what a qubit can do, read one result at a time and compare a chance with the counts you actually see.",
+  "objectives": [
+    "Explain the difference between a stored bit and a qubit.",
+    "Predict counts for a given chance, then compare them with a sample.",
+    "Explain when repeated readings count as separate shots."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A science club connects a light to an experiment. The light comes on for 1 and stays off for 0. A visitor sees it on once and declares that the machine always gives 1. How could you check that claim?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A light switch has two positions. The position can stand for one bit. A lamp connected to a qubit also shows just one answer each time someone reads it.",
+      "A coin helps explain chance. A qubit can also carry a relationship between possibilities called phase. That relationship can change later results in a way a tally of coin tosses cannot show."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A classical computer represents information with patterns of bits. Two bits can store one of four patterns, 00, 01, 10 or 11. The meaning depends on the agreed rule. A lamp might use 1 for on.",
+      "A quantum processor controls tiny physical systems, such as trapped atoms. Two distinguishable states play the roles of 0 and 1. Carefully chosen operations can combine possibilities, then make some answers more likely before you read the qubits.",
+      "In this experiment we always read in the same way, called the 0 and 1 basis. One measurement returns a single bit. With no further change, an immediate ideal repeat of that same measurement gives the same bit.",
+      "A fresh shot prepares the starting state again. For 16 independent shots with a 50% chance of 1, the expected count is 16 × 0.5 = 8. That is the average across many batches. This repeatable sample happens to give 10.",
+      "A normal computer can simulate small quantum experiments with arithmetic. Larger general simulations can become expensive because each extra qubit doubles the number of possible bit patterns. Quantum computers still have to measure results, and most everyday tasks run well on ordinary devices."
+    ],
+    "points": [
+      "A probability refers to a specified preparation and measurement.",
+      "Changing the chance changes which results are possible or likely.",
+      "A fixed sequence of measurements alone cannot prove that the source was quantum."
+    ]
+  },
+  "experiment": {
+    "intro": "The lamp turns on for 1. Predict how many times it will light in 16 reads at 50%. Compare the starting chance with the observed percentage of ones. Move the chance to 0%, then 100%. This simulation uses a fixed sample sequence so you can retrace it."
+  },
+  "breakIt": {
+    "intro": "Start with a fresh 50% chance of 1 for each read. Reuse the measured qubit instead. Compare its first eight results, then restore independent preparations."
+  },
+  "config": {
+    "intro": "Optional local example. Install Python 3.12, save the example as demo.py in an empty folder and run python3 demo.py in a terminal there. On Windows use py demo.py. The browser exercise needs no installation.",
+    "examples": [
+      {
+        "title": "Compare an average with a possible batch",
+        "language": "python",
+        "code": "from random import Random\n\ncoin = Random(17)\nshots = 16\nchance = 0.5\nresults = [int(coin.random() < chance) for _ in range(shots)]\nprint(\"Expected ones\", shots * chance)\nprint(\"Observed ones\", sum(results))\nprint(\"Total readings\", len(results))",
+        "explanation": "Python prints 8 expected ones, 6 observed ones and 16 readings. Change chance to 1.0 and every reading becomes 1. This is ordinary sampling. The browser uses a different number generator."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Reading 50% as exactly half every time.",
+      "fix": "Multiply by the number of shots for an expected count and keep the actual count separate."
+    },
+    {
+      "mistake": "Treating one measurement as a list of two answers.",
+      "fix": "Record one ordinary bit per qubit for each shot."
+    },
+    {
+      "mistake": "Counting repeated reads as fresh preparations.",
+      "fix": "Repeat the preparation before every independent trial."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The 50% setup shows the same bit on every read.",
+      "cause": "The apparatus keeps reading the same measured state.",
+      "check": "Inspect whether preparation runs before each read.",
+      "fix": "Prepare the qubit afresh for each trial."
+    },
+    {
+      "symptom": "Fresh batches sometimes produce unequal counts.",
+      "cause": "A finite sample varies even when the chances are equal.",
+      "check": "Compare the observed fraction with the configured probability.",
+      "fix": "Collect more independent shots and report counts alongside the expected fraction."
+    },
+    {
+      "symptom": "The light never switches on across the entire demonstration.",
+      "cause": "Preparation was set to a zero chance of 1.",
+      "check": "Inspect the chance slider at the start of the run.",
+      "fix": "Set the chance above zero and rerun the demonstration."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "An engineer checking a device records the preparation, number of shots and observed counts. They first test known 0 and 1 inputs to spot reversed labels, then compare a balanced preparation over many trials."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does a bit store?",
+      "answer": "A single binary value. Its meaning comes from how a program uses 0 and 1."
+    },
+    {
+      "question": "Why use many shots?",
+      "answer": "Each fresh shot gives one sample. Together they help estimate how often each result occurs."
+    },
+    {
+      "question": "Can an ordinary computer imitate the lamp?",
+      "answer": "Yes. Sampling the same probabilities can reproduce these counts. Later operations are needed to test more of a qubit’s behaviour."
+    },
+    {
+      "question": "Why might two consecutive reads agree?",
+      "answer": "If no new preparation or other change occurs, an ideal measurement in the same basis repeats its earlier result."
+    },
+    {
+      "question": "Why start a device check at the endpoints?",
+      "answer": "A known 0 or 1 makes unexpected readings easier to recognise than a preparation where both outputs are possible."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "bit-result",
+      "prompt": "How many possible values can one ordinary bit store?",
+      "options": [
+        "Two",
+        "Four",
+        "Eight",
+        "Sixteen"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The two values are conventionally written 0 and 1."
+    },
+    {
+      "id": "bit-count",
+      "prompt": "A read has a 25% chance of giving 1. What is the expected count of ones in 40 fresh shots?",
+      "options": [
+        "5",
+        "20",
+        "10",
+        "40"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "One quarter of 40 is 10. Actual counts can vary."
+    },
+    {
+      "id": "bit-repeat",
+      "prompt": "A qubit gives 1. With no changes, what does the same ideal measurement immediately return?",
+      "options": [
+        "Always 0",
+        "Again 1",
+        "Both bits",
+        "No reading"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The first measurement left the qubit in the measured state."
+    },
+    {
+      "id": "bit-chance",
+      "prompt": "A fresh batch gives 7 ones in 12 tries. What is the observed fraction?",
+      "options": [
+        "5 out of 12",
+        "7 out of 5",
+        "12 out of 7",
+        "7 out of 12"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Divide the number of ones by the total number of reads."
+    },
+    {
+      "id": "bit-proof",
+      "prompt": "A hidden device flashes a light about half the time. What does this establish?",
+      "options": [
+        "A qubit is inside",
+        "The next flash is due",
+        "An observed frequency",
+        "All trials are independent"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The count describes what happened. Many mechanisms could have produced it."
+    }
+  ],
+  "assignment": {
+    "task": "Explain the lamp experiment to someone who has never programmed.",
+    "steps": [
+      "Record expected and observed counts for 16 fresh reads at 25%, 50% and 100%.",
+      "Compare 16 fresh reads at 50% with 16 repeated reads of the same measured state.",
+      "Write a sentence explaining why the two runs answer different questions."
+    ],
+    "doneWhen": [
+      "Every pair of observed counts adds to 16.",
+      "You can distinguish a guaranteed answer from an average."
+    ]
+  },
+  "summary": [
+    "A single measurement produces one bit per qubit.",
+    "Expected counts are averages across repeated batches.",
+    "Preparing the same starting state again makes a new trial possible."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The slider sets the chance directly and the browser uses a fixed sequence of numbers.",
+      "reality": "Real equipment prepares states with physical operations. Individual measurements can vary and the device can introduce errors."
+    },
+    {
+      "simplified": "Measurements always use the same 0 and 1 test.",
+      "reality": "Other measurement choices can reveal information that this test misses."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · What is quantum computing?",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/overview-understanding-quantum-computing"
+    },
+    {
+      "title": "Microsoft Learn · The qubit in quantum computing",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit"
+    },
+    {
+      "title": "Google Quantum AI · Cirq basics",
+      "url": "https://quantumai.google/cirq/start/basics"
+    }
+  ],
+  "strings": {
+    "exp.chance": "Chance of reading 1 per preparation",
+    "exp.shots": "Number of reads",
+    "pct": "{value}%",
+    "shots": "Reads",
+    "ones": "Ones recorded",
+    "sample": "First eight results",
+    "bit": "Readout",
+    "chance": "Starting chance",
+    "count": "Observed count",
+    "exp.mixed": "Fresh preparations allow both results. This sample gave {ones} ones in {shots} reads.",
+    "exp.certain": "A {chance}% chance of 1 leaves only one possible result here.",
+    "break.reused": "Only one preparation. The same measurement repeats the first result for all {shots} reads.",
+    "break.reuse": "Reuse the measured qubit without preparing it again",
+    "b.intro": "Watch a club member record the light after one experiment.",
+    "b.node0": "Visitor",
+    "b.node1": "Test lamp",
+    "b.node2": "One tick",
+    "b.node3": "Tally book",
+    "b.step0": "A visitor starts a new trial. The lamp is set up with equal chances of on and off.",
+    "b.why0": "Starting again makes this a fresh attempt.",
+    "b.packet0": "Start",
+    "b.step1": "The lamp lights. The visitor records a 1.",
+    "b.why1": "The display gives only one answer this time.",
+    "b.packet1": "On",
+    "b.step2": "The visitor adds the tick to the tally for 1.",
+    "b.why2": "It takes many fresh trials to estimate the chance.",
+    "b.packet2": "1",
+    "tech.node0": "Prepare",
+    "tech.node1": "Qubit",
+    "tech.node2": "Measure",
+    "tech.node3": "Counts",
+    "tech.step0": "Prepare the same state independently before each of 16 shots.",
+    "tech.why0": "Every run must start from the intended state.",
+    "tech.packet0": "50%",
+    "tech.step1": "Measure in the 0 and 1 basis. This shot gives 1.",
+    "tech.why1": "The first result in the fixed sample is a single bit.",
+    "tech.packet1": "1",
+    "tech.step2": "The 16-shot sample ends with ten ones and six zeros.",
+    "tech.why2": "The expected eight ones are a long-run average.",
+    "tech.packet2": "10 / 16",
+    "tech.intro": "Follow one fresh preparation and then the full 16-shot tally. A shot is a complete trial.",
+    "tech.note0": "One fresh run",
+    "tech.note1": "1 has 50%",
+    "tech.note2": "First bit 1",
+    "tech.note3": "6 zeros, 10 ones"
+  }
+}

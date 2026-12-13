@@ -1,0 +1,300 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Quantum gates, superposition and measurement",
+  "introduction": {
+    "question": "What does a quantum gate do?",
+    "meaning": "A quantum gate is an instruction that changes a qubit in a controlled way. A sequence of gates forms a circuit. A gate can put a qubit into a combination of states called superposition.",
+    "purpose": "You can choose gates to change the chances of different results.",
+    "example": "The X gate changes 0 to 1. A second X changes it back to 0.",
+    "check": "If you start with 1 and apply X three times, what do you read?",
+    "answer": "You read 0. The steps give 0, then 1, then 0."
+  },
+  "vocabulary": {
+    "Gate": "A controlled operation on one or more qubits. The ideal gates here can be undone.",
+    "Circuit": "The ordered operations used to prepare, change and read qubits.",
+    "Superposition": "A combination of the basic states. The way the contributions fit together affects what later gates can do.",
+    "Amplitude": "A number describing a contribution to a quantum state. In this lesson its square gives the chance of that result.",
+    "Hadamard": "A gate, written H, that turns a basic 0 or 1 into an equal-chance combination. It can also reverse that change.",
+    "Basis": "The particular set of alternatives a measurement distinguishes. Our starting choice distinguishes 0 from 1."
+  },
+  "metaDescription": "Run two instructions on a qubit. Watch the X gate flip a bit and the Hadamard gate prepare or undo a superposition.",
+  "objectives": [
+    "Trace two gates in the order they run.",
+    "Turn the two real amplitudes into chances of 0 and 1.",
+    "Use a second gate to undo a first one and check the restored result."
+  ],
+  "problem": {
+    "paragraphs": [
+      "You want to test a new device with a known input, then undo the test. An engineer suggests checking that the final result always agrees with the starting bit. Which two instructions make that possible?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A box contains a card with a different colour on each side. Turning the card over twice restores its starting colour. An X gate acts that way on the two basic states.",
+      "A Hadamard gate also undoes itself. A hidden card cannot model the signed contributions that make this possible, so the circuit table shows them explicitly."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "The circuit starts with a 0 or 1 and runs the first gate, then the second. Read the final row before measuring. The I gate leaves the state alone. The X gate swaps the two contributions.",
+      "A pair of numbers called amplitudes describes the states in this exercise. Starting at 0 gives the pair (1, 0). Starting at 1 gives (0, 1). Square each number to find its probability. The two squares add to one.",
+      "The Hadamard gate H takes the pair (a, b) to the sum and difference divided by the square root of two. From 0 it produces about (0.707, 0.707). From 1 it produces about (0.707, −0.707). Each pair gives a 50% chance of either readout.",
+      "A minus sign disappears upon squaring, yet it matters for the next gate. Another H combines the signed numbers and recovers the starting state. Reading the qubit between those gates would change the experiment.",
+      "The table traces a mathematical model. A physical device cannot reveal those intermediate amplitudes by simply looking inside one run. Engineers prepare extra copies and use several measurement choices to estimate a state."
+    ],
+    "points": [
+      "I leaves both contributions unchanged. X exchanges them.",
+      "H mixes the contributions by addition and subtraction.",
+      "The table rounds numbers only for display."
+    ]
+  },
+  "experiment": {
+    "intro": "Start from 0 with H followed by I. Switch the input to 1 and compare the signs. Keep the first H and change the second gate to H. Read the chance of 1 at each final setting. P(0) and P(1) mean the chances of reading 0 and 1."
+  },
+  "breakIt": {
+    "intro": "The input is 0 and the first gate flips it. Choose a second gate that leaves the flip in place, then restore the second X and confirm that 0 is certain."
+  },
+  "config": {
+    "intro": "Optional local simulation using Python 3.12 and Qiskit 2.6.3. Save this as demo.py in a new folder. In a terminal there, run python3 -m venv .venv, then .venv/bin/python -m pip install qiskit==2.6.3 and .venv/bin/python demo.py. On Windows use py for python3 and .venv\\Scripts\\python.exe for .venv/bin/python. Only installation needs a download. No account or quantum hardware is involved.",
+    "examples": [
+      {
+        "title": "Check an H gate and its inverse locally",
+        "language": "python",
+        "code": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\ncircuit = QuantumCircuit(1)\ncircuit.h(0)\nstate = Statevector.from_instruction(circuit)\nprint(\"One H\", state.probabilities().round(3))\ncircuit.h(0)\nstate = Statevector.from_instruction(circuit)\nprint(\"Two H\", state.probabilities().round(3))",
+        "explanation": "The first print shows 0.5 and 0.5. The second shows 1 and 0. Qiskit starts the wire in 0. Each calculation rebuilds the state from the circuit instructions, without reading the wire between gates."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Calling 0.707 a 70.7% chance.",
+      "fix": "Square the amplitude first. Its square is close to 0.5."
+    },
+    {
+      "mistake": "Dropping the minus sign in the second column.",
+      "fix": "Keep the signs until after the final gate."
+    },
+    {
+      "mistake": "Assuming H always gives random results.",
+      "fix": "Apply H twice to a definite starting state. The second H restores that input."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A circuit intended to restore 0 gives 1 every time.",
+      "cause": "Only the first of two flips ran.",
+      "check": "Check whether the second instruction is I.",
+      "fix": "Follow the first X with another X."
+    },
+    {
+      "symptom": "Both input states appear to have identical results after H.",
+      "cause": "The readout probabilities hide the sign difference.",
+      "check": "Look at the sign of the second amplitude before measurement.",
+      "fix": "Use a second H before reading to distinguish the two preparations."
+    },
+    {
+      "symptom": "A hand calculation gives chances that add to almost, but not exactly, one.",
+      "cause": "The intermediate amplitudes were rounded too early.",
+      "check": "Check whether you squared 0.707 instead of the full value.",
+      "fix": "Keep the full numbers until you display the final probabilities."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A hardware test team prepares known states and applies pairs of gates that should undo one another. A mismatch on a real device prompts checks of preparation, gate quality and readout. Passing one such test alone does not establish that every gate is accurate."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How is a gate different from a measurement?",
+      "answer": "An ideal gate changes the state reversibly. Measurement records a classical result and can remove the ability to undo the earlier preparation."
+    },
+    {
+      "question": "Can an amplitude be negative?",
+      "answer": "Yes. The sign matters when contributions combine. Its squared magnitude still gives a non-negative probability."
+    },
+    {
+      "question": "Why put I in a circuit?",
+      "answer": "It gives a reference step with no intended state change, useful when comparing one gate with two."
+    },
+    {
+      "question": "How do you check X on basic inputs?",
+      "answer": "Start from 0 and expect 1, then start from 1 and expect 0. Use fresh preparations for the two checks."
+    },
+    {
+      "question": "Why does H followed by H restore 0?",
+      "answer": "The first H produces equal contributions. Their difference is zero in the second H, so only the 0 outcome remains."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "g-state",
+      "prompt": "Starting at 1, what do X followed by I produce?",
+      "options": [
+        "An equal split",
+        "Always 0",
+        "Always 1",
+        "No final bit"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "X swaps 1 for 0 and I preserves the new state."
+    },
+    {
+      "id": "g-amplitude",
+      "prompt": "A real amplitude is −0.5. What is its measurement probability?",
+      "options": [
+        "−50%",
+        "50%",
+        "25%",
+        "75%"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Multiplying −0.5 by itself gives 0.25."
+    },
+    {
+      "id": "g-equal",
+      "prompt": "Which gate prepares equal readout chances from 0?",
+      "options": [
+        "A single H",
+        "A single X",
+        "Two X gates",
+        "A single I"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The H gate makes equal-sized contributions from a basic state."
+    },
+    {
+      "id": "g-sign",
+      "prompt": "What distinguishes H applied to 1 from H applied to 0 before reading?",
+      "options": [
+        "The number of qubits",
+        "The chance of 0",
+        "The chance of 1",
+        "The relative sign"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The two contributions have opposite signs only for H applied to 1."
+    },
+    {
+      "id": "g-undo",
+      "prompt": "A qubit starts at 1 and receives two H gates without any measurement between them. What follows?",
+      "options": [
+        "Always 0",
+        "Always 1",
+        "An equal split",
+        "A missing result"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "H is its own inverse, so the pair restores 1."
+    }
+  ],
+  "assignment": {
+    "task": "Make a small circuit test record.",
+    "steps": [
+      "Compare H then I on both starting bits. Record the amplitudes and probabilities.",
+      "Replace I with H. Write what changed for each starting bit.",
+      "Run the two-X repair and explain which instruction undoes the first."
+    ],
+    "doneWhen": [
+      "Your record shows identical chances and different signs after the first H.",
+      "You can restore either input without an intermediate measurement."
+    ]
+  },
+  "summary": [
+    "A gate changes the state before you measure it.",
+    "A superposition can have signed contributions that produce the same chances.",
+    "An unbroken pair of ideal H gates restores the original state."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The two amplitudes here are ordinary signed numbers.",
+      "reality": "General circuits also use complex numbers. Probability is the square of the magnitude, which reduces to the ordinary square for real numbers."
+    },
+    {
+      "simplified": "All operations are perfect and instantaneous.",
+      "reality": "Actual gates and idle periods take time and can introduce errors."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · The qubit in quantum computing",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit"
+    },
+    {
+      "title": "PennyLane · Hadamard matrix and examples",
+      "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.Hadamard.html"
+    },
+    {
+      "title": "Google Quantum AI · Cirq basics",
+      "url": "https://quantumai.google/cirq/start/basics"
+    },
+    {
+      "title": "Qiskit · Python package and local setup",
+      "url": "https://pypi.org/project/qiskit/"
+    }
+  ],
+  "strings": {
+    "exp.input": "Start in 1 instead of 0",
+    "first": "First gate",
+    "second": "Second gate",
+    "gate.I": "I · leave alone",
+    "gate.X": "X · flip",
+    "gate.H": "H · Hadamard",
+    "zero": "Chance of 0 (%)",
+    "one": "Chance of 1 (%)",
+    "stage": "Step",
+    "amp0": "Amplitude for 0",
+    "amp1": "Amplitude for 1",
+    "start": "Input",
+    "exp.equal": "Both answers have a 50% chance. Check the signs in the final row.",
+    "exp.definite": "One answer is certain. The chance of reading 1 is {one}%.",
+    "break.undone": "The second gate undoes the flip. Every read gives 0.",
+    "break.changed": "This circuit fails to restore 0 reliably. The chance of 1 is {one}%.",
+    "b.intro": "Trace the two turns of a coloured card.",
+    "b.node0": "Red face",
+    "b.node1": "Turn once",
+    "b.node2": "Turn again",
+    "b.node3": "Read card",
+    "b.step0": "A red card turns over, showing blue on its reverse.",
+    "b.why0": "One turn swaps the colours.",
+    "b.packet0": "Flip",
+    "b.step1": "Another turn brings the red side back.",
+    "b.why1": "Two turns in a row undo one another.",
+    "b.packet1": "Flip",
+    "b.step2": "The final check records red, the starting colour.",
+    "b.why2": "A reversible action has a way back.",
+    "b.packet2": "Red",
+    "tech.node0": "Start in 0",
+    "tech.node1": "First H",
+    "tech.node2": "Second H",
+    "tech.node3": "Read 0",
+    "tech.step0": "H turns the starting pair (1, 0) into two equal positive contributions.",
+    "tech.why0": "Their squares give equal chances for the two answers.",
+    "tech.packet0": "H",
+    "tech.step1": "The second H combines the contributions without measuring between gates.",
+    "tech.why1": "The difference is zero. The sum restores the 0 amplitude to one.",
+    "tech.packet1": "H",
+    "tech.step2": "The final measurement gives 0 with certainty in this ideal model.",
+    "tech.why2": "A coherent combination can be undone before reading it.",
+    "tech.packet2": "100%",
+    "tech.intro": "Read each pair as the amplitude for 0 followed by the amplitude for 1. No measurement occurs between the gates.",
+    "tech.note0": "(1, 0)",
+    "tech.note1": "(0.707, 0.707)",
+    "tech.note2": "(1, 0)",
+    "tech.note3": "0 with 100%"
+  }
+}

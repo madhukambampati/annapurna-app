@@ -1,0 +1,339 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Algorithms, search and complexity",
+  "introduction": {
+    "question": "What is an algorithm?",
+    "meaning": "An algorithm is a clear set of steps that finishes with an answer. A search algorithm looks for something and tells you whether it is there.",
+    "purpose": "You can compare two correct methods by counting the work each one does.",
+    "example": "A clinic keeps numbered files in order. The middle file is 7. File 11 must be to its right, so the clerk skips the earlier files.",
+    "check": "A box contains shuffled tickets. The middle ticket is 20. Can you rule out the left side when looking for 30?",
+    "answer": "No. A shuffle could put 30 anywhere, including the first spot."
+  },
+  "vocabulary": {
+    "List": "An ordered sequence of items. The order can be the order they arrived in.",
+    "Index": "The position of an item. The first position in a Python list is numbered 0.",
+    "Sorted": "Arranged according to a rule. Here the smallest number comes first.",
+    "Linear search": "Check one item after another until you find the target or run out of items.",
+    "Binary search": "Check the middle of a sorted range and rule out one side after each miss.",
+    "Complexity": "How the work or extra memory grows as you give a method more items."
+  },
+  "metaDescription": "Learn what an algorithm is. Search a list one item at a time or by halving it, then compare how the work and extra memory grow.",
+  "objectives": [
+    "Describe a search as inputs, steps and a result.",
+    "Trace linear and binary searches, including a missing number.",
+    "Explain why halving the search range works and compare time and extra space."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A clinic clerk needs file 11. The shelf holds 1, 3, 5, 7, 9, 11 and 13. The clerk could read every label from the start. Can the order of the files save time? What if a visitor puts one back in the wrong place?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of a guessing game. Each time you name a number, a friend says higher, lower or correct. Starting in the middle leaves at most half the possibilities after a miss.",
+      "If the clues become unreliable, cutting out half the numbers could discard the answer. The order of the shelf supplies those clues in a binary search."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "The input is a list and a target. Our output is a matching index or a signal that the target is absent. We count one check each time we inspect a list item. A linear scan finds 11 on check six, at index 5. It can also search shuffled files.",
+      "Binary search keeps two positions, the first and last still possible. Look halfway between them, rounding down. The middle value is 7. Since 11 is greater, keep only 9, 11 and 13. Their middle is 11. That is two checks. For a missing target the two ends eventually cross, leaving no possibilities.",
+      "Time complexity describes how work grows. Call the item count n. Big O describes an upper bound on growth as n gets large. A linear search may inspect all n items, written O(n). Halving a sorted list gives O(log n) checks. Doubling the worst-case list size costs at most one more middle check. The first item can still win for a linear scan.",
+      "Space complexity tracks memory. Both loops can keep just a few numbers beside the input, called O(1) extra space. This assumes we move the bounds instead of copying list slices. Sorting an unsorted list costs work too. It may pay off for many future searches."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose a target and switch between linear and binary search. Each row shows which numbers remain before one check. The first position has index 0. Try an even number to see how each search proves it is absent."
+  },
+  "breakIt": {
+    "intro": "Find 11, then swap 3 and 11. Which decision throws away the answer? Restore the order or switch to a linear scan to check the result."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as search_complexity_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Find a ticket and handle a miss",
+        "language": "python",
+        "code": "def find_ticket(numbers, target):\n    left, right = 0, len(numbers) - 1\n    while left <= right:\n        middle = (left + right) // 2\n        if numbers[middle] == target:\n            return middle\n        if numbers[middle] < target:\n            left = middle + 1\n        else:\n            right = middle - 1\n    return None\n\ntickets = [1, 3, 5, 7, 9, 11, 13]\nprint(find_ticket(tickets, 11))\nprint(find_ticket(tickets, 10))",
+        "explanation": "The first line defines a reusable search. The while line keeps checking while a position remains. The two slashes mean divide and round down here. The output is 5, the sixth position counting from zero, then None for the missing 10."
+      },
+      {
+        "title": "Count the labels read by a linear search",
+        "language": "python",
+        "code": "def scan(numbers, target):\n    for position, number in enumerate(numbers):\n        if number == target:\n            return position, position + 1\n    return None, len(numbers)\n\nprint(scan([1, 3, 5, 7, 9, 11, 13], 11))\nprint(scan([1, 11, 5, 7, 9, 3, 13], 11))",
+        "explanation": "Run this example separately. The loop reads each number with its position. The first output pairs index 5 with six checks. After swapping two entries, index 1 needs two checks. A linear scan still finds 11 because it never skips a possible match."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Discarding half of a shuffled list.",
+      "fix": "Check that the values follow the expected order, or scan one by one."
+    },
+    {
+      "mistake": "Testing only while the left end is strictly smaller than the right.",
+      "fix": "Check the single remaining item when both ends meet."
+    },
+    {
+      "mistake": "Keeping the rejected middle as the next boundary.",
+      "fix": "Move one position past the rejected item so the range gets smaller."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A file on the shelf appears to be missing.",
+      "cause": "The list is out of order.",
+      "check": "Compare adjacent labels and trace which side was discarded.",
+      "fix": "Restore ascending order or use a linear scan."
+    },
+    {
+      "symptom": "A search keeps checking the same two positions.",
+      "cause": "The lower boundary stays at the middle after a miss.",
+      "check": "Write the two boundaries before and after the failed check.",
+      "fix": "Set the lower boundary to the middle index plus one when the value is too small."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A support tool searches a sorted list of incident numbers many times per hour. An engineer compares how many records each method reads and checks whether new incidents preserve the order. Tests include a missing number, a single record and an empty list."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What does a search algorithm return?",
+      "answer": "Its agreed result might be a position or a yes or no answer. This lesson returns a position when a match exists."
+    },
+    {
+      "question": "Why can binary search skip the middle after a miss?",
+      "answer": "The comparison already ruled it out. In ascending order it also rules out every value on the wrong side."
+    },
+    {
+      "question": "What are the worst-case check counts for 15 items?",
+      "answer": "Linear search may inspect 15. Binary search needs at most four checks because the remaining counts drop from 15 to 7 to 3 to 1 to 0."
+    },
+    {
+      "question": "Does Big O predict seconds?",
+      "answer": "It describes how work grows. Machine speed, data layout and the actual target affect elapsed time."
+    },
+    {
+      "question": "When might you choose a linear scan?",
+      "answer": "For a single lookup in a short shuffled list, scanning avoids sorting and works directly on the original positions."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "search-complexity-1",
+      "prompt": "Which method works on a shuffled list without rearranging it?",
+      "options": [
+        "Binary search",
+        "Linear search",
+        "Always skip half",
+        "Check only the middle"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A linear scan tests each item in turn without relying on order."
+    },
+    {
+      "id": "search-complexity-2",
+      "prompt": "In 2, 4, 6, 8, 10, the middle is 6. What remains when looking for 4 by binary search?",
+      "options": [
+        "8 and 10",
+        "4 and 6",
+        "2 and 4",
+        "Only 10"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The target is smaller than 6, so only the two earlier positions remain."
+    },
+    {
+      "id": "search-complexity-3",
+      "prompt": "If the only remaining item is the target, what should the search do?",
+      "options": [
+        "Check that item",
+        "Return no match",
+        "Check the first half",
+        "Restart the search"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A range with equal endpoints still contains one candidate."
+    },
+    {
+      "id": "search-complexity-4",
+      "prompt": "What does O(n) describe here?",
+      "options": [
+        "A fixed time in seconds",
+        "The memory in the input",
+        "The number of answers",
+        "Linear growth in work"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "In the worst case, scanning twice as many items takes twice as many checks."
+    },
+    {
+      "id": "search-complexity-5",
+      "prompt": "Which implementation uses constant extra space?",
+      "options": [
+        "Copy each smaller list",
+        "Move two boundaries",
+        "Record all checked items",
+        "Build a sorted copy"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Two indices and a middle position take a fixed number of working slots."
+    }
+  ],
+  "assignment": {
+    "task": "Prove when the faster-looking search can miss a real file.",
+    "steps": [
+      "Trace both methods for 11 and record the positions visited.",
+      "Search for 10 and explain when each method knows it is missing.",
+      "Swap 3 and 11. Mark the step that loses 11, then fix the lookup and repeat."
+    ],
+    "doneWhen": [
+      "Your record shows the two check counts, the discarded side and a successful repaired lookup."
+    ]
+  },
+  "summary": [
+    "An algorithm defines how to reach an answer and when to stop.",
+    "Linear search handles any order. Binary search halves a sorted range.",
+    "Count work and extra storage separately, including any preparation."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each check costs one unit.",
+      "reality": "The table counts visited items. Reading from a slow disk or following links to a middle item can change actual running time."
+    }
+  ],
+  "references": [
+    {
+      "title": "Princeton Algorithms on analysing running time",
+      "url": "https://algs4.cs.princeton.edu/14analysis/"
+    },
+    {
+      "title": "Python documentation on searching sorted lists",
+      "url": "https://docs.python.org/3/library/bisect.html"
+    },
+    {
+      "title": "NIST Dictionary of Algorithms on binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.intro": "The clinic has seven folders. Follow the clerk looking for file 11 from the start of the shelf.",
+    "b.node.A": "File 1",
+    "b.start.A": "Closed",
+    "b.node.B": "File 3",
+    "b.start.B": "Closed",
+    "b.node.C": "File 5",
+    "b.start.C": "Closed",
+    "b.node.D": "File 7",
+    "b.start.D": "Closed",
+    "b.node.E": "File 9",
+    "b.start.E": "Closed",
+    "b.node.F": "File 11",
+    "b.start.F": "Closed",
+    "b.node.G": "File 13",
+    "b.start.G": "Closed",
+    "b.node.H": "Read so far",
+    "b.start.H": "0 checks",
+    "b.step.first": "The clerk reads file 1. Its number differs from 11, so the search continues.",
+    "b.why.first": "A linear search needs only a starting point and the number to find.",
+    "b.note.firstA": "Different",
+    "b.note.firstH": "1 check",
+    "b.step.second": "The next label is 3. The clerk moves past it.",
+    "b.why.second": "One failed check rules out one file.",
+    "b.note.secondB": "Different",
+    "b.note.secondH": "2 checks",
+    "b.move.second0": "Next",
+    "b.step.third": "File 5 is the third label checked.",
+    "b.why.third": "The clerk is following the same rule at each position.",
+    "b.note.thirdC": "Different",
+    "b.note.thirdH": "3 checks",
+    "b.move.third0": "Next",
+    "b.step.fourth": "File 7 is halfway along the shelf. The clerk continues.",
+    "b.why.fourth": "This method works even if the folders get shuffled.",
+    "b.note.fourthD": "Different",
+    "b.note.fourthH": "4 checks",
+    "b.move.fourth0": "Next",
+    "b.step.fifth": "File 9 is close, yet the exact number still matters.",
+    "b.why.fifth": "A neighbouring file belongs to a different appointment.",
+    "b.note.fifthE": "Different",
+    "b.note.fifthH": "5 checks",
+    "b.move.fifth0": "Next",
+    "b.step.match": "File 11 matches on check six. The clerk leaves file 13 closed.",
+    "b.why.match": "An exact match ends the search early. The technical view uses the same shelf and checks only two labels.",
+    "b.note.matchF": "Found",
+    "b.note.matchH": "6 checks",
+    "b.note.matchG": "Skipped",
+    "b.move.match0": "11",
+    "tech.intro": "The same numbers are in ascending order. Binary search checks a middle item and uses its value to discard a whole group.",
+    "tech.node.A": "Left group",
+    "tech.start.A": "1, 3, 5",
+    "tech.node.B": "Middle",
+    "tech.start.B": "7",
+    "tech.node.C": "Right group",
+    "tech.start.C": "9, 11, 13",
+    "tech.node.D": "Find 11",
+    "tech.start.D": "0 checks",
+    "tech.node.E": "New middle",
+    "tech.start.E": "Index 5",
+    "tech.step.range": "Seven numbers occupy positions 0 through 6. The middle is position 3.",
+    "tech.why.range": "We count positions from zero and round down if the midpoint falls between positions.",
+    "tech.note.rangeB": "Index 3 holds 7",
+    "tech.step.inspect": "Check the middle number, 7. The target 11 is larger.",
+    "tech.why.inspect": "On this sorted shelf all earlier numbers are at most 7.",
+    "tech.note.inspectD": "1 check",
+    "tech.move.inspect0": "11",
+    "tech.step.shrink": "Discard indices 0 through 3. The remaining positions 4, 5 and 6 hold 9, 11 and 13.",
+    "tech.why.shrink": "Move the left end to the position just beyond the failed check.",
+    "tech.note.shrinkA": "Ruled out",
+    "tech.note.shrinkB": "Ruled out",
+    "tech.note.shrinkC": "Keep 9, 11, 13",
+    "tech.move.shrink0": "Right",
+    "tech.step.probe": "Halfway from index 4 to index 6 is index 5. Read the value 11.",
+    "tech.why.probe": "The search changes the boundaries without copying the list.",
+    "tech.note.probeE": "Index 5 holds 11",
+    "tech.note.probeD": "2 checks",
+    "tech.move.probe0": "11",
+    "tech.step.finish": "The second comparison finds the target at index 5, the sixth position.",
+    "tech.why.finish": "The two methods agree on the answer. Halving the range reduced the checks from six to two on this example.",
+    "tech.note.finishD": "Found at index 5",
+    "tech.move.finish0": "5",
+    "exp.target": "Number to find",
+    "exp.binary": "Trace binary search instead of linear search",
+    "exp.linearCount": "Linear checks",
+    "exp.binaryCount": "Binary checks",
+    "exp.position": "Index found in this run",
+    "exp.none": "No match",
+    "exp.remaining": "Still in play",
+    "exp.read": "Checked",
+    "exp.decision": "Next action",
+    "exp.stop": "Found it",
+    "exp.next": "Skip this number",
+    "exp.left": "Keep left half",
+    "exp.right": "Keep right half",
+    "exp.found": "Found {target} at index {index}. Checks made in this run — {count}.",
+    "exp.absent": "No match for {target}. Every possible position has been ruled out.",
+    "break.swap": "Swap 3 and 11",
+    "break.linear": "Use a linear scan for this run",
+    "break.missed": "The search missed 11. Checking 7 first discarded the left half, where 11 now sits. Binary search requires sorted values."
+  }
+}

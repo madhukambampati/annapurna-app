@@ -9,7 +9,10 @@ export interface Assessment {
   topics: string[];
   /** Restrict a specialised assessment to questions from these published lessons. */
   lessonIds?: readonly string[];
+  /** Filter to a question bank authored specifically for a lab. */
   labId?: string;
+  /** Offer this lesson-based assessment after the linked practical lab. */
+  practiceLab?: string;
   /** Questions per attempt (capped by the bank size). */
   count: number;
 }
@@ -46,6 +49,9 @@ export const ASSESSMENTS: readonly Assessment[] = [
   { id: 'jenkins', title: "Jenkins pipelines and build evidence", summary: "Work through 15 Jenkins questions on agent selection, Pipeline syntax, test evidence and artifact retention.", topics: ['cicd'], lessonIds: ['jenkins'], count: 15 },
   { id: 'cypress', title: "Cypress queries and retryable assertions", summary: "Check your understanding of Cypress query retries, action boundaries, test fixtures and receipt assertions in 15 questions.", topics: ['testing'], lessonIds: ['cypress'], count: 15 },
   { id: 'selenium', title: "Selenium WebDriver and explicit waits", summary: "Practise 15 Selenium WebDriver decisions about waiting, stale elements, browser state and reliable locators.", topics: ['testing'], lessonIds: ['selenium'], count: 15 },
+  { id: 'data-structures', title: 'Data Structures', summary: 'Choose storage and retrieval rules for queues, maps, linked records, search trees, graphs and heaps.', pathId: 'data-structures', topics: ['data-structures', 'programming'], lessonIds: ['array-operations', 'stack-and-queue', 'linked-list', 'hashing', 'binary-search-trees', 'graph-representations', 'priority-heaps'], practiceLab: 'structure-workbench', count: 15 },
+  { id: 'algorithms', title: 'Algorithms', summary: 'Estimate search effort, compare sorting strategies and solve route and optimisation problems.', pathId: 'algorithms', topics: ['algorithms'], practiceLab: 'algorithm-race', count: 15 },
+  { id: 'quantum-computing', title: 'Quantum Computing', summary: 'Interpret circuit measurements, interference, paired outcomes, noise and the limits of quantum algorithms.', pathId: 'quantum-computing', topics: ['quantum-computing'], practiceLab: 'quantum-circuits', count: 15 },
   { id: 'mixed', title: 'Mixed technical check', summary: 'A random mix from every topic. A quick way to find your weak areas.', topics: [], count: 20 },
 ];
 

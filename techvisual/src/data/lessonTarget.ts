@@ -8,6 +8,8 @@ export interface StudyTarget {
   title: string;
   url: string;
   summary?: string;
+  /** Keep a subject sequence active when its next lesson has a different canonical topic. */
+  studyTopic?: string;
   endOfSequence?: boolean;
 }
 
@@ -18,9 +20,15 @@ export function afterLesson(
 ): StudyTarget {
   const index = sequence.findIndex(entry => entry.id === lesson.id);
   const next = sequence.slice(index + 1).find(entry => !finishedStudy(progress, entry.id));
-  if (next) return { title: next.title, url: lessonPath(next), summary: next.summary };
+  if (next) return {
+    title: next.title, url: lessonPath(next), summary: next.summary,
+    ...(next.topic !== topic ? { studyTopic: topic } : {}),
+  };
 
-  const lab = LAB_INDEX.find(l => l.prerequisites.includes(lesson.id) && !isLabComplete(progress, l.id));
+  // A shared lesson can also be a prerequisite for other subjects' labs.
+  const inCourse = findTopic(topic)?.domain === 'computer-science';
+  const lab = LAB_INDEX.find(l => !isLabComplete(progress, l.id) &&
+    (inCourse ? l.topic === topic : l.prerequisites.includes(lesson.id)));
   if (lab) return { title: lab.title, url: lab.url, endOfSequence: true };
   return { title: `Explore ${findTopic(topic)!.name} practice`, url: `/learn/${topic}#practice`, endOfSequence: true };
 }

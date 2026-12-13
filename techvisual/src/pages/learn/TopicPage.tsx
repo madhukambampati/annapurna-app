@@ -59,9 +59,12 @@ function TopicView({ id }: { id: string }) {
           <p>{topicQuestions[id]}</p>
           <p>{start.instruction}</p>
           {target && target !== first && <p>
-            <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>{target.topic !== id ? 'Learn the foundation' : 'Continue'} · {target.title} →</Link>
+            <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>{!lessons.includes(target) ? 'Learn the foundation' : 'Continue'} · {target.title} →</Link>
           </p>}
           <Link className={target === first ? 'btn btn--primary' : 'study-link'} onClick={begin} to={lessonPath(first)}>First lesson: {first.title}</Link>
+          {topic.domain === 'computer-science' && (
+            <p><Link className="study-link" to={`/career-paths/${id}`}>Follow the {topic.name} roadmap →</Link></p>
+          )}
           {start.before.length > 0 && (
             <>
               <h3>Background lessons</h3>

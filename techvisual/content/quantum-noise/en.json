@@ -1,0 +1,303 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Quantum noise and error correction",
+  "introduction": {
+    "question": "How can error correction help a noisy quantum computer?",
+    "meaning": "Noise is an unwanted change during a calculation. Quantum error correction spreads information across several qubits so certain errors can be found and repaired.",
+    "purpose": "You can estimate whether extra protection helps under a particular kind of noise.",
+    "example": "A simple three-bit code stores 0 as 000. One flip gives 010. Two zeros still win the vote.",
+    "check": "What happens if two bits flip and the message becomes 110?",
+    "answer": "The ones win. This code cannot correct two flips."
+  },
+  "vocabulary": {
+    "Noise": "Unwanted changes caused by imperfect control or interaction with the surroundings.",
+    "Bit flip": "A change that exchanges the roles of the 0 and 1 states.",
+    "Encoding": "A rule for representing information in a form that helps protect it.",
+    "Physical qubit": "One actual system used to hold or process quantum information.",
+    "Logical qubit": "The unit of quantum information that a group of physical qubits works together to protect.",
+    "Syndrome": "A pattern of check results that can reveal a likely error without directly reading the stored logical value."
+  },
+  "metaDescription": "Compare a single bit with a three-bit majority vote, inject errors and discover when shared faults defeat the extra protection.",
+  "objectives": [
+    "Work out whether a three-bit vote recovers the starting bit.",
+    "Compare independent flips with a shared failure at the same per-bit error rate.",
+    "Explain why quantum error correction needs more than reading and copying an unknown state."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team tests a memory device that loses the stored bit on roughly one in ten trials. Someone suggests spending three times the space on a simple protective code. What if the same electrical disturbance affects all three positions at once?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Three people write down a room number independently. If just one mishears it, the other two can outvote the mistake. If all hear the same wrong announcement, agreement can be misleading.",
+      "A vote works for the known bit used here. An unknown quantum state must keep its superposition. Reading all three positions directly would spoil that information."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "In the toy code, 0 becomes 000 and 1 becomes 111. If exactly one bit changes, two still agree on the original. With two or three flips the vote returns the wrong answer. The table starts from a known bit so we can check the result.",
+      "Suppose each bit flips independently with probability p. Two specific flips with the third unchanged have probability p × p × (1 − p). There are three choices for the unchanged bit. Adding the chance of three flips gives 3p²(1 − p) + p³. At p = 0.1 that is 0.028, or 2.8%.",
+      "Now suppose one event flips all three together with probability p. Each bit still has the same individual risk. A vote fails on every shared flip, so its error rate is p. The benefit depends on how errors are related.",
+      "The two checks compare neighbours. A 1 means different and a 0 means equal. For 010 the pattern is 11, pointing to the middle position if at most one flip occurred. The same pattern also occurs for 101. Without an assumption about errors, the pattern alone cannot identify what happened.",
+      "Quantum encoding can turn a combination of 0 and 1 into a joint combination of 000 and 111. This distributes a state across qubits without making independent copies. Additional helper qubits can reveal the neighbour checks without reading the logical answer. That preserves information needed for later interference.",
+      "The simple repetition code protects against one bit flip. A phase change can still spoil the calculation without changing either check. More complete codes also address phase errors. Preparing, checking and repairing the code introduce extra operations that can themselves fail."
+    ],
+    "points": [
+      "A vote is useful against sufficiently rare independent flips.",
+      "Correlated errors can defeat redundancy.",
+      "A real quantum correction circuit reads auxiliary checks and handles more kinds of errors."
+    ]
+  },
+  "experiment": {
+    "intro": "Compare a single bit with a three-bit vote at a 10% error rate. Turn on shared flips. Next return to independent errors and move the chance past 50%. Check which rows make the vote wrong."
+  },
+  "breakIt": {
+    "intro": "The stored value is 000 and the first bit has flipped. Add one more flip to make the vote wrong. Turn either fault off and check both the recovered value and the two neighbour checks."
+  },
+  "config": {
+    "intro": "Optional local example. Install Python 3.12, save the example as demo.py in an empty folder and run python3 demo.py in a terminal there. On Windows use py demo.py. The browser exercise needs no installation.",
+    "examples": [
+      {
+        "title": "Count all eight possible error patterns",
+        "language": "python",
+        "code": "from itertools import product\n\np = 0.10\nfailure = 0.0\nfor pattern in product((0, 1), repeat=3):\n    flips = sum(pattern)\n    chance = p ** flips * (1 - p) ** (3 - flips)\n    if flips >= 2:\n        failure += chance\n\nprint(\"Independent vote error\", round(100 * failure, 2), \"%\")\nprint(\"Shared vote error\", 100 * p, \"%\")",
+        "explanation": "Each position is 1 if it flips. The loop adds up the four patterns with at least two errors. It prints 2.8% for independent flips and 10% for a shared flip. This is a probability calculation for a limited error model."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Assuming three errors must occur for a vote to fail.",
+      "fix": "Count all patterns with two wrong bits too."
+    },
+    {
+      "mistake": "Applying the independent formula to shared failures.",
+      "fix": "Check whether the same event affects several positions together."
+    },
+    {
+      "mistake": "Trying to copy an arbitrary unknown qubit three times.",
+      "fix": "Learn the joint encoding and use auxiliary checks to preserve its superposition."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The protected error rate stays at 10% with a 10% individual rate.",
+      "cause": "The same event flips all three positions together.",
+      "check": "Check the shared-flips control and the rows for one and two errors.",
+      "fix": "Switch to independent faults to test the assumption behind the 2.8% prediction."
+    },
+    {
+      "symptom": "The vote says 1 even though the encoded value was 000.",
+      "cause": "At least two positions flipped.",
+      "check": "Compare the received bits with the known starting pattern.",
+      "fix": "Remove enough injected faults to leave at most one flip."
+    },
+    {
+      "symptom": "Independent voting raises the error above the single-bit rate.",
+      "cause": "Individual flips occur more often than correct readings.",
+      "check": "Compare the configured flip rate with 50%.",
+      "fix": "Reduce the simulated individual error below half and repeat the comparison."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A team testing a protected memory compares encoded and unencoded error rates for the same storage time. They deliberately inject individual and shared errors, then check whether better reliability justifies more qubits, longer circuits and additional measurements."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why does a three-bit repetition code tolerate one flip?",
+      "answer": "Two positions still hold the intended bit. Under that error assumption the majority uniquely identifies it."
+    },
+    {
+      "question": "What do neighbour checks reveal?",
+      "answer": "They describe disagreements. For a single middle flip, both neighbours disagree with the middle bit."
+    },
+    {
+      "question": "Why is the check pattern ambiguous after two flips?",
+      "answer": "Different error patterns can produce the same pair of checks. A correction chosen under a single-flip assumption may then be wrong."
+    },
+    {
+      "question": "Does the code protect against a phase error?",
+      "answer": "A phase can change the relationship between 000 and 111 without producing any disagreement. This simple code misses that change."
+    },
+    {
+      "question": "Why measure a logical error rate?",
+      "answer": "It measures whether the whole protected unit performs better once the added operations and their own errors are included."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "noise-vote",
+      "prompt": "Which result does a majority vote give for 101?",
+      "options": [
+        "0",
+        "1",
+        "No decision",
+        "Both values"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Two ones outvote the single zero."
+    },
+    {
+      "id": "noise-check",
+      "prompt": "For 001, which neighbouring positions disagree?",
+      "options": [
+        "Only 1 and 2",
+        "Both pairs differ",
+        "Only 2 and 3",
+        "Both pairs match"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The first two zeros match. The last zero and one differ."
+    },
+    {
+      "id": "noise-shared",
+      "prompt": "One shared event flips all three bits in 20% of trials. What is the vote error rate?",
+      "options": [
+        "20%",
+        "0%",
+        "40%",
+        "80%"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every shared flip changes the majority, and no other errors occur in this model."
+    },
+    {
+      "id": "noise-rare",
+      "prompt": "How many different three-bit patterns contain exactly two flips?",
+      "options": [
+        "One",
+        "Two",
+        "Four",
+        "Three"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "There are three possible positions for the bit that stays correct."
+    },
+    {
+      "id": "noise-kind",
+      "prompt": "Which error can leave the two neighbour checks unchanged?",
+      "options": [
+        "A single first flip",
+        "A relative phase error",
+        "A single middle flip",
+        "A single last flip"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Changing a relative phase leaves those bit comparisons unchanged."
+    }
+  ],
+  "assignment": {
+    "task": "Recommend whether the three-position code helps under two noise assumptions.",
+    "steps": [
+      "Measure the modelled majority error at 10%, 25% and 50% independent flips.",
+      "Repeat with shared flips. Explain why the numbers differ.",
+      "Compare the neighbour checks for 010 and 101. State the error assumption needed to choose a repair."
+    ],
+    "doneWhen": [
+      "Your report includes both error models and one limitation of the code.",
+      "You can explain why an error check can preserve information that direct readout would destroy."
+    ]
+  },
+  "summary": [
+    "A majority vote repairs one flipped bit in this three-position example.",
+    "The benefit depends on the error rate and on whether the faults occur together.",
+    "Real quantum codes must also protect phase and preserve the encoded state."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The simulator reads a known word and computes a classical majority vote.",
+      "reality": "An unknown superposition requires coherent encoding and carefully measured error checks. Reading the full word directly would disturb the logical state."
+    },
+    {
+      "simplified": "Errors are either fully independent or fully shared and all checks are perfect.",
+      "reality": "Device errors can combine these patterns. Checks have their own noise and can require repeated measurements."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · Introduction to quantum error correction",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-error-correction"
+    },
+    {
+      "title": "Simon Devitt, William Munro and Kae Nemoto · Quantum error correction for beginners",
+      "url": "https://arxiv.org/abs/0905.2794"
+    },
+    {
+      "title": "Microsoft Learn · Operations on multiple qubits",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-multiple-qubits"
+    }
+  ],
+  "strings": {
+    "exp.rate": "Chance of a flip per bit",
+    "exp.shared": "All three flip together or all stay unchanged",
+    "pct": "{value}%",
+    "single": "One bit error (%)",
+    "vote": "Majority error (%)",
+    "errors": "Bits flipped",
+    "chance": "Probability",
+    "decision": "Vote",
+    "right": "Correct",
+    "wrong": "Wrong",
+    "exp.better": "The vote reduces the chance of error from {single}% to {vote}%.",
+    "exp.same": "The vote offers no improvement. The error stays at {vote}%.",
+    "exp.worse": "The vote increases the error from {single}% to {vote}%.",
+    "break.first": "Flip bit 1",
+    "break.second": "Flip bit 2",
+    "break.third": "Flip bit 3",
+    "received": "Received bits",
+    "decoded": "Majority result",
+    "pair": "Positions compared",
+    "disagree": "Different (1) or equal (0)",
+    "break.failed": "With {errors} flips the vote gives 1, losing the original 0.",
+    "break.recovered": "The majority recovers the original 0. Number of flipped bits = {errors}.",
+    "b.intro": "Follow a room number through one copying mistake.",
+    "b.node0": "Room 5",
+    "b.node1": "Three notes",
+    "b.node2": "One typo",
+    "b.node3": "Vote",
+    "b.step0": "Three people record the same room number, 5.",
+    "b.why0": "Each person writes a separate note.",
+    "b.packet0": "5",
+    "b.step1": "One note says 6. The other two still say 5.",
+    "b.why1": "Only one position is wrong.",
+    "b.packet1": "5 6 5",
+    "b.step2": "The majority sends everyone to room 5.",
+    "b.why2": "A second mistaken 6 would overturn the decision.",
+    "b.packet2": "5",
+    "tech.node0": "Encode",
+    "tech.node1": "One flip",
+    "tech.node2": "Checks",
+    "tech.node3": "Vote",
+    "tech.step0": "One bit flip changes the known word 000 to 010.",
+    "tech.why0": "The middle position differs from the two outer positions.",
+    "tech.packet0": "Flip 2",
+    "tech.step1": "Compare positions 1 and 2, then 2 and 3. Both pairs disagree.",
+    "tech.why1": "The two check bits point to a middle error under the single-flip assumption.",
+    "tech.packet1": "1 1",
+    "tech.step2": "The majority returns 0. Correcting the middle flip also restores 000.",
+    "tech.why2": "This worked example decodes a known test bit. A quantum memory must also preserve phase.",
+    "tech.packet2": "0",
+    "tech.intro": "The diagrams show a known test word. Follow one flip in its middle position and compare neighbouring pairs.",
+    "tech.note0": "0 · 0 · 0",
+    "tech.note1": "0 · 1 · 0",
+    "tech.note2": "1 and 1",
+    "tech.note3": "Result 0"
+  }
+}

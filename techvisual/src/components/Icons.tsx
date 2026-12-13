@@ -1,4 +1,5 @@
 const shapes = {
+  quantum: 'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 3C7-2 26 17 21 21S-2 7 3 3ZM21 3C17-2-2 17 3 21S26 7 21 3Z',
   monitor: 'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm8 14v3m-4 0h8',
   server: 'M4 3h16a1 1 0 0 1 1 1v6H3V4q0-1 1-1ZM3 14h18v6q0 1-1 1H4q-1 0-1-1ZM6 6.5h.5M6 17.5h.5M15 6.5h3m-3 11h3',
   refresh: 'M3 4v6h6m-6 0a9 9 0 1 1 1 7',
@@ -31,6 +32,7 @@ export function Icon({ name }: { name: keyof typeof shapes }) {
 }
 
 const roles: Record<string, keyof typeof shapes> = {
+  'data-structures': 'network', algorithms: 'path', 'quantum-computing': 'quantum',
   'qa-engineer': 'test', 'qa-automation': 'code', devops: 'devops', cloud: 'cloud', 'ai-engineer': 'ai',
   'agentic-ai': 'agent', 'network-engineer': 'network', 'ai-quality': 'test', 'data-engineer': 'data',
   'data-analyst': 'data', 'database-engineer': 'data', 'ml-engineer': 'ai', 'inference-engineering': 'ai',

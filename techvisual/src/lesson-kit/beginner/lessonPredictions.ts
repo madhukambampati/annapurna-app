@@ -1,9 +1,15 @@
+import { predictions as structures } from '../../lessons/structuresCourse';
+import { predictions as algorithms } from '../../lessons/algorithmsCourse';
+import { predictions as quantum } from '../../lessons/quantumCourse';
 import type { Check } from './types';
 
 type LessonPreview = { question: Check };
 
 /** Small scenarios that prepare learners for an experiment without reusing its scored quiz. */
 export const LESSON_PREVIEWS: Readonly<Record<string, LessonPreview>> = {
+  ...structures,
+  ...algorithms,
+  ...quantum,
   'power-bi': {
     question: {
       question: "A manager wants only East revenue. Which receipts should you add?", options: ["Every receipt in the box", "Only receipts with East codes", "Just one receipt per region"], correct: 1,

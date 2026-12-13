@@ -24,7 +24,21 @@ export interface Metric {
   tone?: Tone;
 }
 
+export interface DiagramPoint {
+  x: number;
+  y: number;
+  label: string;
+  state?: 'visited' | 'invalid' | 'match';
+}
+
+export type ModelVisual =
+  | { kind: 'map'; height: number; points: DiagramPoint[]; links: { from: number; to: number; active?: boolean }[]; directed?: boolean }
+  | { kind: 'distribution'; caption?: string; bars: { label: string; percent: number }[] }
+  | { kind: 'slots'; frames: { label: string; values: (number | string)[]; selected?: number[] }[] };
+
 export interface Outcome {
+  /** Optional visual counterpart of the data in the accessible metrics and trace. */
+  visual?: ModelVisual;
   status: StatusLevel;
   /** Content key of the status sentence; may use {placeholders} from vars. */
   statusKey: string;
@@ -75,6 +89,18 @@ export function modelKeys(m: PanelModel): string[] {
     });
     o.table?.headKeys.forEach((k) => keys.add(k));
     o.table?.rows.forEach((r) => r.cells.forEach((c) => typeof c === 'string' && c.startsWith('@') && keys.add(c.slice(1))));
+    const visual = o.visual;
+    const collect = (item: string | number) => {
+      if (typeof item === 'string' && item.startsWith('@')) keys.add(item.slice(1));
+    };
+    if (visual?.kind === 'slots') visual.frames.forEach(frame => {
+      collect(frame.label);
+      frame.values.forEach(collect);
+    });
+    if (visual?.kind === 'distribution') {
+      if (visual.caption) collect(visual.caption);
+      visual.bars.forEach(bar => collect(bar.label));
+    }
     o.events?.forEach((e) => keys.add(e.key));
     if (o.events) ['model.events', 'model.noEvents'].forEach((k) => keys.add(k));
   }

@@ -10,6 +10,11 @@ describe('definition questions in Learning Help', () => {
   });
 
   it('recognises simple phrasing without overriding more specific questions', () => {
+    expect(definitionSource('What is an array?')).toBe('lesson:array-operations');
+    expect(definitionSource('What is a data structure?')).toBe('lesson:array-operations');
+    expect(definitionSource('What is an algorithm?')).toBe('lesson:search-complexity');
+    expect(definitionSource('What is quantum computing?')).toBe('lesson:bits-and-qubits');
+    expect(definitionSource('What is a qubit?')).toBe('lesson:bits-and-qubits');
     expect(definitionSource('What are variables?')).toBe('lesson:variables-types-memory');
     expect(definitionSource('what is a loop')).toBe('lesson:control-flow-functions');
     expect(definitionSource('What does a test case mean?')).toBe('lesson:test-design-techniques');

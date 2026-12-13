@@ -1,0 +1,306 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Priority queues and min-heaps",
+  "introduction": {
+    "question": "What is a priority queue?",
+    "meaning": "A priority queue holds waiting items and gives you the one that should go first. You choose the rule for deciding what matters most.",
+    "purpose": "When a new urgent task arrives you can find the next job quickly, even if other jobs have been waiting longer.",
+    "example": "A print shop picks the job due soonest. Its jobs are due in 4, 7 and 5 minutes. A new job is due in 2 minutes, so it becomes the next one to print.",
+    "check": "One job is due in 8 minutes and another in 3. Which job should the shop pick first?",
+    "answer": "Pick the one due in 3 minutes. In this shop a smaller number means an earlier deadline."
+  },
+  "vocabulary": {
+    "Priority": "The value a queue uses to decide which item should go first.",
+    "Min-heap": "A way to keep a smallest number at the top. Each parent’s number must be less than or equal to each of its children’s numbers.",
+    "Root": "The top position in the tree, stored at index 0.",
+    "Sift up": "Move a value towards the root until its parent is small enough.",
+    "Sift down": "Move a value towards the bottom by swapping with a smaller child until it fits.",
+    "Peek": "Read the next item while leaving it in the queue."
+  },
+  "metaDescription": "Schedule jobs by deadline in a min-heap. Follow each swap, remove the first job and repair a queue that overlooks an earlier deadline.",
+  "objectives": [
+    "Explain why a later arrival may be served first.",
+    "Track a deadline through the positions of a binary min-heap.",
+    "Remove the smallest value and check both children when repairing the heap."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The print shop keeps a pile of orders with deadlines. Every time the printer becomes free, someone reads the whole pile to find the earliest deadline. Urgent jobs arrive while other orders are printing.",
+      "Can the shop keep its next job ready without sorting the whole pile after every arrival?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Picture a board of order slips. The first row has room for one slip. The next has two, and the next has four. Each slip watches up to two slips just below it.",
+      "If a slip below has an earlier deadline than the one watching it, swap their places. When every pair follows the rule, the top slip is ready for the printer."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A priority queue describes how items are chosen. A binary min-heap is one way to organise them. It keeps the smallest value at the root. Here each number is the time until a job is due, measured from the same moment.",
+      "The heap has two rules. Fill a binary tree level by level, left to right, with no gaps. Keep each parent less than or equal to both of its children. Following any path down from the root can only keep or increase the value. That makes the root a minimum.",
+      "Store the levels in an array. Start counting positions at zero. A parent at position i has children at 2 × i + 1 and 2 × i + 2 if those positions exist. To find a non-root position’s parent, subtract 1 from its index, divide by 2 and round down.",
+      "Insert a new value at the next free position. If it is smaller than its parent, swap them. Repeat until the value reaches the root or its parent is already small enough. This is sifting up.",
+      "To take the smallest value, remove the root. If items remain, move the last item to the root to close the gap. Compare the replacement with the smaller child. If that child is smaller, swap and continue down. This is sifting down.",
+      "Reading the root needs one lookup, called O(1). With n jobs, a single sift crosses at most about log₂ n levels, called O(log n). Doubling the number of jobs adds about one level. Other positions need no global ordering. Finding a particular job by name may still require a full scan."
+    ]
+  },
+  "experiment": {
+    "intro": "The larger queue starts with 4, 7, 5, 12, 9 and 8. Insert a job due in 2 minutes. The first row shows the job joining at the end. Each numbered row is one swap. Try 4, 5 and 11. Which jobs moved up, and which stayed put?"
+  },
+  "breakIt": {
+    "intro": "The printer takes 4. The last job replaces it at the top. Try comparing only the left child and see which deadline gets overlooked. Restore both comparisons and check that the smallest remaining value is first."
+  },
+  "config": {
+    "intro": "Optional practice using Python 3 on your device. Save each example as jobs.py and run python3 jobs.py or py jobs.py on Windows. The standard library module heapq provides tools for working with a min-heap stored in a list.",
+    "examples": [
+      {
+        "title": "Add a deadline and serve jobs in order",
+        "language": "python",
+        "code": "import heapq\n\njobs = [4, 7, 5, 12, 9, 8]\nheapq.heapify(jobs)\nheapq.heappush(jobs, 2)\nprint(jobs[0])\nwhile jobs:\n    print(heapq.heappop(jobs))",
+        "explanation": "heapify arranges the starting list in place. heappush adds a job. Reading jobs[0] prints 2 and leaves the job waiting. Each heappop removes the earliest remaining job. The loop prints 2, 4, 5, 7, 8, 9 and 12 on separate lines."
+      },
+      {
+        "title": "Give equal deadlines a fair order",
+        "language": "python",
+        "code": "import heapq\n\nwaiting = []\norders = [(6, \"Posters\"), (3, \"Tickets\"), (3, \"Badges\")]\n\nfor arrival, (due, name) in enumerate(orders):\n    heapq.heappush(waiting, (due, arrival, name))\n\nwhile waiting:\n    due, arrival, name = heapq.heappop(waiting)\n    print(name)",
+        "explanation": "enumerate numbers the arrivals starting at zero. Python compares the fields from left to right. Tickets and Badges share a deadline of 3, so the earlier arrival wins. The output is Tickets, Badges, then Posters."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Reading the whole array as a sorted list.",
+      "fix": "Only parent and child positions must obey the heap rule. Remove the minimum repeatedly to read all jobs in order."
+    },
+    {
+      "mistake": "Swapping with the first smaller child you see.",
+      "fix": "Compare both children first. If the smaller one is earlier than the parent, swap with that child. Picking the other child could leave an earlier job below the new parent."
+    },
+    {
+      "mistake": "Assuming a heap automatically keeps ties in arrival order.",
+      "fix": "Include a steadily increasing arrival number as the second field when equal deadlines must be handled fairly."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Removing 4 leaves a later job ahead of 5.",
+      "cause": "The repair only looked at the left child.",
+      "check": "Compare the new root with both 7 and 5.",
+      "fix": "Choose the smaller child at every sift-down step."
+    },
+    {
+      "symptom": "An earlier job sits below a later parent after insertion.",
+      "cause": "The program appended a value without moving it up.",
+      "check": "Read the last slot and its parent, then check each pair towards the root.",
+      "fix": "Sift the new entry up until the parent rule holds."
+    },
+    {
+      "symptom": "Two equal deadlines come out in a surprising order.",
+      "cause": "Only the deadlines were used to set priority.",
+      "check": "Give the first and second orders the same deadline and track their names.",
+      "fix": "Add an arrival number to break ties."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A reminder service stores the next time each message is due. It can peek at the earliest time to decide when to wake up. An earlier reminder arriving in the meantime must cause that wait to be reconsidered.",
+      "A real service also needs to handle cancelled reminders, duplicate delivery and restarts. A heap by itself only decides which pending item should come next."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why is the root always a minimum?",
+      "answer": "Every parent is at most its children’s value. Following the path from the root to any job proves the root is no larger than that job."
+    },
+    {
+      "question": "Is a heap a binary search tree?",
+      "answer": "They use different ordering rules. A min-heap puts a small value above its children. A search tree puts smaller keys to the left and larger keys to the right."
+    },
+    {
+      "question": "Why fill levels without gaps?",
+      "answer": "It keeps the tree shallow and lets you compute positions from array indexes without storing explicit links."
+    },
+    {
+      "question": "Why use the final job to replace the root?",
+      "answer": "Removing the final slot preserves the packed shape. The replacement then needs a downward repair from the root."
+    },
+    {
+      "question": "How would you build a heap from a batch of jobs?",
+      "answer": "Start at the last parent and sift each parent down, moving back towards the root. Most nodes are near the bottom and move little. This bottom-up process takes O(n) work and is available as heapq.heapify."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "priority-heaps-valid",
+      "prompt": "Which array obeys the min-heap rule when read by levels?",
+      "options": [
+        "[6, 4, 9]",
+        "[3, 8, 5]",
+        "[4, 7, 2]",
+        "[9, 1, 8]"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "In [3, 8, 5] both children are at least 3. They need no ordering relative to each other."
+    },
+    {
+      "id": "priority-heaps-parent",
+      "prompt": "A new entry lands at index 6, counting from zero. Which index is its parent?",
+      "options": [
+        "0",
+        "1",
+        "3",
+        "2"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Subtract one from 6, divide by two and round down. The result is 2."
+    },
+    {
+      "id": "priority-heaps-sift",
+      "prompt": "A replacement root is 10 with children 7 and 5. Which move repairs this three-job heap?",
+      "options": [
+        "Swap 10 with 5",
+        "Swap 10 with 7",
+        "Swap 7 with 5",
+        "Leave 10 first"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Five must take the top position. Choosing 7 would leave the smaller child 5 below it."
+    },
+    {
+      "id": "priority-heaps-peek",
+      "prompt": "The shop peeks at its next job twice with no other changes. What happens?",
+      "options": [
+        "Two jobs leave",
+        "One job leaves",
+        "No jobs leave",
+        "The heap empties"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Peeking reads the root and leaves every entry in place."
+    },
+    {
+      "id": "priority-heaps-equal",
+      "prompt": "Equal deadlines should be served in arrival order. What should come immediately after the deadline in each record?",
+      "options": [
+        "The customer name",
+        "The arrival number",
+        "The print colour",
+        "The number of pages"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An increasing arrival number lets an earlier job win when the first fields are equal."
+    }
+  ],
+  "assignment": {
+    "task": "Run a print queue by hand and diagnose one scheduling mistake.",
+    "steps": [
+      "Draw the tree for 4, 7, 5, 12, 9, 8. Mark the next free position.",
+      "Add 2 and write down the array after each swap. Check your trace in the experiment.",
+      "Return to the original six jobs. Serve 4 and put 8 at the root. Trace both the left-only repair and the correct repair."
+    ],
+    "doneWhen": [
+      "You can explain why adding 2 takes two swaps in this heap.",
+      "You can point to the broken parent and child after the left-only repair and restore 5 as the next deadline."
+    ]
+  },
+  "summary": [
+    "A priority queue selects according to a rule such as earliest deadline.",
+    "A min-heap keeps the smallest key at the top while leaving siblings unordered.",
+    "Sift up on insertion. After removing the minimum, sift the replacement down using the smaller child."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The times are minutes measured from one fixed instant.",
+      "reality": "A live scheduler usually compares absolute deadlines on a common clock. Processing jobs takes time and earlier deadlines can still be missed."
+    },
+    {
+      "simplified": "Each number stands for one job.",
+      "reality": "Real entries also carry identifiers, data and sometimes a second key for ties."
+    },
+    {
+      "simplified": "The panels record every intermediate array and check all parent links.",
+      "reality": "This visual explanation does extra copying and validation. The logarithmic bound describes the sift itself."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation · heapq",
+      "url": "https://docs.python.org/3/library/heapq.html"
+    },
+    {
+      "title": "Princeton Algorithms · Priority queues",
+      "url": "https://algs4.cs.princeton.edu/24pq/"
+    },
+    {
+      "title": "Open Data Structures · Heaps",
+      "url": "https://opendatastructures.org/ods-python/10_Heaps.html"
+    }
+  ],
+  "strings": {
+    "first": "Top job (minutes)",
+    "swaps": "Swaps",
+    "violations": "Broken pairs",
+    "stage": "Step",
+    "layout": "Minutes by position",
+    "insert": "Added",
+    "remove": "Replaced",
+    "deadline": "New deadline in minutes",
+    "leftOnly": "Check only the left child",
+    "last": "Last job’s deadline in minutes",
+    "broken": "The top shows {first} minutes. A job due in 5 minutes is still waiting below it.",
+    "repaired": "The next deadline is {first} minutes. Every parent is now at least as early as its children.",
+    "climbed": "The new job moved up. The top now shows {first}. Check the table to see which positions changed.",
+    "stayed": "The new job fits at the end. The earliest deadline stays at {first} minutes.",
+    "b.intro": "The print shop has three orders. Watch an urgent order move up the board.",
+    "tech.intro": "Insert a deadline of 2 into the min-heap [4, 7, 5].",
+    "b.s0": "Top slip",
+    "tech.s0": "Index 0",
+    "b.s1": "Left slip",
+    "tech.s1": "Index 1",
+    "b.s2": "Right slip",
+    "tech.s2": "Index 2",
+    "b.s3": "New slot",
+    "tech.s3": "Index 3",
+    "b.four": "4 minutes",
+    "tech.four": "Key 4",
+    "b.seven": "7 minutes",
+    "tech.seven": "Key 7",
+    "b.five": "5 minutes",
+    "tech.five": "Key 5",
+    "b.two": "2 minutes",
+    "tech.two": "Key 2",
+    "b.before": "The next order is due in 4 minutes.",
+    "tech.before": "The root is 4. Its children are 7 and 5.",
+    "b.whyBefore": "The two slips below it both have later deadlines.",
+    "tech.whyBefore": "Both children satisfy the parent rule even though 7 appears before 5.",
+    "b.arrive": "An order due in 2 minutes goes in the next empty slot.",
+    "tech.arrive": "Append 2 at index 3, the left child of index 1.",
+    "b.whyArrive": "Filling the board in order keeps the rows together. The new slip still needs a priority check.",
+    "tech.whyArrive": "The shape is correct. The new value is smaller than its parent 7, so the order needs repair.",
+    "b.first": "The 2-minute order trades places with the 7-minute order.",
+    "tech.first": "Swap the value 2 at index 3 with 7 at index 1.",
+    "b.whyFirst": "The new order is now below 4. It is still due sooner.",
+    "tech.whyFirst": "The array is now [4, 2, 5, 7]. Compare 2 with its next parent.",
+    "b.second": "The urgent slip swaps with 4 and takes the top place.",
+    "tech.second": "Swap 2 with 4 at the root. The result is [2, 4, 5, 7].",
+    "b.whySecond": "The shop can see which order to print next without reading every slip.",
+    "tech.whySecond": "The new value has reached the root. Every parent is now at most its children’s values.",
+    "b.swap": "2 min",
+    "tech.swap": "2"
+  }
+}

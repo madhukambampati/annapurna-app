@@ -12,6 +12,18 @@ The site and lessons are in English. Learning Help provides study notes in
 English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
 
+## Computer Science courses
+
+Open **Computer Science** on the homepage or select that filter under Career Paths. Each course starts with a definition and a hands-on prediction. Follow the five milestones and use the final project, interview and assessment to check your understanding.
+
+| Course | First exercise | Browser lab | Portfolio project |
+|---|---|---|---|
+| [Data Structures](/career-paths/data-structures) | Make space in a row of records | [Structure workbench](/labs/structure-workbench) | [Prioritise support tickets](/projects/ticket-priority) |
+| [Algorithms](/career-paths/algorithms) | Compare search methods | [Search race](/labs/algorithm-race) | [Investigate a missed order](/projects/search-audit) |
+| [Quantum Computing](/career-paths/quantum-computing) | Compare one outcome with repeated measurements | [Circuit lab](/labs/quantum-circuits) | [Report paired measurements](/projects/quantum-evidence) |
+
+## Local development
+
 ```bash
 cd techvisual
 npm ci

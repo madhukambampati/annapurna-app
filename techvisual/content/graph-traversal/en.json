@@ -1,0 +1,356 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Graph traversal with breadth-first and depth-first search",
+  "introduction": {
+    "question": "What does it mean to explore a graph?",
+    "meaning": "A graph is a collection of points and links between them. Graph traversal means following those links to visit points in a planned order.",
+    "purpose": "You can discover which places connect and how many links a route needs.",
+    "example": "Home connects to both the park and a café. The café connects to school. Going from home through the café to school takes two links.",
+    "check": "A library connects only to the park. If the park is one link from home, how many links take you from home to the library?",
+    "answer": "Two. First reach the park, then use the link to the library."
+  },
+  "vocabulary": {
+    "Vertex": "One point in the graph, also called a node. In this map each letter is a place.",
+    "Edge": "A direct link between two points. Every link in this lesson works both ways.",
+    "Neighbour": "A point one direct link away.",
+    "Queue": "A waiting list where the first arrival leaves first.",
+    "Visited set": "A collection that remembers which places have already been discovered.",
+    "Cycle": "A route that returns to its starting point without reusing an edge."
+  },
+  "metaDescription": "Explore a street map one layer or one route at a time. Compare BFS and DFS, avoid repeated visits and find a route with the fewest links.",
+  "objectives": [
+    "Draw the five places and their direct links.",
+    "Trace a queue for breadth-first search and a branch for depth-first search.",
+    "Explain why a visited set stops loops and when a shortest route is guaranteed."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A courier starts at A and wants to reach E. Each street takes one minute. Streets connect A to B, A to C, B to D, C to E and D to E. The route through B works, but could another route use fewer streets?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine telling your immediate neighbours about a lost bag, then asking each of them to tell their neighbours. News spreads in layers. Alternatively, follow one street after another until you reach a dead end, then retrace your steps to the last unused turn.",
+      "Giving each visited house a single check mark stops the news from going round a block forever."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Breadth-first search (BFS) explores by distance. Mark A and add it to a queue. Remove the front place, add its unseen neighbours to the back and mark them immediately. B and C wait first. B adds D behind C. C adds E behind D. The visit order is A, B, C, D, E.",
+      "Recording which place first led to each new place lets you reconstruct a route. E came from C, and C came from A. Reading backwards gives A, C, E in travel order. The queue finishes nearer places before farther ones. With equal link costs, the first discovery of E uses the fewest links.",
+      "Depth-first search (DFS) follows one unvisited neighbour as far as possible, then returns to look for unused turns. In alphabetical order the first route to E is A, B, D, E. It continues to C and stops when every reachable place is marked. DFS finds a route without promising the shortest one.",
+      "Store a list of neighbours for each place. Marking each place once lets either traversal inspect each reachable place and each connection a bounded number of times. For V places and E links, the usual cost is O(V + E) time and O(V) working memory. A search from one point cannot reach a separate group with no connecting link."
+    ]
+  },
+  "experiment": {
+    "intro": "Start at A. Links A–B, A–C, B–D, C–E and D–E work both ways. Visit neighbours in alphabetical order. Compare the first route to E under each method, then close A–C and repeat. The walk continues after reaching E."
+  },
+  "breakIt": {
+    "intro": "Let the breadth-first search add previously seen places again. Watch how the queue grows. Block repeated places and compare total visits with the number of distinct places reached."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as graph_traversal_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Build a shortest route one discovery at a time",
+        "language": "python",
+        "code": "from collections import deque\n\nroads = {\"A\": \"BC\", \"B\": \"AD\", \"C\": \"AE\", \"D\": \"BE\", \"E\": \"CD\"}\nwaiting = deque([\"A\"])\nprevious = {\"A\": None}\nwhile waiting:\n    here = waiting.popleft()\n    for neighbour in roads[here]:\n        if neighbour not in previous:\n            previous[neighbour] = here\n            waiting.append(neighbour)\n\nroute = []\nplace = \"E\"\nwhile place is not None:\n    route.append(place)\n    place = previous[place]\nprint(list(reversed(route)))",
+        "explanation": "Each single letter is a place. BC lists two neighbours for A. The queue removes its oldest entry with popleft. The previous table remembers both visits and the route back. The output is A, C, E. This example assumes E is reachable. For other maps, check that E is in previous before tracing it."
+      },
+      {
+        "title": "Explore one branch before the next",
+        "language": "python",
+        "code": "roads = {\"A\": \"BC\", \"B\": \"AD\", \"C\": \"AE\", \"D\": \"BE\", \"E\": \"CD\"}\nseen = set()\norder = []\n\ndef explore(place):\n    seen.add(place)\n    order.append(place)\n    for neighbour in roads[place]:\n        if neighbour not in seen:\n            explore(neighbour)\n\nexplore(\"A\")\nprint(order)",
+        "explanation": "Each call explores an unseen neighbour before moving to the next letter. The output A, B, D, E, C is the depth-first visit order. Changing BC to CB in A’s list changes the first branch."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Treating the order of all visits as one travel route.",
+      "fix": "Follow the recorded first-discovery links from the destination back to the start."
+    },
+    {
+      "mistake": "Waiting until a place leaves the queue to mark it.",
+      "fix": "Mark each place when it enters the queue so another neighbour cannot add it again."
+    },
+    {
+      "mistake": "Using the fewest streets as a promise of the fastest drive.",
+      "fix": "Check travel times. For different nonnegative link costs, use a method that accounts for them, such as Dijkstra’s algorithm."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The waiting list grows even though the map has only five places.",
+      "cause": "Previously seen places are added again.",
+      "check": "Compare total visits with distinct visits and look for a return to A.",
+      "fix": "Mark each point when discovered and skip it on later encounters."
+    },
+    {
+      "symptom": "A route reaches E in three streets despite an available two-street route.",
+      "cause": "The first successful branch was chosen before other nearby places were checked.",
+      "check": "Compare which place first reaches E in depth-first and breadth-first order.",
+      "fix": "Use breadth-first search for the fewest equal-cost links and reconstruct the first-discovery route."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A service desk maps which applications rely on one another. During an outage a breadth-first search lists teams one dependency away before teams farther out. The map must have the correct link direction. A two-way road map would give misleading results for one-way dependencies."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the difference between a route and a traversal order?",
+      "answer": "A route must connect consecutive places directly. A traversal order records processing order and may jump between branches."
+    },
+    {
+      "question": "Why does BFS use a queue?",
+      "answer": "Earlier discoveries must be processed before later layers. Adding at the back and removing at the front preserves that order."
+    },
+    {
+      "question": "How can DFS return to the last unused turn?",
+      "answer": "The waiting function calls remember where to resume. An explicit stack of choices can do the same job."
+    },
+    {
+      "question": "Can alphabetical order affect the answer?",
+      "answer": "It can change the visit order or choose between equal-length routes. It cannot make ordinary BFS find a longer shortest distance in an unweighted graph."
+    },
+    {
+      "question": "What if some places are disconnected?",
+      "answer": "One search visits only the reachable group. To cover an undirected map, start a new search at each still unvisited place until none remain."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "graph-traversal-1",
+      "prompt": "What is an edge on this map?",
+      "options": [
+        "One direct street",
+        "A list of places",
+        "A waiting vehicle",
+        "One marked house"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An edge links two places directly."
+    },
+    {
+      "id": "graph-traversal-2",
+      "prompt": "Starting at A with B and C waiting in that order, B discovers D. Which place does BFS process next?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "C was already in line before D joined."
+    },
+    {
+      "id": "graph-traversal-3",
+      "prompt": "With all streets open, which route from A to E uses the fewest links?",
+      "options": [
+        "A, B, D, E",
+        "A, C, E",
+        "A, B, A, C, E",
+        "A, B, D, B, A, C, E"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The route through C has two links. A and E have no direct link."
+    },
+    {
+      "id": "graph-traversal-4",
+      "prompt": "Which change prevents repeated additions on a cycle?",
+      "options": [
+        "Sort the place names",
+        "Start at a different point",
+        "Reverse every queue",
+        "Mark points on discovery"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A second encounter sees the mark and skips the already discovered place."
+    },
+    {
+      "id": "graph-traversal-5",
+      "prompt": "A direct road takes 20 minutes. A two-road detour takes 5 minutes. What does ordinary BFS minimise?",
+      "options": [
+        "Travel time",
+        "Traffic volume",
+        "Number of roads",
+        "Fuel consumption"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "BFS counts links. Comparing travel times needs a method that uses their costs."
+    }
+  ],
+  "assignment": {
+    "task": "Prepare a route comparison for the courier.",
+    "steps": [
+      "Trace both searches with all connections open. Record the first path to E and total visits separately.",
+      "Close the A to C street, then report which route BFS now finds and why it changed.",
+      "Allow repeat visits briefly. Compare the visit count with the distinct places, then restore the check."
+    ],
+    "doneWhen": [
+      "Your two maps show correct travel routes, the cost of the closure and evidence that no place is processed twice after repair."
+    ]
+  },
+  "summary": [
+    "A graph represents points and their connections.",
+    "BFS explores distance layers. DFS follows a branch before returning.",
+    "Remembering discovered points prevents repeated work on a cycle."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The table stores full paths and stops the broken search after ten visits.",
+      "reality": "Typical implementations store a predecessor per point to save memory. The usual complexity estimate excludes copies of every route and the teaching log."
+    }
+  ],
+  "references": [
+    {
+      "title": "Princeton Algorithms on undirected graphs",
+      "url": "https://algs4.cs.princeton.edu/41graph/"
+    },
+    {
+      "title": "Python documentation on queues with deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    },
+    {
+      "title": "Breadth-first search and path reconstruction",
+      "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.node.A": "A · Gate",
+    "b.start.A": "Starting point",
+    "b.node.B": "B · Library",
+    "b.start.B": "Unvisited",
+    "b.warning.B": "One ride",
+    "b.node.C": "C · Depot",
+    "b.start.C": "Unvisited",
+    "b.warning.C": "One ride",
+    "b.node.D": "D · Desk",
+    "b.start.D": "Unvisited",
+    "b.node.E": "E · Office",
+    "b.start.E": "Destination",
+    "b.step.gate": "At Gate A you can see two shuttle lines. One goes to Library B, the other to Depot C.",
+    "b.why.gate": "Count links along each route. One line means one ride, regardless of its length on the map.",
+    "b.note.gateA": "0 rides",
+    "b.move.near0": "1",
+    "b.move.near1": "1",
+    "b.step.near": "Mark B and C as one ride away. They are the only places directly connected to A.",
+    "b.why.near": "Checking both first stops prevents a longer route from hiding a shorter one.",
+    "b.note.nearB": "From A",
+    "b.note.nearC": "From A",
+    "b.move.desk0": "2",
+    "b.step.desk": "The library connects back to A and onwards to Desk D. Mark D as two rides away. Leave A alone because you already know how to reach it.",
+    "b.why.desk": "A return trip would take us back to the start without getting any closer.",
+    "b.note.deskB": "1 ride from A",
+    "b.note.deskD": "2 rides via B",
+    "b.move.office0": "2",
+    "b.step.office": "Now look at the depot. It connects directly to Office E. Mark E as two rides away via C.",
+    "b.why.office": "Both one-ride stops have now been checked. There is no direct shuttle from A to E.",
+    "b.note.officeC": "1 ride from A",
+    "b.note.officeE": "2 rides via C",
+    "b.move.compare0": "3",
+    "b.step.compare": "Desk D also connects to E. Going through B and D takes three rides, so keep the route through C.",
+    "b.why.compare": "A later route cannot improve the first one when we explore in order of ride count.",
+    "b.note.compareD": "3 rides via D",
+    "b.move.route0": "1",
+    "b.move.route1": "2",
+    "b.step.route": "Travel from A to C, then from C to E. The trip takes two rides.",
+    "b.why.route": "Keeping the stop we came from at each discovery lets us show the route as well as its length.",
+    "b.note.routeD": "2 rides via B",
+    "b.note.routeE": "A → C → E",
+    "b.intro": "Five places are connected by two-way shuttle lines. Each line takes one ride. You start at Gate A and want the fewest rides to Office E.",
+    "tech.node.A": "A",
+    "tech.start.A": "Start",
+    "tech.node.B": "B",
+    "tech.start.B": "Unseen",
+    "tech.warning.B": "Queued",
+    "tech.node.C": "C",
+    "tech.start.C": "Unseen",
+    "tech.warning.C": "Queued",
+    "tech.node.D": "D",
+    "tech.start.D": "Unseen",
+    "tech.warning.D": "Queued",
+    "tech.node.E": "E",
+    "tech.start.E": "Goal",
+    "tech.warning.E": "Queued",
+    "tech.move.dfs0": "DFS",
+    "tech.step.dfs": "Depth-first search visits A. Its first unseen neighbour is B. The call for A waits while the search follows B.",
+    "tech.why.dfs": "The current path stays on a stack of unfinished calls. The newest call works next.",
+    "tech.note.dfsA": "Visit 1",
+    "tech.note.dfsB": "Visit 2",
+    "tech.move.deeper0": "DFS",
+    "tech.step.deeper": "B skips the already visited A and visits D. The stack now holds A, B and D.",
+    "tech.why.deeper": "Remembering visited places prevents a walk straight back to A.",
+    "tech.note.deeperD": "Visit 3",
+    "tech.move.long0": "DFS",
+    "tech.step.long": "D reaches E first along A, B, D, E. This route uses three links.",
+    "tech.why.long": "Depth-first search follows one branch before revisiting earlier alternatives. The first route can be longer than necessary.",
+    "tech.note.longE": "Visit 4 · 3 links",
+    "tech.move.finish0": "DFS",
+    "tech.step.finish": "E reaches C. Its neighbours A and E have both been visited, so the calls return in reverse order.",
+    "tech.why.finish": "The complete visit order is A, B, D, E, C. Reaching C later does not change the first route recorded for E.",
+    "tech.note.finishC": "Visit 5",
+    "tech.move.reset0": "BFS",
+    "tech.move.reset1": "BFS",
+    "tech.step.reset": "Restart at A with an empty visit history. Breadth-first search processes A and queues B, then C.",
+    "tech.why.reset": "A queue takes the oldest waiting node first. Marking a node when it joins the queue prevents duplicate entries.",
+    "tech.note.resetA": "Visit 1",
+    "tech.note.resetB": "First in line",
+    "tech.note.resetC": "Second in line",
+    "tech.note.resetD": "Unseen",
+    "tech.note.resetE": "Goal",
+    "tech.move.queue0": "BFS",
+    "tech.step.queue": "Remove B from the front and add D at the back. C is still waiting ahead of D.",
+    "tech.why.queue": "All nodes one link from A are processed before nodes two links away.",
+    "tech.note.queueB": "Visit 2",
+    "tech.note.queueC": "First in line",
+    "tech.note.queueD": "After C",
+    "tech.move.short0": "BFS",
+    "tech.step.short": "Remove C and add E behind D. Record C as the parent of E. Its route from A uses two links.",
+    "tech.why.short": "Each link costs one step, so the first discovery gives the fewest links.",
+    "tech.note.shortC": "Visit 3",
+    "tech.note.shortD": "First in line",
+    "tech.note.shortE": "After D · via C",
+    "tech.move.drain0": "C",
+    "tech.move.drain1": "A",
+    "tech.step.drain": "Process D and then E. Both have already been discovered, so their link adds nothing to the queue. The queue is empty.",
+    "tech.why.drain": "The complete visit order is A, B, C, D, E. The parent links give the shorter route A, C, E.",
+    "tech.note.drainD": "Visit 4",
+    "tech.note.drainE": "Visit 5 · 2 links",
+    "tech.intro": "On the same two-way graph, compare depth-first search with breadth-first search. Start at A, visit neighbours alphabetically and record the first route to E.",
+    "exp.depth": "Use depth-first instead of breadth-first search",
+    "exp.closed": "Close the link between A and C",
+    "exp.visits": "Total visits",
+    "exp.unique": "Distinct places",
+    "exp.hops": "Links on first route to E",
+    "exp.turn": "Visit",
+    "exp.node": "Place",
+    "exp.route": "Route from A",
+    "exp.available": "Unseen neighbours on arrival",
+    "exp.queue": "Waiting after visit",
+    "exp.deep": "First route to E by depth first — {route}. This walk follows one branch before returning. It may miss a shorter route on its first try.",
+    "exp.broad": "First route to E by breadth first — {route}. It uses the fewest links because every step has the same cost.",
+    "break.forget": "Allow previously seen places back into the queue",
+    "break.repeated": "The simulation stopped after 10 visits with more work waiting. Revisiting the same places keeps adding their neighbours again."
+  }
+}

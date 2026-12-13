@@ -22,7 +22,7 @@ export default function HomeCatalogue() {
     <>
       <ul className="totals">
         {([
-          ['path', CAREER_PATHS.length, 'Career paths', '/career-paths'],
+          ['path', CAREER_PATHS.length, 'Learning paths', '/career-paths'],
           ['learn', LESSONS.length, 'Visual lessons', '/visual-learning'],
           ['lab', LAB_INDEX.length, 'Hands-on labs', '/labs'],
           ['grid', TOPICS.length, 'Technologies', '/learn'],
@@ -42,6 +42,15 @@ export default function HomeCatalogue() {
         </ul>
       </section>
       <div className="home-next">
+        <section aria-labelledby="science-heading">
+          <div className="section-bar">
+            <h2 id="science-heading">Computer Science</h2>
+            <Link to="/learn#domain-computer-science">Browse lessons <Icon name="arrow"/></Link>
+          </div>
+          <ul className="path-grid science-courses">
+            {CAREER_PATHS.filter(p => p.course).map(p => <PathCard key={p.id} path={p} />)}
+          </ul>
+        </section>
         <section aria-labelledby="lessons-heading" className="featured-lessons">
           <div className="section-bar"><h2 id="lessons-heading">Visual lessons</h2>
             <Link to="/learn">Browse technologies <Icon name="arrow"/></Link>

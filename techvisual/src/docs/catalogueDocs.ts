@@ -16,6 +16,7 @@ import { SCENARIOS } from '../data/scenarios';
 import { findSkill } from '../data/skills';
 import { DOMAINS, TOPICS } from '../data/topics';
 import { TICKETS } from '../data/workplace';
+import { orderedTopicLessons } from '../data/sequence';
 import { LESSONS, lessonPath } from '../lessons/registry';
 
 const content = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
@@ -41,7 +42,7 @@ function curriculum(): string {
     out.push(`## ${d.name}\n`);
     for (const t of TOPICS.filter((x) => x.domain === d.id)) {
       out.push(`### ${t.name} (\`/learn/${t.id}\`)\n\n${t.summary}\n`);
-      const ls = LESSONS.filter((l) => l.topic === t.id);
+      const ls = t.id === 'data-structures' ? orderedTopicLessons(t.id) : LESSONS.filter((l) => l.topic === t.id);
       if (ls.length) {
         out.push('Published:\n');
         for (const l of ls) out.push(`- [${l.title}](${lessonPath(l)}) — ${l.level}, ${l.minutes} min`);
@@ -59,7 +60,7 @@ function curriculum(): string {
 function careerPaths(): string {
   const out = [HEADER('Career paths', 'change `src/data/careers.ts` or `src/data/skills.ts`.')];
   const focus = CAREER_PATHS.filter((p) => p.focus);
-  out.push(`${CAREER_PATHS.length} career paths. **${focus.length}** have guided roadmaps, interview sets and assessments${focus.length < CAREER_PATHS.length ? '; the others are early drafts, marked as such on the site and excluded from the sitemap' : ''}. Featured on the home page: ${FEATURED_PATH_IDS.join(', ')}.\n`);
+  out.push(`${CAREER_PATHS.filter(p => !p.course).length} career paths and ${CAREER_PATHS.filter(p => p.course).length} subject courses. **${focus.length}** have guided roadmaps, interview sets and assessments${focus.length < CAREER_PATHS.length ? '; the others are early drafts, marked as such on the site and excluded from the sitemap' : ''}. Featured on the home page: ${FEATURED_PATH_IDS.join(', ')}.\n`);
   out.push('| Path | Status | Skills | Interview questions |\n|---|---|---|---|');
   for (const p of CAREER_PATHS) {
     const iv = INTERVIEW_SETS.find((s) => s.pathId === p.id);

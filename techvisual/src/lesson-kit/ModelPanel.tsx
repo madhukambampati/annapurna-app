@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ModelPicture } from './ModelPicture';
 import { RadioGroup, Slider, Toggle } from './controls';
 import { EventLog } from './EventLog';
 import { initialInputs, type Inputs, type Outcome, type PanelModel } from './model';
@@ -63,6 +64,7 @@ export function ModelPanel({ model, text, onInteract, start, checkResult, visual
         })}
       </div>
       <div className="experiment__results">
+        {o.visual && <ModelPicture visual={o.visual} text={text} />}
         <dl className="model-metrics" data-testid={`${t}-metrics`}>
           {o.metrics.map((m) => (
             <div key={m.labelKey} className={`model-metric${m.tone ? ` model-metric--${m.tone}` : ''}`}>

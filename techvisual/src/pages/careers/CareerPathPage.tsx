@@ -6,6 +6,7 @@ import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
+import { studySequence } from '../../data/journey';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
@@ -55,6 +56,14 @@ function PathView({ path }: { path: CareerPath }) {
     noindex: !path.focus,
   });
   const guide = guidedRoadmap(path.id);
+  const resources = new Set(guide?.steps.flatMap(step => step.resources));
+  const courseSummary = path.course && [
+    `${studySequence(path.id).length} lessons`,
+    ...['lab', 'project', 'assessment'].map(kind => {
+      const count = [...resources].filter(key => key.startsWith(kind + ':')).length;
+      return count ? `${count} ${kind}${count === 1 ? '' : 's'}` : '';
+    }),
+  ].filter(Boolean).join(' · ');
   const pathAssessment = ASSESSMENTS.find((a) => a.pathId === path.id);
   const allSkills = pathSkills(path);
   const coverage = skillCoverage(allSkills);
@@ -70,17 +79,19 @@ function PathView({ path }: { path: CareerPath }) {
 
   return (
     <article className="career-path" data-testid="career-path" data-path-id={path.id}>
-      <PageHeader title={path.title} eyebrow={path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
+      <PageHeader title={path.title} eyebrow={path.course ? 'Computer Science course' : path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
         <div className="lesson__meta">
           <span className="meta-chip" data-testid="path-coverage">
-            {coverageText(coverage)} · {doneSkills} resource lists completed
+            {courseSummary || `${coverageText(coverage)} · ${doneSkills} resource lists completed`}
           </span>
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
         </div>
-        <p className="small muted">Roadmap steps track your checklist. A resource list counts as complete when you finish every linked activity for one skill in the detailed skill map.</p>
+        <p className="small muted">{path.course
+          ? 'Start with Step 1. Try each activity in your browser, then tick the step when you can explain the result. Your progress stays on this device.'
+          : 'Roadmap steps track your checklist. A resource list counts as complete when you finish every linked activity for one skill in the detailed skill map.'}</p>
       </PageHeader>
 
       {!path.focus && (
@@ -91,14 +102,15 @@ function PathView({ path }: { path: CareerPath }) {
 
       {guide && <GuidedRoadmap pathId={path.id} roadmap={guide} />}
 
+      {path.course && <p><Link to={`/learn/${path.id}`}>Browse all {path.title} lessons</Link></p>}
       <section aria-labelledby="intro-heading">
-        <h2 id="intro-heading">What this job is</h2>
+        <h2 id="intro-heading">{path.course ? 'What you will learn' : 'What this job is'}</h2>
         <p>{path.summary}</p>
         {path.intro.map((p, i) => <p key={i}>{p}</p>)}
         <p><strong>Who it suits:</strong> {path.whoFor}</p>
         {path.dayToDay.length > 0 && (
           <>
-            <h3>A typical week</h3>
+            <h3>{path.course ? 'Where you can use it' : 'A typical week'}</h3>
             <ul>{path.dayToDay.map((d) => <li key={d}>{d}</li>)}</ul>
           </>
         )}

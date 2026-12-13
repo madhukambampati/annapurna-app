@@ -1,3 +1,4 @@
+import { ScienceArt } from './ScienceArt';
 import { Link } from 'react-router-dom';
 import { pathSkills, type CareerPath } from '../data/careers';
 import { introductions } from '../data/firstSteps';
@@ -14,7 +15,8 @@ export function PathCard({ path }: { path: CareerPath }) {
   const { steps, minutes, percent } = journey(path.id, p);
   const cover = covers.indexOf(path.id);
   const active = path.id === p.careerPath || percent > 0;
-  return <li className="path-tile" data-cover={cover >= 0 ? cover : undefined} data-testid={`path-${path.id}`}>
+  return <li className="path-tile" data-course={path.course ? path.id : undefined} data-cover={cover >= 0 ? cover : undefined} data-testid={`path-${path.id}`}>
+    {path.course && <ScienceArt id={path.id}/>}
     {cover >= 0 && <div className="path-art" aria-hidden="true"><span /></div>}
     <div className="path-tile__top">
       <CareerIcon id={path.id} />
@@ -27,6 +29,6 @@ export function PathCard({ path }: { path: CareerPath }) {
     </div>
     {active
       ? <ProgressBar value={percent / 100} label={path.title} text={`${percent}% · ${percent === 100 ? 'Checklist complete' : 'Continue'}`} />
-      : <div className="tags"><span>{path.id === 'qa-automation' ? 'Manual QA first' : path.id === 'inference-engineering' ? 'Specialisation' : 'From scratch'}</span></div>}
+      : <div className="tags"><span>{path.course ? 'Computer Science' : path.id === 'qa-automation' ? 'Manual QA first' : path.id === 'inference-engineering' ? 'Specialisation' : 'From scratch'}</span></div>}
   </li>;
 }

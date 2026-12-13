@@ -1,0 +1,322 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Insertion sort and selection sort",
+  "introduction": {
+    "question": "What is a sorting algorithm?",
+    "meaning": "Sorting means putting items in order using a rule. A sorting algorithm describes each comparison and move needed to reach that order.",
+    "purpose": "You can put urgent requests first and keep the queue fair for people with equal priority.",
+    "example": "A and B arrive in that order with priority 3. C arrives with priority 1, the most urgent. A fair order is C, A, B.",
+    "check": "Two runners finish at the same time. If a sort keeps their original order and Mina was listed first, who comes first in that tie?",
+    "answer": "Mina. They share a finish time, so preserving the original order keeps her ahead."
+  },
+  "vocabulary": {
+    "Key": "The detail used to decide the order, such as a priority number.",
+    "Comparison": "Checking which of two keys is smaller or whether they are equal.",
+    "Swap": "Exchange the items at two positions.",
+    "Insertion sort": "Grow a sorted group by putting the next item in the right place within it.",
+    "Selection sort": "Find the smallest remaining key and put its item into the next open position.",
+    "Stable sort": "A sort that keeps the original order of items with equal keys."
+  },
+  "metaDescription": "Sort help requests by urgency. Compare two methods and see why customers with the same priority can end up in a different order.",
+  "objectives": [
+    "Trace a pass of insertion sort and selection sort.",
+    "Count comparisons separately from moves.",
+    "Explain how to check whether a sorted result preserves ties."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A help desk processes lower priority numbers first. A and B arrive before C and D. Their tickets read 3A, 3B, 1C and 4D. The numbers set priority and the letters identify the people. The team must handle C first while keeping A ahead of B."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "When you pick up playing cards one at a time, you can slide each new card into the right place in your hand. That is the idea behind insertion sort.",
+      "Alternatively, spread all the cards on a table, pick out the lowest card, then repeat with the cards left over. Selection sort makes that repeated choice."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Insertion sort starts with one item, which is already in order. For each new item, move larger items one place right until the new item fits. Leave equal items in place. For 3A, 3B, 1C, 4D the first two stay in order. Inserting 1C pushes both threes right, keeping 3A ahead of 3B.",
+      "The swap version of selection sort scans the unsorted part for its smallest key. It swaps 1C with 3A, leaving 1C, 3B, 3A, 4D. The numbers are now in order, yet the tied people have changed places. A long swap can pass over another equal item. This implementation is unstable.",
+      "For n items a full selection sort compares n−1 pairs on its first pass, then n−2, down to 1. Four items need six key comparisons even on sorted input. The count grows roughly as n squared, written O(n²). Insertion sort can also reach O(n²) on reverse order. With already sorted values it makes just n−1 key comparisons for a nonempty list.",
+      "Both versions can sort inside the original list using a fixed number of extra working slots. A move and a comparison are different operations. Selection sort may do fewer swaps while still making more comparisons. The best choice depends on the data and the rules for ties."
+    ]
+  },
+  "experiment": {
+    "intro": "Each record has a priority digit and an identifying letter. Only the digit sets the order. Pass 0 shows the input. Compare insertion and selection sort on both inputs. Which method preserves A before B every time?"
+  },
+  "breakIt": {
+    "intro": "Start with insertion sort. Let a new record move ahead of equal priorities. Check who comes first in the tie, then restore the rule that shifts only larger priorities."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as sorting_algorithms_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Keep arrival order within equal priorities",
+        "language": "python",
+        "code": "tickets = [(3, \"A\"), (3, \"B\"), (1, \"C\"), (4, \"D\")]\nfor position in range(1, len(tickets)):\n    current = tickets[position]\n    gap = position\n    while gap > 0 and tickets[gap - 1][0] > current[0]:\n        tickets[gap] = tickets[gap - 1]\n        gap -= 1\n    tickets[gap] = current\n\nprint([name for priority, name in tickets])",
+        "explanation": "Each pair stores a number and a name. The first part of a pair has index 0. The gap moves left while the previous number is larger. The result lists C, A, B, D. Change the comparison to greater than or equal and observe how B jumps ahead of A."
+      },
+      {
+        "title": "See what a swap does to two equal keys",
+        "language": "python",
+        "code": "tickets = [(3, \"A\"), (3, \"B\"), (1, \"C\"), (4, \"D\")]\nfor start in range(len(tickets) - 1):\n    lowest = start\n    for i in range(start + 1, len(tickets)):\n        if tickets[i][0] < tickets[lowest][0]:\n            lowest = i\n    tickets[start], tickets[lowest] = tickets[lowest], tickets[start]\n\nprint([name for priority, name in tickets])",
+        "explanation": "The inner loop finds the position with the smallest priority number. The line assigning two positions swaps the tickets. The output C, B, A, D reveals that the first swap moved A behind B."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Comparing the whole ticket instead of its priority number.",
+      "fix": "Separate the key from the person’s label and compare only the number."
+    },
+    {
+      "mistake": "Moving equal items right during insertion.",
+      "fix": "Shift only when the item on the left has a strictly larger key."
+    },
+    {
+      "mistake": "Assuming sorted numbers prove a fair result.",
+      "fix": "Also compare the sequence of names within each tied group."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A later customer jumps ahead even though the numbers look correct.",
+      "cause": "A swap carried the earlier customer past someone with the same priority.",
+      "check": "Write down the letters in each tied group before and after the first swap.",
+      "fix": "Choose a stable insertion pass when the original arrival order must be kept."
+    },
+    {
+      "symptom": "A report on an already sorted queue still shows many comparisons.",
+      "cause": "Selection sort scans every remaining item to select the next minimum.",
+      "check": "Count how many tickets each pass checks even when it performs no swap.",
+      "fix": "For a small nearly sorted queue, try insertion sort and compare the recorded work."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A support dashboard receives tickets in arrival order and then sorts them by urgency. A tester creates two customers of equal priority and one urgent newcomer. The expected screen order checks both the priority numbers and the names. If the input arrives in a random order, the team must sort by arrival time as an additional rule."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What is the sorted part of insertion sort?",
+      "answer": "After each pass, every item up to the new position is in the right order relative to the others in that part. The next pass extends the part by one."
+    },
+    {
+      "question": "Does choosing the first minimum make selection sort stable?",
+      "answer": "No. Swapping that minimum into place can carry the first item past an equal item, as the tickets show."
+    },
+    {
+      "question": "Why does a strict comparison preserve ties during insertion?",
+      "answer": "The new item stops after all earlier equal items, so none of them moves behind it."
+    },
+    {
+      "question": "How many comparisons does basic selection sort use on five items?",
+      "answer": "Four plus three plus two plus one gives ten. The initial order does not change the length of each scan."
+    },
+    {
+      "question": "When would you use a built-in sort?",
+      "answer": "For everyday applications, prefer a tested library sort with a documented stability guarantee. Python’s sorted function is stable. Supply a key that matches the business rule."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sorting-algorithms-1",
+      "prompt": "Tickets 2A, 1B, 2C are sorted stably by number. Which order results?",
+      "options": [
+        "1B 2C 2A",
+        "2A 1B 2C",
+        "1B 2A 2C",
+        "2C 2A 1B"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "B has the smaller number. A was ahead of C and remains ahead."
+    },
+    {
+      "id": "sorting-algorithms-2",
+      "prompt": "What does basic selection sort find on each ascending pass?",
+      "options": [
+        "The smallest remaining key",
+        "The last key already sorted",
+        "The average of the keys",
+        "The largest original index"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The smallest remaining key belongs at the front of the unsorted group."
+    },
+    {
+      "id": "sorting-algorithms-3",
+      "prompt": "How many key comparisons does full selection sort make on four items?",
+      "options": [
+        "Three",
+        "Four",
+        "Five",
+        "Six"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The three scans compare three, then two, then one pair of keys."
+    },
+    {
+      "id": "sorting-algorithms-4",
+      "prompt": "When should stable insertion move an earlier ticket to the right?",
+      "options": [
+        "When its key is equal",
+        "When its key is larger",
+        "When its key is smaller",
+        "Whenever its letter is first"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An equal key must keep its place ahead of the new ticket."
+    },
+    {
+      "id": "sorting-algorithms-5",
+      "prompt": "Which order requires the fewest shifts for ascending insertion sort?",
+      "options": [
+        "1 2 3 4",
+        "2 1 4 3",
+        "3 4 1 2",
+        "4 3 2 1"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every new value already fits after the previous one."
+    }
+  ],
+  "assignment": {
+    "task": "Produce a short fairness report for a help desk.",
+    "steps": [
+      "Write the expected order of the four tickets using the priority and tie rules.",
+      "Record the first pass that changes a tied pair under selection sort.",
+      "Run insertion sort, introduce the faulty equality rule and repair it. Compare the final names."
+    ],
+    "doneWhen": [
+      "Your report separates a correct priority order from a correct tie order and includes one before and after trace."
+    ]
+  },
+  "summary": [
+    "Sorting depends on a comparison rule.",
+    "Insertion grows an ordered group. Selection repeatedly finds a minimum.",
+    "A stable order preserves ties, which can matter even when the keys look correct."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Each ticket has a single priority number and an arrival letter.",
+      "reality": "Real systems may use several keys, explicit timestamps and a documented policy for missing information."
+    }
+  ],
+  "references": [
+    {
+      "title": "Princeton Algorithms on elementary sorts",
+      "url": "https://algs4.cs.princeton.edu/21elementary/"
+    },
+    {
+      "title": "Python Sorting HOWTO on key functions and stability",
+      "url": "https://docs.python.org/3/howto/sorting.html"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.intro": "Four people arrive in order A, B, C, D. A lower number means a more urgent ticket. The clerk uses insertion sort to keep ties fair.",
+    "b.node.A": "Place 1",
+    "b.start.A": "3A",
+    "b.node.B": "Place 2",
+    "b.start.B": "3B",
+    "b.node.C": "Place 3",
+    "b.start.C": "1C",
+    "b.node.D": "Place 4",
+    "b.start.D": "4D",
+    "b.node.H": "In hand",
+    "b.start.H": "Empty",
+    "b.step.tie": "A has priority 3. B also has priority 3, so B stays behind A.",
+    "b.why.tie": "The first two tickets are already sorted. Moving a tie would make the line unfair.",
+    "b.note.tieA": "3A · earlier",
+    "b.note.tieB": "3B · later",
+    "b.move.tie0": "Tie",
+    "b.step.pick": "The clerk picks up C’s ticket, priority 1, leaving the third spot open.",
+    "b.why.pick": "Keeping the ticket in hand lets the clerk move other tickets without losing C.",
+    "b.note.pickC": "Open",
+    "b.note.pickH": "1C",
+    "b.move.pick0": "1C",
+    "b.step.shiftB": "B has a larger number, so B moves from place 2 to place 3.",
+    "b.why.shiftB": "Shifting right creates space to insert C.",
+    "b.note.shiftBB": "Open",
+    "b.note.shiftBC": "3B",
+    "b.move.shiftB0": "3B",
+    "b.step.shiftA": "A also has a larger number. A shifts into place 2.",
+    "b.why.shiftA": "Both tied tickets have moved one place. A is still ahead of B.",
+    "b.note.shiftAA": "Open",
+    "b.note.shiftAB": "3A",
+    "b.move.shiftA0": "3A",
+    "b.step.put": "The clerk puts C in place 1. The order is now C, A, B, D.",
+    "b.why.put": "Every earlier ticket with a larger number has made room.",
+    "b.note.putA": "1C",
+    "b.note.putH": "Empty",
+    "b.move.put0": "1C",
+    "b.step.end": "D has priority 4, so the last ticket stays put.",
+    "b.why.end": "Insertion sort finished with the numbers in order and the original order of the tie intact.",
+    "b.note.endD": "4D · last",
+    "b.move.end0": "4D",
+    "tech.intro": "Selection sort finds the smallest remaining number and swaps that ticket into the next position. Follow the two tickets marked 3.",
+    "tech.node.A": "Index 0",
+    "tech.start.A": "3A",
+    "tech.node.B": "Index 1",
+    "tech.start.B": "3B",
+    "tech.node.C": "Index 2",
+    "tech.start.C": "1C",
+    "tech.node.D": "Index 3",
+    "tech.start.D": "4D",
+    "tech.step.first": "Start the first pass with 3A as the smallest seen. Compare 3B with 3A and keep the first tie.",
+    "tech.why.first": "A tie does not replace the current minimum.",
+    "tech.note.firstA": "3A · smallest",
+    "tech.move.first0": "3B",
+    "tech.step.new": "Compare 1C with 3A. The new minimum is 1C at index 2.",
+    "tech.why.new": "The scan remembers the position of the smallest item so far.",
+    "tech.note.newA": "3A",
+    "tech.note.newC": "1C · smallest",
+    "tech.move.new0": "3 > 1",
+    "tech.step.verify": "Compare 4D with 1C. The first pass has now made three comparisons.",
+    "tech.why.verify": "The whole remaining list must be checked before selecting a winner.",
+    "tech.move.verify0": "4D",
+    "tech.step.swap": "Swap the tickets at indices 0 and 2. The order becomes 1C, 3B, 3A, 4D.",
+    "tech.why.swap": "The long move has carried A past B. Their numbers still match, yet their order has changed.",
+    "tech.note.swapA": "1C · fixed",
+    "tech.note.swapC": "3A",
+    "tech.move.swap0": "1C",
+    "tech.step.next": "The second pass compares 3B with 3A and 4D. Both comparisons leave 3B in place.",
+    "tech.why.next": "The first tied ticket still in this group is now B.",
+    "tech.note.nextB": "3B · fixed",
+    "tech.move.next0": "Tie",
+    "tech.step.finish": "The last pass compares 3A with 4D. All six comparisons are complete.",
+    "tech.why.finish": "The keys are sorted. A stability check still fails because 3B comes before 3A.",
+    "tech.note.finishC": "3A · fixed",
+    "tech.note.finishD": "4D · fixed",
+    "tech.move.finish0": "3 < 4",
+    "exp.count": "Comparisons so far",
+    "exp.tie": "Order of priority 3",
+    "exp.pass": "Pass",
+    "exp.order": "Records",
+    "exp.selection": "Use selection sort instead of insertion sort",
+    "exp.ordered": "Start in sorted order",
+    "exp.stable": "A still precedes B after {comparisons} comparisons. A single run preserving a tie is no guarantee for every input.",
+    "exp.swapped": "Selection sort placed C first by swapping it with A. The digits are sorted, yet A now follows B.",
+    "break.shift": "Shift records with equal priorities too",
+    "break.reversed": "On pass 1, B pushed A to the right even though both have priority 3. Compare the digits strictly to keep their arrival order."
+  }
+}

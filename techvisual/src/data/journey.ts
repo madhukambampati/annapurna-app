@@ -1,5 +1,6 @@
 import { findLesson, type LessonEntry } from '../lessons/registry';
 import { finishedStudy, isLabComplete, lessonRatio, type Progress } from '../platform/progress/model';
+import { isItemDone } from './completion';
 import { guidedRoadmap, roadmapListId } from './guidedRoadmaps';
 import { findLabEntry } from './labIndex';
 import { orderedTopicLessons } from './sequence';
@@ -61,7 +62,7 @@ function credit(p: Progress, key: ItemKey): number {
     return isLabComplete(p, lab.id) ? 1 : lab.taskIds.filter(task => tasks.includes(task)).length / lab.taskIds.length;
   }
   if (kind === 'path') return journey(id!, p).percent / 100;
-  return 0;
+  return isItemDone(p, key) ? 1 : 0;
 }
 
 export function journey(pathId: string, p: Progress) {

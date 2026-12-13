@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
 import { Icon } from '../../components/Icons';
 import { PathCard } from '../../components/PathCard';
-import { CAREER_PATHS } from '../../data/careers';
+import { CAREER_PATHS, pathTags } from '../../data/careers';
 import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { MAX_QUERY_LENGTH, search } from '../../platform/search/search';
@@ -12,6 +12,7 @@ import { CAREER_PAGE } from '../../data/pages';
 import './career-finder.css';
 
 const interests = [
+  { title: 'Computer Science', icon: 'cap', ids: ['data-structures', 'algorithms', 'quantum-computing'] },
   { title: 'Find mistakes', icon: 'test', ids: ['qa-engineer', 'qa-automation', 'ai-quality', 'etl-testing'] },
   { title: 'Build apps', icon: 'code', ids: ['frontend', 'backend', 'fullstack', 'mobile'] },
   { title: 'Keep services running', icon: 'server', ids: ['devops', 'cloud', 'aws', 'azure', 'platform', 'sre', 'network-engineer'] },
@@ -24,7 +25,7 @@ const interests = [
 // Use the shared matcher without downloading the full lesson search catalogue.
 const roles = CAREER_PATHS.map(path => ({
   key: `path:${path.id}` as const, kind: 'path' as const,
-  title: path.title, summary: path.summary, tags: [path.id, ...path.tools],
+  title: path.title, summary: path.summary, tags: [path.id, ...path.tools, ...pathTags(path)],
   url: '/career-paths/' + path.id,
 }));
 
@@ -88,13 +89,13 @@ export default function CareerPathsPage() {
           <li><span aria-current="page">{t('nav.careerPaths')}</span></li>
         </ol>
       </nav>
-      <PageHeader title={CAREER_PAGE.title} intro={<p>Find a role that fits your interests. Try a sample task and follow a step-by-step roadmap.</p>}>
+      <PageHeader title={CAREER_PAGE.title} intro={<p>Choose a role or a Computer Science course. Try a sample task and follow a step-by-step roadmap.</p>}>
         <div className="finder-search">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
           </svg>
           <input ref={input} type="search" aria-label="Search career paths by role or tool"
-            placeholder="Search roles or tools" maxLength={MAX_QUERY_LENGTH} autoComplete="off"
+            placeholder="Search roles, courses or tools" maxLength={MAX_QUERY_LENGTH} autoComplete="off"
             value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') clearSearch(); }}/>
           {query && <button type="button" aria-label="Clear career search" onClick={clearSearch}>
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

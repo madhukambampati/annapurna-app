@@ -1,0 +1,353 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Recursion and backtracking",
+  "introduction": {
+    "question": "What do recursion and backtracking mean?",
+    "meaning": "Recursion solves a problem by asking the same question about a smaller part. Backtracking means undoing a choice and trying another way when that choice leads nowhere.",
+    "purpose": "You can explore alternatives systematically, even when the first choice looks promising.",
+    "example": "A bag must weigh exactly 8 kg. Parcels weigh 2, 3 and 5 kg. Taking 2 leaves a gap of 6 that the other parcels cannot fill. Putting 2 back lets you take 3 and 5.",
+    "check": "With one parcel each of 1, 4 and 6 kg, can you reach exactly 10 kg if you keep the 1 kg parcel?",
+    "answer": "No. That leaves 9 kg to fill. The other two together weigh 10 kg, so leave the 1 kg parcel out."
+  },
+  "vocabulary": {
+    "Function": "A named set of instructions you can run with different inputs.",
+    "Recursive call": "A function asking another copy of its own instructions to solve a smaller problem.",
+    "Base case": "A situation with an immediate answer that needs no further calls.",
+    "Branch": "One possible next choice, such as taking a parcel or leaving it out.",
+    "Call stack": "The computer’s record of unfinished calls. The most recent one finishes first.",
+    "Pruning": "Skipping choices you can prove will not lead to a solution."
+  },
+  "metaDescription": "Choose parcels that exactly fill a bag. Follow each smaller decision, recognise a dead end and return to try another choice.",
+  "objectives": [
+    "Describe what gets smaller in each call.",
+    "Trace the take and skip branches and identify both stopping conditions.",
+    "Recover a valid selection after a promising first choice fails."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A delivery needs an exact weight. Only three parcels are available, weighing 2, 3 and 5 kg, and each can be used once. The first one fits easily. Does taking every parcel that fits always give the requested total?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine packing with a row of helpers. Each helper controls just one parcel. You tell the first helper how much weight is missing. Each tells the next helper the smaller problem that remains.",
+      "When a helper hears that a choice failed, they put their parcel back and ask again without it. Returning to a previous choice is what makes this search different from simply filling the bag in order."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Track two facts at each decision, the next parcel to consider and the remaining weight. If the remaining weight is zero, the selection works. If no parcel remains and the target is still positive, this attempt fails. Check success first because the final parcel can complete the bag.",
+      "For a parcel that fits, put it in and ask the same question about later parcels with a smaller target. A successful answer travels back through the waiting calls. After failure, remove the last choice and try later parcels with the original target. Even when you skip a parcel, the number left to consider decreases.",
+      "For a target of 8, trying 2 then 3 leaves 3. The 5 cannot fit. Undoing 3 and taking 5 instead leaves 1 with nothing left. Once every route that starts with 2 fails, undo 2. The branch taking 3 and 5 reaches zero.",
+      "With n parcels, each take or skip choice can double the number of possible selections. In the worst case this search explores O(2ⁿ) possibilities. The active chain of calls needs O(n) extra space. Skipping an overweight parcel is safe here because every weight is positive. The first exact answer can use more parcels than a later one."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose an exact total from 2, 3 and 5. Each number can be used once. Read a row before its action. The empty set ∅ means nothing is chosen. An undo row shows the restored choices before trying the other branch. Compare targets 8 and 9."
+  },
+  "breakIt": {
+    "intro": "Keep the target at 8. Lock each number as soon as it fits, then look at how much is still needed at the dead end. Unlock the choices and find the first successful branch."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as recursion_backtracking_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Choose once, undo and try again",
+        "language": "python",
+        "code": "def pack(weights, target):\n    bag = []\n\n    def visit(index, remaining):\n        if remaining == 0:\n            return True\n        if index == len(weights):\n            return False\n        weight = weights[index]\n        if weight <= remaining:\n            bag.append(weight)\n            if visit(index + 1, remaining - weight):\n                return True\n            bag.pop()\n        return visit(index + 1, remaining)\n\n    return bag if visit(0, target) else None\n\nprint(pack([2, 3, 5], 8))\nprint(pack([2, 3, 5], 9))",
+        "explanation": "The visit function shares a bag. The append operation adds a choice and pop removes the most recent one. The last return inside visit explores skipping the current parcel. The first run prints [3, 5]. The second prints None because no combination reaches 9."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Calling the same function with exactly the same remaining parcels.",
+      "fix": "Move on to the next index on both branches."
+    },
+    {
+      "mistake": "Forgetting to undo a failed choice in a shared list.",
+      "fix": "Remove the last parcel before trying the skip branch."
+    },
+    {
+      "mistake": "Declaring failure as soon as there are no parcels left.",
+      "fix": "First check whether the remaining target is already zero."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "An exact load is reported impossible even though 3 and 5 fit.",
+      "cause": "The search commits permanently to the first parcel that fits.",
+      "check": "Trace the first decision and look for a branch that skips 2.",
+      "fix": "Allow the search to undo the 2 kg choice and try the next parcel."
+    },
+    {
+      "symptom": "The printed bag weighs more than the target.",
+      "cause": "An item from an abandoned branch is still in the shared bag.",
+      "check": "After a failed call compare the bag with the list saved before that choice.",
+      "fix": "Remove the item added by that call before trying its alternative."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A scheduling tool assigns limited meeting rooms to teams. It tests whether later bookings still fit after each allocation. If a booking cannot be placed, the tool releases the last room it tried. Tests check both the final allocation and that no room stays reserved by a failed branch."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What makes this search recursive?",
+      "answer": "After deciding what to do with one parcel, the algorithm solves the same type of problem on the remaining parcels."
+    },
+    {
+      "question": "What guarantees termination even on a skip?",
+      "answer": "The next index always increases. Eventually no parcel is left, or the target becomes zero earlier."
+    },
+    {
+      "question": "Why try skipping an item that fits?",
+      "answer": "It may leave a weight that no combination of later items can supply. Skipping it can make a different total reachable."
+    },
+    {
+      "question": "How can pruning change the work?",
+      "answer": "If a positive parcel exceeds the remaining target, skipping its take branch saves work without losing a solution."
+    },
+    {
+      "question": "Does the first solution use the fewest parcels?",
+      "answer": "No. With 2, 3 and 5 and a target of 5, a take-first search returns 2 and 3 even though 5 alone works."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "recursion-backtracking-1",
+      "prompt": "What makes a base case useful?",
+      "options": [
+        "It tries every choice",
+        "It adds another parcel",
+        "It sorts the input",
+        "It returns an answer directly"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A base case ends this call without asking another smaller question."
+    },
+    {
+      "id": "recursion-backtracking-2",
+      "prompt": "What gets smaller even when a parcel is skipped?",
+      "options": [
+        "The target weight",
+        "The remaining parcel count",
+        "The weight of each parcel",
+        "The number already chosen"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Both the take and skip branches advance past one parcel."
+    },
+    {
+      "id": "recursion-backtracking-3",
+      "prompt": "Exactly 8 kg is needed. The bag holds 2 and 3 kg. Only a 5 kg parcel remains. What next?",
+      "options": [
+        "Use the 5 twice",
+        "Add the 5 and stop",
+        "Backtrack from this choice",
+        "Report that 8 is impossible"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The remaining gap is 3. This branch fails, yet a different branch can work."
+    },
+    {
+      "id": "recursion-backtracking-4",
+      "prompt": "The last parcel makes the remaining weight zero. What result should this call return?",
+      "options": [
+        "Success",
+        "No parcels left, so failure",
+        "Restart with the first parcel",
+        "Take another copy"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Reaching zero satisfies the goal even when the call has no parcels left."
+    },
+    {
+      "id": "recursion-backtracking-5",
+      "prompt": "How many different selections are possible from three distinct parcels, including the empty selection?",
+      "options": [
+        "Three",
+        "Four",
+        "Six",
+        "Eight"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Each of the three parcels has two choices, so 2 × 2 × 2 gives 8."
+    }
+  ],
+  "assignment": {
+    "task": "Write a packing decision record that a teammate can replay.",
+    "steps": [
+      "Trace target 8 and mark every parcel that must be put back before the first success.",
+      "Try target 9 and explain why no selection works. List the three possible two-parcel totals.",
+      "Lock the first fitting choices, record the failed result for 8 and show how unlocking recovers it."
+    ],
+    "doneWhen": [
+      "Your trace shows where one branch failed, what was undone and why the whole search can still succeed."
+    ]
+  },
+  "summary": [
+    "Recursive work needs a stopping condition and a smaller next problem.",
+    "Backtracking restores the earlier state before another attempt.",
+    "A failed branch only rules out choices made along that branch."
+  ],
+  "simplifications": [
+    {
+      "simplified": "There are three positive weights and a tiny search tree.",
+      "reality": "Larger searches can exhaust memory or the language’s call depth. Reusing answers to identical subproblems can save repeated work."
+    }
+  ],
+  "references": [
+    {
+      "title": "Princeton Introduction to Programming in Python on recursion",
+      "url": "https://introcs.cs.princeton.edu/python/23recursion/"
+    },
+    {
+      "title": "NIST Dictionary of Algorithms on backtracking",
+      "url": "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+    },
+    {
+      "title": "Python documentation on using a list as a stack",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.node.A": "Parcel A",
+    "b.start.A": "2 kg available",
+    "b.warning.A": "Set aside",
+    "b.node.B": "Parcel B",
+    "b.start.B": "3 kg available",
+    "b.node.C": "Parcel C",
+    "b.start.C": "5 kg available",
+    "b.warning.C": "Too heavy",
+    "b.node.S": "Scale",
+    "b.start.S": "0 of 8 kg",
+    "b.warning.S": "Short of 8 kg",
+    "b.move.start0": "2 kg",
+    "b.step.start": "The team places A on the scale. It weighs 2 kg, leaving 6 kg to find.",
+    "b.why.start": "Trying the first parcel gives us a smaller problem with just B and C left.",
+    "b.note.startA": "On scale",
+    "b.note.startS": "2 kg · need 6",
+    "b.move.more0": "3 kg",
+    "b.step.more": "B adds 3 kg. The scale reads 5 kg and the team needs another 3 kg.",
+    "b.why.more": "B is already on the scale, so it cannot fill the gap a second time.",
+    "b.note.moreB": "On scale",
+    "b.note.moreS": "5 kg · need 3",
+    "b.step.stuck": "Only C remains. Adding its 5 kg would bring the total to 10 kg. The team leaves C off the scale.",
+    "b.why.stuck": "This choice cannot work. Keeping the same parcels would lead to the same dead end.",
+    "b.note.stuckC": "Would make 10 kg",
+    "b.move.undo0": "3 kg",
+    "b.step.undo": "B comes off. Even A and C together would weigh only 7 kg. The team has ruled out every option that includes A.",
+    "b.why.undo": "Removing the last choice restores the previous total so another option can be tested.",
+    "b.note.undoS": "2 kg · need 6",
+    "b.note.undoB": "3 kg available",
+    "b.note.undoC": "5 kg available",
+    "b.move.fresh0": "2 kg",
+    "b.step.fresh": "The team puts A aside and returns the scale to zero.",
+    "b.why.fresh": "Starting again without A opens a branch of choices we have not tried.",
+    "b.note.freshA": "2 kg unused",
+    "b.note.freshS": "0 kg · need 8",
+    "b.move.retry0": "3 kg",
+    "b.step.retry": "B goes on first this time. The team needs 5 kg more.",
+    "b.why.retry": "The gap now matches the weight of the remaining parcel.",
+    "b.note.retryB": "On scale",
+    "b.note.retryS": "3 kg · need 5",
+    "b.move.done0": "5 kg",
+    "b.step.done": "C joins B. The scale reads exactly 8 kg and the search stops.",
+    "b.why.done": "Trying a different branch found a valid load without using any parcel twice.",
+    "b.note.doneC": "On scale",
+    "b.note.doneS": "3 + 5 = 8 kg",
+    "b.intro": "A dispatch team needs exactly 8 kg. Three parcels weigh 2, 3 and 5 kg. Watch the scale as the team tries a choice, undoes it and tries another.",
+    "tech.node.R": "Start",
+    "tech.start.R": "Need 8",
+    "tech.node.L": "Take 2",
+    "tech.start.L": "Need 6",
+    "tech.warning.L": "Exploring",
+    "tech.error.L": "Exhausted",
+    "tech.node.N": "Skip 2",
+    "tech.start.N": "Need 8",
+    "tech.warning.N": "Exploring",
+    "tech.node.T": "Left trial",
+    "tech.start.T": "No choice yet",
+    "tech.warning.T": "Short by 1",
+    "tech.error.T": "Dead end",
+    "tech.node.S": "Right trial",
+    "tech.start.S": "No choice yet",
+    "tech.move.enter0": "6 left",
+    "tech.step.enter": "Start at index 0. Take 2 and call the search at index 1 with 6 still needed.",
+    "tech.why.enter": "Advancing the index keeps each number available at most once.",
+    "tech.note.enterL": "Next item 3",
+    "tech.move.fail0": "Take 3",
+    "tech.step.fail": "Take 3, leaving a gap of 3. The remaining 5 is too large. Skipping it reaches the end with a positive gap.",
+    "tech.why.fail": "A call that runs out of numbers before reaching zero must report failure.",
+    "tech.note.failT": "2 + 3 = 5",
+    "tech.move.undo0": "Undo 3",
+    "tech.step.undo": "Return to the call that needed 6. Remove 3 from the chosen list and follow the branch that skips it.",
+    "tech.why.undo": "The caller kept its own remaining amount. Undoing the choice also restores the list shared by the calls.",
+    "tech.note.undoT": "Only 2 chosen",
+    "tech.note.undoL": "Need 6 again",
+    "tech.move.test0": "Take 5",
+    "tech.step.test": "Try 5 alongside 2. That leaves 1. Skipping 5 instead would leave 6. No further numbers remain on either branch.",
+    "tech.why.test": "Once both options fail, the call can return failure to its parent.",
+    "tech.note.testT": "2 + 5 = 7",
+    "tech.move.return0": "Undo 2",
+    "tech.step.return": "Undo 5 and then 2. The initial call still needs 8. All choices that include 2 have been exhausted.",
+    "tech.why.return": "Returning one level at a time keeps the earlier decisions intact until each has been tested.",
+    "tech.note.returnT": "No exact fit",
+    "tech.note.returnL": "Tried both paths",
+    "tech.move.skip0": "8 left",
+    "tech.step.skip": "The search now skips 2 and advances to 3 with the full amount of 8 left.",
+    "tech.why.skip": "Skipping an item advances the index without changing the remaining amount.",
+    "tech.note.skipN": "Next item 3",
+    "tech.move.take0": "5 left",
+    "tech.step.take": "Take 3, leaving 5. The next call can use the final number, 5.",
+    "tech.why.take": "The value of a choice depends on which earlier choices are still in the list.",
+    "tech.note.takeS": "3 chosen · need 5",
+    "tech.move.finish0": "Found",
+    "tech.move.finish1": "Found",
+    "tech.step.finish": "Take 5. The remaining amount is zero, so the call returns success with 3 and 5 selected.",
+    "tech.why.finish": "Check for zero before testing whether the list is exhausted. The last item may complete the solution.",
+    "tech.note.finishS": "3 + 5 = 8",
+    "tech.note.finishN": "Branch solved",
+    "tech.note.finishR": "Found 3 and 5",
+    "tech.intro": "Each recursive call remembers the next number to consider and the amount still needed. Follow the search for 8 using 2, 3 and 5 once each.",
+    "exp.target": "Exact total needed",
+    "exp.answer": "First solution",
+    "exp.calls": "Calls including the start",
+    "exp.undos": "Choices undone",
+    "exp.depth": "Depth",
+    "exp.chosen": "Chosen",
+    "exp.remaining": "Still needed",
+    "exp.next": "Item",
+    "exp.action": "Next step",
+    "exp.match": "Exact fit",
+    "exp.dead": "Dead end",
+    "exp.skip": "Too large, skip",
+    "exp.take": "Take it",
+    "exp.undo": "Undone, try without",
+    "exp.none": "No solution found",
+    "exp.found": "{answer} gives exactly {target}. This search stops at the first solution.",
+    "exp.impossible": "All possible branches were checked or ruled out. No subset gives {target}.",
+    "break.lock": "Lock every choice that fits",
+    "break.stuck": "Taking 2 and then 3 leaves a gap of 3. Only 5 remains. Undoing earlier choices lets the search try a branch without 2."
+  }
+}

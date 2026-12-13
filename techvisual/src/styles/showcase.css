@@ -1,6 +1,6 @@
 /* A dark stage for the optics of the interactive stack. All art is local. */
 .site-main[data-home] { --stage: #070916; isolation:isolate; padding-block:0; }
-.site-main[data-home] > .path-section, .welcome, .totals, .site-main[data-home] > .resume {
+.site-main[data-home] > .path-section, .site-main[data-home] .science-courses, .welcome, .totals, .site-main[data-home] > .resume {
   --text:#f6f7ff; --text-muted:#b2b7d0; --surface:#101326; --border:#282c46;
   --accent:#bcabff; --accent-text:#1a122d; --accent-strong:#ded6ff; --accent-soft:#352c5a;
   color:var(--text);
@@ -188,6 +188,9 @@
   border-color:color-mix(in srgb,var(--tone) 23%,#111329); border-radius:1.12rem; overflow:hidden;
   gap:.72rem; isolation:isolate;
 }
+.path-tile[data-course="data-structures"] { --tone:#60edc9; }
+.path-tile[data-course="algorithms"] { --tone:#6bddff; }
+.path-tile[data-course="quantum-computing"] { --tone:#c7b0ff; }
 .path-tile[data-cover="0"], .path-tile[data-cover="7"] { --tone:#bc90ff; }
 .path-tile[data-cover="1"] { --tone:#53e7bf; }
 .path-tile[data-cover="2"], .path-tile[data-cover="4"] { --tone:#ffa363; }
@@ -206,6 +209,8 @@
 .path-tile[data-cover] .career-icon { display:none; }
 .site-main[data-home] .path-art { height:8.6rem; margin:-.86rem -1.23rem -.4rem; }
 .site-main[data-home] .path-tile__top .tv-icon { color:var(--tone); }
+.site-main[data-home] .science-courses .career-icon { background:color-mix(in srgb,var(--tone) 12%,transparent); }
+.home-next > section[aria-labelledby="science-heading"] { padding-top:clamp(1.5rem,4vw,3rem); }
 .site-main[data-home] .path-tile h3 { font-size:1.24rem; }
 .site-main[data-home] .path-tile__details { color:#c1c4da; gap:.36rem; font-size:.8rem; }
 .site-main[data-home] .path-tile .tags span { background:color-mix(in srgb,var(--tone) 10%,transparent); color:var(--tone); }
@@ -239,7 +244,7 @@
   .site-main[data-home] .section-bar h2 { font-size:1.45rem; }
   .site-main[data-home] > .path-section .section-bar { margin-bottom:1rem; }
   .site-main[data-home] > .path-section .path-grid,.site-main[data-home] .card-grid { grid-template-columns:1fr; }
-  .site-main[data-home] .path-tile { padding-right:34%; }
+  .site-main[data-home] .path-tile[data-cover] { padding-right:34%; }
   .site-main[data-home] .path-tile .path-art { position:absolute; top:0; bottom:0; right:0; left:60%; height:100%; margin:0; pointer-events:none; }
   .site-main[data-home] .path-art span { height:auto; width:116%; left:-8%; }
   .site-main[data-home] .path-tile__top > .tv-icon { display:none; }

@@ -346,7 +346,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
-        {LAB_INDEX.filter(lab => lab.guided && lab.prerequisites.includes(lessonId)).map(lab =>
+        {LAB_INDEX.filter(lab => (lab.guided && lab.prerequisites.includes(lessonId)) || (topic.domain === 'computer-science' && lab.topic === entry.topic)).map(lab =>
           <p key={lab.id}>Guided practice · <Link to={lab.url}>{lab.title}</Link></p>)}
         <p>{content.assignment.task}</p>
         <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>

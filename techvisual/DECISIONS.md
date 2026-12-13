@@ -293,3 +293,21 @@ Keep all eight workshop stages and the existing completion evidence.
 The introduction requires no click, account, storage migration or extra
 network request. Learners can reveal the answer without affecting scores.
 Retain deep links for returning learners who selected a specific section.
+
+## D-028 Reuse the roadmap for subject courses (2026-12-13)
+
+Data Structures, Algorithms and Quantum Computing each need a teaching
+sequence without implying a job title. Flag these entries as courses and
+give them a separate Computer Science group. Use the same study keys,
+skill graph, quizzes, checklist, study banner and certificate rules.
+
+Data Structures shares three lessons with Programming. Keep each canonical
+URL and use the existing study topic to continue across the boundary.
+The same activity counts once in local learning history. A visitor without
+a selected course follows the canonical topic order.
+
+Render array frames, graph links and probability bars directly from the
+model outcome that supplies the text and tables. Larger exercises live
+in lazy-loaded lab modules with bounded inputs. The circuit uses a local
+complex state vector and reproducible measurements. No remote execution,
+telemetry or new browser storage is required.

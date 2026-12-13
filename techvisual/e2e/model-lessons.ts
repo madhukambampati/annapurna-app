@@ -1,4 +1,68 @@
 /** Lessons built on the declarative ModelLesson kit; model-lessons.spec.ts tests each one. */
+import * as arrayOperations from '../src/lessons/array-operations/sim';
+import { beginner as arrayOperationsBeginner } from '../src/lessons/array-operations/beginner';
+import { diagram as arrayOperationsDiagram } from '../src/lessons/array-operations/diagram';
+import arrayOperationsEn from '../content/array-operations/en.json' with { type: 'json' };
+import * as binarySearchTrees from '../src/lessons/binary-search-trees/sim';
+import { beginner as binarySearchTreesBeginner } from '../src/lessons/binary-search-trees/beginner';
+import { diagram as binarySearchTreesDiagram } from '../src/lessons/binary-search-trees/diagram';
+import binarySearchTreesEn from '../content/binary-search-trees/en.json' with { type: 'json' };
+import * as graphRepresentations from '../src/lessons/graph-representations/sim';
+import { beginner as graphRepresentationsBeginner } from '../src/lessons/graph-representations/beginner';
+import { diagram as graphRepresentationsDiagram } from '../src/lessons/graph-representations/diagram';
+import graphRepresentationsEn from '../content/graph-representations/en.json' with { type: 'json' };
+import * as priorityHeaps from '../src/lessons/priority-heaps/sim';
+import { beginner as priorityHeapsBeginner } from '../src/lessons/priority-heaps/beginner';
+import { diagram as priorityHeapsDiagram } from '../src/lessons/priority-heaps/diagram';
+import priorityHeapsEn from '../content/priority-heaps/en.json' with { type: 'json' };
+import * as searchComplexity from '../src/lessons/search-complexity/sim';
+import { beginner as searchComplexityBeginner } from '../src/lessons/search-complexity/beginner';
+import { diagram as searchComplexityDiagram } from '../src/lessons/search-complexity/diagram';
+import searchComplexityEn from '../content/search-complexity/en.json' with { type: 'json' };
+import * as sortingAlgorithms from '../src/lessons/sorting-algorithms/sim';
+import { beginner as sortingAlgorithmsBeginner } from '../src/lessons/sorting-algorithms/beginner';
+import { diagram as sortingAlgorithmsDiagram } from '../src/lessons/sorting-algorithms/diagram';
+import sortingAlgorithmsEn from '../content/sorting-algorithms/en.json' with { type: 'json' };
+import * as slidingWindows from '../src/lessons/sliding-windows/sim';
+import { beginner as slidingWindowsBeginner } from '../src/lessons/sliding-windows/beginner';
+import { diagram as slidingWindowsDiagram } from '../src/lessons/sliding-windows/diagram';
+import slidingWindowsEn from '../content/sliding-windows/en.json' with { type: 'json' };
+import * as recursionBacktracking from '../src/lessons/recursion-backtracking/sim';
+import { beginner as recursionBacktrackingBeginner } from '../src/lessons/recursion-backtracking/beginner';
+import { diagram as recursionBacktrackingDiagram } from '../src/lessons/recursion-backtracking/diagram';
+import recursionBacktrackingEn from '../content/recursion-backtracking/en.json' with { type: 'json' };
+import * as graphTraversal from '../src/lessons/graph-traversal/sim';
+import { beginner as graphTraversalBeginner } from '../src/lessons/graph-traversal/beginner';
+import { diagram as graphTraversalDiagram } from '../src/lessons/graph-traversal/diagram';
+import graphTraversalEn from '../content/graph-traversal/en.json' with { type: 'json' };
+import * as dynamicProgramming from '../src/lessons/dynamic-programming/sim';
+import { beginner as dynamicProgrammingBeginner } from '../src/lessons/dynamic-programming/beginner';
+import { diagram as dynamicProgrammingDiagram } from '../src/lessons/dynamic-programming/diagram';
+import dynamicProgrammingEn from '../content/dynamic-programming/en.json' with { type: 'json' };
+import * as bitsAndQubits from '../src/lessons/bits-and-qubits/sim';
+import { beginner as bitsAndQubitsBeginner } from '../src/lessons/bits-and-qubits/beginner';
+import { diagram as bitsAndQubitsDiagram } from '../src/lessons/bits-and-qubits/diagram';
+import bitsAndQubitsEn from '../content/bits-and-qubits/en.json' with { type: 'json' };
+import * as quantumGates from '../src/lessons/quantum-gates/sim';
+import { beginner as quantumGatesBeginner } from '../src/lessons/quantum-gates/beginner';
+import { diagram as quantumGatesDiagram } from '../src/lessons/quantum-gates/diagram';
+import quantumGatesEn from '../content/quantum-gates/en.json' with { type: 'json' };
+import * as quantumInterference from '../src/lessons/quantum-interference/sim';
+import { beginner as quantumInterferenceBeginner } from '../src/lessons/quantum-interference/beginner';
+import { diagram as quantumInterferenceDiagram } from '../src/lessons/quantum-interference/diagram';
+import quantumInterferenceEn from '../content/quantum-interference/en.json' with { type: 'json' };
+import * as quantumEntanglement from '../src/lessons/quantum-entanglement/sim';
+import { beginner as quantumEntanglementBeginner } from '../src/lessons/quantum-entanglement/beginner';
+import { diagram as quantumEntanglementDiagram } from '../src/lessons/quantum-entanglement/diagram';
+import quantumEntanglementEn from '../content/quantum-entanglement/en.json' with { type: 'json' };
+import * as quantumNoise from '../src/lessons/quantum-noise/sim';
+import { beginner as quantumNoiseBeginner } from '../src/lessons/quantum-noise/beginner';
+import { diagram as quantumNoiseDiagram } from '../src/lessons/quantum-noise/diagram';
+import quantumNoiseEn from '../content/quantum-noise/en.json' with { type: 'json' };
+import * as quantumAlgorithms from '../src/lessons/quantum-algorithms/sim';
+import { beginner as quantumAlgorithmsBeginner } from '../src/lessons/quantum-algorithms/beginner';
+import { diagram as quantumAlgorithmsDiagram } from '../src/lessons/quantum-algorithms/diagram';
+import quantumAlgorithmsEn from '../content/quantum-algorithms/en.json' with { type: 'json' };
 import * as inference from '../src/lessons/llm-inference-serving/sim';
 import { beginner as inferenceBeginner } from '../src/lessons/llm-inference-serving/beginner';
 import { diagram as inferenceDiagram } from '../src/lessons/llm-inference-serving/diagram';
@@ -431,6 +495,22 @@ export interface ModelLessonCase {
 }
 
 export const MODEL_LESSONS: ModelLessonCase[] = [
+  { id: 'array-operations', content: arrayOperationsEn, diagram: arrayOperationsDiagram, beginner: arrayOperationsBeginner, panels: [arrayOperations.EXPERIMENT, arrayOperations.BREAK_IT] },
+  { id: 'binary-search-trees', content: binarySearchTreesEn, diagram: binarySearchTreesDiagram, beginner: binarySearchTreesBeginner, panels: [binarySearchTrees.EXPERIMENT, binarySearchTrees.BREAK_IT] },
+  { id: 'graph-representations', content: graphRepresentationsEn, diagram: graphRepresentationsDiagram, beginner: graphRepresentationsBeginner, panels: [graphRepresentations.EXPERIMENT, graphRepresentations.BREAK_IT] },
+  { id: 'priority-heaps', content: priorityHeapsEn, diagram: priorityHeapsDiagram, beginner: priorityHeapsBeginner, panels: [priorityHeaps.EXPERIMENT, priorityHeaps.BREAK_IT] },
+  { id: 'search-complexity', content: searchComplexityEn, diagram: searchComplexityDiagram, beginner: searchComplexityBeginner, panels: [searchComplexity.EXPERIMENT, searchComplexity.BREAK_IT] },
+  { id: 'sorting-algorithms', content: sortingAlgorithmsEn, diagram: sortingAlgorithmsDiagram, beginner: sortingAlgorithmsBeginner, panels: [sortingAlgorithms.EXPERIMENT, sortingAlgorithms.BREAK_IT] },
+  { id: 'sliding-windows', content: slidingWindowsEn, diagram: slidingWindowsDiagram, beginner: slidingWindowsBeginner, panels: [slidingWindows.EXPERIMENT, slidingWindows.BREAK_IT] },
+  { id: 'recursion-backtracking', content: recursionBacktrackingEn, diagram: recursionBacktrackingDiagram, beginner: recursionBacktrackingBeginner, panels: [recursionBacktracking.EXPERIMENT, recursionBacktracking.BREAK_IT] },
+  { id: 'graph-traversal', content: graphTraversalEn, diagram: graphTraversalDiagram, beginner: graphTraversalBeginner, panels: [graphTraversal.EXPERIMENT, graphTraversal.BREAK_IT] },
+  { id: 'dynamic-programming', content: dynamicProgrammingEn, diagram: dynamicProgrammingDiagram, beginner: dynamicProgrammingBeginner, panels: [dynamicProgramming.EXPERIMENT, dynamicProgramming.BREAK_IT] },
+  { id: 'bits-and-qubits', content: bitsAndQubitsEn, diagram: bitsAndQubitsDiagram, beginner: bitsAndQubitsBeginner, panels: [bitsAndQubits.EXPERIMENT, bitsAndQubits.BREAK_IT] },
+  { id: 'quantum-gates', content: quantumGatesEn, diagram: quantumGatesDiagram, beginner: quantumGatesBeginner, panels: [quantumGates.EXPERIMENT, quantumGates.BREAK_IT] },
+  { id: 'quantum-interference', content: quantumInterferenceEn, diagram: quantumInterferenceDiagram, beginner: quantumInterferenceBeginner, panels: [quantumInterference.EXPERIMENT, quantumInterference.BREAK_IT] },
+  { id: 'quantum-entanglement', content: quantumEntanglementEn, diagram: quantumEntanglementDiagram, beginner: quantumEntanglementBeginner, panels: [quantumEntanglement.EXPERIMENT, quantumEntanglement.BREAK_IT] },
+  { id: 'quantum-noise', content: quantumNoiseEn, diagram: quantumNoiseDiagram, beginner: quantumNoiseBeginner, panels: [quantumNoise.EXPERIMENT, quantumNoise.BREAK_IT] },
+  { id: 'quantum-algorithms', content: quantumAlgorithmsEn, diagram: quantumAlgorithmsDiagram, beginner: quantumAlgorithmsBeginner, panels: [quantumAlgorithms.EXPERIMENT, quantumAlgorithms.BREAK_IT] },
   { id: 'terraform-plan-apply', content: terraformPlanApplyEn, diagram: terraformPlanApplyDiagram, beginner: terraformPlanApplyBeginner, panels: [terraformPlanApply.EXPERIMENT, terraformPlanApply.BREAK_IT] },
   { id: 'probes-requests-limits', content: probesRequestsLimitsEn, diagram: probesRequestsLimitsDiagram, beginner: probesRequestsLimitsBeginner, panels: [probesRequestsLimits.EXPERIMENT, probesRequestsLimits.BREAK_IT] },
   { id: 'rolling-updates', content: rollingUpdatesEn, diagram: rollingUpdatesDiagram, beginner: rollingUpdatesBeginner, panels: [rollingUpdates.EXPERIMENT, rollingUpdates.BREAK_IT] },

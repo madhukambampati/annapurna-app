@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { CatalogueArt } from '../../components/CatalogueArt';
 import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
@@ -10,6 +12,10 @@ import { LEARN_PAGE } from '../../data/pages';
 
 export default function LearnPage() {
   const { t } = useI18n();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash.startsWith('#domain-')) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
   useDocumentHead({ title: pageTitle(LEARN_PAGE.title, t('site.name')), description: LEARN_PAGE.description, path: '/learn' });
   return (
     <>

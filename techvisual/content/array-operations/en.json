@@ -1,0 +1,318 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "What is a data structure? Arrays and positions",
+  "introduction": {
+    "question": "What is a data structure and how does an array work?",
+    "meaning": "Data is information a computer uses. A data structure is a way to organise it. An array keeps items in a row of numbered slots. Each slot number is called an index.",
+    "purpose": "Knowing a slot number lets you go straight to its item. Changing the order can take more work.",
+    "example": "A playlist has three songs. If the first slot is 0, the songs sit at 0, 1 and 2. Choosing slot 1 plays the second song.",
+    "check": "Four photos fill slots starting at 0. Which index holds the last photo?",
+    "answer": "Index 3. Counting from zero gives 0, 1, 2 and 3."
+  },
+  "vocabulary": {
+    "Array": "A row of slots. Each slot holds one item or a reference to it.",
+    "Index": "A slot number. The first index here is zero.",
+    "Length": "The number of items currently stored.",
+    "Capacity": "How many items can fit before more space is needed.",
+    "Shift": "Moving an item to a neighbouring slot to open or close a gap."
+  },
+  "metaDescription": "Learn what a data structure is. Read array indexes, insert and remove tickets, count shifts and fix a bug that loses records in a simulated queue.",
+  "objectives": [
+    "Use a slot number to find a value, including the first and last items.",
+    "Predict how many items must move when inserting or removing a ticket.",
+    "Detect when a shift loses an item, even if the count looks right."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A repair shop keeps tickets 12, 24, 36 and 48 in arrival order. A manager asks to put urgent ticket 99 second, keeping the other four in order. The display has one free slot at the end.",
+      "Writing 99 over the second ticket would erase 24. How can the shop make room and prove that it kept every ticket?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine four numbered books on a shelf with room for a fifth. Make a gap for book 99 in second place without stacking any books.",
+      "Move the last book into the empty space first. Keep moving the next book into the gap until the space reaches second place. The slot numbers stay fixed while the books change places."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "An array lets you find an item by position. Each ticket has a number called its ID. The four IDs sit at indexes 0, 1, 2 and 3. Reading index 1 gives 24. The ID stays the same even when the ticket moves to another slot.",
+      "A basic array reserves a row of equal-sized slots in memory. Once the computer knows where the row starts and how wide each slot is, it can calculate the position of any valid slot directly. This constant amount of work is called O(1). Finding a particular ticket by its ID may require checking each item in turn.",
+      "To insert at index 1, move 48 to slot 4, then 36 to slot 3 and 24 to slot 2. Write 99 into slot 1. There are now five tickets. The old length was 4, so inserting at 1 moved 4 − 1 = 3 existing items.",
+      "Removing from index 1 of the original four tickets closes the gap by moving 36 and 48 one slot towards the beginning. For a row of length n, removal at index i moves n − i − 1 items. Both front insertion and front removal can take work proportional to the length, written O(n).",
+      "With spare capacity, adding to the end moves no existing items. A growing array may occasionally need more storage and copy its contents. Python’s built-in list in CPython behaves like a growing array of references to objects. The objects themselves need not sit next to one another."
+    ]
+  },
+  "experiment": {
+    "intro": "Each run starts with the same four tickets. Try inserting at indexes 0, 1 and 4. Compare the before and after columns. Can you read the slot where you can add a ticket at the end?"
+  },
+  "breakIt": {
+    "intro": "Insert ticket 99 at index 1. Turn on copying from the insertion point towards the end. Compare the total count with the number of different tickets. Switch it off to repeat from the original row with the safe copying order."
+  },
+  "config": {
+    "intro": "The browser exercise needs no installation. To run the optional Python example, save the code in tickets.py and run python3 tickets.py or py tickets.py on Windows. Brackets select a slot and print shows the result.",
+    "examples": [
+      {
+        "title": "Move the tickets with Python’s list operations",
+        "language": "python",
+        "code": "tickets = [12, 24, 36, 48]\nprint(tickets[1])\ntickets.insert(1, 99)\nprint(tickets)\nremoved = tickets.pop(1)\nprint(removed, tickets)",
+        "explanation": "The first line of output is 24. Inserting before the old second item gives [12, 99, 24, 36, 48]. Removing index 1 returns 99 and restores [12, 24, 36, 48]."
+      },
+      {
+        "title": "Open the gap one slot at a time",
+        "language": "python",
+        "code": "tickets = [12, 24, 36, 48]\nindex = 1\ntickets.append(None)  # one spare slot\nfor source in range(len(tickets) - 2, index - 1, -1):\n    tickets[source + 1] = tickets[source]\ntickets[index] = 99\nprint(tickets)\nassert tickets == [12, 99, 24, 36, 48]",
+        "explanation": "None marks the spare slot. The loop visits source positions 3, 2 and 1 in that order. Each move copies a value before its slot is reused. The final check stops the program if the order is wrong."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Using the length as the last readable index.",
+      "fix": "Subtract one for the last item of a nonempty zero-based array. An empty array has no valid read index."
+    },
+    {
+      "mistake": "Treating a ticket ID as its position.",
+      "fix": "Look up the current position of that ID before editing the row."
+    },
+    {
+      "mistake": "Copying into a slot whose original value is still needed.",
+      "fix": "For this right shift, start at the last occupied slot and work backwards."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Five tickets appear, but two customers have vanished.",
+      "cause": "The shift copied ticket 24 forward over unread tickets.",
+      "check": "Compare the original IDs with the result at index 1.",
+      "fix": "Copy from the last occupied slot back towards the insertion point."
+    },
+    {
+      "symptom": "A read fails at index 4 although the row has space for five.",
+      "cause": "Only four slots are occupied.",
+      "check": "Compare the requested position with the number of stored items.",
+      "fix": "Limit reads to indexes starting at zero and strictly below the current length."
+    },
+    {
+      "symptom": "Deleting a ticket leaves the final ticket listed twice.",
+      "cause": "The program closed the gap but kept the old length.",
+      "check": "Compare the displayed count with the number of tickets after removal.",
+      "fix": "Reduce the recorded length after closing the gap and clear any unused reference."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A support tool lets an operator move urgent work near the front. A release check verifies the exact order, checks that the new ticket appears once and compares every old ticket ID against the result. A correct count alone can hide duplicates.",
+      "If a long waiting list changes constantly at the front, measure how much time goes into shifts. A queue designed for operations at both ends may suit the work better."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why can a player jump to song 400 quickly?",
+      "answer": "With a valid index, the program calculates the slot directly from the starting location and slot size. Searching for a song title is a different task."
+    },
+    {
+      "question": "How many occupied slots move when inserting at index 2 in a row of length 8 with spare space?",
+      "answer": "Six. The old items at indexes 2 through 7 each move one position to the right."
+    },
+    {
+      "question": "A test checks only the count after insertion. What can it miss?",
+      "answer": "An unread ticket can be overwritten by a duplicate. Compare IDs and relative order as well as the count."
+    },
+    {
+      "question": "When might appending an item take longer than usual?",
+      "answer": "When the current storage is full, a growing array may allocate a larger row and move the old entries."
+    },
+    {
+      "question": "How would you test a removal at the end?",
+      "answer": "Remove the item at length minus one. Check the returned ID, the shorter length, the unchanged earlier items and the now invalid old index."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "array-operations-position",
+      "prompt": "Which value is at index 2 in [9, 6, 4, 8]?",
+      "options": [
+        "9",
+        "6",
+        "4",
+        "8"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The first three positions are 0, 1 and 2. They contain 9, 6 and 4."
+    },
+    {
+      "id": "array-operations-append",
+      "prompt": "Four items occupy indexes 0 through 3. With room for one more, where can you append?",
+      "options": [
+        "Index 4",
+        "Index 3",
+        "Index 5",
+        "Index 0"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The first unused position comes immediately after index 3."
+    },
+    {
+      "id": "array-operations-remove",
+      "prompt": "Remove index 1 from [7, 8, 9, 10]. What remains in order?",
+      "options": [
+        "[8, 9, 10]",
+        "[7, 8, 10]",
+        "[7, 8, 9]",
+        "[7, 9, 10]"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Index 1 holds 8. The two later values move left to close the gap."
+    },
+    {
+      "id": "array-operations-cost",
+      "prompt": "An array holds five tickets and has one spare slot. Which action needs no shift?",
+      "options": [
+        "Insert at the front",
+        "Append at the end",
+        "Delete the first of five",
+        "Insert in the middle"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A spare end slot is already available, so existing items keep their positions."
+    },
+    {
+      "id": "array-operations-identity",
+      "prompt": "After inserting a ticket, the count is correct. Which check can reveal a lost original?",
+      "options": [
+        "Read the new length again",
+        "Check the free slot count",
+        "Compare the old ticket IDs",
+        "Check only the newest ID"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Looking for every original ID catches a missing ticket even when a duplicate preserves the length."
+    }
+  ],
+  "assignment": {
+    "task": "Prepare a small test report for ticket insertion and deletion.",
+    "steps": [
+      "Insert 99 at indexes 0, 1 and 4 in separate runs. Write down the resulting rows and move counts.",
+      "Remove the ticket at index 2 from the starting row. Then try reading index 4.",
+      "Reproduce the overwrite at index 1 and record which tickets disappear. Compare the repaired row."
+    ],
+    "doneWhen": [
+      "You can explain why insertion moved 4, 3 and 0 items respectively.",
+      "You can identify the missing IDs in the faulty run and prove that all five IDs occur once after repair."
+    ]
+  },
+  "summary": [
+    "An index describes a position. The ticket stored there can change.",
+    "With spare capacity, inserting into a row shifts the items at and after the chosen index.",
+    "To preserve the original items, copy the end of the row first when shifting right."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Five visible slots hold four tickets and one spare.",
+      "reality": "A fixed array has a fixed capacity. A growing array can request a larger region and copy existing entries."
+    },
+    {
+      "simplified": "The activity rejects a read at index 4 and uses only nonnegative indexes.",
+      "reality": "Python lists allow negative indexes from the end. Python list.insert also adjusts indexes outside the range. Other languages use different bounds rules."
+    },
+    {
+      "simplified": "The move count includes only existing items shifted by the operation.",
+      "reality": "It excludes writing a new item, obtaining more storage and the work of finding an ID."
+    }
+  ],
+  "references": [
+    {
+      "title": "Open Data Structures — Array-Based Lists",
+      "url": "https://opendatastructures.org/ods-python/2_Array_Based_Lists.html"
+    },
+    {
+      "title": "Python documentation — More on Lists",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "Python documentation — Arrays of numeric values",
+      "url": "https://docs.python.org/3/library/array.html"
+    }
+  ],
+  "strings": {
+    "operation": "Action",
+    "read": "Read one ticket",
+    "insert": "Insert ticket 99",
+    "remove": "Remove one ticket",
+    "index": "Index",
+    "before": "Before",
+    "after": "After",
+    "empty": "Empty",
+    "count": "Tickets stored",
+    "moves": "Existing tickets moved",
+    "result.insert": "Ticket 99 is now at index {index}. Existing tickets moved — {moves}.",
+    "result.remove": "Removed ticket {ticket} from index {index}. Existing tickets moved — {moves}.",
+    "result.read": "Index {index} holds ticket {ticket}. Reading leaves the row unchanged.",
+    "outside": "That slot is empty. You can read or remove only indexes 0 through 3 in this row.",
+    "overwrite": "Copy from the insertion point towards the end",
+    "distinct": "Different ticket IDs",
+    "missing": "Original IDs lost",
+    "lost": "Starting at index {index} overwrote unread tickets. The missing IDs are {lost}.",
+    "single": "Only one ticket moved at index {index}. Try index 1 to expose the copying error.",
+    "kept": "Starting from the end kept all four original tickets and put 99 at index {index}.",
+    "b.12": "Book 12",
+    "tech.12": "12",
+    "b.24": "Book 24",
+    "tech.24": "24",
+    "b.36": "Book 36",
+    "tech.36": "36",
+    "b.48": "Book 48",
+    "tech.48": "48",
+    "b.99": "Book 99",
+    "tech.99": "99",
+    "b.intro": "Four books occupy five spaces. Book 99 belongs second.",
+    "tech.intro": "Four ticket IDs fill indexes 0 through 3. Insert 99 at index 1.",
+    "b.s0": "First place",
+    "tech.s0": "Index 0",
+    "b.s1": "Second place",
+    "tech.s1": "Index 1",
+    "b.s2": "Third place",
+    "tech.s2": "Index 2",
+    "b.s3": "Fourth place",
+    "tech.s3": "Index 3",
+    "b.s4": "Fifth place",
+    "tech.s4": "Index 4",
+    "b.gap": "Space",
+    "tech.gap": "Free",
+    "b.locate": "The second place is occupied by book 24. The fifth place is empty.",
+    "tech.locate": "Index 1 holds 24. The spare slot is at index 4.",
+    "b.whyLocate": "Moving book 24 first would disturb book 36.",
+    "tech.whyLocate": "Writing over 24 would lose a ticket.",
+    "b.shift3": "Move book 48 into the empty fifth place.",
+    "tech.shift3": "Move 48 from index 3 to index 4.",
+    "b.why3": "Now there is room for book 36.",
+    "tech.why3": "The final entry can move without overwriting another ticket.",
+    "b.shift2": "Move book 36 into the fourth place.",
+    "tech.shift2": "Move 36 from index 2 to index 3.",
+    "b.why2": "The third place is now free.",
+    "tech.why2": "The gap has moved one index closer to the destination.",
+    "b.shift1": "Move book 24 into the third place.",
+    "tech.shift1": "Move 24 from index 1 to index 2.",
+    "b.why1": "The gap is now exactly where book 99 belongs.",
+    "tech.why1": "The three original entries after 12 kept their relative order.",
+    "b.write": "Put book 99 into the empty second place.",
+    "tech.write": "Write 99 at index 1. The new length is five.",
+    "b.whyWrite": "The first book stayed put, and every original book is still on the shelf.",
+    "tech.whyWrite": "Three shifts and one new write were enough because the array had spare capacity."
+  }
+}

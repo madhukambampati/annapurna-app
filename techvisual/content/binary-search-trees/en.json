@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Binary search trees and ordered lookups",
+  "introduction": {
+    "question": "What is a binary search tree?",
+    "meaning": "A binary search tree stores items in a branching pattern. Each item can lead to two more. Smaller numbers go on the left and larger numbers on the right.",
+    "purpose": "One comparison lets you skip a whole branch. This can save many checks when you need to find one item among thousands.",
+    "example": "A parcel clerk starts at ticket 4 and needs ticket 5. Five is larger, so she turns right and sees 6. Five is smaller than 6, so she turns left and finds 5.",
+    "check": "Starting at 4, which side could contain 2?",
+    "answer": "The left side. Every number in that branch must be smaller than 4."
+  },
+  "vocabulary": {
+    "Node": "One item in the tree, with space for links to other items.",
+    "Key": "The value used to order and find an item, such as its ticket number.",
+    "Root": "The starting node, drawn at the top.",
+    "Child": "A node directly below another node. The node directly above it is its parent.",
+    "Subtree": "A node together with every node below it on its branches.",
+    "Height": "The number of links on the longest path from the root down to a node."
+  },
+  "metaDescription": "Find a parcel in a binary search tree, trace each comparison, see why shape matters and repair a tree that hides two keys.",
+  "objectives": [
+    "Follow a search by comparing one key at a time.",
+    "Explain why the same seven keys can take different numbers of checks.",
+    "Find and repair a value that violates a rule higher in the tree."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A collection desk keeps adding parcels. You know the ticket number on a parcel, but you have no idea where it was placed in a list. Reading every label could hold up the queue.",
+      "Could a clerk arrange the tickets so each number points you towards the next place to look?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine a parcel office where each counter has one numbered ticket and signs for smaller and larger numbers. You start at the front counter. If the number matches, you are done.",
+      "Once you take the larger side of 4, every counter you can reach must have a number above 4. Even a smaller turn at 6 still has to respect the earlier sign."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A tree groups records into branches. Each record is a node. Start at the top node, called the root. Binary means each node has at most two children, a left one and a right one. A node with no children is a leaf.",
+      "In a binary search tree the number used to look up a record is its key. In our version all keys are different. Every key in a node’s left subtree must be smaller than that node’s key. Every key in its right subtree must be larger.",
+      "To find a key, compare it with the current node. Stop if they match. Follow the left link for a smaller target or the right link for a larger target. If that link is empty, a correctly ordered tree cannot contain the target.",
+      "To add a new key, follow exactly the same comparisons until you reach an empty link, then attach the new node there. Adding 4, 2, 6, 1, 3, 5, 7 in that order creates two evenly spread sides. Adding 1 through 7 in increasing order makes a long chain of right links.",
+      "The longest path down from the root is the tree’s height, h, measured in links. A search checks at most h + 1 stored keys. For a well-balanced tree with n keys the work grows like log₂ n, written O(log n). That means doubling the number of keys adds roughly one level. A chain can need all n checks, written O(n)."
+    ]
+  },
+  "experiment": {
+    "intro": "Look for 7. Turn on increasing insertion order and compare the rows you visit. Now look for 8 in both shapes. What does the last turn tell you?"
+  },
+  "breakIt": {
+    "intro": "Swap keys 3 and 5. Search for each key and trace where the search turns away from it. Both numbers still exist. Restore their positions and check both searches again."
+  },
+  "config": {
+    "intro": "Optional practice on your device with Python 3. Save the example in tree.py and run python3 tree.py or py tree.py on Windows. Each pair holds the left and right links in that order. None means a link ends.",
+    "examples": [
+      {
+        "title": "Follow an ordered search",
+        "language": "python",
+        "code": "children = {\n    4: (2, 6), 2: (1, 3), 6: (5, 7),\n    1: (None, None), 3: (None, None),\n    5: (None, None), 7: (None, None)\n}\n\ndef find(target):\n    node = 4\n    path = []\n    while node is not None:\n        path.append(node)\n        if target == node:\n            return path, True\n        left, right = children[node]\n        node = left if target < node else right\n    return path, False\n\nprint(find(5))\nprint(find(8))",
+        "explanation": "The loop adds each visited key to path. The first call prints ([4, 6, 5], True). The second prints ([4, 6, 7], False) because 7 has no right child. Try finding the root itself."
+      },
+      {
+        "title": "Check bounds passed down each branch",
+        "language": "python",
+        "code": "def valid(node, low, high):\n    if node is None:\n        return True\n    key, left, right = node\n    return (low < key < high\n            and valid(left, low, key)\n            and valid(right, key, high))\n\ndef tree(a, b):\n    return (4, (2, None, (a, None, None)),\n               (6, (b, None, None), None))\n\nprint(valid(tree(5, 3), 0, 8))\nprint(valid(tree(3, 5), 0, 8))",
+        "explanation": "Here each node contains a key, a left subtree and a right subtree. The checker calls itself with narrower limits. For these tickets we start with 0 and 8 excluded. The right child of 2 must also be below 4. Placing 5 there prints False. Correcting the swap prints True."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Searching both sides after each comparison.",
+      "fix": "On a valid tree, follow only the side that can contain the key."
+    },
+    {
+      "mistake": "Treating every binary tree as a search tree.",
+      "fix": "Verify the smaller and larger rule throughout both subtrees before relying on it."
+    },
+    {
+      "mistake": "Assuming searches always halve the remaining work.",
+      "fix": "Compare the longest paths after different insertion orders. A chain can skip very little."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A ticket exists but a lookup ends at an empty link.",
+      "cause": "Two tickets crossed the root’s dividing line.",
+      "check": "Trace each turn and check all the limits inherited from earlier turns.",
+      "fix": "Restore each misplaced ticket to its own allowed range."
+    },
+    {
+      "symptom": "A lookup visits seven keys for seven tickets.",
+      "cause": "Inserting increasing keys made a chain.",
+      "check": "Check whether every node has just a right child except the last.",
+      "fix": "Rebuild around middle keys or use a self-balancing search tree."
+    },
+    {
+      "symptom": "A second parcel with the same number disappears.",
+      "cause": "This version stores one entry per key.",
+      "check": "Check whether the new parcel reuses an existing ticket.",
+      "fix": "Issue unique numbers or store a group of parcels under one key."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A booking system needs the next free time at or after 10 am. An ordered index can keep track of the closest suitable time while searching. If it sees 10.30, it can remember that choice and look left for an earlier qualifying slot.",
+      "A team with frequent changes can use a library that keeps the tree balanced. Many disk-based database indexes instead group several keys in each node to reduce disk reads."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How can a search rule out a whole side?",
+      "answer": "All keys there must obey the current node’s ordering rule. If the target is smaller, nothing in the right subtree can match it."
+    },
+    {
+      "question": "Where would you add 8 to the seven-ticket tree?",
+      "answer": "Compare it with 4, 6 and 7. Each turn is right, so attach 8 as the right child of 7."
+    },
+    {
+      "question": "How could two correct trees have different lookup times?",
+      "answer": "Insertion order changes the shape. A short branching path can need far fewer comparisons than a long chain."
+    },
+    {
+      "question": "Is checking every direct parent and child enough?",
+      "answer": "No. A right child of 2 can be 5 locally, but if 2 sits left of 4 then that 5 violates the upper limit. Carry all earlier limits down the path."
+    },
+    {
+      "question": "How would you print the keys in increasing order?",
+      "answer": "Visit the entire left subtree in order, print the current key, then visit the right subtree in order. Apply the same steps at each node. This is an in-order traversal."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "binary-search-trees-turn",
+      "prompt": "A search for 5 has just visited 4 and then 6. Where next?",
+      "options": [
+        "Right of 6",
+        "Left of 4",
+        "Left of 6",
+        "Back to 4"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Five is larger than 4 and smaller than 6. The left branch of 6 keeps both facts true."
+    },
+    {
+      "id": "binary-search-trees-absent",
+      "prompt": "A search for 8 reaches 7 in a valid tree. Its right link is empty. What can you conclude?",
+      "options": [
+        "8 is absent",
+        "8 is at the root",
+        "7 is misplaced",
+        "8 is left of 7"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "All earlier comparisons led here. The only remaining direction for a larger key has no node."
+    },
+    {
+      "id": "binary-search-trees-limit",
+      "prompt": "The root is 40. Its left child is 20. Which key can be the right child of 20 if keys are unique?",
+      "options": [
+        "15",
+        "45",
+        "40",
+        "35"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "It must be greater than 20 and smaller than 40. Only 35 fits."
+    },
+    {
+      "id": "binary-search-trees-chain",
+      "prompt": "Insert 1, 2, 3, 4, 5 into an empty tree without rebalancing. How many stored keys does a search for 5 check?",
+      "options": [
+        "One",
+        "Five",
+        "Three",
+        "Four"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Each key is larger than all earlier keys. Following the right links visits all five."
+    },
+    {
+      "id": "binary-search-trees-ordered",
+      "prompt": "Which visit order prints distinct keys from smallest to largest?",
+      "options": [
+        "Right, current, left",
+        "Current, right, left",
+        "Left, current, right",
+        "Current, left, right"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The smaller keys must come before the current one, followed by the larger ones. Repeat this ordering inside each subtree."
+    }
+  ],
+  "assignment": {
+    "task": "Design two parcel indexes with the same tickets.",
+    "steps": [
+      "Draw the tree made by inserting 4, 2, 6, 1, 3, 5, 7 in order.",
+      "Draw another tree starting at 1 and adding 2 through 7 in order.",
+      "Write the path to 7 in each and confirm both in the experiment. Swap 3 and 5 in the first drawing and diagnose the failure."
+    ],
+    "doneWhen": [
+      "You can explain why 7 takes three checks in one tree and seven in the other.",
+      "You can show which earlier turn rules out each misplaced ticket and restore both searches."
+    ]
+  },
+  "summary": [
+    "A binary search tree orders entire branches around each key.",
+    "Each comparison chooses one direction or ends the search.",
+    "A shorter tree limits the worst search. Correct ordering prevents hidden values."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The desk has one ticket per number.",
+      "reality": "Other designs may store several records under one key or use a second value to break ties."
+    },
+    {
+      "simplified": "The experiment reports misplaced keys beside the search path.",
+      "reality": "A normal lookup follows only its path. This teaching model separately checks the whole tree to explain failures. The visit count excludes those checks."
+    },
+    {
+      "simplified": "Increasing insertion order can create a chain here.",
+      "reality": "Self-balancing trees can rearrange links after updates to limit their height."
+    }
+  ],
+  "references": [
+    {
+      "title": "Princeton Algorithms · Binary search trees",
+      "url": "https://algs4.cs.princeton.edu/32bst/"
+    },
+    {
+      "title": "Open Data Structures · Binary trees",
+      "url": "https://opendatastructures.org/ods-python/6_Binary_Trees.html"
+    },
+    {
+      "title": "Python documentation · Data structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "strings": {
+    "visits": "Keys checked",
+    "violations": "Misplaced keys",
+    "step": "Check",
+    "key": "Ticket",
+    "decision": "Decision",
+    "match": "Found it",
+    "left": "Go left",
+    "right": "Go right",
+    "target": "Ticket to find",
+    "ordered": "Insert in increasing order",
+    "swapped": "Swap 3 and 5",
+    "five": "Ticket 5",
+    "three": "Ticket 3",
+    "misplaced": "Ticket {key} is hidden. These keys broke the root’s rule — {invalid}.",
+    "found": "Found ticket {key}. Keys checked — {visits}.",
+    "missing": "The last turn leads to an empty link. Ticket {key} is absent.",
+    "b.intro": "Help a clerk find parcel 5. Each counter displays one ticket.",
+    "tech.intro": "Trace a search for key 5 in a four-node binary search tree.",
+    "b.four": "Ticket 4",
+    "tech.four": "Key 4",
+    "b.two": "Ticket 2",
+    "tech.two": "Key 2",
+    "b.six": "Ticket 6",
+    "tech.six": "Key 6",
+    "b.five": "Ticket 5",
+    "tech.five": "Key 5",
+    "b.start": "Start here",
+    "tech.start": "Root",
+    "b.lower": "Below 4",
+    "tech.lower": "Less than 4",
+    "b.higher": "Above 4",
+    "tech.higher": "More than 4",
+    "b.between": "Between 4 and 6",
+    "tech.between": "4 < key < 6",
+    "b.ask": "The clerk wants 5 and starts at ticket 4.",
+    "tech.ask": "Compare the target 5 with the root key 4.",
+    "b.whyStart": "The first counter sorts smaller and larger numbers onto different sides.",
+    "tech.whyStart": "Every search begins at the root, even when the matching node is lower down.",
+    "b.greater": "Five is larger than 4. Go right to counter 6.",
+    "tech.greater": "5 > 4, so follow the right link to 6.",
+    "b.whyGreater": "All tickets to the left of 4 are too small.",
+    "tech.whyGreater": "The left subtree contains only keys below 4. Skip it.",
+    "b.smaller": "Five is smaller than 6. Turn left.",
+    "tech.smaller": "5 < 6, so follow its left link.",
+    "b.whySmaller": "The clerk needs a ticket between 4 and 6.",
+    "tech.whySmaller": "This branch must satisfy both bounds. Its keys are greater than 4 and less than 6.",
+    "b.done": "The clerk has found ticket 5.",
+    "tech.done": "The target matches key 5. Stop.",
+    "b.whyDone": "Three checks were enough. The clerk never visited ticket 2.",
+    "tech.whyDone": "The path was 4, 6, 5. No comparison with 2 was needed.",
+    "b.seek": "Find 5",
+    "tech.seek": "5",
+    "b.found": "Found it",
+    "tech.found": "Match"
+  }
+}

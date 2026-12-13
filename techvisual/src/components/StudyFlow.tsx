@@ -7,7 +7,7 @@ import { studySequence } from '../data/journey';
 import { findLabEntry } from '../data/labIndex';
 import { findTopic } from '../data/topics';
 import { findLesson } from '../lessons/registry';
-import { useProgress } from '../platform/progress/store';
+import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { Icon } from './Icons';
 
 export function StudyBanner() {
@@ -37,6 +37,7 @@ export function StudyBanner() {
 
 export function NextStudy({ item, recap }: { item: string; recap?: string }) {
   const p = useProgress();
+  const update = useProgressUpdate();
   const lesson = item.startsWith('lesson:') ? findLesson(item.slice(7)) : undefined;
   const lab = item.startsWith('lab:') ? findLabEntry(item.slice(4)) : undefined;
   const sequence = p.studyTopic && lesson ? studySequence(p.studyTopic) : [];
@@ -59,6 +60,8 @@ export function NextStudy({ item, recap }: { item: string; recap?: string }) {
       <h3>Next · {next.title}</h3>
       {ctx && <Link to={ctx.url}>Back to your path</Link>}
     </div>
-    <Link to={next.url} className="btn btn--primary">Continue <Icon name="arrow"/></Link>
+    <Link to={next.url} onClick={() => {
+      if (next.studyTopic) update(progress => ({ ...progress, studyTopic: next.studyTopic }));
+    }} className="btn btn--primary">Continue <Icon name="arrow"/></Link>
   </aside>;
 }

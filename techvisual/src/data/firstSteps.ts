@@ -12,6 +12,9 @@ function example(work: string, situation: string, first: string, second: string,
 }
 
 export const introductions: Readonly<Record<string, Introduction>> = {
+  'data-structures': example('Organise records so a program can find and update them.', 'An urgent request arrives after five routine ones. Which rule lets the team take it first?', 'Oldest request first', 'Highest priority first', 1, 'Arrival order works for a waiting line. For urgent work we need a way to choose by priority.'),
+  algorithms: example('Compare different ways to solve a problem and count the work involved.', 'A list runs from the smallest order number to the largest. The middle number is 50. Where could 72 be?', 'After the middle', 'Before the middle', 0, 'Every earlier number is at most 50. Knowing the order lets you rule out half the list.'),
+  'quantum-computing': example('Use a simulated circuit to change the chances of seeing a zero or a one.', 'A device gives either result with equal chance on each independent run. You just saw a zero. What must come next?', 'A one', 'Either result is possible', 1, 'Each run starts fresh. Even when both results are equally likely, the same result can occur twice.'),
   'etl-testing': example('Check that reports match the original records.', 'Three orders went in. Three came out. Is that enough evidence?', 'Yes, the counts match', 'Compare the order IDs too', 1, 'A duplicate can take the place of a missing order.'),
   aws: example('Give a cloud application access to just the files it needs.', 'A report viewer needs one folder. What would you grant?', 'Read only those reports', 'Edit every folder', 0, 'Start with the smallest set of actions and files the job requires.'),
   azure: example('Connect a hosted app to storage without saving a password in code.', 'A viewer can see storage settings. Can it read a private report?', 'Always', 'Check file access separately', 1, 'Viewing resource settings and reading the stored data are different permissions.'),
@@ -41,6 +44,9 @@ export const introductions: Readonly<Record<string, Introduction>> = {
 };
 
 export const topicQuestions: Readonly<Record<string, string>> = {
+  'data-structures': 'How could a support desk choose its most urgent ticket without reading every ticket again?',
+  algorithms: 'How many records do you have to check to find a particular order number?',
+  'quantum-computing': 'How can the same set of instructions produce different answers when you run it again?',
   programming: 'How does a shopping cart remember a price and update the total?',
   networking: 'How does typing a web address bring a page to your screen?',
   linux: 'How can you find a file on a computer using only the keyboard?',

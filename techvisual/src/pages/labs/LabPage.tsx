@@ -19,6 +19,9 @@ const NextStudy = lazy(() => import('../../components/StudyFlow').then(module =>
 const GuidedLab = lazy(() => import('../../sims/guided/GuidedLab'));
 
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
+  'structure-workbench': lazy(() => import('../../sims/dsa/StructuresLab')),
+  'algorithm-race': lazy(() => import('../../sims/dsa/AlgorithmsLab')),
+  'quantum-circuits': lazy(() => import('../../sims/quantum/QuantumLab')),
   'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
   networking: lazy(() => import('../../sims/networking/NetworkingLab')),
   kafka: lazy(() => import('../../sims/kafka/KafkaLab')),
@@ -49,7 +52,7 @@ function LabView({ lab }: { lab: Lab }) {
   const Sim = lab.guide ? GuidedLab : LAB_COMPONENTS[lab.id]!;
   const progress = useProgress();
   const completed = progress.labs[lab.id]?.tasks ?? [];
-  const assessment = ASSESSMENTS.find(a => a.labId === lab.id ||
+  const assessment = ASSESSMENTS.find(a => a.labId === lab.id || a.practiceLab === lab.id ||
     (a.id === lab.id && a.lessonIds?.includes(lab.prerequisites[0] ?? '')));
   const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
   const crumbs = [

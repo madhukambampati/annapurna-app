@@ -1,5 +1,6 @@
 import type { ItemKey } from './types';
 import { withPractice } from './stepPractice';
+import { scienceGuides } from './scienceGuides';
 import { otherGuides } from './otherGuides';
 
 export interface GuideLink {
@@ -237,11 +238,24 @@ const cloudGuide: GuidedRoadmap = {
 
 const guides: Record<string, GuidedRoadmap> = {
   ...otherGuides,
+  ...scienceGuides,
   'ai-engineer': aiGuide,
   'inference-engineering': inferenceGuide,
   'network-engineer': networkingGuide,
   cloud: cloudGuide,
 };
 
-export const guidedRoadmap = (id: string): GuidedRoadmap | undefined => guides[id] && withPractice(id, guides[id]);
+const dsaPaths = new Set(['backend', 'frontend', 'fullstack', 'mobile', 'ml-engineer', 'ai-engineer', 'data-engineer', 'qa-automation']);
+export function guidedRoadmap(id: string): GuidedRoadmap | undefined {
+  const guide = guides[id];
+  if (!guide) return;
+  const result = withPractice(id, guide);
+  // Optional practice never adds a required step to an existing career checklist.
+  if (!dsaPaths.has(id)) return result;
+  return { ...result, connections: [
+    ...(result.connections ?? []),
+    { label: 'Optional course · Data Structures', href: '/career-paths/data-structures' },
+    { label: 'Optional course · Algorithms', href: '/career-paths/algorithms' },
+  ] };
+}
 export const roadmapListId = (id: string) => `roadmap-${id}`;

@@ -1,3 +1,6 @@
+import { lessons as structures } from './structuresCourse';
+import { lessons as algorithms } from './algorithmsCourse';
+import { lessons as quantum } from './quantumCourse';
 import type { Level } from '../data/types';
 
 /**
@@ -1285,6 +1288,9 @@ export const LESSONS: readonly LessonEntry[] = [
     level: 'intermediate', minutes: 25, prerequisites: ['test-design-techniques'],
     tags: ["WebDriver", "locator", "explicit wait", "clickable", "Python"],
   },
+  ...structures,
+  ...algorithms,
+  ...quantum,
 ];
 
 export function findLesson(id: string | undefined): LessonEntry | undefined {
@@ -1297,4 +1303,8 @@ export function findLessonBySlug(topic: string | undefined, slug: string | undef
 
 export const lessonPath = (l: Pick<LessonEntry, 'topic' | 'slug'>) => `/learn/${l.topic}/${l.slug}`;
 
-export const lessonsInTopic = (topic: string) => LESSONS.filter((l) => l.topic === topic);
+// Keep the original programming URLs and progress keys for shared lessons.
+export const sharedStructures = ['stack-and-queue', 'linked-list', 'hashing'];
+export const lessonsInTopic = (topic: string) => LESSONS.filter(l =>
+  l.topic === topic || (topic === 'data-structures' && sharedStructures.includes(l.id)),
+);

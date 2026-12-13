@@ -6,6 +6,9 @@ interface CareerReadiness {
 }
 
 export const CAREER_READINESS: Readonly<Record<string, CareerReadiness>> = {
+  'data-structures': { instruction: 'Start with a row of records. The first exercise uses numbered positions, so you can start without writing code.', resources: ['lesson:array-operations'] },
+  algorithms: { instruction: 'You can do the first search by hand. If numbered positions are unfamiliar, try the array exercise first.', resources: ['lesson:array-operations'] },
+  'quantum-computing': { instruction: 'Start with two possible results. Learn the notation in the browser before trying any optional Python examples.', resources: ['lesson:bits-and-qubits'] },
   'etl-testing': { instruction: 'Begin with rows and keys, then compare the same order before and after a conversion.', resources: ['lesson:sql-tables-joins'] },
   aws: { instruction: 'Trace a request to a server and distinguish object storage from a virtual disk before choosing AWS permissions.', resources: ['lesson:open-a-website', 'lesson:cloud-storage-types'] },
   azure: { instruction: 'Learn what an identity proves and which permissions a signed-in app still needs before using Azure roles.', resources: ['lesson:authn-vs-authz'] },

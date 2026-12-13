@@ -1,0 +1,322 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Greedy choices and dynamic programming",
+  "introduction": {
+    "question": "What is dynamic programming?",
+    "meaning": "Dynamic programming solves smaller questions once and saves their answers to build a larger solution. A greedy method takes the most appealing next choice immediately.",
+    "purpose": "You can check whether a quick decision costs more than a plan made from smaller answers.",
+    "example": "A machine accepts coins worth 1, 3 and 4. To pay 6, taking 4 first leaves two 1s. Choosing two 3s saves a coin.",
+    "check": "Using the same coins, can you pay 7 with two coins?",
+    "answer": "Yes. A 4 and a 3 make 7. Here the biggest-first choice works."
+  },
+  "vocabulary": {
+    "Greedy choice": "A decision based on what looks best at the current step.",
+    "Subproblem": "A smaller version of the original question, such as paying a smaller total.",
+    "State": "The information that identifies a subproblem. Here the amount is enough because every coin is available again.",
+    "Base case": "An answer known immediately. Paying zero takes zero coins.",
+    "Tabulation": "Filling a table from smaller answers to larger ones.",
+    "Memoization": "Saving answers as recursive calls discover them and looking them up when needed again."
+  },
+  "metaDescription": "Make change using as few coins as possible. See when taking the largest coin fails and build a table of answers you can reuse.",
+  "objectives": [
+    "Find a payment where the largest fitting coin wastes a coin.",
+    "Build and read a table of minimum counts.",
+    "Distinguish zero cost from an impossible payment and verify a reconstructed solution."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A ticket machine needs an exact payment and should use the fewest coins. It can use any number of 1, 3 and 4 coins. A developer proposes always taking the largest coin that fits. The plan works for 7. Can it be trusted for every fare?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Picture a row of note cards. Card 0 says zero coins. Each later card records the best way found to pay that amount. When one coin leaves a smaller bill, you can consult the card for that bill.",
+      "If no combination pays an amount, its card needs an explicit impossible mark. A card showing zero coins means the entire bill was already paid."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A greedy rule chooses the largest coin that fits and never revisits the choice. For 6 it takes 4, then 1, then 1. The alternative 3 + 3 proves that this rule can use too many coins. One counterexample is enough to disprove a guarantee.",
+      "To fill a table, start with a count of zero for amount 0. For each larger amount, try every coin that fits. Subtract that coin, look up the remaining amount and add one to its count. Ignore impossible remainders. Keep the smallest candidate and remember its coin. If none works, record impossible.",
+      "For amounts 0 through 5, the counts are 0, 1, 2, 1, 1 and 2. For 6, a final 4 leaves 2, so three coins are needed. A final 3 leaves 3, giving two coins. A final 1 leaves 5, giving three. The best choice is 3. Following the saved choices from 6 to 3 to 0 gives both coins.",
+      "Why is the table reliable? Every possible exact payment ends with an allowed coin. If its earlier coins could be replaced by fewer coins for the same remainder, the payment would improve. Therefore an optimal payment must already use an optimal solution for that remainder. This property is called optimal substructure.",
+      "Different choices can lead to the same remainder. Saving a count avoids solving that smaller problem twice. Filling the table from the bottom is tabulation. Looking up saved answers during recursion is memoization. For target T and m positive coin types, the table takes O(T × m) time and O(T) extra space. A very large target can make this costly."
+    ]
+  },
+  "experiment": {
+    "intro": "Choose an amount using unlimited coins worth 1, 3 and 4. Compare taking the largest coin that fits with saving the best count for each smaller amount. The table shows one winning coin and the remaining amount. Compare 6 with 7."
+  },
+  "breakIt": {
+    "intro": "Remove the 1 coin and aim for 5 using only 3 and 4. Try recording impossible amounts as zero coins. Does the proposed payment add up to 5? Restore the impossible markers and inspect the rows for 1 and 2."
+  },
+  "config": {
+    "intro": "You can finish the activities above in your browser. To run the optional example, open IDLE from a Python 3 installation, choose New File, paste the code, save it as dynamic_programming_demo.py and choose Run Module. No extra packages are needed.",
+    "examples": [
+      {
+        "title": "Compute the smallest count or report no solution",
+        "language": "python",
+        "code": "def fewest(coins, target):\n    best = [0]\n    for amount in range(1, target + 1):\n        candidates = []\n        for coin in coins:\n            if coin <= amount and best[amount - coin] is not None:\n                candidates.append(1 + best[amount - coin])\n        best.append(min(candidates, default=None))\n    return best[target]\n\nprint(fewest([1, 3, 4], 6))\nprint(fewest([3, 4], 5))",
+        "explanation": "The list best starts with the answer for zero. Each loop adds one more answer. When there are no valid candidates, min returns the supplied default, None. The first example prints 2 and the second prints None. Use positive whole coins and a nonnegative target."
+      },
+      {
+        "title": "Check the largest-first rule",
+        "language": "python",
+        "code": "def biggest_first(amount):\n    chosen = []\n    for coin in [4, 3, 1]:\n        while coin <= amount:\n            chosen.append(coin)\n            amount -= coin\n    return chosen\n\nprint(biggest_first(6))\nprint(biggest_first(7))",
+        "explanation": "The first payment uses three coins and the second uses two. Compare those counts with the table. This version relies on an unlimited supply of 1 coins to finish every nonnegative whole amount."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Trusting a greedy rule because it worked once.",
+      "fix": "Try several targets, especially amounts just above a large coin value."
+    },
+    {
+      "mistake": "Using zero for an unreachable positive amount.",
+      "fix": "Keep a distinct impossible marker and never build a payment from that entry."
+    },
+    {
+      "mistake": "Reusing a coin when the machine has limited stock.",
+      "fix": "Include the remaining stock in the state or use a method designed for limited quantities."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The machine requests three coins for 6 when two fit.",
+      "cause": "It commits to the largest coin too early.",
+      "check": "Compare the remainders after taking a 4 and after taking a 3.",
+      "fix": "Try every possible last coin and keep the smallest valid count."
+    },
+    {
+      "symptom": "With only 3 and 4 coins, the table claims that 5 can be paid.",
+      "cause": "Unreachable remainders 1 and 2 were recorded as free.",
+      "check": "Check what the table saved for amounts below the smallest coin.",
+      "fix": "Mark unreachable amounts explicitly and skip those entries in later calculations."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A transit team tests a ticket machine by listing every small fare and checking that the selected coins add up exactly. The team compares the coin count with the best known count. Before deployment it also asks whether the machine can run out of particular coins, which would change the problem."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why is taking the largest coin attractive?",
+      "answer": "It reduces the remaining amount quickly and needs little planning. With coins 1, 3 and 4, the remaining amount may still need many small coins."
+    },
+    {
+      "question": "Why does the table start at amount zero?",
+      "answer": "An exact payment of zero uses no coins. This gives a valid smaller answer when one coin pays the whole bill."
+    },
+    {
+      "question": "Why try every possible final coin?",
+      "answer": "Every valid payment ends with one of them. Checking each valid remainder includes an optimal payment among the candidates."
+    },
+    {
+      "question": "How do you recover the actual payment?",
+      "answer": "Store one winning coin at each reachable total. Subtract it and repeat until reaching zero. Confirm the chosen coins sum to the requested amount."
+    },
+    {
+      "question": "How do memoization and tabulation differ?",
+      "answer": "Memoization computes a smaller answer when requested and remembers it. Tabulation fills entries in an order that makes the needed earlier answers available."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dynamic-programming-1",
+      "prompt": "With unlimited coins 1, 3 and 4, how many coins does biggest-first take for 6?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "Four"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The choices are 4, 1 and 1. Two threes would be a better payment."
+    },
+    {
+      "id": "dynamic-programming-2",
+      "prompt": "Which amount has a valid minimum count of zero?",
+      "options": [
+        "Amount 0",
+        "Amount 1",
+        "Any missing amount",
+        "Every exact coin value"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An empty collection pays exactly zero."
+    },
+    {
+      "id": "dynamic-programming-3",
+      "prompt": "For a target of 9, a final coin of 4 requires looking up which earlier amount?",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "8"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The earlier coins must cover 9 minus 4, which is 5."
+    },
+    {
+      "id": "dynamic-programming-4",
+      "prompt": "Only coins worth 3 and 4 are available. What should the table record for 5?",
+      "options": [
+        "Zero coins",
+        "One coin",
+        "Two coins",
+        "Impossible"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Taking a 4 leaves 1, while taking a 3 leaves 2. Neither remainder can be paid."
+    },
+    {
+      "id": "dynamic-programming-5",
+      "prompt": "What lets several larger amounts benefit from solving a smaller one once?",
+      "options": [
+        "Changing coin values",
+        "Saving earlier counts",
+        "Choosing a larger coin",
+        "Removing the base case"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The saved count can be reused whenever that remainder occurs."
+    }
+  ],
+  "assignment": {
+    "task": "Audit the ticket machine’s payment rule.",
+    "steps": [
+      "Construct a table for amounts 0 through 7 with unlimited coins 1, 3 and 4.",
+      "Compare the greedy payment with the best payment for 6 and 7. Verify each total by addition.",
+      "Remove the unit coin. Follow the faulty claim for 5 down to the impossible remainder and repair it."
+    ],
+    "doneWhen": [
+      "Your table explains one failure and one success of the greedy rule and distinguishes an impossible payment from a free one."
+    ]
+  },
+  "summary": [
+    "A locally attractive choice can miss the best complete answer.",
+    "Compare every valid last step using the saved answers for smaller amounts.",
+    "Only the amount zero is free. Unreachable amounts need a separate marker."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The coin values are positive whole numbers and the supply is unlimited.",
+      "reality": "Finite stock or fees per coin change what each state must remember. The minimum count here does not solve those different problems."
+    }
+  ],
+  "references": [
+    {
+      "title": "Runestone Academy on dynamic programming and making change",
+      "url": "https://runestone.academy/ns/books/published/pythonds3/Recursion/DynamicProgramming.html"
+    },
+    {
+      "title": "CP-Algorithms introduction to dynamic programming",
+      "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+    },
+    {
+      "title": "Python documentation on memoization",
+      "url": "https://docs.python.org/3/library/functools.html#functools.cache"
+    },
+    {
+      "title": "Python documentation on running a file in IDLE",
+      "url": "https://docs.python.org/3/library/idle.html"
+    }
+  ],
+  "strings": {
+    "b.node.F": "Fare",
+    "b.start.F": "Pay 6",
+    "b.node.G": "Take 4",
+    "b.start.G": "2 still due",
+    "b.node.P": "Take 3",
+    "b.start.P": "3 still due",
+    "b.node.U": "Add 1s",
+    "b.start.U": "Count the coins",
+    "b.warning.U": "More coins",
+    "b.node.V": "Add 3",
+    "b.start.V": "Count the coins",
+    "b.move.first0": "4",
+    "b.step.first": "Try paying with the biggest coin that fits. A coin worth 4 reduces the amount due from 6 to 2.",
+    "b.why.first": "This rule is quick because it decides the next coin without comparing other possible payments.",
+    "b.note.firstG": "Paid 4 · due 2",
+    "b.move.ones0": "1 + 1",
+    "b.step.ones": "A coin worth 3 or 4 would exceed the remaining 2. Two coins worth 1 each finish the payment.",
+    "b.why.ones": "The total is correct, but paying exactly and using the fewest coins are separate goals.",
+    "b.note.onesU": "4+1+1 · 3 coins",
+    "b.move.again0": "3",
+    "b.step.again": "Start over with a coin worth 3. The amount still due is also 3.",
+    "b.why.again": "A smaller first coin can leave a simpler amount to pay.",
+    "b.note.againP": "Paid 3 · due 3",
+    "b.move.pair0": "3",
+    "b.step.pair": "Another 3 finishes the payment. The same fare now takes just two coins.",
+    "b.why.pair": "Comparing the counts reveals the extra coin in the first payment.",
+    "b.note.pairV": "3 + 3 · 2 coins",
+    "b.step.best": "Keep the two coins worth 3 each. They add up to 6 and there is no single coin worth 6.",
+    "b.why.best": "Ruling out every smaller count proves that two coins are enough and no better payment exists.",
+    "b.note.bestF": "Best is 2 coins",
+    "b.intro": "A fare costs 6. The machine accepts coins worth 1, 3 and 4 and gives no change. There are plenty of each coin. Which exact payment uses the fewest coins?",
+    "tech.node.T": "Amount 2",
+    "tech.start.T": "Waiting",
+    "tech.node.M": "Amount 3",
+    "tech.start.M": "Waiting",
+    "tech.node.H": "Amount 5",
+    "tech.start.H": "Waiting",
+    "tech.node.F": "Amount 6",
+    "tech.start.F": "No count yet",
+    "tech.warning.F": "Best so far",
+    "tech.step.base": "Start with zero coins for amount 0. Amount 1 needs one coin. To make 2 the only option is 1 + 1, so save a count of 2.",
+    "tech.why.base": "The saved count tells us how many coins a smaller payment needs. It is different from the value paid.",
+    "tech.note.baseT": "1 + 1 · count 2",
+    "tech.step.three": "A coin worth 3 pays amount 3 by itself. Save a count of 1. A coin worth 4 also pays amount 4 by itself.",
+    "tech.why.three": "One coin is the lowest possible count for a positive amount. We can reuse either result later.",
+    "tech.note.threeM": "3 · count 1",
+    "tech.step.five": "For amount 5, combine 4 and 1. Save the count of 2. No single coin can pay 5.",
+    "tech.why.five": "All smaller amounts now have answers. Only the three amounts that can precede a final coin for 6 are shown.",
+    "tech.note.fiveH": "4 + 1 · count 2",
+    "tech.move.largest0": "+4",
+    "tech.step.largest": "Try a final 4. The earlier coins must pay 2. That needs two coins, so the candidate count is 2 + 1 = 3.",
+    "tech.why.largest": "Adding one counts the new coin once, whatever its face value.",
+    "tech.note.largestF": "2 + 1 = 3 coins",
+    "tech.move.middle0": "+3",
+    "tech.step.middle": "Try a final 3. The saved count for the other 3 is just one. Adding one gives 2 coins, so replace the previous best.",
+    "tech.why.middle": "This improves the answer by reusing an exact result for the remaining amount.",
+    "tech.note.middleF": "1 + 1 = 2 coins",
+    "tech.move.smallest0": "+1",
+    "tech.step.smallest": "Try a final 1. Amount 5 already needs two coins, so this candidate would take three. Keep the count of two.",
+    "tech.why.smallest": "Every exact payment ends with a 1, 3 or 4. We have now tested all three possibilities.",
+    "tech.note.smallestF": "Minimum 2 coins",
+    "tech.move.restore0": "3",
+    "tech.step.restore": "Read back the winning last coin, 3. The remaining 3 takes one more coin worth 3. The remainder is now zero.",
+    "tech.why.restore": "Remembering the winning choice along with each count lets us reconstruct the payment itself.",
+    "tech.note.restoreF": "Payment 3 + 3",
+    "tech.intro": "Dynamic programming saves the fewest coins needed for each smaller amount. For 6, compare the three possible last coins using the saved counts for 2, 3 and 5.",
+    "exp.amount": "Amount",
+    "exp.split": "Coin + remaining amount",
+    "exp.count": "Saved coin count",
+    "exp.missing": "Impossible",
+    "exp.greedy": "Greedy coin count",
+    "exp.dp": "Minimum coin count",
+    "exp.saved": "Coins saved",
+    "exp.tied": "Both methods use the same number of coins for {target}. Greedy chose {greedy}. The table gives {optimum}.",
+    "exp.extra": "Greedy chose {greedy} to make {target}. Using the table gives {optimum} with fewer coins.",
+    "break.zero": "Record impossible amounts as zero coins",
+    "break.claimed": "Claimed coin count for 5",
+    "break.actual": "Value of coins recovered",
+    "break.false": "The table claims a single 4 pays for 5. The missing 1 was treated as free. Only the amount 0 can be paid with zero coins.",
+    "break.impossible": "Neither 1 nor 2 can be made. A 4 would need another 1, and a 3 would need another 2. A total of 5 is impossible."
+  }
+}

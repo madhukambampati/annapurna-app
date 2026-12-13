@@ -115,5 +115,21 @@
   "spark": "How does Apache Spark divide work?",
   "jenkins": "What is a Jenkins pipeline?",
   "cypress": "What does Cypress do?",
-  "selenium": "What is an explicit wait in Selenium?"
+  "selenium": "What is an explicit wait in Selenium?",
+  "array-operations": "What is a data structure and how does an array work?",
+  "binary-search-trees": "What is a binary search tree?",
+  "graph-representations": "What is a graph in computing?",
+  "priority-heaps": "What is a priority queue?",
+  "search-complexity": "What is an algorithm?",
+  "sorting-algorithms": "What is a sorting algorithm?",
+  "sliding-windows": "What is a sliding window?",
+  "recursion-backtracking": "What do recursion and backtracking mean?",
+  "graph-traversal": "What does it mean to explore a graph?",
+  "dynamic-programming": "What is dynamic programming?",
+  "bits-and-qubits": "What is quantum computing, and what is a qubit?",
+  "quantum-gates": "What does a quantum gate do?",
+  "quantum-interference": "How can quantum interference make an answer disappear?",
+  "quantum-entanglement": "What does it mean for two qubits to be entangled?",
+  "quantum-noise": "How can error correction help a noisy quantum computer?",
+  "quantum-algorithms": "When can a quantum algorithm make a search faster?"
 }

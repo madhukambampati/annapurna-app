@@ -117,7 +117,7 @@ test('interest filters cover every career once and each starting action leads to
   test.setTimeout(120_000);
   await page.goto('/career-paths');
   const filters = page.getByRole('group', { name: 'Choose an interest' });
-  await expect(filters.getByRole('button')).toHaveCount(8);
+  await expect(filters.getByRole('button')).toHaveCount(9);
   const paths: string[] = [];
   for (const choice of (await filters.getByRole('button').all()).slice(1)) {
     await choice.click();

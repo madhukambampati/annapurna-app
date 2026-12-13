@@ -6,10 +6,11 @@ import type { Level } from './types';
  * shown as "Planned", never linked and never indexed.
  */
 
-export type DomainId = 'foundations' | 'infrastructure' | 'data' | 'software' | 'ai' | 'security';
+export type DomainId = 'foundations' | 'computer-science' | 'infrastructure' | 'data' | 'software' | 'ai' | 'security';
 
 export const DOMAINS: readonly { id: DomainId; name: string }[] = [
   { id: 'foundations', name: 'Foundations' },
+  { id: 'computer-science', name: 'Computer Science' },
   { id: 'software', name: 'Software engineering & testing' },
   { id: 'infrastructure', name: 'DevOps, containers & cloud' },
   { id: 'data', name: 'Data' },
@@ -36,6 +37,27 @@ export const TOPICS: readonly Topic[] = [
     name: 'Programming foundations',
     domain: 'foundations',
     summary: 'Programming means writing instructions a computer can follow to remember information, make decisions and repeat tasks.',
+    planned: [],
+  },
+  {
+    id: 'data-structures',
+    name: 'Data Structures',
+    domain: 'computer-science',
+    summary: 'A data structure is a way of organising information. See how the arrangement changes the work it takes to find a record, insert an item or choose the next job.',
+    planned: [],
+  },
+  {
+    id: 'algorithms',
+    name: 'Algorithms',
+    domain: 'computer-science',
+    summary: 'An algorithm is a set of steps for solving a problem. Try two ways to find the same record, count the checks and discover when a shortcut gives the wrong answer.',
+    planned: [],
+  },
+  {
+    id: 'quantum-computing',
+    name: 'Quantum Computing',
+    domain: 'computer-science',
+    summary: 'Quantum computing uses the way tiny physical systems behave to process information. Explore how a sequence of operations changes the chances of each result.',
     planned: [],
   },
   {

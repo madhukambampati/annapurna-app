@@ -3,6 +3,13 @@
 Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-13.
 
+## Computer Science courses
+
+- These are subject courses. Roadmap checkmarks are self-reported. Passing an assessment records a score for the taught material. Neither demonstrates professional qualification.
+- The Data Structures and Algorithms labs use small, bounded sets of integers. Comparison counts describe the selected algorithm on the given input. Timing the animation cannot benchmark a real system.
+- The circuit lab simulates up to two qubits and eight gates, with repeatable samples and independent readout errors. It omits device noise during gates, drift and hardware constraints. Correlation in one measurement basis alone cannot demonstrate entanglement.
+- The three portfolio starter scripts run locally with Python 3. The browser activities work without installing Python or connecting to a quantum service.
+
 ## Beginner walkthrough and device checks
 
 - The 18 local walkthroughs cover selected examples. Other snippets can require an existing local project. Independent setup depends on the tool version, operating system and available storage. The in-browser learning route stays free.

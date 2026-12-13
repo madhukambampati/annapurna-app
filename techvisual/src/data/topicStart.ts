@@ -8,6 +8,18 @@ export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
     instruction: 'Start with values, variables, and types. Use that foundation for decisions, functions, and data structures.',
     before: [],
   },
+  'data-structures': {
+    instruction: 'Begin with a row of numbered slots. Then change how items are linked, ordered or grouped and compare the results.',
+    before: [],
+  },
+  algorithms: {
+    instruction: 'Find a record by hand first. Count your checks before using code. Then practise sorting, exploring routes and reusing earlier answers.',
+    before: [],
+  },
+  'quantum-computing': {
+    instruction: 'Begin with a switch and the chance of seeing each result. Build your first circuit here in the browser. No coding or physics background is required.',
+    before: [],
+  },
   networking: {
     instruction: 'Trace a website request before learning addresses, subnets, ports, routing, and troubleshooting.',
     before: [],

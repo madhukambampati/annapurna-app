@@ -1,0 +1,295 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Quantum interference and phase",
+  "introduction": {
+    "question": "How can quantum interference make an answer disappear?",
+    "meaning": "Quantum interference happens when contributions to the same possible answer combine. Their relative phase describes how they line up. They can reinforce each other or cancel.",
+    "purpose": "You can change the chance of a result without changing the starting odds.",
+    "example": "Two equal contributions point in opposite directions. Their sum is zero, so that result cannot occur.",
+    "check": "What if you turn one contribution until both point the same way?",
+    "answer": "They add together and strengthen that result."
+  },
+  "vocabulary": {
+    "Phase": "An angle that describes the direction of a quantum contribution. Only differences between the directions affect our predictions.",
+    "Amplitude": "A contribution represented by a number or an arrow. Square its length to get a probability after combining the routes to an answer.",
+    "Interference": "The reinforcement or cancellation that happens when amplitudes for the same outcome combine.",
+    "Coherence": "The ability of contributions to keep a definite phase relationship so they can interfere.",
+    "Degree": "A unit for turns. A half turn is 180 degrees and a full turn is 360."
+  },
+  "metaDescription": "Change the timing of two contributions to a result. See why the same measurement odds can hide different states and how reading too early changes the answer.",
+  "objectives": [
+    "Relate a phase difference to reinforcement and cancellation.",
+    "Predict final chances for a zero turn, quarter turn and half turn.",
+    "Show how reading the qubit too early removes the visible interference pattern."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Two preparations give equal numbers of zeros and ones on average. Your teammate says they must be equivalent. A final gate sends one preparation entirely to 0 and the other entirely to 1. What did the first comparison miss?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine two sound waves meeting at one microphone. Matching peaks can reinforce each other. A peak and an equally deep dip can cancel.",
+      "For this circuit, draw two arrows for contributions to a particular answer. Turning one changes their combined length. The analogy explains addition. A qubit still yields just one measurement result per shot."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Begin with 0. A Hadamard gate H gives equal contributions to the 0 and 1 possibilities. A phase gate turns only the contribution for 1. A half turn reverses its direction. Neither contribution changes length, so the chances are still 50% each if you stop here.",
+      "The final H allows both earlier possibilities to contribute to each final answer. For 0, it adds the contributions and divides by the square root of two. For 1, it subtracts them and divides by the same amount. Square the length of each result to obtain its probability.",
+      "After a half turn, the two contributions to final 0 are +0.5 and −0.5. Adding them gives zero. The two contributions to final 1 both point the same way and add to one. The final read is certain to give 1.",
+      "For any turn θ, the chance of 0 is (1 + cos θ) divided by 2. The cosine tells how closely the two directions line up. A quarter turn gives zero alignment and equal final chances. A full turn restores the initial alignment.",
+      "If a 0 or 1 measurement occurs before the final H, each run continues from a definite basic state. H then gives an equal chance of either answer, regardless of the earlier phase. Discarding the measurement record cannot restore the interference."
+    ],
+    "points": [
+      "Contributions combine before probabilities are calculated.",
+      "A change in relative phase can be invisible in one measurement and clear in another.",
+      "The diagram tracks two contributions to final 0 within one qubit."
+    ]
+  },
+  "experiment": {
+    "intro": "Rotate the phase from 0° through 90°, 180° and 360°. Each row shows the odds if a fresh run ended there. Compare the first two rows with the final row. P(0) and P(1) mean the chances of reading 0 and 1."
+  },
+  "breakIt": {
+    "intro": "The target is a certain 1 after a half turn. Read early to erase the contrast, then remove the extra read. Test separately what happens if the half turn is missing."
+  },
+  "config": {
+    "intro": "Optional local simulation using Python 3.12 and Qiskit 2.6.3. Save this as demo.py in a new folder. In a terminal there, run python3 -m venv .venv, then .venv/bin/python -m pip install qiskit==2.6.3 and .venv/bin/python demo.py. On Windows use py for python3 and .venv\\Scripts\\python.exe for .venv/bin/python. Only installation needs a download. No account or quantum hardware is involved.",
+    "examples": [
+      {
+        "title": "Compare four phase settings",
+        "language": "python",
+        "code": "from math import radians\nfrom qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nfor degrees in (0, 90, 180, 360):\n    circuit = QuantumCircuit(1)\n    circuit.h(0)\n    circuit.p(radians(degrees), 0)\n    circuit.h(0)\n    state = Statevector.from_instruction(circuit)\n    print(degrees, round(float(state.probabilities()[1]), 3))",
+        "explanation": "Read the second number in each line. The chances of 1 are 0, 0.5, 1 and 0. The phase gate accepts angles in radians, so the program converts degrees first."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Adding the probabilities of indistinguishable routes immediately.",
+      "fix": "Add the signed or angled amplitudes for that result before squaring the length."
+    },
+    {
+      "mistake": "Expecting the phase gate alone to change the 0 and 1 chances.",
+      "fix": "Include a final H so the alternatives combine before readout."
+    },
+    {
+      "mistake": "Treating a phase shift on both contributions as a relative change.",
+      "fix": "Only the difference between their angles matters here."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The output stays half and half at every angle after the final H.",
+      "cause": "A measurement took place between the two H gates.",
+      "check": "Check the circuit for an extra read before the last H.",
+      "fix": "Remove the intermediate measurement and compare 0° with 180° again."
+    },
+    {
+      "symptom": "The circuit gives 0 instead of the intended 1.",
+      "cause": "The circuit skipped the half turn.",
+      "check": "Inspect the phase operation between the two H gates.",
+      "fix": "Restore the 180° phase on the 1 contribution."
+    },
+    {
+      "symptom": "The Python circuit disagrees with the degree slider.",
+      "cause": "The program passed degrees to a gate expecting radians.",
+      "check": "Check the units of the phase gate argument.",
+      "fix": "Convert the selected angle with radians before applying the gate."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A research team checks whether a device preserves phase by scanning the angle and plotting the frequency of 1. A shallow pattern could come from noise, faulty controls or a stray measurement. They first compare with the ideal pattern before changing the equipment."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why is phase important if we cannot read it directly?",
+      "answer": "Another gate can turn a relative phase difference into a difference in measurement probabilities."
+    },
+    {
+      "question": "Where does cancellation happen?",
+      "answer": "Between amplitudes of alternatives that lead to the same final outcome. Their sum can be zero."
+    },
+    {
+      "question": "What is special about 360 degrees?",
+      "answer": "It returns the rotated contribution to its original direction. The final H then restores 0."
+    },
+    {
+      "question": "How can you distinguish early readout from a quarter turn?",
+      "answer": "One run at 90° gives equal odds in both cases. Scan several angles and look for changes in the final chances."
+    },
+    {
+      "question": "Does deleting the saved middle bit restore the earlier state?",
+      "answer": "No. The measurement changed the state before the record was saved. Deleting the record leaves the changed system."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "phase-half",
+      "prompt": "A phase gate turns one contribution by 180°. How has its length changed?",
+      "options": [
+        "It doubled",
+        "It stayed the same",
+        "It became zero",
+        "It fell by half"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A phase change rotates a contribution without changing its length."
+    },
+    {
+      "id": "phase-sum",
+      "prompt": "The two routes to 0 contribute +0.5 and −0.5. What is the chance of 0?",
+      "options": [
+        "25%",
+        "50%",
+        "100%",
+        "0%"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Their sum is zero, so its squared length is also zero."
+    },
+    {
+      "id": "phase-quarter",
+      "prompt": "A qubit starts at 0. Between two H gates you apply a quarter turn. What is the chance of 1?",
+      "options": [
+        "50%",
+        "0%",
+        "25%",
+        "100%"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "At a quarter turn the two final probabilities are equal."
+    },
+    {
+      "id": "phase-read",
+      "prompt": "What does an extra 0 or 1 measurement before the final H do to this phase scan?",
+      "options": [
+        "It doubles the angle",
+        "It forces every answer to 1",
+        "It removes the contrast",
+        "It adds an extra qubit"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "H makes equal chances from either basic state left by that measurement."
+    },
+    {
+      "id": "phase-full",
+      "prompt": "Which pair of angles gives the same final chances in this circuit?",
+      "options": [
+        "0° and 90°",
+        "0° and 360°",
+        "90° and 180°",
+        "180° and 360°"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A full rotation returns a contribution to its starting direction."
+    }
+  ],
+  "assignment": {
+    "task": "Make an interference report for the two-H circuit.",
+    "steps": [
+      "Record the final chance of 1 at every quarter turn, including 360°.",
+      "Draw two arrows for the contributions to 0 at a half turn.",
+      "Compare the intact half-turn result with an early measurement and a missing phase gate."
+    ],
+    "doneWhen": [
+      "Your report explains how 50% in the middle can become 100% at the end.",
+      "You distinguish an early measurement from a missing phase using the final probabilities."
+    ]
+  },
+  "summary": [
+    "Phase changes how contributions line up.",
+    "A final H exposes their interference through the measured odds.",
+    "An extra measurement can remove that effect."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The arrows and paths show alternative contributions to a calculation.",
+      "reality": "They do not mean that the circuit produces two separately readable copies of the qubit."
+    },
+    {
+      "simplified": "The probabilities are exact apart from display rounding.",
+      "reality": "A device estimates these probabilities over finite shots and can lose coherence gradually."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · The qubit in quantum computing",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit"
+    },
+    {
+      "title": "PennyLane · PhaseShift matrix and examples",
+      "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.PhaseShift.html"
+    },
+    {
+      "title": "PennyLane · Hadamard matrix and examples",
+      "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.Hadamard.html"
+    },
+    {
+      "title": "Qiskit · Python package and local setup",
+      "url": "https://pypi.org/project/qiskit/"
+    }
+  ],
+  "strings": {
+    "angle": "{value}°",
+    "exp.phase": "Turn the phase on the 1 contribution",
+    "break.measure": "Read 0 or 1 before the final H",
+    "break.remove": "Remove the half turn",
+    "zero": "Final chance of 0 (%)",
+    "one": "Final chance of 1 (%)",
+    "stage": "If read at this step",
+    "read0": "Chance of 0",
+    "read1": "Chance of 1",
+    "prepare": "After first H",
+    "phase": "After phase step",
+    "final": "After final H",
+    "exp.one": "The two contributions to 0 cancel completely. Every final read gives 1.",
+    "exp.other": "The phase gives a {one}% chance of reading 1 after the final H.",
+    "break.early": "An extra read removes the interference. Both final answers now have a 50% chance.",
+    "b.intro": "Follow two equal waves to the listening point.",
+    "b.node0": "Two waves",
+    "b.node1": "Turn one",
+    "b.node2": "Meet",
+    "b.node3": "Quiet spot",
+    "b.step0": "Two equal waves travel towards a microphone.",
+    "b.why0": "At this spot the two sound contributions will add.",
+    "b.packet0": "Equal",
+    "b.step1": "One wave moves half a cycle relative to the other.",
+    "b.why1": "A peak of the first now aligns with a dip of the second.",
+    "b.packet1": "½ turn",
+    "b.step2": "At the microphone the two contributions cancel.",
+    "b.why2": "This models cancellation for one possible outcome.",
+    "b.packet2": "Zero",
+    "tech.node0": "H on 0",
+    "tech.node1": "Via 0",
+    "tech.node2": "Via 1",
+    "tech.node3": "Path to 0",
+    "tech.step0": "H prepares equal amplitudes. Follow the two contributions that can reach final 0.",
+    "tech.why0": "This is a calculation for one qubit. The branches are alternative routes to the same answer.",
+    "tech.step1": "A half turn reverses the 1 branch. Including the final H, the two contributions to 0 are +0.5 and −0.5.",
+    "tech.why1": "Their magnitudes match and their directions oppose.",
+    "tech.step2": "The sum is zero. The probability of final 0 is zero and that of final 1 is one.",
+    "tech.why2": "The final read only occurs after the contributions combine.",
+    "tech.intro": "Follow both contributions to the 0 outcome, including the combining gate. These arrows describe arithmetic inside one circuit.",
+    "tech.note0": "Equal start",
+    "tech.note1": "+0.5",
+    "tech.note2": "−0.5",
+    "tech.note3": "0% chance"
+  }
+}

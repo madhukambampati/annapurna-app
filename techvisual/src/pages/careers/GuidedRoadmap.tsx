@@ -60,14 +60,14 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
           <p><span>{done} of {steps.length} steps complete</span> · ≈ {duration(minutes)} total</p>
           <ProgressBar value={percent / 100} label="Roadmap checklist progress" text={`${percent}%`} />
           {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={follow}>
-            {percent ? 'Continue' : 'Start with'} {first.title} <Icon name="arrow"/>
+            {percent ? 'Continue' : path.course ? 'Start' : 'Start with'} {path.course && '· '}{first.title} <Icon name="arrow"/>
           </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>Check your work</a> :
             <Link className="btn" to="#roadmap-badge">View checklist badge</Link>}
         </div>
         <RoadmapTrack steps={steps} onVisit={visit} />
       </div>
       {done === 0 && <div className="first-decision journey-box">
-        <p className="eyebrow"><Icon name="play"/> Try the job · 30 seconds</p>
+        <p className="eyebrow"><Icon name="play"/> {path.course ? 'Try the concept' : 'Try the job'} · 30 seconds</p>
         <p>Take a guess or skip ahead to Step 1. This question is just for practice and won’t affect your progress.</p>
         <AnswerCheck question={{ question: intro.situation, options: intro.choices, correct: intro.answer, reason: intro.why }} reveal />
       </div>}

@@ -4,7 +4,22 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Beginner course consistency and report retesting on `techvisual/fresher-roadmaps`. Preview validation is in progress.
+Computer Science courses on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+
+## 2026-12-13 Data Structures, Algorithms and Quantum Computing
+
+- Started from `117053a`. Preserved the 26 career paths, 117 existing lessons, 42 existing labs, bookmarks, local scores and checklist keys. Added three dedicated subject roadmaps with five steps each, 16 new lessons, three labs, three projects, three interview sets and three 15-question assessments. The catalogue now has 133 distinct lessons, 45 labs and 17 projects. No new dependency, storage key, paid service or analytics change.
+- **Data Structures** covers arrays, stacks and queues, linked lists, hashing, binary search trees, graph representations and priority heaps. Three shared lessons keep their original Programming URLs and history. Following their Data Structures sequence leads from hashing to search trees. The structure workbench practises array shifts and heap operations. The project prioritises support requests and handles ties.
+- **Algorithms** covers search and complexity, sorting, sliding windows and two pointers, recursion and backtracking, graph traversal and dynamic programming. Run both searches on the same records, reproduce a missed order and verify the repair. The project examines when sorting is worth the extra work.
+- **Quantum Computing** covers bits and qubits, gates, interference, entanglement, noise and algorithm limits. The circuit lab compares ideal predictions, sampled counts and readout errors. The project reports evidence from a simulated pair.
+- Each new lesson has a plain-language definition before its example, a vocabulary list, two diagram views, prediction, guided practice, repair, validation, a quiz and references. Models calculate slot displays, graph states or probability bars from the same inputs as their tables. The three optional Python starters ran locally. All 45 distinct new external references returned HTTP 200, including the three checked section anchors.
+- Clean install, catalogue generation, lint, typecheck, 2,504 unit and integration tests in 333 files and the static build passed. The first run found an introduction with two questions that Learning Help could not match. Changed the wording and added aliases and regression tests. Corrected graph-state highlighting, shared lesson navigation and the alignment of measurement bars. A returning-learner regression test covers skipping previously finished material and choosing the structure workbench before any related database exercise.
+- The build prerendered 376 pages plus 404, with 372 unique sitemap URLs and a 5.5 MiB optional offline download. The HTML scan checked 377 files for local assets and the absence of an injected analytics script. The 34 new pages have unique titles, descriptions and canonicals.
+- All 36 initial Chromium journey checks passed on desktop and 375 px viewports. They exercised course entry and saved progress, all three new labs, shared lessons, the existing path finder and manual QA before SDET.
+- A second Chromium run passed 30 checks, including ten repeated checks from the first group. This covered project downloads, progress after reload, equal chart scales, interviews, assessment submissions and accessibility on both viewport sizes. Linux WebKit passed all three homepage-to-lesson and lab starter checks with local assets at 375 px. Firefox timed out creating the browser page, so no Firefox result is claimed.
+- 256 additional Chromium cases passed on the 16 new lessons at desktop and mobile sizes. They cover the eight-stage workshop, accessible layout, both diagrams, playback, quiz and interview sections and changes to every model panel. Across the three runs, 312 distinct browser cases passed. The final build also passed a 375 px Chromium check of each first lesson and lab, plus routing a returning learner from a completed hashing lesson to the structure workbench. Only same-origin reads were observed during that check.
+- Pending independent review with first-time learners and physical device testing. The quantum lab models one or two qubits and simplified errors. No quantum hardware or remote service was used. No known release blocker from the checks recorded here.
+- Next implementation task is to use learner feedback to refine explanations and tests at the first missed prediction in each course.
 
 ## 2026-12-13 FresherPath report fixes
 

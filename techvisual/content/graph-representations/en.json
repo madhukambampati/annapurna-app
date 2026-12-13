@@ -1,0 +1,314 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Graphs, neighbour lists and connection tables",
+  "introduction": {
+    "question": "What is a graph in computing?",
+    "meaning": "A graph is a way to store things and the links between them. Draw a dot for each thing and a line for each link. An arrow shows which way a link goes.",
+    "purpose": "You can ask which places are connected directly and which ones you can reach by taking several steps.",
+    "example": "A one-way bus runs from stop A to B. Another runs from B to D. You can reach D from A by changing at B even though there is no direct bus from A to D.",
+    "check": "There is a bus from A to B and one from C to B. Can you get from A to C using just these two buses?",
+    "answer": "No. Both buses end at B. You would need a way to leave B for C."
+  },
+  "vocabulary": {
+    "Vertex": "One thing in a graph, such as a bus stop. Also called a node. The plural is vertices.",
+    "Edge": "One direct connection. In a directed graph it has a start and an end.",
+    "Neighbour": "Here, a stop you can reach with one outgoing link.",
+    "Path": "A sequence of stops connected by links in the direction of travel.",
+    "Adjacency list": "A collection with one list of direct neighbours per stop.",
+    "Adjacency matrix": "A square table with one row and one column per stop. Each cell describes a possible connection."
+  },
+  "metaDescription": "Map one-way bus routes as a graph. Compare an adjacency list with a matrix, close connections and restore a missing way home.",
+  "objectives": [
+    "Distinguish a direct link from a journey with a change.",
+    "Read and update the same connections in two different formats.",
+    "Use the direction of a link to diagnose a failed return trip."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The city is testing four one-way bus services. A rider wants to reach the depot. A service closes for roadworks. The timetable app must work out whether a different journey is still possible.",
+      "A person can follow arrows on a map. What information does a program need to do the same?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Think of the departure board at each stop. It lists only the next stops you can travel to directly. To plan a journey with a change, read the board at the next stop too.",
+      "Another planner pins up a square chart. Read across the row where you start and find the column where you want to go. A tick means a direct bus runs that way."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "A graph stores objects called vertices and direct links called edges. Each stop is a vertex. A one-way service is a directed edge. A → B says you can travel from A to B. A return service needs another edge, B → A. In an undirected graph one edge connects both ways.",
+      "An adjacency list works like the departure boards. The row for A contains B and C. The row for B contains D. The row for D is empty. D still exists even if it has no outgoing service.",
+      "An adjacency matrix is the square chart. In this example a 1 in row A, column B means A → B exists. A 0 means there is no such direct link. A 0 in row A, column D still allows a journey through B or C.",
+      "For a trip with the fewest bus rides, first check all stops one ride away. Then check all stops two rides away, and continue. Keep a waiting list called a queue, take the oldest entry first and mark each stop when adding it. This breadth-first search avoids revisiting a stop even on a circular route.",
+      "Let V count vertices and E count directed edges. With a list for each stop and one entry per link, storage grows like V + E, written O(V + E). With a matrix, V rows of V cells take O(V²) space, even if only a few buses run.",
+      "A matrix with known row and column numbers answers a direct connection question in one cell lookup. An ordinary list can require checking every departure from that stop. To enumerate just the neighbours, a short list avoids scanning all the empty cells."
+    ]
+  },
+  "experiment": {
+    "intro": "Find the route from A to D. Switch to the matrix and locate row B, column D. Close B → D. Which cell changed, and how do you get to D now? Close C → D too. Compare the numbers of link entries and matrix cells."
+  },
+  "breakIt": {
+    "intro": "Now two return services take you from D to B and B to A. Remove D → B. Can you get home by reversing the outward arrows? Check row D and restore the missing link."
+  },
+  "config": {
+    "intro": "Optional practice with Python 3 on your device. Save each example separately as routes.py and run python3 routes.py or py routes.py on Windows. The names inside quotes are stop labels. The braces pair each label with its list of direct destinations.",
+    "examples": [
+      {
+        "title": "Build a connection table from departure lists",
+        "language": "python",
+        "code": "routes = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"], \"D\": []}\nstops = [\"A\", \"B\", \"C\", \"D\"]\n\nfor start in stops:\n    row = []\n    for end in stops:\n        row.append(1 if end in routes[start] else 0)\n    print(start, row)",
+        "explanation": "The outer loop picks the departure row. The inner loop checks each possible destination. A prints [0, 1, 1, 0]. B and C each print [0, 0, 0, 1]. D prints four zeros. Remove D from B’s list and run the program again."
+      },
+      {
+        "title": "Search one bus ride at a time",
+        "language": "python",
+        "code": "from collections import deque\n\ndef trip(routes, start, end):\n    waiting = deque([[start]])\n    seen = {start}\n    while waiting:\n        path = waiting.popleft()\n        here = path[-1]\n        if here == end:\n            return path\n        for stop in routes[here]:\n            if stop not in seen:\n                seen.add(stop)\n                waiting.append(path + [stop])\n    return []\n\nroutes = {\"A\": [\"B\", \"C\"], \"B\": [], \"C\": [\"D\"], \"D\": []}\nprint(trip(routes, \"A\", \"D\"))\nprint(trip(routes, \"D\", \"A\"))",
+        "explanation": "The queue holds possible journeys. popleft takes the oldest and path[-1] reads its final stop. With B → D closed, the outward search prints ['A', 'C', 'D']. The return search prints [] because D has no departures. The example copies short paths for readability. Large searches usually record the previous stop for each new discovery."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Reading row B, column A as a trip from A to B.",
+      "fix": "Start at the departure row, then move to the destination column."
+    },
+    {
+      "mistake": "Removing a stop when it has no departures.",
+      "fix": "Keep a row with an empty list. The stop can still receive arrivals."
+    },
+    {
+      "mistake": "Treating a missing direct bus as proof that travel is impossible.",
+      "fix": "Check for a path through connecting stops."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The outward trip works but the return trip fails.",
+      "cause": "The link from D back to B is missing.",
+      "check": "Inspect D’s list and the D row of the matrix.",
+      "fix": "Restore D → B as a separate directed edge."
+    },
+    {
+      "symptom": "A route planner keeps revisiting the same two stops.",
+      "cause": "The search follows a cycle without remembering discoveries.",
+      "check": "Trace how often each stop joins the waiting list.",
+      "fix": "Mark a stop as seen when adding it to the queue."
+    },
+    {
+      "symptom": "The chart reports departures as arrivals.",
+      "cause": "The program reversed its row and column labels.",
+      "check": "Test a single A → B service and inspect both mirrored cells.",
+      "fix": "Write the source in the row and the destination in the column."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A travel team stores sparse local services as lists. A separate map view draws arrows from the same data. To test an update, the team removes one connection, checks a known alternate path and tests the reverse direction independently.",
+      "Fewest rides and shortest travel time are different goals. A slower direct bus can lose to two express rides. A time-aware planner needs travel costs and might also need departure times and transfer rules."
+    ]
+  },
+  "interview": [
+    {
+      "question": "How can two towns be reachable without a direct edge?",
+      "answer": "A path can use several edges. A reaches D using A → C and C → D even when the A, D cell is zero."
+    },
+    {
+      "question": "How much does a matrix grow when the number of stops doubles?",
+      "answer": "It needs twice as many rows and twice as many columns. The number of cells becomes four times as large."
+    },
+    {
+      "question": "When would you choose a neighbour list?",
+      "answer": "When most pairs have no direct link and the main task is listing departures. It stores each stop and its actual links."
+    },
+    {
+      "question": "Why can two searches return different shortest journeys?",
+      "answer": "Both B and C may lead to D in two rides. The first neighbour checked can decide which equally short route is recorded."
+    },
+    {
+      "question": "What prevents the search circling forever?",
+      "answer": "Record each stop on discovery and skip already recorded stops. In a finite network each stop joins the queue at most once."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "graph-representations-matrix",
+      "prompt": "A 1 appears in row C, column D. What does it tell you?",
+      "options": [
+        "C goes directly to D",
+        "D goes directly to C",
+        "C has no departures",
+        "D has no arrivals"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Rows are departure stops and columns are destinations. This cell describes only C → D."
+    },
+    {
+      "id": "graph-representations-path",
+      "prompt": "A lists B and B lists C. A does not list C. Which statement is true?",
+      "options": [
+        "C has no arrivals",
+        "A reaches C via B",
+        "A goes directly to C",
+        "C must reach A"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The two listed edges form a path even though there is no single edge from A to C."
+    },
+    {
+      "id": "graph-representations-size",
+      "prompt": "A one-way network has five stops and three links. How many cells does a full adjacency matrix have?",
+      "options": [
+        "3",
+        "8",
+        "15",
+        "25"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "One row and one column per stop give five times five cells, including the diagonal."
+    },
+    {
+      "id": "graph-representations-list",
+      "prompt": "What should a list show for a stop with arrivals and no departures?",
+      "options": [
+        "Every arriving stop",
+        "A link to itself",
+        "An empty list",
+        "No stop record"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The stop still needs a record. Its outgoing neighbour list has no entries."
+    },
+    {
+      "id": "graph-representations-cost",
+      "prompt": "One ride takes 40 minutes. Two rides together take 18 minutes. Which route does a search for the fewest rides choose?",
+      "options": [
+        "The two-ride route",
+        "The one-ride route",
+        "Both routes tie",
+        "Neither route works"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This search counts links. To find the fastest route you need to use the time each ride takes."
+    }
+  ],
+  "assignment": {
+    "task": "Make a four-stop map and test a diversion.",
+    "steps": [
+      "Draw A → B, A → C, B → D and C → D, then write the four departure lists.",
+      "Turn each list into one row of a four-column table. Cross out B → D in both views and trace a trip to D.",
+      "Add the two links needed to get home through B. Check both directions against the panels."
+    ],
+    "doneWhen": [
+      "You can point to the exact entry and cell that change for each link.",
+      "You can describe an indirect trip and explain why the reverse journey needs its own links."
+    ]
+  },
+  "summary": [
+    "Vertices stand for things. Directed edges specify which way a connection runs.",
+    "Lists record actual neighbours. Matrices reserve a cell for every ordered pair.",
+    "A route can survive a closure if another path is still open."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Every bus ride costs one step.",
+      "reality": "Real services have times, transfer delays and accessibility constraints. This model minimises the number of rides."
+    },
+    {
+      "simplified": "The experiment compares link entries with matrix cells.",
+      "reality": "Lists also need a record for each stop. The counters exclude headers and do not measure memory in bytes."
+    },
+    {
+      "simplified": "One arrow represents a connection.",
+      "reality": "Several services between the same stops may need separate records. A single 1 only records that some service exists."
+    }
+  ],
+  "references": [
+    {
+      "title": "Open Data Structures · Graphs",
+      "url": "https://opendatastructures.org/ods-python/12_Graphs.html"
+    },
+    {
+      "title": "Princeton Algorithms · Directed graphs",
+      "url": "https://algs4.cs.princeton.edu/42digraph/"
+    },
+    {
+      "title": "Python documentation · deque and other containers",
+      "url": "https://docs.python.org/3/library/collections.html"
+    }
+  ],
+  "strings": {
+    "route": "Shortest trip",
+    "none": "None",
+    "edges": "One-way links",
+    "cells": "Matrix cells",
+    "entries": "Neighbour entries",
+    "from": "From",
+    "toA": "To A",
+    "toB": "To B",
+    "toC": "To C",
+    "toD": "To D",
+    "neighbours": "Direct destinations",
+    "matrix": "Show connection matrix",
+    "closeB": "Close B → D",
+    "closeC": "Close C → D",
+    "missing": "Remove D → B",
+    "back": "The return journey works. Change at B to reach A.",
+    "noReturn": "D has no departure. The service from B to D only runs towards D.",
+    "blocked": "Both links into D are closed. A can still reach B and C.",
+    "viaB": "A reaches D in two rides via B. The search checks B before C.",
+    "viaC": "B has no service to D. Take the two rides through C.",
+    "b.intro": "Follow the buses from the atrium to the depot after one service closes.",
+    "tech.intro": "Find a path from vertex A to D after removing one directed edge.",
+    "b.a": "A · Atrium",
+    "tech.a": "Vertex A",
+    "b.b": "B · Bakery",
+    "tech.b": "Vertex B",
+    "b.c": "C · Café",
+    "tech.c": "Vertex C",
+    "b.d": "D · Depot",
+    "tech.d": "Vertex D",
+    "b.both": "B or C",
+    "tech.both": "Out to B, C",
+    "b.direct": "Goes to D",
+    "tech.direct": "Out to D",
+    "b.end": "Finish",
+    "tech.end": "No links out",
+    "b.closed": "Bus cancelled",
+    "tech.closed": "No links out",
+    "b.start": "You want to leave A and reach D. Both B and C have buses to D.",
+    "tech.start": "A lists neighbours B and C. Both of them list D.",
+    "b.whyStart": "You can make the journey with one change of bus.",
+    "tech.whyStart": "There are two paths of length two. A has no direct edge to D.",
+    "b.close": "The bus from B to D is cancelled.",
+    "tech.close": "Remove the edge B → D.",
+    "b.whyClose": "You can still travel to B, but cannot go on from B to D.",
+    "tech.whyClose": "B’s outgoing list becomes empty. The edge A → B remains.",
+    "b.first": "Take the bus from A to the café at C.",
+    "tech.first": "Follow A → C on the surviving path.",
+    "b.whyFirst": "The café still has a departure for the depot.",
+    "tech.whyFirst": "C still has D in its neighbour list.",
+    "b.second": "Change at C and ride to the depot.",
+    "tech.second": "Follow C → D to complete the path.",
+    "b.whySecond": "The journey took two rides. The closure changed where to switch buses.",
+    "tech.whySecond": "A → C → D uses two edges. The missing B → D edge did not disconnect D from A.",
+    "b.leg1": "Bus 1",
+    "tech.leg1": "A → C",
+    "b.leg2": "Bus 2",
+    "tech.leg2": "C → D"
+  }
+}

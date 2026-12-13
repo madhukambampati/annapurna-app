@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Quantum algorithms, search and practical limits",
+  "introduction": {
+    "question": "When can a quantum algorithm make a search faster?",
+    "meaning": "An algorithm is a sequence of steps for solving a problem. Grover’s quantum search increases the chance of measuring a desired answer by combining contributions to it.",
+    "purpose": "You can compare the number of checks with the cost of each check.",
+    "example": "One ideal Grover round finds the single marked choice among four with certainty.",
+    "check": "If a phone list is already sorted by name, should you assume quantum search is faster?",
+    "answer": "No. Ordinary search can use that order to skip most entries."
+  },
+  "vocabulary": {
+    "Oracle": "A rule packaged as a circuit that recognises a desired answer. Here it reverses the sign of the marked contribution.",
+    "Amplitude": "A signed number in this example. Squaring it gives the chance of measuring that choice.",
+    "Mean": "An average found by adding values and dividing by how many there are.",
+    "Reflection": "Here, moving each amplitude to the opposite side of the average by the same distance.",
+    "Period": "The number of steps before a pattern starts repeating.",
+    "Query": "One use of the checking rule. The full calculation also has other costs."
+  },
+  "metaDescription": "Predict when Grover’s search helps, see why another round can hurt and learn how Shor’s algorithm uses repeating patterns.",
+  "objectives": [
+    "Calculate how marking and reflection change the chance of one target among four choices.",
+    "Find a useful stopping round and explain why more rounds may perform worse.",
+    "Distinguish Grover’s search from Shor’s use of repeating patterns and compare realistic costs."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A team needs to find one schedule that passes a set of checks. There is no useful ordering of the candidate schedules. A proposal counts one call to a quantum checking rule as one step. What work does that count leave out?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine four equal arrows pointing up from a line. One arrow represents the desired choice. Reverse just that arrow, draw a new line at the average tip height, then mirror every tip across it.",
+      "The arrow heights represent amplitudes. Squaring the final heights gives measurement chances. The drawing models a mathematical operation. A real processor needs a circuit capable of recognising the desired choice."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Start with two qubits and use H on each to give all four choices equal chances. Each amplitude is 0.5 because its square is 0.25. A single ordinary guess succeeds one time in four on average.",
+      "A Grover round first calls an oracle. It changes the sign of the marked amplitude. The four numbers are now −0.5, 0.5, 0.5 and 0.5. Squaring still gives 25% each. The sign change alone has not made the answer easier to read.",
+      "Next reflect each amplitude about their average, 0.25. The new value is twice the average minus the old value. The marked amplitude becomes 1 and the other three become 0. One measurement now finds the marked choice with certainty in this ideal four-choice example.",
+      "Grover rounds continue to rotate the state. A second round for four choices reduces success to 25%. With one marked item among N unstructured choices, a useful number of rounds grows roughly like the square root of N. For large N the first peak is near 0.785 times that square root. The precise stopping point depends on how many answers are marked.",
+      "Shor’s algorithm uses a different structure. It reduces factoring suitable whole numbers to finding repeating patterns in modular arithmetic. Modular arithmetic keeps the remainder after division. For example, starting at 1 and repeatedly doubling while keeping the remainder after division by 15 gives 1, 2, 4, 8, 1. The period is four. Quantum order finding uses interference to extract clues about a period. Classical calculations then check the clues and try to obtain factors.",
+      "Here is what makes that short cycle useful. Halfway through the cycle, the value is 4. Its two neighbours are 3 and 5. Both divide 15 exactly and multiplying them gives 15. In a general run, the classical part looks for common factors and checks them. Some periods give no useful factor and require another attempt.",
+      "A query count is only part of a time estimate. Building a reversible checking circuit, preparing data, correcting errors, measuring and verifying a candidate all cost work. A sorted list or a good classical rule can be far easier. The tiny simulations here demonstrate principles and establish no advantage on real hardware."
+    ],
+    "points": [
+      "A sign change becomes useful when a later operation turns it into different probabilities.",
+      "Choose a stopping round through analysis or a small simulation.",
+      "A speed claim needs a strong classical comparison and a cost for every stage."
+    ]
+  },
+  "experiment": {
+    "intro": "Begin with two qubits, four choices and one target. Compare zero, one and two rounds. Then try three qubits and inspect the table to find the first round above 90%. Each row is a prediction for a fresh run that ends there."
+  },
+  "breakIt": {
+    "intro": "Start with four choices and one full round. Skip the reflection and check the sign of the marked amplitude. Restore it and skip the marking step instead. Restore both steps to reach 100% again."
+  },
+  "config": {
+    "intro": "Optional local example. Install Python 3.12, save the example as demo.py in an empty folder and run python3 demo.py in a terminal there. On Windows use py demo.py. The browser exercise needs no installation.",
+    "examples": [
+      {
+        "title": "Mirror four amplitudes about their mean",
+        "language": "python",
+        "code": "values = [0.5] * 4\nfor rounds in range(3):\n    print(rounds, values[0] ** 2)\n    values[0] *= -1\n    mean = sum(values) / len(values)\n    values = [2 * mean - a for a in values]",
+        "explanation": "The first column counts completed rounds. The second shows 0.25, 1.0 and 0.25. We mark the first entry openly to explain the arithmetic. A useful oracle must implement a test for an answer without being given its index."
+      },
+      {
+        "title": "Find a short repeating pattern by hand or in Python",
+        "language": "python",
+        "code": "value = 1\nfor step in range(5):\n    print(step, value)\n    value = (2 * value) % 15",
+        "explanation": "The percent sign keeps the remainder. The value 1 returns at step 4. This is a small classical illustration of a period. It omits the quantum order-finding circuit and the later factor checks."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Stopping immediately after the sign change.",
+      "fix": "Inspect the squared amplitudes. The reflection is what raises the marked probability."
+    },
+    {
+      "mistake": "Adding rounds until time runs out.",
+      "fix": "Compare nearby stopping points. Too many rounds can pass the first peak."
+    },
+    {
+      "mistake": "Reporting fewer oracle calls as a measured speedup.",
+      "fix": "Account for data preparation, gate cost, errors, verification and a fair classical alternative."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The target amplitude becomes negative yet the four-way chance remains 25%.",
+      "cause": "The oracle ran without the reflection.",
+      "check": "Check the sign after the first round and inspect the reflection switch.",
+      "fix": "Restore reflection after marking the target."
+    },
+    {
+      "symptom": "The target amplitude stays positive at 0.5 after one four-choice round.",
+      "cause": "The marking step was skipped.",
+      "check": "Inspect whether the oracle call count is zero.",
+      "fix": "Restore the sign change before reflection."
+    },
+    {
+      "symptom": "A working four-choice search drops from 100% to 25%.",
+      "cause": "A second full round passed the first peak.",
+      "check": "Compare the one-round and two-round rows.",
+      "fix": "Stop after one round for four choices and one marked answer."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "When reviewing a scheduling prototype, an engineer first counts candidate checks for the best ordinary approach. They then estimate the number of quantum gates needed for one reversible check and the total error budget. They separate a theoretical reduction in queries from an observed reduction in elapsed time."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why does marking alone leave the probabilities unchanged?",
+      "answer": "The marked amplitude changes sign and retains its magnitude. Its square is unchanged."
+    },
+    {
+      "question": "Why can extra rounds hurt?",
+      "answer": "The circuit rotates the state past the direction with the highest target probability. A measurement taken later may miss the target."
+    },
+    {
+      "question": "How do Grover and Shor differ?",
+      "answer": "Grover amplifies marked choices using a checking rule. Shor exploits periodicity in arithmetic and combines quantum order finding with classical processing."
+    },
+    {
+      "question": "What does the oracle count leave out?",
+      "answer": "A query can contain many gates. The count also omits preparation, reflection, measurement, error correction and result verification."
+    },
+    {
+      "question": "Would you use this search for a sorted phone directory?",
+      "answer": "First try a classical search that halves the remaining range at each step. The assumptions behind an unstructured search comparison do not describe that directory."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "search-n",
+      "prompt": "How many basic choices can three qubits label?",
+      "options": [
+        "3",
+        "6",
+        "8",
+        "9"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Each new qubit doubles the set of bit patterns. Three give eight."
+    },
+    {
+      "id": "search-sign",
+      "prompt": "The oracle changes +0.5 to −0.5. What is the chance before reflection?",
+      "options": [
+        "25%",
+        "50%",
+        "0%",
+        "100%"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Both amplitudes square to 0.25."
+    },
+    {
+      "id": "search-mean",
+      "prompt": "Reflect −0.5 about the average 0.25. What is the new amplitude?",
+      "options": [
+        "−1",
+        "0",
+        "0.25",
+        "1"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Twice 0.25 minus negative 0.5 equals one."
+    },
+    {
+      "id": "search-stop",
+      "prompt": "For four choices with one target, which stopping point gives the first ideal peak?",
+      "options": [
+        "Zero rounds",
+        "One round",
+        "Two rounds",
+        "Three rounds"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The first round puts the full probability on the target."
+    },
+    {
+      "id": "search-order",
+      "prompt": "Which property does Shor’s order-finding step investigate?",
+      "options": [
+        "Alphabetical order",
+        "The size of a text file",
+        "A repeating pattern",
+        "The brightest detector"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Order finding seeks a period in a sequence of modular powers."
+    }
+  ],
+  "assignment": {
+    "task": "Write a small search benchmark with a fair claim.",
+    "steps": [
+      "For four and eight choices, record the guess probability and success at zero, one, two and three rounds.",
+      "Find the first peak for each size. Remove one operation and explain the effect.",
+      "List two real costs omitted by the simulator and one classical alternative."
+    ],
+    "doneWhen": [
+      "Your report separates oracle calls from elapsed time.",
+      "You can describe the different roles of sign marking, reflection and period finding."
+    ]
+  },
+  "summary": [
+    "Grover’s search changes amplitudes through sign marking and reflection.",
+    "A useful stopping point depends on the problem size and target count.",
+    "Shor’s algorithm uses periodicity. Neither method makes all computations faster."
+  ],
+  "simplifications": [
+    {
+      "simplified": "One marked choice, equal starting amplitudes and exact gates.",
+      "reality": "Unknown target counts can require different search strategies. Each oracle and reflection must be realised by gates on a physical device."
+    },
+    {
+      "simplified": "All unmarked choices share a single amplitude in the browser calculation.",
+      "reality": "This symmetry keeps the example tiny. A general simulation may need a different amplitude for every basic state."
+    },
+    {
+      "simplified": "A short Python loop illustrates a period.",
+      "reality": "Shor’s full algorithm uses quantum circuitry and classical checks that this loop omits."
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Learn · Theory of Grover’s search algorithm",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-grovers"
+    },
+    {
+      "title": "Microsoft Learn · Quantum oracles",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-oracles"
+    },
+    {
+      "title": "Lov Grover · A fast quantum mechanical algorithm for database search",
+      "url": "https://arxiv.org/abs/quant-ph/9605043"
+    },
+    {
+      "title": "Peter Shor · Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer",
+      "url": "https://arxiv.org/abs/quant-ph/9508027"
+    }
+  ],
+  "strings": {
+    "exp.bits": "Qubits (2, 3, 4 or 5 give 4, 8, 16 or 32 choices)",
+    "exp.rounds": "Grover rounds",
+    "chance": "Find the target (%)",
+    "calls": "Oracle calls",
+    "guess": "One random guess (%)",
+    "step": "Round",
+    "target": "Target amplitude",
+    "probability": "Success",
+    "exp.high": "The ideal chance reaches {chance}%, meeting the 90% goal.",
+    "exp.low": "The ideal chance is {chance}%, below the 90% goal. Try a different round count.",
+    "break.skipMark": "Skip the oracle sign change",
+    "break.skipMix": "Skip the reflection about the mean",
+    "break.incomplete": "Without both steps, the chance stays at {chance}% after one round.",
+    "b.intro": "Track four arrows as their heights change.",
+    "b.node0": "Four arrows",
+    "b.node1": "Mark one",
+    "b.node2": "Mirror",
+    "b.node3": "Winner",
+    "b.step0": "All arrows begin equally tall. One marked arrow turns downward.",
+    "b.why0": "A sign can change without changing the length.",
+    "b.packet0": "Flip",
+    "b.step1": "Mirror the four arrow tips across their new average height.",
+    "b.why1": "The marked arrow grows and the other tips reach zero.",
+    "b.packet1": "Reflect",
+    "b.step2": "The marked arrow is the only one with nonzero length.",
+    "b.why2": "In this ideal four-choice example the target becomes certain.",
+    "b.packet2": "One",
+    "tech.node0": "Equal state",
+    "tech.node1": "Oracle",
+    "tech.node2": "Reflection",
+    "tech.node3": "Readout",
+    "tech.step0": "Start with four amplitudes of 0.5. The oracle turns the marked one into −0.5.",
+    "tech.why0": "Every squared amplitude is still 0.25.",
+    "tech.packet0": "−0.5",
+    "tech.step1": "The mean is 0.25. Twice that mean minus the old value gives 1 for the target and 0 elsewhere.",
+    "tech.why1": "Reflection converts the sign difference into a probability difference.",
+    "tech.packet1": "Mean ¼",
+    "tech.step2": "A read after this one round returns the marked answer.",
+    "tech.why2": "The square of the final target amplitude is 1. A further round would overshoot.",
+    "tech.packet2": "100%",
+    "tech.intro": "Trace just the first choice among four. Each note follows its amplitude until the last step gives its probability.",
+    "tech.note0": "Target +0.5",
+    "tech.note1": "Target −0.5",
+    "tech.note2": "Target +1",
+    "tech.note3": "100% chance"
+  }
+}
