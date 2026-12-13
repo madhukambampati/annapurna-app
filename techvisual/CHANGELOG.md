@@ -6,6 +6,7 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ### 2026-12-13 Interactive maps, request tracing and lab comparisons
 
+- Fixed a brief drop in text contrast when switching between light and dark themes.
 - Inspect a browser, server and database on the homepage. Follow a page request, take the server offline and restore it. Pause the motion or use the device’s reduced motion setting.
 - Search careers by role or tool. Use a numbered map to open a milestone or continue from the first unfinished task.
 - Identify lessons and labs by illustrated scenes. Scrub through a lesson animation, pause a packet mid-flight or change speed without losing the remaining reading time.

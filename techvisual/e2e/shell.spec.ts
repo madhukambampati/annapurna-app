@@ -14,6 +14,25 @@ test.describe('home page', () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test('theme changes keep the foreground and its surface in sync', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.getByTestId('lesson-list')).toBeVisible();
+    for (const theme of ['dark', 'light']) {
+      // Inspect transitions in the same frame as the click. An axe scan alone
+      // can miss a brief loss of contrast on slower devices.
+      const fading = await page.getByTestId('theme-toggle').evaluate(button => {
+        if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a theme button');
+        button.click();
+        return document.getAnimations()
+          .filter(a => a instanceof CSSTransition && ['color', 'background-color'].includes(a.transitionProperty))
+          .map(a => (a.effect as KeyframeEffect).target?.tagName);
+      });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      expect(fading).toEqual([]);
+    }
+  });
+
   test('has no accessibility violations (light and dark)', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('lesson-list')).toBeVisible();

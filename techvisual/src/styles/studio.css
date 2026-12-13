@@ -94,7 +94,9 @@ h2, h3 { letter-spacing: -.032em; }
 .site-main:not([data-home]) .page-header h1 { font-size:clamp(1.8rem,4.2vw,3.05rem); line-height:1.12; }
 .progress__bar > span, .lesson-progress__bar > span { background: linear-gradient(100deg,#9160f8,#508ffa,#23c5d3); }
 @media (prefers-reduced-motion: no-preference) {
-  .card, .path-tile, .btn, .primary-nav a, .learning-link { transition: transform .22s ease, border-color .2s, background-color .2s, box-shadow .2s, color .2s; }
+  /* Text and its surface must switch together. A fading surface can pass
+     through the luminance of text that has already changed theme. */
+  .card, .path-tile, .btn, .learning-link { transition: transform .22s ease, border-color .2s, box-shadow .2s; }
   .btn:active:not(:disabled) { transform: scale(.98); }
   .menu-panel:not([hidden]) { animation: reveal .2s ease-out; }
   @keyframes reveal { from { opacity: 0; transform: translateY(-.4rem); } }
