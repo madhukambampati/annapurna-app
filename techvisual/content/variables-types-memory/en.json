@@ -8,10 +8,10 @@
   "introduction": {
     "question": "What is a variable?",
     "meaning": "A variable is a name for a value, such as a number. A program is a set of instructions for a computer. It uses that name to find the value again.",
-    "purpose": "You can look up a changing number by the same name.",
-    "example": "You have two apples. The name is apples and the value is 2. After one more apple, the value becomes 3.",
-    "check": "A bus has 12 passengers. Two get on. If the variable is called passengers, what changes?",
-    "answer": "The value changes from 12 to 14. The name stays passengers."
+    "purpose": "A support team can track how many requests still need a reply. Each request is called a ticket.",
+    "example": "Two tickets are open. When a new request arrives, the value changes from 2 to 3. The name tickets stays the same.",
+    "check": "A shop tracks 12 pending orders under the name orders. Two more arrive. What changes?",
+    "answer": "The value changes from 12 to 14. The program still uses the name orders to find the total."
   },
   "metaDescription": "Start programming here: what a variable really is, why a value has a type, why a number can overflow, and why two names can change the same list.",
   "objectives": [

@@ -148,14 +148,14 @@ test('workshop captions stay silent until opt-in, then follow the active learnin
   await workshop.getByRole('button', { name: 'Run next line' }).click();
   expect((await speech(page)).spoken).toEqual([]);
   await workshop.getByRole('button', { name: 'Read this step aloud' }).click();
-  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('labelled shelf');
-  expect((await speech(page)).spoken.at(-1)).toMatch(/^A variable is .*labelled shelf/);
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('computer keeps values');
+  expect((await speech(page)).spoken.at(-1)).toMatch(/^A variable is .*computer keeps values/);
   await workshop.getByRole('button', { name: 'Pause narration' }).click();
   await workshop.getByRole('button', { name: 'Resume narration' }).click();
   expect((await speech(page)).pauses).toBe(1);
   expect((await speech(page)).resumes).toBe(1);
   await workshop.getByRole('button', { name: 'Continue to Predict' }).click();
-  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('There are 2 apples');
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toContain('There are 2 open tickets');
   await workshop.getByRole('button', { name: 'Turn narration off' }).click();
   await workshop.getByRole('button', { name: '3', exact: true }).click();
   await workshop.getByRole('button', { name: 'Continue to Interact' }).click();
@@ -169,7 +169,7 @@ test('the introduction is opt-in and explains the name before giving the example
   await expect(intro).toBeVisible();
   expect((await speech(page)).spoken).toEqual([]);
   await intro.getByRole('button', { name: 'Listen to the introduction' }).click();
-  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toMatch(/^What is a variable\? A variable is .*two apples/);
-  expect((await speech(page)).spoken[0]).not.toContain('passengers');
+  await expect.poll(async () => (await speech(page)).spoken.at(-1)).toMatch(/^What is a variable\? A variable is .*Two tickets/);
+  expect((await speech(page)).spoken[0]).not.toContain('pending orders');
   await intro.getByRole('button', { name: 'Turn narration off' }).click();
 });

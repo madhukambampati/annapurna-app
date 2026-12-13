@@ -1,17 +1,26 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow, lessonUrl } from './helpers';
 
-test('a new learner sees a definition before touching the apple counter or the Python editor', async ({ page }) => {
+test('a new learner sees a definition before touching the ticket count or the Python editor', async ({ page }) => {
   await page.goto(lessonUrl('variables-types-memory'));
   const intro = page.locator('#lesson-intro');
   await expect(intro.getByRole('heading', { name: 'What is a variable?' })).toBeInViewport();
-  await expect(intro).toContainText(/A variable is .*Why it matters.*Everyday example.*two apples/i);
+  await expect(intro).toContainText(/A variable is .*Why it matters.*Everyday example.*Two tickets/i);
   const value = intro.locator('dd').last();
   await expect(value).toHaveText('2');
-  await intro.getByRole('button', { name: 'Add one apple' }).click();
+  await intro.getByRole('button', { name: 'New ticket' }).click();
   await expect(value).toHaveText('3');
-  await expect(intro.locator('dd').first()).toHaveText('apples');
-  await intro.getByRole('button', { name: 'Remove one apple' }).click();
+  await expect(intro.locator('dd').first()).toHaveText('tickets');
+  await intro.getByRole('button', { name: 'Resolve one' }).click();
+  await expect(value).toHaveText('2');
+  const queue = intro.getByRole('group', { name: 'Support ticket simulation' });
+  await expect(queue.locator('img, svg')).toHaveCount(0);
+  const resolve = queue.getByRole('button', { name: 'Resolve one' });
+  await resolve.click();
+  await resolve.click();
+  await expect(value).toHaveText('0');
+  await expect(resolve).toBeDisabled();
+  await queue.getByRole('button', { name: 'Reset' }).click();
   await expect(value).toHaveText('2');
   const summary = intro.locator('summary');
   const answer = intro.locator('details p');

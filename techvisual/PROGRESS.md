@@ -6,6 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 Beginner course consistency and report retesting on `techvisual/fresher-roadmaps`. Preview validation is in progress.
 
+## 2026-12-13 Workplace examples and assessment follow-up
+
+- Retained the lesson sequence, URLs and local completion criteria from `4131c0c`. Replaced the illustrated count in Variables with an interactive support queue. The learner can open, resolve and reset simulated tickets. The name stays fixed through prediction, Python execution, the seeded type error and its repair. The ungraded check transfers the idea to pending orders. Updated the visual standards for adult learners. No new lessons, labs, projects or progress requirements.
+- Lint, typecheck, static build and 2,216 Vitest checks passed. Confirmed that the static introductions match all 117 lessons and scanned 343 HTML files for missing linked assets. Checked the queue in Chromium at 320, 375, 820 and 1,280 pixels, including both colour schemes. The original illustrated example and associated styling are absent from the build.
+- On the earlier revision, 319 mobile Chromium route checks passed, including 117 lesson pages and 117 direct workshop links, 17 topic pages, 26 career pages with 87 Learn steps, and 42 lab openings. Chromium and Linux WebKit passed the AI path, introduction, first program line and Help walkthrough. Firefox passed with local files served through Playwright request interception. These checks used simulated viewports.
+- The [report review](REPORT_REVIEW.md) now includes submissions and saved results for all 32 assessment routes on the updated build. The run used a fresh local test profile. The earlier test workers exhausted temporary disk space. Repeated the checks using separate temporary storage.
+- The replacement ticket flow passed the first AI Engineer step on desktop and mobile Chromium. Linux WebKit and Firefox also passed the revised count, self-check, first line and matching Help explanation at 375px. Firefox used an isolated offline profile with static request interception due to the host restrictions on nested browser processes. No physical phone or commercial Safari installation was tested.
+
 ## 2026-12-13 Definitions before exercises
 
 - Started from `dfd5bbe`. Kept the 117 lesson routes, 42 labs, 26 career paths, projects, exercises, completion rules, local progress and backup format. No new completed lessons, labs or projects are claimed.

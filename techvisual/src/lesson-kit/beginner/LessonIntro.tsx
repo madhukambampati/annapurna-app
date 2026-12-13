@@ -4,31 +4,21 @@ import type { LessonIntroduction } from '../../content/schema';
 import { useI18n } from '../../i18n/useI18n';
 import { WorkshopSpeech } from './WorkshopSpeech';
 
-/** The name stays put while the count changes. This is independent of the Python editor. */
-function AppleCounter() {
+/** Local practice only. The Python workshop starts from its own initial value. */
+function TicketVariable() {
   const { t } = useI18n();
-  const [extra, setExtra] = useState(false);
-  const count = extra ? 3 : 2;
+  const [count, setCount] = useState(2);
   return (
-    <div className="apple-counter">
-      <div className="apple-counter__fruit" aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-          <svg key={i} width="44" height="48" viewBox="0 0 48 52">
-            <path fill="#944023" d="M23 20Q25 10 19 4l4-2q5 7 3 18Z" />
-            <path fill="#38a768" d="M25 13Q25 1 41 3Q39 13 25 13Z" />
-            <path fill="#d73748" d="M24 16C9 8 0 20 5 36Q11 54 24 48Q37 54 43 36C48 20 39 8 24 16Z" />
-            <path fill="#fc5561" d="M23 16C9 9 2 24 9 37Q14 46 23 45Z" />
-            <path d="M16 20Q11 22 11 28" stroke="#ffe7dc" strokeWidth="3" strokeLinecap="round" fill="none" />
-          </svg>
-        ))}
-      </div>
+    <div className="ticket-variable" role="group" aria-label={t('intro.queue')}>
       <dl aria-live="polite" aria-atomic="true">
-        <div><dt>{t('intro.name')}</dt><dd>apples</dd></div>
+        <div><dt>{t('intro.name')}</dt><dd>tickets</dd></div>
         <div><dt>{t('intro.value')}</dt><dd>{count}</dd></div>
       </dl>
-      <button className="btn" type="button" onClick={() => setExtra(!extra)}>
-        {extra ? t('intro.removeApple') : t('intro.addApple')}
-      </button>
+      <div className="ticket-variable__actions">
+        <button type="button" className="btn btn--primary" onClick={() => setCount(count + 1)} disabled={count >= 99}>{t('intro.newTicket')}</button>
+        <button type="button" className="btn" onClick={() => setCount(count - 1)} disabled={count === 0}>{t('intro.resolveTicket')}</button>
+        <button type="button" className="ticket-variable__reset" onClick={() => setCount(2)}>{t('intro.reset')}</button>
+      </div>
     </div>
   );
 }
@@ -42,15 +32,15 @@ export function LessonIntro({ intro, lessonId }: { intro: LessonIntroduction; le
       <p className="lesson-intro__meaning">{intro.meaning}</p>
       <div className="lesson-intro__steps">
         <div>
-          <h3><Icon name="path" />{t('intro.purpose')}</h3>
+          <h3>{t('intro.purpose')}</h3>
           <p>{intro.purpose}</p>
         </div>
         <div>
-          <h3><Icon name="learn" />{t('intro.example')}</h3>
+          <h3>{t('intro.example')}</h3>
           <p>{intro.example}</p>
         </div>
       </div>
-      {lessonId === 'variables-types-memory' && <AppleCounter />}
+      {lessonId === 'variables-types-memory' && <TicketVariable />}
       <WorkshopSpeech caption={[intro.question, intro.meaning, intro.purpose, intro.example].join(' ')} label={t('intro.listen')} />
       <details className="lesson-intro__check">
         <summary>

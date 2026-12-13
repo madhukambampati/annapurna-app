@@ -38,17 +38,17 @@ async function completePython(page: Page, first: boolean) {
   await click('Run to the end');
   await click('Continue to Understand');
   await click('Continue to Practise');
-  await editor.fill(first ? 'apples = 4\napples = apples + 1\nprint(apples)' : 'total = 0\nfor trip in range(4):\n    total = total + 2\nprint(total)');
+  await editor.fill(first ? 'tickets = 4\ntickets = tickets + 1\nprint(tickets)' : 'total = 0\nfor trip in range(4):\n    total = total + 2\nprint(total)');
   await click('Run to the end');
   await click('Continue to Break');
   await click('Load broken code');
   await click('Run to the end');
   await click('Continue to Fix');
-  await editor.fill(first ? 'apples = 2\napples = apples + 1\nprint(apples)' : 'total = 0\nfor trip in range(3):\n    total = total + 2\nprint(total)');
+  await editor.fill(first ? 'tickets = 2\ntickets = tickets + 1\nprint(tickets)' : 'total = 0\nfor trip in range(3):\n    total = total + 2\nprint(total)');
   await click('Run to the end');
   await click('Continue to Validate');
   await expect(work.locator('[aria-current="step"]')).toBeInViewport({ ratio: 0.8 });
-  await click(first ? 'apples = apples + 1' : 'Once, after all trips');
+  await click(first ? 'tickets = tickets + 1' : 'Once, after all trips');
   await work.getByRole('link', { name: 'Take the lesson quiz' }).click();
   for (const [i, question] of (first ? variables : loops).quiz.entries()) {
     for (const answer of question.correct) await page.getByTestId(`quiz-q-${i}-opt-${answer}`).check();

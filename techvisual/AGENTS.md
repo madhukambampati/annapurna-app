@@ -67,6 +67,8 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
   simple view and a technical view (D-019); diagrams must never overlap or draw
   arrows through boxes (`src/lessons/layout.test.ts`).
 - **Beginner-friendly explanations and technical accuracy are both mandatory.**
+  Use a professional visual tone for adult learners. Choose realistic work
+  scenarios and meaningful technical visuals. Avoid childlike illustrations.
   Explain the main idea in everyday language before the first example,
   command, diagram, prediction or exercise. Apply this rule to topic pages,
   roadmap steps, labs and lessons, including direct workshop links. For

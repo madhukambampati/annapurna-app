@@ -10,7 +10,7 @@ below distinguish those observations from work on `techvisual/fresher-roadmaps`.
 
 | Finding | What to check in this revision |
 |---|---|
-| Code appeared before a definition | Open Variables from AI Engineer or a direct workshop link. The definition of a variable and a program precedes the apples. Change the count, then try the passenger question. Revealing the answer gives no credit. |
+| Code appeared before a definition | Open Variables from AI Engineer or a direct workshop link. The definition comes before the support ticket example. Open and resolve tickets, then try the pending orders question. Revealing the answer gives no credit. |
 | Unexplained Python controls | The opening instruction introduces Python, memory and assignment. The screen explains what print does, and the editor points to the starting number. Runner limitations are in a disclosure. |
 | One line unlocks Predict | Deliberate. The first line establishes the starting value. The next two would give away the prediction. Interact requires the run to finish. The opening instruction now explains the pause. |
 | Steep jump after the workshop | A divider introduces the longer reference material. The graded quiz can still require deeper study. The introductory check alone does not complete a lesson. |
@@ -27,17 +27,27 @@ below distinguish those observations from work on `techvisual/fresher-roadmaps`.
 4. **Navigation and polish.** Career detail pages still lack contextual comparisons. Recheck small touch targets, the sticky timeline, repeated links in Inference Engineering, lab tick timing, import copy, the RAG scores and SQL captions. The abbreviated ticket identifiers in the report do not supply reproduction steps for every older issue.
 5. **Release scope.** Preserve preview `noindex`. Cloudflare can add this header independently of generated HTML. Check the actual production headers, canonical origin, social cards and sitemap only for an approved launch. The security policy allows Cloudflare Insights. That allowance alone does not enable analytics. No production, analytics or brand change is part of this review.
 
+## Assessment follow-up
+
+The report completed four of 26 career assessments end to end. On the
+updated local build, a fresh 375px Chromium profile submitted all 32
+assessments, including all 26 careers. The run selected the first option
+for each of 513 questions across 32 draws. Submission stayed disabled
+until the final answer. Every result showed explanations, topic counts
+matched the displayed marks, and each attempt persisted after reload.
+The browser observed no external requests or non-GET requests during
+this run. This checks the workflow only. It cannot independently verify
+the academic correctness of the question bank or every possible draw.
+
 ## What would establish readiness
 
-The report completed four of 26 career assessments end to end. A successful
-page load does not close the other 22. Test those submissions, assessment
-feedback and saved history, repeat complete lesson journeys, check multi-day
-progress, and verify touch, keyboard and screen-reader operation on real
-devices. Check optional on-device answers separately from written Help.
+Repeat complete lesson journeys, check multi-day progress, and verify touch,
+keyboard and screen-reader operation on real devices. Check optional
+on-device answers separately from written Help.
 
 For a first-time learner test, ask someone who has never programmed to start
 from AI Engineer, predict the change to a named value, edit one line and
-explain a new bus-passenger example without opening the answer. Repeat with a
+explain the pending order count without opening the answer. Repeat with a
 different learner on a non-programming path. Record which term or control first
 requires help. Automated coverage cannot answer that question.
 

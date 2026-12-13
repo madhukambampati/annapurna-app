@@ -39,9 +39,11 @@ example with an observable result, then let the learner explain a second
 case and check the reasoning. Keep that answer hidden until requested.
 
 For example, define a variable as a name a program uses to remember a
-value. Show the name staying the same while the number of apples changes.
-Ask what happens when passengers board a bus. The first example should
-give the learner enough information to answer without looking anything up.
+value. Track open support tickets, then ask what happens to a pending order
+count. Prefer workplace examples, realistic interfaces and technical
+diagrams. Avoid cartoon objects, mascots and classroom clip art. The first
+example should give the learner enough information to answer without
+looking anything up.
 
 Apply the same order to the topic summary, the Learn text on each career
 milestone and the introduction to each lab. Preserve prerequisites and

@@ -81,7 +81,7 @@ test('variables workshop teaches a first line, an edit, and recovery from a text
   const next = (label: string) => work.getByRole('button', { name: `Continue to ${label}` }).click();
   const play = () => work.getByRole('button', { name: 'Run to the end' }).click();
   await work.getByRole('button', { name: 'Run next line' }).press('Enter');
-  await expect(work.getByTestId('trace-memory')).toContainText('apples2');
+  await expect(work.getByTestId('trace-memory')).toContainText('tickets2');
   await next('Predict');
   await work.getByRole('button', { name: '3', exact: true }).click();
   await next('Interact');
@@ -90,7 +90,7 @@ test('variables workshop teaches a first line, an edit, and recovery from a text
   await next('Understand');
   await next('Practise');
   const editor = work.getByLabel('Edit Python code');
-  await editor.fill('apples = 4\napples = apples + 1\nprint(apples)');
+  await editor.fill('tickets = 4\ntickets = tickets + 1\nprint(tickets)');
   await play();
   await expect(work.getByTestId('trace-output')).toHaveText('5');
   await next('Break');
@@ -99,11 +99,11 @@ test('variables workshop teaches a first line, an edit, and recovery from a text
   await expect(work.getByTestId('trace-caption')).toContainText('cannot add text and a number');
   await expectNoHorizontalOverflow(page);
   await next('Fix');
-  await editor.fill('apples = 2\napples = apples + 1\nprint(apples)');
+  await editor.fill('tickets = 2\ntickets = tickets + 1\nprint(tickets)');
   await play();
   await expect(work.getByTestId('trace-output')).toHaveText('3');
   await next('Validate');
-  await work.getByRole('button', { name: 'apples = apples + 1', exact: true }).click();
+  await work.getByRole('button', { name: 'tickets = tickets + 1', exact: true }).click();
   await expect(work.getByRole('link', { name: 'Take the lesson quiz' })).toBeVisible();
 });
 
