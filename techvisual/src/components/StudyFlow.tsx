@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import { STUDY_LINKS } from '../data/studyLinks';
-import { currentPath, topicTarget } from '../data/nextStudy';
+import { currentPath } from '../data/nextStudy';
+import { afterLesson, type StudyTarget } from '../data/lessonTarget';
+import { NextPreview } from './NextPreview';
 import { studySequence } from '../data/journey';
-import { findLab } from '../data/labs';
+import { findLabEntry } from '../data/labIndex';
 import { findTopic } from '../data/topics';
 import { findLesson } from '../lessons/registry';
 import { useProgress } from '../platform/progress/store';
@@ -33,17 +35,22 @@ export function StudyBanner() {
   </aside>;
 }
 
-export function NextStudy({ item, recap }: { item: string; recap: string }) {
+export function NextStudy({ item, recap }: { item: string; recap?: string }) {
   const p = useProgress();
   const lesson = item.startsWith('lesson:') ? findLesson(item.slice(7)) : undefined;
-  const lab = item.startsWith('lab:') ? findLab(item.slice(4)) : undefined;
-  const goal = p.studyTopic && studySequence(p.studyTopic).some(l => l === lesson);
+  const lab = item.startsWith('lab:') ? findLabEntry(item.slice(4)) : undefined;
+  const sequence = p.studyTopic && lesson ? studySequence(p.studyTopic) : [];
+  const goal = lesson && sequence.some(entry => entry.id === lesson.id);
   const ctx = goal ? undefined : currentPath(p, item);
-  const fallback = topicTarget({ ...p, studyTopic: goal ? p.studyTopic : undefined }, lesson?.topic ?? lab?.topic);
-  const next = ctx
-    ? ctx.next ?? { url: ctx.checkUrl, title: ctx.step.done ? 'Review your roadmap' : `Check your work for step ${ctx.index + 1}` }
-    : fallback;
-  if (!next) return null;
+  let next: StudyTarget;
+  if (ctx) {
+    next = ctx.next ?? { url: ctx.checkUrl, title: ctx.step.done ? 'Review your roadmap' : `Check your work for step ${ctx.index + 1}` };
+  } else if (lesson) {
+    next = goal ? afterLesson(lesson, p, p.studyTopic, sequence) : afterLesson(lesson, p);
+  } else if (lab) {
+    next = { title: `Explore ${findTopic(lab.topic)!.name} practice`, url: `/learn/${lab.topic}#practice` };
+  } else return null;
+  if (recap === undefined) return <NextPreview next={next} />;
   return <aside className="resume finished" aria-label="Next learning activity" data-testid="study-next">
     <div>
       <strong className="ok-text">✓ {lesson ? 'Lesson' : 'Lab'} complete</strong>

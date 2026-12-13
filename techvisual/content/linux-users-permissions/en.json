@@ -13,6 +13,11 @@
     "check": "A club member can read a poster but cannot save a correction. Which permission might be missing?",
     "answer": "Write permission. This lets someone change the file’s contents."
   },
+  "vocabulary": {
+    "Owner": "The user account assigned to a file.",
+    "Group": "Accounts that share a set of permissions.",
+    "Permission": "A rule allowing actions such as reading, editing or running a file."
+  },
   "metaDescription": "How Linux decides who may read, write or run a file: users, groups, the rwx bits for owner, group and others, chmod, chown, and what sudo really changes.",
   "objectives": [
     "Read the permission string in ls -l output and say what the owner, the group and everyone else may do.",

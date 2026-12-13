@@ -13,6 +13,11 @@
     "check": "An app requests 4 units of memory. Only 3 remain available. Does it fit?",
     "answer": "No. Kubernetes checks for all 4 units before placing the app."
   },
+  "vocabulary": {
+    "Probe": "A check of whether an application has started, can take work or is still running properly.",
+    "Request": "The amount of a resource Kubernetes accounts for when placing a container.",
+    "Limit": "A cap on a resource, such as processor time or memory."
+  },
   "metaDescription": "See how resource requests decide where a pod fits, how limits cause OOMKilled, and how liveness and readiness probes restart or hide unhealthy pods.",
   "objectives": [
     "Explain how the scheduler uses resource requests and how limits are enforced.",

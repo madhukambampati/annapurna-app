@@ -60,6 +60,11 @@ function validateIntroduction(intro: LessonIntroduction): string[] {
 
 function validateFullStructure(c: LessonContent): string[] {
   const p = validateIntroduction(c.introduction);
+  const words = Object.entries(c.vocabulary ?? {});
+  if (Array.isArray(c.vocabulary) || words.length < 2 || words.length > 6 ||
+      words.some(([word, meaning]) => !nonEmpty(word) || !nonEmpty(meaning) || meaning.length > 180)) {
+    p.push('vocabulary needs 2 to 6 terms with short explanations');
+  }
   if (!list(c.objectives, 3)) p.push('objectives needs at least 3 items');
   if (!list(c.problem?.paragraphs, 1)) p.push('problem needs paragraphs');
   if (!nonEmpty(c.config?.intro) || !Array.isArray(c.config?.examples) || c.config.examples.length < 1) p.push('config needs an intro and examples');

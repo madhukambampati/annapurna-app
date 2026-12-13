@@ -5,7 +5,7 @@ import { LoadError } from '../components/LoadError';
 import type { LessonContent } from '../content/schema';
 import { findTopic } from '../data/topics';
 import { useI18n } from '../i18n/useI18n';
-import { LESSON_MODULES } from '../lessons/modules';
+import { LESSON_MODULES, type LessonComponent } from '../lessons/modules';
 import { findLessonBySlug, lessonPath, type LessonEntry } from '../lessons/registry';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import { lessonOgImage, pageTitle } from '../seo/meta';
@@ -21,14 +21,14 @@ export default function LessonPage() {
 
 function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
   const { t } = useI18n();
-  const Module = LESSON_MODULES[lesson.id]!;
-  const [content, setContent] = useState<LessonContent | null>(null);
+  const [loaded, setLoaded] = useState<{ Module: LessonComponent; content: LessonContent }>();
+  const content = loaded?.content;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    loadContent<LessonContent>(lesson.id, 'en').then(
-      (c) => alive && setContent(c),
+    Promise.all([LESSON_MODULES[lesson.id]!(), loadContent<LessonContent>(lesson.id, 'en')]).then(
+      ([module, text]) => alive && setLoaded({ Module: module.default, content: text }),
       () => alive && setFailed(true),
     );
     return () => {
@@ -53,6 +53,6 @@ function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
 
   // Browsers remember a failed module download, so "Try again" reloads the page.
   if (!content && failed) return <LoadError />;
-  if (!content) return <p className="loading">{t('loading')}</p>;
-  return <Module content={content} />;
+  if (!loaded) return <p className="loading">{t('loading')}</p>;
+  return <loaded.Module content={loaded.content} />;
 }

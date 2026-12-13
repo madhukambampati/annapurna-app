@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-13"
   },
   "title": "How does API testing work?",
   "introduction": {
@@ -12,6 +12,14 @@
     "example": "A cinema app asks for two seats. The reply confirms two, yet only one is reserved. The test catches the mistake.",
     "check": "A library app renews a book for seven days. What should a test check beyond the success message?",
     "answer": "The due date. It should move seven days later."
+  },
+  "vocabulary": {
+    "API": "A way for programs to ask each other for information or actions.",
+    "HTTP": "The rules a web client and a server follow to exchange a request and a reply.",
+    "Endpoint": "The address and action being tested, such as GET /orders/42.",
+    "Assertion": "A check that compares what came back with what the test expected.",
+    "Fixture": "Known data or setup a test starts with, such as an existing order.",
+    "Status code": "A number indicating how a request turned out. For example, 200 signals success."
   },
   "metaDescription": "Learn API testing visually: arrange, act and assert, which assertions catch which bugs, and how a failing test suite blocks a bad deploy until it is fixed.",
   "analogy": {
@@ -210,19 +218,19 @@
     "b.why.mistake": "Many bugs still return a normal-looking response.",
     "b.why.caught": "A test is only as good as what it checks.",
     "exp.part2": "Which bugs do your assertions catch?",
-    "exp.rb.heading": "Send real requests",
-    "exp.rb.synthetic": "This mock users API runs inside your browser. Nothing is sent over the internet and the data resets when you leave the page.",
+    "exp.rb.heading": "Test a simulated users API",
+    "exp.rb.synthetic": "Use fictional details. This API runs in your browser and resets when you leave. Each email must be unique. This simulation ignores capitalisation and spaces around the address.",
     "exp.rb.method": "Method",
     "exp.rb.path": "Path",
     "exp.rb.send": "Send",
     "exp.rb.auth": "Send header Authorization: Bearer {token}",
     "exp.rb.json": "Send header Content-Type: application/json",
     "exp.rb.body": "JSON body",
-    "exp.rb.try": "Try: GET /users, POST a new user, PUT /users/42 with a new name, DELETE it, then GET it again. Then break things: remove a header, send broken JSON, leave out the email, or use POST on /users/42.",
+    "exp.rb.try": "Send POST /users twice with the sample name and email. Expect 201 Created, then 409 Conflict. Check GET /users for just one copy. Try changing the email, leaving it out or sending broken JSON. Use PUT /users/42 to change a name, DELETE the user and GET it again.",
     "exp.rb.empty": "(empty body)",
     "exp.rb.reset": "Reset data",
     "exp.rb.class.ok": "Success (2xx).",
-    "exp.rb.class.warn": "Client error (4xx): the request was wrong.",
+    "exp.rb.class.warn": "Client error (4xx). Read the reason before retrying.",
     "exp.rb.class.bad": "Server error (5xx): the server failed."
   },
   "objectives": [
@@ -301,17 +309,17 @@
   "quiz": [
     {
       "id": "api-weak",
-      "prompt": "A test only checks that the status code is 200. What can it miss?",
+      "prompt": "An API promises an email field in every user record. A test checks for status 200. Which extra check catches a missing email?",
       "options": [
-        "Nothing important, because 200 already means the response is correct",
-        "Missing fields, wrong types and wrong values in the body",
-        "Whether the server is running",
-        "Whether the request reached the correct URL and HTTP method"
+        "Compare the status code with a second successful request",
+        "Check the response body for a nonempty email string",
+        "Check how long the server took to reply",
+        "Check that the response header says the body is JSON"
       ],
       "correct": [
         1
       ],
-      "explanation": "Status 200 says the server handled the request, not that the body is right. Body and business-rule assertions catch contract and logic bugs."
+      "explanation": "A server can return 200 and valid JSON while leaving out an email. Reading the email field lets the test detect a missing value or a value of the wrong type."
     },
     {
       "id": "api-401",
@@ -407,7 +415,7 @@
     },
     {
       "title": "REST Assured usage guide",
-      "url": "https://github.com/rest-assured/rest-assured/wiki/Usage"
+      "url": "https://rest-assured.io/docs/usage/"
     },
     {
       "title": "OpenAPI Specification",

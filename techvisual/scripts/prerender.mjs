@@ -18,7 +18,12 @@ const css = {};
 for (const [, href] of built.matchAll(/<link rel="stylesheet"(?: crossorigin)? href="([^"]+)"/g)) {
   css[href] = (await readFile(join(dist, href), 'utf8')).trim();
 }
-const template = seo.inlineStylesheets(built, css);
+// Discover the two local Latin fonts alongside the entry script, before
+// React renders headings. Do not preload the optional Help language fonts.
+const fontLinks = [...Object.values(css).join('').matchAll(/url\((\/assets\/(?:dm-sans|space-grotesk)-latin-[\w-]+\.woff2)\)/g)]
+  .map(([, href]) => '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + href + '">').join('\n    ');
+const template = seo.inlineStylesheets(built, css)
+  .replace('<style>', fontLinks + '\n    <!--route-preload-->\n    <style>');
 // Start fetching the requested lesson in parallel with React. Do not traverse
 // dynamicImports, which would pull in every lesson and simulation.
 const manifestPath = join(dist, '.vite/manifest.json');
@@ -41,7 +46,7 @@ const pages = seo.prerenderPages(origin);
 for (const page of pages) {
   const file = join(dist, page.file);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, seo.renderPage(template.replace('</head>', preload(page.path) + '</head>'), page));
+  await writeFile(file, seo.renderPage(template.replace('<!--route-preload-->', preload(page.path)), page));
 }
 await writeFile(join(dist, '404.html'), seo.renderNotFound(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));

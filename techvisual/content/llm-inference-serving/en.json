@@ -9,6 +9,12 @@
     "check": "A translation service handles four requests at once. Six arrive together. How many must wait?",
     "answer": "Two. Four can start immediately, leaving two waiting for space."
   },
+  "vocabulary": {
+    "Parameter": "One of the numbers a model learned during training.",
+    "Inference": "Using a trained model to produce an answer from new input.",
+    "Batch": "Requests processed together to share the work.",
+    "Fixture": "Known starting data or equipment used to make a test repeatable."
+  },
   "metaDescription": "Trace prefill and decode, estimate KV cache and GPU memory, and tune continuous batching against synthetic latency and throughput targets.",
   "objectives": [
     "Trace a streamed LLM request through admission, prompt prefill and token-by-token decoding.",

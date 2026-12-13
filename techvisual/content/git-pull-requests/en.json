@@ -9,6 +9,11 @@
     "check": "A new page passes every automatic check. Does that mean a teammate approved it?",
     "answer": "No. Tests check programmed rules. Only the reviewer can confirm their approval."
   },
+  "vocabulary": {
+    "Main": "A common name for the project’s shared branch.",
+    "Push": "Send local commits to a shared repository.",
+    "Pull request": "A proposal for other people to review and merge a set of changes."
+  },
   "metaDescription": "How a change goes from a branch to main through a pull request: CI checks, code review, branch protection, merge strategies, and why small pull requests get better reviews.",
   "objectives": [
     "Describe the pull request flow: branch, push, open, CI, review, update, approve, merge.",

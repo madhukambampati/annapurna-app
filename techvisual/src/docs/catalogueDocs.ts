@@ -10,7 +10,7 @@ import type { LessonContent } from '../content/schema';
 import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from '../data/careers';
 import { COMPARISONS } from '../data/comparisons';
 import { INTERVIEW_SETS } from '../data/interviews';
-import { LABS, PLANNED_LABS } from '../data/labs';
+import { LABS, PLANNED_LABS, labPath } from '../data/labs';
 import { PROJECTS } from '../data/projects';
 import { SCENARIOS } from '../data/scenarios';
 import { findSkill } from '../data/skills';
@@ -121,6 +121,14 @@ function references(): string {
     out.push('');
   }
   return out.join('\n');
+}
+
+// Lesson and career routes need links, duration, prerequisites and task IDs, not task scripts or hints.
+export function labIndex() {
+  const rows = LABS.map(({ id, title, topic, minutes, prerequisites, guide, tasks }) =>
+    JSON.stringify({ id, title, topic, url: labPath(id), minutes, prerequisites, guided: Boolean(guide), taskIds: tasks.map(task => task.id) }),
+  );
+  return '[\n  ' + rows.join(',\n  ') + '\n]\n';
 }
 
 /** Roadmaps need resource links and checklist sizes, never the entire interview,

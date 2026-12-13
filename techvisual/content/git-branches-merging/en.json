@@ -13,6 +13,11 @@
     "check": "An editor tries a different headline on a separate branch. Does the main headline change immediately?",
     "answer": "No. The edit stays separate until the editor merges it."
   },
+  "vocabulary": {
+    "Commit": "A saved snapshot of a project with a record of its history.",
+    "Branch": "A name pointing to one commit that moves as you save more work.",
+    "Merge": "Combine work from separate lines of development."
+  },
   "metaDescription": "What a Git branch really is, how to work on one without disturbing main, the difference between a fast-forward and a merge commit, and why merge conflicts happen.",
   "objectives": [
     "Explain that a branch is a movable pointer to a commit, and create and switch branches with git switch.",

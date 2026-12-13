@@ -13,6 +13,11 @@
     "check": "A photo app keeps pictures only online. What happens when a traveller loses their connection?",
     "answer": "They cannot fetch photos. Opening them now depends on a connection."
   },
+  "vocabulary": {
+    "Monolith": "An application built and released as a single unit.",
+    "Microservice": "A separately deployed program responsible for one part of a larger product.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
+  },
   "metaDescription": "Make architecture decisions from requirements and quality attributes, compare options on cost, risk and reversibility, choose monolith or microservices wisely, and record choices in ADRs.",
   "objectives": [
     "Identify functional requirements and quality attributes that drive a design.",

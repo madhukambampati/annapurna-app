@@ -13,6 +13,12 @@
     "check": "A museum chatbot finds a different museum’s opening hours. Which step failed first?",
     "answer": "The search found the wrong museum."
   },
+  "vocabulary": {
+    "Retrieval": "Finding passages for a model to use in an answer.",
+    "Index": "A searchable record of the stored passages.",
+    "Grounded answer": "An answer whose claims are supported by the retrieved evidence.",
+    "Assertion": "A check that compares an observed result with what was expected."
+  },
   "metaDescription": "How to test applications built on language models: golden datasets, deterministic checks, retrieval metrics, LLM-as-judge, handling non-determinism, prompt-injection suites and quality gates in CI.",
   "objectives": [
     "Build a golden dataset of questions with expected facts and sources for an LLM or RAG feature.",

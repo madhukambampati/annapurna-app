@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-13"
   },
   "title": "How does load balancing work?",
   "introduction": {
@@ -12,6 +12,12 @@
     "example": "Six fans ask for scores. Three computers take turns responding, so each handles two requests.",
     "check": "Eight students each request a results page once. Two computers take turns. How many requests does each handle?",
     "answer": "Four. Alternating between two computers splits the eight requests evenly."
+  },
+  "vocabulary": {
+    "Server": "A computer or program that answers requests.",
+    "Traffic": "The requests arriving at a service.",
+    "Health check": "A repeated test of whether a server is ready to take more work.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
   },
   "metaDescription": "Learn load balancing visually: how one entry point spreads requests across servers, how health checks detect failures, and how traffic recovers.",
   "analogy": {
@@ -40,7 +46,7 @@
     "intro": "Change the number of servers, the traffic and the algorithm, and watch how busy each server gets during one second of traffic. Then turn on slow requests and compare round robin with least connections."
   },
   "breakIt": {
-    "intro": "Crash a server and step through time. With health checks on, the load balancer notices after a couple of failed checks and stops sending traffic to it. Turn health checks off to see what happens without them."
+    "intro": "Crash a server, then advance one second to send 30 requests. Compare the replies with the requests sent to each server. A crashed server stays in rotation until it fails two health checks. Turn checks off and see what changes."
   },
   "interview": [
     {
@@ -106,8 +112,9 @@
     "break.serversHeading": "Servers",
     "break.colServer": "Server",
     "break.colStatus": "Status",
-    "break.colRotation": "Load balancer sends traffic?",
-    "break.colServed": "Requests last second",
+    "break.colRotation": "In rotation now?",
+    "break.colServed": "Requests answered last second",
+    "break.answered": "{served} of {sent} sent",
     "break.colAction": "Action",
     "break.running": "Running",
     "break.crashed": "Crashed",

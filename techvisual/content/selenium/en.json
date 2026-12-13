@@ -13,6 +13,13 @@
     "check": "Street names appear after a map opens. What must a test wait for to read one?",
     "answer": "The street label must be visible. The map itself may appear earlier."
   },
+  "vocabulary": {
+    "Locator": "A rule for finding a page element.",
+    "Poll": "Check a condition again after a short pause.",
+    "Assertion": "A check against the expected result.",
+    "WebDriver": "The interface through which a test can control a browser.",
+    "Fixture": "A known starting page or set of data provided to the test."
+  },
   "metaDescription": "Follow one checkout through a browser. Choose a reliable locator, wait for a usable Pay button and check that a receipt actually appears.",
   "objectives": [
     "Compare a disabled button with a clickable one.",

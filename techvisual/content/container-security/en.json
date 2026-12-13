@@ -13,6 +13,11 @@
     "check": "A music player only plays songs. Does it need permission to change your contacts?",
     "answer": "No. Playing music requires no changes to your address book."
   },
+  "vocabulary": {
+    "Container": "An isolated environment for running an application on a shared machine.",
+    "Image": "The packaged files used to start a container.",
+    "Privilege": "Permission to perform an action, such as writing to a protected folder."
+  },
   "metaDescription": "Limit what an attacker can do in a container: run as non-root, drop capabilities, use read-only filesystems, avoid privileged mode and the Docker socket, and scan images.",
   "objectives": [
     "Explain why containers are not a strong security boundary by default.",

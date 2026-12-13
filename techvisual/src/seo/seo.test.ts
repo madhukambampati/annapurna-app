@@ -56,6 +56,9 @@ describe('prerendered pages', () => {
         expect(pos, lesson.id + ' ' + field).toBeGreaterThan(previous);
         previous = pos;
       }
+      for (const [term, meaning] of Object.entries(lessonContent(lesson.id).vocabulary)) {
+        expect(html, lesson.id).toContain('<dt>' + escapeHtml(term) + '</dt><dd>' + escapeHtml(meaning) + '</dd>');
+      }
       meanings.add(intro.meaning);
       examples.add(intro.example);
     }

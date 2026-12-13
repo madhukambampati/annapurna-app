@@ -13,6 +13,11 @@
     "check": "An invitation says Friday. The reply lists Saturday under day. Can you trust it?",
     "answer": "No. The layout is right, yet the day is wrong."
   },
+  "vocabulary": {
+    "Field": "One named detail, such as an invoice total.",
+    "Schema": "A description of required fields and the types of values they allow.",
+    "Validation": "Checking the result against the rules before using it."
+  },
   "metaDescription": "Turn an LLM into a reliable data extractor: clear instructions, examples, JSON schemas, low temperature and validation, plus injection and truncation failures.",
   "objectives": [
     "Write prompts with a clear role, task, rules, examples and output format.",

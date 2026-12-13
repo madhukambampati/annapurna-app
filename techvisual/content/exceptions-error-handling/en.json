@@ -13,6 +13,11 @@
     "check": "A drawing app cannot save to a full disk. What message would help the artist?",
     "answer": "The disk is full and the drawing is unsaved. This suggests saving elsewhere."
   },
+  "vocabulary": {
+    "Exception": "A signal that an operation could not finish as expected.",
+    "Handler": "Instructions that decide what to do with that signal.",
+    "Cleanup": "Returning a resource when you finish using it, even if something went wrong."
+  },
   "metaDescription": "How exceptions are raised and travel up the call stack, why catch-all handlers hide bugs, how to validate input and return clear errors, and how finally and with stop resource leaks.",
   "objectives": [
     "Explain how an exception travels up the call stack until a handler catches it.",

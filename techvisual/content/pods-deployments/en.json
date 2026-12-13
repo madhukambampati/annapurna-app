@@ -13,6 +13,11 @@
     "check": "A library wants four copies of its search app. Two remain. How many replacements does it need?",
     "answer": "Two. Two existing copies plus two replacements make four."
   },
+  "vocabulary": {
+    "Pod": "One or more containers Kubernetes places together on a machine.",
+    "Replica": "One copy of the application workload.",
+    "Deployment": "A description of the pod version and how many copies should run."
+  },
   "metaDescription": "Start Kubernetes here: what a pod is, why you almost never create one by hand, and how a Deployment and its ReplicaSet keep the right number running.",
   "objectives": [
     "Explain what a pod is and how it relates to a container.",

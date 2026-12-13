@@ -13,6 +13,13 @@
     "check": "A photo app queues a request to shrink an image. Is the smaller image ready yet?",
     "answer": "Possibly, but acceptance only means the request entered the queue."
   },
+  "vocabulary": {
+    "Queue": "A place where messages wait for a program to process them.",
+    "Worker": "A program that takes a message and does the requested job.",
+    "Acknowledgement": "A signal that a message has been handled.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "How message queues decouple services: backlogs and consumer scaling, acknowledgements, at-least-once delivery, idempotent consumers, dead-letter queues and pub/sub.",
   "objectives": [
     "Explain how a queue decouples producers and consumers and absorbs spikes.",

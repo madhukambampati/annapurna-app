@@ -13,6 +13,11 @@
     "check": "A library offers only a search tool. Can that tool renew a book?",
     "answer": "No. Finding books and renewing loans are different actions."
   },
+  "vocabulary": {
+    "Host": "An application that coordinates the assistant and its connections.",
+    "Server": "A program that offers specific data or actions to the host.",
+    "Tool": "An action the assistant can request, subject to the host’s checks."
+  },
   "metaDescription": "Follow an MCP session from initialize and tools/list to an approved tools/call, and see how scoped tokens and approvals contain prompt injection.",
   "objectives": [
     "Name the MCP roles (host, client, server) and primitives (tools, resources, prompts).",

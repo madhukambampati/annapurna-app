@@ -13,6 +13,11 @@
     "check": "A warning names version 2 of a calendar tool. Why record version numbers?",
     "answer": "A tool’s name alone cannot identify apps using the affected version."
   },
+  "vocabulary": {
+    "Dependency": "Code your application relies on, often maintained by another team.",
+    "Package": "A bundle of code distributed for reuse.",
+    "Registry": "A service that hosts and distributes versions of packages."
+  },
   "metaDescription": "Secure dependencies, builds and artifacts: lockfiles, private registries, dependency confusion, SBOMs, Sigstore signing, SLSA provenance and admission policies.",
   "objectives": [
     "Name the main software supply chain attack types.",

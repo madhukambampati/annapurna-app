@@ -9,6 +9,11 @@
     "check": "Two runners share a name. Should their times be matched by name or unique race number?",
     "answer": "The race number, because it identifies just one runner."
   },
+  "vocabulary": {
+    "SQL": "A language for asking a database to read or change data.",
+    "Row": "One record, such as a single customer.",
+    "Foreign key": "A rule linking a value in one table to a key in another, such as a receipt’s customer number."
+  },
   "metaDescription": "Start SQL here: tables, rows and columns, primary and foreign keys, and how INNER and LEFT JOIN combine two tables, with the bugs keys prevent.",
   "objectives": [
     "Describe a relational table as rows and columns, and explain why each table has a primary key.",

@@ -13,6 +13,10 @@
     "check": "Two apps need to exchange live scores. Which helps them communicate?",
     "answer": "A network lets one app send each new score to the other."
   },
+  "vocabulary": {
+    "Volume": "Storage managed separately from a container so files can survive its replacement.",
+    "Port": "A numbered entry point for a program listening for connections."
+  },
   "metaDescription": "Why data inside a container disappears, how named volumes and bind mounts keep it, and how user-defined networks, service-name DNS and published ports connect containers.",
   "objectives": [
     "Explain why files in a container's writable layer are lost when it is removed.",

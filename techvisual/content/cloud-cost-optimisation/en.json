@@ -13,6 +13,11 @@
     "check": "A smaller computer saves $10 a month but makes video calls freeze. Does it meet the goal?",
     "answer": "No. The lower bill comes at the cost of reliable calls."
   },
+  "vocabulary": {
+    "Instance": "A rented computer that runs in a provider’s data centre.",
+    "Utilisation": "The fraction of available capacity you actually use.",
+    "Egress": "Data leaving a network or region, which can incur a fee."
+  },
   "metaDescription": "Cut cloud bills without hurting reliability: cost visibility with tags, rightsizing, autoscaling, savings plans and spot, idle resource clean-up, storage tiers and data transfer.",
   "objectives": [
     "Break down a cloud bill by service, owner and environment using tags.",

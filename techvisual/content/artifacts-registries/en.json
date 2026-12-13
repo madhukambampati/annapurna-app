@@ -13,6 +13,11 @@
     "check": "A museum wants to reuse last year’s exhibit app. What would help besides its name?",
     "answer": "The exact package identifier distinguishes one version from another."
   },
+  "vocabulary": {
+    "Pipeline": "An ordered set of automated tasks that turn code into a tested release.",
+    "Artifact": "A saved result of a build, such as an app package.",
+    "Registry": "A service for storing and finding versions of packages."
+  },
   "metaDescription": "Build once and promote the same artifact through every environment: versioning, immutable tags, image digests, registries, signing, retention policies and pull-through caches.",
   "objectives": [
     "Explain artifacts and why to build once and promote the same artifact.",

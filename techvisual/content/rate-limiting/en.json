@@ -13,6 +13,12 @@
     "check": "A game allows five guesses per player each round. Jo has used all five. Can Ana still use hers?",
     "answer": "Yes. The game counts guesses separately for each player."
   },
+  "vocabulary": {
+    "Request": "One attempt to use a service.",
+    "Rate limit": "A rule for how many attempts are allowed in a period.",
+    "Burst": "A short spike of requests arriving together.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
+  },
   "metaDescription": "How rate limiters protect APIs: token bucket, fixed and sliding windows, 429 Too Many Requests with Retry-After, shared counters in Redis, and client backoff.",
   "objectives": [
     "Explain why APIs rate-limit and what to limit by (key, user, IP, route).",

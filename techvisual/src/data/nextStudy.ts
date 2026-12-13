@@ -26,7 +26,9 @@ export function currentPath(p: Progress, key?: string) {
   const index = plan.steps.indexOf(active);
   const url = `/career-paths/${path.id}`;
   const checkUrl = active.done ? url : `${url}#milestone-${active.id}`;
-  const next = active.done ? undefined : nextResource(active.resources, p);
+  // On a lesson or lab, move forward within this step. On the roadmap, resume the first unfinished item.
+  const start = key ? active.resources.findIndex(resource => resource === key) + 1 : 0;
+  const next = active.done ? undefined : nextResource(active.resources.slice(start), p);
   return { path, plan, step: active, index, url, checkUrl, next };
 }
 

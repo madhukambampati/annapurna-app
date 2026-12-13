@@ -13,6 +13,12 @@
     "check": "A game awards ten points for a win. It counts the same win twice. How many extra points appear?",
     "answer": "Ten extra points. The game counted one win twice."
   },
+  "vocabulary": {
+    "Consumer": "A program that reads a stream of records.",
+    "Commit": "Save a position so the next reader knows where to resume.",
+    "Idempotent": "Repeating an operation has the same intended effect as doing it once.",
+    "Partition": "An ordered part of a Kafka topic with its own positions for readers."
+  },
   "metaDescription": "At-most-once, at-least-once and exactly-once delivery in Kafka: producer acks and idempotence, when to commit offsets, transactions, and idempotent consumers for safe side effects.",
   "objectives": [
     "Explain at-most-once, at-least-once and exactly-once semantics.",

@@ -13,6 +13,11 @@
     "check": "A shop stops one of three containers. How many keep running, and what happens to the image?",
     "answer": "Two keep running. Stopping a container leaves the image available for reuse."
   },
+  "vocabulary": {
+    "Dependency": "Something the app needs to run, such as a particular library version.",
+    "Host": "The computer that runs the containers.",
+    "Runtime": "The software that starts and manages a running container."
+  },
   "metaDescription": "See the difference between a Docker image and a container: build, push, pull and run, how layers are shared, and why data disappears when a container is removed.",
   "analogy": {
     "paragraphs": [

@@ -13,6 +13,12 @@
     "check": "A farm wants tables over existing lake files. Which option fits?",
     "answer": "A lakehouse. It tracks which files belong to each table."
   },
+  "vocabulary": {
+    "CSV": "A text file that typically separates fields in a row with commas.",
+    "S3": "An Amazon service that stores files as named objects.",
+    "Query": "A question written in a form the data system can run.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "Compare data lakes, warehouses and lakehouses: object storage, Parquet, partitioning, and open table formats like Iceberg and Delta Lake for ACID tables on cheap storage.",
   "objectives": [
     "Describe data lakes, warehouses and lakehouses.",

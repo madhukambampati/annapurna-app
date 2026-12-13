@@ -13,6 +13,12 @@
     "check": "A parking sign must show a free space as soon as a car leaves. Which approach fits?",
     "answer": "Stream processing. Each departure can update the sign straight away."
   },
+  "vocabulary": {
+    "Event": "A record of something that happened, such as a card payment.",
+    "Batch": "Records collected and processed together.",
+    "Stream": "Records arriving continuously, which can be processed as they arrive.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "Batch processes data in scheduled chunks; streaming processes events continuously. Learn latency and cost trade-offs, event time, windows, watermarks and late events.",
   "objectives": [
     "Compare batch and stream processing on latency, cost and complexity.",

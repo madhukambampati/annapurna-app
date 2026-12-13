@@ -13,6 +13,11 @@
     "check": "A studio has 16 addresses. Two are reserved and 12 are taken. How many cameras can get new addresses?",
     "answer": "Two. Removing two reserved addresses leaves 14 usable ones, and 12 are already taken."
   },
+  "vocabulary": {
+    "IP address": "A number used to identify a network connection.",
+    "Subnet": "A range of addresses grouped into a smaller network.",
+    "Prefix length": "The number after the slash. In IPv4, /26 fixes 26 of 32 bits, leaving 64 addresses before reservations."
+  },
   "metaDescription": "What an IPv4 address and a CIDR prefix such as /24 mean, how many hosts a subnet holds, private ranges, and how a host decides to send directly or through its default gateway.",
   "objectives": [
     "Read an IPv4 address with a CIDR prefix (10.0.1.0/24) and work out its subnet mask and size.",

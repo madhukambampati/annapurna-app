@@ -61,6 +61,8 @@ export interface Activity extends Guide {
   run: string;
   faultLabel: string;
   fixLabel: string;
+  /** A repair that needs a distinct action to test the new rule. */
+  retryLabel?: string;
   positions: number;
   frame: (state: WorkshopState) => SceneFrame;
 }

@@ -13,6 +13,11 @@
     "check": "A library app restarts at a different address. What address can other apps keep using?",
     "answer": "The Service address. It stays the same when the running copy changes."
   },
+  "vocabulary": {
+    "Pod": "A unit of application work that can be replaced and receive a new address.",
+    "Service": "A stable way to reach a set of pods.",
+    "Ingress": "Rules for directing incoming web requests to services by name or path."
+  },
   "metaDescription": "Follow a request from the internet through a load balancer, an Ingress rule and a Service to a pod, and debug 404, 502 and 503 errors.",
   "objectives": [
     "Explain why pods need a Service and how selectors and endpoints work.",

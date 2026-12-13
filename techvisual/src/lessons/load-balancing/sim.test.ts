@@ -93,9 +93,14 @@ describe('break the system', () => {
     expect(s.events.at(-1)).toMatchObject({ type: 'crashed', server: 's2' });
     s = tick(s);
     expect(server(s, 's2').inRotation).toBe(true);
+    expect(s.servers.map((x) => x.sent)).toEqual([10, 10, 10]);
+    expect(s.servers.map((x) => x.served)).toEqual([10, 0, 10]);
+    expect(sum(s.servers.map((x) => x.served))).toBe(s.last.ok);
+    expect(sum(s.servers.map((x) => x.sent - x.served))).toBe(s.last.failed);
     expect(s.last.failed).toBe(10);
     s = run(s, FAIL_THRESHOLD - 1);
     expect(server(s, 's2').inRotation).toBe(false);
+    expect(s.servers.map((x) => x.sent)).toEqual([15, 0, 15]);
     expect(s.events.map((e) => e.type)).toContain('removed');
     expect(s.last).toEqual({ ok: 30, failed: 0 });
     expect(server(s, 's1').served).toBe(15);
@@ -134,6 +139,7 @@ describe('break the system', () => {
     for (const id of ['s1', 's2', 's3']) s = crashServer(s, id);
     s = run(s, 3);
     expect(s.servers.every((x) => !x.inRotation)).toBe(true);
+    expect(s.servers.every((x) => x.sent === 0 && x.served === 0)).toBe(true);
     expect(s.last).toEqual({ ok: 0, failed: 30 });
     expect(s.events.at(-1)!.type).toBe('noServers');
   });

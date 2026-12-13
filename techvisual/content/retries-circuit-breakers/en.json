@@ -13,6 +13,12 @@
     "check": "A game adds five points on every attempt. Is that action idempotent?",
     "answer": "No. Two attempts add ten points, changing the result."
   },
+  "vocabulary": {
+    "Timeout": "How long a caller will wait for a reply.",
+    "Retry": "Trying an operation again after a failure.",
+    "Idempotent": "Repeating an operation leaves the same intended result, so a repeated request need not create another order.",
+    "Idempotency key": "An identifier a service uses to recognise repeated attempts at the same operation."
+  },
   "metaDescription": "Retry a payment API safely: backoff, idempotency keys against double charges, timeouts, and circuit breakers that stop one slow service taking everything down.",
   "objectives": [
     "Decide when a failed call is safe to retry.",

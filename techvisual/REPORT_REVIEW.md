@@ -6,6 +6,23 @@ appendices. The report tested `index-BCtOt_Gq.js` and `index-DYoPncNt.js`.
 Its screenshots and launch recommendation describe those builds. The notes
 below distinguish those observations from work on `techvisual/fresher-roadmaps`.
 
+## FresherPath report follow-up
+
+The later `TechVisual_FresherPath_Report.pdf` was checked against preview
+`b6d94a2b` at `c524367`. Use these cases to retest the follow-up branch.
+
+| Area | Expected result |
+|---|---|
+| Glossary and setup | Each lesson has visible terms before the workshop. Open Selenium at `#setup`, switch the operating system, and check that Python commands and expected output are visible. In-browser practice needs no install. |
+| Accuracy | Compare Python aliases, signed 32-bit bounds, integer cents, Git reset, shell token expansion, first paint and largest paint. The API quiz names the particular response field being checked. |
+| SQL and traffic | Apply the customer number rule, retry receipt 104, see the rejection and continue to Validate. In load balancing, 20 replies and 10 failures account for 30 requests. |
+| N-03, N-04 | Cancel during setup. A late success cannot reverse cancellation. Clearing a fresh browser profile reports no saved model. No large model was downloaded during testing. |
+| N-05 | Create a mock user, then use the same email. Expect 201 followed by 409 and one stored record. |
+| N-10, N-22 | Compare cold mobile visits for the same routes and network settings. Synthetic measurements vary. Keep physical device checks open. |
+| N-23, N-24 | Verify the request and sales dashboards at 375 and 1,280 CSS pixels with labelled meters. Retain the earlier exercise feedback fixes. |
+| Navigation | Spark, Load Balancing and Control Flow keep forward suggestions across completion. An active career path honours the current milestone. Resume can still pick up unfinished foundations. |
+| References and inventory | Check Python wiki, REST Assured and the current TLS 1.3 specification. The sitemap count includes the lab index alongside 42 lab pages. |
+
 ## What changed for a new learner
 
 | Finding | What to check in this revision |

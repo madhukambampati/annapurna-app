@@ -596,3 +596,6 @@ fieldset { min-width: 0; }
 .request-builder__body { width: 100%; box-sizing: border-box; font-family: var(--mono, monospace); font-size: 1rem; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
 .request-builder__response pre { margin: 0.4rem 0; padding: 0.6rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,0.08)); font-size: 0.85rem; }
 .experiment__part { margin-top: 1rem; }
+
+/* Keep the footer below the fold while a route module is loading. */
+.site-main > .loading { min-height: 85svh; }

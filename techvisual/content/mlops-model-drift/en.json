@@ -13,6 +13,11 @@
     "check": "After a new road opens, how could you check a travel time model?",
     "answer": "Compare new estimates with actual journeys. Older results describe the previous roads."
   },
+  "vocabulary": {
+    "Model": "A set of learned rules or numbers used to make predictions.",
+    "Drift": "A change in the data or its relationship to the outcome over time.",
+    "Retraining": "Updating a model using another round of learning from examples."
+  },
   "metaDescription": "Learn MLOps: reproducible training pipelines, experiment tracking, model registries, CI/CD and canary deployment for models, and monitoring for data drift, concept drift and accuracy decay.",
   "objectives": [
     "Version data, code and models so training is reproducible.",

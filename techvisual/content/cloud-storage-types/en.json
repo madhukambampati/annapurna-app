@@ -13,6 +13,11 @@
     "check": "A drawing program expects an attached disk. Which type fits?",
     "answer": "Block storage provides a disk the computer can use."
   },
+  "vocabulary": {
+    "Object": "A file-like item saved under a unique name in a storage service.",
+    "Block storage": "Storage that looks like a disk to the computer using it.",
+    "File share": "A folder that several computers can access over a network."
+  },
   "metaDescription": "Choose the right cloud storage: object storage for files at scale, block volumes for databases and disks, shared file systems for common folders, plus classes and lifecycle rules.",
   "objectives": [
     "Describe object, block and file storage and how applications access each.",

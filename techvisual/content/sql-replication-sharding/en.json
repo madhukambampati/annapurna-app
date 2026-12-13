@@ -13,6 +13,12 @@
     "check": "Two ticket offices each have a copy of the entire timetable. Which method is this?",
     "answer": "Replication. Both offices hold the same information, so either can answer a timetable question."
   },
+  "vocabulary": {
+    "Replica": "A separate copy of data.",
+    "Shard": "A store holding only one part of a larger dataset.",
+    "Lag": "The delay before a change is visible on another copy.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "How a primary streams changes to read replicas, why async replicas lag and can lose writes on failover, and how a shard key spreads or concentrates data.",
   "objectives": [
     "Explain how a primary streams its write-ahead log to replicas, and the difference between asynchronous and synchronous replication.",

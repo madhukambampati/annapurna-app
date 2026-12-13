@@ -13,6 +13,11 @@
     "check": "One updated copy of a bus app shows wrong fares. What would a rollback do?",
     "answer": "It would restore the previous version with the correct fare calculation."
   },
+  "vocabulary": {
+    "Replica": "One running copy of the application.",
+    "Rollout": "The process of replacing the current version with a new one.",
+    "Rollback": "Returning to a previous version if the change fails."
+  },
   "metaDescription": "Watch a Kubernetes Deployment replace pods wave by wave, tune maxSurge and maxUnavailable, and roll back a bad release before users notice.",
   "objectives": [
     "Explain how a Deployment uses two ReplicaSets to roll out a new version.",

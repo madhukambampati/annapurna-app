@@ -4,6 +4,14 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-13 QA Automation path retest
+
+- Read or listen to key terms before the first workshop on all 117 lessons. In 18 tool lessons, open **Try it here or set up locally** to pick a browser activity or follow the optional setup checklist. Use the Windows or macOS/Linux commands in the Python guides.
+- See how two names can refer to the same Python value, how a discount works in whole cents, how Git reset moves a branch, and why a page can display text while an image is loading. Updated the shell examples, references, API quiz and request counts.
+- Apply the foreign key rule and retry receipt 104 in the SQL workshop. The mock users API now returns a conflict for duplicate email addresses, including updates that would conflict with another user.
+- Continue forward after each quiz. Roadmap and topic resume still find unfinished work. Manual QA comes before automation and test design leads to the defect lifecycle.
+- The request and sales dashboards fit narrow screens. Learning Help checks which model files actually exist and handles cancellation while a download is finishing. Navigation uses a compact lab list and loads the requested lesson text and simulation in parallel.
+
 ### 2026-12-13 Beginner introductions
 
 - Open any of the 117 lessons to read the meaning, purpose and a familiar example. Try a second question and reveal the reasoning without affecting your score.

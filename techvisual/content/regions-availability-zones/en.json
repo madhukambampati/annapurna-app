@@ -13,6 +13,11 @@
     "check": "A shop runs four copies of its app in one zone. What if that zone goes offline?",
     "answer": "All four become unreachable because they share that zone."
   },
+  "vocabulary": {
+    "Data centre": "A facility that houses computers, power supplies and networking equipment.",
+    "Region": "A geographic area where a provider offers services.",
+    "Zone": "A location within a region designed to keep some failures separate from other zones."
+  },
   "metaDescription": "Place servers across cloud availability zones and regions, fail an instance, a zone or a region, and find the hidden single points of failure.",
   "objectives": [
     "Explain what regions and availability zones are and what failures each protects against.",

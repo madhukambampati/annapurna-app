@@ -13,6 +13,11 @@
     "check": "A program has studied 100 handwritten numbers. Which numbers would best test what it learned?",
     "answer": "Numbers written by new people. They show whether the program can handle unfamiliar handwriting."
   },
+  "vocabulary": {
+    "Training": "Adjusting a model using examples.",
+    "Test set": "Examples kept separate to check how well it handles unfamiliar cases.",
+    "Overfitting": "Learning details peculiar to the training examples that do not help with new ones."
+  },
   "metaDescription": "Learn supervised machine learning basics: features and labels, training, validation and test splits, underfitting and overfitting, data leakage, and how to measure a model honestly.",
   "objectives": [
     "Explain supervised learning with features and labels.",

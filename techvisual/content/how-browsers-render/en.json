@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-13"
   },
   "title": "How a browser renders a page",
   "introduction": {
@@ -12,6 +12,11 @@
     "example": "A heading fits on one line on a laptop. On a phone it wraps onto two lines, moving the article lower.",
     "check": "A button turns green without moving or changing size. What work remains?",
     "answer": "The browser draws the new colour using the same layout."
+  },
+  "vocabulary": {
+    "HTML": "Text that describes the structure of a web page.",
+    "CSS": "Rules for the size, position and appearance of page elements.",
+    "Paint": "The browser draws visible content. Some parts can appear before others."
   },
   "metaDescription": "Follow a page from download to pixels: HTML to DOM, CSS to CSSOM, render-blocking JavaScript, layout, paint and compositing, and how this drives Core Web Vitals such as LCP.",
   "objectives": [
@@ -23,7 +28,7 @@
   "problem": {
     "paragraphs": [
       "A marketing page shows a white screen for four seconds on phones. The server responds in 200 ms, so the backend team says \"not our problem\".",
-      "They are right: the delay is in the browser, waiting for a large script and a 1.5 MB image before it can draw anything."
+      "A fast server reply is only the first clue. A script near the top of the page can delay the first words. The 1.5 MB banner may appear much later, even while people can already read the heading. Which delay are visitors experiencing?"
     ]
   },
   "analogy": {
@@ -35,9 +40,9 @@
   "explanation": {
     "paragraphs": [
       "HTML describes structure and meaning (headings, paragraphs, buttons, forms). CSS describes appearance and layout. JavaScript adds behaviour by reading and changing the page.",
-      "The browser parses HTML into the DOM (Document Object Model), a tree of elements, and CSS into the CSSOM. A classic <script> pauses HTML parsing while it downloads and runs; defer and module scripts do not.",
+      "The browser reads HTML to build a tree of elements called the DOM and turns CSS into style rules called the CSSOM. A classic external script without async or defer pauses HTML parsing while it loads and runs. An ordinary image can load while the browser continues reading the page.",
       "DOM and CSSOM combine into a render tree. The browser then runs layout (calculating sizes and positions), paint (filling pixels) and composite (combining layers on the GPU). Changing width or top triggers layout again; changing transform or opacity usually only needs compositing.",
-      "Google's Core Web Vitals measure user experience: LCP (Largest Contentful Paint, aim for 2.5 s or less), INP (Interaction to Next Paint, 200 ms or less) and CLS (Cumulative Layout Shift, 0.1 or less). Measure with Lighthouse, PageSpeed Insights and browser dev tools.",
+      "First Contentful Paint (FCP) marks the first text or image the browser displays. Largest Contentful Paint (LCP) tracks when the largest eligible image or text block in view appears. In this example the heading appears first, followed by a larger banner. Google’s Core Web Vitals targets are LCP within 2.5 seconds, Interaction to Next Paint (INP) within 200 ms and Cumulative Layout Shift (CLS) of 0.1 or less. Check these at the 75th percentile of real visits.",
       "Common fixes: defer non-critical JavaScript, size and compress images (modern formats such as WebP or AVIF, responsive srcset), set width and height to avoid layout shift, and avoid reading and writing layout properties in alternation in loops.",
       "A checkout can look finished and still fail for someone who uses a keyboard. Start with semantic HTML. Use a heading for the task, a form for the purchase, a label whose for value matches the input ID, and a submit button. A plain div supplies none of the button’s built-in keyboard behaviour.",
       "For responsive CSS, shrink the available space. Flexbox with wrapping can move the button to the next row. Grid can use auto-fit and minmax to create fewer columns when space runs out. Test at a phone width and with larger text.",
@@ -45,7 +50,7 @@
     ]
   },
   "experiment": {
-    "intro": "Choose how the JavaScript loads and how big the main image is, then see when the main content first appears."
+    "intro": "This simulation shows two moments. The heading appears first. The banner is the largest image on this page. Change its size, then change how the script loads. Which times move?"
   },
   "breakIt": {
     "intro": "A script resizes 100 boxes. Reading a size and writing a style in turn forces the browser to recalculate layout every time."
@@ -118,7 +123,7 @@
     },
     {
       "question": "Why can scripts block rendering?",
-      "answer": "A classic script stops HTML parsing until it is downloaded and executed; defer and module scripts avoid this."
+      "answer": "A classic external script without async or defer pauses HTML parsing while it loads and runs. If the heading comes after the script, this can delay the first text. Using defer lets parsing continue."
     },
     {
       "question": "What are the Core Web Vitals?",
@@ -150,7 +155,7 @@
     },
     {
       "id": "rd-defer",
-      "prompt": "What does the defer attribute do?",
+      "prompt": "What does defer do on an external classic script without async?",
       "options": [
         "Runs the script after parsing",
         "Downloads the script only after the page is closed",
@@ -164,17 +169,17 @@
     },
     {
       "id": "rd-lcp",
-      "prompt": "LCP measures...",
+      "prompt": "A heading appears first, followed by a larger banner. Which moment sets LCP in this simulation?",
       "options": [
-        "When the main content appears",
-        "How many links and buttons a page contains",
-        "Server CPU usage",
-        "JavaScript file size"
+        "When the browser draws the larger banner",
+        "When the browser first shows the heading",
+        "When the server starts sending the page",
+        "When the browser finishes reading the HTML"
       ],
       "correct": [
         0
       ],
-      "explanation": "Largest Contentful Paint is when the biggest visible element is drawn."
+      "explanation": "The banner is the largest visible content in this simulation. The earlier heading marks First Contentful Paint (FCP)."
     },
     {
       "id": "rd-cls",
@@ -227,8 +232,8 @@
   ],
   "simplifications": [
     {
-      "simplified": "LCP is a fixed sum of script and image time.",
-      "reality": "Real loading overlaps downloads, and depends on device, network and caching."
+      "simplified": "The simulated heading appears first, then we add the banner loading time to estimate LCP.",
+      "reality": "Browsers can overlap downloads. Caching, device speed and competing requests all affect the timing. Another image or a block of text may be the largest content in view."
     },
     {
       "simplified": "Each forced layout costs the same time.",
@@ -257,10 +262,11 @@
     "exp.script.none": "No script needed for content",
     "exp.image": "Size of the main image",
     "exp.image.unit": "KB hero image",
-    "exp.status.good": "Good: the main content appears within 2.5 seconds.",
-    "exp.status.needs-work": "Needs work: users stare at a blank or half-drawn page.",
-    "exp.status.poor": "Poor: the main content takes over 4 seconds, and many users leave.",
-    "exp.m.lcp": "Largest Contentful Paint (ms)",
+    "exp.status.good": "The banner appears within 2.5 seconds. Compare that time with the earlier heading.",
+    "exp.status.needs-work": "The banner takes more than 2.5 seconds. The heading is already visible while it loads.",
+    "exp.status.poor": "The banner takes over 4 seconds. A late banner can follow a fast first heading.",
+    "exp.m.fcp": "Heading · First Contentful Paint (ms)",
+    "exp.m.lcp": "Banner · Largest Contentful Paint (ms)",
     "break.pattern": "How a script resizes 100 boxes",
     "break.pattern.batched": "Read all sizes, then write all styles",
     "break.pattern.interleaved": "Read a size, write a style, repeat",
@@ -284,12 +290,12 @@
     "why.css": "CSS is render-blocking; keep critical CSS small.",
     "n.css.cssom": "h1 { font-size: 2rem }",
     "p.css.0": "CSS",
-    "step.js": "A <script> without defer stops HTML parsing until it downloads and runs, delaying everything after it.",
+    "step.js": "Here a classic script near the top of the page has neither async nor defer. The browser pauses HTML parsing to load and run it, delaying the heading.",
     "why.js": "Use defer or type=\"module\" so parsing continues.",
     "n.js.paint": "blank: waiting for app.js",
     "p.js.0": "blocked",
-    "step.layout": "DOM and CSSOM combine into a render tree. The browser calculates layout (sizes and positions), paints pixels and composites layers.",
-    "why.layout": "Changing layout properties forces this work again; transforms are cheaper.",
+    "step.layout": "The browser uses the elements and styles to position and draw the heading. In this example the larger banner arrives later, so its appearance sets the Largest Contentful Paint time.",
+    "why.layout": "A smaller banner file can improve its loading time even when the heading already appears quickly.",
     "n.layout.paint": "LCP: hero image drawn",
     "p.layout.0": "render",
     "b.node.box": "Delivery box",

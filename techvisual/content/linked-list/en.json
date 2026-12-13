@@ -13,6 +13,11 @@
     "check": "A tour goes from museum to garden to lake. If the garden closes, what follows the museum?",
     "answer": "The lake. Linking to it directly skips the closed garden."
   },
+  "vocabulary": {
+    "Node": "One item that holds data and a reference to a neighbour.",
+    "Head": "The first node you start from.",
+    "Next": "A reference to the next node in the list."
+  },
   "metaDescription": "See how a linked list stores items as nodes joined by pointers, why inserting at the front is instant, why the order of pointer updates matters, and how a cycle traps a loop forever.",
   "analogy": {
     "paragraphs": [
@@ -321,7 +326,7 @@
     },
     {
       "title": "Python documentation: TimeComplexity (wiki)",
-      "url": "https://wiki.python.org/moin/TimeComplexity"
+      "url": "https://wiki.python.org/python/language/TimeComplexity.html"
     }
   ]
 }

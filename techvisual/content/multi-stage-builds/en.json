@@ -13,6 +13,11 @@
     "check": "Can a game omit the sound player it needs during play?",
     "answer": "No. The game still needs it to play sounds."
   },
+  "vocabulary": {
+    "Build stage": "A step with its own starting image and tools for making the app.",
+    "Runtime image": "The package that contains what the finished app needs to run.",
+    "Pull": "Download an image from a storage service."
+  },
   "metaDescription": "Use multi-stage Docker builds to ship only build output: pick slim or distroless bases, add a .dockerignore, cache dependency layers, and cut pull time and CVEs.",
   "objectives": [
     "Write a multi-stage Dockerfile that separates build and runtime.",

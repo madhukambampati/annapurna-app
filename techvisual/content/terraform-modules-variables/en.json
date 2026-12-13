@@ -13,6 +13,11 @@
     "check": "Two clubs need identical websites except for their names. What could be a variable?",
     "answer": "The site name changes while the setup stays the same."
   },
+  "vocabulary": {
+    "Module": "A reusable group of infrastructure definitions.",
+    "Variable": "A named input that can differ each time the module is used.",
+    "Output": "A result the module makes available to its caller."
+  },
   "metaDescription": "Reuse Terraform with modules: input variables with types and validation, outputs, locals, per-environment tfvars files, and pinned module versions that avoid surprise plans.",
   "objectives": [
     "Write a Terraform module with typed, validated variables and outputs.",

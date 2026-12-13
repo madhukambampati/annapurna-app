@@ -13,6 +13,11 @@
     "check": "Asha calls before Ravi. A help desk puts both calls in a queue. Who gets help first?",
     "answer": "Asha. Her call entered the queue first."
   },
+  "vocabulary": {
+    "Queue": "An arrangement where the earliest item added comes out first.",
+    "Stack": "An arrangement where the newest item added comes out first.",
+    "Underflow": "Trying to remove an item when nothing is there."
+  },
   "metaDescription": "See stacks and queues side by side: last in, first out versus first in, first out, the call stack behind every function call, and how missing a base case causes a stack overflow.",
   "analogy": {
     "paragraphs": [

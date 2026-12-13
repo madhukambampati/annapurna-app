@@ -13,6 +13,10 @@
     "check": "A colleague can open a shared calendar. Which check decides whether they can add an event?",
     "answer": "Authorisation. Adding an event requires permission to edit the calendar."
   },
+  "vocabulary": {
+    "Authentication": "Checking who is making a request.",
+    "Authorization": "Checking whether that person may perform this action on this particular item."
+  },
   "metaDescription": "Authentication proves identity; authorisation decides access. Learn MFA and passkeys, sessions and tokens, RBAC and ABAC, and how to prevent broken object-level authorisation.",
   "objectives": [
     "Distinguish authentication from authorisation.",

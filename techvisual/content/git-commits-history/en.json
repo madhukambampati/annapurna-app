@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Git commits and history",
   "introduction": {
@@ -12,6 +12,11 @@
     "example": "A café saves a menu twice. Tea costs £2 in the first commit and £3 in the second.",
     "check": "A poster says Friday in one commit and Saturday in the next. Which has the original date?",
     "answer": "The first commit. Saving the Saturday version kept the earlier version in the history."
+  },
+  "vocabulary": {
+    "Repository": "The project files and their saved history.",
+    "Staging area": "The changes you have selected for the next saved snapshot.",
+    "Commit ID": "A label Git calculates from a snapshot, its history and other details."
   },
   "metaDescription": "Start Git here: the working directory, the staging area and commits, how each commit points to its parent, and why rewriting shared history hurts.",
   "objectives": [
@@ -37,7 +42,7 @@
       "A Git repository has three areas. The working directory is the files you edit. The staging area (also called the index) holds the exact changes that will go into the next commit; git add copies a file's current state there. The repository, stored in the hidden .git directory, holds every commit. git status shows which files are modified, which are staged, and which Git is not tracking yet.",
       "git commit -m \"message\" turns whatever is staged into a commit: a snapshot of all tracked files, the author, a timestamp, the message, and the id of its parent commit. Changes you did not stage stay in your working directory and are not part of the commit. That is how you split unrelated work into separate, focused commits.",
       "Each commit is identified by a hash of its contents, including its parent's id, shown as a short id such as 28e5239. A branch such as main is just a name pointing at one commit, and HEAD points at the branch you are on. git log starts at HEAD and follows parent links back to the first commit, so history is a chain where each link vouches for everything before it.",
-      "Because the id covers the parent, changing any commit (with git commit --amend, rebase or reset) creates new commits with new ids for it and everything after it. That is fine for commits only you have. Once commits are pushed and others have built on them, rewriting them makes your history disagree with everyone else's: a normal push is rejected and a forced push can throw away teammates' work. For shared history, fix mistakes with a new commit, for example git revert."
+      "A commit ID depends on its contents and parent IDs. Editing a message with git commit --amend creates a replacement commit with a different ID. Replaying later commits on a new parent with git rebase changes their IDs too. The command git reset followed by a commit ID moves the current branch to that commit without creating any commits. Changing shared history can make a normal push fail or a forced push discard someone else’s work. Use git revert to record an undo on a shared branch."
     ]
   },
   "experiment": {
@@ -122,7 +127,7 @@
     },
     {
       "question": "What is the difference between git revert and git reset?",
-      "answer": "revert adds a new commit that undoes an earlier one, keeping history intact; reset moves the branch pointer back, removing commits from the branch, which rewrites history and is unsafe on shared branches."
+      "answer": "By default, git revert records an undo as a new commit. On a branch, git reset with a target commit moves the branch to that commit without creating a commit. A reset with a file path instead updates the staging area for that file and leaves the branch in place."
     },
     {
       "question": "Why should you not amend a commit that is already pushed?",
@@ -247,6 +252,10 @@
     {
       "title": "git-revert documentation",
       "url": "https://git-scm.com/docs/git-revert"
+    },
+    {
+      "title": "git-reset documentation",
+      "url": "https://git-scm.com/docs/git-reset"
     }
   ],
   "strings": {

@@ -13,6 +13,12 @@
     "check": "A new reader joins a group handling four lists. How could it help?",
     "answer": "It can take over some lists, leaving the other readers less work."
   },
+  "vocabulary": {
+    "Topic": "A named stream of records.",
+    "Partition": "One ordered part of that stream.",
+    "Consumer group": "Readers sharing the work. Within a standard group each partition has at most one active reader at a time.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
+  },
   "metaDescription": "How Kafka consumer groups share partitions, what triggers rebalances, why slow processing causes rebalance storms, and how poll settings and cooperative rebalancing help.",
   "objectives": [
     "Explain how a consumer group divides partitions among its members.",

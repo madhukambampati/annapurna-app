@@ -291,6 +291,24 @@ about Terraform variables, normal study note and catalogue matching apply.
 The local narrator speaks the introduction only on request and leaves
 the answer for the learner to reveal.
 
+## First load and practice guides
+
+`LessonPage` requests the selected JSON and the matching lazy Vite module
+together and drops stale results on navigation. During prerendering, the
+head lists local fonts and static route dependencies ahead of the inline
+styles. The route still loads one lesson. The lesson and career routes only
+need a slim lab index from `npm run docs:catalogue`. Its tests compare every
+entry to the actual lab definitions, including task IDs and prerequisites.
+
+The glossary uses the same per-lesson JSON in React and the static fallback.
+`#setup` links to a native disclosure in the same lesson. Local guide ticks
+and OS selection have no saved progress or telemetry. Displayed commands
+are plain text. Opening a guide never executes them or starts a download.
+
+The lesson footer and the completion card use the same forward sequence.
+A lesson opened in a followed milestone looks ahead from its position.
+Resume actions on the roadmap or dashboard can still lead to earlier gaps.
+
 ## Guided study
 
 The catalogue stays the source of resource IDs. `src/data/journey.ts` expands

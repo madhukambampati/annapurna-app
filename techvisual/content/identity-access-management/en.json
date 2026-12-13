@@ -13,6 +13,11 @@
     "check": "A photographer needs to upload new pictures. Should they automatically get permission to delete old ones?",
     "answer": "No. Uploading and deleting are separate actions. Granting only the required permission protects existing photos."
   },
+  "vocabulary": {
+    "Identity": "A person or program that can be recognised by the system.",
+    "Policy": "Rules for deciding which actions an identity can perform.",
+    "Resource": "The thing a rule protects, such as a stored file."
+  },
   "metaDescription": "Watch a cloud request get allowed or denied: identity policies, explicit and implicit deny, roles with short-lived credentials, and least privilege.",
   "objectives": [
     "Explain authentication versus authorisation and the parts of a policy: principal, action, resource, effect.",

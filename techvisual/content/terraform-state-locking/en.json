@@ -13,6 +13,10 @@
     "check": "Does locking shared state also lock a separate laptop copy?",
     "answer": "No. A lock protects one record. Everyone must share it."
   },
+  "vocabulary": {
+    "State": "A saved record linking configuration entries to real resources.",
+    "Lock": "A temporary claim that prevents two writers changing that record at the same time."
+  },
   "metaDescription": "See why Terraform keeps state, what remote backends and state locking prevent, and how drift, state rm and committed state files cause incidents.",
   "objectives": [
     "Explain what the Terraform state file records and why plans depend on it.",

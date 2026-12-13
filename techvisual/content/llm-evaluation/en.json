@@ -13,6 +13,12 @@
     "check": "A travel assistant gives the correct departure time for the wrong train. Is the answer accurate?",
     "answer": "No. Both details must match the requested journey."
   },
+  "vocabulary": {
+    "Prompt": "The instructions or question sent to a model.",
+    "Test case": "One example input with criteria for a good result.",
+    "Rubric": "A written guide for judging qualities such as accuracy and relevance.",
+    "Assertion": "A check that compares an observed result with what was expected."
+  },
   "metaDescription": "Build an eval set, grade outputs with code checks and an LLM judge, and learn when a score change is real and when a judge can be trusted.",
   "objectives": [
     "Design an evaluation set that covers normal, edge and adversarial cases.",

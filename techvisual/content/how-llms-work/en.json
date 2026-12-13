@@ -13,6 +13,11 @@
     "check": "A model gives a train time. Does a clear sentence prove the time is right?",
     "answer": "No. Predicting likely words does not check the timetable."
   },
+  "vocabulary": {
+    "LLM": "A large language model, a system trained to predict pieces of text.",
+    "Token": "One piece of text, sometimes only part of a word.",
+    "Prompt": "The input text or instructions given to the model."
+  },
   "metaDescription": "See how a large language model writes: text becomes tokens, the model scores every possible next token, and temperature decides how adventurous the pick is.",
   "analogy": {
     "paragraphs": [

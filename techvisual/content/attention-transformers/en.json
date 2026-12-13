@@ -13,6 +13,10 @@
     "check": "In “she played a note on the piano”, which word makes “note” sound musical?",
     "answer": "“Piano” suggests a musical instrument, so “note” likely means a sound."
   },
+  "vocabulary": {
+    "Token": "One unit of input, often a word or part of a word.",
+    "Attention weight": "How strongly one position draws on another in one part of the model."
+  },
   "metaDescription": "How self-attention works with queries, keys and values, why transformers replaced RNNs, multi-head attention, positional encoding, context windows and the KV cache.",
   "objectives": [
     "Explain self-attention with queries, keys and values.",

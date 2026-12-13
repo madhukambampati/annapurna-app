@@ -13,6 +13,11 @@
     "check": "Nine of ten clocks show the required time zone. How many need changing?",
     "answer": "Just one. The other nine already match the intended setting."
   },
+  "vocabulary": {
+    "SSH": "A secure way to run commands on another computer.",
+    "Playbook": "A file that lists the computers to manage and the tasks to do.",
+    "Idempotent": "Repeating the same task leaves an already correct system unchanged."
+  },
   "metaDescription": "Configure fleets of servers with Ansible: inventories, playbooks, idempotent modules, handlers, roles, check mode and rolling batches, and how it complements Terraform.",
   "objectives": [
     "Explain configuration management and how it complements provisioning tools such as Terraform.",

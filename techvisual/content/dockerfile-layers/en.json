@@ -13,6 +13,11 @@
     "check": "A map app packages maps before icons. Only icons change. Which layer can Docker reuse?",
     "answer": "The maps layer. Its files and earlier steps stayed the same."
   },
+  "vocabulary": {
+    "Dockerfile": "A text recipe for building a packaged application.",
+    "Layer": "A set of changes to the files in the package.",
+    "Build cache": "Saved work Docker may reuse if the instruction and its inputs have not changed."
+  },
   "metaDescription": "Build a Docker image layer by layer, see which layers the cache reuses, and fix slow builds, huge images and secrets left in layers.",
   "objectives": [
     "Read a Dockerfile and explain which instructions create image layers.",

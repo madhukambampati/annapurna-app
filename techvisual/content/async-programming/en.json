@@ -13,6 +13,11 @@
     "check": "Drawing a map pin requires an address. Can the app draw it while awaiting that address?",
     "answer": "No. That step depends on the answer. Only independent tasks can proceed."
   },
+  "vocabulary": {
+    "Async": "A way to let other work run while something is waiting.",
+    "Await": "Pause this task until its result is ready.",
+    "In flight": "Started and still waiting for a result."
+  },
   "metaDescription": "How async and await let one thread overlap many network waits on an event loop, why awaiting calls one by one is slow, and how a blocking call or a missing await breaks everything.",
   "objectives": [
     "Explain how an event loop runs many tasks on one thread by switching at each await.",

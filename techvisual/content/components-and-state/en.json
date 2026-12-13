@@ -13,6 +13,11 @@
     "check": "What must a light switch on a screen remember to show the right symbol?",
     "answer": "It needs to remember whether the light is on or off. That is its state."
   },
+  "vocabulary": {
+    "Component": "One reusable part of a screen, such as the basket total.",
+    "State": "Information the app remembers, such as which items are in the basket.",
+    "Render": "Calculate what the screen should show for the current state."
+  },
   "metaDescription": "Learn how React and similar frameworks build UIs from components, pass data as props, keep it in state, re-render on change and update only the parts of the DOM that differ.",
   "objectives": [
     "Explain components, props and state.",

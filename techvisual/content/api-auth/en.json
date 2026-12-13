@@ -13,6 +13,11 @@
     "check": "A school confirms your identity. Does that alone let you change grades?",
     "answer": "No. The school must also check whether you have permission to edit grades."
   },
+  "vocabulary": {
+    "API": "An agreed way for one program to ask another for data or an action.",
+    "JWT": "A token carrying claims, such as a user ID. A claim must be verified before it is trusted.",
+    "Signature": "A value the receiver checks to confirm who signed a message and that the message has not changed."
+  },
   "metaDescription": "How APIs know who is calling: API keys, OAuth 2.0 with the authorization code flow and PKCE, access and refresh tokens, and how to validate a JWT's signature, expiry, audience and scopes.",
   "objectives": [
     "Choose between API keys, OAuth 2.0 and session cookies for a given kind of client.",

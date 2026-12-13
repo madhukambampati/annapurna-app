@@ -9,6 +9,11 @@
     "check": "Two edits give one concert ticket different prices. Should you keep both?",
     "answer": "No. Confirm the agreed price with the organisers. Git can show edits but cannot decide the price."
   },
+  "vocabulary": {
+    "Branch": "A named line of development.",
+    "Conflict": "A choice Git cannot safely make when combining edits.",
+    "Resolve": "Choose the intended final text and mark the file ready."
+  },
   "metaDescription": "Read conflict markers, resolve a merge conflict so both changes survive, finish or abort the merge, and catch the semantic conflicts Git cannot see.",
   "objectives": [
     "Read conflict markers and say which side came from which branch.",

@@ -13,6 +13,11 @@
     "check": "A shop finds parcels by tracking number. Should it index colours or tracking numbers?",
     "answer": "Tracking numbers. They match the detail used to find each parcel."
   },
+  "vocabulary": {
+    "Query": "A question written in a database language such as SQL.",
+    "Index": "An extra lookup structure that can help locate rows faster.",
+    "Scan": "Reading through data to look for matches."
+  },
   "metaDescription": "Why a query that was fast becomes slow as a table grows, how a B-tree index finds rows, how to read EXPLAIN, and when an index is not used or costs more than it saves.",
   "objectives": [
     "Explain what a sequential scan and an index scan do, and why one gets slower as the table grows and the other barely does.",

@@ -13,6 +13,11 @@ describe('fixed-size integers', () => {
     expect(store('int8', 150)).toEqual({ stored: -106, overflow: true });
     expect(store('int16', 300)).toEqual({ stored: 300, overflow: false });
   });
+  it('fits two billion in a signed 32-bit integer and wraps only above its actual maximum', () => {
+    expect(store('int32', 2_000_000_001).overflow).toBe(false);
+    expect(store('int32', 2_147_483_647).overflow).toBe(false);
+    expect(store('int32', 2_147_483_648)).toEqual({ stored: -2_147_483_648, overflow: true });
+  });
   it('Python ints never overflow', () => {
     expect(store('python', 2 ** 40)).toEqual({ stored: 2 ** 40, overflow: false });
   });
@@ -24,6 +29,10 @@ describe('two names, one object', () => {
   });
   it('a copy keeps a unchanged', () => {
     expect(aliasing('list', 'copy', true)).toMatchObject({ a: '[1, 2]', b: '[1, 2, 3]', surprise: false });
+  });
+  it.each(['assign', 'copy'] as const)('keeps integer identity until rebinding in the CPython %s example', how => {
+    expect(aliasing('number', how, false)).toMatchObject({ a: '5', b: '5', same: true });
+    expect(aliasing('number', how, true)).toMatchObject({ a: '5', b: '6', same: false });
   });
   it('numbers are immutable: b += 1 never changes a', () => {
     expect(aliasing('number', 'assign', true)).toMatchObject({ a: '5', b: '6', surprise: false });

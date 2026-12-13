@@ -124,6 +124,8 @@ function lessonPages(): SitePage[] {
           h.h2(ui['intro.example']) + h.p(c.introduction.example) +
           h.h2(ui['intro.check']) + h.p(c.introduction.check) +
           `<details><summary>${e(ui['intro.reveal'])}</summary>${h.p(c.introduction.answer)}</details>` +
+          h.h2(ui['intro.words']) + '<dl>' + Object.entries(c.vocabulary).map(([name, meaning]) =>
+            '<dt>' + e(name) + '</dt><dd>' + e(meaning) + '</dd>').join('') + '</dl>' +
           h.h2(ui['section.objectives']) + h.ul(c.objectives ?? []) +
           h.h2(ui['section.analogy']) + h.ps(c.analogy.paragraphs) +
           h.h2(ui['section.explanation']) + h.ps(c.explanation.paragraphs) +

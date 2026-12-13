@@ -3,6 +3,12 @@
 Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated 2026-12-13.
 
+## Beginner walkthrough and device checks
+
+- The 18 local walkthroughs cover selected examples. Other snippets can require an existing local project. Independent setup depends on the tool version, operating system and available storage. The in-browser learning route stays free.
+- The glossary covers selected terms in each lesson. Automated checks establish presence, order and accessibility on sampled pages. Independent comprehension across all careers needs observation with first-time learners.
+- Download cancellation is exercised using simulated responses. No large model was downloaded for this retest. Physical phones, assistive hardware, Jenkins and Power BI Desktop require separate validation.
+
 ## Visual interactions
 
 - The homepage illustrates one dynamic course website in a browser simulation. It uses an isometric illustration and SVG overlays. TechVisual itself still serves static files.

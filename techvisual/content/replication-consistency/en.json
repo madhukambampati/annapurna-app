@@ -13,6 +13,12 @@
     "check": "A cinema has one seat left. Should it rely on an old copy to confirm a sale?",
     "answer": "No. Someone may already have bought that seat."
   },
+  "vocabulary": {
+    "Replica": "A separate copy of the data.",
+    "Replication lag": "Time before a change reaches another copy.",
+    "Consistency": "The rules for which updates a reader can expect to see.",
+    "Partition": "A network failure that stops parts of the system from communicating."
+  },
   "metaDescription": "Leader-follower replication, replication lag, quorums (R + W > N), read-your-writes and the CAP and PACELC trade-offs, with a quorum and partition simulator.",
   "objectives": [
     "Explain leader-follower and leaderless replication and replication lag.",

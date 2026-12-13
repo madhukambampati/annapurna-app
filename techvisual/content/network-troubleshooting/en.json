@@ -13,6 +13,11 @@
     "check": "A school website replies that a page is missing. Did the browser reach the site?",
     "answer": "Yes. A reply came back. The page address could be wrong even though the connection worked."
   },
+  "vocabulary": {
+    "DNS": "The service that looks up a network address for a name.",
+    "Ping": "A small test message asking a machine to reply. Some networks block it.",
+    "Port": "A numbered destination for a particular service on a machine."
+  },
   "metaDescription": "A layer-by-layer method for \"it can't connect\": check DNS with dig, the port with nc, TLS and HTTP with curl -v, and the server with ss, and learn why ping misleads and how DNS TTLs delay changes.",
   "objectives": [
     "Work through a connection failure layer by layer: name, route, port, TLS, application.",

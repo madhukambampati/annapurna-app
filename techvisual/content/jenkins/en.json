@@ -13,6 +13,12 @@
     "check": "A spelling app passes every check. Does that mean pupils already have the update?",
     "answer": "No. Checking the update and sending it to pupils are separate steps."
   },
+  "vocabulary": {
+    "Agent": "A worker that runs build steps.",
+    "Executor": "One place on an agent for a running task.",
+    "Artifact": "A file kept from a build.",
+    "Pipeline": "The sequence of tasks that checks and packages a change."
+  },
   "metaDescription": "Run a simulated Jenkins build, see why work queues, stop a failed package and keep its test report for diagnosis.",
   "objectives": [
     "Observe a failed build without a report.",

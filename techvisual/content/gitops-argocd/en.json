@@ -13,6 +13,11 @@
     "check": "Updates require manual approval. Does saving a new plan alone update the app?",
     "answer": "No. Argo CD waits for approval to apply the plan."
   },
+  "vocabulary": {
+    "Cluster": "A group of computers managed as one system.",
+    "Desired state": "How the system should be configured according to the saved files.",
+    "Reconcile": "Compare the running system with that description and correct differences."
+  },
   "metaDescription": "GitOps keeps deployments in Git. Learn how Argo CD pulls and syncs manifests, detects and self-heals drift, promotes by pull request and rolls back by git revert.",
   "objectives": [
     "Explain GitOps principles: declarative config, Git as source of truth, pull-based reconciliation.",

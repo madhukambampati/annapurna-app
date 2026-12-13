@@ -13,6 +13,11 @@
     "check": "A shop changed its return policy yesterday. Which document should the system find for today’s shoppers?",
     "answer": "The updated policy. The old rules could give shoppers the wrong deadline."
   },
+  "vocabulary": {
+    "Retrieval": "Finding passages that could help answer the question.",
+    "Model": "A program trained on examples that can generate text.",
+    "Grounding": "Supporting the answer with evidence from the supplied passages."
+  },
   "metaDescription": "See how retrieval-augmented generation works: chunks are embedded, the closest ones are retrieved and the model answers from them. Then break it with a stale index.",
   "analogy": {
     "paragraphs": [

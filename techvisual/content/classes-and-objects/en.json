@@ -13,6 +13,11 @@
     "check": "A rental app creates three bikes from one Bike class. How many bike objects exist?",
     "answer": "Three. They share one design, yet each has its own details."
   },
+  "vocabulary": {
+    "Class": "A template for making objects with related data and actions.",
+    "Object": "One thing made from a class, with its own data.",
+    "Reference": "A way to find an existing object. Copying a reference still points to the same object."
+  },
   "metaDescription": "Learn classes and objects visually: a class is a blueprint, objects keep their own data, references can share one object, and encapsulation, inheritance and polymorphism keep code safe and flexible.",
   "analogy": {
     "paragraphs": [

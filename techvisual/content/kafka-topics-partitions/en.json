@@ -13,6 +13,11 @@
     "check": "Two partitions in a weather topic both have an offset 4. What else identifies the right forecast?",
     "answer": "The partition number. Each list numbers its own messages."
   },
+  "vocabulary": {
+    "Event": "One recorded change, such as placing an order.",
+    "Topic": "A named collection of events.",
+    "Partition": "One ordered part of a topic that can be stored and read separately."
+  },
   "metaDescription": "How Apache Kafka stores events: topics split into ordered partitions, message keys that choose the partition, offsets, retention for replay, and replication for durability.",
   "objectives": [
     "Explain topics, partitions, records, keys and offsets.",

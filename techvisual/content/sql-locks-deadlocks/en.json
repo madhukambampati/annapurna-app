@@ -13,6 +13,11 @@
     "check": "Three clerks wait for a fourth to finish editing. Is that a deadlock?",
     "answer": "No. The fourth can finish and release the lock. There is no circle."
   },
+  "vocabulary": {
+    "Transaction": "Database operations that succeed or fail as a group.",
+    "Lock": "A temporary restriction that prevents conflicting changes.",
+    "Deadlock": "A cycle in which each transaction needs something another one is holding."
+  },
   "metaDescription": "How row locks make concurrent writers wait, why opposite lock orders deadlock, how PostgreSQL detects and aborts one transaction, and how to prevent and retry.",
   "objectives": [
     "Explain why a transaction that updates a row makes other writers of that row wait until it commits or rolls back.",

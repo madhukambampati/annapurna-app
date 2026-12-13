@@ -6,7 +6,7 @@ import { CAREER_PATHS } from '../data/careers';
 import { PathCard } from '../components/PathCard';
 import { Icon } from '../components/Icons';
 import { TOPICS } from '../data/topics';
-import { LABS } from '../data/labs';
+import { LAB_INDEX } from '../data/labIndex';
 import { findLesson, LESSONS } from '../lessons/registry';
 import { useProgress } from '../platform/progress/store';
 import { HOME } from '../data/pages';
@@ -24,7 +24,7 @@ export default function HomeCatalogue() {
         {([
           ['path', CAREER_PATHS.length, 'Career paths', '/career-paths'],
           ['learn', LESSONS.length, 'Visual lessons', '/visual-learning'],
-          ['lab', LABS.length, 'Hands-on labs', '/labs'],
+          ['lab', LAB_INDEX.length, 'Hands-on labs', '/labs'],
           ['grid', TOPICS.length, 'Technologies', '/learn'],
         ] as const).map(([icon, count, label, to]) => <li key={to}><Link to={to}>
           <Icon name={icon}/><span><strong>{count}</strong>{label}</span>

@@ -23,7 +23,7 @@ test('both catalogues feature the same ten workshops', async ({ page }) => {
   await expect(lessons.locator('a[href^="/learn/"]').first()).toHaveAttribute('href', lessonUrl('classes-and-objects'));
 });
 
-for (const [id, { question, terms }] of Object.entries(LESSON_PREVIEWS)) {
+for (const [id, { question }] of Object.entries(LESSON_PREVIEWS)) {
   test(`${id} explains each prediction and keeps it separate from the quiz`, async ({ page }) => {
     await page.goto(lessonUrl(id));
     const prediction = page.locator('#lesson-prediction');
@@ -37,8 +37,14 @@ for (const [id, { question, terms }] of Object.entries(LESSON_PREVIEWS)) {
       await expect(answers.nth(index)).toContainText(option);
     }
     await expect(page.locator('#quiz legend').filter({ hasText: question.question })).toHaveCount(0);
-    await page.getByText('Words used in this lesson', { exact: true }).click();
-    await expect(page.getByText(terms[0]![1], { exact: true })).toBeVisible();
+    const words = page.locator('#lesson-words');
+    const toggle = words.locator('summary');
+    await expect(toggle).toHaveText('Words used in this lesson');
+    await expect(words.locator('dd').first()).toBeVisible();
+    await toggle.click();
+    await expect(words.locator('dd').first()).toBeHidden();
+    await toggle.press('Enter');
+    await expect(words.locator('dd').first()).toBeVisible();
   });
 }
 
@@ -130,7 +136,13 @@ for (const [id, activity] of Object.entries(ACTIVITIES)) {
     await next('Fix');
     await work.getByRole('button', { name: activity.fixLabel, exact: true }).click();
     if (activity.layout === 'cluster') await work.getByRole('button', { name: activity.choices[0], exact: true }).click();
-    await run();
+    if (id === 'sql-tables-joins') {
+      await expect(work.getByRole('button', { name: 'Continue to Validate' })).toBeDisabled();
+      await expect(work.getByTestId('workshop-result')).toContainText('Customer number rule on');
+      await work.getByRole('button', { name: 'Retry receipt #104', exact: true }).click();
+      await expect(work.getByTestId('workshop-result')).toContainText('Receipt #104 rejected');
+      await expect(work.getByRole('table', { name: 'Receipts' }).getByRole('row')).toHaveCount(3);
+    } else await run();
     await expect(work.getByTestId('workshop-result')).not.toHaveText(failed);
     await next('Validate');
     await work.getByRole('button', { name: activity.validate.options[activity.validate.correct], exact: true }).click();

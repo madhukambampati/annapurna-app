@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-13"
   },
   "title": "HTTP methods, status codes and headers",
   "introduction": {
@@ -12,6 +12,14 @@
     "example": "A browser asks for a menu using GET. The restaurant replies with status 404, meaning menu not found.",
     "check": "Which part of a weather report reply might identify its format as a picture?",
     "answer": "A header. It can describe the format of the reply."
+  },
+  "vocabulary": {
+    "HTTP": "The rules for sending a web request and receiving its response.",
+    "Method": "The requested action, such as GET to read a record.",
+    "Header": "A named detail sent with a message, such as its content type.",
+    "Idempotent": "Repeating the same request has the same intended effect on the server as doing it once. Replies can still differ.",
+    "Assertion": "A check that compares an observed result with what was expected.",
+    "curl": "A tool for sending a web request from a text command and reading the response."
   },
   "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
   "objectives": [
@@ -57,13 +65,13 @@
     "intro": "The API returns the right status codes now. But some bugs live only in headers, and some appear only in a browser, not in curl or Postman. Add them one by one."
   },
   "config": {
-    "intro": "Requests with curl and the same checks as automated API tests. The API and token are examples.",
+    "intro": "These curl examples show requests and expected replies. The example address is fictional. To try them, use a practice API you control and set TOKEN to a test value in your shell. Keep real credentials private.",
     "examples": [
       {
         "title": "Seeing status and headers with curl",
         "language": "bash",
-        "code": "curl -i https://api.example.com/orders/1042 -H 'Authorization: Bearer $TOKEN'\n# HTTP/2 200\n# content-type: application/json\n# cache-control: private, max-age=60\n# etag: \"a1b2c3\"\n# {\"id\":1042,\"status\":\"paid\",\"total\":49.9}\n\ncurl -i -X POST https://api.example.com/orders -H 'Authorization: Bearer $TOKEN' \\\n  -H 'Content-Type: application/json' -d '{\"items\":[{\"sku\":\"A1\",\"qty\":2}]}'\n# HTTP/2 201\n# location: /orders/1043",
-        "explanation": "-i prints the status line and headers before the body. The POST returns 201 and a Location header with the new order's URL."
+        "code": "curl -i https://api.example.com/orders/1042 -H \"Authorization: Bearer $TOKEN\"\n# HTTP/2 200\n# content-type: application/json\n# cache-control: private, max-age=60\n# etag: \"a1b2c3\"\n# {\"id\":1042,\"status\":\"paid\",\"total\":49.9}\n\ncurl -i -X POST https://api.example.com/orders -H \"Authorization: Bearer $TOKEN\" \\\n  -H 'Content-Type: application/json' -d '{\"items\":[{\"sku\":\"A1\",\"qty\":2}]}'\n# HTTP/2 201\n# location: /orders/1043",
+        "explanation": "In Bash, double quotes let the shell insert the value of TOKEN. Single quotes would send the literal variable name. The -i option shows the response status and headers. Here the POST returns 201 and a Location header for the new order."
       },
       {
         "title": "API tests that assert status, headers and body (Playwright)",

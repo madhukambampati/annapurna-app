@@ -13,6 +13,11 @@
     "check": "A library lent 7 books on Monday and 5 on Tuesday. What total should appear with both days selected?",
     "answer": "12 books. The total includes loans from both selected days."
   },
+  "vocabulary": {
+    "Slicer": "A report control for selecting a filter.",
+    "Measure": "A calculation that updates when you select different rows.",
+    "Dimension": "A table describing categories such as regions or products."
+  },
   "metaDescription": "Build a regional sales calculation. Change a slicer, follow a relationship to the sales table and explain why a disconnected chart shows the wrong amount.",
   "objectives": [
     "Record the disconnected East value.",

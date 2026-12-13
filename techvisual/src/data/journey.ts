@@ -1,7 +1,7 @@
 import { findLesson, type LessonEntry } from '../lessons/registry';
 import { finishedStudy, isLabComplete, lessonRatio, type Progress } from '../platform/progress/model';
 import { guidedRoadmap, roadmapListId } from './guidedRoadmaps';
-import { findLab } from './labs';
+import { findLabEntry } from './labIndex';
 import { orderedTopicLessons } from './sequence';
 import { TOPIC_START } from './topicStart';
 import type { ItemKey } from './types';
@@ -13,7 +13,7 @@ function expand(resources: readonly ItemKey[], seen: Set<ItemKey>): ItemKey[] {
     if (seen.has(key)) return;
     seen.add(key);
     const [kind, id] = key.split(':');
-    const entry = kind === 'lesson' ? findLesson(id!) : kind === 'lab' ? findLab(id) : undefined;
+    const entry = kind === 'lesson' ? findLesson(id!) : kind === 'lab' ? findLabEntry(id) : undefined;
     for (const prior of entry?.prerequisites ?? []) add(`lesson:${prior}`);
     order.push(key);
   }
@@ -37,7 +37,7 @@ export function duration(minutes: number) {
 function estimate(key: ItemKey): number {
   const [kind, id] = key.split(':');
   if (kind === 'lesson') return findLesson(id!)!.minutes;
-  if (kind === 'lab') return findLab(id)!.minutes;
+  if (kind === 'lab') return findLabEntry(id)!.minutes;
   if (kind === 'path') return plan(id!).reduce((sum, step) => sum + step.minutes, 0);
   return kind === 'project' ? 90 : 30;
 }
@@ -56,9 +56,9 @@ function credit(p: Progress, key: ItemKey): number {
   const [kind, id] = key.split(':');
   if (kind === 'lesson') return finishedStudy(p, id!) ? 1 : lessonRatio(p, id!);
   if (kind === 'lab') {
-    const lab = findLab(id)!;
+    const lab = findLabEntry(id)!;
     const tasks = p.labs[lab.id]?.tasks ?? [];
-    return isLabComplete(p, lab.id) ? 1 : lab.tasks.filter(t => tasks.includes(t.id)).length / lab.tasks.length;
+    return isLabComplete(p, lab.id) ? 1 : lab.taskIds.filter(task => tasks.includes(task)).length / lab.taskIds.length;
   }
   if (kind === 'path') return journey(id!, p).percent / 100;
   return 0;

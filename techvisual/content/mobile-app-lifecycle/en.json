@@ -13,6 +13,12 @@
     "check": "A shopping list is saved only on your phone while offline. Can your tablet see the changes yet?",
     "answer": "No. The phone still needs to send the changes once it reconnects."
   },
+  "vocabulary": {
+    "Foreground": "The app is visible and ready for interaction.",
+    "Background": "The app has moved out of focus and may have limited resources.",
+    "State": "Information needed to return to the same screen, such as a draft.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
+  },
   "metaDescription": "Understand the Android and iOS app lifecycle, save and restore state when the OS kills your app, and build offline-first features with local storage, sync queues and safe retries.",
   "objectives": [
     "Describe the main app lifecycle states on Android and iOS.",

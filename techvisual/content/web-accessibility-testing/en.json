@@ -13,6 +13,11 @@
     "check": "A keyboard user can open a menu but cannot reach its links. Is the menu usable for them?",
     "answer": "No. They need to reach and choose a link to visit another page."
   },
+  "vocabulary": {
+    "Screen reader": "Software that presents screen content as speech or braille.",
+    "Accessible name": "The label that identifies a control to assistive software.",
+    "Focus": "The control that will receive the next keyboard action."
+  },
   "metaDescription": "Learn WCAG basics, semantic HTML and the accessibility tree, then test pages with axe, the keyboard, a screen reader and zoom to find the barriers automated tools miss.",
   "objectives": [
     "Explain the four WCAG principles.",

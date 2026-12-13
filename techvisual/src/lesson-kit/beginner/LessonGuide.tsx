@@ -25,7 +25,6 @@ export function LessonGuide({ lessonId, content }: { lessonId: string; content: 
       <h2 id="lesson-guide-heading">Learn by doing</h2>
       <p>{content.problem.paragraphs[0]}</p>
       <p><Link className="btn btn--primary" to="#guided-practice">Start guided workshop</Link></p>
-      {preview && <details className="workshop-terms"><summary>Words used in this lesson</summary><dl>{preview.terms.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl></details>}
       <nav aria-label="Guided lesson sequence">
         <ol className="lesson-guide__steps">
           {STEPS.map(([stage, section, caption]) => (

@@ -13,6 +13,11 @@
     "check": "A writing assistant should only suggest edits. Does it need permission to delete documents?",
     "answer": "No. Suggesting text needs no deletion rights. Removing that permission protects the originals."
   },
+  "vocabulary": {
+    "Guardrail": "A rule the application enforces, such as a maximum refund amount.",
+    "Permission": "An action the signed-in person is allowed to take, even when an assistant acts for them.",
+    "Idempotency key": "An identifier a service uses to recognise repeated attempts at the same operation."
+  },
   "metaDescription": "Defend an AI agent with tools against direct and indirect prompt injection and data leaks using layered guardrails: least privilege, approvals and filters.",
   "objectives": [
     "Describe direct and indirect prompt injection and data leakage in LLM applications.",

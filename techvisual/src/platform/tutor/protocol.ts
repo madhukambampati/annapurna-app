@@ -10,7 +10,7 @@ export type TutorRequest =
   | { type: 'ask'; question: string; context: string; language: TutorLanguage };
 
 export type TutorResponse =
-  | { type: 'ready' | 'removed' | 'cancelled' }
+  | { type: 'ready' | 'removed' | 'absent' | 'cancelled' }
   | { type: 'progress'; percent: number }
   | { type: 'result'; text: string; truncated: boolean }
   | { type: 'error'; operation: 'load' | 'remove' | 'ask' };

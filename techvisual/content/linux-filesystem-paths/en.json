@@ -13,6 +13,12 @@
     "check": "A song is inside Jazz, which is inside Music. From Music, which folder comes next?",
     "answer": "Jazz comes next because it contains the song."
   },
+  "vocabulary": {
+    "Path": "The address of a file or folder.",
+    "Current folder": "Where relative paths start.",
+    "Root": "The top folder in a Linux filesystem, written as /.",
+    "Fixture": "Known starting data or equipment used to make a test repeatable."
+  },
   "metaDescription": "Start Linux here: one directory tree from /, your home directory, the current directory, and how absolute and relative paths are resolved.",
   "objectives": [
     "Describe the Linux filesystem as one tree that starts at / and name what lives in /etc, /home, /var/log and /tmp.",

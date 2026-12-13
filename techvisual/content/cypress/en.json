@@ -13,6 +13,12 @@
     "check": "A vote takes a moment to appear. Should the test vote again or check the result again?",
     "answer": "Check the result again. Another vote could change the count."
   },
+  "vocabulary": {
+    "Query": "A command that reads current state.",
+    "Assertion": "A condition the result should meet.",
+    "Timeout": "The time budget for waiting.",
+    "Fixture": "A known starting file or set of data that makes a test repeatable."
+  },
   "metaDescription": "Compare a single read with a retrying Cypress check. Follow a delayed receipt, diagnose a timeout and keep a purchase from being repeated.",
   "objectives": [
     "Record a successful check with one click.",

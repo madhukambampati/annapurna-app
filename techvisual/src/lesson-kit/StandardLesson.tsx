@@ -13,8 +13,9 @@ import { useI18n } from '../i18n/useI18n';
 import { findLesson, lessonPath } from '../lessons/registry';
 import { finishedStudy, isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
 import { progressStore, useProgress } from '../platform/progress/store';
-import { orderedTopicLessons } from '../data/sequence';
-import { LABS, labPath } from '../data/labs';
+import { afterLesson } from '../data/lessonTarget';
+import { NextPreview } from '../components/NextPreview';
+import { LAB_INDEX } from '../data/labIndex';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
 import { LessonSection } from './LessonSection';
@@ -23,6 +24,8 @@ import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
 import { hasWorkshop } from './beginner/pilots';
 import { LessonGuide } from './beginner/LessonGuide';
+import { exampleSetup } from '../data/exampleSetup';
+import { ExampleGuide, LessonTerms } from './beginner/LessonStart';
 import { LessonIntro } from './beginner/LessonIntro';
 import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
@@ -97,10 +100,10 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
     const id = hash.slice(1);
     if (!id) return;
     const section = document.getElementById(id);
-    const disclosure = section?.querySelector<HTMLDetailsElement>(':scope > details') ?? (section instanceof HTMLDetailsElement ? section : undefined);
+    const disclosure = section instanceof HTMLDetailsElement ? section : section?.querySelector<HTMLDetailsElement>(':scope > details');
     if (disclosure) disclosure.open = true;
     section?.scrollIntoView();
-  }, [hash, lessonId, directWorkshop]);
+  }, [hash, lessonId, directWorkshop, key]);
   const { t } = useI18n();
   const entry = findLesson(lessonId)!;
   const topic = findTopic(entry.topic)!;
@@ -123,9 +126,6 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
   const quizScore = progress.quizzes[`lesson-${lessonId}`];
   const complete = finishedStudy(progress, lessonId);
   const [alreadyComplete] = useState(complete);
-  const sequence = orderedTopicLessons(entry.topic);
-  const next = sequence[sequence.findIndex(l => l.id === lessonId) + 1];
-  const practiceLab = next ? undefined : LABS.find((l) => l.prerequisites.includes(lessonId));
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
   const guided = !pilot && hash === '#guided-practice';
@@ -144,6 +144,8 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         ]}
       >
         <LessonIntro key={lessonId} intro={content.introduction} lessonId={lessonId} />
+        <LessonTerms words={content.vocabulary} />
+        <ExampleGuide lessonId={lessonId} />
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
           <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
@@ -261,6 +263,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
 
       <LessonSection id="config" heading={t('section.config')}>
         <DeepDive label="Show configuration and commands">
+          {exampleSetup[lessonId] && <p><Link to="#setup">{t('setup.back')}</Link></p>}
           <p>{content.config.intro}</p>
           {content.config.examples.map((e, i) => (
             <div key={i} className="config-example">
@@ -343,8 +346,8 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
-        {LABS.filter(lab => lab.guide && lab.prerequisites.includes(lessonId)).map(lab =>
-          <p key={lab.id}>Guided practice · <Link to={labPath(lab.id)}>{lab.title}</Link></p>)}
+        {LAB_INDEX.filter(lab => lab.guided && lab.prerequisites.includes(lessonId)).map(lab =>
+          <p key={lab.id}>Guided practice · <Link to={lab.url}>{lab.title}</Link></p>)}
         <p>{content.assignment.task}</p>
         <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>
         <ol>
@@ -392,37 +395,10 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         </p>
       </LessonSection>
 
-      {!complete && (next ? (
-        <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
-          <h2 id="next-heading">{t('section.next')}</h2>
-          <p>
-            <Link to={lessonPath(next)} className="btn btn--primary">
-              {next.title} →
-            </Link>
-          </p>
-          <p className="muted">{next.summary}</p>
-        </aside>
-      ) : (
-        // The last lesson in the sequence still gets a next step (QA TV-018): practise it, or choose a path.
-        <aside className="next-lesson" aria-labelledby="next-heading" data-testid="next-lesson">
-          <h2 id="next-heading">{t('section.next')}</h2>
-          <p>This is the last lesson in the current sequence.</p>
-          <p>
-            {practiceLab ? (
-              <Link to={labPath(practiceLab.id)} className="btn btn--primary">
-                Practise it: {practiceLab.title} →
-              </Link>
-            ) : (
-              <Link to="/labs" className="btn btn--primary">
-                Practise in a lab →
-              </Link>
-            )}{' '}
-            <Link to="/career-paths" className="btn">
-              Choose a career path
-            </Link>
-          </p>
-        </aside>
-      ))}
+      {/* Direct visitors can preview the next lesson without loading all career roadmaps. */}
+      {!complete && (progress.careerPath || progress.studyTopic
+        ? <Suspense fallback={null}><NextStudy item={itemKey('lesson', lessonId)} /></Suspense>
+        : <NextPreview next={afterLesson(entry, progress)} />)}
       </>}
     </article>
   );

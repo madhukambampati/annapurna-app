@@ -34,8 +34,17 @@ async function handle(request: TutorRequest) {
       send({ type: 'ready' });
     } else if (request.type === 'remove') {
       await engine.exit();
-      await engine.cacheManager.delete(MODEL_URL);
+      const cache = engine.cacheManager;
       engine = undefined;
+      // Wllama's delete resolves even when there was no matching file.
+      const name = await cache.getNameFromURL(MODEL_URL);
+      const isSaved = async () => (await cache.list()).some(file => file.name === name);
+      if (!await isSaved()) {
+        send({ type: 'absent' });
+        return;
+      }
+      await cache.delete(MODEL_URL);
+      if (await isSaved()) throw new Error('Model file still present');
       send({ type: 'removed' });
     } else if (request.type === 'ask') {
       const answer = await engine.createChatCompletion({

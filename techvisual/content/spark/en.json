@@ -13,6 +13,11 @@
     "check": "Three tasks start together and take 3, 4 and 8 seconds. When are all three finished?",
     "answer": "After 8 seconds. Everyone waits for the slowest task."
   },
+  "vocabulary": {
+    "Partition": "One slice of a dataset.",
+    "Skew": "An imbalance in work across tasks.",
+    "Shuffle": "Moving records between workers so matching groups can be processed together."
+  },
   "metaDescription": "Split a small dataset into tasks, measure the slowest partition and follow partial totals through a Spark aggregation.",
   "objectives": [
     "Run a one-slot scan.",

@@ -13,6 +13,10 @@
     "check": "An assistant needs two available books. Its first search finds one. Has it finished?",
     "answer": "No. It needs another book or must explain why it cannot finish."
   },
+  "vocabulary": {
+    "Prompt": "A message that tells a model what you want it to do.",
+    "Tool": "A function the assistant can ask an application to run, such as looking up an order."
+  },
   "metaDescription": "See how an AI agent works: the model plans, calls a tool, reads the result and repeats until the goal is met. Then watch a failing tool and a prompt injection break it.",
   "analogy": {
     "paragraphs": [

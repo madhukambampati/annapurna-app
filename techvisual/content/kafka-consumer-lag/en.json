@@ -13,6 +13,12 @@
     "check": "A parcel tracker is five updates behind. It records three and none arrive. What is its lag?",
     "answer": "Two positions. The tracker has caught up by three."
   },
+  "vocabulary": {
+    "Producer": "A program that writes messages.",
+    "Offset": "A position in one ordered set of messages.",
+    "Lag": "How far the reader’s saved position is behind the end of that set.",
+    "Partition": "An ordered part of a Kafka topic with its own positions for readers."
+  },
   "metaDescription": "Kafka consumer lag measures the gap between a partition’s end offset and a group’s committed offset. Learn how to spot growing delays and alert on them.",
   "objectives": [
     "Define consumer lag from log-end and committed offsets.",

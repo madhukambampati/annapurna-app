@@ -13,6 +13,11 @@
     "check": "A quiet app has three copies and a minimum of two. How many can it remove?",
     "answer": "One. Removing two would leave fewer than the minimum."
   },
+  "vocabulary": {
+    "Pod": "One runnable unit of an application in Kubernetes.",
+    "Replica": "One copy of the workload.",
+    "Autoscaling": "Changing the number of copies automatically as demand changes."
+  },
   "metaDescription": "See how the Kubernetes Horizontal Pod Autoscaler turns CPU utilisation into a replica count, and why spikes, missing requests and flapping defeat it.",
   "objectives": [
     "Explain how the HPA computes the desired number of replicas.",

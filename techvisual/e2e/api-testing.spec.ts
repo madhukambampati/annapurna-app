@@ -57,6 +57,15 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await page.getByTestId('rb-path').fill('/users');
       await page.getByTestId('rb-send').click();
       await expect(out).toHaveAttribute('data-status', '201');
+      await page.getByTestId('rb-send').click();
+      await expect(out).toHaveAttribute('data-status', '409');
+      await expect(out).toContainText('409 Conflict');
+      await expect(page.getByTestId('rb-body-out')).toContainText('Email already in use');
+      await page.getByTestId('rb-method').selectOption('GET');
+      await page.getByTestId('rb-send').click();
+      const users = JSON.parse(await page.getByTestId('rb-body-out').innerText()) as { email: string }[];
+      expect(users.map(u => u.email)).toEqual(['asha@example.com', 'ravi@example.com']);
+      await page.getByTestId('rb-method').selectOption('POST');
       await page.getByTestId('rb-body').fill('{"name": "Ravi"');
       await page.getByTestId('rb-send').click();
       await expect(out).toHaveAttribute('data-status', '400');

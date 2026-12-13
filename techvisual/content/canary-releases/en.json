@@ -13,6 +13,11 @@
     "check": "A school switches everyone to a second, ready website. Which approach is this?",
     "answer": "Blue-green. All students switch together to the other site."
   },
+  "vocabulary": {
+    "Release": "A version of the software made available to users.",
+    "Canary": "A new version tried with a small share of users while the rest stay on the old version.",
+    "Rollback": "Returning users to a previous version after a problem."
+  },
   "metaDescription": "Compare big-bang, blue-green and canary releases on the same bad deploy: how many users see the bug, how fast you roll back and what it costs.",
   "objectives": [
     "Describe big-bang, rolling, blue-green and canary releases and their trade-offs.",

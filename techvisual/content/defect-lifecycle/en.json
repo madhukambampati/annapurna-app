@@ -13,6 +13,11 @@
     "check": "An alarm rang at seven. What information would reveal a defect?",
     "answer": "The requested time. If the alarm was set for eight that morning, it rang early."
   },
+  "vocabulary": {
+    "Defect": "A difference between the agreed behaviour and what the product does.",
+    "Reproduce": "Follow the same steps and observe the problem again.",
+    "Retest": "Repeat the failing case after a fix and check its result."
+  },
   "metaDescription": "How a bug moves from New to Closed, what a bug report needs so developers can reproduce it first time, and how severity differs from priority.",
   "objectives": [
     "Write a bug report that a developer can reproduce without asking questions.",

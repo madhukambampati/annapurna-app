@@ -22,12 +22,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [path_resolution(7) — Linux manual page](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
 - [realpath(1) — Linux manual page](https://man7.org/linux/man-pages/man1/realpath.1.html)
 
-### Git commits and history (reviewed 2026-12-08)
+### Git commits and history (reviewed 2026-12-13)
 
 - [Pro Git: Recording Changes to the Repository](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository)
 - [Pro Git: Viewing the Commit History](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History)
 - [Pro Git: Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
 - [git-revert documentation](https://git-scm.com/docs/git-revert)
+- [git-reset documentation](https://git-scm.com/docs/git-reset)
 
 ### SQL tables, keys and joins (reviewed 2026-12-12)
 
@@ -81,23 +82,23 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 ### Linked lists (reviewed 2026-12-06)
 
 - [Java SE API: LinkedList](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html)
-- [Python documentation: TimeComplexity (wiki)](https://wiki.python.org/moin/TimeComplexity)
+- [Python documentation: TimeComplexity (wiki)](https://wiki.python.org/python/language/TimeComplexity.html)
 
 ### What happens when you open a website? (reviewed 2026-12-06)
 
 - [MDN: How the web works](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works)
 - [Cloudflare Learning Center: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/)
-- [RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/info/rfc9846/)
 - [curl documentation: --write-out](https://curl.se/docs/manpage.html#-w)
 
-### How does API testing work? (reviewed 2026-12-06)
+### How does API testing work? (reviewed 2026-12-13)
 
 - [Playwright docs: API testing](https://playwright.dev/docs/api-testing)
 - [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
-- [REST Assured usage guide](https://github.com/rest-assured/rest-assured/wiki/Usage)
+- [REST Assured usage guide](https://rest-assured.io/docs/usage/)
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
 
-### How does load balancing work? (reviewed 2026-12-06)
+### How does load balancing work? (reviewed 2026-12-13)
 
 - [NGINX documentation: HTTP load balancing](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/)
 - [AWS Elastic Load Balancing: health checks for target groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
@@ -230,7 +231,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [ISTQB Certified Tester Foundation Level syllabus (section 4.2.2, Boundary Value Analysis)](https://www.istqb.org/certifications/certified-tester-foundation-level)
 - [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
 
-### HTTP methods, status codes and headers (reviewed 2026-12-12)
+### HTTP methods, status codes and headers (reviewed 2026-12-13)
 
 - [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods)
 - [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)
@@ -363,12 +364,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [MySQL documentation: Replication](https://dev.mysql.com/doc/refman/8.0/en/replication.html)
 - [Citus documentation: Choosing the distribution column](https://docs.citusdata.com/en/stable/sharding/data_modeling.html)
 
-### Control flow and functions (reviewed 2026-12-08)
+### Control flow and functions (reviewed 2026-12-13)
 
 - [Python tutorial: More control flow tools](https://docs.python.org/3/tutorial/controlflow.html)
 - [MDN: Loops and iteration](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)
 - [MDN: Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions)
-- [Python wiki: Time complexity of built-in operations](https://wiki.python.org/moin/TimeComplexity)
+- [Python wiki: Time complexity of built-in operations](https://wiki.python.org/python/language/TimeComplexity.html)
 
 ### Exceptions and error handling (reviewed 2026-12-08)
 
@@ -407,7 +408,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### TLS and HTTPS (reviewed 2026-12-08)
 
-- [RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/info/rfc9846/)
 - [MDN: Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security)
 - [Let's Encrypt: How it works](https://letsencrypt.org/how-it-works/)
 - [Mozilla: Server side TLS recommended configurations](https://wiki.mozilla.org/Security/Server_Side_TLS)
@@ -672,7 +673,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Agile Alliance: Three amigos](https://agilealliance.org/glossary/three-amigos/)
 - [UK service manual on user stories](https://www.gov.uk/service-manual/agile-delivery/writing-user-stories)
 
-### How a browser renders a page (reviewed 2026-12-12)
+### How a browser renders a page (reviewed 2026-12-13)
 
 - [web.dev: Critical rendering path](https://web.dev/articles/critical-rendering-path)
 - [web.dev: Web Vitals](https://web.dev/articles/vitals)

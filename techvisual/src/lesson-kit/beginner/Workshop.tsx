@@ -33,6 +33,9 @@ function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activi
   const needsSafeInput = activity.layout === 'route' || activity.layout === 'document';
   const showChoices = stage === 'Interact' || stage === 'Practise' || stage === 'Fix';
   const reset = () => setState(INITIAL);
+  const applyFix = () => setState({ ...state, input: needsSafeInput ? 0 : state.input, fault: false, fixed: true, position: 0 });
+  const retry = stage === 'Fix' ? activity.retryLabel : undefined;
+  const prepareRetry = retry && !state.fixed;
 
   return (
     <div data-testid="technology-workspace">
@@ -48,7 +51,9 @@ function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activi
       <div className="workshop-actions">
         {stage === 'See'
           ? <button className="btn btn--primary" type="button" onClick={() => onEvidence('see')}>I’ve looked at the starting setup</button>
-          : <button className="btn btn--primary" type="button" onClick={step}>{activity.run}</button>}
+          : <button className="btn btn--primary" type="button" onClick={prepareRetry ? applyFix : step}>
+              {prepareRetry ? activity.fixLabel : retry ?? activity.run}
+            </button>}
         {stage !== 'See' && <button className="btn" type="button" onClick={reset}>Reset scene</button>}
         {stage === 'Break' && (
           <button className="btn" type="button" onClick={() => {
@@ -56,8 +61,8 @@ function TechnologyWorkspace({ activity, stage, onEvidence }: { activity: Activi
             onEvidence('break');
           }}>{activity.faultLabel}</button>
         )}
-        {stage === 'Fix' && (
-          <button className="btn" type="button" onClick={() => setState({ ...state, input: needsSafeInput ? 0 : state.input, fault: false, fixed: true, position: 0 })}>{activity.fixLabel}</button>
+        {stage === 'Fix' && !retry && (
+          <button className="btn" type="button" onClick={applyFix}>{activity.fixLabel}</button>
         )}
       </div>
     </div>

@@ -13,6 +13,11 @@
     "check": "A rainfall report misses Tuesday. Which record could show whether the reading ever arrived?",
     "answer": "The original weather log shows whether the reading was missing before the report."
   },
+  "vocabulary": {
+    "Source": "Where a value first enters the process, such as a sales receipt.",
+    "Transformation": "A step that changes data, such as converting cents to dollars.",
+    "Lineage": "The path from the original data through those steps to a report."
+  },
   "metaDescription": "Stop bad data reaching dashboards with tests, data contracts and freshness checks, and use table and column lineage to find the cause of a broken metric in minutes.",
   "objectives": [
     "Name the main dimensions of data quality.",

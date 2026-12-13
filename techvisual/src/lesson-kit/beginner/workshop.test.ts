@@ -22,6 +22,19 @@ describe('the ten authored workshops', () => {
     }
   });
 
+  it('tries receipt 104 again only after applying the number rule and retrying', () => {
+    const sql = ACTIVITIES['sql-tables-joins']!;
+    const broken = sql.frame({ input: 1, position: 1, fixed: false, fault: true });
+    const clean = sql.frame({ input: 1, position: 0, fixed: true, fault: false });
+    const retried = sql.frame({ input: 1, position: 1, fixed: true, fault: false });
+    expect(broken.parts.find(p => p.id === 'orders')?.tokens).toContain('#104 · customer 9');
+    expect(clean.result).toBe('Customer number rule on');
+    expect(clean.caption).toContain(sql.retryLabel);
+    expect(retried.result).toBe('Receipt #104 rejected');
+    expect(retried.parts.find(p => p.id === 'orders')?.tokens).toEqual(clean.parts.find(p => p.id === 'orders')?.tokens);
+    expect(retried.parts.find(p => p.id === 'join')?.tokens).toContain('Chen · no receipt');
+  });
+
   it.each(Object.entries(ACTIVITIES))('%s renders different experiment, failure, and recovery evidence', (id, activity) => {
     const end: WorkshopState = { input: 0, position: activity.positions - 1, fault: false, fixed: false };
     const normal = activity.frame(end);

@@ -38,7 +38,7 @@ export const createStore = (): Store => ({ users: [{ id: 42, name: 'Asha', email
 
 const STATUS_TEXT: Record<number, string> = {
   200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found',
-  405: 'Method Not Allowed', 415: 'Unsupported Media Type', 422: 'Unprocessable Entity',
+  405: 'Method Not Allowed', 409: 'Conflict', 415: 'Unsupported Media Type', 422: 'Unprocessable Entity',
 };
 
 function res(status: number, body?: unknown, extra: Record<string, string> = {}): MockResponse {
@@ -77,8 +77,15 @@ function validate(v: Record<string, unknown>, partial: boolean): string | null {
       return `${field} must be a non-empty string`;
     }
   }
-  if (typeof v.email === 'string' && !v.email.includes('@')) return 'email must contain @';
+  if (typeof v.email === 'string' && !/^[^\s@]+@[^\s@]+$/.test(v.email.trim())) return 'email needs a name and domain separated by @';
   return null;
+}
+
+/** This demo treats case variants as the same account. Real services choose their own policy. */
+function emailConflict(store: Store, email: string, currentId?: number) {
+  const key = email.trim().toLowerCase();
+  const taken = store.users.some((u) => u.id !== currentId && u.email.trim().toLowerCase() === key);
+  return taken ? res(409, { error: 'Email already in use. Choose a different email.' }) : null;
 }
 
 export function handle(store: Store, req: MockRequest): { store: Store; response: MockResponse } {
@@ -98,7 +105,10 @@ export function handle(store: Store, req: MockRequest): { store: Store; response
     if (!parsed.ok) return keep(parsed.response);
     const problem = validate(parsed.value, false);
     if (problem) return keep(res(422, { error: problem }));
-    const user: User = { id: store.nextId, name: String(parsed.value.name), email: String(parsed.value.email) };
+    const email = String(parsed.value.email).trim();
+    const conflict = emailConflict(store, email);
+    if (conflict) return keep(conflict);
+    const user: User = { id: store.nextId, name: String(parsed.value.name), email };
     return { store: { users: [...store.users, user], nextId: store.nextId + 1 }, response: res(201, user, { location: `/users/${user.id}` }) };
   }
 
@@ -112,7 +122,10 @@ export function handle(store: Store, req: MockRequest): { store: Store; response
   if (!parsed.ok) return keep(parsed.response);
   const problem = validate(parsed.value, true);
   if (problem) return keep(res(422, { error: problem }));
-  const updated: User = { ...user, ...(parsed.value.name !== undefined ? { name: String(parsed.value.name) } : {}), ...(parsed.value.email !== undefined ? { email: String(parsed.value.email) } : {}) };
+  const email = typeof parsed.value.email === 'string' ? parsed.value.email.trim() : user.email;
+  const conflict = emailConflict(store, email, id);
+  if (conflict) return keep(conflict);
+  const updated: User = { ...user, ...(parsed.value.name !== undefined ? { name: String(parsed.value.name) } : {}), email };
   return { store: { ...store, users: store.users.map((u) => (u.id === id ? updated : u)) }, response: res(200, updated) };
 }
 

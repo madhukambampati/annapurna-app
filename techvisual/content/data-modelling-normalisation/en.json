@@ -13,6 +13,12 @@
     "check": "Three clubs need one student’s current address. Where could the school keep it?",
     "answer": "In one student record. Each club can use the student number to find that address."
   },
+  "vocabulary": {
+    "Table": "A collection of records in rows, with one column for each kind of fact.",
+    "Key": "One or more fields that identify a row.",
+    "Normalisation": "Organising related facts to reduce duplication and avoid conflicting updates.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "Learn entities, keys and relationships, normalise application tables to avoid update anomalies, design star schemas for analytics, and decide when a document database fits better.",
   "objectives": [
     "Identify entities, relationships, primary keys and foreign keys.",

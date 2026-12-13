@@ -13,6 +13,11 @@
     "check": "A timetable pairs each flight number with a gate. For flight 52 at gate 8, which number is the lookup label?",
     "answer": "52. The flight number tells the program where to find the gate."
   },
+  "vocabulary": {
+    "Hash": "A number a fixed rule calculates from a key.",
+    "Bucket": "A place to look for keys with the matching bucket number.",
+    "Collision": "Two different keys ending up in the same bucket."
+  },
   "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
   "analogy": {
     "paragraphs": [

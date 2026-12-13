@@ -13,6 +13,11 @@
     "check": "Music plays while lyrics load. Must both threads run at exactly the same instant?",
     "answer": "No. They can take turns and still progress during the same song."
   },
+  "vocabulary": {
+    "Thread": "A sequence of work a process can run alongside other threads.",
+    "Shared state": "Data that more than one piece of work can read or change.",
+    "Lock": "A rule that gives one thread at a time access to part of the work."
+  },
   "metaDescription": "How threads share memory, why counter += 1 loses updates without a lock, how locks and thread-safe structures fix races, and when threads, processes or async actually speed work up.",
   "objectives": [
     "Explain how threads in one process share memory and why that causes race conditions.",

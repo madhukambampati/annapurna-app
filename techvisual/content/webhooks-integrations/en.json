@@ -13,6 +13,12 @@
     "check": "A booking app cancels a lesson. Which app should send the cancellation to the school calendar?",
     "answer": "The booking app. It knows about the change first and can notify the calendar."
   },
+  "vocabulary": {
+    "CRM": "A system for managing customer records and interactions.",
+    "Polling": "Repeatedly asking another system whether anything has changed.",
+    "Webhook": "A message one application sends to another when an event happens.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once."
+  },
   "metaDescription": "Integrate with customer systems using polling or webhooks, verify HMAC signatures, acknowledge fast and process asynchronously, make handlers idempotent, respect rate limits and debug safely.",
   "objectives": [
     "Compare full polling, incremental polling and webhooks.",

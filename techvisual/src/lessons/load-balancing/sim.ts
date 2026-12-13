@@ -120,6 +120,8 @@ export interface BreakServer {
   inRotation: boolean;
   failStreak: number;
   passStreak: number;
+  /** Requests sent to this server last second, including failed attempts. */
+  sent: number;
   /** Requests this server answered in the last second. */
   served: number;
 }
@@ -148,7 +150,7 @@ export function createBreakState(serverIds: string[] = ['s1', 's2', 's3'], healt
   return {
     second: 0,
     healthChecks,
-    servers: serverIds.map((id) => ({ id, up: true, inRotation: true, failStreak: 0, passStreak: 0, served: 0 })),
+    servers: serverIds.map((id) => ({ id, up: true, inRotation: true, failStreak: 0, passStreak: 0, sent: 0, served: 0 })),
     rrPointer: 0,
     last: { ok: 0, failed: 0 },
     totals: { ok: 0, failed: 0 },
@@ -196,7 +198,7 @@ export function tick(state: BreakState): BreakState {
   const second = state.second + 1;
   const events: BreakEvent[] = [];
 
-  let servers = state.servers.map((s) => ({ ...s, served: 0 }));
+  let servers = state.servers.map((s) => ({ ...s, sent: 0, served: 0 }));
   if (state.healthChecks) {
     servers = servers.map((s) => {
       if (s.up) {
@@ -236,6 +238,7 @@ export function tick(state: BreakState): BreakState {
       const idx = rotation[pointer % rotation.length]!;
       pointer++;
       const s = servers[idx]!;
+      s.sent++;
       if (s.up) {
         ok++;
         s.served++;

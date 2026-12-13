@@ -2,7 +2,7 @@ import { loadPage, NO_FAULTS } from '../../lessons/open-a-website/sim';
 import { createStore, handle, VALID_TOKEN } from '../../lessons/api-testing/mockApi';
 import { createLifecycle, crash, run, start, writeFile } from '../../lessons/docker-image-vs-container/sim';
 import { createCluster, failNode, FAST_EVICTION_SECONDS, GRACE_SECONDS, readyPods, tick } from '../../lessons/kubernetes-node-failure/sim';
-import { applyChange, integrity, join } from '../../lessons/sql-tables-joins/sim';
+import { applyChange, CUSTOMERS, integrity, join, ORDERS } from '../../lessons/sql-tables-joins/sim';
 import { pipeline } from '../../lessons/ci-pipelines/sim';
 import { answer, createRagState, indexedChunks, LEAVE_QUESTION, rank, reindex, updatePolicy } from '../../lessons/rag/sim';
 import { benchmark, DEFAULT_SERVING } from '../../sims/inference/serving';
@@ -121,23 +121,36 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
     understand: 'A table is a set of rows. A key identifies a row. A join combines rows when their selected columns match.',
     practise: 'Turn on Keep customers without orders. Confirm that Chen appears with no receipt number.',
     break: 'Add a receipt for customer 9 when there is no customer 9. Look at the order list and matched results.',
-    fix: 'Remove the unmatched receipt, turn on the number rule and retry the invalid receipt. The rule should block it.',
+    fix: 'Select Apply the customer number rule. The simulation removes the unmatched receipt before enabling the rule. Retry receipt #104 and check whether the database accepts it.',
     validate: check('What should a left join show for a customer who has never ordered?', ['A made-up receipt', 'No customer row', 'Their customer row with no receipt values'], 2, 'A left join keeps each row from the customer table even when no receipt matches.', ["There is no receipt to supply a value. What should the empty side contain?", "The customer table is on the left. Its row is retained.", ""]),
     terms: [['Table', 'Rows of records with named columns.'], ['Key', 'A value that identifies a record.'], ['Join', 'A way to put related records together.']],
-    choices: ['Only customers with orders', 'Keep customers without orders'], run: 'Match rows', faultLabel: 'Add unmatched receipt', fixLabel: 'Apply the customer number rule', positions: 2,
+    choices: ['Only customers with orders', 'Keep customers without orders'], run: 'Match rows', faultLabel: 'Add unmatched receipt', fixLabel: 'Apply the customer number rule', retryLabel: 'Retry receipt #104', positions: 2,
     frame: ({ input, position, fault, fixed }) => {
-      const data = applyChange('orphan', !fault);
+      const ran = position > 0;
+      const data = fault || (fixed && ran)
+        ? applyChange('orphan', fixed)
+        : { customers: CUSTOMERS, orders: ORDERS, rejected: false };
       const rows = join(input ? 'left' : 'inner', false, data.customers, data.orders);
       const checkData = integrity(data.customers, data.orders);
-      const ran = position > 0;
+      let result = ran ? `${rows.length} result rows` : 'Ready to match';
+      let caption = 'The match compares customer numbers. A receipt is never matched by name.';
+      if (data.rejected) {
+        result = 'Receipt #104 rejected';
+        caption = `Customer 9 is missing. The rule blocked the new receipt. The table still has ${data.orders.length} receipts and ${checkData.orphans} unmatched receipts.`;
+      } else if (checkData.orphans) {
+        result = `${checkData.orphans} unmatched receipt`;
+        caption = 'Receipt #104 points to customer 9. It appears in Receipts and has no match in the customer list.';
+      } else if (fixed) {
+        result = 'Customer number rule on';
+        caption = 'The original receipts are back. Retry receipt #104 to test the rule with customer 9.';
+      }
       return {
         parts: [
           part('customers', 'table', 'Customers', 'Customer number · name', undefined, data.customers.map((r) => `${r.id} · ${r.name}`)),
           part('orders', 'table', 'Receipts', 'Receipt number · customer number', fault ? 'bad' : undefined, data.orders.map((r) => `#${r.id} · customer ${r.customerId}`)),
           part('join', 'table', 'Matched results', ran ? `${rows.length} rows` : 'Run the match to see the results', ran ? 'good' : undefined, ran ? rows.map((r) => `${r.name} · ${r.orderId === null ? 'no receipt' : `#${r.orderId}`}`) : []),
         ],
-        caption: fault ? 'The receipt for customer 9 has no match. It is visible in Receipts and missing from Matched results.' : fixed ? 'The customer number rule blocks a receipt that points at a missing customer.' : 'The match compares customer numbers. A receipt is never matched by name.',
-        result: checkData.orphans ? `${checkData.orphans} unmatched receipt` : ran ? `${rows.length} result rows` : 'Ready to match',
+        result, caption,
       };
     },
   },

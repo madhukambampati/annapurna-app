@@ -52,13 +52,14 @@ export type How = 'assign' | 'copy';
 
 /**
  * a = 5 (or [1, 2]); b = a (or a copy); then change b.
- * Numbers are immutable, so b += 1 makes b refer to a new number. b.append(3)
+ * CPython copy.copy(5) returns the original integer. b += 1 rebinds b without
+ * changing it. For a mutable list, b.append(3)
  * changes the list itself, which a also refers to unless b is a copy.
  */
 export function aliasing(kind: Kind, how: How, change: boolean) {
   const shared = how === 'assign';
   if (kind === 'number') {
-    return { key: change ? 'numberSafe' : 'numberSame', a: '5', b: change ? '6' : '5', same: !change && shared, surprise: false };
+    return { key: change ? 'numberSafe' : 'numberSame', a: '5', b: change ? '6' : '5', same: !change, surprise: false };
   }
   const changed = change ? '[1, 2, 3]' : '[1, 2]';
   return { key: !change ? 'listSame' : shared ? 'listAliased' : 'listCopied', a: shared ? changed : '[1, 2]', b: changed, same: shared, surprise: change && shared };

@@ -13,6 +13,11 @@
     "check": "A tool counts photos in a gallery. Should it have permission to delete them?",
     "answer": "No. Counting only needs permission to see the list of photos."
   },
+  "vocabulary": {
+    "CI": "Continuous integration checks changes as developers combine them.",
+    "Workflow": "Automated steps triggered by an event such as a proposed code change.",
+    "Secret": "A private value such as a password used by a trusted step."
+  },
   "metaDescription": "Secure CI/CD pipelines: keep secrets out of logs, use short-lived OIDC credentials, least-privilege tokens, safe handling of fork pull requests, pinned actions and security gates.",
   "objectives": [
     "Explain why CI/CD pipelines are high-value targets.",

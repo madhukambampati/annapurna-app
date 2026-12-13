@@ -13,6 +13,11 @@
     "check": "A new timetable hides Sunday trains. What could a pipeline check?",
     "answer": "It could search for a known Sunday train and check that it appears."
   },
+  "vocabulary": {
+    "Repository": "A project’s files and the history of changes to them.",
+    "Merge": "Bring changes from one line of development into another.",
+    "CI": "Continuous integration runs checks as developers combine their work."
+  },
   "metaDescription": "Follow a pull request through a CI pipeline: cache, lint, parallel tests and a build artifact. Speed it up, then see what makes CI untrustworthy.",
   "objectives": [
     "Describe the stages of a CI pipeline and what each one proves.",

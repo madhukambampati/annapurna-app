@@ -13,6 +13,11 @@
     "check": "A library gives each book a web address. Which approach fits?",
     "answer": "REST gives each book an address a program can request."
   },
+  "vocabulary": {
+    "API": "An agreement about how one program can request something from another.",
+    "Client": "The program asking for data or an action.",
+    "Server": "The program that processes that request and sends a response."
+  },
   "metaDescription": "How REST, GraphQL and gRPC differ in round trips, payloads, contracts and caching, why GraphQL resolvers cause N+1 queries, and where gRPC fits between services.",
   "objectives": [
     "Describe how REST, GraphQL and gRPC model and transport an API call.",

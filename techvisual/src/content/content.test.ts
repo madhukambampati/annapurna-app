@@ -14,6 +14,7 @@ const lesson = (over: Partial<LessonContent> = {}): LessonContent => ({
     purpose: 'It keeps requests in order.', example: 'The first person in line gets the first ticket.',
     check: 'Mia joins before Ben. Who goes first?', answer: 'Mia, because she arrived first.',
   },
+  vocabulary: { Queue: 'A line of people.', Front: 'The point where the next person is served.' },
   metaDescription: 'D',
   analogy: { paragraphs: ['a'] },
   explanation: { paragraphs: ['e'] },
@@ -44,6 +45,14 @@ describe('validateLessonContent', () => {
       'missing introduction.meaning', 'introduction.purpose exceeds 175 characters',
       'introduction.check needs a question', 'introduction.answer repeats an earlier field',
     ]));
+  });
+
+  it('requires readable definitions ahead of the workshop', () => {
+    const invalid: Record<string, string>[] = [{}, { API: 'A way for two programs to communicate.', HTTP: '' }];
+    for (const vocabulary of invalid) {
+      const sample = lesson({ _meta: { language: 'en', status: 'draft', lastReviewed: '2026-12-13' }, vocabulary });
+      expect(validateLessonContent(sample).join(' ')).toMatch(/vocabulary/);
+    }
   });
 
   it('accepts complete content', () => {

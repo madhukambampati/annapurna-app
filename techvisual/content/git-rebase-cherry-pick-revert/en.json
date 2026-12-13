@@ -9,6 +9,11 @@
     "check": "A teammate corrected your map. How can you replay private route edits on that version?",
     "answer": "Use rebase. The corrected map becomes your new starting point."
   },
+  "vocabulary": {
+    "Rebase": "Replay a series of changes on a different starting commit.",
+    "Cherry-pick": "Apply a selected commit’s change to the current branch.",
+    "Revert": "Record a new change that undoes an earlier one."
+  },
   "metaDescription": "How git rebase replays commits with new ids, when cherry-pick copies a single commit, how revert safely undoes one, and why force pushes need --force-with-lease.",
   "objectives": [
     "Explain what git rebase does to your commits and how its result differs from a merge.",

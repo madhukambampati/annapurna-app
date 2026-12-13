@@ -13,6 +13,11 @@
     "check": "A site’s plan calls for two computers. One breaks and only one remains. Is that drift?",
     "answer": "Yes. The running setup now differs from the plan."
   },
+  "vocabulary": {
+    "Configuration": "The settings that specify how a system should run.",
+    "Drift": "A difference between the saved plan and the actual system.",
+    "SSH": "A secure way for an authorised user to connect to a remote computer."
+  },
   "metaDescription": "Infrastructure drift happens when real resources stop matching their code. Learn how console changes cause it, how to detect it with scheduled plans, and how to reconcile it.",
   "objectives": [
     "Explain what infrastructure drift is and its common causes.",

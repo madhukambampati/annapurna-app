@@ -13,6 +13,11 @@
     "check": "A photo app loses a copy. Can a replacement start if every remaining computer is full?",
     "answer": "No. Each replacement needs enough free computing power and memory."
   },
+  "vocabulary": {
+    "Cluster": "Computers managed together by Kubernetes.",
+    "Replica": "One copy of a workload.",
+    "Scheduler": "The part of Kubernetes that chooses a suitable machine for a new pod."
+  },
   "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
   "analogy": {
     "paragraphs": [

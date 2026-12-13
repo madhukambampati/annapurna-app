@@ -9,6 +9,11 @@
     "check": "Where does a text editor keep your unsaved changes while you type?",
     "answer": "In memory. It holds work in progress while the editor runs."
   },
+  "vocabulary": {
+    "CPU": "The part of the computer that executes instructions.",
+    "Memory": "Fast temporary space for programs and the data they are using.",
+    "Disk": "Storage that keeps files even after power is switched off."
+  },
   "metaDescription": "A slow or broken Linux server, step by step: load average and top for CPU, free and the OOM killer for memory, df, du and deleted-but-open files for disk.",
   "objectives": [
     "Check CPU, memory and disk in order, and pick the tool that shows each one's cause.",

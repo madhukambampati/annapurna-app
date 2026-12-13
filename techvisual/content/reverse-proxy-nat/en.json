@@ -13,6 +13,11 @@
     "check": "A phone and laptop share a public address. What directs replies to the right device?",
     "answer": "NAT. It tracks outgoing connections so replies return to the device that asked."
   },
+  "vocabulary": {
+    "Proxy": "A program that receives a request and forwards it on someone else’s behalf.",
+    "NAT": "Network address translation rewrites addresses on traffic passing between networks.",
+    "Gateway": "A connection point that forwards traffic between networks."
+  },
   "metaDescription": "How NAT lets many private machines share one public IP, why busy NAT gateways run out of ports, and how a reverse proxy terminates TLS, routes requests and passes on the client's IP safely.",
   "objectives": [
     "Explain how source NAT rewrites private addresses and ports to a public address and maps replies back.",

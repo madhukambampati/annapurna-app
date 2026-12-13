@@ -13,6 +13,11 @@
     "check": "A £10 item’s estimated price jumps from £8 to £14. Did it improve?",
     "answer": "No. The error grew from £2 to £4. The adjustment went too far."
   },
+  "vocabulary": {
+    "Loss": "A number measuring how far predictions are from the target answers.",
+    "Gradient": "How the loss changes when each adjustable number moves a little.",
+    "Learning rate": "The setting that scales the size of each update."
+  },
   "metaDescription": "See how neural networks compute predictions through layers, weights and activations, and how training uses a loss function, backpropagation, gradient descent, learning rates and early stopping.",
   "objectives": [
     "Describe layers, weights, biases and activation functions.",

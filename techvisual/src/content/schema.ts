@@ -66,6 +66,8 @@ export interface LessonContent {
   _meta: ContentMeta;
   title: string;
   introduction: LessonIntroduction;
+  /** Short definitions shown before the workshop, local to this lesson. */
+  vocabulary: Record<string, string>;
   /** <meta name="description">, roughly 120–160 characters. */
   metaDescription: string;
   /** Learning objectives: what the learner can do afterwards. */

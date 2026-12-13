@@ -13,6 +13,11 @@
     "check": "A train assistant stops answering. What could still help a passenger check departures?",
     "answer": "A link to the live departure board provides a reliable alternative."
   },
+  "vocabulary": {
+    "Token": "A piece of input or output text a model processes.",
+    "Latency": "Time spent waiting for a response.",
+    "Throughput": "How much work finishes per unit of time, such as answers per second."
+  },
   "metaDescription": "Run LLM features in production: estimate token costs, route between models, use prompt caching and streaming, set timeouts and fallbacks, version prompts and monitor cost, latency and quality.",
   "objectives": [
     "Estimate the cost of an LLM feature from tokens and traffic.",

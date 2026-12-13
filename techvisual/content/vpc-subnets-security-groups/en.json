@@ -13,6 +13,11 @@
     "check": "Does sharing a subnet guarantee two computers can connect?",
     "answer": "No. A security group may still block the connection."
   },
+  "vocabulary": {
+    "VPC": "A virtual private cloud, a network you configure within a cloud provider.",
+    "Subnet": "A smaller range of addresses inside a network.",
+    "Security group": "A set of rules controlling allowed traffic for the resources it protects."
+  },
   "metaDescription": "How cloud networks are built: VPCs and subnets, route tables, internet and NAT gateways, public versus private placement, and stateful security groups versus network ACLs.",
   "objectives": [
     "Describe an AWS VPC, its address range and how its subnets fit into availability zones.",

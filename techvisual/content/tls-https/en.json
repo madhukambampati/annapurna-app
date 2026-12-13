@@ -13,6 +13,11 @@
     "check": "An unfamiliar shop uses HTTPS. Does that prove it will deliver your order?",
     "answer": "No. HTTPS protects the connection. It cannot promise that the seller is honest."
   },
+  "vocabulary": {
+    "HTTP": "Rules a web browser and server follow to exchange messages.",
+    "TLS": "A protocol that checks identity and protects messages while they travel.",
+    "HTTPS": "HTTP sent over a connection secured by TLS."
+  },
   "metaDescription": "What HTTPS protects, how the TLS handshake proves the server's identity with a certificate and agrees encryption keys, why TLS 1.3 is faster, and why turning off certificate checks is dangerous.",
   "objectives": [
     "Explain what TLS provides: encryption, integrity and proof of the server's identity.",
@@ -239,8 +244,8 @@
   ],
   "references": [
     {
-      "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
-      "url": "https://www.rfc-editor.org/rfc/rfc8446"
+      "title": "RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/info/rfc9846/"
     },
     {
       "title": "MDN: Transport Layer Security",

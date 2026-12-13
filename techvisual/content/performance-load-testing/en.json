@@ -13,6 +13,11 @@
     "check": "A booking system expects 50 people at once. Is a fast test with one person enough?",
     "answer": "No. When 50 people share the system, responses may take longer."
   },
+  "vocabulary": {
+    "Load": "The amount of work arriving at a system.",
+    "Latency": "The time between sending a request and getting a response.",
+    "Percentile": "A point in sorted results. The 95th percentile is the time at or below which about 95% of requests finish."
+  },
   "metaDescription": "Plan load, stress, spike and soak tests with tools like k6 and JMeter, read p95 and p99 latency, throughput and error rate, and set pass or fail thresholds in CI.",
   "objectives": [
     "Name the main types of performance test and when to use each.",

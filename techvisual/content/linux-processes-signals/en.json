@@ -9,6 +9,10 @@
     "check": "Should you force a drawing app to quit if it needs time to save?",
     "answer": "No. Request a stop first. A forced stop leaves no time to save."
   },
+  "vocabulary": {
+    "Process": "A running program with its own identification number, called a PID.",
+    "Signal": "A message the operating system sends to a process, for example to ask it to stop."
+  },
   "metaDescription": "What a Linux process is, how to find one with ps and top, what SIGTERM, SIGINT, SIGKILL and SIGSTOP do, what exit codes 137 and 143 mean, and why containers need graceful shutdown.",
   "objectives": [
     "Find a running process and its PID, parent and state with ps, pgrep and top.",

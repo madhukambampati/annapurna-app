@@ -13,6 +13,11 @@
     "check": "Which helps a music app match “calm songs” with “relaxing tunes” by meaning?",
     "answer": "Embeddings. The app can compare their numbers to find related phrases."
   },
+  "vocabulary": {
+    "Token": "One piece of input, such as a word or part of a word.",
+    "Vector": "An ordered list of numbers.",
+    "Embedding": "A vector learned from examples to represent features of an item, such as its meaning."
+  },
   "metaDescription": "See how text becomes tokens (and why some languages cost more), then how embeddings turn meaning into vectors that semantic search compares.",
   "objectives": [
     "Explain what a token is and why token counts drive cost, speed and context limits.",

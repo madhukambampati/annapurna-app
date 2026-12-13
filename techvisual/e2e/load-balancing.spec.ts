@@ -77,8 +77,10 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await expect(row).toHaveAttribute('data-up', 'false');
       await breakNext(page);
       await expect(last).toHaveAttribute('data-failed', '10');
+      await expect(row.locator('.num')).toHaveText('0 of 10 sent');
       await breakNext(page);
       await expect(row).toHaveAttribute('data-in-rotation', 'false');
+      await expect(row.locator('.num')).toHaveText('0 of 0 sent');
       await expect(last).toHaveAttribute('data-failed', '0');
       await expect(page.getByTestId('break-log').locator('[data-type="removed"]')).toHaveCount(1);
       await page.getByTestId('break-restart-s2').click();

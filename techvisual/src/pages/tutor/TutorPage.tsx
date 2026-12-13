@@ -74,7 +74,8 @@ function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean, 
   if (inLesson && /this|lesson|summary|explain|again/i.test(text)) return content.summary.join(' ');
 }
 
-type ModelState = 'disabled' | 'loading' | 'ready' | 'removing';
+type ModelState = 'disabled' | 'loading' | 'cancelling' | 'ready' | 'removing';
+const CANCELLED = 'Model loading was cancelled.';
 
 export default function TutorPage() {
   const [params] = useSearchParams();
@@ -88,6 +89,7 @@ export default function TutorPage() {
   const [useModel, setUseModel] = useState(true);
   const [asking, setAsking] = useState(false);
   const workerRef = useRef<Worker | null>(null);
+  const cancelling = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pending = useRef<Entry | undefined>(undefined);
   const entryCount = useRef(0);
@@ -120,12 +122,18 @@ export default function TutorPage() {
     setModel('disabled');
     setAsking(false);
     pending.current = undefined;
+    cancelling.current = false;
     clearTimeout(timer.current);
     workerRef.current?.terminate();
     workerRef.current = null;
   }
 
   function receive({ data }: MessageEvent<TutorResponse>) {
+    // A ready message can already be in transit when the learner cancels.
+    if (cancelling.current) {
+      if (data.type !== 'progress') fail(CANCELLED);
+      return;
+    }
     if (data.type === 'progress') {
       setStatus(data.percent < 100 ? `Downloading model… ${data.percent}%` : 'Preparing the model…');
       return;
@@ -146,13 +154,15 @@ export default function TutorPage() {
       setModel('ready');
       setStatus('On-device AI is ready.');
     } else if (data.type === 'removed') {
-      fail('The downloaded model was removed.');
+      fail('The saved model files were removed.');
+    } else if (data.type === 'absent') {
+      fail('No saved model files were found in this browser.');
     } else if (data.type === 'cancelled') {
-      fail('Model loading was cancelled.');
+      fail(CANCELLED);
     } else if (data.type === 'error') {
       fail(data.operation === 'load'
         ? 'This device could not load the model. You can still use the study notes.'
-        : data.operation === 'remove' ? 'The browser could not remove the model. You can clear site data in your browser settings.'
+        : data.operation === 'remove' ? 'Could not confirm model removal. Close other TechVisual tabs and try again.'
           : 'The model could not answer. Try again or use the study notes.', data.operation === 'ask');
     }
   }
@@ -160,11 +170,30 @@ export default function TutorPage() {
   function getWorker(): Worker {
     if (!workerRef.current) {
       const worker = new Worker(new URL('../../platform/tutor/tutor.worker.ts', import.meta.url), { type: 'module' });
-      worker.addEventListener('message', receive);
-      worker.addEventListener('error', () => fail('This browser could not start on-device AI. Study notes are still available.'));
+      worker.addEventListener('message', event => {
+        if (workerRef.current === worker) receive(event);
+      });
+      worker.addEventListener('error', () => {
+        if (workerRef.current === worker) fail(cancelling.current ? CANCELLED : 'This browser could not start on-device AI. Study notes are still available.');
+      });
       workerRef.current = worker;
     }
     return workerRef.current;
+  }
+
+  function cancelLoading() {
+    cancelling.current = true;
+    setModel('cancelling');
+    setStatus('Cancelling model loading…');
+    clearTimeout(timer.current);
+    // Let the worker abort its download and release storage first. A busy
+    // runtime may be unable to process messages during model preparation.
+    timer.current = setTimeout(() => fail(CANCELLED), 1500);
+    try {
+      workerRef.current?.postMessage({ type: 'cancel' } satisfies TutorRequest);
+    } catch {
+      fail(CANCELLED);
+    }
   }
 
   function modelAction(type: 'load' | 'remove') {
@@ -289,7 +318,7 @@ export default function TutorPage() {
               <button type="button" className="btn btn--primary" onClick={() => modelAction('load')}>Confirm model download</button>
               <button type="button" className="btn" onClick={() => setConfirm(false)}>Cancel</button>
             </>}
-            {model === 'loading' && <button type="button" className="btn" onClick={() => workerRef.current?.postMessage({ type: 'cancel' } satisfies TutorRequest)}>Cancel loading</button>}
+            {model === 'loading' && <button type="button" className="btn" onClick={cancelLoading}>Cancel loading</button>}
             {(model === 'ready' || (model === 'disabled' && !confirm)) && <button type="button" className="btn" onClick={() => modelAction('remove')} disabled={asking}>Remove downloaded model</button>}
           </div>
         ) : <p className="notice">On-device AI needs a secure, compatible browser with enough memory and local storage.</p>}

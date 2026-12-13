@@ -13,6 +13,12 @@
     "check": "Two library tests search by title. One checks availability and one checks the author. Which steps could they share?",
     "answer": "Both can reuse the steps to enter a title and search."
   },
+  "vocabulary": {
+    "UI": "The user interface, including buttons, text and forms.",
+    "Locator": "A rule for finding a particular control on the page.",
+    "Fixture": "A prepared resource the test receives, such as a fresh browser page.",
+    "Assertion": "A check that the result matches what you expected."
+  },
   "metaDescription": "Choose Playwright locators that survive UI changes, see how auto-waiting replaces sleeps, and keep a growing suite maintainable with page objects.",
   "objectives": [
     "Choose resilient Playwright locators: role, label and test id over CSS paths.",

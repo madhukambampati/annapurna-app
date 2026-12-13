@@ -13,6 +13,20 @@ behaviour lives in code (`src/lessons/<lesson-id>/`). `validateLessonContent`
 English help prompt and static fallback use the same text. Place it under
 the title and before any exercise. It adds no progress requirement.
 
+Alongside the introduction, `vocabulary` is an object containing two to six
+terms with plain English meanings up to 180 characters each. Expand acronyms,
+explain setup assumptions and use the lesson’s own meaning of a term. A
+network partition and a partition in a stream are different concepts. Terms
+are visible immediately before either workshop and in the static fallback.
+Their read-aloud control is separate from the introduction.
+
+For optional first-run guides, add an entry keyed by lesson ID in
+`src/data/exampleSetup.ts`. The first item in `steps` gives a no-install
+browser exercise. A later step can contain a single newline before a
+copyable command. Include the complete local example, the expected result,
+a recovery tip and an official source. Verify commands without personal data
+or paid infrastructure. `#setup` opens this guide directly.
+
 | Field | Purpose | Maximum characters |
 |---|---|---|
 | `question` | Name the idea in a learner's question ending in a question mark | 85 |

@@ -13,6 +13,11 @@
     "check": "A club website lets any visitor change the meeting date. Only organisers should have that power. What is missing?",
     "answer": "A permission check. The site should confirm the visitor is an organiser before saving changes."
   },
+  "vocabulary": {
+    "Input": "Data supplied to a program, such as a form entry.",
+    "Validation": "Checking data against rules before using it.",
+    "Parameter": "A value passed separately from a database command so it is handled as data."
+  },
   "metaDescription": "How SQL injection, XSS, CSRF and SSRF work, with defences: parameterised queries, output encoding, Content Security Policy, SameSite cookies, CSRF tokens and allow-lists.",
   "objectives": [
     "Explain injection, XSS, CSRF and SSRF.",

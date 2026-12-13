@@ -13,6 +13,11 @@
     "check": "A private diary must open again tomorrow. Would a fingerprint alone be enough?",
     "answer": "No. The fingerprint cannot restore the entries. Encryption allows this with the key."
   },
+  "vocabulary": {
+    "Hash": "A fixed-size result calculated from data for one-way comparison.",
+    "Salt": "A unique random value mixed into each password before hashing.",
+    "Encryption key": "Information used to transform data so only someone with the right key can read it."
+  },
   "metaDescription": "Hashing is one-way and encryption is reversible with a key. Learn when to use each, why passwords need slow salted hashes like Argon2id, and how HMAC and keys fit in.",
   "objectives": [
     "Explain the difference between hashing and encryption.",

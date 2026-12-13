@@ -13,6 +13,13 @@
     "check": "A shop saves individual receipts in its reporting tool, then totals them there. Which approach is this?",
     "answer": "ELT. The tool loads the receipts before calculating totals."
   },
+  "vocabulary": {
+    "Extract": "Read records from a source, such as a shop’s order system.",
+    "Transform": "Clean, filter or calculate values from those records.",
+    "Load": "Write records into the destination. Its position in the sequence distinguishes ETL from ELT.",
+    "Idempotent": "Repeating the same operation has the same intended effect as doing it once.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "ETL transforms data before loading; ELT loads raw data and transforms it in the warehouse. Learn the trade-offs, tools like dbt, and how to make loads idempotent.",
   "objectives": [
     "Explain the difference between ETL and ELT.",

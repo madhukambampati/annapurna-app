@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-13"
   },
   "title": "Control flow and functions",
   "introduction": {
@@ -12,6 +12,11 @@
     "example": "A fare function charges children 3 coins and adults 5. A loop runs it for two children and one adult. The total is 11 coins.",
     "check": "A quiz runs a scoring function for each correct answer. Four answers are correct, two wrong. How many runs?",
     "answer": "Four. Only correct answers trigger the function."
+  },
+  "vocabulary": {
+    "Condition": "A question the program answers with true or false.",
+    "Function": "A named set of instructions you can run with different inputs.",
+    "Return": "Send a result back to the code that asked for it."
   },
   "metaDescription": "How if/else, for and while loops decide what a program does next, why nested loops get slow, why some loops never end, and how functions take arguments and return values.",
   "objectives": [
@@ -52,8 +57,8 @@
       {
         "title": "Conditions, loops and a function (Python)",
         "language": "python",
-        "explanation": "The function loops over the cart, skips free items with continue, and uses if / else to apply a discount before returning the total.",
-        "code": "def cart_total(cart: list[dict]) -> float:\n    total = 0.0\n    for item in cart:\n        if item['price'] == 0:\n            continue            # skip free items\n        total += item['price'] * item['qty']\n    if total >= 100:\n        total *= 0.9            # 10% off large orders\n    return round(total, 2)\n\nprint(cart_total([{'price': 60, 'qty': 2}]))  # 108.0"
+        "explanation": "Prices and totals are whole cents. The loop adds 12, skips the free item and adds 54 twice. At 100 cents or more the customer pays 90%. For nonnegative totals, adding 50 before dividing by 100 with // rounds to the nearest cent, with ties rounded up.",
+        "code": "def apply_discount(total):\n    if total >= 100:\n        # Keep 90 percent, rounding half a cent up.\n        return (total * 90 + 50) // 100\n    return total\n\ndef cart_total(cart):\n    total = 0\n    for item in cart:\n        if item['price_cents'] == 0:\n            continue\n        total += item['price_cents'] * item['qty']\n    return apply_discount(total)\n\ndef main():\n    cart = [\n        {'price_cents': 12, 'qty': 1},\n        {'price_cents': 0, 'qty': 1},\n        {'price_cents': 54, 'qty': 2},\n    ]\n    print(cart_total(cart))  # 108 cents\n\nmain()"
       },
       {
         "title": "A while loop that always ends (JavaScript)",
@@ -210,14 +215,14 @@
   "assignment": {
     "task": "Write and test a small pricing function, then make a slow duplicate check fast.",
     "steps": [
-      "Write shipping_fee(total, is_member): free from 100, half price (2.50) for members, otherwise 5.",
-      "Write tests for totals 0, 99.99, 100 and 150, for members and non-members.",
+      "Write shipping_fee(total_cents, is_member) using integer cents. Shipping is free from 10,000 cents, otherwise 250 cents for members and 500 cents for everyone else.",
+      "Test totals of 0, 9,999, 10,000 and 15,000 cents for members and non-members.",
       "Write a while loop that retries a function up to 3 times and stops early on success; test that it stops.",
       "Create two lists of 20,000 random order ids and find the ids in both with a nested loop; time it.",
       "Rewrite it with a set and time it again."
     ],
     "doneWhen": [
-      "Every branch of shipping_fee has a passing test, including the boundary at 100.",
+      "Every branch of shipping_fee has a passing test, including the boundary at 10,000 cents.",
       "The set version is many times faster than the nested loop and gives the same result."
     ]
   },
@@ -252,7 +257,7 @@
     },
     {
       "title": "Python wiki: Time complexity of built-in operations",
-      "url": "https://wiki.python.org/moin/TimeComplexity"
+      "url": "https://wiki.python.org/python/language/TimeComplexity.html"
     }
   ],
   "strings": {
@@ -298,17 +303,17 @@
     "packet.sum": "120",
     "packet.total": "120",
     "packet.108": "108",
-    "step.call": "main() calls cart_total(cart), passing the cart as an argument.",
+    "step.call": "main() calls cart_total(cart). Each item has a price in whole cents and a quantity.",
     "why.call": "A call pauses the caller and runs the function with its own local variables.",
-    "step.loop": "The for loop takes the first item and adds its price to the running total.",
+    "step.loop": "The first item costs 12 cents. The loop adds 12 to the running total.",
     "why.loop": "A for loop runs its body once for each item in the list.",
     "step.branch": "The second item is free, so an if sends the loop straight to the next item with continue.",
     "why.branch": "A condition decides which lines run; continue skips the rest of this turn.",
-    "step.done": "After the last item the loop ends and the total is 120.",
+    "step.done": "The last item costs 54 cents each. Buying two adds 108 cents, bringing the total to 120 cents.",
     "why.done": "A for loop over a list always ends when the items run out.",
-    "step.discount": "cart_total calls apply_discount(120). The condition total >= 100 is true, so it returns 108.",
+    "step.discount": "cart_total calls apply_discount(120). The total reaches the 100-cent threshold, so the customer pays 90% of 120, or 108 cents.",
     "why.discount": "Functions can call other functions; each returns its result to its caller.",
-    "step.return": "cart_total returns 108 to main(), which continues from the line where it made the call.",
+    "step.return": "cart_total returns 108 to main(), which prints the amount in cents.",
     "why.return": "return ends the function and hands the value back.",
     "b.intro": "A cook follows a cupcake recipe that has a repeat, a choice and a separate frosting recipe.",
     "b.node.cook": "Cook",

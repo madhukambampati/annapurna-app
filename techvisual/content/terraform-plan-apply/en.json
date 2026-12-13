@@ -13,6 +13,11 @@
     "check": "A plan shows two new computers. Nobody runs apply. How many has Terraform added?",
     "answer": "None. A preview leaves the existing computers unchanged."
   },
+  "vocabulary": {
+    "Resource": "A managed item such as a virtual network.",
+    "Plan": "A preview of the changes Terraform expects to make.",
+    "Apply": "Ask Terraform to make those changes. Real resources can incur charges."
+  },
   "metaDescription": "See how Terraform compares your code with its state and the real cloud, prints a plan of creates, updates and destroys, and applies it safely.",
   "objectives": [
     "Explain the init, plan and apply workflow and what each step reads and writes.",

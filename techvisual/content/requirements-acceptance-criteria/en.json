@@ -13,6 +13,11 @@
     "check": "A lift must carry up to six people. Does it pass if it refuses six?",
     "answer": "No. The limit includes six passengers."
   },
+  "vocabulary": {
+    "Requirement": "What the product needs to do for someone.",
+    "Acceptance criterion": "An observable condition the product must meet to be accepted.",
+    "Test case": "Specific inputs, actions and the result you expect."
+  },
   "metaDescription": "Write user stories with clear, testable acceptance criteria in given-when-then form, agree examples with the team, and catch misunderstandings before they become defects.",
   "objectives": [
     "Write a user story in the who, what and why format.",

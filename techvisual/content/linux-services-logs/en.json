@@ -13,6 +13,10 @@
     "check": "Email stopped at noon yesterday. Which messages would you read first?",
     "answer": "Mail service logs around noon yesterday. They cover the right task and time."
   },
+  "vocabulary": {
+    "Service": "A program managed in the background, often waiting for requests.",
+    "Log": "A time-ordered record of what the program or system did."
+  },
   "metaDescription": "How systemd starts, restarts and enables services, what Restart= and the start limit do, and how to find the right error fast with journalctl.",
   "objectives": [
     "Start, stop, restart, enable and check a service with systemctl, and read its status.",

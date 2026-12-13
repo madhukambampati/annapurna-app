@@ -88,7 +88,7 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
               <td data-label={text('break.colRotation')}>
                 <span className={`pill pill--${s.inRotation ? 'ok' : 'muted'}`}>{s.inRotation ? text('break.yes') : text('break.no')}</span>
               </td>
-              <td className="num" data-label={text('break.colServed')}>{s.served}</td>
+              <td className="num" data-label={text('break.colServed')}>{text('break.answered', { served: s.served, sent: s.sent })}</td>
               <td className="break-it__action">
                 {s.up ? (
                   <ActionButton

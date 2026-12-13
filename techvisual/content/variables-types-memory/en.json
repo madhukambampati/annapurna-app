@@ -13,6 +13,11 @@
     "check": "A shop tracks 12 pending orders under the name orders. Two more arrive. What changes?",
     "answer": "The value changes from 12 to 14. The program still uses the name orders to find the total."
   },
+  "vocabulary": {
+    "Python": "A language for giving a computer instructions.",
+    "Assignment": "Giving a name a value. In tickets = 2, the name tickets refers to the number 2.",
+    "Type": "The kind of value, such as a number or text, that determines which operations work."
+  },
   "metaDescription": "Start programming here: what a variable really is, why a value has a type, why a number can overflow, and why two names can change the same list.",
   "objectives": [
     "Explain a variable as a name that refers to a value stored in memory.",
@@ -44,7 +49,7 @@
     "intro": "Start with 100 and add a number to it. Store the result in an 8-, 16- or 32-bit signed integer, or in a Python int, and see what is really stored."
   },
   "breakIt": {
-    "intro": "Give a value two names, then change it through the second name. Try a number and a list, with and without making a copy, and watch whether the first name changes too."
+    "intro": "Compare b = a with b = copy.copy(a) after importing Python’s copy module. A shallow copy gives a list its own outer container. For the integer 5, CPython returns the same object. Try changing b in each case."
   },
   "config": {
     "intro": "The same ideas in Python and Java.",
@@ -52,7 +57,7 @@
       {
         "title": "Names, sharing and copies (Python)",
         "language": "python",
-        "code": "age = 42\ncount = age          # both names refer to the same 42\ncount += 1           # count now refers to a new int, 43; age is still 42\n\na = [1, 2]\nb = a                # a second name for the same list\nb.append(3)\nprint(a)             # [1, 2, 3]  -- a changed too\nprint(a is b)        # True: one object\n\nc = list(a)          # a new list with the same items\nc.append(4)\nprint(a, c)          # [1, 2, 3] [1, 2, 3, 4]",
+        "code": "age = 42\ncount = age          # both names refer to the same 42\ncount += 1           # count now refers to 43 and age still refers to 42\n\na = [1, 2]\nb = a                # a second name for the same list\nb.append(3)\nprint(a)             # [1, 2, 3]  -- a changed too\nprint(a is b)        # True: one object\n\nc = list(a)          # a new list with the same items\nc.append(4)\nprint(a, c)          # [1, 2, 3] [1, 2, 3, 4]",
         "explanation": "is checks whether two names refer to the same object; == checks whether two values are equal. list(a), a.copy() and a[:] make a shallow copy: a new list holding the same items."
       },
       {
@@ -103,7 +108,7 @@
   ],
   "workplace": {
     "paragraphs": [
-      "Developers choose types every day: an id that may pass 2 billion needs a 64-bit type, and money needs a decimal type rather than a float. Code reviews often catch shared mutable state before it ships.",
+      "A signed 32-bit integer holds up to 2,147,483,647, so an ID of 2 billion still fits. For larger IDs beyond that limit, a team might choose a 64-bit integer. For money, use whole cents or exact decimal amounts and agree on how to round fractions of a cent.",
       "QA and SDET engineers turn these ideas into test cases: boundary values just below and above a type's limit, inputs of the wrong type, and checks that changing one record does not silently change another."
     ]
   },
@@ -118,15 +123,15 @@
     },
     {
       "question": "What is integer overflow, and how do you prevent it?",
-      "answer": "A result larger than the type can hold wraps around (or is undefined in C). Prevent it by choosing a wide enough type, using checked arithmetic, or using arbitrary-precision integers, and test the boundaries."
+      "answer": "An integer result can fall outside the range of its type. Java int arithmetic wraps around, checked arithmetic can raise an error and signed overflow in C has undefined behaviour. Choose a suitable range and test both limits."
     },
     {
       "question": "What is the difference between mutable and immutable objects?",
-      "answer": "A mutable object (list, dict) can change in place, so every name referring to it sees the change. An immutable object (int, str, tuple) cannot; an operation on it produces a new object."
+      "answer": "A mutable object such as a list can change in place. An immutable object such as a Python integer keeps its value. Adding one to a number and assigning the result changes which value the name refers to. Python can reuse an existing object for that value."
     },
     {
       "question": "What is the difference between a shallow and a deep copy?",
-      "answer": "A shallow copy creates a new outer container holding the same inner objects; a deep copy also copies every nested object, so no part is shared."
+      "answer": "A shallow copy creates an outer container with references to the original items. A deep copy recursively copies nested items where needed. Some objects, including integers, can still be shared."
     }
   ],
   "quiz": [
@@ -156,7 +161,7 @@
       "correct": [
         0
       ],
-      "explanation": "Numbers are immutable: y += 1 makes y refer to a new number and leaves x alone."
+      "explanation": "Python integers are immutable. After y += 1, y refers to 6 and x still refers to 5."
     },
     {
       "id": "vars-byte",
@@ -224,16 +229,16 @@
   ],
   "simplifications": [
     {
-      "simplified": "Every assignment creates a new number object.",
-      "reality": "CPython caches small integers from -5 to 256, so equal small ints are often the same object; this is an implementation detail you should not rely on."
+      "simplified": "The diagram shows one box for each number we use.",
+      "reality": "Assignment binds a name to an object. With count = age, both names refer to the same object. When a calculation produces a different value, Python can reuse an existing integer object or create one."
     },
     {
       "simplified": "Memory is drawn as names on one side and objects on the other.",
-      "reality": "Real programs split memory into a call stack (local variables of each function call) and a heap (objects), and garbage collection frees objects no name refers to."
+      "reality": "The drawing shows which objects the program can reach. Objects can stay in use through a list or another object even after their original name disappears. Python can reclaim unreachable objects."
     },
     {
-      "simplified": "Overflow always wraps around.",
-      "reality": "Java and C# wrap (C# can be set to check), signed overflow in C and C++ is undefined behaviour, and floats lose precision rather than wrapping."
+      "simplified": "The fixed-size signed integers in this simulation wrap at their limits.",
+      "reality": "Java int arithmetic wraps. Checked operations such as Math.addExact report overflow. Python integers can grow within available memory."
     }
   ],
   "references": [
@@ -295,16 +300,16 @@
     "packet.ref": "refers to",
     "packet.append": "append 3",
     "packet.copy": "new list",
-    "step.assign": "age = 42 creates an int object holding 42 and binds the name age to it. Reading age later finds that object.",
+    "step.assign": "age = 42 binds the name age to the integer 42. Reading age later finds that value.",
     "step.share": "count = age does not copy anything: count now refers to the same 42. Two names, one object.",
-    "step.rebind": "count = count + 1 cannot change 42, because ints are immutable. Python makes a new int, 43, and moves the name count to it. age still refers to 42.",
+    "step.rebind": "count = count + 1 evaluates 42 + 1, then makes count refer to 43. The name age still refers to 42.",
     "step.list": "a = [1, 2] creates a list object. Lists are mutable: their contents can change in place.",
     "step.alias": "b = a puts a second name on the same list. Nothing is copied, exactly as with count = age.",
     "step.mutate": "b.append(3) changes the list itself. Because a refers to the same list, a now shows [1, 2, 3] too. This is the bug that 'nobody touched'.",
     "step.copy": "c = list(a) builds a new list with the same items. Changes to c no longer affect a, and the other way round.",
     "why.assign": "A name is how your code finds a value again; the value itself lives in memory.",
     "why.share": "Assignment binds a name; it never duplicates the value.",
-    "why.rebind": "With immutable values, sharing is harmless: any change makes a new value.",
+    "why.rebind": "The value of 42 cannot change. Python can reuse an existing object for 43.",
     "why.list": "The type decides what operations exist: lists have append, ints do not.",
     "why.alias": "Sharing a mutable object is fine until one of the names changes it.",
     "why.mutate": "A change made through any name is visible through every name for that object.",
@@ -321,21 +326,21 @@
     "exp.m.unbounded": "no fixed limit",
     "exp.status.fits": "{exact} fits: the type can hold up to {max}.",
     "exp.status.overflow": "Overflow: {exact} is bigger than the maximum, {max}, so the value wrapped round to {stored}. No error was raised.",
-    "exp.status.grows": "Python ints grow to fit any value, so {exact} is stored exactly.",
+    "exp.status.grows": "Python stores {exact} exactly. Its integers can grow within available memory.",
     "break.kind": "Value",
     "break.kind.number": "a number: a = 5",
     "break.kind.list": "a list: a = [1, 2]",
     "break.how": "Second name",
     "break.how.assign": "b = a",
-    "break.how.copy": "b = a copy of a",
+    "break.how.copy": "b = copy.copy(a)",
     "break.change": "Then change it through b",
     "break.m.a": "a is now",
     "break.m.b": "b is now",
     "break.m.same": "One shared object?",
     "break.yes": "yes",
     "break.no": "no",
-    "break.status.numberSame": "Nothing changed yet; a and b hold 5.",
-    "break.status.numberSafe": "Safe: b += 1 made b refer to a new number. a is still 5.",
+    "break.status.numberSame": "Both names refer to 5. In CPython even copy.copy(5) returns the same integer object.",
+    "break.status.numberSafe": "After b += 1, b refers to 6 and a still refers to 5.",
     "break.status.listSame": "Nothing changed yet; both names show [1, 2].",
     "break.status.listAliased": "Surprise: b.append(3) changed the one shared list, so a changed too.",
     "break.status.listCopied": "Safe: b is its own list, so only b changed.",

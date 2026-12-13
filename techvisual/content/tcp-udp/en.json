@@ -13,6 +13,11 @@
     "check": "Can TCP deliver a story’s ending before the missing middle?",
     "answer": "No. TCP holds later pieces until the gap is filled or the connection fails."
   },
+  "vocabulary": {
+    "Packet": "A small unit of data sent over a network.",
+    "TCP": "A transport protocol that delivers a stream of bytes in order or reports a failure.",
+    "UDP": "A transport protocol that sends separate messages without guaranteeing arrival or order."
+  },
   "metaDescription": "How TCP's handshake, acknowledgements and retransmissions give reliable ordered delivery, why UDP is used for calls, games and DNS, and what refused and timed-out connections mean.",
   "objectives": [
     "Describe the TCP three-way handshake and how acknowledgements and retransmission make delivery reliable and ordered.",

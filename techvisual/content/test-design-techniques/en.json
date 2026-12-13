@@ -13,6 +13,12 @@
     "check": "Free delivery starts at £20. Which whole-pound totals test that boundary?",
     "answer": "£19 and £20. Only the second total qualifies for free delivery."
   },
+  "vocabulary": {
+    "Input": "A value you give the product, such as an age.",
+    "Boundary": "A point where expected behaviour changes, such as the minimum accepted age.",
+    "Equivalence group": "Inputs you expect the product to treat the same way.",
+    "Partition": "A separate part of a larger collection of records."
+  },
   "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
   "objectives": [
     "Split an input into equivalence partitions and choose one value from each.",

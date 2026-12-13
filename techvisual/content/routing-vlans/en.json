@@ -13,6 +13,11 @@
     "check": "Two shops use different networks. What connects them for a stock check?",
     "answer": "Routing. The request has to cross from one network to another."
   },
+  "vocabulary": {
+    "Switch": "A device connecting nearby computers on a local network.",
+    "VLAN": "A logical separation of devices that share physical network equipment.",
+    "Router": "A device that passes traffic between networks according to routing rules."
+  },
   "metaDescription": "Learn how switches forward frames with MAC tables, how VLANs and trunks separate traffic, how routers choose paths with routing tables and longest-prefix match, and where OSPF and BGP fit.",
   "objectives": [
     "Explain the difference between switching (layer 2) and routing (layer 3).",

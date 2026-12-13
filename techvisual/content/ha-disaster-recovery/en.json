@@ -13,6 +13,11 @@
     "check": "A flood destroys the school office. Staff restore records from a safe copy. Which plan helped?",
     "answer": "Disaster recovery helped them restore the lost records."
   },
+  "vocabulary": {
+    "Availability zone": "A separate location within a provider region with independent infrastructure.",
+    "Failover": "Moving work to a healthy alternative when the usual system fails.",
+    "Recovery point": "The point in time to which data can be restored after a failure."
+  },
   "metaDescription": "Design for failure: availability targets and multi-zone redundancy, RTO and RPO, and when to choose backup and restore, pilot light, warm standby or active-active.",
   "objectives": [
     "Explain availability percentages, SLOs and how redundancy improves them.",
