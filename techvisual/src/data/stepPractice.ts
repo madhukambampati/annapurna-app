@@ -10,12 +10,12 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   'qa-automation': {
     cases: ['lab:map-refunds', 'lab:test-pyramid', 'lesson:sql-tables-joins'],
-    'api-ui': ['lesson:api-testing', 'lesson:web-accessibility-testing', 'lesson:performance-load-testing'],
-    ci: ['lab:parallel-runs', 'lab:request-dashboard', 'lesson:llm-evaluation'],
+    'api-ui': ['lesson:selenium', 'lab:selenium', 'lesson:cypress', 'lab:cypress', 'lesson:api-testing', 'lesson:web-accessibility-testing', 'lesson:performance-load-testing'],
+    ci: ['lesson:jenkins', 'lab:jenkins', 'lab:parallel-runs', 'lab:request-dashboard', 'lesson:llm-evaluation'],
   },
   devops: {
     'shell-git': ['lesson:control-flow-functions'],
-    delivery: ['lesson:authn-vs-authz', 'lesson:terraform-plan-apply', 'lab:private-network'],
+    delivery: ['lesson:jenkins', 'lab:jenkins', 'lesson:authn-vs-authz', 'lesson:terraform-plan-apply', 'lab:private-network'],
     operate: ['lab:request-dashboard', 'lab:blameless-review'],
   },
   cloud: {
@@ -61,11 +61,11 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   'data-engineer': {
     sql: ['lesson:data-modelling-normalisation', 'lesson:sql-indexes-query-plans', 'lab:sales-analysis'],
-    pipeline: ['lab:pipeline-replay'], operations: ['lesson:regions-availability-zones', 'lesson:terraform-plan-apply', 'lab:request-dashboard'],
+    pipeline: ['lab:pipeline-replay', 'lesson:spark', 'lab:spark'], operations: ['lesson:regions-availability-zones', 'lesson:terraform-plan-apply', 'lab:request-dashboard'],
   },
   'data-analyst': {
     question: ['lesson:open-a-website', 'lesson:variables-types-memory'],
-    query: ['lab:sales-analysis'], report: ['lab:pipeline-replay', 'lesson:ml-training-overfitting'],
+    query: ['lab:sales-analysis'], report: ['lesson:power-bi', 'lab:power-bi', 'lab:pipeline-replay', 'lesson:ml-training-overfitting'],
   },
   security: { access: ['lab:role-review'], controls: ['lab:private-network', 'lesson:ai-guardrails'], response: ['lab:blameless-review'] },
   'network-engineer': { routing: ['lab:vpn-monitor', 'lab:private-network'], 'network-portfolio': ['lab:request-dashboard'] },

@@ -1,5 +1,5 @@
 import { UI_MESSAGES } from '../i18n/messages';
-import { LESSONS } from '../lessons/registry';
+import { LESSONS, lessonPath } from '../lessons/registry';
 import { headTags, type HeadTag } from './meta';
 import { escapeHtml, lessonContent, sitePages } from './sitePages';
 
@@ -30,6 +30,16 @@ export function prerenderPages(origin: string): PrerenderPage[] {
     tags: headTags(p.head, origin),
     noscriptHtml: p.noscript,
   }));
+}
+
+// Build-only mapping from a public route to its own lazy entry points.
+export function entriesForPath(path: string): string[] {
+  const lesson = LESSONS.find(l => lessonPath(l) === path);
+  if (lesson) return ['src/pages/LessonPage.tsx', 'src/lessons/' + lesson.id + '/Lesson.tsx', 'content/' + lesson.id + '/en.json'];
+  if (path.startsWith('/career-paths/')) return ['src/pages/careers/CareerPathPage.tsx'];
+  if (path.startsWith('/labs/')) return ['src/pages/labs/LabPage.tsx'];
+  if (path.startsWith('/troubleshooting/')) return ['src/pages/troubleshooting/ScenarioPage.tsx'];
+  return [];
 }
 
 export function sitemapXml(origin: string): string {

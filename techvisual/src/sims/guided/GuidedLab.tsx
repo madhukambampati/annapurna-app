@@ -7,6 +7,7 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { LabTasks } from '../shared/TerminalLab';
 import { LabResetControls } from '../shared/LabResetControls';
 import { Checkout, Dashboard, Sales, Service, type ExerciseProps } from './Exercises';
+import { RunVisual } from './RunVisual';
 import { experiments, type Trial } from './experiments';
 import '../../styles/guided-lab.css';
 
@@ -31,11 +32,14 @@ function Experiment({ lab, pass }: ExerciseProps & { lab: Lab }) {
           set(inputs.map((v,j) => i === j ? Number(e.target.value) : v));
           mark(true);
         }}>{values.map((value,n) => <option key={value} value={n}>{value}</option>)}</select>
+        {lab.id === 'blameless-review' && i === 2 && inputs[i] === 1 &&
+          <small>The release team will require a health check and test a failure on Friday.</small>}
       </label>)}</div>
     <button className="btn btn--primary" onClick={run}>Run example</button>
     <div role="status">
       {result && <div className="bench-results">
         <strong>Run {runs}{changed && ' · previous settings'}</strong>
+        {result.visual && <RunVisual view={result.visual} />}
         <ul>{result.evidence.map(line => <li key={line}>{line}</li>)}</ul>
         <p>{result.checks.length ? 'Verified this run · ' + result.checks.map(n => lab.tasks[n-1]!.title).join(' · ') : 'No matching check yet. Compare the evidence with the task below.'}</p>
       </div>}
@@ -66,9 +70,9 @@ export default function GuidedLab({ lab }: { lab: Lab }) {
       <p role="status">{done.length} of {lab.tasks.length} checks complete. {lab.tasks.find(t => !done.includes(t.id))?.detail ?? 'Try explaining which change made the difference.'}</p>
       <LabResetControls labId={lab.id} label="Reset example" onReset={() => reset(generation + 1)} hasProgress={done.length > 0} />
     </section>
-    <aside aria-label="Task guide">
+    <section aria-label="Task guide">
       <LabTasks lab={lab} done={done} />
       <p>Read more · <a href={lab.guide!.source} target="_blank" rel="noopener noreferrer">{lab.guide!.reference}</a></p>
-    </aside>
+    </section>
   </div>;
 }

@@ -162,6 +162,7 @@ function journal(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
   const { flags } = parseArgs(argv.slice(1), ['u', 'n', 'unit']);
   const unit = String(flags.u ?? flags.unit ?? '').replace(/\.service$/, '');
   if (unit !== 'shop-api') return fail(w, ['usage in this lab: journalctl -u shop-api [-n 20]']);
+  if (flags.n !== undefined && !/^\d+$/.test(String(flags.n))) return fail(w, ['journalctl: -n needs a non-negative line count']);
   const lines = [
     'Dec 08 09:57:51 web-1 node[2201]: GET /api/orders 200 41ms',
     'Dec 08 09:58:02 web-1 node[2201]: Error: ENOSPC: no space left on device, write \'/var/log/shop/app.log\'',
@@ -169,7 +170,7 @@ function journal(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
     'Dec 08 09:58:03 web-1 systemd[1]: shop-api.service: Failed with result \'exit-code\'.',
   ];
   if (w.shopApi === 'active') lines.push('Dec 08 10:05:40 web-1 systemd[1]: Started shop-api.service - Shop API.');
-  return ok(note(w, 'journal'), lines);
+  return ok(note(w, 'journal'), flags.n === undefined ? lines : lines.slice(Math.max(0, lines.length - Number(flags.n))));
 }
 
 function lsof(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
@@ -202,11 +203,21 @@ const HELP = [
   'Every command runs as ops with sudo; "sudo" in front is accepted.',
 ];
 
+// Only flags that have a meaning in this simulation may reach a command.
+const supportedFlags = new Map<string, readonly string[]>([
+  ['df', ['-h']], ['free', ['-h']], ['du', ['-sh', '-hs', '-s', '-h']],
+  ['ls', ['-l', '-lh', '-hl']], ['journalctl', ['-u', '--unit', '-n']],
+  ['truncate', ['-s']], ['rm', ['-f']],
+  ['kill', ['-TERM', '-SIGTERM', '-15', '-9', '-KILL', '-SIGKILL']],
+]);
+
 export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
   if (argv0[0] === 'sudo' && argv0.length === 1) return fail(w0, ['usage: sudo <command>']);
   const argv = argv0[0] === 'sudo' ? argv0.slice(1) : argv0;
   const w = w0;
   const cmd = argv[0];
+  const unsupported = argv.slice(1).find(arg => arg.startsWith('-') && !supportedFlags.get(cmd ?? '')?.includes(arg));
+  if (unsupported) return fail(w, [cmd + ': refusing unsupported flag ' + unsupported + '. Type help for the supported syntax.']);
   switch (cmd) {
     case undefined:
       return ok(w, []);

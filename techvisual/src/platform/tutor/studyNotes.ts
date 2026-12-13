@@ -16,6 +16,114 @@ interface StudyNote {
 
 export const STUDY_NOTES: readonly StudyNote[] = [
   {
+    terms: ["kubernetes", "k8s", "కుబెర్నెటీస్", "कुबेरनेट्स"], source: "lesson:pods-deployments",
+    answers: {
+      en: "Kubernetes manages containerised applications across computers. Tell a Deployment you want three copies. If one Pod disappears, its controller works to create a replacement. A new copy can take time to become ready.",
+      te: "Kubernetes అనేక కంప్యూటర్లలో కంటైనర్లను నడుపుతుంది. మూడు కాపీలు కావాలని చెబితే ఒక పాడ్ పోయినప్పుడు కంట్రోలర్ మరో పాడ్ సృష్టించడానికి ప్రయత్నిస్తుంది.",
+      hi: "Kubernetes कई कंप्यूटरों पर कंटेनर चलाता है। अगर तीन प्रतियाँ चाहिए और एक पॉड हट जाता है तो कंट्रोलर उसकी जगह नया पॉड बनाने की कोशिश करता है।",
+      'te-Latn': "Kubernetes chala computers lo containers ni manage chestundi. Moodu copies kavali ani chepte oka Pod poyina controller kotha Pod create cheyadaniki try chestundi.",
+    },
+  },
+  {
+    terms: ["pod", "pods", "kubernetes pod", "kubernetes pods", "పాడ్", "पॉड"], source: "lesson:pods-deployments",
+    answers: {
+      en: "A Pod is the smallest unit Kubernetes schedules on one machine. It can hold one or more containers that share a network address and can share storage. Two containers in one Pod move together. Two separate Pods can run on different machines.",
+      te: "పాడ్ అంటే Kubernetes ఒకే యంత్రంపై ఉంచే చిన్న యూనిట్. అందులోని కంటైనర్లు ఒకే నెట్‌వర్క్ చిరునామా వాడతాయి. రెండు పాడ్లు వేర్వేరు యంత్రాలపై ఉండవచ్చు.",
+      hi: "पॉड वह छोटी इकाई है जिसे Kubernetes एक ही मशीन पर रखता है। उसके कंटेनर एक नेटवर्क पता साझा करते हैं। दो अलग पॉड अलग मशीनों पर चल सकते हैं।",
+      'te-Latn': "Pod ante Kubernetes oka machine meeda pette unit. Andulo containers ade network address ni share chestayi. Veru Pods veru machines meeda run avvachu.",
+    },
+  },
+  {
+    terms: ["docker", "డాకర్", "डॉकर"], source: "lesson:docker-image-vs-container",
+    answers: {
+      en: "Docker packages an app and the files it needs into an image. Run that image to start an isolated process called a container. Start it twice and you get two containers, each with its own writable layer.",
+      te: "Docker యాప్‌ని దాని ఫైళ్లతో కలిపి ఇమేజ్‌గా తయారు చేస్తుంది. అదే ఇమేజ్‌ను రెండుసార్లు నడిపితే రెండు వేరు కంటైనర్లు వస్తాయి.",
+      hi: "Docker ऐप और उसकी फ़ाइलों को एक इमेज में रखता है। एक ही इमेज को दो बार चलाने पर दो अलग कंटेनर बनते हैं।",
+      'te-Latn': "Docker app ni files tho kalipi image ga pack chestundi. Ade image ni rendu sarlu run cheste rendu separate containers vastayi.",
+    },
+  },
+  {
+    terms: ["api", "apis", "application programming interface", "ఏపీఐ", "एपीआई"], source: "lesson:http-methods-status-codes",
+    answers: {
+      en: "An API (application programming interface) defines how one program can ask another to do something. A shop app might send GET /products/7. The web API defines the expected reply, including what happens if product 7 is missing.",
+      te: "API ఒక ప్రోగ్రామ్ మరొకదాన్ని ఎలా అడగాలో చెప్పే నియమాలు. ఉదాహరణకు దుకాణం యాప్ వస్తువు వివరాలు అడిగితే ఏ సమాధానం రావాలో API చెబుతుంది.",
+      hi: "API नियम तय करता है कि एक प्रोग्राम दूसरे से कैसे काम माँगे। दुकान का ऐप किसी सामान का विवरण माँगे तो क्या जवाब मिलेगा, यह भी उसमें तय होता है।",
+      'te-Latn': "API ante oka program inkoka program ni ela adagalo cheppe rules. Shop app product details adigite elanti reply vastundo kuda aa rules lo untundi.",
+    },
+  },
+  {
+    terms: ["selenium", "webdriver", "సెలీనియం", "सेलेनियम"], source: "lesson:selenium",
+    answers: {
+      en: "Selenium WebDriver lets a test program control a browser. Find the checkout button, wait for it to become usable and click it. Then check for a receipt. A successful click alone cannot tell you that the purchase worked.",
+      te: "Selenium WebDriver తో ప్రోగ్రామ్ బ్రౌజర్‌ను నడుపుతుంది. బటన్ నొక్కిన తరువాత రసీదు వచ్చిందో కూడా పరీక్షించాలి.",
+      hi: "Selenium WebDriver से प्रोग्राम ब्राउज़र चलाता है। बटन दबाने के बाद यह भी जाँचें कि रसीद दिखी या नहीं।",
+      'te-Latn': "Selenium WebDriver tho program browser ni nadipistundi. Button click tarvata receipt vachindo kuda check cheyandi.",
+    },
+  },
+  {
+    terms: ["cypress", "సైప్రస్", "साइप्रस"], source: "lesson:cypress",
+    answers: {
+      en: "Cypress tests web apps. After a click, a linked query and assertion can run again while the page updates. For example, it can keep checking for a receipt until it appears or time runs out, without repeating the purchase.",
+      te: "Cypress వెబ్ యాప్‌ను పరీక్షిస్తుంది. కొనుగోలు బటన్ మళ్లీ నొక్కకుండా రసీదు కనిపించే వరకు లేదా గడువు ముగిసే వరకు తనిఖీ చేస్తుంది.",
+      hi: "Cypress वेब ऐप जाँचता है। यह खरीद का बटन दोबारा दबाए बिना रसीद दिखने या समय खत्म होने तक जाँच दोहरा सकता है।",
+      'te-Latn': "Cypress web app ni test chestundi. Purchase button malli click cheyakunda receipt kosam time limit varaku check chestundi.",
+    },
+  },
+  {
+    terms: ["jenkins", "జెంకిన్స్", "जेनकिंस"], source: "lesson:jenkins",
+    answers: {
+      en: "Jenkins automates work such as building and testing code. A Jenkinsfile describes the pipeline. An agent provides a place to run steps. A failing test command can stop a package from being published.",
+      te: "Jenkins కోడ్‌ను నిర్మించి పరీక్షించే పనులు చేస్తుంది. Jenkinsfile లో దశలు రాస్తారు. పరీక్ష విఫలమైతే ప్యాకేజీ విడుదలను ఆపవచ్చు.",
+      hi: "Jenkins कोड बनाने और जाँचने के काम चलाता है। Jenkinsfile में चरण लिखते हैं। जाँच विफल होने पर पैकेज जारी होने से रोका जा सकता है।",
+      'te-Latn': "Jenkins code build chesi tests run chestundi. Jenkinsfile lo steps rastaru. Test fail ayite package publish kakunda apavvachu.",
+    },
+  },
+  {
+    terms: ["spark", "apache spark", "స్పార్క్", "स्पार्क"], source: "lesson:spark",
+    answers: {
+      en: "Apache Spark processes data in pieces called partitions. Several tasks can work on different pieces at once. To total sales by shop, Spark may need to move partial totals so the amounts for the same shop meet.",
+      te: "Apache Spark డేటాను భాగాలుగా పంచి ఒకేసారి ప్రాసెస్ చేస్తుంది. ప్రతి దుకాణం మొత్తం కోసం ఒకే దుకాణానికి చెందిన లెక్కలను కలుపుతుంది.",
+      hi: "Apache Spark डेटा को हिस्सों में बाँटकर एक साथ काम कर सकता है। हर दुकान की कुल बिक्री निकालने के लिए एक दुकान के आँकड़े साथ लाता है।",
+      'te-Latn': "Apache Spark data ni partitions ga divide chesi okesari process cheyagaladu. Shop wise totals kosam ade shop amounts ni kaluputundi.",
+    },
+  },
+  {
+    terms: ["power bi", "powerbi", "పవర్ బీఐ", "पावर बीआई"], source: "lesson:power-bi",
+    answers: {
+      en: "Power BI connects tables and turns data into interactive reports. A slicer lets a reader select a region. A measure such as total sales is then calculated for the selected data when the filters reach the sales table.",
+      te: "Power BI పట్టికలు కలిపి నివేదికలు చూపిస్తుంది. ఒక ప్రాంతం ఎంచుకుంటే ఫిల్టర్ అమ్మకాల పట్టికకు చేరినప్పుడు ఆ ప్రాంతం మొత్తం కనిపిస్తుంది.",
+      hi: "Power BI तालिकाओं से रिपोर्ट बनाता है। क्षेत्र चुनने पर उसका फ़िल्टर बिक्री की तालिका तक पहुँचे तो उस क्षेत्र की कुल बिक्री दिखती है।",
+      'te-Latn': "Power BI tables ni kalipi reports chupistundi. Oka region select cheste filter sales table ki cherinappudu aa region total kanipistundi.",
+    },
+  },
+  {
+    terms: ["aws", "amazon web services", "ఏడబ్ల్యూఎస్", "एडब्ल्यूएस"], source: "lab:aws-s3-access",
+    answers: {
+      en: "AWS (Amazon Web Services) offers computing, storage and other services over a network. For example, a virtual computer called an EC2 instance can read a report from S3 storage if its role has permission. Try that decision in the simulation without opening a cloud account.",
+      te: "AWS కంప్యూటింగ్, నిల్వ వంటి సేవలు ఇస్తుంది. అనుమతి ఉన్న రోల్‌తో EC2 యంత్రం S3 నుంచి నివేదిక చదవగలదు. ల్యాబ్‌కు ఖాతా అవసరం లేదు.",
+      hi: "AWS कंप्यूटिंग और स्टोरेज जैसी सेवाएँ देता है। सही अनुमति वाली भूमिका से EC2 की मशीन S3 में रखी रिपोर्ट पढ़ सकती है। अभ्यास के लिए खाते की ज़रूरत नहीं है।",
+      'te-Latn': "AWS computing mariyu storage services istundi. Role ki permission unte EC2 machine S3 lo report chadavagaladu. Lab kosam account avasaram ledu.",
+    },
+  },
+  {
+    terms: ["azure", "అజూర్", "एज़्योर", "एज्योर"], source: "lab:azure-blob-access",
+    answers: {
+      en: "Microsoft Azure offers services for hosting apps, storing data and more. An app can use its own managed identity to request access to a file in Blob Storage. The role assigned to that identity determines what it can read.",
+      te: "Azure యాప్‌లను నడపడానికి, డేటా ఉంచడానికి సేవలు ఇస్తుంది. యాప్‌కు ఇచ్చిన గుర్తింపు, రోల్ ఆధారంగా బ్లాబ్ ఫైల్ చదవగలదు.",
+      hi: "Azure ऐप चलाने और डेटा रखने की सेवाएँ देता है। ऐप को मिली पहचान और भूमिका तय करती हैं कि वह कौन सी ब्लॉब फ़ाइल पढ़ सकता है।",
+      'te-Latn': "Azure apps run cheyadaniki storage kosam services istundi. App identity ki ichina role batti blob file chadavagalado ledo telustundi.",
+    },
+  },
+  {
+    terms: ["etl", "etl testing", "ఈటీఎల్", "ईटीएल"], source: "lab:etl-reconciliation",
+    answers: {
+      en: "ETL means extract, transform and load. ETL testing checks that data survives that journey correctly. Compare each receipt ID and value before and after conversion. Two rows can still hide a missing receipt if another was loaded twice.",
+      te: "ETL అంటే డేటా తీసి, మార్చి, గమ్యానికి పంపడం. ప్రతి రసీదు గుర్తింపు, మొత్తం సరిపోల్చండి. ఒకటి రెండుసార్లు వస్తే సంఖ్య సరిగ్గా కనిపించవచ్చు.",
+      hi: "ETL में डेटा निकालते, बदलते और दूसरी जगह भरते हैं। हर रसीद की पहचान और रकम मिलाएँ। एक रसीद दो बार आने पर भी कुल गिनती सही दिख सकती है।",
+      'te-Latn': "ETL ante data teesi marchi vere chota load cheyadam. Prati receipt ID mariyu amount compare cheyandi. Duplicate unte count correct ga unna oka receipt miss avvachu.",
+    },
+  },
+  {
     terms: ['changing b also changes a', 'changing b changes a', 'changing b also change a', 'changing b change a', 'b changes a', 'two names one list', 'shared reference', 'list alias', 'రెండు పేర్లు', 'दो नाम'], source: 'lesson:variables-types-memory',
     answers: {
       en: 'If a is a list and you set b = a, both names point to the same list. Adding a ticket through b changes what you see through a. Assigning b a different list moves only that name. For separate outer lists, use b = a.copy(). Objects nested inside can still be shared.',

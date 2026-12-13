@@ -105,6 +105,11 @@ for (const [path, lab, runs] of [
 
 // These are actions a learner can take, independent of the simulation's scoring logic.
 for (const [lab, sequence] of Object.entries({
+  selenium: [[1,1,0], [1,1,1], [1,1,2]],
+  cypress: [[1,0,0], [1,1,1], [1,1,2]],
+  jenkins: [[1,0,0], [1,0,1], [1,1,1]],
+  spark: [[1,0,0], [1,0,2], [1,1,2]],
+  'power-bi': [[1,0,1], [1,1,1], [2,1,1]],
   'test-pyramid': [[1,1,0], [1,1,2]],
   'role-review': [[0,2,1], [1,2,1]],
   'private-network': [[1,1,1], [1,1,2]],
@@ -123,13 +128,31 @@ for (const [lab, sequence] of Object.entries({
 })) {
   test(lab + ' checks recovery and explains the concept', async ({ page }) => {
     await page.goto('/labs/' + lab);
+    const newTool = ['selenium', 'cypress', 'jenkins', 'spark', 'power-bi'].includes(lab);
+    if (newTool) {
+      await page.getByText('Run example', { exact: true }).click();
+      await expect(page.locator('.bench')).toContainText('0 of 3 checks complete');
+    }
     for (const values of sequence) {
-      for (const [i,value] of values.entries()) await page.locator('.bench select').nth(i).selectOption(String(value));
+      for (const [i,value] of values.entries()) await page.locator('.bench select').nth(i).selectOption({ value: String(value) });
       await page.getByText('Run example', { exact: true }).click();
     }
     await expect(page.getByText('Lab tasks complete')).toBeVisible();
+    if (newTool) {
+      await expect(page.locator('.bench-results .run-view')).toBeVisible();
+      await page.reload();
+      await expect(page.locator('.bench')).toContainText('3 of 3 checks complete');
+      await page.getByTestId('sim-reset').click();
+      await expect(page.locator('.bench')).toContainText('3 of 3 checks complete');
+      await expect(page.locator('a[href="/assessments/' + lab + '"]')).toContainText('15 questions');
+    }
     await page.locator('.bench-concept button').first().click();
     await expect(page.getByTestId('workshop-answer')).toBeVisible();
+    if (newTool) {
+      await page.getByTestId('lab-start-over').click();
+      await page.getByTestId('lab-start-over-confirm').click();
+      await expect(page.locator('.bench')).toContainText('0 of 3 checks complete');
+    }
     await expectNoHorizontalOverflow(page);
     await expectNoA11yViolations(page);
   });

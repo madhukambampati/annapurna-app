@@ -57,3 +57,9 @@ describe('linux server simulation', () => {
     expect(done.sort()).toEqual(Object.keys(LINUX_SIM.checks).sort());
   });
 });
+
+it.each(['df --bogus', 'sudo du -sh --bogus /var/log/*', 'ls -Z /opt', 'ps --bogus', 'top --bogus', 'rm --bogus /var/log/shop/debug.log', 'systemctl restart shop-api --bogus', 'journalctl -u shop-api --bogus'])('rejects %s before changing state or awarding credit', line => {
+  const result = run([line]);
+  expect(result.world).toEqual(LINUX_SIM.initial());
+  expect(result.out.join(' ')).toMatch(/unsupported|unknown|unrecognized/i);
+});

@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **112**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **37** published, **0** planned.
+Published lessons: **117**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **42** published, **0** planned.
 
 ## Foundations
 
@@ -80,6 +80,8 @@ Published:
 - [Requirements and acceptance criteria](/learn/testing/requirements-acceptance-criteria) — beginner, 25 min
 - [Web accessibility testing](/learn/testing/web-accessibility-testing) — intermediate, 30 min
 - [Load and performance testing](/learn/testing/performance-load-testing) — intermediate, 30 min
+- [Cypress queries and retryable assertions](/learn/testing/cypress) — intermediate, 25 min
+- [Selenium WebDriver and explicit waits](/learn/testing/selenium) — intermediate, 25 min
 
 ### APIs & microservices (`/learn/apis`)
 
@@ -170,6 +172,7 @@ Published:
 - [Artifacts and container registries](/learn/cicd/artifacts-and-container-registries) — intermediate, 20 min
 - [GitOps with Argo CD](/learn/cicd/gitops-with-argo-cd) — advanced, 25 min
 - [Pipeline security](/learn/cicd/pipeline-security) — advanced, 25 min
+- [Jenkins pipelines and build evidence](/learn/cicd/jenkins) — intermediate, 25 min
 
 ## Data
 
@@ -207,6 +210,8 @@ Published:
 - [Batch vs stream processing](/learn/data-engineering/batch-vs-stream) — intermediate, 30 min
 - [Data lakes, warehouses and lakehouses](/learn/data-engineering/lakes-warehouses-lakehouses) — intermediate, 30 min
 - [Data quality and lineage](/learn/data-engineering/data-quality-lineage) — intermediate, 30 min
+- [Power BI slicers and filter context](/learn/data-engineering/power-bi) — intermediate, 25 min
+- [Apache Spark partitions and slow tasks](/learn/data-engineering/spark) — intermediate, 25 min
 
 ## AI & Agentic AI
 
@@ -268,7 +273,7 @@ Published:
 - **Build a REST order service** (`/labs/rest-orders`, APIs & microservices): 4 tasks. [MDN HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
 - **Clean sales data and build a chart with SQL** (`/labs/sales-analysis`, Data engineering): 3 tasks. [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
 - **Build an observability dashboard** (`/labs/request-dashboard`, CI/CD & DevOps): 3 tasks. [Prometheus query basics](https://prometheus.io/docs/prometheus/latest/querying/basics/)
-- **Plan tests through the SDLC and STLC** (`/labs/test-pyramid`, Software testing & QA): 2 tasks. [ISTQB Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level)
+- **Build a test pyramid across the SDLC and STLC** (`/labs/test-pyramid`, Software testing & QA): 2 tasks. [ISTQB Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level)
 - **Review IAM access after single sign-on** (`/labs/role-review`, Cybersecurity): 2 tasks. [Microsoft Zero Trust](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 - **Connect a private cloud subnet by VPN** (`/labs/private-network`, Cloud computing): 2 tasks. [AWS Site-to-Site VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html)
 - **Go on call and write a blameless postmortem** (`/labs/blameless-review`, CI/CD & DevOps): 2 tasks. [Google SRE postmortem culture](https://sre.google/sre-book/postmortem-culture/)
@@ -286,3 +291,8 @@ Published:
 - **ETL testing · reconcile a daily load** (`/labs/etl-reconciliation`, Data engineering): 3 tasks. [AWS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
 - **AWS · read a private Amazon S3 object from EC2** (`/labs/aws-s3-access`, Cloud computing): 3 tasks. [AWS S3 policy resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
 - **Azure · read a private blob with managed identity** (`/labs/azure-blob-access`, Cloud computing): 3 tasks. [Microsoft Azure blob data roles](https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access)
+- **Power BI regional sales** (`/labs/power-bi`, Data engineering): 3 tasks. [Power BI relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand)
+- **Apache Spark task timeline** (`/labs/spark`, Data engineering): 3 tasks. [Spark cluster overview](https://spark.apache.org/docs/latest/cluster-overview.html)
+- **Jenkins release gate** (`/labs/jenkins`, CI/CD & DevOps): 3 tasks. [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)
+- **Cypress receipt retries** (`/labs/cypress`, Software testing & QA): 3 tasks. [Cypress retry-ability](https://docs.cypress.io/app/core-concepts/retry-ability)
+- **Selenium checkout timing** (`/labs/selenium`, Software testing & QA): 3 tasks. [Selenium waits](https://www.selenium.dev/documentation/webdriver/waits/)

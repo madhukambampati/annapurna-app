@@ -15,11 +15,11 @@ export function Checkout({ pass }: ExerciseProps) {
   const submit = () => {
     if (!wired) { setBroken(true); setMessage('No handler ran. The bill stayed empty.'); return; }
     if (!/^[1-9]$/.test(quantity)) { setMessage('Enter 1 to 9 tickets.'); return; }
-    setMessage('Bill · $' + Number(quantity) * 4 + (!broken ? ' · Disconnect the listener, submit once, then reconnect it.' : !fits ? ' · Check a responsive layout in narrow preview.' : ''));
+    setMessage('Bill · $' + Number(quantity) * 4 + (!broken ? ' · Disconnect the listener, submit once, then reconnect it.' : !fits ? ' · Check a responsive layout in narrow preview.' : quantity !== '3' ? ' · To verify the repair, submit 3 tickets and check for $12.' : ''));
     if (broken && quantity === '3' && fits) pass(3);
   };
   return <>
-    <p>A label gives the input a name. A form groups the controls, and pressing Enter in its input can submit it. A plain div just groups content.</p>
+    <p>A linked label gives the input an accessible name for screen readers. The separate HTML name attribute sets the key for submitting form data. A form groups the controls, and pressing Enter in its input can submit it. A plain div just groups content.</p>
     <div className="bench-controls">
       <label><input type="checkbox" checked={semantic} onChange={e => { setSemantic(e.target.checked); if (e.target.checked) pass(1); }} /> Use a labelled form</label>
       <label>CSS layout<select value={layout} onChange={e => setLayout(e.target.value)}>
@@ -151,16 +151,16 @@ export function Dashboard({ pass }: ExerciseProps) {
     <p>Baseline · 1 request/s · 0% errors · 80 ms</p>
     <p>{panel === 'latency' ? s.latency + ' ms' : panel === 'errors' ? s.errors + '% errors' : s.rate + ' request/s'} <meter aria-label="Panel value" value={panel === 'latency' ? s.latency : panel === 'errors' ? s.errors : s.rate} max={panel === 'latency' ? 800 : panel === 'errors' ? 100 : 2} /></p>
     <button className="btn" onClick={() => {
-      if (panel !== 'latency') return show('Which metric measures elapsed time?');
+      if (panel !== 'latency') return show('This panel cannot show the delay. Which metric measures elapsed time?');
       if (fault === 'slow') { pass(1); remember(true); show('Mean latency jumped to 680 ms even though every request succeeded.'); }
       else if (fault === 'healthy' && seen) { pass(3); show('Back to 80 ms, with no errors. Keep monitoring beyond this short sample.'); }
-      else show('Compare a slow database with normal operation in this session.');
+      else show(fault === 'errors' ? 'Failed writes change the error share. Select Slow database to investigate a delay.' : 'This is the baseline. Sample Slow database before validating recovery.');
     }}>Sample panel</button>
     <pre>{'Log · trace=01 POST /orders ' + s.first.status + ' duration=' + s.first.duration + 'ms'}</pre>
     <p>Trace 01 · choose the slow operation. Nested spans can overlap in production.</p>
     {s.spans.map(([name,ms]) => <button key={name} className="btn bench-span" onClick={() => {
       if (fault === 'slow' && name === 'Database') { pass(2); remember(true); show('Database time dominates. Restore normal service and compare the same panel.'); }
-      else show('Use the slow database sample and find the longest span.');
+      else show(fault !== 'slow' ? 'This trace has no database slowdown. Switch to Slow database first.' : name + ' took ' + ms + ' ms. Find the operation that accounts for most of the 680 ms.');
     }}>{name} · {ms} ms <meter aria-hidden="true" value={ms} max={700} /></button>)}
     <p role="status">{feedback}</p>
   </>;

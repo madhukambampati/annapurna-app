@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { CATALOG } from '../data/catalog';
+import { STUDY_LINKS } from '../data/studyLinks';
 import { currentPath, topicTarget } from '../data/nextStudy';
 import { studySequence } from '../data/journey';
 import { findLab } from '../data/labs';
@@ -11,7 +11,7 @@ import { Icon } from './Icons';
 export function StudyBanner() {
   const p = useProgress();
   const { pathname } = useLocation();
-  const doc = CATALOG.find(d => d.url === pathname);
+  const doc = STUDY_LINKS.find(d => d.url === pathname);
   if (!doc || doc.kind === 'topic' || doc.kind === 'path') return null;
   const topic = findTopic(p.studyTopic ?? '');
   if (topic && doc.kind === 'lesson') {

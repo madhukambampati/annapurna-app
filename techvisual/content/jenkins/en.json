@@ -1,0 +1,246 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Jenkins pipelines and build evidence",
+  "metaDescription": "Run a simulated Jenkins build, see why work queues, stop a failed package and keep its test report for diagnosis.",
+  "objectives": [
+    "Observe a failed build without a report.",
+    "Recover the XML without changing the failing test.",
+    "Pass the test and verify the package is archived."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A change breaks checkout. The job says “failed”, the package is missing and so is the report that would tell you which test failed. Should the report and package follow the same rule?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A bakery checks each tray before sending it out. An inspector records burnt trays too. Customers should receive only good trays, while the baker needs every inspection note.",
+      "A baker follows the recipe at an available oven.",
+      "The inspector checks the finished tray and writes a note.",
+      "The inspector releases a good tray for dispatch."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Jenkins automates a sequence of jobs such as compiling and testing code. A pipeline is the written sequence. The controller coordinates the work. An agent is a machine or process offering places to run tasks, called executors.",
+      "A Jenkinsfile travels with the source so a reviewer can see which checks apply to that revision. A stage groups steps. A shell command normally signals success by returning zero. Without special handling, a nonzero result fails the step and later ordinary stages are skipped.",
+      "A post block can run even after failure. Use it to collect reports that actually exist. Keep the package archive behind successful tests. A report containing failures can change build status too. Neither archiving nor a green check automatically deploys an application."
+    ]
+  },
+  "experiment": {
+    "intro": "Each independent build occupies one executor for two minutes. The team wants the batch done within six minutes."
+  },
+  "breakIt": {
+    "intro": "A test script writes XML then exits with an error. Decide whether the report survives the failure."
+  },
+  "config": {
+    "intro": "Read this example alongside the simulation. It assumes a separate test environment.",
+    "examples": [
+      {
+        "title": "A Declarative Pipeline",
+        "language": "groovy",
+        "code": "pipeline {\n  agent any\n  stages {\n    stage('Test') {\n      steps { sh './test.sh' }\n    }\n    stage('Keep package') {\n      steps { archiveArtifacts artifacts: 'cart.zip' }\n    }\n  }\n  post { always { junit 'reports/*.xml' } }\n}",
+        "explanation": "Assume a trusted Unix agent and a project script that creates cart.zip and JUnit XML. The JUnit plugin reads the report. Missing reports need separate diagnosis."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "There is no online executor matching its label.",
+      "fix": "Restore a matching agent or correct the label."
+    },
+    {
+      "mistake": "Report collection followed the failed command.",
+      "fix": "Publish existing reports in a post always block."
+    },
+    {
+      "mistake": "Archiving every build in always",
+      "fix": "Keep package publication in a gated stage. Preserve test reports on both success and failure."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The job stays queued",
+      "cause": "There is no online executor matching its label.",
+      "check": "Compare the requested label with online agents.",
+      "fix": "Restore a matching agent or correct the label."
+    },
+    {
+      "symptom": "A failed job has no test details",
+      "cause": "Report collection followed the failed command.",
+      "check": "Check for XML in the workspace and locate the collection step.",
+      "fix": "Publish existing reports in a post always block."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A maintainer needs to reproduce revision 27. Save the failing command, XML, revision and agent tools. Promote the exact tested package by build ID after review. Keep credentials out of source and logs."
+    ]
+  },
+  "interview": [
+    {
+      "question": "A job is queued with no matching agent. What should you inspect?",
+      "answer": "A matching online executor must be available for the requested work."
+    },
+    {
+      "question": "What belongs inside steps in a stage?",
+      "answer": "Steps contain the operations that execute within a stage."
+    },
+    {
+      "question": "What does a green build tell you?",
+      "answer": "The build result describes only checks and policies actually configured."
+    },
+    {
+      "question": "A test script logs failures but exits zero. What can happen?",
+      "answer": "Without an additional result check, sh sees a successful exit code."
+    },
+    {
+      "question": "Which check catches a missing package in a successful build?",
+      "answer": "archiveArtifacts fails by default if the pattern matches no files."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "jenkins-1",
+      "prompt": "What describes a Pipeline as code in a repository?",
+      "options": [
+        "Jenkinsfile",
+        "Test XML",
+        "The build log"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A versioned Jenkinsfile makes the steps reviewable with the application code."
+    },
+    {
+      "id": "jenkins-2",
+      "prompt": "What provides a workspace and runs build steps?",
+      "options": [
+        "An agent",
+        "A build",
+        "A stage"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The controller coordinates jobs. Agents run the assigned steps."
+    },
+    {
+      "id": "jenkins-3",
+      "prompt": "What happens when a normal sh step exits with code 1?",
+      "options": [
+        "It raises a step failure",
+        "It archives the workspace",
+        "It skips tests"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A nonzero exit causes an error by default unless the script explicitly handles it."
+    },
+    {
+      "id": "jenkins-4",
+      "prompt": "Which section can collect test reports after a failed stage?",
+      "options": [
+        "post with always",
+        "A later success-only stage",
+        "The agent label"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An always post condition runs regardless of build result, provided the required workspace and files exist."
+    },
+    {
+      "id": "jenkins-5",
+      "prompt": "Why archive a tested package?",
+      "options": [
+        "Keep a retrievable build output",
+        "Automatically approve deployment",
+        "Create a new source branch"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Archives associate selected files with a build for later retrieval, subject to retention."
+    }
+  ],
+  "assignment": {
+    "task": "Prepare evidence for a release decision in the Jenkins release gate lab.",
+    "steps": [
+      "Run a failing test with ordinary report collection.",
+      "Retain the failed report while keeping the archive blocked.",
+      "Collect both the report and archive using the same recovery policy."
+    ],
+    "doneWhen": [
+      "You can distinguish a queue delay, an execution failure and a missing report."
+    ]
+  },
+  "summary": [
+    "A matching executor and workspace are needed to run the commands.",
+    "The exit status controls the ordinary execution path. The report explains individual failures.",
+    "Keep build evidence separate from the decision to publish a package."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The model assumes XML is written before a test failure and the agent remains available.",
+      "reality": "A disconnected agent or a script that crashes before creating reports can leave nothing to collect. Real retention policies can remove archived packages."
+    }
+  ],
+  "references": [
+    {
+      "title": "Jenkins Pipeline syntax",
+      "url": "https://www.jenkins.io/doc/book/pipeline/syntax/"
+    },
+    {
+      "title": "Jenkins tests and artifacts",
+      "url": "https://www.jenkins.io/doc/pipeline/tour/tests-and-artifacts/"
+    }
+  ],
+  "strings": {
+    "b.intro": "A bakery checks each tray before sending it out. An inspector records burnt trays too. Customers should receive only good trays, while the baker needs every inspection note.",
+    "b.node0": "Recipe",
+    "b.node1": "Oven",
+    "b.node2": "Inspector",
+    "b.node3": "Dispatch",
+    "b.packet0": "Bake",
+    "b.step0": "A baker follows the recipe at an available oven.",
+    "b.why0": "A recipe alone cannot bake anything.",
+    "b.packet1": "Inspect",
+    "b.step1": "The inspector checks the finished tray and writes a note.",
+    "b.why1": "The bakery needs evidence even when the tray fails.",
+    "b.packet2": "Release",
+    "b.step2": "The inspector releases a good tray for dispatch.",
+    "b.why2": "An inspection note alone is no reason to ship a burnt tray.",
+    "tech.node0": "Jenkinsfile",
+    "tech.node1": "Agent",
+    "tech.node2": "Tests",
+    "tech.node3": "Archive",
+    "tech.packet0": "Steps",
+    "tech.step0": "Jenkins reads the versioned pipeline and assigns work to a suitable agent.",
+    "tech.why0": "A matching executor and workspace are needed to run the commands.",
+    "tech.packet1": "Run",
+    "tech.step1": "A shell step runs tests in that workspace and writes an XML report.",
+    "tech.why1": "The exit status controls the ordinary execution path. The report explains individual failures.",
+    "tech.packet2": "Archive",
+    "tech.step2": "A successful run archives the package. An always post action also collects available reports.",
+    "tech.why2": "Keep build evidence separate from the decision to publish a package.",
+    "exp.first": "Queued builds",
+    "exp.second": "Use two executors",
+    "exp.value": "Elapsed minutes",
+    "exp.secondValue": "Waves",
+    "exp.pass": "The batch fits the six-minute window.",
+    "exp.fail": "The batch will miss the deadline. Compare executor capacity.",
+    "break.first": "Fail tests",
+    "break.second": "Collect in always",
+    "break.value": "Packages archived",
+    "break.secondValue": "Reports collected",
+    "break.pass": "Evidence is available. Only passing builds can publish a package.",
+    "break.fail": "The failed command skipped the ordinary report step. Move it to always."
+  }
+}

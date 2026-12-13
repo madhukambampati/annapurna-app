@@ -57,7 +57,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     ],
     foundations: ['computer-basics', 'requirements-analysis', 'testing-fundamentals'],
     beginner: ['programming-basics', 'http-apis', 'api-testing', 'git-basics', 'sql-basics'],
-    intermediate: ['ui-automation', 'automation-frameworks', 'ci-cd', 'performance-testing', 'accessibility'],
+    intermediate: ['ui-automation', 'selenium', 'cypress', 'automation-frameworks', 'ci-cd', 'jenkins', 'performance-testing', 'accessibility'],
     advanced: ['flaky-tests', 'containers', 'ai-evaluation', 'observability'],
     tools: ['Playwright', 'Selenium WebDriver', 'Cypress', 'Postman', 'REST Assured', 'TestNG / JUnit', 'Cucumber', 'JMeter or k6', 'Git', 'GitHub Actions or Jenkins'],
     completion: [
@@ -96,7 +96,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     ],
     foundations: ['computer-basics', 'linux-basics', 'networking-core', 'git-basics'],
     beginner: ['programming-basics', 'containers', 'load-balancing', 'cloud-fundamentals'],
-    intermediate: ['ci-cd', 'kubernetes-core', 'iac', 'observability', 'security-basics'],
+    intermediate: ['ci-cd', 'jenkins', 'kubernetes-core', 'iac', 'observability', 'security-basics'],
     advanced: ['kubernetes-operations', 'incident-response', 'cloud-networking', 'system-design-basics'],
     tools: ['Linux & Bash', 'Git', 'Docker', 'Kubernetes & Helm', 'GitHub Actions / GitLab CI / Jenkins', 'Terraform', 'Ansible', 'Prometheus & Grafana', 'Argo CD', 'AWS / Azure / Google Cloud'],
     completion: [
@@ -308,7 +308,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     portfolio: ["A deployed full stack application with authentication, a database and CI/CD.", "Automated tests at unit, API and end-to-end levels with a short testing strategy.", "A write-up of one cross-layer bug you found and fixed."],
   },
   {
-    id: 'data-engineer', title: 'Data Engineer', summary: 'Build pipelines that move, clean and model data for analytics and machine learning.', whoFor: 'SQL-minded developers and analysts who like building systems.', foundations: ['programming-basics', 'sql-basics'], beginner: ['data-analysis', 'data-modelling'], intermediate: ['data-pipelines', 'kafka-streaming', 'cloud-fundamentals'], advanced: ['database-performance', 'observability', 'iac'], tools: ['SQL', 'Python', 'Apache Spark', 'Apache Airflow', 'Kafka', 'dbt', 'Parquet / Iceberg'], related: ['data-analyst', 'ml-engineer'],
+    id: 'data-engineer', title: 'Data Engineer', summary: 'Build pipelines that move, clean and model data for analytics and machine learning.', whoFor: 'SQL-minded developers and analysts who like building systems.', foundations: ['programming-basics', 'sql-basics'], beginner: ['data-analysis', 'data-modelling'], intermediate: ['data-pipelines', 'spark', 'kafka-streaming', 'cloud-fundamentals'], advanced: ['database-performance', 'observability', 'iac'], tools: ['SQL', 'Python', 'Apache Spark', 'Apache Airflow', 'Kafka', 'dbt', 'Parquet / Iceberg'], related: ['data-analyst', 'ml-engineer'],
     focus: true,
     intro: ["A data engineer builds the pipelines and platforms that move data from applications into places where it can be analysed and used for machine learning. They ingest, clean, model and serve data reliably, on schedule and at scale.", "Analysts and data scientists can only be as good as the data they receive. Data engineers make that data trustworthy: tested, documented, fresh and affordable to query.", "Start with SQL and Python, then learn data modelling, ETL and ELT, batch and stream processing, Kafka, and a cloud warehouse or lakehouse. Data quality and lineage separate good pipelines from fragile ones."],
     dayToDay: ["Build and schedule ingestion and transformation pipelines.", "Model data into fact and dimension tables for analytics.", "Write data tests and monitor freshness and volume.", "Tune slow queries and control warehouse costs.", "Work with analysts and data scientists on what data they need."],
@@ -316,7 +316,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     portfolio: ["An ELT pipeline that loads raw data, transforms it with dbt or SQL and has data tests.", "A streaming pipeline from Kafka to a table with event-time windows.", "A short data model diagram and documentation for a small analytics domain."],
   },
   {
-    id: 'data-analyst', title: 'Data Analyst', summary: 'Turn data into answers with SQL, spreadsheets, statistics and dashboards.', whoFor: 'Beginners from business, finance or science backgrounds.', foundations: ['computer-basics'], beginner: ['sql-basics', 'data-analysis'], intermediate: ['data-modelling', 'programming-basics'], advanced: ['data-pipelines', 'ml-fundamentals'], tools: ['SQL', 'Spreadsheets', 'Python (pandas)', 'Power BI or similar'], related: ['data-engineer', 'business-analyst'],
+    id: 'data-analyst', title: 'Data Analyst', summary: 'Turn data into answers with SQL, spreadsheets, statistics and dashboards.', whoFor: 'Beginners from business, finance or science backgrounds.', foundations: ['computer-basics'], beginner: ['sql-basics', 'data-analysis'], intermediate: ['data-modelling', 'programming-basics', 'power-bi'], advanced: ['data-pipelines', 'ml-fundamentals'], tools: ['SQL', 'Spreadsheets', 'Python (pandas)', 'Power BI or similar'], related: ['data-engineer', 'business-analyst'],
     focus: true,
     intro: ["A data analyst turns raw data into answers that help people make decisions. They write SQL, clean and combine data, calculate metrics, build charts and dashboards, and explain what the numbers mean and what they do not.", "Almost every organisation has more data than insight. Analysts who can ask the right question, check data quality and communicate clearly are valued in every industry.", "Start with SQL and spreadsheets, then learn data cleaning, basic statistics and a visualisation tool. Python with pandas, data modelling and an understanding of pipelines help you grow into senior roles."],
     dayToDay: ["Write SQL to answer business questions.", "Clean and validate data before analysing it.", "Build and maintain dashboards and reports.", "Define metrics clearly with stakeholders.", "Present findings and recommendations."],
@@ -392,7 +392,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     portfolio: ['Publish a synthetic source-to-target mapping, failing rows, a corrected run and evidence that repeating the load is safe.'],
   },
   {
-    id: 'aws', title: 'AWS Cloud Engineering', focus: true,
+    id: 'aws', title: 'AWS object access basics', focus: true,
     summary: 'Learn Amazon EC2 and S3 access through a private report viewer simulation.',
     whoFor: 'Beginners exploring application identities and object storage on AWS.',
     intro: ['An Amazon EC2 instance is a virtual computer. Amazon S3 stores objects in buckets and identifies each by a key. A prefix is the beginning of a key.',
@@ -404,7 +404,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     portfolio: ['Show the instance role, exact action and resource ARN, negative test evidence and assumptions for a fictional bucket.'],
   },
   {
-    id: 'azure', title: 'Azure Cloud Engineering', focus: true,
+    id: 'azure', title: 'Azure blob access basics', focus: true,
     summary: 'Connect Azure App Service to private Blob Storage with a managed identity.',
     whoFor: 'Beginners learning the difference between managing a resource and using its data.',
     intro: ['Azure App Service hosts applications. An Azure storage account can contain containers that group individual files called blobs.',

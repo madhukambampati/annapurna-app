@@ -7,8 +7,8 @@
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|
 | [Software QA Engineer](/career-paths/qa-engineer) | Guided | 9 | 5 |
-| [QA Automation Engineer / SDET](/career-paths/qa-automation) | Guided | 17 | 6 |
-| [DevOps Engineer](/career-paths/devops) | Guided | 17 | 6 |
+| [QA Automation Engineer / SDET](/career-paths/qa-automation) | Guided | 20 | 6 |
+| [DevOps Engineer](/career-paths/devops) | Guided | 18 | 6 |
 | [Cloud Engineer](/career-paths/cloud) | Guided | 16 | 6 |
 | [AI Engineer](/career-paths/ai-engineer) | Guided | 15 | 6 |
 | [Inference Engineering](/career-paths/inference-engineering) | Guided | 9 | 5 |
@@ -20,8 +20,8 @@
 | [Frontend Developer](/career-paths/frontend) | Guided | 10 | 5 |
 | [Backend Developer](/career-paths/backend) | Guided | 14 | 5 |
 | [Full Stack Developer](/career-paths/fullstack) | Guided | 12 | 5 |
-| [Data Engineer](/career-paths/data-engineer) | Guided | 10 | 5 |
-| [Data Analyst](/career-paths/data-analyst) | Guided | 7 | 5 |
+| [Data Engineer](/career-paths/data-engineer) | Guided | 11 | 5 |
+| [Data Analyst](/career-paths/data-analyst) | Guided | 8 | 5 |
 | [Cybersecurity Engineer](/career-paths/security) | Guided | 11 | 5 |
 | [Network Engineer](/career-paths/network-engineer) | Guided | 7 | 5 |
 | [Database Engineer](/career-paths/database-engineer) | Guided | 7 | 5 |
@@ -30,8 +30,8 @@
 | [Forward Deployed Engineer](/career-paths/fde) | Guided | 11 | 5 |
 | [Solutions Architect](/career-paths/solutions-architect) | Guided | 10 | 5 |
 | [ETL Testing](/career-paths/etl-testing) | Guided | 6 | 6 |
-| [AWS Cloud Engineering](/career-paths/aws) | Guided | 7 | 6 |
-| [Azure Cloud Engineering](/career-paths/azure) | Guided | 7 | 6 |
+| [AWS object access basics](/career-paths/aws) | Guided | 7 | 6 |
+| [Azure blob access basics](/career-paths/azure) | Guided | 7 | 6 |
 
 ## Software QA Engineer
 
@@ -49,7 +49,7 @@ Build on manual QA, then automate API and UI checks, run them in CI, and report 
 
 - **Foundations:** How computers and the internet work, Requirements and user stories, Testing fundamentals
 - **Beginner:** Programming fundamentals, HTTP APIs, API testing, Git and pull requests, SQL and relational databases
-- **Intermediate:** UI test automation, Automation frameworks, CI/CD pipelines, Performance testing, Web accessibility
+- **Intermediate:** UI test automation, Selenium WebDriver and explicit waits, Cypress queries and retryable assertions, Automation frameworks, CI/CD pipelines, Jenkins pipelines and build evidence, Performance testing, Web accessibility
 - **Advanced:** Debugging flaky tests, Containers and Docker, Evaluating AI systems, Observability
 - **Industry examples (some require external training)** Playwright, Selenium WebDriver, Cypress, Postman, REST Assured, TestNG / JUnit, Cucumber, JMeter or k6, Git, GitHub Actions or Jenkins
 
@@ -59,7 +59,7 @@ Automate how software is built, tested, deployed and run, with containers, CI/CD
 
 - **Foundations:** How computers and the internet work, Linux command line, Networking for engineers, Git and pull requests
 - **Beginner:** Programming fundamentals, Containers and Docker, Load balancing and scaling, Cloud fundamentals
-- **Intermediate:** CI/CD pipelines, Kubernetes core objects, Infrastructure as Code, Observability, Security fundamentals
+- **Intermediate:** CI/CD pipelines, Jenkins pipelines and build evidence, Kubernetes core objects, Infrastructure as Code, Observability, Security fundamentals
 - **Advanced:** Operating Kubernetes, Incident response, Cloud networking and security, System design fundamentals
 - **Industry examples (some require external training)** Linux & Bash, Git, Docker, Kubernetes & Helm, GitHub Actions / GitLab CI / Jenkins, Terraform, Ansible, Prometheus & Grafana, Argo CD, AWS / Azure / Google Cloud
 
@@ -179,7 +179,7 @@ Build pipelines that move, clean and model data for analytics and machine learni
 
 - **Foundations:** Programming fundamentals, SQL and relational databases
 - **Beginner:** Data analysis and visualisation, Data modelling
-- **Intermediate:** Data pipelines, Event streaming with Kafka, Cloud fundamentals
+- **Intermediate:** Data pipelines, Apache Spark partitions and slow tasks, Event streaming with Kafka, Cloud fundamentals
 - **Advanced:** Database performance, Observability, Infrastructure as Code
 - **Industry examples (some require external training)** SQL, Python, Apache Spark, Apache Airflow, Kafka, dbt, Parquet / Iceberg
 
@@ -189,7 +189,7 @@ Turn data into answers with SQL, spreadsheets, statistics and dashboards.
 
 - **Foundations:** How computers and the internet work
 - **Beginner:** SQL and relational databases, Data analysis and visualisation
-- **Intermediate:** Data modelling, Programming fundamentals
+- **Intermediate:** Data modelling, Programming fundamentals, Power BI slicers and filter context
 - **Advanced:** Data pipelines, Machine learning fundamentals
 - **Industry examples (some require external training)** SQL, Spreadsheets, Python (pandas), Power BI or similar
 
@@ -273,7 +273,7 @@ Verify that orders survive extraction, transformation, loading and a repeated ru
 - **Advanced:** Database performance
 - **Industry examples (some require external training)** SQL, Data comparison tools, Apache Airflow
 
-## AWS Cloud Engineering
+## AWS object access basics
 
 Learn Amazon EC2 and S3 access through a private report viewer simulation.
 
@@ -283,7 +283,7 @@ Learn Amazon EC2 and S3 access through a private report viewer simulation.
 - **Advanced:** Cloud architecture
 - **Industry examples (some require external training)** AWS IAM, Amazon EC2, Amazon S3
 
-## Azure Cloud Engineering
+## Azure blob access basics
 
 Connect Azure App Service to private Blob Storage with a managed identity.
 

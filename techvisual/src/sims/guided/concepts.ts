@@ -5,6 +5,16 @@ const check = (question: string, options: [string,string], correct: number, reas
 
 /** Transfer questions use a different input or situation from the task checks. */
 export const concepts: Record<string, Check> = {
+  selenium: check('An overlay covers an enabled button. What can explain the failed click?',
+    ['It has no CSS class', 'Another element received the click'], 1, 'Visible and enabled does not guarantee an unobstructed click target. Wait for the overlay to close.'),
+  cypress: check('A response arrives twice. Would you repeat a purchase to check the final receipt?',
+    ['Retry the read only', 'Repeat the entire purchase'], 0, 'Retrying a query can wait for the final state. Repeating a purchase can charge the customer twice.'),
+  jenkins: check('A test report was collected after a failed command. Should the package be promoted?',
+    ['Yes, a report exists', 'No, inspect the failed test'], 1, 'Reporting and passing are independent. Keep the release blocked until the checks pass.'),
+  spark: check('Two slots handle four equal tasks, each taking 5 ms. Ignoring overhead, what is the elapsed time?',
+    ['10 ms', '20 ms'], 0, 'Two tasks run together in each wave. Two waves of 5 ms take 10 ms.'),
+  'power-bi': check('Two East purchases have the same value of $20. What is East revenue?',
+    ['$20', '$40'], 1, 'The two rows represent different purchases. Sum both even when the amounts match.'),
   'responsive-checkout': check('A visitor presses Enter in the quantity field. Which event should the bill calculation listen for?',
     ['A mouse click on the button', 'Submission of the form'], 1,
     'The form is the common point for a keyboard submission and a submit button. Reading the value there keeps both routes consistent.'),

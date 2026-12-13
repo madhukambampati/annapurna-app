@@ -251,3 +251,16 @@ Use the existing lab routes and task records for the new activities. Keep
 input, simulated storage and evidence in memory. Only completed task IDs and
 the existing progress fields persist. Introductory provider tracks model one
 workload and use its evidence for their own assessment questions.
+
+## D-025 Load the current activity first (2026-12-13)
+
+Roadmaps need titles, URLs and counts before learners choose an activity. The
+catalogue generator now produces a small study link index for that purpose.
+A consistency test compares it with the full catalogue. The build reads the
+Vite manifest to preload each page's entry and its static dependencies. It
+leaves the rest of the simulations and the home catalogue in separate chunks.
+
+Learning Help prefers an authored note when one matches. An English
+question can fall back to a passage from a relevant published lesson. This
+keeps the basic interaction local and shows the learner where to read more.
+The optional model remains opt-in.

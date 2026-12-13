@@ -1,6 +1,6 @@
 import { findLesson, lessonPath } from '../lessons/registry';
 import { finishedStudy, type Progress } from '../platform/progress/model';
-import { findDoc } from './catalog';
+import { findStudyLink } from './studyLinks';
 import { findPath } from './careers';
 import { isItemDone } from './completion';
 import { journey, studySequence } from './journey';
@@ -12,7 +12,7 @@ export function nextResource(resources: readonly ItemKey[], p: Progress) {
   const key = resources.find(key => key.startsWith('lesson:')
     ? !finishedStudy(p, key.slice(7))
     : !isItemDone(p, key));
-  return key && findDoc(key);
+  return key && findStudyLink(key);
 }
 
 export function currentPath(p: Progress, key?: string) {
@@ -52,7 +52,7 @@ export function resumeTarget(p: Progress) {
       url: next?.url ?? checkUrl,
     };
   }
-  const last = p.recent.map(r => findDoc(r.key)).find(Boolean);
+  const last = p.recent.map(r => findStudyLink(r.key)).find(Boolean);
   if (!last) return;
   if (last.kind === 'lesson') {
     const lesson = findLesson(last.key.slice(7))!;

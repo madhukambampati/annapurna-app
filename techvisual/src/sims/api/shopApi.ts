@@ -44,6 +44,7 @@ interface CartItem {
 export interface ApiWorld {
   cart: CartItem[];
   orders: number[];
+  nextOrder: number;
   last?: Exchange;
   /** Assertions run so far. */
   passes: { path: string; what: string }[];
@@ -58,7 +59,7 @@ export const PRODUCTS = Array.from({ length: 25 }, (_, i) => ({
   stock: i === 6 ? 0 : 5 + ((i * 7) % 40),
 }));
 
-export const initialApi = (): ApiWorld => ({ cart: [], orders: [1001, 1002], passes: [], found: [], authorizationVerified: false });
+export const initialApi = (): ApiWorld => ({ cart: [], orders: [1001, 1002], nextOrder: 1003, passes: [], found: [], authorizationVerified: false });
 
 const REASON: Record<number, string> = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 415: 'Unsupported Media Type' };
 
@@ -90,6 +91,9 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
   const seg = req.path.split('/').filter(Boolean);
   const m = req.method;
 
+  if (seg.length > 2 || req.path.includes('//') || (seg[0] === 'cart' && seg.length === 2 && seg[1] !== 'items')) {
+    return { world: w, res: err(404, 'not_found', 'Unknown route') };
+  }
   if (seg[0] === 'health' && seg.length === 1) return m === 'GET' ? { world: w, res: json(200, { status: 'ok' }) } : { world: w, res: err(405, 'method_not_allowed', 'Use GET') };
 
   if (seg[0] === 'products') {
@@ -97,13 +101,13 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
     if (seg.length === 1) {
       const page = Number(req.query.page ?? '1');
       const limit = Number(req.query.limit ?? '10');
-      if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50) return { world: w, res: err(400, 'invalid_paging', 'page must be ≥ 1 and limit between 1 and 50') };
+      if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50) return { world: w, res: err(400, 'invalid_paging', 'page must be ≥ 1 and limit between 1 and 50') };
       // BUG: the offset ignores the page number.
       const items = PRODUCTS.slice(0, limit);
       return { world: w, res: json(200, { page, limit, total: PRODUCTS.length, items }), ...(page > 1 ? { bug: 'pagination' as const } : {}) };
     }
     const id = Number(seg[1]);
-    if (!Number.isInteger(id)) return { world: w, res: err(400, 'invalid_id', 'id must be a number') };
+    if (!/^\d+$/.test(seg[1]!) || !Number.isSafeInteger(id)) return { world: w, res: err(400, 'invalid_id', 'id must be a number') };
     const p = PRODUCTS.find((x) => x.id === id);
     // BUG: an unknown id returns 200 with null.
     if (!p) return { world: w, res: json(200, null), bug: 'missing-product' };
@@ -113,7 +117,7 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
   if (seg[0] === 'cart') {
     if (seg.length === 1 && m === 'GET') return { world: w, res: json(200, cartBody(w.cart)) };
     if (seg[1] === 'items' && seg.length === 2 && m === 'POST') {
-      if (req.headers['content-type'] && !req.headers['content-type'].includes('application/json')) return { world: w, res: err(415, 'unsupported_media_type', 'Send JSON') };
+      if (req.headers['content-type'] && req.headers['content-type'].split(';')[0]!.trim().toLowerCase() !== 'application/json') return { world: w, res: err(415, 'unsupported_media_type', 'Send JSON') };
       let body: unknown;
       try {
         body = JSON.parse(req.body ?? '');
@@ -121,14 +125,16 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
         return { world: w, res: err(400, 'invalid_json', 'Request body must be JSON') };
       }
       const b = body as { productId?: unknown; quantity?: unknown };
-      if (typeof b?.productId !== 'number') return { world: w, res: err(400, 'validation_error', 'productId is required and must be a number') };
-      if (typeof b.quantity !== 'number' || !Number.isInteger(b.quantity)) return { world: w, res: err(400, 'validation_error', 'quantity must be a whole number') };
+      if (typeof b?.productId !== 'number' || !Number.isSafeInteger(b.productId)) return { world: w, res: err(400, 'validation_error', 'productId is required and must be a number') };
+      if (typeof b.quantity !== 'number' || !Number.isSafeInteger(b.quantity)) return { world: w, res: err(400, 'validation_error', 'quantity must be a whole number') };
       const p = PRODUCTS.find((x) => x.id === b.productId);
       if (!p) return { world: w, res: err(404, 'not_found', `Product ${b.productId} does not exist`) };
       // BUG: only zero is rejected; negative quantities slip through.
       if (b.quantity === 0) return { world: w, res: err(400, 'validation_error', 'quantity must be at least 1') };
-      if (b.quantity > p.stock) return { world: w, res: err(409, 'out_of_stock', `Only ${p.stock} left`) };
-      const cart = [...w.cart.filter((c) => c.productId !== p.id), { productId: p.id, quantity: b.quantity + (w.cart.find((c) => c.productId === p.id)?.quantity ?? 0), price_cents: p.price_cents }];
+      const quantity = b.quantity + (w.cart.find(c => c.productId === p.id)?.quantity ?? 0);
+      if (!Number.isSafeInteger(quantity * p.price_cents)) return { world: w, res: err(400, 'validation_error', 'Quantity out of range') };
+      if (quantity > p.stock || b.quantity > p.stock) return { world: w, res: err(409, 'out_of_stock', `Only ${p.stock} left`) };
+      const cart = [...w.cart.filter((c) => c.productId !== p.id), { productId: p.id, quantity, price_cents: p.price_cents }];
       return { world: { ...w, cart }, res: json(201, cartBody(cart), { location: '/cart' }), ...(b.quantity < 0 ? { bug: 'negative-quantity' as const } : {}) };
     }
     return { world: w, res: err(405, 'method_not_allowed', 'Use GET /cart or POST /cart/items') };
@@ -137,16 +143,18 @@ export function handle(w: ApiWorld, req: Request): { world: ApiWorld; res: ApiRe
   if (seg[0] === 'orders') {
     if (!authed) return { world: w, res: err(401, 'unauthorized', badToken ? 'Invalid token' : 'Missing bearer token') };
     const id = seg[1] ? Number(seg[1]) : undefined;
+    if (seg[1] && (!/^\d+$/.test(seg[1]) || !Number.isSafeInteger(id))) return { world: w, res: err(400, 'invalid_id', 'Use a numeric order ID') };
     if (m === 'DELETE' && id !== undefined) {
       if (!w.orders.includes(id)) return { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
       return { world: { ...w, orders: w.orders.filter((o) => o !== id) }, res: json(204, null) };
     }
     if (m === 'GET' && id === undefined) return { world: w, res: json(200, { items: w.orders.map((o) => ({ id: o })) }) };
-    if (m === 'GET' && id !== undefined) return w.orders.includes(id) ? { world: w, res: json(200, { id, status: 'paid' }) } : { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
+    if (m === 'GET' && id !== undefined) return w.orders.includes(id) ? { world: w, res: json(200, { id, status: id >= 1003 ? 'pending' : 'paid' }) } : { world: w, res: err(404, 'not_found', `Order ${id} not found`) };
     if (m === 'POST' && id === undefined) {
       if (w.cart.length === 0) return { world: w, res: err(409, 'empty_cart', 'Add items before ordering') };
-      const next = Math.max(1000, ...w.orders) + 1;
-      return { world: { ...w, orders: [...w.orders, next], cart: [] }, res: json(201, { id: next, status: 'pending', ...(cartBody(w.cart) as object) } as Json, { location: `/orders/${next}` }) };
+      if (w.cart.some(item => item.quantity <= 0)) return { world: w, res: err(400, 'invalid_cart', 'Each item needs a positive quantity') };
+      const next = w.nextOrder;
+      return { world: { ...w, nextOrder: next + 1, orders: [...w.orders, next], cart: [] }, res: json(201, { id: next, status: 'pending', ...(cartBody(w.cart) as object) } as Json, { location: `/orders/${next}` }) };
     }
     return { world: w, res: err(405, 'method_not_allowed', 'Unsupported method') };
   }
@@ -170,6 +178,7 @@ function curl(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
       if (c > 0) headers[h.slice(0, c).trim().toLowerCase()] = h.slice(c + 1).trim();
     }
   }
+  if (positional.length > 1) return fail(w, ['curl: use one URL per request']);
   const url = positional[0];
   if (!url) return fail(w, ['usage: curl [-i] [-X METHOD] [-H "Header: value"] [-d \'{"json":true}\'] http://localhost:3000/path']);
   const m = /^(?:http:\/\/)?(localhost|127\.0\.0\.1):3000(\/[^?\s]*)?(?:\?(.*))?$/.exec(url);
@@ -177,7 +186,7 @@ function curl(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
   const body = typeof (flags.d ?? flags.data) === 'string' ? String(flags.d ?? flags.data) : undefined;
   const method = String(flags.X ?? flags.request ?? (body !== undefined ? 'POST' : 'GET')).toUpperCase();
   if (body !== undefined && !headers['content-type']) headers['content-type'] = 'application/json';
-  const query: Record<string, string> = {};
+  const query: Record<string, string> = Object.create(null);
   for (const pair of (m[3] ?? '').split('&').filter(Boolean)) {
     const [k, v = ''] = pair.split('=');
     query[k!] = v;
@@ -199,13 +208,13 @@ function curl(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
 /** Read a value with a jq-like path: .items[0].id */
 export function readPath(value: Json, path: string): Json | undefined {
   if (path === '.' || path === '') return value;
-  if (!path.startsWith('.')) return undefined;
+  if (!/^\.(?:[\w-]+|\[\d+\])(?:\.[\w-]+|\[\d+\])*$/.test(path)) return undefined;
   const parts = path.slice(1).match(/[^.[\]]+|\[\d+\]/g) ?? [];
   let cur: Json | undefined = value;
   for (const p of parts) {
     if (cur === null || cur === undefined) return undefined;
     if (p.startsWith('[')) cur = Array.isArray(cur) ? cur[Number(p.slice(1, -1))] : undefined;
-    else cur = typeof cur === 'object' && !Array.isArray(cur) ? (cur as Record<string, Json>)[p] : undefined;
+    else cur = typeof cur === 'object' && !Array.isArray(cur) && Object.hasOwn(cur, p) ? (cur as Record<string, Json>)[p] : undefined;
   }
   return cur;
 }
@@ -219,14 +228,20 @@ const parseValue = (raw: string): Json => {
 };
 
 /** The correct behaviour for each bug, used to decide whether a failing assertion caught it. */
-function catches(bug: BugId, kind: string, target: string, expected: Json): boolean {
-  switch (bug) {
+function catches(last: Exchange, kind: string, target: string, expected: Json): boolean {
+  switch (last.bug) {
     case 'negative-quantity':
       return kind === 'status' && expected === 400;
     case 'missing-product':
       return kind === 'status' && expected === 404;
-    case 'pagination':
-      return kind === 'json' && /^\.items\[0\]\.id$/.test(target) && expected === 11;
+    case 'pagination': {
+      if (kind !== 'json' || target !== '.items[0].id') return false;
+      const { page, limit } = last.res.body as { page: number; limit: number };
+      const first = (page - 1) * limit + 1;
+      return first <= PRODUCTS.length && expected === first;
+    }
+    default:
+      return false;
   }
 }
 
@@ -238,7 +253,7 @@ function expectCmd(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
   let expected: Json;
   let target = '';
   let what: string;
-  if (kind === 'status' && argv[2]) {
+  if (kind === 'status' && argv[2] && argv.length === 3) {
     expected = Number(argv[2]);
     if (!Number.isInteger(expected)) return fail(w, ['usage: expect status <code>']);
     actual = last.res.status;
@@ -251,7 +266,7 @@ function expectCmd(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
   } else if (kind === 'header' && argv[2] && argv[3]) {
     target = argv[2].toLowerCase();
     expected = argv.slice(3).join(' ');
-    actual = last.res.headers[target];
+    actual = Object.hasOwn(last.res.headers, target) ? last.res.headers[target] : undefined;
     what = `header ${target} contains "${expected}"`;
   } else {
     return fail(w, ['usage: expect status <code> | expect json <.path> <value> | expect header <name> <value>']);
@@ -264,7 +279,7 @@ function expectCmd(w: ApiWorld, argv: string[]): LabStep<ApiWorld> {
       ...w, passes: [...w.passes, { path: last.path, what }], authorizationVerified: w.authorizationVerified || testedGuard,
     }, [`✔ PASS  ${last.method} ${last.path}: ${what}`]);
   }
-  const caught = last.bug && catches(last.bug, kind, target, expected) && !w.found.includes(last.bug) ? last.bug : undefined;
+  const caught = last.bug && catches(last, kind, target, expected) && !w.found.includes(last.bug) ? last.bug : undefined;
   const lines = [`✘ FAIL  ${last.method} ${last.path}: expected ${what}, got ${actual === undefined ? 'nothing' : JSON.stringify(actual)}`];
   if (caught) lines.push(`Bug recorded: ${BUGS[caught]}`);
   return { world: caught ? { ...w, found: [...w.found, caught] } : w, lines, error: true };

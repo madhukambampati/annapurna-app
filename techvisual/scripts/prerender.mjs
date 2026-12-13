@@ -1,7 +1,7 @@
 // Build step: write static HTML for every indexable route, plus sitemap.xml
 // and robots.txt. Runs after `vite build`. See ARCHITECTURE.md → "Prerendering".
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadSeo, root } from './load-seo.mjs';
 import { DEFAULT_SITE_URL, siteUrl } from './site-url.mjs';
@@ -19,11 +19,29 @@ for (const [, href] of built.matchAll(/<link rel="stylesheet"(?: crossorigin)? h
   css[href] = (await readFile(join(dist, href), 'utf8')).trim();
 }
 const template = seo.inlineStylesheets(built, css);
+// Start fetching the requested lesson in parallel with React. Do not traverse
+// dynamicImports, which would pull in every lesson and simulation.
+const manifestPath = join(dist, '.vite/manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+await unlink(manifestPath);
+function preload(path) {
+  const files = new Set();
+  function visit(key) {
+    const entry = manifest[key];
+    if (!entry) throw new Error('Missing route entry ' + key);
+    if (files.has(entry.file)) return;
+    files.add(entry.file);
+    entry.imports?.forEach(visit);
+  }
+  seo.entriesForPath(path).forEach(visit);
+  return [...files].filter(f => f.endsWith('.js') && !built.includes('/' + f))
+    .map(f => '<link rel="modulepreload" crossorigin href="/' + f + '">').join('\n    ');
+}
 const pages = seo.prerenderPages(origin);
 for (const page of pages) {
   const file = join(dist, page.file);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, seo.renderPage(template, page));
+  await writeFile(file, seo.renderPage(template.replace('</head>', preload(page.path) + '</head>'), page));
 }
 await writeFile(join(dist, '404.html'), seo.renderNotFound(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));

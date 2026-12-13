@@ -50,6 +50,8 @@ describe('shop API simulation', () => {
   it('reads json paths', () => {
     expect(readPath({ items: [{ id: 3 }] }, '.items[0].id')).toBe(3);
     expect(readPath({ a: null }, '.a.b')).toBeUndefined();
+    expect(readPath({}, '.toString')).toBeUndefined();
+    expect(readPath({ status: 'ok' }, '.status..')).toBeUndefined();
   });
 
   it('rejects other hosts and unknown commands', () => {
@@ -105,4 +107,26 @@ describe('api lab tasks', () => {
     const { world } = run(['curl -i -X DELETE -H "Authorization: Bearer test-token" http://localhost:3000/orders/42', 'expect status 401']);
     expect(world.found).toEqual([]);
   });
+});
+
+it('keeps the seeded faults separate from strict routing and cumulative stock limits', () => {
+  const add = 'curl -d \'{"productId":1,"quantity":3}\' http://localhost:3000/cart/items';
+  const { world } = run([add, add]);
+  expect(world.last?.res.status).toBe(409);
+  expect(world.cart[0]?.quantity).toBe(3);
+  for (const path of ['products/1/details', 'orders/1002/extra', 'cart/other']) {
+    expect(run(['curl http://localhost:3000/' + path]).world.last?.res.status).toBe(404);
+  }
+  const page = 'curl "http://localhost:3000/products?page=3&limit=3"';
+  expect(run([page,'expect json .items[0].id 11']).world.found).toEqual([]);
+  expect(run([page,'expect json .items[0].id 7']).world.found).toEqual(['pagination']);
+});
+
+it('keeps new orders pending and never hands out a deleted ID again', () => {
+  const auth = 'curl -H "Authorization: Bearer test-token" ';
+  const add = 'curl -d \'{"productId":1,"quantity":1}\' http://localhost:3000/cart/items';
+  const buy = auth + '-X POST http://localhost:3000/orders';
+  const steps = [add, buy, auth + 'http://localhost:3000/orders/1003'];
+  expect(run(steps).world.last?.res.body).toMatchObject({id:1003, status:'pending'});
+  expect(run([...steps, auth + '-X DELETE http://localhost:3000/orders/1003', add, buy]).world.orders).toEqual([1001,1002,1004]);
 });

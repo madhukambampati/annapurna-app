@@ -103,3 +103,24 @@ test('wrong-script and incomplete model replies fall back to the selected study 
   await expect(page.getByTestId('tutor-status')).toContainText('response was incomplete');
   await expect(page.getByRole('log').locator('section').last()).toContainText('DNS answers questions about names.');
 });
+
+test('lesson questions get a local explanation with the model disabled', async ({ page }) => {
+  for (const id of ['variables-types-memory', 'hashing', 'sql-tables-joins', 'ci-pipelines', 'api-testing']) {
+    await page.goto('/help?lesson=' + id);
+    await page.getByLabel('Your question').fill('Can you explain this lesson in simple words?');
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(page.getByRole('log')).toContainText('From TechVisual study notes');
+    await expect(page.getByRole('log').getByRole('link').first()).toHaveAttribute('href', /^\/learn\//);
+  }
+});
+
+test('basic technology questions work offline without optional inference', async ({ page, context }) => {
+  await page.goto('/help');
+  await expect(page.getByLabel('Your question')).toBeVisible();
+  await context.setOffline(true);
+  for (const topic of ['Kubernetes','Docker','an API','a pod','Selenium','Cypress','Jenkins','Spark','Power BI','AWS','Azure','ETL testing','DNS']) {
+    await page.getByLabel('Your question').fill('What is ' + topic + '?');
+    await page.getByRole('button', { name:'Ask', exact:true }).click();
+    await expect(page.locator('.tutor__answer').last()).toContainText(topic.replace(/^an? /, ''), { ignoreCase: true });
+  }
+});

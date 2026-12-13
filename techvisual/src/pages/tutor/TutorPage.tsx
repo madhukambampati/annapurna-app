@@ -45,6 +45,26 @@ function getLessonForQuestion(question: string) {
   return search(CATALOG, terms.join(' '), { kinds: ['lesson'] }, 1)[0]?.doc.key;
 }
 
+// Search only published lesson prose. A matching excerpt is not generated advice.
+function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean) {
+  const parts = [
+    ...content.explanation.paragraphs, ...content.summary, ...content.analogy.paragraphs,
+    ...content.troubleshooting.map(t => [t.symptom, t.cause, t.check, t.fix].join(' ')),
+    ...content.mistakes.map(t => t.mistake + ' ' + t.fix),
+    ...content.interview.map(t => t.question + ' ' + t.answer),
+  ];
+  const ignored = new Set('this that what when which have should would could does about please help with from explain lesson understand works work'.split(' '));
+  const words = new Set(text.toLowerCase().match(/[a-z]{3,}/g)?.filter(w => !ignored.has(w)));
+  const scores = parts.map(part => {
+    const tokens = new Set(part.toLowerCase().match(/[a-z]{3,}/g));
+    return { part, score: [...words].filter(w => tokens.has(w)).length };
+  });
+  const best = scores.sort((a,b) => b.score - a.score)[0];
+  if (best?.score) return best.part;
+  if (inLesson && /example|analogy|simpler|simple words/i.test(text)) return content.analogy.paragraphs[0];
+  if (inLesson && /this|lesson|summary|explain|again/i.test(text)) return content.summary.join(' ');
+}
+
 type ModelState = 'disabled' | 'loading' | 'ready' | 'removing';
 
 export default function TutorPage() {
@@ -157,10 +177,21 @@ export default function TutorPage() {
     setQuestion('');
     setStatus('');
     const note = findStudyNote(text, lesson?.id);
-    const source = note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text) ?? messages.at(-1)?.source);
+    const matched = note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
+    const source = matched ?? messages.at(-1)?.source;
     const start = { id: ++entryCount.current, question: text, language, source };
     if (model !== 'ready' || !useModel || !source || !workerRef.current) {
-      add({ ...start, answer: note?.answers[language] ?? NO_ANSWER[language], kind: note ? 'note' : 'no-match' });
+      let answer = note?.answers[language];
+      if (!answer && language === 'en' && source?.startsWith('lesson:') && matched) {
+        setAsking(true);
+        const content = await loadContent<LessonContent>(source.slice(7), 'en').catch(() => null);
+        setAsking(false);
+        if (content) {
+          const detail = lessonExcerpt(content, text, !!lesson);
+          if (detail) answer = 'From “' + content.title + '” — ' + detail;
+        }
+      }
+      add({ ...start, answer: answer ?? NO_ANSWER[language], kind: answer ? 'note' : 'no-match' });
       return;
     }
     const worker = workerRef.current;

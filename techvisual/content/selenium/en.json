@@ -1,0 +1,246 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Selenium WebDriver and explicit waits",
+  "metaDescription": "Follow one checkout through a browser. Choose a reliable locator, wait for a usable Pay button and check that a receipt actually appears.",
+  "objectives": [
+    "Compare a disabled button with a clickable one.",
+    "Use the slow start and note when the click arrives.",
+    "Add an overlay and explain why the same wait can fail."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The Pay button appears before the price check finishes. A quick test finds the button and clicks too early. A person waits for it to light up. How can the test recognise the right moment?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A bus can be at your stop with its doors closed. Checking for a bus is different from checking that you can board.",
+      "You find the right bus by its route number.",
+      "You check the doors until they open.",
+      "You step inside and check your ticket."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Selenium WebDriver is a way for a program to operate a browser. The language binding translates instructions like find and click into WebDriver commands. The browser still runs the real page, including its delays.",
+      "A locator is a rule for finding an element, such as a button with a specific attribute. Presence means the node exists in the document. Visibility and enabled state add two checks. A dialog can still block the pointer.",
+      "An explicit wait checks a condition repeatedly up to a limit. With checks at 0, 200 and 400 milliseconds, a button enabled at 300 is first observed at 400. Keep the purchase outside that polling loop. After clicking once, wait for the expected order number."
+    ]
+  },
+  "experiment": {
+    "intro": "Observe how a 100 ms polling interval finds the button. Each tick is 100 ms. The test stops after 600 ms unless you extend it."
+  },
+  "breakIt": {
+    "intro": "Cover an enabled button with a dialog and try waiting for the dialog to close."
+  },
+  "config": {
+    "intro": "Read this example alongside the simulation. It assumes a separate test environment.",
+    "examples": [
+      {
+        "title": "Python with Selenium 4",
+        "language": "python",
+        "code": "from selenium.webdriver.common.by import By\nfrom selenium.webdriver.support.ui import WebDriverWait\nfrom selenium.webdriver.support import expected_conditions as EC\n\nwait = WebDriverWait(driver, 5)\npay = (By.CSS_SELECTOR, '[data-testid=\"pay\"]')\nwait.until(EC.element_to_be_clickable(pay)).click()\nwait.until(EC.text_to_be_present_in_element((By.ID, \"receipt\"), \"Order 17\"))",
+        "explanation": "Assume driver is on a test checkout that creates order 17. Each wait has a five-second timeout. Use a fresh test order and quit the driver after the test."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "The old class no longer matches.",
+      "fix": "Use the agreed data-testid for Pay."
+    },
+    {
+      "mistake": "A dialog covers the target.",
+      "fix": "Wait for the blocking dialog to disappear."
+    },
+    {
+      "mistake": "Putting a payment click inside a retry loop",
+      "fix": "Repeat only the observation. Look up the existing order before deciding whether any new action is safe."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Pay times out",
+      "cause": "The old class no longer matches.",
+      "check": "Check how many controls match the locator.",
+      "fix": "Use the agreed data-testid for Pay."
+    },
+    {
+      "symptom": "Click is intercepted",
+      "cause": "A dialog covers the target.",
+      "check": "Inspect the screenshot at click time.",
+      "fix": "Wait for the blocking dialog to disappear."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "Your checkout team sees failures only on slower test machines. Attach a timing trace and a screenshot to the issue. Separate a broken locator from a genuine delay before asking for a larger timeout."
+    ]
+  },
+  "interview": [
+    {
+      "question": "A receipt appears at 800 ms with a 500 ms limit. What is the expected result?",
+      "answer": "The condition cannot be observed before the deadline."
+    },
+    {
+      "question": "The locator matches Cancel and Pay. How should you improve it?",
+      "answer": "Waiting cannot fix an ambiguous locator. Scope it to the intended control."
+    },
+    {
+      "question": "Which method ends the whole WebDriver session?",
+      "answer": "Closing one window may leave others open. Quit ends the session."
+    },
+    {
+      "question": "Why avoid mixing long implicit and explicit waits?",
+      "answer": "Each element lookup can wait inside the polling loop and extend the effective wait."
+    },
+    {
+      "question": "Which step risks a duplicate purchase after a slow receipt?",
+      "answer": "An action can have a side effect even when the confirmation has not rendered."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "selenium-1",
+      "prompt": "Which Selenium component sends browser commands from a test?",
+      "options": [
+        "WebDriver",
+        "CSS",
+        "JUnit"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "WebDriver exposes browser operations to the test program."
+    },
+    {
+      "id": "selenium-2",
+      "prompt": "Which locator survives a visual redesign if the test ID stays fixed?",
+      "options": [
+        "A data-testid selector",
+        "A chain of layout positions",
+        "A button colour"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A stable agreed attribute can identify a control across layout changes."
+    },
+    {
+      "id": "selenium-3",
+      "prompt": "The button exists but is disabled. What should the test wait for?",
+      "options": [
+        "Both visible and enabled",
+        "Present in the DOM",
+        "Visible on the page"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The clickable condition checks visibility and enabled state. A covering element may still block a click."
+    },
+    {
+      "id": "selenium-4",
+      "prompt": "Which action directly checks checkout success?",
+      "options": [
+        "Assert the receipt contains order 17",
+        "Check the click returned",
+        "Check the browser opened"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A receipt represents the user’s goal. Dispatching a click only starts the operation."
+    },
+    {
+      "id": "selenium-5",
+      "prompt": "The page replaces a button after lookup. What can recover a stale reference?",
+      "options": [
+        "Find the replacement element",
+        "Reuse the old handle",
+        "Change the browser size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The old reference belongs to a detached element. Find the current element in the updated page."
+    }
+  ],
+  "assignment": {
+    "task": "Diagnose three checkout runs in the Selenium checkout timing lab.",
+    "steps": [
+      "Make one successful purchase on the normal page.",
+      "Confirm a receipt when Pay takes 1200 ms to enable.",
+      "Reproduce an intercepted click after Pay becomes enabled."
+    ],
+    "doneWhen": [
+      "You can identify the failing condition from the trace and justify checking a receipt."
+    ]
+  },
+  "summary": [
+    "A unique ID still works when a designer moves the button.",
+    "Checking a condition lets a fast page proceed early and gives a slow page time.",
+    "The click could succeed while the application fails to save the purchase."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The clock advances in exact steps and the dialog always closes if you wait.",
+      "reality": "Browser polling and network timing vary. Use a bounded wait and capture failures when a dialog persists."
+    }
+  ],
+  "references": [
+    {
+      "title": "Selenium waits",
+      "url": "https://www.selenium.dev/documentation/webdriver/waits/"
+    },
+    {
+      "title": "Selenium element interactions",
+      "url": "https://www.selenium.dev/documentation/webdriver/elements/interactions/"
+    }
+  ],
+  "strings": {
+    "b.intro": "A bus can be at your stop with its doors closed. Checking for a bus is different from checking that you can board.",
+    "b.node0": "Passenger",
+    "b.node1": "Bus stop",
+    "b.node2": "Open doors",
+    "b.node3": "Ticket",
+    "b.packet0": "Look",
+    "b.step0": "You find the right bus by its route number.",
+    "b.why0": "Several buses stop on this street.",
+    "b.packet1": "Wait",
+    "b.step1": "You check the doors until they open.",
+    "b.why1": "Seeing the bus does not mean you can get in.",
+    "b.packet2": "Board",
+    "b.step2": "You step inside and check your ticket.",
+    "b.why2": "A ticket gives evidence that boarding worked.",
+    "tech.node0": "Test",
+    "tech.node1": "WebDriver",
+    "tech.node2": "Pay button",
+    "tech.node3": "Receipt",
+    "tech.packet0": "Locator",
+    "tech.step0": "The test passes a locator, a description of which control it needs, to WebDriver.",
+    "tech.why0": "A unique ID still works when a designer moves the button.",
+    "tech.packet1": "Poll",
+    "tech.step1": "WebDriverWait asks repeatedly whether the matching element is visible and enabled.",
+    "tech.why1": "Checking a condition lets a fast page proceed early and gives a slow page time.",
+    "tech.packet2": "Click",
+    "tech.step2": "A single click starts checkout. The test waits for order 17 in the receipt.",
+    "tech.why2": "The click could succeed while the application fails to save the purchase.",
+    "exp.first": "Ready after (ticks)",
+    "exp.second": "Extend limit to 1200 ms",
+    "exp.value": "Elapsed ms",
+    "exp.secondValue": "Clicks",
+    "exp.pass": "The button was ready before the wait ended.",
+    "exp.fail": "Timeout. The page needed more time than the wait allowed.",
+    "break.first": "Dialog covers Pay",
+    "break.second": "Wait for dialog to close",
+    "break.value": "Clicks delivered",
+    "break.secondValue": "Receipts",
+    "break.pass": "The click reached Pay and produced a receipt.",
+    "break.fail": "The dialog intercepted the click. No order was submitted."
+  }
+}

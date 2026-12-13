@@ -5,6 +5,11 @@ export type LessonComponent = ComponentType<{ content: LessonContent }>;
 
 /** Code for each published lesson, loaded only when its page is opened. */
 export const LESSON_MODULES: Record<string, LazyExoticComponent<LessonComponent>> = {
+  'power-bi': lazy(() => import('./power-bi/Lesson')),
+  'spark': lazy(() => import('./spark/Lesson')),
+  'jenkins': lazy(() => import('./jenkins/Lesson')),
+  'cypress': lazy(() => import('./cypress/Lesson')),
+  'selenium': lazy(() => import('./selenium/Lesson')),
   'how-llms-work': lazy(() => import('./how-llms-work/Lesson')),
   rag: lazy(() => import('./rag/Lesson')),
   'terraform-plan-apply': lazy(() => import('./terraform-plan-apply/Lesson')),

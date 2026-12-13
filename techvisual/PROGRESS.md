@@ -6,6 +6,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 Career coverage fixes and Cloudflare preview validation on `techvisual/fresher-roadmaps`.
 
+## 2026-12-13 Retest of preview 418716dd
+
+- Baseline `e86717e` documented preview `418716dd`. Kept existing routes, progress keys, projects and three intentional shop API defects. No registration, paid services, additional telemetry or model downloads.
+- Added Selenium WebDriver waits, Cypress retryable assertions, Jenkins build evidence, Spark partition imbalance and Power BI filter context. Each has a visual lesson, guided simulation and 15-question assessment. Lab outcomes show timing, repeated receipt checks, build status, slot use or selected receipts. Each simulation is bounded. Reference checks returned HTTP 200 for all ten new lesson links.
+- 117 lessons, 42 labs, 32 assessments and 26 careers. Existing AWS, Azure and ETL testing assessments now contain 15 questions each (N-16). The two provider tracks describe their current object storage scope (N-21). No new claim of professional competence or individual skill depth.
+- N-01 added sourced answers in four languages for the 12 missing subjects. Help can also retrieve English passages from the connected lesson. N-09 removed the nested career landmark. N-17–20 clarified labels, gauges, missing conditions, action follow-up, task counts and the test pyramid name. TV-013 rejects unsupported Linux flags. Mock shop checks cover cumulative stock, input validation, IDs and new order status.
+- N-10 split the homepage catalogue, preloaded the active route's static imports and generated a compact roadmap index. The main JS file shrank from 551 kB to 312 kB before compression. A local cold Chromium run at 360 × 640, 6× CPU slowdown and 1.6 Mbps measured LCP of 1,880 ms (home), 3,188 (RAG), 2,112 (Docker), 2,540 (CrashLoopBackOff) and 2,832 (DevOps). All five met the 4,500 ms budget. Results are synthetic and cannot be compared directly with the auditor's environment.
+- Clean locked install, lint, typecheck, 2,172 Vitest checks in 286 files and the preview build passed. 342 pages prerendered. All 323 prior sitemap paths remain. The 338 indexable pages have distinct titles and descriptions, and all 3,155 module preload references resolved to built files. Offline bundle 4.4 MiB.
+- The first targeted browser run passed 222, skipped six duplicate mobile checks and failed four. Two large career checks timed out and two Spark tests selected the wrong numeric label. Split accessibility checks per career and made slot units and selected values explicit.
+- On the rebuilt site, desktop Chromium passed accessibility checks for all 26 careers and their interviews, rendered each career assessment, answered the 13 sample questions offline, saved all eight 15-answer attempts and verified failure, recovery, saved credit and start-over in the five new labs. A focused recheck of 79 tutor, assessment and answer key tests also passed. The 375px repeat and remote CI are separate checks.
+- Open verification items include the precise N-02 and N-05/N-06 inputs from earlier test runs, absent from this report. Real hardware, native speaker review, an actual optional model download and independent curriculum depth review are outstanding. Next task is to compare those original cases against the revised preview and test with beginners.
+
 ## 2026-12-12 All-courses audit
 
 - The report tested `5f197be`. Its 187 covered, 53 partial and 12 missing skill placements were reviewer judgements on that build. No automatic pass or reclassification is claimed.

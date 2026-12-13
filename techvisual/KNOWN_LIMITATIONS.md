@@ -1,7 +1,7 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-12.
+form. Updated 2026-12-13.
 
 ## Guided study
 - Reading and lab times are estimates. Guided projects use a 90-minute allowance, other untimed activities 30 minutes. They exclude independent portfolio work.
@@ -10,33 +10,31 @@ form. Updated 2026-12-12.
 - First-time learner comprehension, including a timed homepage test, still needs observation with real learners.
 
 ## Content coverage
-- **112 published lessons; none planned** (QA TV-006). Every lesson in the
-  planned curriculum is built, including the beginner on-ramps the round 2
-  audit asked for (QA TV-026, TV-027). See CURRICULUM.md. Lessons built on the ModelLesson kit use
+- **117 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
+  each have an introductory lesson, a browser simulation and an assessment.
+  See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
 - **26 career paths have guidance** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
   assessment. Every skill on every roadmap now has at least one TechVisual
-  lesson or lab. The 15 lessons added last (requirements to LLM production)
-  have not yet had a technical review by a person.
-- **37 labs published** including 22 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
+  lesson or lab. Link coverage alone cannot establish skill depth.
+- **42 labs published** including 27 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
   incident response, UI test automation, machine learning, inference serving). Every career path
   has at least one lab. Their worlds are small, fixed models: for example a
   20,000-row seeded table, six Kafka partitions, eight evaluation cases, four
   Terraform resources, and model scores from fixed formulas. Each lab lists
-  what it simplifies. The 8 newest labs have not had a technical review by a
-  person.
+  what it simplifies.
 - **No technical expert review yet.** Content is written from official
   documentation and checked automatically for structure; accuracy review by a
   person is pending (status `draft` in content files).
-- **English only.** Telugu drafts are kept in the repository but not served.
+- **English lessons.** Telugu drafts are kept in the repository but not served.
 
 ## Simulation fidelity
 - AWS and Azure start with one private storage workload apiece. ETL Testing uses one small sales batch. These are introductory routes. Provider certifications, full policy evaluation, vendor tool courses and live infrastructure are outside these exercises.
-- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 112 existing lessons. No automated test establishes full curriculum coverage or professional competence.
+- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 117 published lessons. No automated test establishes full curriculum coverage or professional competence.
 - The sales exercise accepts the displayed join and grouping with COUNT(*) or SUM(amount). The database terminal retains its own SQL subset. Service storage survives the simulated restart only. The checkout shows illustrative source code and fixed controls. The monitoring panel uses synthetic samples. Fourteen other short cases model a limited set of configuration decisions. External technical review is pending.
 - **Inference engineering** uses a deterministic single-device model. Its fixed
   scheduler rounds and memory estimates teach how to make a comparison.
@@ -90,8 +88,9 @@ form. Updated 2026-12-12.
 
 ## Learning Help
 
-- The no-download helper answers from a small set of authored notes, with
-  a source link. It cannot answer every question.
+- The no-download helper matches questions to linked notes in four languages.
+  It can also show relevant English excerpts from published lessons. An uncached
+  excerpt needs a connection. It cannot answer every question.
 - Optional local AI uses a small model to fit a browser. It can make factual
   mistakes, omit details, or answer in the wrong language. Telugu, Hindi and
   Tenglish need native-speaker quality review before making a production

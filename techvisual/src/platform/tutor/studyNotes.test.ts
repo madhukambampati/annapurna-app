@@ -41,3 +41,17 @@ it.each([
 ])('answers the beginner question %s from local notes', (q, source) => {
   expect(findStudyNote(q)?.source).toBe(source);
 });
+
+it.each([
+  ['Kubernetes', 'pods-deployments'], ['Docker', 'docker-image-vs-container'],
+  ['an API', 'http-methods-status-codes'], ['a pod', 'pods-deployments'],
+  ['Selenium', 'selenium'], ['Cypress', 'cypress'], ['Jenkins', 'jenkins'],
+  ['Spark', 'spark'], ['Power BI', 'power-bi'], ['AWS', 'aws-s3-access'],
+  ['Azure', 'azure-blob-access'], ['ETL testing', 'etl-reconciliation'], ['DNS', 'open-a-website'],
+])('answers What is %s? with a specific explanation and a working source', (topic, id) => {
+  const note = findStudyNote('What is ' + topic + '?');
+  expect(note?.source.split(':')[1]).toEqual(id);
+  for (const language of Object.keys(LANGUAGES) as (keyof typeof LANGUAGES)[]) {
+    expect(usesAnswerScript(note!.answers[language], language)).toBe(true);
+  }
+});

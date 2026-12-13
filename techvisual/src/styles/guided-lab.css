@@ -23,3 +23,9 @@
 .bench .bench-span { display:block; width:100%; text-align:left; }
 .bench table { width:100%; text-align:left; }
 .bench :is(th,td) { border-bottom:1px solid var(--border); padding:.4rem; }
+.run-view { background:var(--surface); margin:1rem 0; padding:.7rem; border-radius:.5rem; }
+.run-view figcaption { font-weight:600; margin-bottom:.6rem; }
+.run-view svg { display:block; width:100%; }
+.run-sale { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.6rem; align-items:center; padding:.2rem 0; font-size:.9rem; }
+.run-polls { display:flex; flex-wrap:wrap; gap:.45rem; }
+.run-polls span { border-inline-start:.25rem solid var(--accent); padding:.4rem; background:var(--accent-soft); font-size:.9rem; }

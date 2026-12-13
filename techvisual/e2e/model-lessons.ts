@@ -3,6 +3,26 @@ import * as inference from '../src/lessons/llm-inference-serving/sim';
 import { beginner as inferenceBeginner } from '../src/lessons/llm-inference-serving/beginner';
 import { diagram as inferenceDiagram } from '../src/lessons/llm-inference-serving/diagram';
 import inferenceEn from '../content/llm-inference-serving/en.json' with { type: 'json' };
+import * as powerbi from '../src/lessons/power-bi/sim';
+import { beginner as powerbiBeginner } from '../src/lessons/power-bi/beginner';
+import { diagram as powerbiDiagram } from '../src/lessons/power-bi/diagram';
+import powerbiEn from '../content/power-bi/en.json' with { type: 'json' };
+import * as spark from '../src/lessons/spark/sim';
+import { beginner as sparkBeginner } from '../src/lessons/spark/beginner';
+import { diagram as sparkDiagram } from '../src/lessons/spark/diagram';
+import sparkEn from '../content/spark/en.json' with { type: 'json' };
+import * as jenkins from '../src/lessons/jenkins/sim';
+import { beginner as jenkinsBeginner } from '../src/lessons/jenkins/beginner';
+import { diagram as jenkinsDiagram } from '../src/lessons/jenkins/diagram';
+import jenkinsEn from '../content/jenkins/en.json' with { type: 'json' };
+import * as cypress from '../src/lessons/cypress/sim';
+import { beginner as cypressBeginner } from '../src/lessons/cypress/beginner';
+import { diagram as cypressDiagram } from '../src/lessons/cypress/diagram';
+import cypressEn from '../content/cypress/en.json' with { type: 'json' };
+import * as selenium from '../src/lessons/selenium/sim';
+import { beginner as seleniumBeginner } from '../src/lessons/selenium/beginner';
+import { diagram as seleniumDiagram } from '../src/lessons/selenium/diagram';
+import seleniumEn from '../content/selenium/en.json' with { type: 'json' };
 import type { DiagramConfig } from '../src/engine/types';
 import type { PanelModel } from '../src/lesson-kit/model';
 import * as linuxFilesystemPaths from '../src/lessons/linux-filesystem-paths/sim';
@@ -510,5 +530,10 @@ export const MODEL_LESSONS: ModelLessonCase[] = [
   { id: 'neural-networks-gradient-descent', content: neuralNetworksGradientDescentEn, diagram: neuralNetworksGradientDescentDiagram, beginner: neuralNetworksGradientDescentBeginner, panels: [neuralNetworksGradientDescent.EXPERIMENT, neuralNetworksGradientDescent.BREAK_IT] },
   { id: 'mlops-model-drift', content: mlopsModelDriftEn, diagram: mlopsModelDriftDiagram, beginner: mlopsModelDriftBeginner, panels: [mlopsModelDrift.EXPERIMENT, mlopsModelDrift.BREAK_IT] },
   { id: 'llm-inference-serving', content: inferenceEn, diagram: inferenceDiagram, beginner: inferenceBeginner, panels: [inference.EXPERIMENT, inference.BREAK_IT] },
+  { id: 'power-bi', content: powerbiEn, diagram: powerbiDiagram, beginner: powerbiBeginner, panels: [powerbi.EXPERIMENT, powerbi.BREAK_IT] },
+  { id: 'spark', content: sparkEn, diagram: sparkDiagram, beginner: sparkBeginner, panels: [spark.EXPERIMENT, spark.BREAK_IT] },
+  { id: 'jenkins', content: jenkinsEn, diagram: jenkinsDiagram, beginner: jenkinsBeginner, panels: [jenkins.EXPERIMENT, jenkins.BREAK_IT] },
+  { id: 'cypress', content: cypressEn, diagram: cypressDiagram, beginner: cypressBeginner, panels: [cypress.EXPERIMENT, cypress.BREAK_IT] },
+  { id: 'selenium', content: seleniumEn, diagram: seleniumDiagram, beginner: seleniumBeginner, panels: [selenium.EXPERIMENT, selenium.BREAK_IT] },
   { id: 'llm-production-cost-latency', content: llmProductionCostLatencyEn, diagram: llmProductionCostLatencyDiagram, beginner: llmProductionCostLatencyBeginner, panels: [llmProductionCostLatency.EXPERIMENT, llmProductionCostLatency.BREAK_IT] },
 ];

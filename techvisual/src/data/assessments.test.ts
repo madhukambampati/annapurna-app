@@ -97,3 +97,18 @@ describe('assessments per career path', () => {
     }
   });
 });
+
+describe('focused assessments after the 418716dd retest', () => {
+  it.each(['aws', 'azure', 'etl-testing', 'selenium', 'cypress', 'jenkins', 'spark', 'power-bi'])('%s asks 15 distinct questions with targeted review links', id => {
+    const assessment = ASSESSMENTS.find(a => a.id === id)!;
+    const draw = drawQuestions(assessment, 123);
+    expect(draw).toHaveLength(15);
+    expect(new Set(draw.map(q => q.prompt)).size).toEqual(15);
+    for (const q of draw) {
+      expect(q.source.lessonId ?? q.source.labId).toEqual(assessment.labId ?? id);
+      expect(q.explanation.trim().length).toBeGreaterThan(28);
+    }
+    const longest = draw.filter(q => q.options[q.correct[0]!]!.length > Math.max(...q.options.filter((_,i) => !q.correct.includes(i)).map(s => s.length)));
+    expect(longest.length).toBeLessThanOrEqual(7);
+  });
+});

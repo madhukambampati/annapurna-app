@@ -34,3 +34,17 @@
 - *Incident unsolvable or ambiguous* → `scenarioProblems`, plus e2e that solves
   a scenario end to end.
 - *Bundle growth* → watch the main chunk size in `npm run build` output.
+
+## Rechecking the 418716dd preview findings
+
+Build first. With Playwright Chromium installed, run `node scripts/phone-budget.mjs`
+on an idle machine. The script serves gzip-compressed dist files on loopback,
+uses a fresh 360 × 640 context per route, 6× CPU slowdown, 150 ms latency and
+1.6 Mbps download. It fails for a missing largest contentful paint or a reading
+above 4,500 ms. Compare repeated runs on the same host. This profile cannot
+establish field performance or replace testing on a low-memory phone.
+
+Run the interview, learning-help, assessments and skill-practice Playwright
+specs in both viewport projects. Check each new lab with a wrong input, a
+successful fix, reload, example reset and confirmed start-over. Keep the
+career landmark rule explicit even when general accessibility checks pass.

@@ -79,3 +79,28 @@ it('separates slow successes from errors and validates a fresh sample', () => {
   expect(sample('errors')).toMatchObject({ latency:80, errors:20 });
   expect(sample('healthy')).toMatchObject({ rate:1, latency:80, errors:0 });
 });
+
+describe('tool lab evidence', () => {
+  it('keeps click count and observations separate', () => {
+    expect(experiments.selenium!.run(1,0,1,0).visual).toEqual({ kind:'button', checkedAt:100, ready:1200, clicked:false });
+    expect(experiments.selenium!.run(1,1,1,0).visual).toMatchObject({ checkedAt:1200, clicked:true });
+    const receipt = experiments.cypress!.run(1,1,1,0);
+    expect(receipt.evidence.filter(s => s.includes('pending'))).toHaveLength(5);
+    expect(receipt.evidence).toContain('1000 ms · order 17');
+    expect(receipt.checks).toEqual([2]);
+  });
+
+  it('records failed tests without archiving their package', () => {
+    expect(experiments.jenkins!.run(1,0,1,0).visual).toEqual({ kind:'pipeline', online:true, passed:false, report:true });
+  });
+
+  it('keeps the data constant when balancing and filtering', () => {
+    for (const [balanced, ms] of [[0,9],[1,3]] as const) {
+      const trial = experiments.spark!.run(1,balanced,2,0);
+      expect(trial.evidence.join(' ')).toContain('12 rows · scan stage ' + ms + ' ms');
+    }
+    for (const [region, dollars] of [[0,90],[1,60],[2,30]] as const) {
+      expect(experiments['power-bi']!.run(region,1,1,0).evidence).toContain('Revenue · $' + dollars);
+    }
+  });
+});

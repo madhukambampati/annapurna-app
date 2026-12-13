@@ -1,0 +1,246 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Cypress queries and retryable assertions",
+  "metaDescription": "Compare a single read with a retrying Cypress check. Follow a delayed receipt, diagnose a timeout and keep a purchase from being repeated.",
+  "objectives": [
+    "Record a successful check with one click.",
+    "Compare two deadlines for a delayed receipt.",
+    "Try the wrong order and explain the result."
+  ],
+  "problem": {
+    "paragraphs": [
+      "The first thing a shopper sees after pressing Pay is “pending”. A test that checks the text immediately fails. Clicking again might buy a second ticket. Which part should run again?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Order one coffee and watch the collection screen until your number appears. Looking again costs nothing. Ordering again buys another cup.",
+      "You buy one coffee and receive number 17.",
+      "You watch the display while the coffee is made.",
+      "When 17 appears you collect your cup."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Cypress drives a web application through a sequence of queued commands. A query reads page state. An action such as click changes it. An assertion states what you expect to observe.",
+      "When a linked assertion fails, Cypress can rerun the chain of queries leading to it. A completed action forms a boundary. Query the page again after the click so a redraw can replace the element safely.",
+      "A one-time read inside then takes a snapshot. A should callback may run many times, so keep side effects outside it. A delayed result can eventually match. A permanently wrong ID requires investigation even if you extend the timeout."
+    ]
+  },
+  "experiment": {
+    "intro": "Each tick is 200 ms. Compare a retryable check with a snapshot at time zero. The deadline is 1200 ms."
+  },
+  "breakIt": {
+    "intro": "Display an old receipt. Compare a visibility-only check with verification of the order number."
+  },
+  "config": {
+    "intro": "Read this example alongside the simulation. It assumes a separate test environment.",
+    "examples": [
+      {
+        "title": "Check the order number",
+        "language": "javascript",
+        "code": "cy.get('[data-cy=pay]').click()\ncy.get('[data-cy=receipt]', { timeout: 4000 })\n  .should('be.visible')\n  .and('contain.text', 'Order 17')",
+        "explanation": "This snippet assumes a seeded checkout page. The receipt query gets up to four seconds. Its assertions can be retried without paying twice."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "The test captured text once before the update.",
+      "fix": "Attach should to a fresh receipt query."
+    },
+    {
+      "mistake": "The fixture loaded stale data.",
+      "fix": "Reset the fixture and check the new order number."
+    },
+    {
+      "mistake": "Putting a side effect inside should",
+      "fix": "Keep callbacks pure. A repeated observation must never make a second purchase."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Assertion sees pending",
+      "cause": "The test captured text once before the update.",
+      "check": "Check whether the test used then to read text only once.",
+      "fix": "Attach should to a fresh receipt query."
+    },
+    {
+      "symptom": "A different order stays visible",
+      "cause": "The fixture loaded stale data.",
+      "check": "Compare the receipt identifier with the expected order.",
+      "fix": "Reset the fixture and check the new order number."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A support team reports double orders. Record the network request count separately from the number of DOM checks. An intercept must be registered before the click to observe the request."
+    ]
+  },
+  "interview": [
+    {
+      "question": "A button is covered by a dialog. What should a test do?",
+      "answer": "Cypress checks actionability. A real customer would also need to handle the dialog."
+    },
+    {
+      "question": "What does a response alias help a test observe?",
+      "answer": "An intercept alias can identify a request and response without proving that the UI updated."
+    },
+    {
+      "question": "Why query again after a page redraw?",
+      "answer": "A new query can find the current element after rendering replaces the old one."
+    },
+    {
+      "question": "Where does cy.intercept belong to observe an immediate payment request?",
+      "answer": "Register the observer before the action triggers the request."
+    },
+    {
+      "question": "Which callback runs once per command instead of retrying its assertion?",
+      "answer": "A then callback consumes a yielded value once. Use should for retryable checks."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "cypress-1",
+      "prompt": "What does a Cypress command do when a test is being defined?",
+      "options": [
+        "Joins the command queue",
+        "Returns final DOM text instantly",
+        "Runs in a separate cloud job"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cypress queues commands and runs them in sequence."
+    },
+    {
+      "id": "cypress-2",
+      "prompt": "What retries while a receipt is still missing after a successful click?",
+      "options": [
+        "Linked queries and assertions",
+        "The completed payment click",
+        "The entire browser session"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cypress retries linked queries leading to the assertion while the timeout permits."
+    },
+    {
+      "id": "cypress-3",
+      "prompt": "Where should a side effect usually be avoided?",
+      "options": [
+        "A retried should callback",
+        "A deliberate user action",
+        "A dedicated setup step"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A retried callback can run multiple times."
+    },
+    {
+      "id": "cypress-4",
+      "prompt": "Which command is a query for a CSS selector?",
+      "options": [
+        "cy.get()",
+        "cy.visit()",
+        "cy.click()"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "get queries the document. A visit navigates and a click acts on a subject."
+    },
+    {
+      "id": "cypress-5",
+      "prompt": "Which result proves the expected receipt appeared?",
+      "options": [
+        "The expected text is visible",
+        "The pay button is enabled",
+        "The network call has started"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Check a user-visible postcondition after the action."
+    }
+  ],
+  "assignment": {
+    "task": "Write a retry safety note in the Cypress receipt retries lab.",
+    "steps": [
+      "Match the receipt ready at 200 ms.",
+      "Match order 17 when it takes one second.",
+      "Show that even the longer retry window cannot accept order 99."
+    ],
+    "doneWhen": [
+      "You can explain why a longer timeout repairs only one of the failures."
+    ]
+  },
+  "summary": [
+    "A completed payment must not be repeated just to read a new result.",
+    "The page may replace the original element as it updates.",
+    "Only the expected order proves this purchase is being displayed."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Polls are fixed at 200 ms and all receipts start pending.",
+      "reality": "Cypress uses its own retry scheduling. Actionability checks and network time can vary."
+    }
+  ],
+  "references": [
+    {
+      "title": "Cypress retry-ability",
+      "url": "https://docs.cypress.io/app/core-concepts/retry-ability"
+    },
+    {
+      "title": "Cypress should",
+      "url": "https://docs.cypress.io/api/commands/should"
+    }
+  ],
+  "strings": {
+    "b.intro": "Order one coffee and watch the collection screen until your number appears. Looking again costs nothing. Ordering again buys another cup.",
+    "b.node0": "Customer",
+    "b.node1": "Order",
+    "b.node2": "Display",
+    "b.node3": "Cup",
+    "b.packet0": "Pay once",
+    "b.step0": "You buy one coffee and receive number 17.",
+    "b.why0": "The order changes what the café must prepare.",
+    "b.packet1": "Read",
+    "b.step1": "You watch the display while the coffee is made.",
+    "b.why1": "The first reading may still say pending.",
+    "b.packet2": "Match",
+    "b.step2": "When 17 appears you collect your cup.",
+    "b.why2": "Another number belongs to someone else.",
+    "tech.node0": "Test queue",
+    "tech.node1": "Click",
+    "tech.node2": "Query",
+    "tech.node3": "Assertion",
+    "tech.packet0": "Pay",
+    "tech.step0": "Cypress runs a queued click once the button is actionable.",
+    "tech.why0": "A completed payment must not be repeated just to read a new result.",
+    "tech.packet1": "Read",
+    "tech.step1": "The next command looks for the current receipt element.",
+    "tech.why1": "The page may replace the original element as it updates.",
+    "tech.packet2": "Check",
+    "tech.step2": "The text assertion retries the linked query until it sees order 17 or times out.",
+    "tech.why2": "Only the expected order proves this purchase is being displayed.",
+    "exp.first": "Receipt delay (ticks)",
+    "exp.second": "Read just once",
+    "exp.value": "Checks made",
+    "exp.secondValue": "Clicks",
+    "exp.pass": "The linked check observed the receipt.",
+    "exp.fail": "The check ended while the page still said pending.",
+    "break.first": "Show previous order",
+    "break.second": "Check order ID",
+    "break.value": "Displayed order",
+    "break.secondValue": "Test reports pass (1 = yes)",
+    "break.pass": "The displayed order is correct or the mismatch was caught.",
+    "break.fail": "False pass. A visible receipt belongs to the wrong purchase."
+  }
+}

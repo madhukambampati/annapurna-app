@@ -1,8 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
 import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
-import { CATALOG, findDoc } from '../../data/catalog';
-import { findInterviewSet } from '../../data/interviews';
+import { STUDY_LINKS, findStudyLink } from '../../data/studyLinks';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { introductions } from '../../data/firstSteps';
@@ -41,7 +40,7 @@ function PathView({ path }: { path: CareerPath }) {
   const statuses = learnerSkillStatuses(progress);
   const order = learningOrder(SKILLS, pathSkills(path));
   const nextSkill = recommendNext(order, statuses);
-  const published = new Set(CATALOG.map((d) => d.key as string));
+  const published = new Set(STUDY_LINKS.map((d) => d.key as string));
   const crumbs = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.careerPaths'), path: '/career-paths' },
@@ -142,8 +141,8 @@ function PathView({ path }: { path: CareerPath }) {
                             const prerequisite = findSkill(id)!;
                             const lessonId = LESSON_SEQUENCE.find((id) => prerequisite.resources.includes(`lesson:${id}`));
                             const resource = lessonId
-                              ? findDoc(`lesson:${lessonId}`)
-                              : prerequisite.resources.map(findDoc).find((doc) => doc?.kind === 'lab');
+                              ? findStudyLink(`lesson:${lessonId}`)
+                              : prerequisite.resources.map(findStudyLink).find((doc) => doc?.kind === 'lab');
                             return <li key={id}>{resource ? <Link to={resource.url}>{prerequisite.name}</Link> : prerequisite.name}</li>;
                           })}</ul>
                         </div>
@@ -151,7 +150,7 @@ function PathView({ path }: { path: CareerPath }) {
                       {resources.length > 0 && (
                         <ul className="skill__resources">
                           {resources.map((r) => {
-                            const d = findDoc(r)!;
+                            const d = findStudyLink(r)!;
                             const done = isItemDone(progress, r);
                             return (
                               <li key={r}>
@@ -195,7 +194,7 @@ function PathView({ path }: { path: CareerPath }) {
       <section aria-labelledby="prepare-heading">
         <h2 id="prepare-heading">Prepare for interviews</h2>
         <p>
-          {findInterviewSet(path.id) ? <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> : <Link to="/interviews">Interview preparation</Link>} ·{' '}
+          {findStudyLink('interview:' + path.id) ? <Link to={`/interviews/${path.id}`}>Interview questions for {path.title}</Link> : <Link to="/interviews">Interview preparation</Link>} ·{' '}
           {pathAssessment ? <Link to={assessmentPath(pathAssessment.id)}>{pathAssessment.title} assessment</Link> : <Link to="/assessments">Assessments</Link>}
         </p>
       </section>
@@ -221,9 +220,9 @@ function PathView({ path }: { path: CareerPath }) {
 
 function NextResource({ skillId }: { skillId: string }) {
   const progress = useProgress();
-  const published = new Set(CATALOG.map((d) => d.key as string));
+  const published = new Set(STUDY_LINKS.map((d) => d.key as string));
   const next = findSkill(skillId)!.resources.find((r) => published.has(r) && !isItemDone(progress, r));
-  const d = next ? findDoc(next) : undefined;
+  const d = next ? findStudyLink(next) : undefined;
   if (!d) return null;
   return (
     <p>

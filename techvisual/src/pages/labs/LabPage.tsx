@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
+import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { findLab, labPath, type Lab } from '../../data/labs';
 import { findTopic } from '../../data/topics';
 import { itemKey } from '../../data/types';
@@ -47,6 +48,8 @@ function LabView({ lab }: { lab: Lab }) {
   const Sim = lab.guide ? GuidedLab : LAB_COMPONENTS[lab.id]!;
   const progress = useProgress();
   const completed = progress.labs[lab.id]?.tasks ?? [];
+  const assessment = ASSESSMENTS.find(a => a.labId === lab.id ||
+    (a.id === lab.id && a.lessonIds?.includes(lab.prerequisites[0] ?? '')));
   const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
   const crumbs = [
     { name: t('nav.home'), path: '/' },
@@ -89,6 +92,7 @@ function LabView({ lab }: { lab: Lab }) {
       </section>
       <Suspense fallback={<p>Loading the simulation…</p>}>
         <Sim lab={lab} />
+        {assessment && <p><Link to={assessmentPath(assessment.id)}>Check your understanding · {assessment.title} ({assessment.count} questions)</Link></p>}
         {isLabComplete(progress, lab.id) && <NextStudy item={itemKey('lab', lab.id)} recap={lab.summary} />}
       </Suspense>
     </article>

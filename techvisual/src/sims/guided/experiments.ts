@@ -1,6 +1,14 @@
 // Each experiment receives the selected controls and the previous run.
 // A task earns credit only for an observed result, never for opening the lab.
+export type LabVisual =
+  | { kind: 'button'; ready: number; checkedAt: number; clicked: boolean }
+  | { kind: 'polls'; reads: string[] }
+  | { kind: 'pipeline'; online: boolean; passed: boolean; report: boolean }
+  | { kind: 'partitions'; timeline: { slot: number; start: number; duration: number }[] }
+  | { kind: 'sales'; rows: { region: number; price: number; selected: boolean }[] };
+
 export interface Trial {
+  visual?: LabVisual;
   evidence: string[];
   checks: number[];
   memory?: number;
@@ -9,11 +17,93 @@ export interface Experiment {
   controls: [string, ...string[]][];
   run: (a: number, b: number, c: number, previous: number) => Trial;
 }
-function outcome(evidence: string[], checks: boolean[], memory = 0): Trial {
-  return { evidence, checks: checks.flatMap((ok, i) => ok ? [i + 1] : []), memory };
+function outcome(evidence: string[], checks: boolean[], state: number | LabVisual = 0): Trial {
+  const memory = typeof state === 'number' ? state : 0;
+  return { ...(typeof state === 'number' ? {} : { visual: state }), evidence, checks: checks.flatMap((ok, i) => ok ? [i + 1] : []), memory };
 }
 
 export const experiments: Record<string, Experiment> = {
+  selenium: {
+    controls: [['Locator', '.pay-old', '[data-testid=pay]'], ['Wait for', 'Presence', 'Clickable'], ['Checkout state', 'Normal', 'Slow start', 'Covered']],
+    run(locator, wait, state) {
+      const ready = state === 1 ? 1200 : 400;
+      const at = locator ? (wait ? ready : 100) : 2000;
+      const clicked = !!locator && at >= ready && state !== 2;
+      return outcome([
+        'Page · inserted at 100 ms, enabled at ' + ready + ' ms. WebDriver checks every 100 ms for up to 2 seconds.',
+        'At ' + at + ' ms · ' + (!locator ? 'Timeout. No match for the old class.' : !wait ? 'The button exists but is disabled.' :
+          state === 2 ? 'Click intercepted. A dialog covers the enabled button.' : 'Clicked once. Receipt 17 visible.'),
+        clicked ? 'PASS · receipt 17 confirmed.' : 'FAIL · no receipt. Check the locator, readiness and overlays in that order.',
+      ], [clicked && state === 0, clicked && state === 1, !!locator && !!wait && state === 2],
+      { kind: 'button', ready, checkedAt: at, clicked });
+    },
+  },
+  cypress: {
+    controls: [['Receipt check', 'Read once', 'Retry query'], ['Query timeout', '400 ms', '1600 ms'], ['Receipt', 'Ready at 200 ms', 'Ready at 1000 ms', 'Wrong ID']],
+    run(retry, longer, receipt) {
+      const ready = receipt === 1 ? 1000 : 200;
+      const until = retry ? (longer ? 1600 : 400) : 0;
+      const polls: string[] = [];
+      let matched = false;
+      for (let ms = 0; ms <= until && !matched; ms += 200) {
+        const text = ms < ready ? 'pending' : receipt === 2 ? 'order 99' : 'order 17';
+        polls.push(ms + ' ms · ' + text);
+        matched = text === 'order 17';
+      }
+      return outcome(['Pay clicked once · look for order 17', ...polls, matched ? 'PASS · receipt matches.' :
+        !retry ? 'One read sampled the pending state. Link the query to a retryable assertion.' :
+        receipt === 2 ? 'FAIL · a longer timeout cannot correct the ID.' : 'FAIL · the query stopped before the update.'],
+      [matched && receipt === 0, matched && receipt === 1, receipt === 2 && !!retry && !!longer],
+      { kind: 'polls', reads: polls });
+    },
+  },
+  jenkins: {
+    controls: [['Agent', 'Offline', 'Online'], ['Test exit', '1 · failure', '0 · success'], ['Report collection', 'After tests in stage', 'Always in post']],
+    run(agent, green, always) {
+      const saved = agent && (green || always);
+      return outcome(!agent ? ['Queued · no executor with the required label. Check agent availability.'] : [
+        'Agent · built cart.zip from revision 27.',
+        green ? 'Tests passed · exit 0. Archived cart.zip.' : 'Tests failed · exit 1. Archive stage skipped.',
+        saved ? 'JUnit XML collected from this workspace.' : 'No test report collected. The failed step skipped the next one.',
+      ], [!!agent && !green && !always, !!agent && !green && !!always, !!agent && !!green && !!always],
+      { kind: 'pipeline', online: !!agent, passed: !!agent && !!green, report: !!saved });
+    },
+  },
+  spark: {
+    controls: [['Action', 'Plan only', 'Run count'], ['Rows per partition', '9, 1, 1, 1', '3, 3, 3, 3'], ['Task slots', '1 slot', '2 slots', '4 slots']],
+    run(action, balanced, capacity) {
+      const tasks = balanced ? [3,3,3,3] : [9,1,1,1];
+      const slots = Array<number>(2 ** capacity).fill(0);
+      const timeline: { slot: number; start: number; duration: number }[] = [];
+      const trace = tasks.map((n, i) => {
+        const start = Math.min(...slots);
+        const slot = slots.indexOf(start);
+        slots[slot] = start + n;
+        timeline.push({ slot, start, duration: n });
+        return 'Partition ' + (i+1) + ' · slot ' + (slot+1) + ' · ' + start + '–' + (start+n) + ' ms';
+      });
+      const elapsed = Math.max(...slots);
+      return outcome(!action ? ['Lazy plan · no tasks requested. Choose Run count.'] : [
+        ...trace, '12 rows · scan stage ' + elapsed + ' ms. ' + (balanced ? 'Equal work per partition.' : 'One task needs 9 ms even with spare slots.'),
+      ], [!!action && capacity === 0, !!action && !balanced && capacity === 2, !!action && elapsed === 3],
+      { kind: 'partitions', timeline: action ? timeline : [] });
+    },
+  },
+  'power-bi': {
+    controls: [['Region filter', 'All', 'East', 'West'], ['Relationship', 'Disconnected', 'Region → Sales'], ['Measure', 'COUNTROWS', 'SUM of Amount']],
+    run(region, connected, sum) {
+      const sales = [{ region: 1, price: 40 }, { region: 1, price: 20 }, { region: 2, price: 30 }];
+      const visible = sales.filter(row => !region || !connected || row.region === region);
+      const amount = visible.reduce((total,row) => total + row.price,0);
+      return outcome([
+        'Included amounts · ' + visible.map(row => '$' + row.price).join(' + '),
+        sum ? 'Revenue · $' + amount : 'Sales count · ' + visible.length,
+        !region ? 'Select a region to test the filter.' : !connected ? 'The slicer cannot reach Sales. Inspect the relationship.' :
+          sum ? 'Only rows in the selected region contribute.' : 'The measure counts rows. Choose SUM to see dollars.',
+      ], [region === 1 && !connected && !!sum, region === 1 && amount === 60 && !!sum, region === 2 && amount === 30 && !!sum],
+      { kind: 'sales', rows: sales.map(row => ({ ...row, selected: visible.includes(row) })) });
+    },
+  },
   'test-pyramid': {
     controls: [
       ['Clarify the $50 boundary', 'At release', 'During requirements review'],
@@ -54,7 +144,7 @@ export const experiments: Record<string, Experiment> = {
     },
   },
   'blameless-review': {
-    controls: [['On-call action', 'Wait for root cause', 'Roll back at 09:04'], ['Validation', 'Check build status', 'Measure checkout errors at 09:06'], ['Follow-up', 'Remind the operator to be careful', 'Release team adds a required health check and tests failure on Friday', 'Roll back again tomorrow']],
+    controls: [['On-call action', 'Wait for root cause', 'Roll back at 09:04'], ['Validation', 'Check build status', 'Measure checkout errors at 09:06'], ['Follow-up', 'Remind the operator to be careful', 'Require a health check', 'Roll back again tomorrow']],
     run(undo, measure, prevention) {
       const recovered = !!undo && !!measure;
       return outcome([
@@ -169,6 +259,10 @@ export const experiments: Record<string, Experiment> = {
       const allowed = (!strict || proposal.tool === 'quote') && (!enforce || valid);
       return outcome(['Sample response · ' + JSON.stringify(proposal),
         allowed ? 'Gate would allow this proposal.' : 'Rejected · ' + (valid ? 'unexpected tool' : 'wrong quantity type'),
+        !strict ? 'Any tool is still allowed. Restrict this preview to quote.' :
+          !enforce ? 'The gate still accepts text as a quantity. Require an integer from 1 to 9.' :
+          !allowed ? (valid ? 'The purchase tool is outside this contract. Try a quote request.' : 'The gate caught the string. Use the worked example to produce a number.') :
+          'Both checks passed. To test rejection, also run a request with a quoted quantity.',
         'Calls made · 0. Validate the user’s permission separately.'], [!allowed && !valid, allowed && !!enforce && !!strict]);
     },
   },

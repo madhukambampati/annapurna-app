@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { ASSESSMENTS } from '../src/data/assessments';
 import { CAREER_PATHS } from '../src/data/careers';
@@ -32,12 +33,13 @@ test('every career path links to its own interview set', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Site Reliability Engineer interview questions');
 });
 
-test('every career path page, interview set and assessment renders without accessibility violations', async ({ page }) => {
-  test.setTimeout(30_000 + CAREER_PATHS.length * 6_000);
-  for (const p of CAREER_PATHS) {
+for (const p of CAREER_PATHS) {
+  test(p.id + ' career, interview and assessment are accessible', async ({ page }) => {
     await page.goto(`/career-paths/${p.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.title);
     await expect(page.getByTestId('draft-path-note')).toHaveCount(0);
+    const landmarks = await new AxeBuilder({ page }).withRules(['landmark-complementary-is-top-level']).analyze();
+    expect(landmarks.violations, p.id).toEqual([]);
     await expectNoA11yViolations(page);
     await page.getByRole('link', { name: `Interview questions for ${p.title}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${p.title} interview questions`);
@@ -45,5 +47,6 @@ test('every career path page, interview set and assessment renders without acces
     const a = ASSESSMENTS.find((x) => x.pathId === p.id)!;
     await page.goto(`/assessments/${a.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(a.title);
-  }
-});
+    await expectNoHorizontalOverflow(page);
+  });
+}

@@ -38,9 +38,14 @@ export const ASSESSMENTS: readonly Assessment[] = [
   { id: "business-analysis", title: "Business analysis", summary: "Testing, APIs and databases questions for technical business analysts.", pathId: "business-analyst", topics: ["testing", "apis", "databases"], count: 15 },
   { id: "forward-deployed", title: "Forward deployed engineering", summary: "APIs, AI, cloud and container questions for customer-facing engineers.", pathId: "fde", topics: ["apis", "ai", "cloud", "docker", "security"], count: 20 },
   { id: "solutions-architecture", title: "Solutions architecture", summary: "System design, cloud, networking, databases and security questions.", pathId: "solutions-architect", topics: ["system-design", "cloud", "networking", "databases", "security"], count: 20 },
-  { id: 'etl-testing', title: 'ETL testing fundamentals', summary: 'Verify keys, units and safe retries in daily sales reports.', pathId: 'etl-testing', topics: ['data-engineering'], labId: 'etl-reconciliation', count: 5 },
-  { id: 'aws', title: 'AWS object access', summary: 'Check EC2 role credentials, S3 actions and resource patterns.', pathId: 'aws', topics: ['cloud'], labId: 'aws-s3-access', count: 5 },
-  { id: 'azure', title: 'Azure blob access', summary: 'Choose Azure data roles and review managed identity access at container scope.', pathId: 'azure', topics: ['cloud'], labId: 'azure-blob-access', count: 5 },
+  { id: 'etl-testing', title: 'ETL testing fundamentals', summary: 'Verify keys, units and safe retries in daily sales reports.', pathId: 'etl-testing', topics: ['data-engineering'], labId: 'etl-reconciliation', count: 15 },
+  { id: 'aws', title: 'AWS object access', summary: 'Check EC2 role credentials, S3 actions and resource patterns.', pathId: 'aws', topics: ['cloud'], labId: 'aws-s3-access', count: 15 },
+  { id: 'azure', title: 'Azure blob access', summary: 'Choose Azure data roles and review managed identity access at container scope.', pathId: 'azure', topics: ['cloud'], labId: 'azure-blob-access', count: 15 },
+  { id: 'power-bi', title: "Power BI slicers and filter context", summary: "Answer 15 questions about DAX, the grain of sales data, slicers, relationship direction and report validation.", topics: ['data-engineering'], lessonIds: ['power-bi'], count: 15 },
+  { id: 'spark', title: "Apache Spark partitions and slow tasks", summary: "Test your understanding of Spark transformations, task slots, driver memory, shuffles and partition skew in 15 questions.", topics: ['data-engineering'], lessonIds: ['spark'], count: 15 },
+  { id: 'jenkins', title: "Jenkins pipelines and build evidence", summary: "Work through 15 Jenkins questions on agent selection, Pipeline syntax, test evidence and artifact retention.", topics: ['cicd'], lessonIds: ['jenkins'], count: 15 },
+  { id: 'cypress', title: "Cypress queries and retryable assertions", summary: "Check your understanding of Cypress query retries, action boundaries, test fixtures and receipt assertions in 15 questions.", topics: ['testing'], lessonIds: ['cypress'], count: 15 },
+  { id: 'selenium', title: "Selenium WebDriver and explicit waits", summary: "Practise 15 Selenium WebDriver decisions about waiting, stale elements, browser state and reliable locators.", topics: ['testing'], lessonIds: ['selenium'], count: 15 },
   { id: 'mixed', title: 'Mixed technical check', summary: 'A random mix from every topic. A quick way to find your weak areas.', topics: [], count: 20 },
 ];
 

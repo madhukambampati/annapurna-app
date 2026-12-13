@@ -1,4 +1,4 @@
-import { CATALOG } from './catalog';
+import { STUDY_LINKS } from './studyLinks';
 import { hasMaterial, SKILLS } from './skills';
 import { parseItemKey } from './types';
 import { isLabComplete, finishedStudy, type Progress } from '../platform/progress/model';
@@ -32,7 +32,7 @@ export function isItemDone(p: Progress, key: string): boolean {
 
 /** Skill statuses for this learner. Only published resources count. */
 export function learnerSkillStatuses(p: Progress) {
-  const published = new Set(CATALOG.map((d) => d.key as string));
+  const published = new Set(STUDY_LINKS.map((d) => d.key as string));
   const graph = SKILLS.map((s) => ({ ...s, resources: s.resources.filter((r) => published.has(r)) }));
   return skillStatuses(graph, (r) => isItemDone(p, r));
 }
@@ -42,7 +42,7 @@ export function learnerSkillStatuses(p: Progress) {
  * lab), and how many only have practice (incidents, projects) so far.
  */
 export function skillCoverage(skillIds: readonly string[]) {
-  const published = new Set(CATALOG.map((d) => d.key as string));
+  const published = new Set(STUDY_LINKS.map((d) => d.key as string));
   const byId = new Map(SKILLS.map((s) => [s.id, s]));
   let withMaterial = 0;
   let practiceOnly = 0;

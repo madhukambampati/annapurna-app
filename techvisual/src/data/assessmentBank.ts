@@ -5,6 +5,7 @@
  * evidence). Nothing here is invented separately, so every question links back
  * to where it is taught.
  */
+import { practiceQuestions } from './practiceQuestions';
 import { specialistQuestions } from './specialistPractice';
 import type { LessonContent } from '../content/schema';
 import { LESSONS, lessonPath } from '../lessons/registry';
@@ -41,7 +42,7 @@ const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {
   };
 });
 
-export const QUESTION_BANK: readonly BankQuestion[] = [...lessonQuestions, ...scenarioQuestions, ...specialistQuestions()];
+export const QUESTION_BANK: readonly BankQuestion[] = [...lessonQuestions, ...scenarioQuestions, ...specialistQuestions(), ...practiceQuestions];
 
 export const assessmentPool = (a: Assessment) => QUESTION_BANK.filter((q) => (
   (a.topics.length === 0 || a.topics.includes(q.topic))

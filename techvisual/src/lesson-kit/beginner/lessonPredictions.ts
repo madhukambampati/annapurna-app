@@ -4,6 +4,41 @@ type LessonPreview = { question: Check; terms: Guide['terms'] };
 
 /** Small scenarios that prepare learners for an experiment without reusing its scored quiz. */
 export const LESSON_PREVIEWS: Readonly<Record<string, LessonPreview>> = {
+  'power-bi': {
+    question: {
+      question: "A manager wants only East revenue. Which receipts should you add?", options: ["Every receipt in the box", "Only receipts with East codes", "Just one receipt per region"], correct: 1,
+      reason: "A filter selects all matching purchases before the sum.", hints: ["That gives all-region revenue.", "", "Several purchases can share the same region."],
+    },
+    terms: [["Slicer", "A report control for selecting a filter."], ["Measure", "A calculation evaluated for the current context."], ["Dimension", "A lookup table describing events."]],
+  },
+  'spark': {
+    question: {
+      question: "Four assistants each get one pile. One pile takes nine minutes, the rest take one each. When can they combine all results?", options: ["After one minute", "After nine minutes", "After twelve minutes"], correct: 1,
+      reason: "Workers run together but must wait for the slowest pile.", hints: ["The long pile has not finished yet.", "", "Twelve is the sum of effort when done sequentially."],
+    },
+    terms: [["Partition", "One slice of a dataset."], ["Skew", "An imbalance in work across tasks."], ["Shuffle", "Moving records between partitions to meet a grouping requirement."]],
+  },
+  'jenkins': {
+    question: {
+      question: "A tray fails inspection. Which item is still useful to the baker?", options: ["The delivery label", "The failure report", "The next customer bill"], correct: 1,
+      reason: "The report explains how to correct the failed batch.", hints: ["Delivery should wait.", "", "Billing has no evidence of the fault."],
+    },
+    terms: [["Agent", "A worker that runs build steps."], ["Executor", "One place on an agent for a running task."], ["Artifact", "A file kept from a build."]],
+  },
+  'cypress': {
+    question: {
+      question: "Your café order is being prepared. How do you find out when it is ready?", options: ["Pay a second time", "Read the display again", "Take any ready coffee"], correct: 1,
+      reason: "Reading again observes progress without changing the order.", hints: ["Paying creates another order.", "", "Check your own receipt number."],
+    },
+    terms: [["Query", "A command that reads current state."], ["Assertion", "A condition the result should meet."], ["Timeout", "The time budget for waiting."]],
+  },
+  'selenium': {
+    question: {
+      question: "The bus is at your stop but its doors are shut. Which condition lets you board?", options: ["The bus arrived", "The doors opened", "The route was printed"], correct: 1,
+      reason: "A passenger needs open doors, just as a test needs a usable control.", hints: ["Arrival alone leaves the doors shut.", "", "The route tells you which bus to take."],
+    },
+    terms: [["Locator", "A rule for finding a page element."], ["Poll", "Check a condition again after a short pause."], ["Assertion", "A check against the expected result."]],
+  },
   'exceptions-error-handling': {
     question: {
       question: 'A checkout form expects a whole number. Someone enters “two”. What should the app do?',

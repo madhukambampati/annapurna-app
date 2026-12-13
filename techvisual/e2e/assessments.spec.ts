@@ -20,3 +20,21 @@ test('take an assessment: score, topic breakdown and saved attempt', async ({ pa
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
   expect(saved.assessments[0]).toMatchObject({ id: 'ai-engineering', total: 15 });
 });
+
+for (const id of ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi']) {
+  test(id + ' assessment requires all 15 answers and saves the result locally', async ({ page }) => {
+    await page.goto('/assessments/' + id);
+    await page.getByTestId('assessment-begin').click();
+    const submit = page.getByTestId('assessment-quiz-submit');
+    await expect(page.locator('[data-testid^="quiz-q-"][data-testid$="-opt-0"]')).toHaveCount(15);
+    for (let i = 0; i < 15; i++) {
+      await expect(submit).toBeDisabled();
+      await page.getByTestId('quiz-q-' + i + '-opt-0').check();
+    }
+    await submit.click();
+    await expect(page.getByTestId('assessment-result')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('attempt-history').getByRole('listitem')).toHaveCount(1);
+    await expectNoHorizontalOverflow(page);
+  });
+}

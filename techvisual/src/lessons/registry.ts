@@ -1255,6 +1255,36 @@ export const LESSONS: readonly LessonEntry[] = [
     prerequisites: ['how-llms-work', 'attention-transformers', 'http-methods-status-codes'],
     tags: ['inference engineering', 'model serving', 'vllm', 'quantization', 'gpu', 'continuous batching', 'kv cache', 'ttft', 'throughput'],
   },
+  {
+    id: 'power-bi', topic: 'data-engineering', slug: 'power-bi',
+    title: "Power BI slicers and filter context", summary: "Build a regional sales calculation. Change a slicer, follow a relationship to the sales table and explain why a disconnected chart shows the wrong amount.",
+    level: 'intermediate', minutes: 25, prerequisites: ['data-modelling-normalisation'],
+    tags: ["Power BI", "DAX", "slicer", "measure", "filter context", "relationships"],
+  },
+  {
+    id: 'spark', topic: 'data-engineering', slug: 'spark',
+    title: "Apache Spark partitions and slow tasks", summary: "Split a small dataset into tasks, measure the slowest partition and follow partial totals through a Spark aggregation.",
+    level: 'intermediate', minutes: 25, prerequisites: ['batch-vs-stream'],
+    tags: ["Apache Spark", "PySpark", "partition", "shuffle", "skew", "executor"],
+  },
+  {
+    id: 'jenkins', topic: 'cicd', slug: 'jenkins',
+    title: "Jenkins pipelines and build evidence", summary: "Run a simulated Jenkins build, see why work queues, stop a failed package and keep its test report for diagnosis.",
+    level: 'intermediate', minutes: 25, prerequisites: ['ci-pipelines'],
+    tags: ["Jenkinsfile", "agent", "JUnit", "archiveArtifacts", "pipeline"],
+  },
+  {
+    id: 'cypress', topic: 'testing', slug: 'cypress',
+    title: "Cypress queries and retryable assertions", summary: "Compare a single read with a retrying Cypress check. Follow a delayed receipt, diagnose a timeout and keep a purchase from being repeated.",
+    level: 'intermediate', minutes: 25, prerequisites: ['test-design-techniques'],
+    tags: ["Cypress", "JavaScript", "assertion", "retryability", "cy.get"],
+  },
+  {
+    id: 'selenium', topic: 'testing', slug: 'selenium',
+    title: "Selenium WebDriver and explicit waits", summary: "Follow one checkout through a browser. Choose a reliable locator, wait for a usable Pay button and check that a receipt actually appears.",
+    level: 'intermediate', minutes: 25, prerequisites: ['test-design-techniques'],
+    tags: ["WebDriver", "locator", "explicit wait", "clickable", "Python"],
+  },
 ];
 
 export function findLesson(id: string | undefined): LessonEntry | undefined {

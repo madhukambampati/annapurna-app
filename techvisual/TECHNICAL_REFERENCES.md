@@ -751,6 +751,31 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [vLLM quantization formats](https://github.com/vllm-project/vllm/blob/main/docs/features/quantization/README.md)
 - [vLLM serving metrics](https://github.com/vllm-project/vllm/blob/main/docs/design/metrics.md)
 
+### Power BI slicers and filter context (reviewed 2026-12-13)
+
+- [Power BI relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand)
+- [Power BI measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures)
+
+### Apache Spark partitions and slow tasks (reviewed 2026-12-13)
+
+- [Spark cluster overview](https://spark.apache.org/docs/latest/cluster-overview.html)
+- [Spark SQL tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html)
+
+### Jenkins pipelines and build evidence (reviewed 2026-12-13)
+
+- [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)
+- [Jenkins tests and artifacts](https://www.jenkins.io/doc/pipeline/tour/tests-and-artifacts/)
+
+### Cypress queries and retryable assertions (reviewed 2026-12-13)
+
+- [Cypress retry-ability](https://docs.cypress.io/app/core-concepts/retry-ability)
+- [Cypress should](https://docs.cypress.io/api/commands/should)
+
+### Selenium WebDriver and explicit waits (reviewed 2026-12-13)
+
+- [Selenium waits](https://www.selenium.dev/documentation/webdriver/waits/)
+- [Selenium element interactions](https://www.selenium.dev/documentation/webdriver/elements/interactions/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

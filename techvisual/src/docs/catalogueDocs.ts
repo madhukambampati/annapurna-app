@@ -5,6 +5,7 @@
  * what is actually published. Run `npm run docs:catalogue`; a unit test fails
  * when the committed files are out of date.
  */
+import { CATALOG } from '../data/catalog';
 import type { LessonContent } from '../content/schema';
 import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from '../data/careers';
 import { COMPARISONS } from '../data/comparisons';
@@ -113,6 +114,18 @@ function references(): string {
     out.push('');
   }
   return out.join('\n');
+}
+
+/** Roadmaps need resource links and checklist sizes, never the entire interview,
+ * project, comparison and incident libraries. Generate a compact index at authoring time. */
+export function studyLinks() {
+  const sizes = new Map<string, number>([
+    ...PROJECTS.map(p => ['project:' + p.id, p.steps.length] as const),
+    ...TICKETS.map(t => ['workplace:' + t.id, t.acceptance.length] as const),
+    ...INTERVIEW_SETS.map(s => ['interview:' + s.pathId, s.questions.length] as const),
+  ]);
+  const rows = CATALOG.map(d => JSON.stringify([d.key, d.title, d.url, sizes.get(d.key) ?? 0]));
+  return '[\n  ' + rows.join(',\n  ') + '\n]\n';
 }
 
 export const CATALOGUE_DOCS: Record<string, () => string> = {

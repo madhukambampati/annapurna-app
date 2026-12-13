@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
-import { findDoc } from '../../data/catalog';
+import { findStudyLink } from '../../data/studyLinks';
 import { CAREER_READINESS } from '../../data/careerReadiness';
 import { roadmapListId, type GuidedRoadmap as Roadmap } from '../../data/guidedRoadmaps';
 import { duration, journey } from '../../data/journey';
@@ -91,7 +91,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
                   <p><strong>Learn</strong> {step.learn}</p>
                   <ol className="study-order">
                     {step.resources.map(key => {
-                      const resource = findDoc(key)!;
+                      const resource = findStudyLink(key)!;
                       return <li key={key}>
                         <Link className="study-link" to={resource.url} onClick={follow}>{resource.title}</Link>
                         {!roadmap.steps[index]!.resources.includes(key) && <small>Foundation</small>}
@@ -106,7 +106,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
                     {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
                   </ul>}
                   {step.inherited ? (
-                    <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findDoc(`path:${step.completedByPath}`)!.title} checklist.</p>
+                    <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
                   ) : (
                     <label className="quiz__opt">
                       <input type="checkbox" checked={step.done} onChange={() => {
@@ -122,7 +122,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
           ))}
         </ol>
       </div>
-      <aside className="badge-preview" id="roadmap-badge">
+      <div className="badge-preview" id="roadmap-badge">
         <Icon name="medal"/>
         <div><strong>{current ? 'Earn your' : 'Earned'} {path.title} checklist badge</strong>
           <p>Check off every step when you can demonstrate the task. This is your own record of practice.</p>
@@ -132,7 +132,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
             <p>This checklist is self-reported. Sharing this link shows the criteria only. Progress stays in this browser.</p>
           </details>
         </div>
-      </aside>
+      </div>
       <details className="roadmap-prep" open={pathId === 'qa-automation'}>
         <summary>Background and prerequisites</summary>
         <p>{roadmap.start}</p>
@@ -142,7 +142,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
           <h3 id="career-readiness-heading">Before you start</h3>
           <p>{readiness.instruction}</p>
           <ul className="link-list">{readiness.resources.map((key) => {
-            const resource = findDoc(key)!;
+            const resource = findStudyLink(key)!;
             return <li key={key}><Link to={resource.url}>{resource.title}</Link></li>;
           })}</ul>
         </section>
@@ -151,7 +151,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
         <details className="roadmap-prep">
           <summary>Optional prep if you are new to computers and the web</summary>
           <ul>{roadmap.preparation.map((key) => {
-            const resource = findDoc(key)!;
+            const resource = findStudyLink(key)!;
             return <li key={key}><Link to={resource.url}>{resource.title}</Link></li>;
           })}</ul>
         </details>
@@ -170,7 +170,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
         )}</ul>}
         <p className="muted">See the references at the end of each linked lesson.</p>
         <ul className="link-list">{lessonIds.map((key) => {
-          const lesson = findDoc(key)!;
+          const lesson = findStudyLink(key)!;
           return <li key={key}><Link to={`${lesson.url}#references`}>{lesson.title} references</Link></li>;
         })}</ul>
       </details>

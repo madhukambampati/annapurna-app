@@ -114,3 +114,13 @@ describe('Cloudflare _headers', () => {
     }
   });
 });
+
+it('preloads just the requested lesson and its body, keeping other lessons lazy', async () => {
+  const { entriesForPath } = await import('./pages');
+  expect(entriesForPath('/')).toEqual([]);
+  for (const lesson of LESSONS) {
+    expect(entriesForPath(lessonPath(lesson))).toEqual([
+      'src/pages/LessonPage.tsx', 'src/lessons/' + lesson.id + '/Lesson.tsx', 'content/' + lesson.id + '/en.json',
+    ]);
+  }
+});

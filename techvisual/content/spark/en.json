@@ -1,0 +1,246 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Apache Spark partitions and slow tasks",
+  "metaDescription": "Split a small dataset into tasks, measure the slowest partition and follow partial totals through a Spark aggregation.",
+  "objectives": [
+    "Run a one-slot scan.",
+    "Compare skewed and equal inputs on four slots.",
+    "Check that both scans count twelve rows."
+  ],
+  "problem": {
+    "paragraphs": [
+      "Four workers scan twelve orders. One worker gets nine orders while each colleague gets one. Three workers finish quickly, yet the report is late. Why can a bigger team still be slow?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A teacher divides a pile of marked papers among assistants. Each assistant totals marks by class. The teacher must wait for the last pile before combining the totals.",
+      "The teacher splits the papers into piles.",
+      "An assistant sums each class within a pile.",
+      "The teacher adds the partial marks for each class."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Apache Spark processes data using many tasks. A DataFrame represents rows and columns. A partition is a slice a task can process. The driver coordinates work and executor processes run tasks. They can run on one computer or many.",
+      "Filtering rows or grouping them builds a plan. An action such as count or show asks for a result. Spark can optimise the plan before starting work. Use explain to inspect operators and look for an Exchange, which may require moving data across partitions.",
+      "Within a scan stage, four equal three-millisecond tasks need two waves on two free slots. With four slots and tasks of 9, 1, 1 and 1 ms the stage still takes 9 ms. This imbalance is skew. A grouped sum may also need a shuffle. A very frequent key can make the receiving task slow."
+    ]
+  },
+  "experiment": {
+    "intro": "Four partitions each take 3 ms to scan. Predict whether the scan will finish in 6 ms. Then double the work in each."
+  },
+  "breakIt": {
+    "intro": "Give one of four workers nine rows and the others one each. Redistribute the scan input while keeping all 12 rows."
+  },
+  "config": {
+    "intro": "Read this example alongside the simulation. It assumes a separate test environment.",
+    "examples": [
+      {
+        "title": "Group sales by shop",
+        "language": "python",
+        "code": "sales = spark.createDataFrame([(\"A\", 4), (\"B\", 2), (\"A\", 3)], [\"shop\", \"amount\"])\ntotals = sales.groupBy(\"shop\").sum(\"amount\")\ntotals.explain()\ntotals.show()",
+        "explanation": "With an existing PySpark session, A totals 7 and B totals 2. The display order can vary. The physical plan depends on the Spark version and configuration."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "One partition carries most input rows.",
+      "fix": "Rebalance uneven scan input, measuring the cost of redistribution."
+    },
+    {
+      "mistake": "Someone collected all transaction rows locally.",
+      "fix": "Aggregate first or write distributed output and inspect a bounded sample."
+    },
+    {
+      "mistake": "Adding slots without checking the long task",
+      "fix": "Examine the work distribution. A single task cannot use all the new slots in this model."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "One task runs far longer",
+      "cause": "One partition carries most input rows.",
+      "check": "Compare row counts and durations by task in the Spark UI.",
+      "fix": "Rebalance uneven scan input, measuring the cost of redistribution."
+    },
+    {
+      "symptom": "A driver runs out of memory",
+      "cause": "Someone collected all transaction rows locally.",
+      "check": "Find collect calls and estimate the result size.",
+      "fix": "Aggregate first or write distributed output and inspect a bounded sample."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "The nightly store report must finish before opening. Compare stage timings, shuffle volume and final totals before and after changing partitions. A faster scan is no improvement if a new exchange costs more than it saves."
+    ]
+  },
+  "interview": [
+    {
+      "question": "What runs tasks on behalf of the application?",
+      "answer": "Executor processes run assigned tasks and may keep cached data."
+    },
+    {
+      "question": "Only one task runs far longer than its peers. What should you investigate?",
+      "answer": "A hot key can place much more work in one partition than the others."
+    },
+    {
+      "question": "Which change can reduce shuffled data without changing the metric?",
+      "answer": "Exclude records outside the requested scope before the expensive exchange."
+    },
+    {
+      "question": "Why can too many tiny partitions be costly?",
+      "answer": "Each task carries scheduling and setup costs even with little data."
+    },
+    {
+      "question": "Which method helps inspect a DataFrame execution plan?",
+      "answer": "Explain displays the plan. Look for exchanges and operators along the way."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "spark-1",
+      "prompt": "What is a partition in Spark?",
+      "options": [
+        "A portion of distributed data",
+        "A separate database product",
+        "A permanent copy of the driver"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A partition is a logical slice of a dataset that a task can process."
+    },
+    {
+      "id": "spark-2",
+      "prompt": "What does a transformation such as filter usually build?",
+      "options": [
+        "A new logical plan",
+        "Local data",
+        "An empty cluster"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Transformations are lazy. An action requests the result."
+    },
+    {
+      "id": "spark-3",
+      "prompt": "Which DataFrame call requests a result?",
+      "options": [
+        "count()",
+        "filter()",
+        "select()"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A count action requires Spark to evaluate enough of the plan to compute the row count."
+    },
+    {
+      "id": "spark-4",
+      "prompt": "Why might a groupBy need a shuffle?",
+      "options": [
+        "To bring like keys together",
+        "To sort column names",
+        "To send every row to the driver"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Grouping distributes records or partial aggregates by key when the current layout cannot satisfy the grouping."
+    },
+    {
+      "id": "spark-5",
+      "prompt": "Which process coordinates a Spark application?",
+      "options": [
+        "The Spark driver",
+        "One partition",
+        "A storage directory"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The driver constructs work and coordinates execution on executors."
+    }
+  ],
+  "assignment": {
+    "task": "Explain the last worker problem in the Apache Spark task timeline lab.",
+    "steps": [
+      "Run the count with a single slot.",
+      "Run the unequal layout with four slots.",
+      "Finish all twelve rows in 3 ms."
+    ],
+    "doneWhen": [
+      "Your note gives both elapsed times and explains why the number of rows stayed constant."
+    ]
+  },
+  "summary": [
+    "A transformation describes a result that may never be requested.",
+    "Local sums can reduce the number of records sent across the network.",
+    "Without combining contributions from different partitions, a shop can be undercounted."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The scan takes exactly one millisecond per row and no time to schedule.",
+      "reality": "Real stages include scheduling, input reading and shuffle costs. Spark can optimise counts using metadata. Redistributing scan rows alone cannot eliminate every hot grouping key."
+    }
+  ],
+  "references": [
+    {
+      "title": "Spark cluster overview",
+      "url": "https://spark.apache.org/docs/latest/cluster-overview.html"
+    },
+    {
+      "title": "Spark SQL tuning",
+      "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    }
+  ],
+  "strings": {
+    "b.intro": "A teacher divides a pile of marked papers among assistants. Each assistant totals marks by class. The teacher must wait for the last pile before combining the totals.",
+    "b.node0": "Papers",
+    "b.node1": "Piles",
+    "b.node2": "Assistants",
+    "b.node3": "Class totals",
+    "b.packet0": "Divide",
+    "b.step0": "The teacher splits the papers into piles.",
+    "b.why0": "The piles can be reviewed independently.",
+    "b.packet1": "Add",
+    "b.step1": "An assistant sums each class within a pile.",
+    "b.why1": "The pile size determines how long that assistant needs.",
+    "b.packet2": "Combine",
+    "b.step2": "The teacher adds the partial marks for each class.",
+    "b.why2": "The final answer needs every pile, including the slowest.",
+    "tech.node0": "Driver",
+    "tech.node1": "Scan tasks",
+    "tech.node2": "Exchange",
+    "tech.node3": "Shop totals",
+    "tech.packet0": "Plan",
+    "tech.step0": "The driver plans work when an action requests grouped totals.",
+    "tech.why0": "A transformation describes a result that may never be requested.",
+    "tech.packet1": "Partials",
+    "tech.step1": "Executors scan partitions and may combine amounts locally by shop.",
+    "tech.why1": "Local sums can reduce the number of records sent across the network.",
+    "tech.packet2": "Group",
+    "tech.step2": "A shuffle routes partial sums for the same shop to the same output partition for final aggregation.",
+    "tech.why2": "Without combining contributions from different partitions, a shop can be undercounted.",
+    "exp.first": "Concurrent task slots",
+    "exp.second": "Double each partition",
+    "exp.value": "Scan time (ms)",
+    "exp.secondValue": "Task waves",
+    "exp.pass": "The scan fits the six-millisecond budget.",
+    "exp.fail": "Too much work remains for the available slots.",
+    "break.first": "Skew the input",
+    "break.second": "Balance input partitions",
+    "break.value": "Longest task (ms)",
+    "break.secondValue": "Rows scanned",
+    "break.pass": "The workers finish together.",
+    "break.fail": "Three workers are idle while one scans nine rows."
+  }
+}

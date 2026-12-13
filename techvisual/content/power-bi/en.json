@@ -1,0 +1,246 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-13"
+  },
+  "title": "Power BI slicers and filter context",
+  "metaDescription": "Build a regional sales calculation. Change a slicer, follow a relationship to the sales table and explain why a disconnected chart shows the wrong amount.",
+  "objectives": [
+    "Record the disconnected East value.",
+    "Connect the tables and compare East with West.",
+    "Explain what changes when counting instead of summing."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A manager chooses East on a report. The card still says $90, even though East sold only $60. Changing the chart colour does nothing. How can you trace which receipts were included?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine a box of receipts and a list matching shop codes to regions. To answer an East question, use the list to pick the right receipts before adding their amounts.",
+      "The manager requests just the East shops.",
+      "Use the East code to find the matching slips, $40 and $20.",
+      "Add the selected slips to get $60."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Power BI creates reports over a data model. A fact table records events such as one sale per row. A dimension describes those events. Here the Region dimension has one row per region and the Sales table stores RegionID and Amount for every purchase.",
+      "A slicer is a report control that selects a value. With an active relationship filtering from Region to Sales, selecting East limits the visible sales to two rows. This set of restrictions is called filter context. A disconnected slicer cannot affect this simple SUM measure by itself.",
+      "DAX is the expression language for measures. A measure is evaluated for the current filters, including each cell of a visual and its totals. COUNTROWS counts sales. SUM adds money. Imported data must be refreshed to include new source rows. A slicer alone is never an access policy."
+    ]
+  },
+  "experiment": {
+    "intro": "Two East sales total $60. Vary the single West sale. With East selected, test whether the revenue card stays at $60."
+  },
+  "breakIt": {
+    "intro": "Show East in the report, then switch the measure from adding amounts to counting sales. Repair the measure while keeping the same two rows."
+  },
+  "config": {
+    "intro": "Read this example alongside the simulation. It assumes a separate test environment.",
+    "examples": [
+      {
+        "title": "A revenue measure",
+        "language": "text",
+        "code": "Revenue = SUM(Sales[Amount])",
+        "explanation": "Create this DAX measure in a model with numeric Sales[Amount]. Connect Region[ID] on the one side to Sales[RegionID] on the many side and use Region[Name] in the slicer."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "The Region table is disconnected.",
+      "fix": "Connect the unique region key to the matching sales key."
+    },
+    {
+      "mistake": "The card counts transactions.",
+      "fix": "Use a sum of Amount and format it as currency."
+    },
+    {
+      "mistake": "Trusting a grand total as proof of correct filtering",
+      "fix": "Compare East and West independently with source rows, then clear the filter and reconcile the total."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Every region shows the same revenue",
+      "cause": "The Region table is disconnected.",
+      "check": "Trace the active filter path from Region to Sales.",
+      "fix": "Connect the unique region key to the matching sales key."
+    },
+    {
+      "symptom": "East shows 2 instead of $60",
+      "cause": "The card counts transactions.",
+      "check": "Inspect the formula and the included sales rows.",
+      "fix": "Use a sum of Amount and format it as currency."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "An analyst checks a new regional report before sharing it. Test each slicer value against the source and verify visual interactions. Test row-level security separately with the intended viewer role."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Which table holds individual purchase amounts in this model?",
+      "answer": "The fact table stores business events at a declared grain."
+    },
+    {
+      "question": "What is the grain of a table with one row per order line?",
+      "answer": "An order can have several lines. Count distinct order IDs to count orders."
+    },
+    {
+      "question": "What happens when a region key is duplicated on the intended one side?",
+      "answer": "A one-to-many relationship needs unique keys on its one side. Repair the lookup first."
+    },
+    {
+      "question": "What can bring newly added source rows into an imported model?",
+      "answer": "Import mode stores a copy. Refiltering the current copy does not fetch a newer one."
+    },
+    {
+      "question": "Which option enforces access restrictions beyond a visual filter?",
+      "answer": "A slicer is an exploration tool. Security must be enforced for the intended viewers and tested separately."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "power-bi-1",
+      "prompt": "What does a slicer let a report reader choose?",
+      "options": [
+        "A filter value",
+        "A schema",
+        "A join type"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A slicer narrows the data considered by connected visuals."
+    },
+    {
+      "id": "power-bi-2",
+      "prompt": "Which side of a one-to-many relationship needs unique region keys?",
+      "options": [
+        "The region dimension",
+        "The individual sales rows",
+        "Both tables independently"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The lookup table should have one row per region ID. Many sales may share that ID."
+    },
+    {
+      "id": "power-bi-3",
+      "prompt": "What recalculates in response to filter context?",
+      "options": [
+        "A DAX measure",
+        "An imported source file",
+        "A static column heading"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The measure is evaluated for the cells and filters requested by the visual."
+    },
+    {
+      "id": "power-bi-4",
+      "prompt": "Which formula adds a numeric sales column?",
+      "options": [
+        "SUM(Sales[Amount])",
+        "COUNTROWS(Sales)",
+        "MAX(Sales[Amount])"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "SUM adds the visible amounts. COUNTROWS counts rows and MAX finds the highest value."
+    },
+    {
+      "id": "power-bi-5",
+      "prompt": "East has sales of 40 and 20. West has 30. What should a working East filter show for revenue?",
+      "options": [
+        "60",
+        "90",
+        "30"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only the two East sales remain in scope."
+    }
+  ],
+  "assignment": {
+    "task": "Validate a regional report in the Power BI regional sales lab.",
+    "steps": [
+      "Select East with a disconnected relationship and display revenue.",
+      "Keep East and show only its $60.",
+      "Switch to West and verify $30."
+    ],
+    "doneWhen": [
+      "You can reconcile $60 and $30 to $90 and name the two visible East rows."
+    ]
+  },
+  "summary": [
+    "A slicer supplies a filter for the visual when interactions are enabled.",
+    "The region list has unique keys. Many sales rows can use the same key.",
+    "The visual asks for a result in context. The underlying rows remain unchanged."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The simulation evaluates a single relationship and a simple measure.",
+      "reality": "DAX can explicitly alter filter context. Real reports may disable visual interactions or use additional relationships, security rules and refresh schedules."
+    }
+  ],
+  "references": [
+    {
+      "title": "Power BI relationships",
+      "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand"
+    },
+    {
+      "title": "Power BI measures",
+      "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures"
+    }
+  ],
+  "strings": {
+    "b.intro": "Imagine a box of receipts and a list matching shop codes to regions. To answer an East question, use the list to pick the right receipts before adding their amounts.",
+    "b.node0": "Manager",
+    "b.node1": "Region list",
+    "b.node2": "Receipts",
+    "b.node3": "Total",
+    "b.packet0": "Ask",
+    "b.step0": "The manager requests just the East shops.",
+    "b.why0": "The question decides which receipts count.",
+    "b.packet1": "Select",
+    "b.step1": "Use the East code to find the matching slips, $40 and $20.",
+    "b.why1": "The same code must identify East on both the list and receipts.",
+    "b.packet2": "Add",
+    "b.step2": "Add the selected slips to get $60.",
+    "b.why2": "Including the $30 West slip would answer a different question.",
+    "tech.node0": "Slicer",
+    "tech.node1": "Region",
+    "tech.node2": "Sales",
+    "tech.node3": "Measure",
+    "tech.packet0": "Select",
+    "tech.step0": "Choosing East filters the Region table to one key.",
+    "tech.why0": "A slicer supplies a filter for the visual when interactions are enabled.",
+    "tech.packet1": "Filter",
+    "tech.step1": "An active one-to-many relationship propagates that key to the matching Sales rows.",
+    "tech.why1": "The region list has unique keys. Many sales rows can use the same key.",
+    "tech.packet2": "Sum",
+    "tech.step2": "The Revenue measure adds only amounts visible under the current filters.",
+    "tech.why2": "The visual asks for a result in context. The underlying rows remain unchanged.",
+    "exp.first": "West sale (dollars)",
+    "exp.second": "Disconnect Region",
+    "exp.value": "Revenue card ($)",
+    "exp.secondValue": "Rows included",
+    "exp.pass": "The East total stays at $60.",
+    "exp.fail": "West is still included despite the East selection.",
+    "break.first": "Count rows instead",
+    "break.second": "Restore SUM",
+    "break.value": "Card value",
+    "break.secondValue": "Visible rows",
+    "break.pass": "The revenue card adds both purchases.",
+    "break.fail": "The card counts sales instead of adding dollars."
+  }
+}

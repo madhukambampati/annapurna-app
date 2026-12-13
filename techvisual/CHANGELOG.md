@@ -4,6 +4,14 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### 2026-12-13 Follow-up to preview 418716dd
+
+- Added beginner lessons, interactive simulations and 15-question assessments for Selenium, Cypress, Jenkins, Spark and Power BI. Linked each to related career milestones.
+- Expanded AWS, Azure and ETL testing assessments from five questions to 15 each. Named the two cloud tracks after their introductory storage exercises.
+- Added answers to basic technology questions in English, Telugu, Hindi and Tenglish. Learning Help can also show an English passage from a relevant lesson without downloading a model.
+- Fixed career page landmarks, clarified lab instructions and failed attempts, and tightened Linux terminal and simulated shop API validation.
+- Reduced startup downloads through route-specific preloading, a smaller roadmap index and a separate home catalogue.
+
 ### 2026-12-12 Career coverage audit
 
 - Changed coverage labels and identified the tool lists as industry examples. Added explicit practice links to the guided sequence for each audited skill.
