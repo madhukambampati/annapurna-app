@@ -102,6 +102,10 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
     const section = document.getElementById(id);
     const disclosure = section instanceof HTMLDetailsElement ? section : section?.querySelector<HTMLDetailsElement>(':scope > details');
     if (disclosure) disclosure.open = true;
+    if (id === 'solo-pull-request') section?.focus({ preventScroll: true });
+    if (id === 'setup' || id === 'assignment') {
+      disclosure?.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
+    }
     section?.scrollIntoView();
   }, [hash, lessonId, directWorkshop, key]);
   const { t } = useI18n();
@@ -349,6 +353,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         {LAB_INDEX.filter(lab => (lab.guided && lab.prerequisites.includes(lessonId)) || (topic.domain === 'computer-science' && lab.topic === entry.topic)).map(lab =>
           <p key={lab.id}>Guided practice · <Link to={lab.url}>{lab.title}</Link></p>)}
         <p>{content.assignment.task}</p>
+        {lessonId === 'git-pull-requests' && <p><Link to="#solo-pull-request">{text('solo.title')}</Link></p>}
         <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>
         <ol>
           {content.assignment.steps.map((s, i) => <li key={i}>{s}</li>)}

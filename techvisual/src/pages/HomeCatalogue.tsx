@@ -9,6 +9,8 @@ import { TOPICS } from '../data/topics';
 import { LAB_INDEX } from '../data/labIndex';
 import { findLesson, LESSONS } from '../lessons/registry';
 import { useProgress } from '../platform/progress/store';
+import { useI18n } from '../i18n/useI18n';
+import { freeAccess, howItWorks, lessonPreviews, pathDescriptions } from '../data/homeTelugu';
 import { HOME } from '../data/pages';
 
 const ContinueLearning = lazy(() => import('../components/ContinueLearning'));
@@ -16,16 +18,19 @@ const ContinueLearning = lazy(() => import('../components/ContinueLearning'));
 const FEATURED_LESSONS = ['open-a-website', 'kubernetes-node-failure', 'rag', 'api-testing'];
 
 export default function HomeCatalogue() {
+  const { lang, t } = useI18n();
+  const te = lang === 'te';
+  const access = te ? freeAccess : HOME;
   const progress = useProgress();
   const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyTopic;
   return (
     <>
       <ul className="totals">
         {([
-          ['path', CAREER_PATHS.length, 'Learning paths', '/career-paths'],
-          ['learn', LESSONS.length, 'Visual lessons', '/visual-learning'],
-          ['lab', LAB_INDEX.length, 'Hands-on labs', '/labs'],
-          ['grid', TOPICS.length, 'Technologies', '/learn'],
+          ['path', CAREER_PATHS.length, t('home.paths'), '/career-paths'],
+          ['learn', LESSONS.length, t('home.lessons'), '/visual-learning'],
+          ['lab', LAB_INDEX.length, t('home.labs'), '/labs'],
+          ['grid', TOPICS.length, t('home.technologies'), '/learn'],
         ] as const).map(([icon, count, label, to]) => <li key={to}><Link to={to}>
           <Icon name={icon}/><span><strong>{count}</strong>{label}</span>
         </Link></li>)}
@@ -33,49 +38,50 @@ export default function HomeCatalogue() {
       {hasHistory && <Suspense fallback={null}><ContinueLearning /></Suspense>}
       <section aria-labelledby="paths-heading" className="path-section">
         <div className="section-bar">
-          <h2 id="paths-heading">Career paths</h2>
-          <Link to="/career-paths">View all {CAREER_PATHS.length} paths <Icon name="arrow"/></Link>
+          <h2 id="paths-heading">{t('home.careers')}</h2>
+          <Link to="/career-paths">{t('home.allPaths', { count: CAREER_PATHS.length })} <Icon name="arrow"/></Link>
         </div>
         <ul className="path-grid">
           {['ai-engineer','qa-automation','devops','cloud','qa-engineer','agentic-ai','network-engineer','inference-engineering'].map(id =>
-            <PathCard key={id} path={CAREER_PATHS.find(p => p.id === id)!} />)}
+            <PathCard key={id} description={te ? pathDescriptions[id] : undefined} path={CAREER_PATHS.find(p => p.id === id)!} />)}
         </ul>
       </section>
       <div className="home-next">
         <section aria-labelledby="science-heading">
           <div className="section-bar">
-            <h2 id="science-heading">Computer Science</h2>
-            <Link to="/learn#domain-computer-science">Browse lessons <Icon name="arrow"/></Link>
+            <h2 id="science-heading">{t('home.science')}</h2>
+            <Link to="/learn#domain-computer-science">{t('home.explore')} <Icon name="arrow"/></Link>
           </div>
           <ul className="path-grid science-courses">
-            {CAREER_PATHS.filter(p => p.course).map(p => <PathCard key={p.id} path={p} />)}
+            {CAREER_PATHS.filter(p => p.course).map(p => <PathCard key={p.id} path={p} description={te ? pathDescriptions[p.id] : undefined} />)}
           </ul>
         </section>
         <section aria-labelledby="lessons-heading" className="featured-lessons">
-          <div className="section-bar"><h2 id="lessons-heading">Visual lessons</h2>
-            <Link to="/learn">Browse technologies <Icon name="arrow"/></Link>
+          <div className="section-bar"><h2 id="lessons-heading">{t('home.lessons')}</h2>
+            <Link to="/learn">{t('home.browse')} <Icon name="arrow"/></Link>
           </div>
           <ul className="card-grid" data-testid="lesson-list">
             {FEATURED_LESSONS.map((id) => (
-              <LessonCard key={id} lesson={findLesson(id)!} showTopic />
+              <LessonCard key={id} lesson={findLesson(id)!} preview={te ? lessonPreviews[id] : undefined} showTopic />
             ))}
           </ul>
         </section>
 
         <section aria-labelledby="how-heading">
-          <h2 id="how-heading">How TechVisual works</h2>
+          <h2 id="how-heading">{t('home.how')}</h2>
           <ul className="card-grid card-grid--four">
-            {HOME.pillars.map((p) => (
-              <Card key={p.to} to={p.to} title={p.title} summary={p.text} />
-            ))}
+            {HOME.pillars.map((p) => {
+              const copy = te ? howItWorks[p.to] ?? p : p;
+              return <Card key={p.to} to={p.to} title={copy.title} summary={copy.text} />;
+            })}
           </ul>
         </section>
 
         <section aria-labelledby="free-heading" className="callout">
-          <h2 id="free-heading">{HOME.freeTitle}</h2>
-          {HOME.free.map((p) => <p key={p}>{p}</p>)}
+          <h2 id="free-heading">{access.freeTitle}</h2>
+          {access.free.map((p) => <p key={p}>{p}</p>)}
           <p>
-            <Link to="/about">Why TechVisual is free</Link> · <Link to="/privacy">Privacy</Link>
+            <Link to="/about">{t('home.whyFree')}</Link> · <Link to="/privacy">{t('nav.privacy')}</Link>
           </p>
         </section>
       </div>

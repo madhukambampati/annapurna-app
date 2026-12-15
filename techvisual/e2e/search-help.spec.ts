@@ -58,3 +58,40 @@ test('Help suggests three local destinations on a miss and keeps questions priva
   await page.getByTestId('closest-matches').last().getByRole('link').first().click();
   await expect(page).toHaveURL(/\/learn\/programming\/variables-types-and-memory$/);
 });
+
+test('unrecognised questions distinguish beginner suggestions from lesson context', async ({ page }) => {
+  const marker = 'zzqvbbxq';
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  const ask = async (question: string) => {
+    await page.getByLabel('Your question').fill(question);
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    const result = page.getByRole('log').locator('section').last();
+    await expect(result.getByRole('heading', { level: 3 })).toHaveText(question);
+    await expect(result.getByRole('link')).toHaveCount(3);
+    return result;
+  };
+
+  await page.goto('/help');
+  for (const [language, example] of [
+    ['en', 'What is DNS?'], ['te', 'DNS అంటే ఏమిటి?'], ['hi', 'DNS क्या है?'], ['te-Latn', 'DNS ante enti?'],
+  ] as const) {
+    await page.getByLabel('Answer language').selectOption(language);
+    const result = await ask(marker + language.replace('-', ''));
+    await expect(result.locator('.tutor__answer')).toHaveAttribute('lang', language);
+    await expect(result.locator('.tutor__answer')).toContainText(example);
+    await expect(result.getByRole('heading', { level: 4 })).toHaveText('Suggested starting points');
+    await expectNoHorizontalOverflow(page);
+  }
+
+  await page.goto('/help?lesson=rag');
+  const related = await ask('What does ' + marker + ' mean?');
+  await expect(related.getByRole('heading', { level: 4 })).toHaveText('Related to your lesson');
+  await expect(related.getByRole('link').first()).toHaveAttribute('href', '/learn/ai/rag');
+  await expect(related).not.toContainText('From TechVisual study notes');
+  const matched = await ask('What is a variabel?');
+  await expect(matched.getByRole('heading', { level: 4 })).toHaveText('Closest matches');
+  await expect(matched.getByRole('link').first()).toHaveAttribute('href', '/learn/programming/variables-types-and-memory');
+  expect(requests.join(' ')).not.toContain(marker);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(marker);
+});

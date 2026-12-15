@@ -4,6 +4,17 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Round 10 usability fixes
+
+- Added an opt-in Telugu homepage and web request demo. The language choice
+  stays in this browser. The Telugu Help link opens with Telugu selected.
+- Named both search regions for screen readers. Help now distinguishes
+  suggested starting points from question matches and lesson context.
+- Added a solo pull request simulation, an optional local Git rehearsal and
+  explicit instructions for an optional hosted check. Docker and Kubernetes
+  exercises now offer Windows, macOS and Linux setup instructions. The
+  assignment shortcut returns learners to their own setup guide.
+
 ### Round 8 owner decisions
 
 - Applied the Deep Navy, Teal and Amber palette to navigation, lessons, roadmaps and lab surfaces. The starting step, primary action and social cards now share the same visual identity. Light and dark controls use different teal shades to preserve contrast.

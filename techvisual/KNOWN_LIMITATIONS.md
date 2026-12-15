@@ -1,7 +1,20 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated for Round 8.
+form. Updated for Round 10.
+
+## Round 10 validation scope
+
+- Telugu covers homepage navigation, introductions and the web request demo.
+  Job names and returning learners’ resource titles retain the names used in
+  English courses. Telugu lesson files remain unpublished. Native-language
+  editorial review of the homepage is pending.
+- The solo pull request uses a simulated teammate and an exact file check.
+  Hosted reviews and branch policies depend on repository settings. The local
+  Git rehearsal is separate from the optional hosted example.
+- Docker, kind and kubectl installation guidance assumes a supported system
+  and local permissions. Links and guide selection were checked. Installers
+  and the optional hosted workflow were not executed in this round.
 
 ## Round 8 validation scope
 

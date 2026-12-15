@@ -301,3 +301,38 @@
 #first-read .page-header { max-width:48rem; margin-inline:auto; }
 #first-read .page-header p { font-size:1.18rem; line-height:1.65; }
 #first-read .page-header h2 { font-size:1.3rem; margin:1.5rem 0 .5rem; }
+
+/* The same saved choice drives the static first paint and the interactive home. */
+html:not([lang="te"]) #first-read .welcome__copy[lang="te"],
+html[lang="te"] #first-read .welcome__copy[lang="en"] { display:none; }
+.welcome__options {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.65rem;
+}
+.home-language {
+  display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+  min-height:44px; min-width:44px; padding:.42rem .85rem; border-radius:2rem;
+  font:600 .92rem/1.6 var(--font); color:#f5fbff; background:#ffffff09;
+  border:1px solid #7992ad; cursor:pointer;
+}
+.home-language svg { width:1.05rem; height:1.05rem; color:var(--mint); }
+.home-language:hover { background:#ffffff1c; border-color:var(--mint); }
+.home-language-note { margin-top:.6rem; font-size:.93rem; color:#c4d4e6; }
+.home-language-note a { color:var(--mint); display:inline-flex; min-height:44px; align-items:center; }
+.home-language:focus-visible, .home-language-note a:focus-visible { outline:3px solid var(--mint); outline-offset:3px; }
+html[lang="te"] {
+  --display:'Space Grotesk','Noto Sans Telugu',sans-serif;
+  --font:'DM Sans','Noto Sans Telugu',sans-serif;
+}
+html[lang="te"] .welcome h1 { font-size:clamp(1.95rem,8.6vw,3.3rem); line-height:1.36; letter-spacing:0; }
+html[lang="te"] .welcome em { padding-block:.12em; }
+html[lang="te"] .site-main[data-home] :is(h2, h3, .eyebrow):lang(te) { letter-spacing:0; line-height:1.5; }
+html[lang="te"] .welcome__copy > p { line-height:1.75; }
+@media(min-width:900px) {
+  .welcome__options { justify-content:flex-start; }
+  html[lang="te"] .welcome h1 { font-size:clamp(2.35rem,4.1vw,4rem); }
+}
+@media(max-width:430px) {
+  .welcome__options { gap:.5rem; }
+  .welcome .free-note { padding:.44rem .56rem; font-size:.75rem; gap:.35rem; }
+  .home-language { padding:.35rem .65rem; font-size:.85rem; }
+}

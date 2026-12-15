@@ -13,6 +13,18 @@ describe('local TechVisual study notes', () => {
     expect(findStudyNote('Can you explain it again?', 'unrecognized')).toBeUndefined();
   });
 
+  it.each(['zzqvbbxq', 'Explain zzqvbbxq', 'zzqvbbxq అంటే ఏమిటి?', 'zzqvbbxq क्या है?', 'zzqvbbxq ante enti?'])(
+    'does not present the lesson note as an answer to %s', (question) => {
+      expect(findStudyNote(question, 'rag')).toBeUndefined();
+    },
+  );
+
+  it.each(['What should I know about this lesson?', 'ఈ పాఠం గురించి చెప్పండి', 'इस पाठ को समझाइए', 'Ee lesson gurinchi cheppandi'])(
+    'recognizes an explicit lesson recap request in %s', (question) => {
+      expect(findStudyNote(question, 'rag')?.source).toBe('lesson:rag');
+    },
+  );
+
   it('recognizes when a generated answer uses an unexpected script', () => {
     expect(usesAnswerScript('This answer is in English', 'te')).toBe(false);
     expect(usesAnswerScript('DNS అంటే ఏంటి?', 'te')).toBe(true);

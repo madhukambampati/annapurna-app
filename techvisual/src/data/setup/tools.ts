@@ -15,15 +15,19 @@ function git(title: string, task: string[], expected: string): Recipe {
 
 const change = 'Create a branch for one small change. The two greater-than signs add a new line.\ngit switch -c review\necho ready >> note.txt\ngit add note.txt\ngit commit -m "Mark ready"';
 
-const container = [
-  'Use a local Docker engine with Linux containers. Check your Docker context points to your own machine. Use the browser exercise if Docker is unavailable.\ndocker context show\ndocker version',
-  'Make a new folder with no personal files. Save the sample below as Dockerfile with no extension. Building downloads the base image on first use.\ndocker build -t tv-demo:practice .',
+const checkDocker = [
+  'A Docker context selects the machine that runs containers. Find the row marked * and check its endpoint. Continue only on your own local engine, typically unix:// on Linux or macOS or npipe:// on Windows. Stop if you see a remote address or are unsure.\ndocker context ls',
+  'Check for both Client and Server sections. The client takes your commands. The server runs them. Its OS/Arch should start with linux. If you see only Client, start your local engine before continuing.\ndocker version',
 ];
 
 function docker(title: string, code: string, task: string[], expected: string): Recipe {
   return {
-    title, code, expected, source: 'https://docs.docker.com/engine/install/',
-    steps: [...container, ...task],
+    title, code, expected, install: 'docker', source: 'https://docs.docker.com/engine/install/',
+    steps: [
+      ...checkDocker,
+      'Open a new folder with no personal files. Save the sample below as Dockerfile with no extension. Run the command from that folder, including the final dot. Building downloads the base image on first use.\ndocker build -t tv-demo:practice .',
+      ...task,
+    ],
     recovery: 'If Docker cannot connect, check the local engine is running. If the build cannot find Dockerfile, open the terminal in the folder where you saved it. No image push or paid registry is required.',
   };
 }
@@ -34,10 +38,12 @@ const run = 'Start a disposable copy and remove that copy on exit.\ndocker run -
 const ctl = 'kubectl --kubeconfig=tv-kind.yaml';
 function cluster(title: string, steps: string[], expected: string): Recipe {
   return {
-    title, expected, source: 'https://kind.sigs.k8s.io/docs/user/quick-start/',
+    title, expected, install: 'kind', source: 'https://kind.sigs.k8s.io/docs/user/quick-start/',
     steps: [
-      'For this optional lab use a local Docker engine, the kind tool and kubectl. Check you have a few GB of memory available and can download container images. Use an empty folder. Never reuse an existing cluster name.\ndocker context show\nkind get clusters\nkubectl version --client',
-      'Check Docker is local and tvpractice is absent above. Create an isolated cluster with a separate connection file. Stop if creation fails.\nkind create cluster --name tvpractice --kubeconfig tv-kind.yaml',
+      ...checkDocker,
+      'Look for two version numbers, one for kind and one for the kubectl client. No cluster connection is needed for this check. If a command is missing, check the installation steps for your system and open a new terminal.\nkind version\nkubectl version --client',
+      'Open an empty folder. Check which local practice clusters exist. No clusters is fine. If tvpractice is already listed, stop and leave that cluster alone.\nkind get clusters',
+      'Create a local cluster named tvpractice. This downloads a node image and saves the connection details in tv-kind.yaml. Keep this file private. Stop if creation fails.\nkind create cluster --name tvpractice --kubeconfig tv-kind.yaml',
       'Check the only node belongs to tvpractice. Use this same file for every command.\n' + ctl + ' get nodes',
       'Run a small web server inside the practice cluster only. Wait for a successful rollout.\n' + ctl + ' create deployment web --image=nginx:alpine\n' + ctl + ' rollout status deployment/web --timeout=120s',
       ...steps.map(s => s.replaceAll('$k', ctl)),
@@ -80,12 +86,13 @@ export const toolGuides: Record<string, Recipe> = {
     'Return to main and apply just the review commit. Read the new history before continuing.\ngit switch main\ngit cherry-pick review\ngit log --oneline -2',
     'Undo that change without erasing the earlier entry.\ngit revert --no-edit HEAD\ngit log --oneline -3',
   ], 'The latest entry is a revert. “Mark ready” remains visible below it and the file again contains just draft.'),
-  'git-pull-requests': git('Rehearse a pull request without publishing it', [
-    change,
-    'Read the proposed change from the point where the branches split.\ngit diff main...review\ngit log --oneline main..review',
-    'In a plain text file outside the repository, write a review title, a reason, and a check someone else could repeat. Inspect note.txt and record whether the new line appears exactly once.',
-    'Act as the reviewer. Only after the check passes, merge the reviewed branch locally.\ngit switch main\ngit merge --ff-only review',
-  ], 'The comparison shows one added ready line and one new commit. The merge updates main. A real pull request also needs a hosting service, reviewers and any required checks. This rehearsal creates no public request.'),
+  'git-pull-requests': git('Practise a review and a squash merge with local Git', [
+    'On a new branch, propose a change with a typo. The shared copy on main still says draft.\ngit switch -c review\necho redy > note.txt\ngit add note.txt\ngit commit -m "Change note status"\ngit diff main...review',
+    'Run this check in Git Bash or a macOS or Linux terminal. It compares the file with the required word. Expect FAIL because redy is missing a letter.\nif test "$(cat note.txt)" = ready; then echo PASS; else echo FAIL; fi',
+    'Fix the word on the same branch and save another snapshot. Repeat the check and look for PASS.\necho ready > note.txt\ngit add note.txt\ngit commit -m "Correct the spelling"\nif test "$(cat note.txt)" = ready; then echo PASS; else echo FAIL; fi',
+    'Review the proposed changes. You should see +ready and two commits. Explain the change, its purpose and the check you ran. The browser simulation handles the separate reviewer decision.\ngit diff main...review\ngit log --oneline main..review',
+    'Only after PASS, return to main and combine the proposed changes. A squash prepares the result for you to commit.\ngit switch main\ngit merge --squash review\ngit commit -m "Mark the note ready"\ngit log -2 --oneline\ncat note.txt',
+  ], 'The latest commit on main is “Mark the note ready”, directly above “Start note”. The file says ready. This is local practice. Git alone does not run hosted CI, enforce the check or collect a teammate’s approval.'),
 
   'docker-image-vs-container': docker('Start two containers from one image', base, [
     run,

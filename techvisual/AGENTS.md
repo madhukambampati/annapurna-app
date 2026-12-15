@@ -113,8 +113,12 @@ next incomplete task.
   Never override Cloudflare's preview header.
 - **Unfinished work is labelled** "Planned" and is not indexed. Never claim a
   career path, lab or lesson is complete because its navigation page exists.
-- **UI strings** for chrome live in `src/i18n/ui/en.json`. English is the only
-  published language; `te.json` is kept but dormant (English fallback).
+- **Languages**. Keep the optional Telugu homepage, translated web request
+  controls and English defaults in sync in `src/i18n/ui/{en,te}.json`. Clearly
+  identify the English lessons and labs. Keep unpublished Telugu lesson files
+  disabled pending review. Test both home views, including navigation back to
+  English material, blocked storage and keyboard use. Help supports English,
+  Telugu, Hindi and Tenglish answers independently of the homepage choice.
 - TypeScript strict; no `any`; small pure functions.
 - Accessibility: native elements first, visible focus, 44px touch targets, text
   alternatives for every diagram step, `prefers-reduced-motion` honoured,

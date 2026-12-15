@@ -4,7 +4,19 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Round 8 owner decisions on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+Round 10 usability follow-up on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+
+## Round 10 · Beginner setup, language and search
+
+- Continued from `978f9e8`. Preserved the approved palette, preview indexing policy, all course URLs and progress keys. The catalogue still contains 29 paths, 133 distinct lessons, 45 labs, 20 technologies and 17 projects. No paid services, analytics changes, backend, new dependencies or production release.
+- Added optional Telugu homepage navigation, career and lesson introductions, and a translated web request exercise. Switching views keeps the learner's simulation step. The saved preference affects only the homepage. The Telugu Help link selects Telugu answers. Courses remain in English.
+- The two search regions have distinct accessible names. Help distinguishes spelling matches, suggestions based on a lesson and starter topics when it cannot identify the question. It also recognises explicit requests for a lesson recap.
+- Fixed the assignment link that opened generic Python instructions. Added keyboard return navigation and optional Windows, macOS and Linux setup for Docker, kind and kubectl in 11 lessons and two projects. Added a solo pull request exercise with a failed check, correction, simulated reviewer decision and squash merge. Preserved the existing Git lesson controls and checklist keys. Executed the local exercise in a disposable repository with no remote. The check failed on the typo and passed after correction. Two commits combined into one. The hosted example is optional.
+- Verified a clean dependency install, catalogue regeneration, lint, TypeScript, 2,562 Vitest tests across 338 files and the static build. Checked the preview metadata of all 377 HTML files including the 404 page, with 372 public URLs in the sitemap and no indexable preview pages. The optional offline download contains 419 files (5.6 MiB).
+- The 24 focused Playwright checks passed across desktop and 375 px Chromium. They covered keyboard use, accessibility scans, first paint, storage failure, language persistence, navigation, Help privacy, search, setup and the full solo review workflow. A separate 375 px Linux WebKit run passed the new flows and found no external requests, uploads, cookies or page errors. At 360 px Chromium, the Telugu exercise, pull request and all 39 guide/system combinations worked with the browser offline. Deleting local data cleared the language preference.
+- A broader targeted Playwright run passed 120 more tests. Four desktop checks intentionally skipped duplicate mobile runs. Covered all 29 roadmap starts on both screen sizes, manual QA before SDET, introductory lessons, Git checks, four Help languages, light and dark contrast, the subject courses, offline reload, quiz scores and progress export, deletion and restore. The two runs are a subset of the full CI matrix.
+- A six-route cold Chromium simulation at 6× CPU slowdown and 1.6 Mbps recorded 1,108–2,400 ms LCP, including 2,400 ms on the homepage. These timings describe the local test conditions.
+- Next work is native-speaker review, independent technical review and hands-on checks with physical devices and screen readers. Installers and the optional hosted GitHub Actions example were not executed. No known blocker for preview testing. Public launch still needs separate owner approval.
 
 ## Round 8 · Approved theme and indexing policy
 

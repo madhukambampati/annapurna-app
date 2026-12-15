@@ -8,13 +8,17 @@ career-path roadmaps, interview practice, assessments, projects and a virtual
 workplace. No sign-up; progress stays in your browser.
 
 Career paths start with a checklist of what to learn, practise and demonstrate.
-The site and lessons are in English. Learning Help provides study notes in
+The homepage has an optional Telugu view, including the web request simulation.
+Lessons and labs are in English. Learning Help provides study notes in
 English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
 
 Each of the 133 lessons and 17 projects has a **Try it here or set up locally**
 panel. Start with the browser activity. Expand the instructions for an
 optional local exercise, expected output and troubleshooting steps.
+Docker and local Kubernetes guides include a system selector. The pull
+request lesson lets you practise fixing a check, requesting review and
+combining commits without a second person or a GitHub account.
 See [Round 8 verification](ROUND8.md) for teaching corrections and the
 throttled phone test.
 

@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+test('switch the home and its live web request to Telugu without losing the step', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.sim-step').click();
+  const language = page.getByTestId('home-language');
+  await language.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'te');
+  await expect(page.locator('#home-title')).toContainText('నేర్చుకోండి');
+  await expect(page.locator('.network-preview')).toHaveAttribute('data-step', '1');
+  await expect(page.locator('.sim-caption')).toContainText('డేటాబేస్');
+  await expect(page.locator('.home-language-note')).toContainText('ఇంగ్లీషులో');
+  await expect(page.locator('.totals strong')).toHaveText(['29', '133', '45', '20']);
+  await expect(page.getByTestId('path-qa-automation')).toContainText('మాన్యువల్');
+  await expect(page.getByTestId('lesson-card-open-a-website')).toContainText('వెబ్‌సైట్');
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+
+  await page.reload();
+  await expect(language).toHaveText('English');
+  await page.getByRole('link', { name: 'తెలుగులో అడగండి' }).click();
+  await expect(page.getByLabel('Answer language')).toHaveValue('te');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goBack();
+  await page.getByTestId('lesson-card-open-a-website').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/learn\//);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goBack();
+  await expect(language).toHaveText('English');
+  await language.click();
+  await expect(page.locator('#home-title')).toContainText('Learn tech');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.home-language-note')).toHaveCount(0);
+});
+
+test('a blocked preference store still allows a temporary language choice', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Disabled', 'SecurityError'); } });
+  });
+  await page.goto('/');
+  await page.getByTestId('home-language').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'te');
+  await page.locator('.sim-step').click();
+  await expect(page.locator('.sim-caption')).toContainText('డేటాబేస్');
+  await page.reload();
+  await expect(page.getByTestId('home-language')).toHaveText('తెలుగు');
+});
+
+test('the first paint uses the saved homepage language while scripts load', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('techvisual.lang', 'te'));
+  let resume!: () => void;
+  const wait = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/assets/index-*.js', async route => { await wait; await route.continue(); });
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator('#first-read h1:visible')).toHaveCount(1);
+    await expect(page.locator('#first-read h1:visible')).toContainText('నేర్చుకోండి');
+  } finally {
+    resume();
+  }
+  await expect(page.getByTestId('home-language')).toHaveText('English');
+  await expect(page.locator('#first-read')).toHaveCount(0);
+});
+
+test('header and catalogue searches have distinct landmark names and accessible controls', async ({ page }) => {
+  await page.goto('/search');
+  const site = page.getByRole('search', { name: 'Site search' });
+  const catalogue = page.getByRole('search', { name: 'Catalogue search and filters' });
+  await expect(site.getByRole('button', { name: 'Search' })).toBeVisible();
+  await expect(catalogue.getByRole('searchbox')).toHaveAccessibleName('Search lessons, labs and career paths');
+  if (await page.getByTestId('header-search').isVisible()) {
+    await page.keyboard.press('Control+k');
+    await expect(site.getByRole('searchbox')).toBeFocused();
+    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Search lessons, labs and career paths');
+  }
+  await expectNoA11yViolations(page);
+});

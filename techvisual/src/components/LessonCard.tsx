@@ -6,8 +6,14 @@ import { finishedStudy, lessonRatio, SECTION_IDS } from '../platform/progress/mo
 import { useProgress } from '../platform/progress/store';
 import { findTopic } from '../data/topics';
 
-export function LessonCard({ lesson, showTopic, onOpen }: { lesson: LessonEntry; showTopic?: boolean; onOpen?: () => void }) {
+export function LessonCard({ lesson, showTopic, onOpen, preview }: {
+  lesson: LessonEntry;
+  showTopic?: boolean;
+  onOpen?: () => void;
+  preview?: Pick<LessonEntry, 'title' | 'summary' | 'topic'>;
+}) {
   const { t } = useI18n();
+  const copy = preview ?? lesson;
   const progress = useProgress();
   const ratio = lessonRatio(progress, lesson.id);
   const done = Math.round(ratio * SECTION_IDS.length);
@@ -17,9 +23,9 @@ export function LessonCard({ lesson, showTopic, onOpen }: { lesson: LessonEntry;
       onOpen={onOpen}
       art={<CatalogueArt topic={lesson.topic} item={lesson.id} />}
       to={lessonPath(lesson)}
-      title={lesson.title}
-      summary={lesson.summary}
-      eyebrow={showTopic ? findTopic(lesson.topic)?.name : undefined}
+      title={copy.title}
+      summary={copy.summary}
+      eyebrow={showTopic ? preview?.topic ?? findTopic(lesson.topic)?.name : undefined}
       testId={`lesson-card-${lesson.id}`}
       meta={
         <>
@@ -28,11 +34,11 @@ export function LessonCard({ lesson, showTopic, onOpen }: { lesson: LessonEntry;
         </>
       }
     >
-      <p className="small muted">{lesson.prerequisites.length ? 'Learn first: ' + lesson.prerequisites.map(id => findLesson(id)?.title).join(', ') : 'Start here · no prior lessons required'}</p>
+      <p className="small muted">{lesson.prerequisites.length ? t('home.prerequisite', { names: lesson.prerequisites.map(id => findLesson(id)?.title).join(', ') }) : t('home.firstLesson')}</p>
       <div data-testid="lesson-progress" data-done={done}>
         <ProgressBar
           value={complete ? 1 : ratio}
-          label={lesson.title}
+          label={copy.title}
           text={complete ? t('status.completed') : done > 0 ? t('lesson.progress', { done, total: SECTION_IDS.length }) : t('status.notStarted')}
         />
       </div>

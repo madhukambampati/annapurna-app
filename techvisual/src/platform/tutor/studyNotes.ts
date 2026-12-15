@@ -256,6 +256,13 @@ export const MAX_QUESTION = 360;
 const normalized = (s: string) => s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
 export const echoesQuestion = (answer: string, question: string): boolean => normalized(answer) === normalized(question);
 
+/** Context alone does not turn an unknown question into a request for a recap. */
+export function asksForRecap(question: string): boolean {
+  const text = normalized(question.slice(0, MAX_QUESTION));
+  return /\b(this lesson|this topic|lesson summary|explain (it|that) again|summari[sz]e (it|this)|ee lesson|ee topic|malli cheppandi)\b/.test(text)
+    || /ఈ పాఠం|ఈ అంశం|మళ్లీ చెప్పండి|इस पाठ|यह पाठ|फिर से समझा/.test(text);
+}
+
 export function findStudyNote(question: string, lesson?: string): StudyNote | undefined {
   const phrase = ` ${normalized(question.slice(0, MAX_QUESTION))} `;
   return STUDY_NOTES
@@ -265,7 +272,7 @@ export function findStudyNote(question: string, lesson?: string): StudyNote | un
     }))
     .filter((hit) => hit.score > 0)
     .sort((a, b) => b.score - a.score)[0]?.note
-    ?? STUDY_NOTES.find((note) => note.source === `lesson:${lesson}`);
+    ?? (lesson && asksForRecap(question) ? STUDY_NOTES.find((note) => note.source === `lesson:${lesson}`) : undefined);
 }
 
 

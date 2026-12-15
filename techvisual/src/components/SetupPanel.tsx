@@ -13,7 +13,7 @@ export type SetupTarget =
 /** Leave the browser option usable before any local walkthroughs are fetched. */
 export function SetupPanel(target: SetupTarget) {
   const { t } = useI18n();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const [opened, setOpened] = useState(hash === '#setup');
   const project = target.kind === 'project';
   const practice = target.kind === 'lesson'
@@ -37,6 +37,7 @@ export function SetupPanel(target: SetupTarget) {
         <p>{practice.task}</p>
         {project && <p>{t('setup.browserProject')}</p>}
         <Link to={practice.url}>{t('setup.practice')}</Link>
+        {!project && state === 'assignment' && <p><Link to="#assignment">{t('setup.return')}</Link></p>}
       </div>
       {opened && (
         <Suspense fallback={<p role="status">{t('setup.loading')}</p>}>

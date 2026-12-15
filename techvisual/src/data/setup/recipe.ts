@@ -1,6 +1,10 @@
 import type { ExampleSetup } from '../exampleSetup';
 
-export type Recipe = Omit<ExampleSetup, 'code'> & { code?: string };
+export type Recipe = Omit<ExampleSetup, 'code'> & {
+  code?: string;
+  /** Optional OS-specific preparation, shared by lessons and project starters. */
+  install?: 'docker' | 'kind';
+};
 
 export const installPython = [
   'Install Python 3.12 from python.org if you do not have it. Open a terminal in a new empty folder. On Windows use Command Prompt and select Windows above.',

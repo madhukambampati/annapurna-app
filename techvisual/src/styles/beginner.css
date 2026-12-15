@@ -282,4 +282,10 @@
 .example-guide label { display: flex; align-items: baseline; gap: .7rem; min-height: 44px; padding-block: .55rem; cursor: pointer; }
 .example-guide input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .example-guide label span { min-width: 0; }
-\n.example-guide > label { flex-wrap: wrap; align-items: center; }\n.example-guide select { min-height: 44px; padding-inline: .75rem; font: inherit; }\n
+
+.example-guide > label { flex-wrap: wrap; align-items: center; }
+.example-guide select { max-width: 100%; min-height: 44px; padding-inline: .75rem; font: inherit; }
+.example-guide__install { padding: .9rem; background: var(--surface-2); border-radius: .8rem; }
+.example-guide__install ol { margin-block: .4rem 0; }
+.example-guide__install li + li { margin-top: 1rem; }
+.example-guide__install a { display: inline-flex; align-items: center; min-height: 44px; }

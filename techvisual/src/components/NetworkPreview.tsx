@@ -4,17 +4,20 @@ import { Icon } from './Icons';
 import stack from '../assets/web-stack.webp';
 import smallStack from '../assets/web-stack-small.webp';
 
+import { UI_MESSAGES } from '../i18n/messages';
+import type { Lang } from '../i18n/languages';
+
 const layers = [
-  { name: 'Browser', icon: 'monitor', detail: 'The browser on your device asks for a page and displays the result.' },
-  { name: 'Web server', icon: 'server', detail: 'The server runs the website’s code. Here, it looks up the courses you can take.' },
-  { name: 'Database', icon: 'data', detail: 'The database stores course records and returns the ones the server requests.' },
+  { name: 'web.browser', icon: 'monitor', detail: 'web.browserDetail' },
+  { name: 'web.server', icon: 'server', detail: 'web.serverDetail' },
+  { name: 'web.database', icon: 'data', detail: 'web.databaseDetail' },
 ] as const;
 
 const steps = [
-  ['Send a request', 'What happens when you open a website?'],
-  ['Return the page', 'The internet carries your request to the server. It looks up courses in the database.'],
-  ['Stop the server', 'The server sends the page back. Your browser displays the courses.'],
-  ['Restart the server', 'The server is offline. A new request cannot reach the courses.'],
+  ['web.send', 'web.question'],
+  ['web.return', 'web.request'],
+  ['web.stop', 'web.response'],
+  ['web.restart', 'web.failure'],
 ] as const;
 
 // All drawing coordinates use the same 3:2 projection as the illustration.
@@ -41,7 +44,8 @@ const journeys = [
 ];
 
 /** A three-tier course website simulation, separate from the static site being viewed. */
-export function NetworkPreview() {
+export function NetworkPreview({ lang = 'en' }: { lang?: Lang }) {
+  const ui = UI_MESSAGES[lang];
   const [step, setStep] = useState(0);
   const [inspected, inspect] = useState<number>();
   const figure = useRef<HTMLElement>(null);
@@ -58,11 +62,11 @@ export function NetworkPreview() {
   const down = step === 3;
   const selected = inspected ?? [undefined, 2, 0, 1][step];
   return (
-    <figure ref={figure} className="network-preview" data-paused={paused || !visible} data-step={step} aria-label="Interactive web request simulation">
+    <figure ref={figure} className="network-preview" data-paused={paused || !visible} data-step={step} aria-label={ui['web.figure']}>
       <div className="network-stage">
         <img src={stack} srcSet={smallStack + ' 720w, ' + stack + ' 1200w'} sizes="(max-width: 760px) 100vw, 700px"
           width="1200" height="800" alt="" loading="lazy" decoding="async" fetchPriority="low" />
-        <svg className="network-scene" viewBox="0 0 600 400" role="img" aria-label="A browser requests a course page from a web server. The server reads the course list from a database.">
+        <svg className="network-scene" viewBox="0 0 600 400" role="img" aria-label={ui['web.description']}>
           <defs>
             <radialGradient id="signal"><stop stopColor="white"/><stop offset=".24" stopColor="currentColor"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
           </defs>
@@ -94,26 +98,26 @@ export function NetworkPreview() {
         </svg>
         {layers.map((layer,i) => (
           <button key={layer.icon} type="button" className={'stack-label tier-' + i} aria-pressed={inspected === i}
-            title={layer.detail} data-selected={i === selected} onClick={() => inspect(i === inspected ? undefined : i)}>
-            <Icon name={layer.icon} />{i === 1 && down ? 'Offline' : layer.name}
+            title={ui[layer.detail]} data-selected={i === selected} onClick={() => inspect(i === inspected ? undefined : i)}>
+            <Icon name={layer.icon} />{ui[i === 1 && down ? 'web.down' : layer.name]}
           </button>
         ))}
       </div>
       <figcaption>
         <div className="sim-tools">
           <button type="button" className="sim-step" onClick={() => { inspect(undefined); setStep((step + 1) % steps.length); }}>
-            <Icon name={down ? 'refresh' : 'play'}/>{action}
+            <Icon name={down ? 'refresh' : 'play'}/>{ui[action]}
           </button>
           {!reduced &&
-            <button type="button" aria-label={paused ? 'Resume motion' : 'Pause motion'} title={paused ? 'Resume motion' : 'Pause motion'}
+            <button type="button" aria-label={ui[paused ? 'web.resume' : 'web.pause']} title={ui[paused ? 'web.resume' : 'web.pause']}
               className="sim-reset motion-toggle" onClick={() => pause(!paused)}>
               <Icon name={paused ? 'play' : 'pause'} />
             </button>}
           {(step !== 0 || inspected !== undefined) &&
-            <button type="button" aria-label="Reset simulation" className="sim-reset" onClick={() => { setStep(0); inspect(undefined); }}><Icon name="refresh"/></button>}
+            <button type="button" aria-label={ui['web.reset']} className="sim-reset" onClick={() => { setStep(0); inspect(undefined); }}><Icon name="refresh"/></button>}
         </div>
         <span aria-live="polite" className={step === 0 && inspected === undefined ? 'visually-hidden' : 'sim-caption'}>
-          {inspected === undefined ? caption : down && inspected === 1 ? 'The web server is offline. Restart it to accept requests again.' : layers[inspected]!.detail}
+          {ui[inspected === undefined ? caption : down && inspected === 1 ? 'web.recover' : layers[inspected]!.detail]}
         </span>
       </figcaption>
     </figure>

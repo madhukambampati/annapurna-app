@@ -4,7 +4,7 @@ import te from './ui/te.json';
 import { interpolate, messageKeys, placeholders } from './format';
 import { isLang, isPublishedLang } from './languages';
 import { DRAFT_STATUS } from './messages';
-import { getStoredLang, pickInitialLang, storeLang, switchLangInPath } from './preference';
+import { getHomeLanguage, getStoredLang, pickInitialLang, storeLang, switchLangInPath } from './preference';
 import { createSafeStorage } from '../lib/storage';
 
 describe('interpolate', () => {
@@ -16,7 +16,7 @@ describe('interpolate', () => {
 });
 
 describe('UI message files', () => {
-  // Telugu is unpublished (D-003): it may lag behind English and falls back to it.
+  // Only the homepage and Help offer Telugu. Lesson translations are unpublished.
   it('Telugu has no keys that English lacks', () => {
     const enKeys = new Set(messageKeys(en));
     expect(messageKeys(te).filter((k) => !enKeys.has(k))).toEqual([]);
@@ -50,7 +50,7 @@ describe('language preference', () => {
     expect(isLang(undefined)).toBe(false);
   });
 
-  it('only published languages are picked (Telugu is unpublished for now)', () => {
+  it('only published lesson languages are picked outside the homepage', () => {
     expect(isPublishedLang('en')).toBe(true);
     expect(isPublishedLang('te')).toBe(false);
     expect(pickInitialLang('te', ['te-IN'])).toBe('en');
@@ -64,8 +64,10 @@ describe('language preference', () => {
     storeLang('en', store);
     expect(getStoredLang(store)).toBe('en');
     storeLang('te', store);
+    expect(getHomeLanguage(store)).toBe('te');
     expect(getStoredLang(store)).toBeNull();
     window.localStorage.setItem('techvisual.lang', 'xx');
+    expect(getHomeLanguage(store)).toBe('en');
     expect(getStoredLang(store)).toBeNull();
   });
 

@@ -4,6 +4,9 @@ if (document.documentElement.dataset.route === location.pathname) {
   document.documentElement.dataset.opening = '';
 }
 try {
+  if (location.pathname === '/' && localStorage.getItem('techvisual.lang') === 'te') {
+    document.documentElement.lang = 'te';
+  }
   var t = localStorage.getItem('techvisual.theme');
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
 } catch (e) {

@@ -99,19 +99,21 @@ implementation for lessons 2–5.
 
 ## i18n
 
-- UI strings: `src/i18n/ui/{en,te}.json`, flat keys, `{placeholder}` interpolation.
-  Unit tests enforce identical key sets and placeholders across languages.
-- Lesson text: `content/<lesson-id>/{en,te}.json`, loaded lazily per lesson and
-  language via `import.meta.glob`.
-- The URL is the source of truth for language (`/en/...`, `/te/...`); the last
-  choice is stored in `localStorage` (`techvisual.lang`) and used for `/`.
-- `PUBLISHED_LANGUAGES` (in `src/i18n/languages.ts`) decides which languages are
-  served. It is `['en']` for now: the prerender, sitemap, OG images, hreflang and
-  language switcher only cover published languages, `LangLayout` redirects a
-  known but unpublished language to the English page, and `public/_redirects`
-  does the same at the Cloudflare edge for old `/te/...` links.
-- Telugu font: Noto Sans Telugu, self-hosted via `@fontsource` (no third-party
-  font CDN). `unicode-range` means it is only downloaded when Telugu text is shown.
+- Home defaults to English. The learner can select Telugu on `/`. The local
+  preference `techvisual.lang` selects the static opening in `theme-init.js`
+  and the interactive page in `RootLayout`. With storage blocked the choice
+  lasts for the current home visit. Delete all data clears the saved choice.
+- Shared UI and simulation controls use `src/i18n/ui/{en,te}.json`. Tests check
+  placeholder parity. The lazy catalogue loads `src/data/homeTelugu.ts` for
+  translated summaries. Career titles retain their English names for the
+  transition to the roadmap. Telugu fonts are served locally via Fontsource.
+- Lessons load English content on demand. `PUBLISHED_LANGUAGES` stays at
+  `['en']`. Legacy language links resolve to the English lesson. Home has
+  one canonical URL. The language selector creates no additional routes.
+- The Telugu Help link passes a language code in navigation state. Help answers
+  have their own language selector. Suggestions distinguish matches to the
+  question, links related to the current lesson and general beginner topics.
+  Questions stay in memory.
 
 ## Voice narration
 

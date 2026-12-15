@@ -30,7 +30,7 @@ is the engineering rule set behind it.
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
 | `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |
 | `techvisual.narration` | no longer written; an old narration setting is deleted on every visit | removed by `src/lib/legacyAudio.ts` |
-| `techvisual.lang` | language preference | i18n |
+| `techvisual.lang` | optional homepage choice (English or Telugu) | local display preference |
 | Cache Storage `techvisual-offline-*` | copies of the site's own public files (app shell, scripts, styles, starter files); only after the learner presses "Download offline lessons"; removed by "Remove offline download" | `/techvisual-offline.js` (service worker) |
 
 ## Import safety

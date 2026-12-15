@@ -4,6 +4,7 @@ import { CodeBlock } from './CodeBlock';
 import { ExternalLink } from './ui';
 import type { SetupTarget } from './SetupPanel';
 import { lessonGuide } from '../data/setup/lessons';
+import { chooseSystem, containerIntro, containerSystems, desktopTerms, installationSteps } from '../data/setup/containerInstall';
 import { projectGuides } from '../data/setup/projects';
 import { useI18n } from '../i18n/useI18n';
 
@@ -11,6 +12,7 @@ import { useI18n } from '../i18n/useI18n';
 export default function SetupSteps(target: SetupTarget) {
   const { t } = useI18n();
   const [windows, setWindows] = useState(false);
+  const [system, setSystem] = useState<typeof containerSystems[number]>();
   const guide = target.kind === 'lesson' ? lessonGuide(target.id, target.content) : projectGuides[target.id]!;
   const Heading = target.kind === 'project' ? 'h2' : 'h3';
   const Section = target.kind === 'project' ? 'h3' : 'h4';
@@ -28,7 +30,32 @@ export default function SetupSteps(target: SetupTarget) {
           <p>{t('setup.files')}</p>
         </details>
       )}
-      <ExternalLink href={guide.source}>{t('setup.source')}</ExternalLink>
+      {guide.install ? (
+        <>
+          <p>{containerIntro[guide.install]} {chooseSystem}</p>
+          <label>
+            {t('setup.system')}
+            <select value={system ?? ''} onChange={e => setSystem(containerSystems.find(name => name === e.currentTarget.value))}>
+              <option value="">{t('setup.choose')}</option>
+              {containerSystems.map(name => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          {system && (
+            <div className="example-guide__install">
+              {system !== 'Linux' && <p>{desktopTerms}</p>}
+              <ol>
+                {installationSteps(system, guide.install).map(step => (
+                  <li key={step.url}>
+                    <p>{step.task}</p>
+                    {step.command && <CodeBlock code={step.command} language={t('setup.command')} />}
+                    <ExternalLink href={step.url}>{step.help}</ExternalLink>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </>
+      ) : <ExternalLink href={guide.source}>{t('setup.source')}</ExternalLink>}
       {guide.usesPython && (
         <label>
           {t('setup.system')}

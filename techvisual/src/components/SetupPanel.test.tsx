@@ -38,4 +38,28 @@ describe('optional local practice', () => {
     expect(await screen.findByText('python3 ticket-priority.py')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Review project steps' })).toHaveAttribute('href', '/practice#steps-heading');
   });
+
+  it('offers the correct Docker installation guide without adding cluster tools', async () => {
+    show({ kind: 'project', id: 'cicd-container-pipeline' });
+    const system = await screen.findByLabelText('Show commands for');
+    expect(system).toHaveValue('');
+    fireEvent.change(system, { target: { value: 'Windows' } });
+    expect(screen.getByRole('link', { name: /Docker Desktop for Windows/ })).toHaveAttribute('href', 'https://docs.docker.com/desktop/setup/install/windows-install/');
+    expect(screen.getByText('docker context ls')).toBeVisible();
+    expect(screen.getByText('docker version')).toBeVisible();
+    expect(screen.queryByText(/kubectl/)).not.toBeInTheDocument();
+  });
+
+  it('switches kind and kubectl instructions without mixing operating systems', async () => {
+    show({ kind: 'project', id: 'kubernetes-app-deploy' });
+    const system = await screen.findByLabelText('Show commands for');
+    fireEvent.change(system, { target: { value: 'macOS' } });
+    expect(screen.getByText('brew install kind')).toBeVisible();
+    expect(screen.getByText('brew install kubectl')).toBeVisible();
+    fireEvent.change(system, { target: { value: 'Linux' } });
+    expect(screen.queryByText(/brew install/)).not.toBeInTheDocument();
+    expect(screen.getByText('uname -m')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Install and verify kubectl on Linux/ })).toHaveAttribute('href', 'https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/');
+    expect(screen.getByText('kind version kubectl version --client')).toBeVisible();
+  });
 });

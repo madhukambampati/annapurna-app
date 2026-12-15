@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
           <p>{t('footer.privacy')}</p>
           <p>{t('footer.free')}</p>
-          <p className="site-footer__tagline">
+          <p className="site-footer__tagline" lang="en">
             {t('site.name')} — {t('site.tagline')}
           </p>
         </div>
@@ -159,7 +159,7 @@ function HeaderSearch() {
     navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search');
   };
   return (
-    <form role="search" className="header-search" onSubmit={submit}>
+    <form role="search" aria-label={t('search.site')} className="header-search" onSubmit={submit}>
       <label htmlFor="header-search-input" className="visually-hidden">
         {t('search.label')}
       </label>

@@ -38,7 +38,7 @@ export default function SearchPage() {
   return (
     <>
       <PageHeader title={SEARCH_PAGE.title} intro={<p>{SEARCH_PAGE.intro}</p>} />
-      <div className="search-form" role="search">
+      <div className="search-form" role="search" aria-label={t('search.catalogue')}>
         <div className="field">
           <label htmlFor={ids.q}>{t('search.label')}</label>
           <input id={ids.q} type="search" value={q} maxLength={MAX_QUERY_LENGTH} onChange={(e) => set('q', e.target.value)} placeholder={t('search.placeholder')} data-testid="search-input" />

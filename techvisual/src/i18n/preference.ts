@@ -1,6 +1,12 @@
 import { storage, STORAGE_KEYS, type SafeStorage } from '../lib/storage';
 import { DEFAULT_LANG, isLang, isPublishedLang, type Lang } from './languages';
 
+/** Home has a local Telugu view, independent of the published lesson languages. */
+export function getHomeLanguage(store: SafeStorage = storage): Lang {
+  const value = store.get(STORAGE_KEYS.language);
+  return isLang(value) ? value : DEFAULT_LANG;
+}
+
 export function getStoredLang(store: SafeStorage = storage): Lang | null {
   const v = store.get(STORAGE_KEYS.language);
   return isPublishedLang(v) ? v : null;

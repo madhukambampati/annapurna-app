@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { Lang } from '../i18n/languages';
 import { headTags, type HeadData } from '../seo/meta';
 
 /**
@@ -6,12 +7,12 @@ import { headTags, type HeadData } from '../seo/meta';
  * static HTML for every indexable route (scripts/prerender.mjs), marked
  * data-managed so they are replaced here rather than duplicated.
  */
-export function useDocumentHead(data: HeadData) {
+export function useDocumentHead(data: HeadData, lang: Lang = 'en') {
   const key = JSON.stringify(data);
   useEffect(() => {
     const d = JSON.parse(key) as HeadData;
     document.title = d.title;
-    document.documentElement.lang = 'en';
+    document.documentElement.lang = lang;
     document.head.querySelectorAll('[data-managed]').forEach((el) => el.remove());
     const allowIndexing = __PRODUCTION_BUILD__ && window.location.origin === __SITE_URL__;
     for (const tag of headTags(d, __SITE_URL__, allowIndexing)) {
@@ -29,5 +30,5 @@ export function useDocumentHead(data: HeadData) {
       el.dataset.managed = '';
       document.head.appendChild(el);
     }
-  }, [key]);
+  }, [key, lang]);
 }

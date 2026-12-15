@@ -1,7 +1,7 @@
 import '@fontsource/noto-sans-telugu/telugu-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
 import { loadContent } from '../../content/loader';
 import type { LessonContent } from '../../content/schema';
@@ -12,22 +12,29 @@ import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
 import { definitionSource } from '../../platform/tutor/definitions';
-import { LANGUAGES, MAX_QUESTION, STUDY_NOTES, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
+import { LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
 import { MODEL_NAME, MAX_CONTEXT, type TutorRequest, type TutorResponse } from '../../platform/tutor/protocol';
 import type { ItemKey } from '../../data/types';
 
 const NO_ANSWER: Record<TutorLanguage, string> = {
-  en: 'I could not match that question to the study notes. Try a topic below or open a lesson and use Ask about this lesson.',
-  te: 'ఈ ప్రశ్నకు సరిపోయే స్టడీ నోట్ దొరకలేదు. కింద ఉన్న అంశాన్ని ఎంచుకోండి లేదా పాఠం తెరిచి దాని గురించి అడగండి.',
-  hi: 'इस सवाल से मेल खाता अध्ययन नोट नहीं मिला। नीचे कोई विषय चुनें या पाठ खोलकर उसके बारे में पूछें।',
-  'te-Latn': 'Ee question ki match ayye study note dorakaledu. Kinda oka topic select cheyandi leda lesson open chesi dani gurinchi adagandi.',
+  en: 'I couldn’t find an exact answer in the study notes. These topics may help.',
+  te: 'మీ ప్రశ్నకు సరైన సమాధానం దొరకలేదు. ఈ అంశాల్లో మీకు కావాల్సిన సమాచారం ఉండవచ్చు.',
+  hi: 'इस सवाल का सटीक जवाब नहीं मिला। इन विषयों में आपको मदद मिल सकती है।',
+  'te-Latn': 'Mee question ki exact answer dorakaledu. Ee topics meeku help avvachu.',
+};
+
+const RELATED: Record<TutorLanguage, string> = {
+  en: 'I couldn’t match your question. These links come from the lesson you opened. Try asking again with the name of a tool or concept.',
+  te: 'మీ ప్రశ్నకు సరిపోయే అంశం దొరకలేదు. ఈ లింకులు మీరు తెరిచిన పాఠానికి సంబంధించినవి. టూల్ లేదా అంశం పేరు జోడించి మళ్లీ అడగండి.',
+  hi: 'आपके सवाल से मेल खाता विषय नहीं मिला। ये लिंक आपके खुले हुए पाठ से जुड़े हैं। किसी टूल या विषय का नाम लिखकर फिर से पूछें।',
+  'te-Latn': 'Mee question ki match dorakaledu. Ee links meeru open chesina lesson ki sambandhinchinavi. Tool leda topic peru tho malli adagandi.',
 };
 
 const STARTERS: Record<TutorLanguage, string> = {
-  en: 'I found no close topic. These three lessons are good starting points.',
-  te: 'మీ ప్రశ్నకు దగ్గరగా ఉన్న అంశం దొరకలేదు. ఈ మూడు పాఠాలతో మొదలుపెట్టవచ్చు.',
-  hi: 'कोई मिलता-जुलता विषय नहीं मिला। शुरुआत के लिए ये तीन पाठ आज़माएँ।',
-  'te-Latn': 'Mee question ki daggaraga unna topic dorakaledu. Ee moodu lessons tho modalupettavachu.',
+  en: 'I couldn’t find a related topic. Try a short question like “What is DNS?” or start with one of these three lessons.',
+  te: 'మీ ప్రశ్నకు సరిపోయే అంశం దొరకలేదు. “DNS అంటే ఏమిటి?” అని చిన్న ప్రశ్న అడగండి లేదా ఈ మూడు పాఠాల్లో ఒకటి ఎంచుకోండి.',
+  hi: 'कोई मिलता-जुलता विषय नहीं मिला। “DNS क्या है?” जैसा छोटा सवाल पूछें या इन तीन पाठों में से किसी एक से शुरुआत करें।',
+  'te-Latn': 'Mee question ki match ayye topic dorakaledu. “DNS ante enti?” laanti chinna question adagandi leda ee moodu lessons lo okati enchukondi.',
 };
 
 interface Entry {
@@ -72,7 +79,7 @@ function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean, 
     ...content.mistakes.map(t => t.mistake + ' ' + t.fix),
     ...content.interview.map(t => t.question + ' ' + t.answer),
   ];
-  const ignored = new Set('this that what when which have should would could does about please help with from explain lesson understand works work'.split(' '));
+  const ignored = new Set('the this that what when which have should would could does about please help with from explain lesson understand works work and for meaning mean know you how why your'.split(' '));
   const words = new Set(text.toLowerCase().match(/[a-z]{3,}/g)?.filter(w => !ignored.has(w)));
   const scores = parts.map(part => {
     const tokens = new Set(part.toLowerCase().match(/[a-z]{3,}/g));
@@ -81,7 +88,7 @@ function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean, 
   const best = scores.sort((a,b) => b.score - a.score)[0];
   if (best?.score) return best.part;
   if (inLesson && /example|analogy/i.test(text)) return example;
-  if (inLesson && /this|lesson|summary|explain|again/i.test(text)) return content.summary.join(' ');
+  if (inLesson && asksForRecap(text)) return content.summary.join(' ');
 }
 
 type ModelState = 'disabled' | 'loading' | 'cancelling' | 'ready' | 'removing';
@@ -91,7 +98,8 @@ export default function TutorPage() {
   const { t } = useI18n();
   const [params] = useSearchParams();
   const lesson = findLesson(params.get('lesson') ?? undefined);
-  const [language, setLanguage] = useState<TutorLanguage>('en');
+  const location = useLocation();
+  const [language, setLanguage] = useState<TutorLanguage>(location.state?.answerLanguage === 'te' ? 'te' : 'en');
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<Entry[]>([]);
   const [status, setStatus] = useState('');
@@ -123,9 +131,12 @@ export default function TutorPage() {
   }, []);
 
   function add(entry: Entry) {
-    const message = entry.kind === 'no-match'
-      ? { ...entry, source: undefined, matches: closestMaterials(CATALOG, entry.question, lesson?.id) }
-      : entry;
+    let message = entry;
+    if (entry.kind === 'no-match') {
+      const matches = closestMaterials(CATALOG, entry.question, lesson?.id);
+      const guidance = { starter: STARTERS, lesson: RELATED, question: NO_ANSWER }[matches.reason];
+      message = { ...entry, source: undefined, matches, answer: guidance[entry.language] };
+    }
     setMessages((history) => [...history, message].slice(-8));
   }
 
@@ -159,7 +170,7 @@ export default function TutorPage() {
       const incomplete = data.truncated || echoesQuestion(data.text, entry.question);
       add(languageMatches && !incomplete
         ? { ...entry, answer: data.text, kind: 'generated' }
-        : { ...entry, answer: entry.studyNote ?? NO_ANSWER[entry.language], kind: entry.studyNote ? 'note' : 'no-match' });
+        : { ...entry, answer: entry.studyNote ?? '', kind: entry.studyNote ? 'note' : 'no-match' });
       pending.current = undefined;
       setAsking(false);
       setStatus(incomplete ? 'The model response was incomplete. Showing learning help instead.'
@@ -246,7 +257,7 @@ export default function TutorPage() {
           if (detail) answer = 'From “' + content.title + '” — ' + detail;
         }
       }
-      add({ ...start, answer: answer ?? NO_ANSWER[language], kind: answer ? 'note' : 'no-match' });
+      add({ ...start, answer: answer ?? '', kind: answer ? 'note' : 'no-match' });
       return;
     }
     const worker = workerRef.current;
@@ -314,10 +325,10 @@ export default function TutorPage() {
                   </div>
                 )}
                 <p className="tutor__answer" lang={LANGUAGES[entry.language].tag}>
-                  {entry.matches && !entry.matches.matched ? STARTERS[entry.language] : entry.answer}
+                  {entry.answer}
                 </p>
                 {entry.matches && <>
-                  <h4>{t('help.closest')}</h4>
+                  <h4>{t(entry.matches.reason === 'question' ? 'help.closest' : entry.matches.reason === 'lesson' ? 'help.related' : 'help.starters')}</h4>
                   <ul className="link-list" data-testid="closest-matches">
                     {entry.matches.links.map(doc => (
                       <li key={doc.key}><Link className="btn" to={doc.url}>{doc.title}</Link></li>

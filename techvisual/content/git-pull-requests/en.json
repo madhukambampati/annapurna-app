@@ -1,5 +1,5 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-08" },
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-15" },
   "title": "Pull request workflows",
   "introduction": {
     "question": "What is a pull request?",
@@ -10,6 +10,9 @@
     "answer": "No. Tests check programmed rules. Only the reviewer can confirm their approval."
   },
   "vocabulary": {
+    "Branch": "A named line of work. You can change a file on your own branch while the shared version stays the same.",
+    "Continuous integration (CI)": "A service runs tests on changes when the project has a workflow set up. A failed test tells the author what needs attention.",
+    "Squash and merge": "Combine all the changes in the proposal into one new commit, or saved snapshot, on the shared branch.",
     "Main": "A common name for the project’s shared branch.",
     "Push": "Send local commits to a shared repository.",
     "Pull request": "A proposal for other people to review and merge a set of changes."
@@ -23,7 +26,7 @@
   ],
   "problem": {
     "paragraphs": [
-      "On a team, nobody should push straight to main. Without a checkpoint, an untested change or a pasted secret reaches production the moment it is pushed, and nobody else has looked at it.",
+      "When people send changes straight to main, a mistake can reach the shared branch before anyone else sees it. If the team automatically deploys that branch, the mistake can reach users too.",
       "Pull requests (merge requests on GitLab) are that checkpoint: automated checks plus another person's eyes before anything joins main. Done badly, they become a rubber stamp on 3,000-line changes that nobody really read."
     ]
   },
@@ -36,25 +39,31 @@
   "explanation": {
     "paragraphs": [
       "Create a branch, commit, push it and open a pull request (PR) asking to merge it into main. The PR shows your changes, a description and a conversation. Reviewers can ask questions, request changes or approve. Push more commits to the same branch to address feedback. The PR updates automatically. Continuous integration (CI) runs checks such as builds and tests on these pushes only if the repository is configured to trigger them.",
-      "Branch protection rules on main turn the process from a habit into a guarantee: require a pull request (no direct pushes), require status checks to pass, require one or more approvals, often from code owners for the files changed, and require the branch to be up to date with main or use a merge queue so the tested code is exactly what lands. Each rule stops a different kind of problem; CI catches what tests can see, review catches what only a person notices, such as a design problem or a hard-coded credential.",
+      "Branch protection lets a team decide what must happen before a change can join main. A rule can require a pull request, passing tests or an approval from another person. A reviewer checks things the tests may miss, such as a confusing design. Teams can also require a branch to be up to date or use a merge queue to test how changes work together. Check who can bypass the rules.",
       "Size matters more than any rule. Small pull requests, a few hundred lines or less with one purpose, are reviewed in hours instead of days and reviewers find more problems per line. Split big work into a series of small PRs, put refactors and behaviour changes in separate PRs, and use feature flags to merge unfinished work safely. A good description says what changed, why, how it was tested, and what to look at carefully, with screenshots for UI changes.",
       "When the PR is approved and green, it is merged. A merge commit keeps every commit and a two-parent merge; squash and merge turns the PR into one commit on main, giving a clean, revertable history; rebase and merge replays the commits without a merge commit. Delete the branch afterwards. As a reviewer, be specific and kind, separate must-fix issues from suggestions, and review promptly: waiting for review is often the slowest part of delivery."
     ]
   },
   "experiment": {
-    "intro": "Change the size of a pull request and whether CI runs on it, and see the illustrative review time, how many problems reviewers catch and how many defects reach main."
+    "intro": "Change the size of a pull request and whether tests run. Compare the estimated review time and missed defects. Then try the solo pull request simulation below these controls."
   },
   "breakIt": {
-    "intro": "A change is about to reach main. Choose what kind of change it is and which branch protection rules are on, and see whether it lands."
+    "intro": "Try two team policies. With protection on, choose which checks must pass for a pull request. With protection off, this simulation sends a change straight to an unprotected main branch."
   },
   "config": {
-    "intro": "Opening a pull request from the command line, and a template that makes reviews faster.",
+    "intro": "These examples are optional. The browser simulation and local Git exercise need no account. For hosted practice use only your own disposable repository with non-sensitive files and free checks already available. Stop if a service asks for payment.",
     "examples": [
+      {
+        "title": "Optional GitHub Actions workflow for the note exercise",
+        "language": "yaml",
+        "code": "name: Note check\non: [pull_request]\npermissions:\n  contents: read\njobs:\n  verify-note:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - name: Check the status word\n        run: test \"$(cat note.txt)\" = ready",
+        "explanation": "In a practice repository with GitHub Actions enabled, save this file on main as .github/workflows/note.yml. Put the word draft in note.txt at the top level. On a new branch, replace it with redy and open a pull request. Under Checks, verify-note should fail. Change the word to ready and push to the same branch. The new check should pass. These steps run a check. To make it required for future merges, select the successful verify-note check in the protection rule for main, if available. Require a pull request and a review only if you have an eligible teammate who can review it. GitHub does not allow authors to approve their own pull requests."
+      },
       {
         "title": "From branch to pull request",
         "language": "bash",
         "code": "git switch -c fix/login-timeout\n# ... commit small, focused changes ...\ngit push -u origin fix/login-timeout\n\ngh pr create --base main --title \"Fix login timeout on slow networks\" \\\n  --body-file .github/pull_request_template.md\ngh pr checks          # CI status\ngh pr view --comments # review feedback\n# address feedback, then push again: the PR updates itself\ngit push",
-        "explanation": "You can use the GitHub command line (gh) or the website. Pushing to the same branch updates the PR. CI runs again only if configured for that update."
+        "explanation": "This separate example assumes an existing GitHub repository with a remote named origin, a completed template file and an authenticated GitHub CLI (gh). Pushing to the same branch updates the PR. CI runs again only if configured for that update."
       },
       {
         "title": "A pull request template",
@@ -141,17 +150,17 @@
     }
   ],
   "assignment": {
-    "task": "Set up a protected main branch and take a change through a full pull request.",
+    "task": "Fix a proposed change and get it reviewed in the solo pull request simulation. You can finish in this browser without Git, a hosting account or a teammate.",
     "steps": [
-      "In a test repository, protect main: require a pull request, one approval and a passing CI check.",
-      "Add a simple CI workflow that runs a test script on every pull request.",
-      "Open a PR with a failing test and confirm you cannot merge it.",
-      "Fix it, write a description with what, why and how it was tested, and get it approved (or approve from a second account).",
-      "Squash and merge, delete the branch, and read the resulting commit on main."
+      "In Try it yourself, find Solo pull request simulation. On main the file says draft. The review branch proposes redy. Why did the automated check fail?",
+      "Change the proposed word to ready and select Push update. Check that the test passes while main still says draft. Explain why you still cannot merge.",
+      "Select Request review. A simulated teammate checks your latest change and approves it. On a real team a different eligible person must provide any required approval.",
+      "Select Squash and merge. Compare the number of commits on the review branch with the single new commit on main.",
+      "Describe the fix as you would in a pull request. What changed, why was it needed and which test passed?"
     ],
     "doneWhen": [
-      "A direct push to main is rejected and a failing PR cannot be merged.",
-      "main has one clean, described commit from your PR."
+      "I saw the failed check block the merge. After the fix passed, the change still needed a review.",
+      "I requested the simulated review, merged the approved change and verified one new commit on main with the word ready."
     ]
   },
   "summary": [
@@ -161,16 +170,42 @@
     "Squash, merge commit or rebase decides how the PR appears in main's history."
   ],
   "simplifications": [
+    { "simplified": "The solo check compares one word, waits for a passing result before review and clears approval on each push.", "reality": "Checks and reviews can run in parallel. Teams choose whether to dismiss old approvals. The simulated reviewer only checks this example and cannot provide a real review." },
+    { "simplified": "In Break the system, turning protection off disables every rule.", "reality": "Hosting platforms can also require checks on direct updates independently of a pull request rule." },
     { "simplified": "Review time and defects caught follow a simple formula.", "reality": "They depend on the code, the reviewers and the team; studies agree on the trend (smaller is better) rather than exact numbers." },
     { "simplified": "CI catches failing tests and review catches everything else.", "reality": "Automated scanners also catch secrets, vulnerable dependencies and style; review remains essential for design and intent." }
   ],
   "references": [
+    { "title": "GitHub Docs: About pull request reviews", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews" },
+    { "title": "GitHub Docs: Workflow syntax for GitHub Actions", "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax" },
     { "title": "GitHub Docs: About pull requests", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" },
     { "title": "GitHub Docs: About protected branches", "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" },
     { "title": "Google Engineering Practices: Small CLs", "url": "https://google.github.io/eng-practices/review/developer/small-cls.html" },
     { "title": "GitLab Docs: Merge requests", "url": "https://docs.gitlab.com/user/project/merge_requests/" }
   ],
   "strings": {
+    "solo.title": "Solo pull request simulation",
+    "solo.intro": "A teammate needs note.txt to say ready before publishing. Your pull request is already open. Fix the typo on the review branch, then ask a simulated teammate to check it. All changes stay in this browser.",
+    "solo.main": "main · shared file",
+    "solo.branch": "review · commit {count}",
+    "solo.check": "Automated check",
+    "solo.review": "Teammate review",
+    "solo.pass": "Passed",
+    "solo.fail": "Failed",
+    "solo.pending": "Required",
+    "solo.accepted": "Approved",
+    "solo.file": "Edit the word in note.txt",
+    "solo.push": "Push update",
+    "solo.request": "Request review",
+    "solo.merge": "Squash and merge",
+    "solo.reset": "Reset simulation",
+    "solo.status.failed": "Merge blocked. The check expects exactly ready in lowercase. Correct the word and select Push update to run it again.",
+    "solo.status.empty": "Enter the status word before pushing.",
+    "solo.status.edited": "You edited your copy. Push the update to save a new commit, run the check and clear any earlier approval.",
+    "solo.status.waiting": "Check passed. The file on main has not changed. Request review to get a separate decision from the simulated teammate.",
+    "solo.status.approved": "The simulated teammate approved this version. Squash and merge combines the changes into a single new commit on main.",
+    "solo.status.merged": "Merged. The {count} commits on review produced one new commit on main. The shared file now says ready.",
+    "solo.assignment": "Review the assignment checklist",
     "node.dev": "Developer",
     "node.pr": "Pull request #482",
     "node.ci": "CI checks",
@@ -228,9 +263,9 @@
     "break.change.good": "a correct, tested change",
     "break.change.failing": "breaks a unit test",
     "break.change.secret": "hard-codes an API key (tests still pass)",
-    "break.pr": "Require a pull request before merging",
-    "break.ci": "Require status checks (CI) to pass",
-    "break.review": "Require an approving review",
+    "break.pr": "Protect main and require a pull request",
+    "break.ci": "When protected, require CI to pass",
+    "break.review": "When protected, require an approving review",
     "break.m.main": "Reaches main",
     "break.m.by": "Stopped by",
     "break.landed": "yes",
@@ -238,9 +273,9 @@
     "break.by.none": "nothing",
     "break.by.ci": "required CI check",
     "break.by.review": "required review",
-    "break.status.goodPr": "A good change passes the checks and review and merges. The rules cost a little time and catch the bad ones.",
+    "break.status.goodPr": "The change meets the rules you selected and merges into main.",
     "break.status.goodDirect": "It lands, but only because it happened to be good: nothing would have stopped a bad one.",
-    "break.status.direct": "Without required pull requests it was pushed straight to main. No check or review ever saw it.",
+    "break.status.direct": "The simulation pushed straight to unprotected main without any required checks or review.",
     "break.status.blockedCi": "The failing test turned the required check red, so the PR cannot be merged until it is fixed.",
     "break.status.blockedReview": "Tests pass, but the reviewer spotted the key and requested changes. Only a person (or a secret scanner) catches this.",
     "break.status.mergedFailing": "Nothing required CI to pass, so a change with a failing test was merged and main is red.",

@@ -341,3 +341,12 @@ Use one build check for both HTML generation and the client bundle. Only
 the official Cloudflare Pages production build may enable public indexing,
 and the client also checks the address bar origin. The first public release
 still requires separate approval. See [Deployment](DEPLOYMENT.md).
+
+## D-032 Limit the Telugu home option to the material available
+
+The homepage can explain the catalogue and demonstrate a web request in
+Telugu while courses are still taught in English. This narrows D-003 for the
+homepage only. State the language boundary next to the main actions. Keep
+the same lesson URLs, progress keys, search and local Help. Opening Help
+from the Telugu link selects Telugu answers without putting questions or a
+language code in the URL. Do not publish draft lesson translations.

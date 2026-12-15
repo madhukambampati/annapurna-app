@@ -67,14 +67,17 @@ export function renderTag(t: HeadTag): string {
 interface HeroArt { small: string; large: string }
 function firstRead(page: PrerenderPage, art?: HeroArt) {
   const home = page.path === '/';
-  const ui = UI_MESSAGES.en;
-  const intro = home ? `<div class="welcome"><div class="welcome__copy">
+  const homeCopy = (lang: 'en' | 'te') => {
+    const ui = UI_MESSAGES[lang];
+    return `<div class="welcome__copy" lang="${lang}">
     <div class="free-note">${escapeHtml(ui['home.free'])}</div>
     <h1>${escapeHtml(ui['home.title'])} <em>${escapeHtml(ui['home.emphasis'])}</em></h1>
     <p>${escapeHtml(ui['home.blurb'])}</p>
     <div class="hero__actions"><a class="btn btn--primary" href="/career-paths">${escapeHtml(ui['home.choose'])}</a>
     <a class="btn" href="/learn">${escapeHtml(ui['home.explore'])}</a></div>
-    </div>
+    </div>`;
+  };
+  const intro = home ? `<div class="welcome">${homeCopy('en')}${homeCopy('te')}
     ${art ? `<div class="network-preview"><div class="network-stage">
       <img loading="lazy" decoding="async" width="1200" height="800" alt=""
         src="${escapeHtml(art.large)}" srcset="${escapeHtml(art.small)} 720w, ${escapeHtml(art.large)} 1200w" sizes="(max-width: 760px) 100vw, 700px">
