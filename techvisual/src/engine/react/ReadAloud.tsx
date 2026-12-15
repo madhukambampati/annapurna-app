@@ -1,7 +1,9 @@
+import { useI18n } from '../../i18n/useI18n';
 import type { ReadAloudControl } from './useReadAloud';
 
 export function ReadAloudToggle({ control, label, hint }: { control: ReadAloudControl; label: string; hint: string }) {
-  if (!control.available) return null;
+  const { t } = useI18n();
+  if (!control.available) return <span className="small muted view-controls__hint">{t('controls.voiceUnavailable')}</span>;
   return (
     <button
       type="button"

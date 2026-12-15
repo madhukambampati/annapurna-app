@@ -11,6 +11,8 @@ export interface ReadAloudControl {
   available: boolean;
   on: boolean;
   setOn: (on: boolean) => void;
+  /** Require an explicit playback action even when a previous visit saved the preference. */
+  start: () => void;
   /** Autoplay should wait: the voice is still reading this step. */
   holding: boolean;
   voice: SpeechSynthesisVoice | null;
@@ -27,7 +29,8 @@ export interface ReadAloudControl {
 export function useStepReadAloud(): ReadAloudControl {
   const { lang } = useI18n();
   const voice = useVoice(LANGUAGE_TAGS[lang], true);
-  const [pref, setOn] = useReadAloudPref();
+  const [pref, setPref] = useReadAloudPref();
+  const [started, setStarted] = useState(false);
   const { id, speaking } = useSpeaker();
   const [stuck, setStuck] = useState(false);
   const on = pref && voice !== null;
@@ -41,7 +44,9 @@ export function useStepReadAloud(): ReadAloudControl {
     };
   }, [speaking]);
 
-  return { available: voice !== null, on, setOn, holding: on && speaking && !stuck, voice, speakerId: id, speaking,
+  return { available: voice !== null, on, holding: on && speaking && !stuck, voice: started ? voice : null, speakerId: id, speaking,
+    setOn: (next) => { setPref(next); setStarted(next); },
+    start: () => { if (on) setStarted(true); },
     pause: () => { if (on) pauseSpeaking(id); },
     resume: () => { if (on) resumeSpeaking(id); },
   };

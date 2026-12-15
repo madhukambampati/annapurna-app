@@ -5,7 +5,7 @@ import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
 import { useI18n } from '../../i18n/useI18n';
 import { WorkshopCatalogue } from '../../lesson-kit/beginner/WorkshopCatalogue';
-import { lessonsInTopic } from '../../lessons/registry';
+import { LESSONS, lessonsInTopic, sharedStructures } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { pageTitle } from '../../seo/meta';
 import { LEARN_PAGE } from '../../data/pages';
@@ -19,7 +19,14 @@ export default function LearnPage() {
   useDocumentHead({ title: pageTitle(LEARN_PAGE.title, t('site.name')), description: LEARN_PAGE.description, path: '/learn' });
   return (
     <>
-      <PageHeader title={LEARN_PAGE.title} intro={<p>{LEARN_PAGE.intro}</p>} crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.learn'), path: '/learn' }]} />
+      <PageHeader
+        title={LEARN_PAGE.title}
+        intro={<>
+          <p>{LEARN_PAGE.intro}</p>
+          <p className="small muted">{t('learn.sharedLessons', { total: LESSONS.length, shared: sharedStructures.length })}</p>
+        </>}
+        crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.learn'), path: '/learn' }]}
+      />
 
       {DOMAINS.map((d) => (
         <section key={d.id} aria-labelledby={`domain-${d.id}`}>

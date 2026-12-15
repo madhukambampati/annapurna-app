@@ -4,6 +4,13 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Round 8 learning and reliability fixes
+
+- Corrected 26 teaching issues, including the Python withdrawal bug and the Git staging quiz. Added definitions before predictions and a visible internal review label.
+- Added spelling suggestions, three Help links on a miss, optional setup guides for every lesson and project, a device speech fallback and explicit playback after a reload.
+- Updated the tagline and all share images, clarified the three shared lessons and course badges, and enlarged compact controls. Guided lab credit waits for the completed animation.
+- Added an initial readable explanation, external cacheable CSS, responsive lazy media and tests that delay application loading. See [Round 8](ROUND8.md) for scope and evidence.
+
 ### 2026-12-13 Computer Science courses
 
 - Choose **Data Structures**, **Algorithms** or **Quantum Computing** from the homepage, the path finder or Explore Technologies. Each course has a five-step roadmap, a lab, a portfolio project, interview practice and a 15-question assessment.

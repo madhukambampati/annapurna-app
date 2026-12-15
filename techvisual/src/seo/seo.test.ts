@@ -3,7 +3,7 @@ import redirects from '../../public/_redirects?raw';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import { lessonContent } from './sitePages';
 import { headTags } from './meta';
-import { escapeHtml, fileForPath, headersFile, inlineStylesheets, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
+import { escapeHtml, fileForPath, headersFile, ogCards, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
 
 const ORIGIN = 'https://example.test';
 const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
@@ -112,10 +112,24 @@ describe('legacy redirects', () => {
   });
 });
 
-describe('inlineStylesheets', () => {
-  it('replaces known stylesheet links and leaves others', () => {
-    const html = '<link rel="stylesheet" crossorigin href="/assets/a.css"><link rel="stylesheet" href="/b.css">';
-    expect(inlineStylesheets(html, { '/assets/a.css': 'body{color:red}' })).toBe('<style>body{color:red}</style><link rel="stylesheet" href="/b.css">');
+describe('first paint', () => {
+  it('keeps cacheable CSS and shows the real definition before JS', () => {
+    const css = '<link rel="stylesheet" crossorigin href="/assets/main.css">';
+    const page = prerenderPages(ORIGIN).find(p => p.path.endsWith('/variables-types-and-memory'))!;
+    const html = renderPage(TEMPLATE.replace('</head>', css + '</head>'), page);
+    expect(html).toContain(css);
+    expect(html).not.toContain('<style>');
+    expect(html.split('<div id="root">')[0]).toContain(escapeHtml(lessonContent('variables-types-memory').introduction.meaning));
+    expect(headersFile()).toContain("style-src 'self';");
+  });
+
+  it('uses the current tagline for the website and every share card', () => {
+    const tagline = 'Learn. Visualize. Practice. Grow Your Career.';
+    const home = prerenderPages(ORIGIN).find(p => p.path === '/')!;
+    expect(home.title).toContain(tagline);
+    for (const key of ['og:title', 'twitter:title']) expect(home.tags).toEqual(expect.arrayContaining([expect.objectContaining({ key, content: home.title })]));
+    expect(ogCards()).toHaveLength(LESSONS.length + 1);
+    for (const card of ogCards()) expect([card.title, card.tagline]).toContain(tagline);
   });
 });
 

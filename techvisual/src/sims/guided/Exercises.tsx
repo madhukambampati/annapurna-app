@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useVisualRun } from './useVisualRun';
 import { RequestTrace, SalesBars, SampleGauge, TicketStrip } from './ExerciseVisuals';
 import { cleanSales, groupSales, handleOrder, sample, salesQuery, type Order, type Receipt } from './models';
 
@@ -65,8 +66,7 @@ export function Service({ pass }: ExerciseProps) {
   const [safe, setSafe] = useState(false);
   const [history, log] = useState<string[]>([]);
   const record = (line: string) => log(old => [line, ...old].slice(0, 6));
-  const send = () => {
-    const { status, body, receipt: next } = handleOrder(req, receipt);
+  const { visual, pending, start } = useVisualRun<ReturnType<typeof handleOrder>>(({ status, body, receipt: next }) => {
     record(req.actor + ' · ' + req.method + (req.method === 'POST' ? ' /orders' : ' /orders/latest') + ' → ' + status + ' ' + body);
     save(next);
     capture({ order: req, status, run: (trace?.run ?? 0) + 1 });
@@ -82,19 +82,22 @@ export function Service({ pass }: ExerciseProps) {
     if (status === 503 && guarded && req.method === 'POST') pass(3);
     if (status === 201) { setRestart(false); setSafe(guarded); }
     if (status === 200 && restart && safe && guarded) pass(4);
-  };
+  });
   return <>
     <p>Authentication asks who signed in. Authorisation asks whether that person can write. Validation checks the quantity before attempting storage. Try an unguarded request first and see what slips through.</p>
     <div className="bench-controls">
-      <label>Request<select value={req.method} onChange={e => set({ ...req, method: e.target.value as Order['method'] })}><option value="POST">POST /orders</option><option value="GET">GET /orders/latest</option></select></label>
-      <label>Identity<select value={req.actor} onChange={e => set({ ...req, actor: e.target.value as Order['actor'] })}>{['guest','reader','clerk'].map(v => <option key={v}>{v}</option>)}</select></label>
-      <label>Quantity<input maxLength={4} disabled={req.method === 'GET'} value={req.quantity} onChange={e => set({ ...req, quantity: e.target.value })} /></label>
+      <label>Request<select disabled={!!pending} value={req.method} onChange={e => set({ ...req, method: e.target.value as Order['method'] })}><option value="POST">POST /orders</option><option value="GET">GET /orders/latest</option></select></label>
+      <label>Identity<select disabled={!!pending} value={req.actor} onChange={e => set({ ...req, actor: e.target.value as Order['actor'] })}>{['guest','reader','clerk'].map(v => <option key={v}>{v}</option>)}</select></label>
+      <label>Quantity<input maxLength={4} disabled={!!pending || req.method === 'GET'} value={req.quantity} onChange={e => set({ ...req, quantity: e.target.value })} /></label>
       {([['protect','Require sign-in and check role'],['validate','Validate quantity'],['online','Storage connected']] as const).map(([key,label]) =>
-        <label key={key}><input type="checkbox" checked={req[key]} onChange={e => set({ ...req, [key]: e.target.checked })} /> {label}</label>)}
+        <label key={key}><input type="checkbox" disabled={!!pending} checked={req[key]} onChange={e => set({ ...req, [key]: e.target.checked })} /> {label}</label>)}
     </div>
-    <button type="button" className="btn btn--primary" onClick={send}>Send request</button>{' '}
-    <button type="button" className="btn" onClick={() => { setRestart(true); capture(undefined); log(['Service restarted · request history cleared']); }}>Restart service</button>
-    <RequestTrace key={trace?.run} order={req} status={trace?.order === req ? trace.status : undefined} />
+    <button type="button" className="btn btn--primary" disabled={!!pending} onClick={() => start(handleOrder(req, receipt))}>Send request</button>{' '}
+    <button type="button" className="btn" disabled={!!pending} onClick={() => { setRestart(true); capture(undefined); log(['Service restarted · request history cleared']); }}>Restart service</button>
+    <div ref={visual}>
+      <RequestTrace key={pending ? (trace?.run ?? 0) + 1 : trace?.run} order={req}
+        status={pending?.status ?? (trace?.order === req ? trace.status : undefined)} />
+    </div>
     <p>Access responses observed · {verified.join(', ') || 'none'}</p>
     <p>Storage · {receipt ? 'Receipt #' + receipt.id + ' · quantity ' + receipt.quantity : 'empty'}</p>
     <pre aria-live="polite">{history.join('\n') || 'Waiting for a request'}</pre>
@@ -109,38 +112,46 @@ export function Sales({ pass }: ExerciseProps) {
   const [chart, choose] = useState('table');
   const [answer, enter] = useState('');
   const [message, show] = useState('');
-  const [result, set] = useState<ReturnType<typeof groupSales>>();
+  type Result = NonNullable<ReturnType<typeof groupSales>>;
+  const [completed, set] = useState<Result>();
+  const { visual, pending, start } = useVisualRun<Result>(r => {
+    set(r);
+    show(r.revenue ? 'Revenue in dollars' : 'Order count');
+    if (r.revenue && unique && known) pass(2);
+  });
+  const result = pending ?? completed;
   const rows = cleanSales(unique, known);
   const reset = () => { set(undefined); show('Inputs changed. Run the query again.'); };
   const total = result?.groups.reduce((sum, row) => sum + (row.value ?? 0), 0) ?? 0;
   return <>
     <p>Customers 1 and 2 belong to East and West respectively. Predict which region sells more before you remove the repeat.</p>
     <div className="bench-controls">
-      <label><input type="checkbox" checked={unique} onChange={e => { deduplicate(e.target.checked); reset(); if (e.target.checked && known) pass(1); }} /> Deduplicate by order ID</label>
-      <label><input type="checkbox" checked={known} onChange={e => { exclude(e.target.checked); reset(); if (e.target.checked && unique) pass(1); }} /> Exclude unknown amounts</label>
+      <label><input type="checkbox" disabled={!!pending} checked={unique} onChange={e => { deduplicate(e.target.checked); reset(); if (e.target.checked && known) pass(1); }} /> Deduplicate by order ID</label>
+      <label><input type="checkbox" disabled={!!pending} checked={known} onChange={e => { exclude(e.target.checked); reset(); if (e.target.checked && unique) pass(1); }} /> Exclude unknown amounts</label>
     </div>
     <table><caption>{rows.length} orders in scope</caption><thead><tr><th>Order</th><th>Customer</th><th>Amount ($)</th></tr></thead>
       <tbody>{rows.map((r,i) => <tr key={i}><td>{r.id}</td><td>{r.customer}</td><td>{r.amount ?? 'Unknown'}</td></tr>)}</tbody></table>
     <p>JOIN matches customers to orders by ID. If the customer key repeats, a join can multiply rows. GROUP BY makes a pile per region. COUNT(*) counts rows, including incomplete ones. SUM(amount) adds known amounts.</p>
-    <label>SQL · edit the example using either aggregate<textarea value={query} rows={4} maxLength={300} onChange={e => { edit(e.target.value); reset(); }} /></label>
-    <button className="btn" onClick={() => { edit(salesQuery); reset(); }}>Load revenue example</button>{' '}
-    <button className="btn btn--primary" onClick={() => {
-      const r = groupSales(rows, query); set(r);
-      show(!r ? 'Unsupported SQL. Use the example join and grouping with SUM(amount) or COUNT(*).' : r.revenue ? 'Revenue in dollars' : 'Order count');
-      if (r?.revenue && unique && known) pass(2);
+    <label>SQL · edit the example using either aggregate<textarea disabled={!!pending} value={query} rows={4} maxLength={300} onChange={e => { edit(e.target.value); reset(); }} /></label>
+    <button className="btn" disabled={!!pending} onClick={() => { edit(salesQuery); reset(); }}>Load revenue example</button>{' '}
+    <button className="btn btn--primary" disabled={!!pending} onClick={() => {
+      const r = groupSales(rows, query);
+      set(undefined);
+      if (r) start(r);
+      show(r ? '' : 'Unsupported SQL. Use the example join and grouping with SUM(amount) or COUNT(*).');
     }}>Run query</button>
-    <p role="status">{message}</p>
-    {result && <>
-      <label>Dashboard<select value={chart} onChange={e => choose(e.target.value)}><option value="table">Numbers</option><option value="bar">Bar chart</option></select></label>
+    <p role="status">{pending ? 'Running query…' : message}</p>
+    {result && <div ref={visual}>
+      <label>Dashboard<select disabled={!!pending} value={chart} onChange={e => choose(e.target.value)}><option value="table">Numbers</option><option value="bar">Bar chart</option></select></label>
       {chart === 'bar' ? <SalesBars groups={result.groups} total={total} revenue={result.revenue} /> :
         result.groups.map(row => <p key={row.name}>{row.name} · {row.value}</p>)}
       <label>East share of known revenue (%)<input inputMode="numeric" value={answer} maxLength={3} onChange={e => enter(e.target.value)} /></label>
-      <button className="btn" onClick={() => {
+      <button className="btn" disabled={!!pending} onClick={() => {
         if (!unique || !known || !result.revenue || chart !== 'bar') return show('Use clean rows, SUM and a bar chart first.');
         if (Number(answer) * total !== result.groups.find(g => g.name === 'East')!.value! * 100) return show('Divide East revenue by total revenue, then multiply by 100.');
         pass(3); show('Correct. East accounts for 60% of known revenue. The missing West amount could change that conclusion.');
       }}>Check share</button>
-    </>}
+    </div>}
   </>;
 }
 

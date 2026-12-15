@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Checklist } from '../../components/Checklist';
+import { SetupPanel } from '../../components/SetupPanel';
 import { RelatedLinks } from '../../components/RelatedLinks';
 import { BookmarkButton, LevelBadge, PageHeader } from '../../components/ui';
 import { findPath } from '../../data/careers';
@@ -49,6 +50,7 @@ function ProjectView({ p }: { p: Project }) {
           </span>
         ))}
       </p>
+      <SetupPanel kind="project" id={p.id} />
       <section aria-labelledby="req-heading">
         <h2 id="req-heading">Requirements</h2>
         <ul>{p.requirements.map((x) => <li key={x}>{x}</li>)}</ul>

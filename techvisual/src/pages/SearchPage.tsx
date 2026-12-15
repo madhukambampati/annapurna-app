@@ -6,7 +6,7 @@ import { TOPICS } from '../data/topics';
 import { LEVELS, type ItemKind, type Level } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
 import { useDocumentHead } from '../lib/useDocumentHead';
-import { search, MAX_QUERY_LENGTH } from '../platform/search/search';
+import { searchWithSuggestion, MAX_QUERY_LENGTH } from '../platform/search/search';
 import { pageTitle } from '../seo/meta';
 import { SEARCH_PAGE } from '../data/pages';
 
@@ -23,13 +23,17 @@ export default function SearchPage() {
   useDocumentHead({ title: pageTitle(SEARCH_PAGE.title, t('site.name')), description: SEARCH_PAGE.description, path: '/search', noindex: true });
 
   const set = (key: string, value: string) => {
-    const next = new URLSearchParams(params);
+    // A second keystroke can arrive before the router renders its last update.
+    // Read the URL it just committed so accepting a correction keeps every filter.
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
   };
   const active = q || kind || level || topic;
-  const hits = active ? search(CATALOG, q, { kinds: kind ? [kind] : undefined, levels: level ? [level as Level] : undefined, topic }) : [];
+  const { hits, suggestion } = active
+    ? searchWithSuggestion(CATALOG, q, { kinds: kind ? [kind] : undefined, levels: level ? [level as Level] : undefined, topic })
+    : { hits: [], suggestion: undefined };
 
   return (
     <>
@@ -66,6 +70,11 @@ export default function SearchPage() {
       {active && (
         <section aria-live="polite" aria-labelledby="results-heading">
           <h2 id="results-heading">{t('search.results', { count: hits.length })}</h2>
+          {suggestion && (
+            <p><button type="button" className="btn" data-testid="search-suggestion" onClick={() => set('q', suggestion)}>
+              {t('search.didYouMean', { query: suggestion })}
+            </button></p>
+          )}
           {hits.length === 0 ? (
             <p data-testid="search-empty">{t('search.noResults', { query: q })}</p>
           ) : (

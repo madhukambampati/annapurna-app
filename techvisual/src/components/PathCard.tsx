@@ -1,3 +1,5 @@
+import disciplines from '../assets/disciplines.webp';
+import specialisms from '../assets/specialisms.webp';
 import { ScienceArt } from './ScienceArt';
 import { Link } from 'react-router-dom';
 import { pathSkills, type CareerPath } from '../data/careers';
@@ -17,7 +19,9 @@ export function PathCard({ path }: { path: CareerPath }) {
   const active = path.id === p.careerPath || percent > 0;
   return <li className="path-tile" data-course={path.course ? path.id : undefined} data-cover={cover >= 0 ? cover : undefined} data-testid={`path-${path.id}`}>
     {path.course && <ScienceArt id={path.id}/>}
-    {cover >= 0 && <div className="path-art" aria-hidden="true"><span /></div>}
+    {cover >= 0 && <div className="path-art" aria-hidden="true"><span>
+      <img src={cover < 4 ? disciplines : specialisms} loading="lazy" decoding="async" fetchPriority="low" alt="" />
+    </span></div>}
     <div className="path-tile__top">
       <CareerIcon id={path.id} />
       <h3><Link className="card__link" to={`/career-paths/${path.id}`}>{path.title}</Link></h3>

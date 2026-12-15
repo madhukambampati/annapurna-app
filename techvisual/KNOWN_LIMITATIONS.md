@@ -1,7 +1,13 @@
 # TechVisual — Known limitations
 
 Honest list of what TechVisual does not do yet, or does only in simplified
-form. Updated 2026-12-13.
+form. Updated for Round 8.
+
+## Round 8 validation scope
+
+- Performance checks simulate a throttled Chromium phone on a local gzip server. Actual network speeds, field experience, physical phones and screen readers require separate evaluation.
+- Spelling suggestions prefer exact matches, skip very short acronyms and limit edit distance to two. A wholly unrecognizable Help question gets three clearly identified starter links. No guessed answer is graded.
+- Review dates refer to internal editing. Independent technical review remains pending. No analytics or production release change was made.
 
 ## Computer Science courses
 
@@ -12,7 +18,7 @@ form. Updated 2026-12-13.
 
 ## Beginner walkthrough and device checks
 
-- The 18 local walkthroughs cover selected examples. Other snippets can require an existing local project. Independent setup depends on the tool version, operating system and available storage. The in-browser learning route stays free.
+- Every lesson and project offers browser practice plus an optional local guide. Some guides model one concept. Other snippets can require an existing local project. Independent setup depends on the tool version, operating system and available storage. The in-browser learning route stays free.
 - The glossary covers selected terms in each lesson. Automated checks establish presence, order and accessibility on sampled pages. Independent comprehension across all careers needs observation with first-time learners.
 - Download cancellation is exercised using simulated responses. No large model was downloaded for this retest. Physical phones, assistive hardware, Jenkins and Power BI Desktop require separate validation.
 
@@ -39,17 +45,17 @@ form. Updated 2026-12-13.
 - The ticket counter runs a bounded teaching subset of Python. Use Save script to keep edits. In-progress simulation state and workshop screens can reset on reload. Passed checks, quiz results and section credit are retained.
 
 ## Content coverage
-- **117 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
+- **133 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
   each have an introductory lesson, a browser simulation and an assessment.
   See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
-- **26 career paths have guidance** (what the job is, a typical week,
+- **26 career paths have guidance** alongside **3 subject courses** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
   assessment. Every skill on every roadmap now has at least one TechVisual
   lesson or lab. Link coverage alone cannot establish skill depth.
-- **42 labs published** including 27 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
+- **45 labs published** including the three Computer Science labs, 27 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
   incident response, UI test automation, machine learning, inference serving). Every career path
   has at least one lab. Their worlds are small, fixed models: for example a
@@ -63,7 +69,7 @@ form. Updated 2026-12-13.
 
 ## Simulation fidelity
 - AWS and Azure start with one private storage workload apiece. ETL Testing uses one small sales batch. These are introductory routes. Provider certifications, full policy evaluation, vendor tool courses and live infrastructure are outside these exercises.
-- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 117 published lessons. No automated test establishes full curriculum coverage or professional competence.
+- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 133 published lessons. No automated test establishes full curriculum coverage or professional competence.
 - The sales exercise accepts the displayed join and grouping with COUNT(*) or SUM(amount). The database terminal retains its own SQL subset. Service storage survives the simulated restart only. The checkout shows illustrative source code and fixed controls. The monitoring panel uses synthetic samples. Fourteen other short cases model a limited set of configuration decisions. External technical review is pending.
 - **Inference engineering** uses a deterministic single-device model. Its fixed
   scheduler rounds and memory estimates teach how to make a comparison.

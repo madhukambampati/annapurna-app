@@ -6,7 +6,7 @@ then `ROADMAP.md`, `ARCHITECTURE.md` and `PROGRESS.md`, and resume from the
 "Next implementation task" in `PROGRESS.md`. Do not regenerate work that is
 already done.
 
-**TechVisual — Learn. Visualize. Practice. Get Job Ready.** A free, static,
+**TechVisual — Learn. Visualize. Practice. Grow Your Career.** A free, static,
 privacy-first technical learning platform for students, graduates,
 career switchers and working IT professionals.
 

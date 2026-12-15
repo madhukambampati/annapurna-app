@@ -7,6 +7,25 @@ const courses = [
   ['quantum-computing', 'bits-and-qubits'],
 ] as const;
 
+test('course, topic and roadmap links have phone-sized tap targets', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const [path, selector] of [
+    ['/career-paths', '.path-tile .card__link'],
+    ['/learn', '.card__title .card__link'],
+    ['/career-paths/data-structures', '.milestone-material .study-link'],
+  ] as const) {
+    await page.goto(path);
+    const links = page.locator(selector + ':visible');
+    await expect(links.first()).toBeVisible();
+    const tooSmall = await links.evaluateAll(items => items.filter(item => {
+      const { width, height } = item.getBoundingClientRect();
+      return Math.min(width, height) < 40;
+    }).map(item => item.textContent));
+    expect(tooSmall).toEqual([]);
+    await expectNoHorizontalOverflow(page);
+  }
+});
+
 test('the Computer Science catalogue links to each subject in both directories', async ({ page }) => {
   await page.goto('/');
   const section = page.getByRole('region', { name: 'Computer Science' });
@@ -15,6 +34,7 @@ test('the Computer Science catalogue links to each subject in both directories',
   await expectNoA11yViolations(page);
   await section.getByRole('link', { name: 'Browse lessons' }).click();
   await expect(page.locator('#domain-computer-science')).toBeInViewport();
+  await expect(page.getByText(/133 unique lessons.*share 3 lessons/)).toBeVisible();
   for (const [id] of courses) {
     await expect(page.getByTestId('topic-' + id).getByRole('link')).toHaveAttribute('href', '/learn/' + id);
   }
@@ -25,12 +45,14 @@ for (const [id, first] of courses) {
     await page.goto('/');
     await page.getByTestId('path-' + id).getByRole('link').click();
     await expect(page).toHaveURL('/career-paths/' + id);
+    await expect(page.getByTestId('path-coverage')).toContainText(/\d+ of \d+ skills with material here/);
     const guide = page.getByTestId('guided-roadmap');
     await expect(guide.locator('[data-step]')).toHaveCount(5);
     await expectNoHorizontalOverflow(page);
     await expectNoA11yViolations(page);
     await page.getByTestId('start-journey').click();
     await expect(page).toHaveURL('/learn/' + id + '/' + first);
+    await expect(page.locator('[data-reviewed]')).toContainText(/Last reviewed: .+ · Internal review · external review pending/);
     await expect(page.getByRole('link', { name: 'Start guided workshop' })).toBeVisible();
     await page.goto('/career-paths/' + id);
     await guide.getByRole('checkbox', { name: 'Mark Step 1 complete' }).check();

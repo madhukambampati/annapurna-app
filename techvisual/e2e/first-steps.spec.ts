@@ -44,3 +44,22 @@ test('Help reports an empty model cache without a download', async ({ page }) =>
   await page.getByRole('button', { name: 'Remove downloaded model' }).click();
   await expect(page.getByTestId('tutor-status')).toContainText('No saved model files');
 });
+
+test('lessons and projects offer browser practice before optional local tools', async ({ page }) => {
+  for (const [url, command, destination] of [
+    [lessonUrl('git-pull-requests'), 'git diff main...review', lessonUrl('git-pull-requests') + '#experiment'],
+    [lessonUrl('variables-types-memory'), 'python3 demo.py', lessonUrl('variables-types-memory') + '#experiment'],
+    [lessonUrl('docker-image-vs-container'), 'docker run --rm', lessonUrl('docker-image-vs-container') + '#experiment'],
+    [lessonUrl('pods-deployments'), 'kind create cluster', lessonUrl('pods-deployments') + '#experiment'],
+    ['/projects/ticket-priority', 'python3 ticket-priority.py', '/labs/structure-workbench'],
+  ] as const) {
+    await page.goto(url);
+    const guide = page.locator('#setup');
+    await guide.locator('summary').first().click();
+    await expect(guide.getByText('You can finish without installing anything.')).toBeVisible();
+    await expect(guide).toContainText(command);
+    await expectNoHorizontalOverflow(page);
+    await guide.getByRole('link', { name: 'Practise in this browser' }).click();
+    await expect(page).toHaveURL(destination);
+  }
+});

@@ -1,5 +1,5 @@
 // Generate the 1200×630 social preview images in public/og/ from lesson and UI
-// text. Run manually after changing titles or summaries, then commit the PNGs:
+// text. Run manually after changing titles or summaries, then commit the JPEGs:
 //   npm run og-images
 // Uses the Playwright Chromium already installed for the e2e tests.
 import { mkdir, readFile } from 'node:fs/promises';

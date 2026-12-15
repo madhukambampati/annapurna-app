@@ -6,7 +6,9 @@ import { PageHeader } from '../../components/ui';
 import { loadContent } from '../../content/loader';
 import type { LessonContent } from '../../content/schema';
 import { CATALOG, findDoc } from '../../data/catalog';
-import { findLesson } from '../../lessons/registry';
+import { findLesson, LESSONS } from '../../lessons/registry';
+import { useI18n } from '../../i18n/useI18n';
+import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
 import { definitionSource } from '../../platform/tutor/definitions';
@@ -21,6 +23,13 @@ const NO_ANSWER: Record<TutorLanguage, string> = {
   'te-Latn': 'Ee question ki match ayye study note dorakaledu. Kinda oka topic select cheyandi leda lesson open chesi dani gurinchi adagandi.',
 };
 
+const STARTERS: Record<TutorLanguage, string> = {
+  en: 'I found no close topic. These three lessons are good starting points.',
+  te: 'మీ ప్రశ్నకు దగ్గరగా ఉన్న అంశం దొరకలేదు. ఈ మూడు పాఠాలతో మొదలుపెట్టవచ్చు.',
+  hi: 'कोई मिलता-जुलता विषय नहीं मिला। शुरुआत के लिए ये तीन पाठ आज़माएँ।',
+  'te-Latn': 'Mee question ki daggaraga unna topic dorakaledu. Ee moodu lessons tho modalupettavachu.',
+};
+
 interface Entry {
   id: number;
   question: string;
@@ -29,6 +38,7 @@ interface Entry {
   source?: ItemKey;
   kind: 'note' | 'no-match' | 'generated';
   studyNote?: string;
+  matches?: ReturnType<typeof closestMaterials>;
 }
 
 const SUGGESTIONS: Record<TutorLanguage, readonly string[]> = {
@@ -78,6 +88,7 @@ type ModelState = 'disabled' | 'loading' | 'cancelling' | 'ready' | 'removing';
 const CANCELLED = 'Model loading was cancelled.';
 
 export default function TutorPage() {
+  const { t } = useI18n();
   const [params] = useSearchParams();
   const lesson = findLesson(params.get('lesson') ?? undefined);
   const [language, setLanguage] = useState<TutorLanguage>('en');
@@ -112,7 +123,10 @@ export default function TutorPage() {
   }, []);
 
   function add(entry: Entry) {
-    setMessages((history) => [...history, entry].slice(-8));
+    const message = entry.kind === 'no-match'
+      ? { ...entry, source: undefined, matches: closestMaterials(CATALOG, entry.question, lesson?.id) }
+      : entry;
+    setMessages((history) => [...history, message].slice(-8));
   }
 
   function fail(message: string, useNote = false) {
@@ -299,13 +313,23 @@ export default function TutorPage() {
                     <p lang={LANGUAGES[entry.language].tag}>{entry.studyNote}</p>
                   </div>
                 )}
-                <p className="tutor__answer" lang={LANGUAGES[entry.language].tag}>{entry.answer}</p>
+                <p className="tutor__answer" lang={LANGUAGES[entry.language].tag}>
+                  {entry.matches && !entry.matches.matched ? STARTERS[entry.language] : entry.answer}
+                </p>
+                {entry.matches && <>
+                  <h4>{t('help.closest')}</h4>
+                  <ul className="link-list" data-testid="closest-matches">
+                    {entry.matches.links.map(doc => (
+                      <li key={doc.key}><Link className="btn" to={doc.url}>{doc.title}</Link></li>
+                    ))}
+                  </ul>
+                </>}
                 {source && <Link to={source.url}>{source.title}</Link>}
               </section>
             );
           })}
         </div>
-        {messages.length === 0 && <p className="muted">Study notes cover {STUDY_NOTES.length} common topics. Find more explanations in the <Link to="/learn">technology library</Link>.</p>}
+        {messages.length === 0 && <p className="muted">Ask in English about any of the <Link to="/learn">{LESSONS.length} lessons</Link>. {STUDY_NOTES.length} study notes are available in English, Telugu, Hindi and Tenglish.</p>}
       </section>
       <section aria-labelledby="local-model-heading">
         <h2 id="local-model-heading">Optional on-device AI</h2>

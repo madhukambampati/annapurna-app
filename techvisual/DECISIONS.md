@@ -13,8 +13,7 @@ frameworks unnecessarily". The site already has a token-based stylesheet
 (`--bg`, `--surface`, `--accent`, …) that passes WCAG AA.
 **Decision:** extend the token system (light and dark themes via
 `[data-theme]`) and split styles into files per area. No Tailwind.
-**Consequence:** no new build dependency; CSS stays small (inlined into
-prerendered pages).
+The original implementation inlined the stylesheet. D-029 replaces that delivery method without changing the CSS stack.
 
 ## D-003 Language-free URLs (2026-12-06)
 The brief asks for URLs such as `/learn/kubernetes/self-healing` and
@@ -311,3 +310,16 @@ model outcome that supplies the text and tables. Larger exercises live
 in lazy-loaded lab modules with bounded inputs. The circuit uses a local
 complex state vector and reproducible measurements. No remote execution,
 telemetry or new browser storage is required.
+
+## D-029 Show a readable opening while loading the tools
+
+A learner on a slow connection needs the first definition before the lesson
+module arrives. Generate the opening from the same escaped sources as the
+lesson. Retain the existing no-script article. Transfer control to the app
+when the requested content or an error is available. Reuse the hashed CSS
+asset on every route and discover responsive, lazy artwork from the manifest.
+
+Keep spelling correction and nearest-topic matching local. Open a setup
+guide only on request and offer a browser exercise without local installation.
+Guided run credit uses the completion signal from the actual animations,
+including reduced motion and cancellation, without a guessed timeout.

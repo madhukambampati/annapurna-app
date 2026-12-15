@@ -170,12 +170,13 @@ component may import them.
 - `src/seo/sitePages.ts` and `src/seo/extraPages.ts` list every page (139 at
   the last build, 110 indexable); `src/seo/pages.ts` renders: head tags, a `<noscript>`
   fallback with the lesson's title, analogy and explanation, `sitemap.xml`
-  (with hreflang alternates) and `robots.txt`. It is unit-tested.
+  and `robots.txt`. It is unit-tested.
 - `scripts/prerender.mjs` bundles `src/seo/pages.ts` for Node with Vite, then
-  writes one HTML file per route (for example `dist/learn/networking/load-balancing.html`). It also inlines
-  the (≈20 KB) stylesheet into each page to avoid a render-blocking request.
-  `dist/index.html` stays the SPA fallback and is marked `noindex,follow`.
-- Cloudflare Pages serves `/learn/networking/load-balancing` from its `.html`
+  writes one HTML file per route (for example `dist/learn/system-design/load-balancing.html`).
+  All routes reuse Vite's cacheable, content-hashed stylesheet. The generated
+  HTML includes the first explanation and the full no-JavaScript fallback.
+  A Cloudflare preview can send its own robots header.
+- Cloudflare Pages serves `/learn/system-design/load-balancing` from its `.html`
   file. Unknown paths get the prerendered `404.html` (noindex). The generated
   `_redirects` sends old `/en/...` and `/te/...` URLs (D-003) to the new paths
   with 301s; `pages/legacy.ts` does the same in the client.
@@ -295,12 +296,19 @@ the answer for the learner to reveal.
 
 `LessonPage` requests the selected JSON and the matching lazy Vite module
 together and drops stale results on navigation. During prerendering, the
-head lists local fonts and static route dependencies ahead of the inline
-styles. The route still loads one lesson. The lesson and career routes only
+head lists the compiled stylesheet, local fonts and static route dependencies.
+The theme script checks the URL before showing an opening, so a cached
+home shell cannot display the wrong lesson offline. A one-time observer
+removes the opening once React renders the content or a load error. Cards
+and the responsive homepage illustration use native lazy image loading.
+The route still loads one lesson. The lesson and career routes only
 need a slim lab index from `npm run docs:catalogue`. Its tests compare every
 entry to the actual lab definitions, including task IDs and prerequisites.
 
 The glossary uses the same per-lesson JSON in React and the static fallback.
+The shared SetupPanel offers browser practice first on lessons and projects.
+Opening it loads the optional local steps from src/data/setup. These may
+explain a small related model when a full installation is impractical.
 `#setup` links to a native disclosure in the same lesson. Local guide ticks
 and OS selection have no saved progress or telemetry. Displayed commands
 are plain text. Opening a guide never executes them or starts a download.

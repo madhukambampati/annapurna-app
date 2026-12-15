@@ -23,3 +23,23 @@ test('RAG ranking scores are readable in dark mode after retrieval', async ({ pa
   await expect(score).toBeVisible();
   await expectNoA11yViolations(page);
 });
+
+test('network packet labels keep full contrast from their first frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(lessonUrl('open-a-website'));
+  const label = page.locator('.workshop-packet').first();
+  await expect(label).toHaveText('Website name');
+  // Replay and freeze the very first frame. A normal axe scan can finish
+  // after the short animation and only see the final state.
+  await label.evaluate(node => {
+    node.classList.remove('workshop-packet');
+    node.getBoundingClientRect();
+    node.classList.add('workshop-packet');
+    for (const animation of node.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+  });
+  await expect(label).toHaveCSS('opacity', '1');
+  await expectNoA11yViolations(page);
+});

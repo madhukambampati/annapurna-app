@@ -52,6 +52,9 @@ export function headTags({ title, description, path, noindex, image, type, bread
     meta('property', 'og:image:width', String(OG_IMAGE_SIZE.width)),
     meta('property', 'og:image:height', String(OG_IMAGE_SIZE.height)),
     meta('name', 'twitter:card', 'summary_large_image'),
+    meta('name', 'twitter:title', title),
+    meta('name', 'twitter:description', description),
+    meta('name', 'twitter:image', `${origin}${image ?? DEFAULT_OG_IMAGE}`),
   ];
   if (noindex) return tags;
   tags.push({ tag: 'link', rel: 'canonical', href: url });

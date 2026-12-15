@@ -16,6 +16,7 @@ export interface PrerenderPage {
   tags: HeadTag[];
   /** Readable fallback for visitors without JavaScript (inside <noscript>). */
   noscriptHtml: string;
+  openingHtml: string;
 }
 
 export const fileForPath = (path: string) => (path === '/' ? 'index.html' : `${path.slice(1)}.html`);
@@ -29,6 +30,7 @@ export function prerenderPages(origin: string): PrerenderPage[] {
     noindex: !!p.head.noindex,
     tags: headTags(p.head, origin),
     noscriptHtml: p.noscript,
+    openingHtml: p.opening ?? `<h1>${escapeHtml(p.head.title.replace(/ – TechVisual$/, ''))}</h1><p>${escapeHtml(p.head.description)}</p>`,
   }));
 }
 
@@ -59,24 +61,40 @@ export function renderTag(t: HeadTag): string {
   return `<script data-managed type="${t.type}">${t.json.replace(/</g, '\\u003c')}</script>`;
 }
 
-/**
- * Replace the stylesheet link with the CSS itself, so the first paint does not
- * wait for a second request. `css` maps the href in the template to its text.
- */
-export function inlineStylesheets(html: string, css: Record<string, string>): string {
-  return html.replace(/<link rel="stylesheet"(?: crossorigin)? href="([^"]+)"\s*\/?>/g, (tag, href: string) =>
-    href in css ? `<style>${css[href]!.replace(/<\/style/gi, '<\\/style')}</style>` : tag,
-  );
+// Give slow connections a readable, route-specific opening before the
+// interactive module arrives. This uses only escaped, build-time content.
+interface HeroArt { small: string; large: string }
+function firstRead(page: PrerenderPage, art?: HeroArt) {
+  const home = page.path === '/';
+  const ui = UI_MESSAGES.en;
+  const intro = home ? `<div class="welcome"><div class="welcome__copy">
+    <div class="free-note">${escapeHtml(ui['home.free'])}</div>
+    <h1>${escapeHtml(ui['home.title'])} <em>${escapeHtml(ui['home.emphasis'])}</em></h1>
+    <p>${escapeHtml(ui['home.blurb'])}</p>
+    <div class="hero__actions"><a class="btn btn--primary" href="/career-paths">${escapeHtml(ui['home.choose'])}</a>
+    <a class="btn" href="/learn">${escapeHtml(ui['home.explore'])}</a></div>
+    </div>
+    ${art ? `<div class="network-preview"><div class="network-stage">
+      <img loading="lazy" decoding="async" width="1200" height="800" alt=""
+        src="${escapeHtml(art.large)}" srcset="${escapeHtml(art.small)} 720w, ${escapeHtml(art.large)} 1200w" sizes="(max-width: 760px) 100vw, 700px">
+    </div></div>` : ''}
+  </div>` : `<div class="page-header">${page.openingHtml}</div>`;
+  return `<div id="first-read" hidden>
+    <div class="opening-banner"><div class="container site-header__inner"><span class="brand"><span class="brand__name">TechVisual</span></span></div></div>
+    <div class="container site-main"${home ? ' data-home' : ''}>${intro}</div>
+  </div>`;
 }
 
 /** Fill the built index.html template for one page. */
-export function renderPage(template: string, page: PrerenderPage): string {
+export function renderPage(template: string, page: PrerenderPage, art?: HeroArt): string {
   const head = page.tags.map(renderTag).join('\n    ');
   return template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
     .replace(/\s*<meta data-managed name="description"[^>]*>/, '')
     .replace('</head>', `  ${head}\n  </head>`)
-    .replace('<!--noscript-->', `<noscript>${page.noscriptHtml}</noscript>`);
+    .replace('<html lang="en">', `<html lang="en" data-route="${escapeHtml(page.path)}">`)
+    .replace('<div id="root">', () => firstRead(page, art) + '<div id="root">')
+    .replace('<!--noscript-->', () => `<noscript>${page.noscriptHtml}</noscript>`);
 }
 
 /** 404.html: served by Cloudflare Pages (with status 404) for unknown paths; the app shows "not found". */
@@ -100,7 +118,7 @@ export interface OgCard {
 export function ogCards(): OgCard[] {
   const ui = UI_MESSAGES.en;
   return [
-    { file: 'og/home-en.jpg', lang: 'en', eyebrow: '', title: 'Learn. Visualize. Practice. Get Job Ready.', subtitle: 'Free career paths, animated diagrams, browser labs and production troubleshooting.', tagline: ui['site.name'] },
+    { file: 'og/home-en.jpg', lang: 'en', eyebrow: '', title: ui['site.tagline'], subtitle: 'Free career paths, animated diagrams, browser labs and production troubleshooting.', tagline: ui['site.name'] },
     ...LESSONS.map((l) => ({
       file: `og/${l.id}-en.jpg`,
       lang: 'en' as const,
@@ -115,8 +133,8 @@ export function ogCards(): OgCard[] {
 /** Hosts allowed for Cloudflare Web Analytics (DECISIONS.md D-008). */
 export const CF_ANALYTICS = { script: 'https://static.cloudflareinsights.com', beacon: 'https://cloudflareinsights.com' };
 
-/** Content-Security-Policy for the whole site. `styleHashes` allow the inlined stylesheet. */
-export function contentSecurityPolicy(styleHashes: readonly string[]): string {
+/** Content-Security-Policy for the whole site. `styleHashes` are empty for external stylesheets. */
+export function contentSecurityPolicy(styleHashes: readonly string[] = []): string {
   return [
     "default-src 'self'",
     `script-src 'self' ${CF_ANALYTICS.script}`,
@@ -136,7 +154,7 @@ export function contentSecurityPolicy(styleHashes: readonly string[]): string {
  * Cloudflare Pages `_headers` file: security headers for every path and
  * long-lived caching for content-hashed build assets.
  */
-export function headersFile(styleHashes: readonly string[]): string {
+export function headersFile(styleHashes: readonly string[] = []): string {
   return [
     '/*',
     `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes)}`,

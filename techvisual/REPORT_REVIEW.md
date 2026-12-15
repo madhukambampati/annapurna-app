@@ -6,6 +6,10 @@ appendices. The report tested `index-BCtOt_Gq.js` and `index-DYoPncNt.js`.
 Its screenshots and launch recommendation describe those builds. The notes
 below distinguish those observations from work on `techvisual/fresher-roadmaps`.
 
+## Round 8
+
+[Round 8 corrections and verification](ROUND8.md) supersedes the earlier observations about guide coverage, search fallback, review labelling and first paint. The earlier reports below describe their own tested builds.
+
 ## FresherPath report follow-up
 
 The later `TechVisual_FresherPath_Report.pdf` was checked against preview

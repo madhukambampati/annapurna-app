@@ -155,6 +155,7 @@ describe('AnimatedDiagram', () => {
     const svg = screen.getByRole('img', { name: `Diagram: ${en.title}` });
     expect(now.compareDocumentPosition(svg) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByTestId('ctrl-read-aloud')).toBeNull();
+    expect(screen.getByText(/Read aloud is unavailable/)).toBeVisible();
   });
 });
 

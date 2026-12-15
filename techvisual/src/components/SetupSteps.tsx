@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CodeBlock } from './CodeBlock';
+import { ExternalLink } from './ui';
+import type { SetupTarget } from './SetupPanel';
+import { lessonGuide } from '../data/setup/lessons';
+import { projectGuides } from '../data/setup/projects';
+import { useI18n } from '../i18n/useI18n';
+
+/** Local steps are instructions only. Ticks last for this visit and award no XP. */
+export default function SetupSteps(target: SetupTarget) {
+  const { t } = useI18n();
+  const [windows, setWindows] = useState(false);
+  const guide = target.kind === 'lesson' ? lessonGuide(target.id, target.content) : projectGuides[target.id]!;
+  const Heading = target.kind === 'project' ? 'h2' : 'h3';
+  const Section = target.kind === 'project' ? 'h3' : 'h4';
+  return (
+    <>
+      <Heading>{guide.title}</Heading>
+      <Section>{t('setup.local')}</Section>
+      <p>{t('setup.info')}</p>
+      {target.id !== 'power-bi' && (
+        <details className="example-guide__terminal">
+          <summary>{t('setup.terminal')}</summary>
+          <p>{t('setup.windows')}</p>
+          <p>{t('setup.mac')}</p>
+          <p>{t('setup.linux')}</p>
+          <p>{t('setup.files')}</p>
+        </details>
+      )}
+      <ExternalLink href={guide.source}>{t('setup.source')}</ExternalLink>
+      {guide.usesPython && (
+        <label>
+          {t('setup.system')}
+          <select value={windows ? 'windows' : 'unix'} onChange={event => setWindows(event.target.value === 'windows')}>
+            <option value="unix">macOS / Linux</option>
+            <option value="windows">Windows</option>
+          </select>
+        </label>
+      )}
+      <ol>
+        {guide.steps.map((step, index) => {
+          const [instruction, ...lines] = step.split('\n');
+          const snippet = lines.join('\n');
+          const command = windows ? snippet.replace(/^python3 /gm, 'py ').replace(/^\.venv\/bin\/python /gm, '.venv\\Scripts\\python.exe ') : snippet;
+          return (
+            <li key={index}>
+              <label><input type="checkbox" /><span>{instruction}</span></label>
+              {command && <CodeBlock code={command} language={t('setup.command')} />}
+            </li>
+          );
+        })}
+      </ol>
+      {guide.code && <CodeBlock code={guide.code} language={t('setup.example')} />}
+      <Section>{t('setup.expected')}</Section>
+      <p>{guide.expected}</p>
+      <Section>{t('setup.recovery')}</Section>
+      <p>{guide.recovery}</p>
+      {target.kind === 'project' ? <Link to="#steps-heading">{t('setup.projectNext')}</Link> : <Link to="#config">{t('setup.next')}</Link>}
+    </>
+  );
+}

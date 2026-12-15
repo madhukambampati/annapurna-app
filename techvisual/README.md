@@ -1,6 +1,6 @@
 # TechVisual
 
-**Learn. Visualize. Practice. Get Job Ready.**
+**Learn. Visualize. Practice. Grow Your Career.**
 
 A free, privacy-first technical learning platform: animated lessons you can
 break and watch recover, a simulated terminal lab, troubleshooting incidents,
@@ -11,6 +11,12 @@ Career paths start with a checklist of what to learn, practise and demonstrate.
 The site and lessons are in English. Learning Help provides study notes in
 English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
+
+Each of the 133 lessons and 17 projects has a **Try it here or set up locally**
+panel. Start with the browser activity. Expand the instructions for an
+optional local exercise, expected output and troubleshooting steps.
+See [Round 8 verification](ROUND8.md) for teaching corrections and the
+throttled phone test.
 
 ## Computer Science courses
 

@@ -92,7 +92,7 @@ CLS is 0 on every page; LCP 1.7–2.5 s on simulated slow 4G.
 
 - [x] Build settings documented in `DEPLOYMENT.md` (root `techvisual`,
       `npm ci && npm run build`, output `dist`, `SITE_URL`, Node 22 / `.nvmrc`).
-- [x] `_headers` generated at build time: strict CSP (hash-allowed inline CSS,
+- [x] `_headers` generated at build time: strict CSP (same-origin CSS,
       no inline scripts), framing, referrer, permissions, COOP, HSTS; one-year
       immutable caching for hashed assets. Verified by an e2e test.
 - [x] Routing: prerendered `.html` files plus Cloudflare's SPA fallback; no

@@ -7,8 +7,8 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 
 const dir = resolve(process.argv[2] || 'dist');
-const routes = ['/', '/learn/ai/rag', '/labs/docker', '/troubleshooting/crashloopbackoff', '/career-paths/devops'];
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const routes = ['/', '/learn/programming/variables-types-and-memory', '/learn/ai/rag', '/labs/docker', '/troubleshooting/crashloopbackoff', '/career-paths/devops'];
+const mime = { '.webp': 'image/webp', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const file = resolve(dir, '.' + (path === '/' ? '/index.html' : extname(path) ? path : path + '.html'));
@@ -41,7 +41,7 @@ try {
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const [lcp, bytes] = await page.evaluate(() => [window.lastPaint, performance.getEntriesByType('resource').reduce((n,e) => n + e.encodedBodySize, 0)]);
     console.log(route, lcp, 'ms LCP,', bytes, 'compressed resource bytes');
-    if (!lcp || lcp > 4500) process.exitCode = 1;
+    if (!lcp || lcp > 2500) process.exitCode = 1;
     await page.close();
   }
 } finally {

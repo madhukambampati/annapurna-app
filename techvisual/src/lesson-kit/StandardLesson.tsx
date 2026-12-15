@@ -24,8 +24,8 @@ import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
 import { hasWorkshop } from './beginner/pilots';
 import { LessonGuide } from './beginner/LessonGuide';
-import { exampleSetup } from '../data/exampleSetup';
-import { ExampleGuide, LessonTerms } from './beginner/LessonStart';
+import { SetupPanel } from '../components/SetupPanel';
+import { LessonTerms } from './beginner/LessonStart';
 import { LessonIntro } from './beginner/LessonIntro';
 import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
@@ -145,7 +145,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       >
         <LessonIntro key={lessonId} intro={content.introduction} lessonId={lessonId} />
         <LessonTerms words={content.vocabulary} />
-        <ExampleGuide lessonId={lessonId} />
+        <SetupPanel key={lessonId} kind="lesson" id={lessonId} content={content} />
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
           <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
@@ -263,7 +263,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
 
       <LessonSection id="config" heading={t('section.config')}>
         <DeepDive label="Show configuration and commands">
-          {exampleSetup[lessonId] && <p><Link to="#setup">{t('setup.back')}</Link></p>}
+          <p><Link to="#setup">{t('setup.back')}</Link></p>
           <p>{content.config.intro}</p>
           {content.config.examples.map((e, i) => (
             <div key={i} className="config-example">

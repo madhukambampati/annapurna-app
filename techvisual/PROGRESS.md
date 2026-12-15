@@ -4,7 +4,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Computer Science courses on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+Round 8 corrections on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+
+## Round 8 · Content, discovery and first paint
+
+- [Per-item record](ROUND8.md) covers A1–A26 and B1–B9. The theme and Cloudflare preview indexing settings await separate owner decisions. No production release, analytics activation, paid integration, new package, new learner storage or new route.
+- Preserved 29 paths (26 careers and three subjects), 133 distinct lessons, 45 labs, 20 technologies, 17 projects and 372 sitemap entries. Preserved existing saved progress, including shared Programming and Data Structures lessons. Added optional setup support to every lesson and project.
+- Corrected teaching text and synchronized exercises, diagrams and grading. Added negative and zero withdrawal regression cases and verified the Git snapshot against a real temporary index. Added typo suggestions, nearest Help links, internal review status, voice availability messaging and click-to-start speech. Guided lab credit waits for the last frame. Course badges and the cross-listing note explain coverage.
+- A static opening lets learners read the definition before React and the selected lesson arrive. Vite serves one reusable stylesheet. All 134 share images use the current tagline. Automated checks detected a first-frame text contrast failure and an ambiguous header selector during loading. The label now moves at full opacity and the initial banner has a distinct identity.
+- Clean installation using the existing dependency cache, catalogue regeneration, ESLint, TypeScript and 2,538 Vitest tests across 337 files passed. The local browser walkthrough opened all 150 setup guides at 375 px with no horizontal overflow, third-party requests, non-GET requests, cookies or page errors. Both motion modes passed the guided lab completion check. A separate execution check ran 74 new Python practice samples.
+- The final static build produced 935 files, including 376 route pages plus the 404 page. The six-route cold Chromium check measured 1,112 to 2,356 ms LCP on the final build. All 170 desktop rechecks and 61 mobile cases passed, including the 12 initially failing desktop cases. A supplemental WebKit check passed typo correction, setup and the three course-to-lab flows. The local Firefox runner could not open a page, so Firefox is unverified.
+- Next work outside this correction set is independent technical review, first-time learner observation and testing on physical devices with installed voices. No human review or production performance data is claimed.
 
 ## 2026-12-13 Data Structures, Algorithms and Quantum Computing
 

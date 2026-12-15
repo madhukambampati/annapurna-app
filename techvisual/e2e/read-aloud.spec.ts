@@ -52,17 +52,28 @@ test('Read aloud is offered, off by default, and silent until turned on', async 
   await page.goto(lessonUrl('load-balancing'));
   const toggle = page.getByTestId('ctrl-read-aloud');
   await expect(toggle).toBeVisible();
+  await expect(page.getByText(/Read aloud is unavailable/)).toHaveCount(0);
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('ctrl-next').click();
   expect((await speech(page)).spoken).toEqual([]);
   await expect(page.getByTestId('listen-analogy')).toHaveCount(0);
 });
 
-test('no toggle when the device has no voice', async ({ page }) => {
+test('a visible explanation replaces the toggle when the device has no voice', async ({ page }) => {
   await fakeSpeech(page, false);
   await page.goto(lessonUrl('load-balancing'));
   await expect(page.getByTestId('step-description')).toBeVisible();
   await expect(page.getByTestId('ctrl-read-aloud')).toHaveCount(0);
+  await expect(page.locator('#lesson-intro')).toContainText('Read aloud is unavailable');
+  await expect(page.locator('.view-controls').getByText(/Read aloud is unavailable/)).toBeVisible();
+  expect((await speech(page)).spoken).toEqual([]);
+});
+
+test('the introduction explains how to continue if speech synthesis is unsupported', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
+  await page.goto(lessonUrl('variables-types-memory'));
+  await expect(page.locator('#lesson-intro').getByText(/Read aloud is unavailable/)).toBeVisible();
+  await expect(page.getByTestId('visual-workshop').getByRole('button', { name: 'Run next line' })).toBeEnabled();
 });
 
 test('turned on, it reads the current step and each new step, and is remembered', async ({ page }) => {
@@ -78,6 +89,9 @@ test('turned on, it reads the current step and each new step, and is remembered'
   expect((await speech(page)).spoken[1]).toContain((await caption.textContent())!);
   await page.reload();
   await expect(page.getByTestId('ctrl-read-aloud')).toHaveAttribute('aria-pressed', 'true');
+  expect((await speech(page)).spoken).toEqual([]);
+  await page.getByTestId('ctrl-next').click();
+  await expect.poll(async () => (await speech(page)).spoken.length).toBe(1);
   await page.getByTestId('ctrl-read-aloud').click();
   await expect(page.getByTestId('ctrl-read-aloud')).toHaveAttribute('aria-pressed', 'false');
   expect((await speech(page)).cancels).toBeGreaterThan(0);

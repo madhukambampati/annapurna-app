@@ -79,6 +79,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   // Manual stepping plays the new frame once. An explicit pause suspends
   // the current transfer and narration together until playback resumes.
   const control = (action: TimelineAction) => {
+    readAloud.start();
     const pause = action.type === 'toggle' && state.playing;
     setFrozen(pause);
     if (pause) readAloud.pause();

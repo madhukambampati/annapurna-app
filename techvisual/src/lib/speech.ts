@@ -36,7 +36,7 @@ export function pickVoice<V extends VoiceLike>(voices: readonly V[], lang: strin
 }
 
 function synth(): SpeechSynthesis | null {
-  return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'
+  return typeof window !== 'undefined' && typeof window.speechSynthesis?.getVoices === 'function' && typeof window.SpeechSynthesisUtterance === 'function'
     ? window.speechSynthesis
     : null;
 }
@@ -54,7 +54,8 @@ function voicesSnapshot(): SpeechSynthesisVoice[] {
   const next = synth()?.getVoices() ?? [];
   // Some browsers return fresh objects on every call; compare by identity fields
   // so React sees a stable snapshot until the voice list really changes.
-  const same = (a: SpeechSynthesisVoice, b: SpeechSynthesisVoice | undefined) => !!b && a.name === b.name && a.lang === b.lang;
+  const same = (a: SpeechSynthesisVoice, b: SpeechSynthesisVoice | undefined) =>
+    !!b && a.name === b.name && a.lang === b.lang && a.localService === b.localService && a.default === b.default;
   if (next.length !== cachedVoices.length || next.some((v, i) => !same(v, cachedVoices[i]))) cachedVoices = next;
   return cachedVoices;
 }

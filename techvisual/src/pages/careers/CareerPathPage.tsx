@@ -81,8 +81,9 @@ function PathView({ path }: { path: CareerPath }) {
     <article className="career-path" data-testid="career-path" data-path-id={path.id}>
       <PageHeader title={path.title} eyebrow={path.course ? 'Computer Science course' : path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
         <div className="lesson__meta">
+          {courseSummary && <span className="meta-chip">{courseSummary}</span>}
           <span className="meta-chip" data-testid="path-coverage">
-            {courseSummary || `${coverageText(coverage)} · ${doneSkills} resource lists completed`}
+            {coverageText(coverage)}{!path.course && ` · ${doneSkills} resource lists completed`}
           </span>
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}

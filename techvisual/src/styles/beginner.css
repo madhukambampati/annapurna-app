@@ -171,7 +171,8 @@
   font-weight: 700;
   animation: arrival .28s ease-out;
 }
-@keyframes arrival { from { transform: translateX(-.55rem); opacity: .45; } }
+/* Keep packet labels readable while they move, including the first frame. */
+@keyframes arrival { from { transform: translateX(-.55rem); } }
 .workshop-part__rows { width: 100%; border-collapse: collapse; font-size: .84rem; text-align: start; }
 .workshop-part__rows th, .workshop-part__rows td { padding: .23rem .35rem; border-bottom: 1px solid var(--border); }
 .workshop-part__rows th { color: var(--accent-strong); font-weight: 650; }

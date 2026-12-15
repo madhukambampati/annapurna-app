@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../../i18n/useI18n';
 import { pauseSpeaking, resumeSpeaking, speak, stopSpeaking, useSpeaker, useVoice } from '../../lib/speech';
 
-export function WorkshopSpeech({ caption, label = 'Read this step aloud' }: { caption: string; label?: string }) {
+export function WorkshopSpeech({ caption, label = 'Read this step aloud', showHint = false }: { caption: string; label?: string; showHint?: boolean }) {
+  const { t } = useI18n();
   const voice = useVoice('en', true);
   const { id, speaking } = useSpeaker();
   const [enabled, setEnabled] = useState(false);
@@ -12,7 +14,8 @@ export function WorkshopSpeech({ caption, label = 'Read this step aloud' }: { ca
     if (enabled && voice) speak(id, caption, voice);
   }, [caption, enabled, id, voice]);
 
-  if (!voice) return null;
+  // Explain the limitation once in the introduction, not after every vocabulary list and step.
+  if (!voice) return showHint ? <p className="small muted">{t('controls.voiceUnavailable')}</p> : null;
   return (
     <div className="workshop-actions" role="group" aria-label="Narration playback">
       <button className="btn" type="button" onClick={() => {

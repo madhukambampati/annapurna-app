@@ -61,7 +61,7 @@ export function NetworkPreview() {
     <figure ref={figure} className="network-preview" data-paused={paused || !visible} data-step={step} aria-label="Interactive web request simulation">
       <div className="network-stage">
         <img src={stack} srcSet={smallStack + ' 720w, ' + stack + ' 1200w'} sizes="(max-width: 760px) 100vw, 700px"
-          width="1200" height="800" alt="" fetchPriority="high" />
+          width="1200" height="800" alt="" loading="lazy" decoding="async" fetchPriority="low" />
         <svg className="network-scene" viewBox="0 0 600 400" role="img" aria-label="A browser requests a course page from a web server. The server reads the course list from a database.">
           <defs>
             <radialGradient id="signal"><stop stopColor="white"/><stop offset=".24" stopColor="currentColor"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>

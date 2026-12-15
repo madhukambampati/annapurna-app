@@ -23,6 +23,8 @@ export interface SitePage {
   head: HeadData;
   /** Inner HTML of <noscript> (already escaped). */
   noscript: string;
+  /** Optional escaped first section for the initial, pre-interaction view. */
+  opening?: string;
 }
 
 const contentFiles = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
@@ -115,6 +117,7 @@ function lessonPages(): SitePage[] {
     const topic = TOPICS.find((t) => t.id === l.topic)!;
     const crumbs = [HOME_CRUMB, { name: ui['nav.learn'], path: '/learn' }, { name: topic.name, path: `/learn/${topic.id}` }, { name: l.title, path: lessonPath(l) }];
     return {
+      opening: h.h1(c.title) + h.h2(c.introduction.question) + h.p(c.introduction.meaning) + h.h2(ui['intro.purpose']) + h.p(c.introduction.purpose),
       head: { title: pageTitle(c.title, SITE), description: c.metaDescription, path: lessonPath(l), image: lessonOgImage(l.id), type: 'article', breadcrumbs: crumbs },
       noscript: wrap(
         crumbs,
@@ -162,6 +165,7 @@ function careerPages(): SitePage[] {
           breadcrumbs: crumbs,
           noindex: !p.focus,
         },
+        opening: h.h1(p.title) + h.p(p.summary) + (guide ? h.h2('Step-by-step roadmap') + h.p(guide.start) : ''),
         noscript: wrap(crumbs, h.h1(p.title) + before + steps + h.ps(p.intro) + h.h2('Skills and prerequisites') + h.ul(pathSkills(p).map((s) => findSkill(s)!.name)) + h.h2('Industry examples · some require external training') + h.ul(p.tools)),
       };
     }),

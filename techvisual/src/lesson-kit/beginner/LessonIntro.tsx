@@ -41,7 +41,7 @@ export function LessonIntro({ intro, lessonId }: { intro: LessonIntroduction; le
         </div>
       </div>
       {lessonId === 'variables-types-memory' && <TicketVariable />}
-      <WorkshopSpeech caption={[intro.question, intro.meaning, intro.purpose, intro.example].join(' ')} label={t('intro.listen')} />
+      <WorkshopSpeech showHint caption={[intro.question, intro.meaning, intro.purpose, intro.example].join(' ')} label={t('intro.listen')} />
       <details className="lesson-intro__check">
         <summary>
           <span>{t('intro.check')}</span>

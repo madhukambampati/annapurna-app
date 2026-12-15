@@ -185,13 +185,18 @@ summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
 /* Keep the text of a switch in the same touch target as its input. */
 .control--toggle label { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
 @media (pointer: coarse), (max-width: 759px) {
-  .site-main :is(li, p) > a:not(.card__link, .btn) {
+  /* Include nested prerequisite links, setup actions and the title itself on stretched cards. */
+  .site-main :is(li, p, span) > a:not(.btn),
+  .site-main :is(.card__link, .lesson-card__link),
+  .site-main .example-guide a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    min-width: 40px;
     max-width: 100%;
     overflow-wrap: anywhere;
   }
+  .site-main :is(select, .terminal__input, .btn--small) { min-height: 44px; }
 }
 
 .journey-head .eyebrow { margin-bottom: .4rem; }

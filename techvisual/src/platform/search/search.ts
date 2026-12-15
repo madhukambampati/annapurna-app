@@ -2,6 +2,7 @@
  * Local search engine (pure). The whole catalogue is small enough to search in
  * memory on every keystroke; nothing is sent anywhere.
  */
+import { closestWord } from './spelling';
 import type { ItemKey, ItemKind, Level } from '../../data/types';
 
 export interface SearchDoc {
@@ -40,7 +41,26 @@ export function tokenize(text: string): string[] {
     .filter(Boolean);
 }
 
-const words = (s: string) => new Set(tokenize(s));
+// Catalogue entries are immutable. Cache only public search terms, never a query.
+const index = new WeakMap<SearchDoc, { title: Set<string>; tags: Set<string>; summary: Set<string> }>();
+
+function fields(doc: SearchDoc) {
+  const cached = index.get(doc);
+  if (cached) return cached;
+  const terms = {
+    title: new Set(tokenize(doc.title)),
+    tags: new Set(tokenize(doc.tags.join(' '))),
+    summary: new Set(tokenize(doc.summary)),
+  };
+  index.set(doc, terms);
+  return terms;
+}
+
+function eligible(doc: SearchDoc, filters: SearchFilters) {
+  return (!filters.kinds?.length || filters.kinds.includes(doc.kind))
+    && (!filters.levels?.length || (!!doc.level && filters.levels.includes(doc.level)))
+    && (!filters.topic || doc.topic === filters.topic);
+}
 
 /**
  * Possible base forms of a word, for matching only: "hashing" and "hashes"
@@ -77,16 +97,12 @@ export function search(docs: readonly SearchDoc[], query: string, filters: Searc
   const phrase = q.join(' ');
   const hits: SearchHit[] = [];
   for (const doc of docs) {
-    if (filters.kinds?.length && !filters.kinds.includes(doc.kind)) continue;
-    if (filters.levels?.length && (!doc.level || !filters.levels.includes(doc.level))) continue;
-    if (filters.topic && doc.topic !== filters.topic) continue;
+    if (!eligible(doc, filters)) continue;
     if (q.length === 0) {
       hits.push({ doc, score: 0 });
       continue;
     }
-    const title = words(doc.title);
-    const tags = words(doc.tags.join(' '));
-    const summary = words(doc.summary);
+    const { title, tags, summary } = fields(doc);
     let score = 0;
     let all = true;
     for (const token of q) {
@@ -98,8 +114,48 @@ export function search(docs: readonly SearchDoc[], query: string, filters: Searc
       score += s;
     }
     if (!all) continue;
-    if (q.length > 1 && tokenize(doc.title).join(' ').includes(phrase)) score += 10;
+    const heading = tokenize(doc.title).join(' ');
+    if (heading === phrase) score += 60;
+    else if (q.length === 1 && sameWord(heading, phrase)) score += 30;
+    else if (heading.startsWith(phrase + ' ')) score += 12;
+    else if (q.length > 1 && heading.includes(phrase)) score += 10;
+    // Lead with teaching material for the subject itself. An interview or
+    // assessment can contain that entire subject name in its own title.
+    if (heading.includes(phrase) && (doc.kind === 'topic' || doc.kind === 'lesson')) score += 12;
     hits.push({ doc, score });
   }
-  return hits.sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title)).slice(0, limit);
+  // For equally strong hits, surface a beginner lesson in catalogue order.
+  const starter = (h: SearchHit) => Number(h.doc.kind === 'lesson' && h.doc.level === 'beginner');
+  return hits.sort((a, b) => b.score - a.score || starter(b) - starter(a)).slice(0, limit);
+}
+
+interface SearchResults {
+  hits: SearchHit[];
+  suggestion?: string;
+}
+
+/**
+ * Prefer the user's own query, including prefix/stem matches. A suggested
+ * spelling must actually produce results under the selected filters.
+ * Help calls search() directly for answers and uses corrections only for links.
+ */
+export function searchWithSuggestion(
+  docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = 30,
+): SearchResults {
+  const hits = search(docs, query, filters, limit);
+  if (hits.length) return { hits };
+  const terms = tokenize(query.slice(0, MAX_QUERY_LENGTH));
+  if (!terms.length || terms.length > 8) return { hits };
+
+  const vocabulary = new Set<string>();
+  for (const doc of docs) {
+    if (!eligible(doc, filters)) continue;
+    const { title, tags } = fields(doc);
+    for (const word of title) vocabulary.add(word);
+    for (const word of tags) vocabulary.add(word);
+  }
+  const suggestion = terms.map(term => vocabulary.has(term) ? term : closestWord(term, vocabulary) ?? term).join(' ');
+  if (suggestion === terms.join(' ')) return { hits };
+  const corrected = search(docs, suggestion, filters, limit);
+  return corrected.length ? { hits: corrected, suggestion } : { hits };
 }

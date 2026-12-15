@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../../data/catalog';
+import { search, searchWithSuggestion } from './search';
+import { closestWord, spellingDistance } from './spelling';
+
+describe('suggest spelling only when direct catalogue results run out', () => {
+  it.each([
+    ['variabels', 'variables', 1],
+    ['pythn', 'python', 1],
+    ['vriabls', 'variables', 2],
+    ['pythom', 'python', 1],
+    ['variiablse', 'variables', 2],
+  ] as const)('offers a real correction for %s', (query, word, distance) => {
+    expect(spellingDistance(query, word, 2)).toBe(distance);
+    expect(spellingDistance(word, query, 2)).toBe(distance);
+    const { suggestion, hits } = searchWithSuggestion(CATALOG, query);
+    expect(suggestion).toBe(word);
+    expect(hits).toEqual(search(CATALOG, word));
+    expect(hits[0]!.doc.key).toBe('lesson:variables-types-memory');
+  });
+
+  it('leaves valid terms alone and respects filters and the hit limit', () => {
+    expect(searchWithSuggestion(CATALOG, 'variab').suggestion).toBeUndefined();
+    expect(searchWithSuggestion(CATALOG, 'variables').suggestion).toBeUndefined();
+    const result = searchWithSuggestion(CATALOG, 'terraform variabels', { kinds: ['lesson'], topic: 'iac' }, 1);
+    expect(result.suggestion).toBe('terraform variables');
+    expect(result.hits.map(h => h.doc.key)).toEqual(['lesson:terraform-modules-variables']);
+    expect(searchWithSuggestion(CATALOG, 'variabels', { topic: 'networking' })).toEqual({ hits: [] });
+  });
+
+  it('does not rewrite unrelated text, short acronyms, numbers or very long terms', () => {
+    expect(closestWord('awz', ['aws'])).toBeUndefined();
+    expect(closestWord('12345', ['12435'])).toBeUndefined();
+    expect(closestWord('abcxyz', ['abcdef'])).toBeUndefined();
+    expect(searchWithSuggestion(CATALOG, 'x'.repeat(5000))).toEqual({ hits: [] });
+    expect(searchWithSuggestion(CATALOG, 'kubernetes intergalactic')).toEqual({ hits: [] });
+  });
+});

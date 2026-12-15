@@ -200,12 +200,12 @@
 .path-art { position:relative; height:7rem; margin:-1.2rem -1.1rem 0; overflow:hidden; background:radial-gradient(ellipse 60% 100% at 50% 55%,color-mix(in srgb,var(--tone) 7%,transparent),transparent); }
 .path-art span {
   position:absolute; inset:0; margin:auto; height:100%; aspect-ratio:1.5;
-  background:url('../assets/disciplines.webp') 0 0 / 200% 200%; mix-blend-mode:screen;
+  overflow:hidden; mix-blend-mode:screen;
   mask-image:radial-gradient(ellipse at center,black 55%,transparent 73%);
 }
-.path-tile:is([data-cover="4"],[data-cover="5"],[data-cover="6"],[data-cover="7"]) .path-art span { background-image:url('../assets/specialisms.webp'); }
-.path-tile:is([data-cover="1"],[data-cover="3"],[data-cover="5"],[data-cover="7"]) .path-art span { background-position-x:100%; }
-.path-tile:is([data-cover="2"],[data-cover="3"],[data-cover="6"],[data-cover="7"]) .path-art span { background-position-y:100%; }
+.path-art img { position:absolute; width:200%; max-width:none; height:200%; inset:0 auto auto 0; }
+.path-tile:is([data-cover="1"],[data-cover="3"],[data-cover="5"],[data-cover="7"]) .path-art img { left:-100%; }
+.path-tile:is([data-cover="2"],[data-cover="3"],[data-cover="6"],[data-cover="7"]) .path-art img { top:-100%; }
 .path-tile[data-cover] .career-icon { display:none; }
 .site-main[data-home] .path-art { height:8.6rem; margin:-.86rem -1.23rem -.4rem; }
 .site-main[data-home] .path-tile__top .tv-icon { color:var(--tone); }
@@ -292,3 +292,12 @@
   .network-preview[data-paused=true] :is(.trip path,.stack-link circle,.sim-caption) { animation:none; }
 }
 @media(prefers-reduced-motion:reduce) { .current-lines,.rim:not([data-selected=true]) {display:none;} }
+
+/* A static, readable start while the route is downloading. The existing
+   noscript article remains the only article when scripting is off. */
+[data-opening] #first-read { display:block; }
+[data-opening] #first-read + #root { display:none; }
+#first-read:has([data-home]) { min-height:100vh; background:var(--ink); overflow-x:clip; }
+#first-read .page-header { max-width:48rem; margin-inline:auto; }
+#first-read .page-header p { font-size:1.18rem; line-height:1.65; }
+#first-read .page-header h2 { font-size:1.3rem; margin:1.5rem 0 .5rem; }

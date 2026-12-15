@@ -32,6 +32,7 @@ function labPages(): SitePage[] {
       const c = [...crumbs, { name: l.title, path: labPath(l.id) }];
       return {
         head: { title: pageTitle(l.title, SITE), description: l.summary, path: labPath(l.id), breadcrumbs: c },
+        opening: h.h1(l.title) + h.ps(l.intro),
         noscript: wrap(c, h.h1(l.title) + h.ps(l.intro) + h.h2('Tasks') + h.ul(l.tasks.map((t) => `${t.title}: ${t.detail}`))),
       };
     }),
@@ -54,6 +55,7 @@ function scenarioPages(): SitePage[] {
       const c = [...crumbs, { name: s.title, path: scenarioPath(s) }];
       return {
         head: { title: pageTitle(s.title, SITE), description: s.summary, path: scenarioPath(s), breadcrumbs: c },
+        opening: h.h1(s.title) + h.p(s.summary) + h.h2('The alert') + h.ps(s.alert),
         noscript: wrap(c, h.h1(s.title) + h.p(s.summary) + h.h2('The alert') + h.ps(s.alert)),
       };
     }),

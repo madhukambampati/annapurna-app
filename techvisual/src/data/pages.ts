@@ -42,7 +42,7 @@ export const HOME = {
     { to: '/visual-learning', title: 'See it', text: 'Animated diagrams show what really happens, one captioned step at a time: DNS, Kubernetes, RAG and more.' },
     { to: '/labs', title: 'Try it', text: 'Browser labs with a simulated terminal: scale a deployment, kill a pod, fail a node and watch the system respond.' },
     { to: '/troubleshooting', title: 'Fix it', text: 'Investigate realistic production incidents with logs, metrics and commands. Find the root cause, not just the symptom.' },
-    { to: '/interviews', title: 'Get job ready', text: 'Career roadmaps, projects for your portfolio, interview questions with model answers, and assessments.' },
+    { to: '/interviews', title: 'Grow Your Career', text: 'Career roadmaps, projects for your portfolio, interview questions with model answers, and assessments.' },
   ],
   freeTitle: 'Free, private and honest',
   free: [
