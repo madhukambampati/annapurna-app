@@ -37,7 +37,7 @@
     "paragraphs": [
       "git rebase main, run on feature, takes the commits feature has that main does not (D and E), and replays them one by one on top of main's latest commit (C). Each replayed commit has the same changes and message but a new parent, so it gets a new id: D' and E'. feature now points to E'. The old D and E are no longer on any branch. History becomes a straight line, and merging feature into main is a simple fast-forward. Conflicts are resolved commit by commit, then git rebase --continue (or --abort).",
       "git rebase -i (interactive) lets you reorder, squash, reword or drop commits before sharing them, for example to turn \"wip\" commits into one clean commit. git cherry-pick <id> copies the change of one commit onto your current branch as a new commit, which is how a fix from main is applied to a release branch without bringing everything else.",
-      "git revert <id> creates a new commit that applies the opposite of an earlier commit. History is not changed; it grows. That makes revert the safe way to undo something already pushed to a shared branch such as main. Reverting a merge commit needs -m 1 to say which parent is the main line.",
+      "git revert <id> creates a new commit that applies the opposite of an earlier commit. History is not changed; it grows. That makes revert the safe way to undo something already pushed to a shared branch such as main. For a merge, git revert -m N <id> names parent number N as the main line. Git reverses the changes relative to that parent. Check the parent order first. The right parent is often 1, but it can be another number.",
       "The rule: rewrite (rebase, amend, reset) only commits that nobody else has. Rebasing a branch you already pushed means a normal push is rejected, because your history no longer contains the remote's commits. git push --force overwrites the remote branch, including any commit a teammate pushed meanwhile. git push --force-with-lease refuses if the remote moved since you last fetched, so use it instead. If something goes wrong, git reflog lists every commit your HEAD pointed to recently, so \"lost\" commits can almost always be recovered."
     ]
   },
@@ -59,7 +59,7 @@
       {
         "title": "Copy one fix, undo one commit, recover a lost one",
         "language": "bash",
-        "code": "git switch release/2.4\ngit cherry-pick 3f9c2e1          # apply main's fix to the release\n\ngit switch main\ngit revert 8a71d04               # new commit that undoes 8a71d04\ngit revert -m 1 5c2b9e0          # undo a merge commit\n\ngit reflog                       # where was HEAD before?\ngit branch rescue 1e4d7a2        # recover a commit from the reflog",
+        "code": "git switch release/2.4\ngit cherry-pick 3f9c2e1          # apply main's fix to the release\n\ngit switch main\ngit revert 8a71d04               # new commit that undoes 8a71d04\ngit revert -m 1 5c2b9e0          # here parent 1 is the chosen main line\n\ngit reflog                       # where was HEAD before?\ngit branch rescue 1e4d7a2        # recover a commit from the reflog",
         "explanation": "cherry-pick and revert add commits, so they are safe on shared branches. reflog is your undo history."
       }
     ]
@@ -85,9 +85,9 @@
     },
     {
       "symptom": "git revert of a merge commit fails with \"is a merge but no -m option was given\".",
-      "cause": "A merge has two parents and Git must know which side to keep.",
-      "check": "git show <id> lists both parents.",
-      "fix": "git revert -m 1 <id> keeps the first parent, usually main."
+      "cause": "A merge has multiple parents. Git needs to know which parent to compare the merge against.",
+      "check": "Run git show --no-patch --format=%P <id> to list parent IDs in order. Identify the history you intend to keep.",
+      "fix": "Use git revert -m N <id> with the chosen parent number, counting from 1. Use -m 1 only if the first parent is your main line."
     }
   ],
   "workplace": {

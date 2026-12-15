@@ -77,11 +77,13 @@ export const variablesFor = (m: Memory, objectId: number) => m.variables.filter(
 
 // ---------- Break the system: encapsulation and invariants ----------
 
-export type AccountAction = 'deposit' | 'withdraw' | 'depositNegative' | 'setDirectly';
+export type AccountAction = 'deposit' | 'withdraw' | 'withdrawNegative' | 'withdrawZero' | 'depositNegative' | 'setDirectly';
 
 export const ACTION_AMOUNTS: Record<AccountAction, number> = {
   deposit: 100,
   withdraw: 500,
+  withdrawNegative: -100,
+  withdrawZero: 0,
   depositNegative: -200,
   setDirectly: -1000,
 };
@@ -124,12 +126,13 @@ export function act(s: AccountState, action: AccountAction): AccountState {
     // With a private field, code outside the class does not even compile.
     if (s.encapsulated) [outcome, reason] = ['compileError', 'privateField'];
     else balance = amount;
-  } else if (action === 'withdraw') {
+  } else if (s.encapsulated && amount <= 0) {
+    [outcome, reason] = ['rejected', 'notPositive'];
+  } else if (action === 'withdraw' || action === 'withdrawNegative' || action === 'withdrawZero') {
     if (s.encapsulated && amount > s.balance) [outcome, reason] = ['rejected', 'insufficientFunds'];
     else balance = s.balance - amount;
   } else {
-    if (s.encapsulated && amount <= 0) [outcome, reason] = ['rejected', 'notPositive'];
-    else balance = s.balance + amount;
+    balance = s.balance + amount;
   }
   const event: AccountEvent = { n: (s.events.at(-1)?.n ?? 0) + 1, action, outcome, balance, ...(reason ? { reason } : {}) };
   return { ...s, balance, events: [...s.events, event].slice(-MAX_ACCOUNT_EVENTS) };

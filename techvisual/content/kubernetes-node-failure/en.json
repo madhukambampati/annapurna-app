@@ -8,7 +8,7 @@
   "introduction": {
     "question": "What happens when a Kubernetes node fails?",
     "meaning": "Kubernetes manages apps across computers called nodes. A node failure means one of those computers stops working.",
-    "purpose": "You can leave room on other computers for replacement copies.",
+    "purpose": "A pod is a copy of the app in this example. A ReplicaSet keeps the requested number of pods running. Leave room on other computers for replacements.",
     "example": "Two computers each run one copy of a ticket app. One fails. After a wait, Kubernetes starts a replacement on the other, which has room.",
     "check": "A photo app loses a copy. Can a replacement start if every remaining computer is full?",
     "answer": "No. Each replacement needs enough free computing power and memory."
@@ -16,7 +16,9 @@
   "vocabulary": {
     "Cluster": "Computers managed together by Kubernetes.",
     "Replica": "One copy of a workload.",
-    "Scheduler": "The part of Kubernetes that chooses a suitable machine for a new pod."
+    "Scheduler": "The part of Kubernetes that chooses a suitable machine for a new pod.",
+    "Node": "One computer in the cluster.",
+    "ReplicaSet": "A Kubernetes resource that keeps the requested number of matching pods running."
   },
   "metaDescription": "See what Kubernetes does when a worker node fails: missed heartbeats, NotReady, the eviction wait, and how a Deployment replaces lost pods on healthy nodes.",
   "analogy": {
@@ -29,7 +31,7 @@
   "explanation": {
     "paragraphs": [
       "A Kubernetes cluster has a control plane and worker nodes. You don't usually start pods by hand; you create a Deployment that says how many replicas of a pod you want. A ReplicaSet created by the Deployment keeps that number of pods, and the scheduler decides which node each new pod runs on.",
-      "The kubelet on every node regularly reports to the control plane. If a node stops reporting for longer than a configurable grace period (tens of seconds by default), the node controller marks it NotReady. Pods on that node are then not counted as ready, and Services stop sending them traffic.",
+      "The kubelet on every node regularly reports to the control plane. If a node stops reporting for longer than a configurable grace period (tens of seconds by default), the node controller marks it NotReady. Pods on that node are then not counted as ready, and Services normally stop sending them new traffic.",
       "Kubernetes doesn't delete those pods immediately, because the node might only be briefly unreachable. By default pods tolerate an unreachable or not-ready node for 300 seconds (tolerationSeconds). After that they are evicted, the ReplicaSet sees fewer pods than wanted and creates replacements, and the scheduler places them on healthy nodes that have enough room.",
       "When the failed node comes back it becomes Ready again, but Kubernetes doesn't move pods back automatically. Spreading replicas across nodes (for example with topology spread constraints or pod anti-affinity) limits how many pods a single node failure can take down, and enough spare capacity is needed for replacements to be scheduled at all.",
       "This lesson uses a simplified model: real clusters have more timers, pod states and scheduling rules, and some workloads (such as StatefulSets) behave differently."
@@ -127,8 +129,8 @@
     "tech.note.have3": "ReplicaSet: 3 of 3",
     "tech.note.have2": "ReplicaSet: 2 of 3",
     "tech.note.waiting": "eviction timer",
-    "tech.note.endpoints3": "endpoints: 3 pods",
-    "tech.note.endpoints2": "endpoints: 2 pods",
+    "tech.note.endpoints3": "3 ready endpoints",
+    "tech.note.endpoints2": "2 ready endpoints",
     "tech.note.idle": "waiting for work",
     "tech.note.picked3": "picked node 3",
     "tech.note.starting4": "starting web-4",
@@ -141,22 +143,22 @@
     "tech.step.intro": "A Deployment asks for 3 replicas of the web pod. Its ReplicaSet controller sees 3 running pods, one on each node, and the Service's endpoints list all 3.",
     "tech.step.heartbeats": "The kubelet on each node renews its node lease with the API server every few seconds. That renewal is the heartbeat.",
     "tech.step.crash": "Node 2 loses power. web-2 stops working, but the API server still lists node 2 as Ready and web-2 is still in the Service endpoints, so some requests fail.",
-    "tech.step.notReady": "No lease renewal for the grace period (about 40 seconds by default). The node lifecycle controller marks node 2 NotReady, and web-2 is removed from the Service endpoints.",
+    "tech.step.notReady": "No lease renewal for the grace period (about 40 seconds by default). The node lifecycle controller marks node 2 NotReady, and the Service stops routing new connections to web-2.",
     "tech.step.wait": "web-2 is not deleted yet. Pods tolerate an unreachable or not-ready node for 300 seconds by default, in case the node comes back.",
     "tech.step.evict": "The toleration runs out and web-2 is evicted. The ReplicaSet controller now counts 2 of 3 pods, so it asks the API server to create a new pod, web-4.",
     "tech.step.schedule": "The scheduler sees web-4 has no node. It filters out node 2 (NotReady) and nodes without enough free CPU and memory, picks node 3 and writes a binding.",
     "tech.step.kubelet": "The kubelet on node 3 sees a pod assigned to it, pulls the image if needed and starts the container.",
-    "tech.step.ready": "web-4's readiness probe passes. The kubelet reports it Ready, web-4 joins the Service endpoints, and the ReplicaSet counts 3 of 3 again.",
+    "tech.step.ready": "web-4's readiness probe passes. The kubelet reports it Ready, web-4 can receive Service traffic, and the ReplicaSet counts 3 of 3 again.",
     "tech.step.recover": "Node 2 is repaired and becomes Ready, but it stays empty: Kubernetes never moves running pods back on its own.",
     "why.intro": "Kubernetes works by comparing what you asked for (desired state) with what exists (actual state) and fixing the difference.",
     "why.heartbeats": "The control plane cannot see a machine directly; regular lease renewals are how it knows a node is alive.",
     "why.crash": "Detection is not instant. Until the grace period passes, Kubernetes cannot tell a dead node from a short network blip.",
-    "why.notReady": "Removing web-2 from the endpoints stops new traffic going to a pod that cannot answer, even before it is replaced.",
+    "why.notReady": "The Service stops sending new traffic to an unready pod, even before it is replaced.",
     "why.wait": "Replacing pods too early could run two copies at once if the node was only briefly unreachable.",
     "why.evict": "This is reconciliation: the controller fixes the gap between desired (3) and actual (2) pods.",
     "why.schedule": "Scheduling only decides where a pod runs. If no node has room, the pod stays Pending.",
     "why.kubelet": "Only the kubelet on the node actually runs containers; the control plane just records what should run.",
-    "why.ready": "Running is not the same as ready. Traffic only goes to pods whose readiness probe passes.",
+    "why.ready": "A running pod may still be starting up. By default a Service sends new traffic only to ready pods.",
     "why.recover": "The scheduler places pods only when they are created, so the cluster can stay unbalanced until pods are recreated.",
     "b.intro": "Think of a small restaurant. The manager has one rule on a card: always have three workers cooking.",
     "b.node.plan": "The rule card",
@@ -312,14 +314,14 @@
       "prompt": "Before the pods are evicted, does the Service keep sending them traffic?",
       "options": [
         "Yes: a Service keeps routing to every pod that exists until it is evicted from the node",
-        "No: pods on a NotReady node are marked not ready and removed from Service endpoints",
+        "No. Once the pods are marked unready, the Service stops routing new traffic to them",
         "Only half of the traffic",
         "Services do not use readiness, so traffic continues until the pod is deleted"
       ],
       "correct": [
         1
       ],
-      "explanation": "When a node becomes NotReady, its pods' Ready condition becomes false and they are removed from endpoints, so traffic goes to the remaining pods."
+      "explanation": "When the node becomes NotReady, its pods are marked unready. By default the Service sends new traffic to the remaining ready pods."
     },
     {
       "id": "k8s-spread",
@@ -359,13 +361,13 @@
       "Write a short note on how many nodes and how much headroom you would plan for this service."
     ],
     "doneWhen": [
-      "You can describe the order: NotReady, removed from endpoints, evicted, recreated, scheduled.",
+      "You can describe the order: NotReady, no new Service traffic, evicted, recreated, scheduled.",
       "You saw and explained a Pending pod caused by missing capacity."
     ]
   },
   "summary": [
     "Deployments declare desired replicas; the ReplicaSet controller and scheduler keep reality matching.",
-    "A node that stops reporting becomes NotReady; its pods stop receiving traffic, and after about five minutes they are evicted and recreated elsewhere.",
+    "A node that stops reporting becomes NotReady; its pods normally stop receiving new Service traffic, and after about five minutes they are evicted and recreated elsewhere.",
     "Spread replicas across nodes and keep spare capacity, or self-healing cannot help.",
     "kubectl describe and events explain node conditions and scheduling failures."
   ],

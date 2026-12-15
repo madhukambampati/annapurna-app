@@ -113,7 +113,7 @@ export const QA_SCENARIOS: Scenario[] = [
       { cmd: ['git log -1 --format=%s -- frontend/'], out: ['Move frontend from shop.example.com to app.example.com'] },
     ],
     rootCause: [
-      { text: 'The API\'s CORS settings allow only the old origin https://shop.example.com, so the browser blocks responses for https://app.example.com.', correct: true, feedback: 'Correct. The preflight answer allows shop.example.com, not app.example.com, and the frontend just moved.' },
+      { text: 'The API\'s CORS settings allow only the old origin https://shop.example.com, so the preflight fails for https://app.example.com.', correct: true, feedback: 'Correct. The preflight answer allows shop.example.com, not app.example.com, and the frontend just moved.' },
       { text: 'The API is down for browser traffic because its web application firewall rejects browser requests, and only requests from tools like curl get through.', feedback: 'curl gets HTTP 200 with data; the API works.' },
       { text: 'curl and Postman skip authentication, so they get data the browser is not allowed to see.', feedback: 'They do not enforce CORS at all: CORS is a browser rule, which is why they work.' },
       { text: 'The frontend\'s fetch call must disable CORS, and the new code forgot to set that option.', feedback: 'A web page cannot switch off the browser\'s CORS checks; mode: "no-cors" just gives an unreadable response.' },
@@ -125,7 +125,7 @@ export const QA_SCENARIOS: Scenario[] = [
       { text: 'Route the browser\'s API calls through a public CORS proxy that adds the missing headers.', feedback: 'That leaks customer data to a third party.' },
     ],
     hints: ['CORS is enforced by browsers. Why would curl succeed?', 'Send a preflight request the way the browser does, with an Origin header. Which origin does the server allow?', 'What changed about the frontend recently?'],
-    explanation: ['Browsers only let a page read a cross-origin response if the server names the page\'s origin in Access-Control-Allow-Origin. The API was configured for the old shop.example.com address. When the frontend moved to app.example.com, the browser started blocking every response, while server-side tools like curl kept working.'],
+    explanation: ['A CORS error means page JavaScript cannot read a cross-origin reply. A simple request may already have reached the server. Here the Authorization header triggers a preflight before the GET. The API allows only the old shop.example.com origin. The preflight fails for app.example.com, so the browser skips the GET. curl does not enforce that browser rule.'],
     prevention: ['Keep allowed origins in configuration next to the frontend deployment settings.', 'Add an automated check that sends a preflight from each frontend origin after deploys.', 'Include CORS in the checklist for domain moves.'],
     lessons: ['open-a-website'],
   },

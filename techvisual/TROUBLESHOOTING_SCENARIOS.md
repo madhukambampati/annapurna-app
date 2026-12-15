@@ -68,7 +68,7 @@
 - **Order emails arrive hours late:** A single consumer instance processes all three partitions and is CPU-bound at its limit, so it cannot keep up with six times the normal message rate.
 - **Consumer group keeps rebalancing and makes no progress:** Each poll takes 500 records that need about 400 s to process (slow API), longer than max.poll.interval.ms (300 s), so Kafka rebalances and replays them.
 - **API test suite fails with 401 halfway through:** The suite gets one access token at the start; it expires after 3600 seconds (1 hour), and tests running after that send an expired token.
-- **New frontend cannot call the API: CORS error:** The API's CORS settings allow only the old origin https://shop.example.com, so the browser blocks responses for https://app.example.com.
+- **New frontend cannot call the API: CORS error:** The API's CORS settings allow only the old origin https://shop.example.com, so the preflight fails for https://app.example.com.
 - **Tests pass alone but fail when run in parallel:** All parallel tests log in as the same shared user, so they change the same server-side cart at the same time and see each other's items.
 - **Support assistant quotes the old refund policy:** The vector index was last built on 2026-10-01, before the policy changed, so retrieval returns the old text and the model repeats it.
 - **Agent keeps calling the same tool until the budget runs out:** The tool returns only "error", so the agent never learns the room is taken (409, with free rooms listed) and keeps retrying; nothing stops repeated identical calls.

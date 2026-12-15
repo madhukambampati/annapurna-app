@@ -15,17 +15,17 @@ const part = (id: string, kind: Part['kind'], label: string, detail: string, sig
 export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
   'variables-types-memory': {
     heading: 'Track open support tickets in Python',
-    see: 'Python is a language for writing instructions. Memory is where the computer keeps values while a program runs. Start with two open tickets. In tickets = 2, the = tells Python to store 2 under the name tickets. Run just the first line, then predict what happens next.',
+    see: 'Python is a language for writing instructions. Memory is where the computer keeps values while a program runs. Start with two open tickets. In tickets = 2, the = sign makes the name tickets refer to the value 2. Run just the first line, then predict what happens next.',
     starter: 'tickets = 2\ntickets = tickets + 1\nprint(tickets)',
     broken: 'tickets = "2"\ntickets = tickets + 1\nprint(tickets)',
     target: '5',
-    predict: check('There are 2 open tickets. What should the screen show when one more arrives?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and saves the result under the same name.', ['2 is the starting value. The next line adds one before print runs.', '', 'The new request adds one to the two tickets that are already open.']),
+    predict: check('There are 2 open tickets. What should the screen show when one more arrives?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and makes tickets refer to the result.', ['2 is the starting value. The next line adds one before print runs.', '', 'The new request adds one to the two tickets that are already open.']),
     interact: 'Run one line at a time. Watch the value of tickets change in memory. Which line shows the result on screen?',
     understand: 'A variable is a name that points to a value. The right side of = is worked out first. The left side is the name to update. print shows a value on the screen.',
     practise: 'Change the 2 in the first line. Leave the + 1 alone. Can you make the screen show 5? Run your version to check.',
     break: 'Load the broken example and run it. The quotes make 2 a piece of text.',
     fix: 'Remove the quotes around 2 and run the program again. Confirm that 3 appears.',
-    validate: check('Which line updates tickets using its current value?', ['print(tickets)', 'tickets = 1', 'tickets = tickets + 1'], 2, 'Python reads the current value before it updates the name.', ["Printing reads the value. Which line also stores a new value?", "Assigning 1 replaces the old number without reading it.", ""]),
+    validate: check('Which line updates tickets using its current value?', ['print(tickets)', 'tickets = 1', 'tickets = tickets + 1'], 2, 'Python reads the current value before it updates the name.', ["Printing reads the value. Which line makes tickets refer to a new value?", "Assigning 1 replaces the old number without reading it.", ""]),
     terms: [['Value', 'A piece of data such as the number 2.'], ['Variable', 'A name you use to find a value.'], ['Output', 'What the program shows after it runs.']],
   },
   'control-flow-functions': {
@@ -118,7 +118,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
     see: 'A shop stores people and their purchases on two lists. A receipt carries the customer number. The number tells you whose receipt it is, even when names look alike.',
     predict: check('Asha has two receipts with customer number 1. How many matched rows should include Asha?', ['One', 'Two', 'Three'], 1, 'Each matching receipt gets its own result row. Two matches mean two rows.', ["One person can appear once per matching receipt. Count the receipts.", "", "The customer row supplies details for each match. It is not an extra receipt."]),
     interact: 'Run the match. Compare the numbers on the two lists and see which rows appear together.',
-    understand: 'A table is a set of rows. A key identifies a row. A join combines rows when their selected columns match.',
+    understand: 'A join pairs rows by matching values. A foreign key checks whether stored references are valid. The join works even without that check.',
     practise: 'Turn on Keep customers without orders. Confirm that Chen appears with no receipt number.',
     break: 'Add a receipt for customer 9 when there is no customer 9. Look at the order list and matched results.',
     fix: 'Select Apply the customer number rule. The simulation removes the unmatched receipt before enabling the rule. Retry receipt #104 and check whether the database accepts it.',
@@ -157,7 +157,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
   'docker-image-vs-container': {
     heading: 'Pack an app and start copies',
     layout: 'package',
-    see: 'A cookie recipe stays on the counter while you bake several trays. An app image works like the recipe and ingredients. Each running container is a separate copy made from it.',
+    see: 'A cookie recipe stays on the counter while you bake several trays. An image packages the app files like a kit of ingredients. A layer records what files changed in one step. Each container starts from the same kit.',
     predict: check('If you start two containers from one image, how many image recipes do you need?', ['Two', 'One', 'None'], 1, 'One image can be reused by several containers. Each container has its own running state.', ["Count the reusable recipe separately from the two running copies.", "", "Each running copy still needs a starting image."]),
     interact: 'Pack the base, tools and app files into the image, then start a container from it.',
     understand: 'An image is the reusable package. A container is a running copy with its own writable layer. Stopping the copy does not rewrite the image.',
@@ -165,10 +165,10 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
     break: 'Stop the main process in the first copy. Look at the second copy and the image.',
     fix: 'Restart the stopped copy. Check its local file count and confirm both copies are running.',
     validate: check('A container writes a file and then stops. Which statement is correct here?', ['The image now contains the file', 'The other container automatically gets the file', 'The stopped container still has its file when restarted'], 2, 'A stopped container still has its own writable layer. Removing the container would remove that layer.', ["Writing in the container changes its own writable layer.", "The other container has its own writable layer.", ""]),
-    terms: [['Image', 'A saved package of app files and what the app needs.'], ['Container', 'An isolated running copy made from an image.'], ['Layer', 'One set of files added to an image or container.']],
+    terms: [['Image', 'A saved package of app files and what the app needs.'], ['Container', 'An isolated running copy made from an image.'], ['Layer', 'A record of files added, changed or removed in one step.']],
     choices: ['Start one copy', 'Start two copies'], run: 'Pack or run the next step', faultLabel: 'Stop the first copy', fixLabel: 'Restart the stopped copy', positions: 4,
     frame: ({ input, position, fault, fixed }) => {
-      const layers = ['Base system', 'App dependencies', 'App files'].slice(0, Math.min(3, position));
+      const layers = ['Base image', 'App dependencies', 'App files'].slice(0, Math.min(3, position));
       let state = createLifecycle();
       const first = state.containers[0]!.id;
       state = writeFile(state, first);
@@ -182,7 +182,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           part('image', 'package', 'Image', layers.length === 3 ? 'Ready to reuse' : 'Packing layers', undefined, layers),
           ...copies.map((c) => part(c.id, 'package', `Container ${c.id}`, c.status === 'running' ? 'Running' : 'Stopped', c.status === 'running' ? 'good' : 'bad', [`${c.files} new local file(s)`])),
         ],
-        caption: fault ? 'The first container stops. The saved image still exists.' : fixed ? 'The same container starts again with its own file.' : position >= 3 ? 'Each container runs a copy from the same image.' : 'Each step adds part of the reusable image.',
+        caption: fault ? 'The first container stops. The saved image still exists.' : fixed ? 'The same container starts again with its own file.' : position >= 3 ? 'Both the image and its starting files stay the same. Different settings, data or network access can change how the app runs.' : 'Each step adds part of the reusable image.',
         result: position >= 3 ? `${copies.filter((c) => c.status === 'running').length} running copies` : `${layers.length} of 3 layers packed`,
       };
     },

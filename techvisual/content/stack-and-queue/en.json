@@ -28,7 +28,7 @@
   },
   "explanation": {
     "paragraphs": [
-      "A stack supports push (add on top), pop (remove from the top) and peek (look at the top without removing it). A queue supports enqueue (add at the back), dequeue (remove from the front) and peek. With an array or a linked list underneath, all of these take O(1) time. Removing from an empty one is called underflow; adding to a full fixed-size one is overflow.",
+      "A stack supports push (add on top), pop (remove from the top) and peek (look at the top without removing it). A queue supports enqueue (add at the back), dequeue (remove from the front) and peek. O(1) means the work stays bounded as the structure grows. Pushing onto a growing array is amortized O(1) because an occasional resize copies many items, but the average work per push stays bounded. A naive array dequeue shifts the remaining items and takes O(n), where n is the number of items. A circular queue moves the front index instead. A singly linked queue needs a tail pointer to enqueue in O(1) and a head pointer to dequeue in O(1). Removing from an empty one is called underflow; adding to a full fixed-size one is overflow.",
       "Your program already uses a stack on every function call. When main() calls greet(), the computer pushes a frame for greet() holding its parameters, local variables and where to return to. When greet() returns, its frame is popped and main() carries on exactly where it stopped. The call stack has a fixed size, so calls that go too deep, such as recursion without a base case, run out of room and crash with a stack overflow.",
       "Stacks also power undo, the browser back button, checking balanced brackets, evaluating expressions and depth-first search. Queues fit anything that must be handled in arrival order: print jobs, requests waiting for a server, messages between services and breadth-first search.",
       "Related structures build on these two. A deque lets you add and remove at both ends; Java's ArrayDeque is the usual choice for both a stack and a queue. A priority queue always removes the highest-priority item instead of the oldest, usually using a heap. A circular buffer is a fixed-size queue that reuses its array slots.",
@@ -44,7 +44,7 @@
   "interview": [
     {
       "question": "What is the difference between a stack and a queue? Give a real use of each.",
-      "answer": "A stack is last in, first out: you push and pop at the same end, the top. A queue is first in, first out: you enqueue at the back and dequeue from the front. Use a stack when the most recent item must be handled first, such as undo history, the function call stack or matching brackets. Use a queue when items must be handled in arrival order, such as print jobs, task queues or breadth-first search. Both give O(1) add, remove and peek."
+      "answer": "A stack is last in, first out: you push and pop at the same end, the top. A queue is first in, first out: you enqueue at the back and dequeue from the front. Use a stack when the most recent item must be handled first, such as undo history, the function call stack or matching brackets. Use a queue when items must be handled in arrival order, such as print jobs, task queues or breadth-first search. To keep queue operations O(1), use a fixed circular buffer or a linked queue with head and tail pointers. A dynamic array stack has amortized O(1) push."
     },
     {
       "question": "How would you implement a queue using two stacks?",
@@ -96,7 +96,7 @@
     "step.enqueue": "Now a queue. Three print jobs arrive in the order A, B, C. Each joins at the back of the line.",
     "step.dequeue": "The printer takes the job at the front: A, the oldest one. First in, first out.",
     "step.next": "A has left the queue, so B is now at the front and will be printed next. C waits behind it.",
-    "step.compare": "Same idea, opposite ends. A stack hands back the newest item first; a queue hands back the oldest. Both add and remove in constant time.",
+    "step.compare": "A stack returns the newest item first. A queue returns the oldest. Removing the front of a queue takes constant time if you can advance the front without shifting the remaining items.",
     "exp.add": "Add {value} to both",
     "exp.remove": "Remove from both",
     "exp.reset": "Start again",
@@ -140,7 +140,7 @@
     "why.enqueue": "Arrivals join at the back to keep their order.",
     "why.dequeue": "The oldest job is served first, which is fair.",
     "why.next": "The front moves on, so order is preserved.",
-    "why.compare": "Both are fast; the choice of end decides which problems each fits.",
+    "why.compare": "The order determines who goes next. The implementation determines the cost.",
     "b.node.wash": "Washer",
     "b.node.pile": "Plate pile",
     "b.n1": "plates 1, 2",
@@ -319,7 +319,7 @@
   },
   "summary": [
     "A stack returns the most recent item first (LIFO); a queue returns the oldest first (FIFO).",
-    "Push, pop, enqueue and dequeue are O(1) with the right implementation.",
+    "A dynamic array stack has amortized O(1) push. For O(1) enqueue and dequeue, a linked queue can keep both head and tail pointers.",
     "Every function call uses the call stack; too-deep recursion overflows it.",
     "Use deque in Python and ArrayDeque in Java."
   ],

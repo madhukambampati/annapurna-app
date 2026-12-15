@@ -18,7 +18,7 @@
     "Bucket": "A place to look for keys with the matching bucket number.",
     "Collision": "Two different keys ending up in the same bucket."
   },
-  "metaDescription": "See how a hash table finds a value in one step: a hash function turns a key into a bucket number, collisions share a bucket, and the load factor decides when the table grows.",
+  "metaDescription": "See how a hash table finds a value, how collisions affect the search and when the table grows. Compare separate chaining with open addressing.",
   "analogy": {
     "paragraphs": [
       "An apartment building has a wall of mailboxes, one per flat. The postman does not search the whole building for Asha: the flat number on the letter tells him exactly which box to use, and Asha goes straight to the same box to collect it.",
@@ -28,9 +28,9 @@
   },
   "explanation": {
     "paragraphs": [
-      "A hash table (HashMap in Java, dict in Python, Map or object in JavaScript) stores key and value pairs in an array of buckets. To put or get a key, it runs a hash function on the key to get a number, then takes the remainder by the number of buckets to pick one bucket. It only looks inside that bucket, so it does not compare against every key it holds.",
-      "A hash function must be deterministic: the same key always gives the same hash. A good one also spreads different keys evenly across buckets. Adding up letter values is easy to compute by hand but weak: anagrams such as \"Mira\" and \"Rima\" always collide, and short names crowd into small numbers. Real string hashes mix every character with multiplication so that small changes in the key give very different results.",
-      "Two keys that land in the same bucket are a collision. Collisions are normal, because there are far more possible keys than buckets. With separate chaining, each bucket holds a small list and the table compares keys in that list. With open addressing, the table probes other buckets in a fixed order until it finds a free one.",
+      "A hash table stores key and value pairs. Examples include Java’s HashMap and Python’s dict. A hash function turns the key into a number. The table uses that number to choose where to start looking. In our example, we divide by the number of buckets and use the remainder as the starting bucket number.",
+      "A hash function must be deterministic: the same key must give the same hash while it is in the table. A good one also spreads different keys evenly across buckets. Adding up letter values is easy to compute by hand but weak: anagrams such as \"Mira\" and \"Rima\" always collide, and short names crowd into small numbers. Real string hashes mix every character with multiplication so that small changes in the key give very different results.",
+      "A collision happens when two different keys have the same starting bucket. With separate chaining, the table checks the keys stored in that bucket. With open addressing, the table may check other slots. This is called probing. For example, linear probing checks neighbouring slots in order. A lookup follows the same path used for insertion.",
       "The load factor is the number of keys divided by the number of buckets. As it rises, chains get longer and lookups slow down. Java's HashMap doubles its buckets when the load factor passes 0.75 and moves every key to its new bucket (rehashing). One resize is expensive, but it happens rarely, so the average cost of a put stays constant.",
       "With a good hash function and resizing, put, get and remove take O(1) time on average. In the worst case, when every key collides, a lookup becomes a search through a list, O(n). Keys must not change while they are stored, because the bucket was chosen with the old hash. The diagram uses separate chaining and a deliberately simple hash so you can check every number."
     ]
@@ -44,7 +44,7 @@
   "interview": [
     {
       "question": "How does a hash map find a value in O(1) time on average?",
-      "answer": "It hashes the key to a number and takes the remainder by the number of buckets, which points to one bucket in an array. Array access by index is constant time, and with a good hash function and a load factor kept below a limit, each bucket holds only a few entries, so only a few key comparisons are needed. The O(1) is an average: if many keys collide, a lookup degrades towards O(n)."
+      "answer": "A hash points the search to a starting position. With a good spread of keys and room in the table, a lookup usually checks just a few keys in a chain or probes a few slots. This gives O(1) average lookup time for fixed-cost hashing and comparisons. Many collisions can make a lookup take O(n)."
     },
     {
       "question": "What is a hash collision, and how do hash tables handle it?",
@@ -135,9 +135,9 @@
     "break.event.full": "{n}. All 24 sample keys are already stored.",
     "state.key": "input",
     "why.table": "Buckets are an array, so jumping to bucket number k takes one step.",
-    "why.hashAsha": "The same key always gives the same number, so it always lands in the same bucket.",
+    "why.hashAsha": "With the same hash function and table size, an unchanged key gives the same starting bucket.",
     "why.storeAsha": "Storing is one calculation and one write, however big the table is.",
-    "why.lookup": "Lookups repeat the same calculation instead of searching.",
+    "why.lookup": "The same calculation tells us where to start checking keys.",
     "why.collision": "Different keys can share a bucket, so the bucket must still compare keys.",
     "why.loadFactor": "Resizing keeps buckets short as the table grows.",
     "why.cost": "Average constant time depends on a good hash and resizing; the worst case is a list search.",
@@ -241,14 +241,14 @@
       "prompt": "Why is looking up a key in a hash table usually fast?",
       "options": [
         "It keeps keys sorted and uses binary search to find them",
-        "The hash picks one bucket, so only that bucket is searched",
+        "The hash narrows the search to a few likely keys",
         "It compares the key to every stored key in parallel",
         "It stores only one key"
       ],
       "correct": [
         1
       ],
-      "explanation": "The hash function and the remainder by bucket count choose a single bucket; only the few keys in it are compared."
+      "explanation": "The hash tells you where to begin. Separate chaining checks keys in that bucket. Open addressing can probe other slots after a collision."
     },
     {
       "id": "hash-collision",
@@ -321,8 +321,8 @@
     ]
   },
   "summary": [
-    "A hash table hashes the key to pick a bucket and searches only that bucket.",
-    "Collisions are normal; buckets hold several entries or probe for a free slot.",
+    "A hash table uses the key’s hash to choose where a lookup starts.",
+    "Separate chaining checks a bucket’s entries. Open addressing may probe neighbouring slots.",
     "Resizing at a load-factor threshold keeps average operations O(1).",
     "Keys need consistent equality and hashing and must not change while stored."
   ],

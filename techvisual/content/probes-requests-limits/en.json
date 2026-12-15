@@ -8,7 +8,7 @@
   "introduction": {
     "question": "What are Kubernetes probes, requests and limits?",
     "meaning": "Kubernetes manages running apps. Probes check how an app is doing. A request says how much computing power or memory to plan for. A limit sets a cap.",
-    "purpose": "You can direct visitors to healthy copies of your app.",
+    "purpose": "A node is a computer. The scheduler picks a node for each pod (app copy). A Service directs visitors to ready pods.",
     "example": "A map app fails its readiness probe while loading streets. Another copy handles directions.",
     "check": "An app requests 4 units of memory. Only 3 remain available. Does it fit?",
     "answer": "No. Kubernetes checks for all 4 units before placing the app."
@@ -16,9 +16,10 @@
   "vocabulary": {
     "Probe": "A check of whether an application has started, can take work or is still running properly.",
     "Request": "The amount of a resource Kubernetes accounts for when placing a container.",
-    "Limit": "A cap on a resource, such as processor time or memory."
+    "Limit": "A cap on a resource, such as processor time or memory.",
+    "Node": "A computer where Kubernetes can run pods."
   },
-  "metaDescription": "See how resource requests decide where a pod fits, how limits cause OOMKilled, and how liveness and readiness probes restart or hide unhealthy pods.",
+  "metaDescription": "See how resource requests decide where a pod fits, how limits cause OOMKilled, and how liveness and readiness probes restart containers or pause Service traffic.",
   "objectives": [
     "Explain how the scheduler uses resource requests and how limits are enforced.",
     "Diagnose Pending pods, OOMKilled containers and eviction under memory pressure.",
@@ -28,7 +29,7 @@
   "problem": {
     "paragraphs": [
       "A cluster runs hundreds of containers on shared nodes. Without guidance, the scheduler cannot know how much memory a container needs, one greedy process can starve its neighbours, and a frozen process keeps receiving traffic because it has not crashed.",
-      "Requests and limits tell Kubernetes how much CPU and memory a container needs and may use. Probes tell it whether a container is alive and whether it is ready for traffic, so it can restart or bypass it automatically."
+      "Requests and limits tell Kubernetes how much CPU and memory a container needs and may use. Probes tell it whether a container is alive and whether it is ready for Service traffic, so it can restart or bypass it automatically."
     ]
   },
   "analogy": {
@@ -42,13 +43,13 @@
       "Each container can declare requests and limits for CPU and memory. The scheduler places a pod only on a node whose unreserved allocatable capacity covers the sum of its requests. If no node fits, the pod stays Pending with an event such as Insufficient memory.",
       "CPU limits slow a busy container by restricting processor time. Memory limits work differently. On Linux, the kernel can try to reclaim memory before killing a process. If it kills the container’s main process for lack of memory, Kubernetes can report OOMKilled. The restart policy determines whether to try again. Repeated failures can lead to CrashLoopBackOff, a growing wait between attempts.",
       "A container may use more memory than it requested if there is room. When a node runs short of memory, the kubelet can evict whole pods to free space. It considers whether each pod exceeds its request, the pod’s priority and how far usage exceeds the request. Eviction is separate from a process being killed for running out of memory.",
-      "The kubelet checks each container. After enough liveness failures, it stops the container and follows its restart policy. Failing readiness stops normal Service traffic to that pod without restarting it. A startup probe delays both checks while a slow app starts."
+      "The kubelet checks each container. After enough liveness failures, it stops the container and follows its restart policy. When readiness fails, a Service normally stops sending new connections to that pod. The container keeps running. Existing connections and direct access to the pod IP may still work. A startup probe delays both checks while a slow app starts."
     ],
     "points": [
       "Requests decide scheduling; limits are enforced at run time.",
       "CPU limits throttle usage. Memory limits can lead to OOMKilled under pressure.",
       "Liveness: is the process stuck? Restart it.",
-      "Readiness: can it serve right now? Remove it from load balancing until it can.",
+      "Readiness checks whether the pod should receive new Service traffic.",
       "Never make liveness depend on a shared dependency such as the database."
     ]
   },
@@ -82,7 +83,7 @@
     },
     {
       "mistake": "Liveness probe that checks the database.",
-      "fix": "Keep liveness to the process itself. Put dependency checks in readiness, so a database outage removes pods from traffic instead of restarting them all."
+      "fix": "Keep liveness to the process itself. For a required dependency, consider readiness. A database outage can then stop new Service traffic without restarting all the pods."
     },
     {
       "mistake": "Liveness probe with no startup allowance for a slow-starting app.",
@@ -116,7 +117,7 @@
   "workplace": {
     "paragraphs": [
       "Platform and DevOps engineers set default requests, limits and probe templates, review them in pull requests and tune them from monitoring data. SREs investigate OOMKilled and CrashLoopBackOff alerts and check probe settings during incidents.",
-      "QA and performance engineers load-test services to find real memory and CPU use, so requests and limits are based on measurements, and test that readiness keeps traffic away during startup and dependency outages."
+      "QA and performance engineers load-test services to find real memory and CPU use, so requests and limits are based on measurements, and test that readiness keeps new Service traffic away during startup and dependency outages."
     ]
   },
   "interview": [
@@ -189,14 +190,14 @@
       "prompt": "A failing readiness probe…",
       "options": [
         "restarts the container straight away",
-        "removes the pod from Service endpoints",
+        "normally stops new Service traffic to the pod",
         "deletes the Deployment",
         "raises the pod's resource limits"
       ],
       "correct": [
         1
       ],
-      "explanation": "Readiness controls traffic only; the container keeps running."
+      "explanation": "Readiness controls whether the pod receives new Service traffic. The container keeps running."
     },
     {
       "id": "probe-slow",
@@ -224,7 +225,7 @@
       "correct": [
         1
       ],
-      "explanation": "Readiness takes the pod out of traffic while the dependency is down without restarting every pod."
+      "explanation": "Readiness can pause new Service traffic to the pod while the dependency is down without restarting every pod."
     }
   ],
   "assignment": {
@@ -233,19 +234,19 @@
       "Start a local cluster with kind or minikube (free).",
       "Deploy a pod with a 64Mi memory limit that allocates more (for example the polinux/stress image with --vm-bytes 150M) and watch it become OOMKilled.",
       "Deploy a pod requesting more memory than your node has and read the FailedScheduling event.",
-      "Deploy nginx with a readiness probe pointing at a missing path; check kubectl get endpoints shows no address, then fix the path.",
+      "Deploy nginx with a readiness probe pointing at a missing path. Expose it with a Service named nginx. Run kubectl get endpointslices -l kubernetes.io/service-name=nginx -o yaml and inspect conditions.ready. Fix the path and check again.",
       "Write down which probe you would use for each failure in the Break it panel and why."
     ],
     "doneWhen": [
       "You saw OOMKilled with exit code 137.",
       "You saw a Pending pod and read why.",
-      "You saw a not-ready pod removed from endpoints and added back."
+      "You saw the endpoint change from ready: false to ready: true."
     ]
   },
   "summary": [
     "Requests reserve capacity and decide scheduling; limits cap use at run time.",
     "A CPU limit can slow a container. Running out of memory can cause OOMKilled. The restart policy determines what follows.",
-    "Repeated liveness failures stop a container. Readiness controls normal traffic. A startup probe protects slow starts.",
+    "Repeated liveness failures stop a container. Readiness controls whether a pod receives new Service traffic. A startup probe protects slow starts.",
     "Keep liveness simple and independent of shared dependencies."
   ],
   "simplifications": [
@@ -292,9 +293,9 @@
     "note.starting": "starting",
     "note.warming": "loading cache",
     "note.ready": "ready",
-    "note.endpoint": "1 endpoint",
+    "note.endpoint": "1 ready endpoint",
     "note.dbSlow": "database slow",
-    "note.removed": "0 endpoints",
+    "note.removed": "0 ready endpoints",
     "note.deadlock": "deadlocked",
     "note.restarted": "restarted",
     "note.oom": "OOMKilled (137)",
@@ -311,10 +312,10 @@
     "step.request": "The pod requests 256 MiB. The scheduler finds a node with at least that much unreserved memory and binds the pod there.",
     "step.start": "The kubelet on that node pulls the image and starts the container with a 512 MiB memory limit.",
     "step.startup": "The startup probe checks every 5 seconds while the app loads. Liveness and readiness wait until it passes.",
-    "step.ready": "The readiness probe passes, so the pod is added to the Service's endpoints.",
+    "step.ready": "The readiness probe passes, so the Service can send new traffic to the pod.",
     "step.traffic": "Users' requests reach the pod through the Service.",
-    "step.notready": "The database slows down and the readiness probe fails. The pod is removed from the endpoints, but it is not restarted.",
-    "step.back": "The database recovers, readiness passes again and the pod is back in the endpoints.",
+    "step.notready": "The database slows down and the readiness probe fails. The Service stops sending new traffic to the pod. The pod keeps running.",
+    "step.back": "The database recovers, readiness passes again and the Service can send new traffic to the pod.",
     "step.hang": "Later a bug deadlocks the process. It is running but answers nothing, and the liveness probe fails three times.",
     "step.restart": "The kubelet restarts the container. The fresh process works again.",
     "step.oom": "Under heavy load the app grows past its 512 MiB limit. The kernel kills it: OOMKilled, exit code 137.",
@@ -348,30 +349,30 @@
     "break.status.ok": "Healthy: all pods ready, no restarts.",
     "break.status.recovered": "Recovered: liveness restarted the stuck pod automatically.",
     "break.status.startLoop": "Restart loop: liveness kills the app before it finishes starting, again and again.",
-    "break.status.earlyTraffic": "Errors during start-up: without readiness, traffic arrives before the app is ready.",
-    "break.status.stuck": "Degraded: readiness hides the stuck pod, but without liveness it never recovers.",
-    "break.status.servingErrors": "Errors: with no probes, the stuck pod keeps receiving a third of the traffic.",
+    "break.status.earlyTraffic": "Errors during start-up: without readiness, Service traffic arrives before the app is ready.",
+    "break.status.stuck": "Degraded: readiness stops new Service traffic to the stuck pod, but without liveness it never recovers.",
+    "break.status.servingErrors": "Errors: with no probes, the stuck pod keeps receiving a third of the Service traffic.",
     "break.status.degraded": "Outage caused by the database: pods stay up and recover when it returns.",
     "break.status.cascade": "Cascading restarts: every pod fails liveness at once and is restarted repeatedly.",
-    "break.event.allGood": "All probes pass. Traffic is spread over three ready pods.",
+    "break.event.allGood": "All probes pass. Service traffic is spread over three ready pods.",
     "break.event.killedWhileStarting": "Liveness starts after {grace} s, but the app needs 40 s. The container is killed while starting.",
     "break.event.crashLoop": "The same happens on every restart: CrashLoopBackOff, no pod ever becomes ready.",
-    "break.event.earlyTraffic": "Pods are added to the Service as soon as the process starts; requests fail until it has warmed up.",
-    "break.event.waitedForReady": "Pods join the Service only when ready; users see no errors during start-up.",
+    "break.event.earlyTraffic": "Pods receive Service traffic as soon as the process starts; requests fail until it has warmed up.",
+    "break.event.waitedForReady": "Pods receive Service traffic only when ready; users see no errors during start-up.",
     "break.event.livenessRestart": "The deadlocked pod fails liveness three times and is restarted; it serves again within seconds.",
-    "break.event.stuckNotReady": "Readiness removes the deadlocked pod from traffic, but nothing restarts it: capacity stays at 2 of 3.",
+    "break.event.stuckNotReady": "The Service stops sending new traffic to the deadlocked pod, but nothing restarts it. Capacity stays at 2 of 3.",
     "break.event.servingErrors": "Nothing notices the deadlock; a third of requests hang and time out.",
     "break.event.cascade": "The database check fails in every pod's liveness probe: all pods restart, and restart again, adding load when the database returns.",
-    "break.event.removedFromService": "Readiness fails in every pod: they leave the Service and requests fail fast, but no pod restarts.",
+    "break.event.removedFromService": "Readiness fails in every pod. The Service has no ready destinations for new requests, but no pod restarts.",
     "break.event.timeouts": "Pods stay in the Service and every request waits for the database to time out.",
     "model.events": "What happens",
     "model.noEvents": "Nothing happened yet.",
     "why.request": "Requests are what the scheduler reserves; they decide where a pod fits.",
     "why.start": "The limit is the hard ceiling the container may not cross.",
     "why.startup": "A startup probe gives slow apps time before other probes judge them.",
-    "why.ready": "Only ready pods receive traffic.",
+    "why.ready": "By default, only ready pods receive new Service traffic.",
     "why.traffic": "The Service spreads requests over ready endpoints.",
-    "why.notready": "Failing readiness removes traffic without a restart.",
+    "why.notready": "Failing readiness stops new Service traffic to the pod without a restart.",
     "why.back": "Recovery is automatic once the probe passes again.",
     "why.hang": "A process can run yet do nothing; liveness catches that.",
     "why.restart": "Restarting the container clears a stuck state.",

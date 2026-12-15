@@ -16,7 +16,7 @@
   "explanation": {
     "paragraphs": [
       "Singly linked list అంటే nodes గొలుసు. ప్రతి node ఒక value ని, తర్వాతి node కి ఒక next pointer (reference) ని ఉంచుకుంటుంది; చివరి node next, null. List తనంతట తాను మొదటి node కి ఒక head pointer ని మాత్రమే ఉంచుకుంటుంది. Nodes memory లో ఎక్కడైనా ఉండవచ్చు, కాబట్టి list అన్నిటినీ కాపీ చేయకుండా ఒక్కో node గా పెరుగుతుంది.",
-      "ఆ ఆకారమే ఖర్చులను నిర్ణయిస్తుంది. k-వ item చేరాలంటే head నుండి k pointers అనుసరించాలి, కాబట్టి access, search O(n). ముందు insert లేదా delete ఒకటి రెండు pointers మాత్రమే మారుస్తుంది, కాబట్టి O(1). మీ దగ్గర ఇప్పటికే ఉన్న node తర్వాత insert కూడా O(1), కానీ ముందుగా ఆ node ని కనుగొనడానికి O(n). List ఒక tail pointer కూడా ఉంచుకుంటేనే చివర జోడించడం O(1).",
+      "ఐదవ node ని చేరాలంటే head నుంచి నాలుగు links అనుసరించాలి. ఒక స్థానాన్ని కనుగొనడానికి O(n) సమయం పట్టవచ్చు. Head వద్ద insert లేదా delete కి O(1) సమయం చాలు. తెలిసిన node తర్వాత insert కూడా O(1). Singly linked list లో head కాకుండా వేరే node ని తొలగించాలంటే సాధారణంగా దానికి ముందు node అవసరం. దాన్ని వెతకడానికి O(n) పట్టవచ్చు. Tail pointer ఉంటే చివర జోడించడం O(1).",
       "Array (లేదా ArrayList, Python list) దీనికి వ్యతిరేకం: ఏ index నైనా చదవడం O(1), కానీ ముందు దగ్గర insert లేదా delete చేస్తే తర్వాతి ప్రతి element జరుగుతుంది, O(n). Arrays elements ని memory లో పక్కపక్కనే ఉంచుతాయి, CPU cache కి అది చాలా ఇష్టం, కాబట్టి big-O సమానంగా కనిపించే చోట కూడా ఆచరణలో arrays తరచుగా వేగంగా ఉంటాయి.",
       "Pointer మార్పులు సరైన క్రమంలో జరగాలి. ఒక node తర్వాత insert చేయాలంటే, ముందుగా కొత్త node ని ఆ node యొక్క ప్రస్తుత next వైపు చూపించి, ఆపై ఆ node ని కొత్తదాని వైపు చూపించండి. క్రమం తిరగేస్తే మిగతా list పోతుంది. తప్పు pointer ఒక cycle ని కూడా సృష్టించగలదు, అప్పుడు traversal ఎప్పటికీ null చేరదు; Floyd tortoise and hare algorithm రెండు pointers తో, అదనపు memory లేకుండా దాన్ని గుర్తిస్తుంది.",
       "Doubly linked list ప్రతి node కి ఒక prev pointer జోడిస్తుంది, కాబట్టి రెండు దిశల్లోనూ నడవవచ్చు, తెలిసిన node ని O(1) లో తీసేయవచ్చు. Java LinkedList, browser history, LRU cache (hash map తో పాటు doubly linked list) దీన్ని వాడతాయి. Diagram, panels ఒక singly linked list ని, నిజమైన సమయాలు కాకుండా సరళమైన step లెక్కలను వాడతాయి."
@@ -31,7 +31,7 @@
   "interview": [
     {
       "question": "Array బదులు linked list ని ఎప్పుడు ఎంచుకుంటారు?",
-      "answer": "ఎక్కువగా చివరల్లో లేదా మీ దగ్గర reference ఉన్న స్థానాల్లో insert లేదా delete చేసి, index తో access అరుదుగా అవసరమైనప్పుడు linked list ఎంచుకోండి: ఉదాహరణకు queues, LRU caches, lists ని కలపడం, అన్నీ O(1). Indexing, binary search లేదా వేగవంతమైన iteration అవసరమైతే array ఎంచుకోండి: access O(1), పక్కపక్కనే ఉండే memory cache కి అనుకూలం. ఆచరణలో చాలా languages లో ArrayList లేదా dynamic array నే default, ఎందుకంటే cache లాభం elements జరపడం ఖర్చు కంటే తరచుగా ఎక్కువ."
+      "answer": "Singly linked list లో head వద్ద లేదా మన దగ్గర ఉన్న node తర్వాత insert లేదా delete చేస్తే O(1). తొలగించాల్సిన node మాత్రమే తెలిస్తే దాని ముందు node ని వెతకడానికి O(n) పట్టవచ్చు. Doubly linked list లో prev pointer ఉండటంతో తెలిసిన node తొలగించడం O(1). Index తో నేరుగా చదవడానికి array అనుకూలం."
     },
     {
       "question": "Singly linked list ని ఎలా reverse చేస్తారు?",
@@ -77,7 +77,7 @@
     "step.relink": "Step 2: 10 ని 15 వైపు చూపించండి. ఇప్పుడు 10 → 15 → 20 → 30, ఏదీ జరపలేదు, కాపీ చేయలేదు. Step 2 ముందుగా చేస్తే 20 కి ఉన్న ఒక్క pointer పోతుంది.",
     "step.delete": "20 ని delete చేయడానికి, 15 ని 20 తర్వాత ఉన్నదాని వైపు చూపించండి. ఇప్పుడు 20 ని ఏదీ చూపించడం లేదు: అది చేరలేనిది.",
     "step.gone": "చేరలేని node పోయింది. Garbage collection ఉంటే అది ఆటోమేటిక్ గా free అవుతుంది; C లో మీరే free చేయాలి, లేకపోతే memory leak అవుతుంది.",
-    "step.cost": "Insert, delete కేవలం pointers ని మార్చాయి, అది స్థిర సమయం. దాని ధర access: ఒక స్థానం కనుగొనడానికి ఇంకా head నుండి నడవాలి.",
+    "step.cost": "20 ముందు 15 ఉందని తెలుసు కాబట్టి link మార్చడానికి స్థిర సమయం పట్టింది. 15 ని head నుంచి వెతకాలంటే list అంతా నడవాల్సి రావచ్చు.",
     "exp.n": "List లో items",
     "exp.tail": "ఒక tail pointer ఉంచు",
     "exp.unit": "Steps = ఒక operation కి జరిపిన elements లేదా సందర్శించిన nodes. మధ్య అంటే n / 2 స్థానం.",

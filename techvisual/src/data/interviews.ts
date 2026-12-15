@@ -828,7 +828,7 @@ export const INTERVIEW_SETS: readonly InterviewSet[] = [
         id: "cors-error", kind: "scenario", level: "beginner",
         question: "Your app calls an API and the browser console shows a CORS error. What does it mean and how is it fixed?",
         intent: "Browser security model understanding.",
-        answer: ["The browser blocks reading a response from another origin unless the server allows it with Access-Control-Allow-Origin and related headers. Requests with custom headers trigger a preflight OPTIONS request.", "The fix is on the API server (or a proxy on the same origin): allow the specific front-end origin, methods and headers.", "Disabling CORS in the browser or using wildcard origins with credentials are not fixes."],
+        answer: ["A browser checks Access-Control-Allow-Origin and related headers before letting page JavaScript read a reply from another origin. The request may already have reached the server. For some requests, the browser first checks permission using OPTIONS. A failed preflight stops the actual request.", "The fix is on the API server (or a proxy on the same origin): allow the specific front-end origin, methods and headers.", "Disabling CORS in the browser or using wildcard origins with credentials are not fixes."],
         rubric: ["Explains same-origin and CORS headers", "Knows the server must change", "Mentions preflight"],
         redFlags: ["Tries to fix it only in frontend code"],
         followUps: ["What triggers a preflight request?"],

@@ -7,18 +7,18 @@
   "title": "HTTP methods, status codes and headers",
   "introduction": {
     "question": "What do HTTP methods, status codes and headers tell me?",
-    "meaning": "HTTP sets the rules for web requests and replies. A method names the action, a status code reports the result and headers carry extra details.",
+    "meaning": "HTTP (Hypertext Transfer Protocol) sets the rules for web requests and replies. A method names the action you want. A status code is a number that tells you what happened. Headers carry extra details.",
     "purpose": "You can tell why a page failed to load.",
-    "example": "A browser asks for a menu using GET. The restaurant replies with status 404, meaning menu not found.",
+    "example": "A browser uses the GET method to ask for a restaurant menu. The server replies with status code 404, meaning it could not find the menu.",
     "check": "Which part of a weather report reply might identify its format as a picture?",
     "answer": "A header. It can describe the format of the reply."
   },
   "vocabulary": {
     "HTTP": "The rules for sending a web request and receiving its response.",
     "Method": "The requested action, such as GET to read a record.",
+    "Status code": "A three-digit number in the reply. For example, 200 means the request succeeded and 404 means the item was not found.",
     "Header": "A named detail sent with a message, such as its content type.",
     "Idempotent": "Repeating the same request has the same intended effect on the server as doing it once. Replies can still differ.",
-    "Assertion": "A check that compares an observed result with what was expected.",
     "curl": "A tool for sending a web request from a text command and reading the response."
   },
   "metaDescription": "Send GET, POST, PUT, PATCH and DELETE to an orders API and read every status code and header: what it means, and whether a retry is safe.",
@@ -30,36 +30,36 @@
   ],
   "problem": {
     "paragraphs": [
-      "Every web and mobile app talks to servers over HTTP. When something goes wrong, the first clue is in the response: a status code and a few headers. Testers and developers who cannot read them guess at causes and write bug reports that say only 'it does not work'.",
-      "HTTP gives every request a method that states the intent, and every response a status code and headers that state the outcome. Knowing them lets you test an API precisely and tell a client bug from a server bug at a glance."
+      "Most web and mobile apps use HTTP to talk to servers. Some also use WebSockets for live updates or MQTT for device messages. Others work offline. When an HTTP request fails, look for a reply. Its status code and headers can help you explain what went wrong.",
+      "The method tells you what the app asked for. The status code reports how the server handled it. Checking both gives a developer more to investigate than a report saying “it does not work”."
     ]
   },
   "analogy": {
     "paragraphs": [
       "Think of a library desk. Asking 'may I see book 42?' (GET) changes nothing. Handing in a new book for the catalogue (POST) adds something each time you do it. 'Replace the record for book 42 with this one' (PUT) gives the same result however many times you say it.",
-      "The librarian's replies are short codes: here it is (200), I added it, shelf 1043 (201 with a location), we do not have that (404), show me your card first (401), your card does not allow that section (403), come back in ten minutes (503 with Retry-After)."
+      "The librarian answers in short codes. “Here it is” is 200. “I added it on shelf 1043” is 201 with a location. “We cannot find that” is 404. “Show your card first” is 401. “That section is closed to everyone today” is 403. “Come back in ten minutes” is 503 with Retry-After."
     ]
   },
   "explanation": {
     "paragraphs": [
-      "Methods state intent. GET reads, POST creates or triggers an action, PUT replaces a resource, PATCH changes part of it, DELETE removes it. GET is safe (it must not change anything). GET, PUT and DELETE are idempotent: repeating them has the same effect as doing them once. POST and PATCH usually are not, which matters for retries.",
-      "Status codes come in classes. 2xx means success: 200 OK, 201 Created (with a Location header pointing to the new resource), 204 No Content. 4xx means the client must change the request: 400 Bad Request, 401 Unauthorized (not authenticated: no or invalid credentials), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict, 422 Unprocessable Content (well-formed but invalid data), 429 Too Many Requests. 5xx means the server failed: 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout.",
-      "Headers carry metadata. Content-Type says how to read the body. Authorization carries credentials. Cache-Control says who may cache a response and for how long. Retry-After says when to try again after 429 or 503. CORS headers (Access-Control-Allow-Origin) tell browsers whether a page from another origin may read the response.",
-      "API tests should assert all three parts: the exact status code, the important headers, and the body's shape and values. A 200 response with an error message in the body, or a 500 for invalid input, are bugs even if the client 'works'.",
+      "Methods describe the requested action. GET reads, POST submits data, PUT replaces a resource, PATCH changes part of it and DELETE removes it. GET is safe because the caller asks only to read. The server may still log the visit. GET, PUT and DELETE are idempotent, meaning repeating them has the same intended effect as doing them once. POST and PATCH lack that guarantee.",
+      "Look at the first digit of a status code. 2xx indicates success, such as 200 OK, 201 Created or 204 No Content. A 4xx code points to a problem handling this request. Check for malformed input (400), missing valid credentials (401), refused access (403), a missing item (404), a conflict (409) or invalid values (422). A server can return 403 even for an anonymous visitor. After a request timeout (408) or too many requests (429), the same request may succeed unchanged after a wait. A 5xx code indicates a server problem, such as an internal error (500), a bad gateway (502), an unavailable service (503) or a gateway timeout (504).",
+      "Headers describe a message. Content-Type tells you how to read its body. Authorization carries credentials. Cache-Control says who may cache a reply and for how long. Retry-After can suggest when to try again. Cross-Origin Resource Sharing (CORS) uses headers such as Access-Control-Allow-Origin to tell the browser when a page’s JavaScript may read a reply from another origin. The request may already have reached the server even if the browser blocks access to the reply. For some requests, the browser first asks permission with an OPTIONS request called a preflight. A failed preflight prevents the actual request.",
+      "An assertion is a test that compares what happened with what you expected. Check the exact status code, key headers and the shape and values of the response body. For example, a 200 status with an unexpected error in the body should fail a test for a successful order.",
       "To build a REST service, give orders an address. A POST to /orders sends a proposed quantity. The handler authenticates the caller, checks permission to create an order, then performs input validation. Here a missing identity returns 401, a read-only role returns 403 and a quantity of zero returns 400.",
       "Persistence means a receipt still exists after the program restarts. Write the validated order to durable storage and wait for the commit before returning 201 with its ID. A GET can then look up the saved order. In the lab, GET /orders/latest returns 404 before the first successful write.",
-      "If storage is temporarily unavailable, respond with a safe error such as 503. Keep diagnostic details in protected logs. A response can also get lost after a successful commit. Before retrying a purchase, use a stable request identifier so one intention creates one order."
+      "If storage is temporarily unavailable, return a safe error such as 503. Keep diagnostic details in protected logs. A reply can also get lost after an order is saved. If the service supports idempotency keys, assign a unique key to each purchase and reuse it on every attempt. The server can then recognise the same purchase and avoid creating another order."
     ],
     "points": [
-      "Safe: GET. Idempotent: GET, PUT, DELETE. Not idempotent: POST, usually PATCH.",
-      "2xx success, 4xx client must fix the request, 5xx server problem.",
-      "401: who are you? 403: I know who you are, and no.",
-      "Retry only idempotent requests on 429, 503 and network errors, honouring Retry-After.",
+      "GET asks to read. GET, PUT and DELETE are idempotent. POST and PATCH can produce extra changes if repeated.",
+      "2xx indicates success. For 4xx, check the specific code. For 5xx, investigate the server.",
+      "401 requires valid credentials. 403 means access is refused and does not require authentication.",
+      "After a temporary failure, retry only idempotent requests or reuse an idempotency key the server supports. Respect Retry-After.",
       "Test status, headers and body together."
     ]
   },
   "experiment": {
-    "intro": "An orders API at /orders. Choose a method and what goes wrong (or nothing), and read the status code, the response headers, and whether the client may retry automatically."
+    "intro": "Choose what to ask the orders service at /orders and what goes wrong. Read its status code and headers. This simulation uses no idempotency keys, so only idempotent methods qualify for automatic retries after temporary failures."
   },
   "breakIt": {
     "intro": "The API returns the right status codes now. But some bugs live only in headers, and some appear only in a browser, not in curl or Postman. Add them one by one."
@@ -92,7 +92,7 @@
     },
     {
       "mistake": "Confusing 401 and 403.",
-      "fix": "401 when credentials are missing or invalid; 403 when the user is known but not allowed."
+      "fix": "401 means valid credentials are needed. 403 means the server refuses access, even if no one has signed in."
     },
     {
       "mistake": "Tests that only check the body.",
@@ -100,14 +100,14 @@
     },
     {
       "mistake": "Retrying POST requests automatically.",
-      "fix": "Retry only idempotent requests, or use idempotency keys (see the retries lesson)."
+      "fix": "Retry only idempotent requests or reuse an idempotency key that the server recognises. See the retries lesson."
     }
   ],
   "troubleshooting": [
     {
       "symptom": "The API works in Postman but the web page gets a CORS error.",
-      "cause": "The response lacks Access-Control-Allow-Origin for the page's origin, so the browser blocks it.",
-      "check": "Browser dev tools, Network tab: the response headers and any preflight OPTIONS request.",
+      "cause": "The response lacks Access-Control-Allow-Origin for this page. The browser blocks the page’s JavaScript from reading the response. The request may still have reached the server.",
+      "check": "In the browser’s Network tab, inspect the response headers. If there is an OPTIONS preflight, check whether it passed and the actual request followed.",
       "fix": "Configure the API to allow the front-end's origin and the needed methods and headers."
     },
     {
@@ -136,11 +136,11 @@
     },
     {
       "question": "What is the difference between 401 and 403?",
-      "answer": "401 means the request is not authenticated: credentials are missing, expired or invalid. 403 means the server knows who you are but you are not allowed to do this."
+      "answer": "401 means valid credentials are required. Check for a missing, expired or invalid token. 403 means the server understood the request and refuses it. The server can refuse access whether or not you are signed in."
     },
     {
       "question": "Which methods are safe and which are idempotent?",
-      "answer": "Safe methods do not change state: GET, HEAD, OPTIONS. Idempotent methods have the same effect however many times they are repeated: the safe ones plus PUT and DELETE. POST is neither, and PATCH is usually not idempotent."
+      "answer": "Safe methods such as GET, HEAD and OPTIONS ask for information without requesting a change. All safe methods plus PUT and DELETE are idempotent. Repeating one has the same intended effect. POST and PATCH have no general guarantee."
     },
     {
       "question": "What would you check in an API response besides the body?",
@@ -192,7 +192,7 @@
       "correct": [
         1
       ],
-      "explanation": "401: the request is not authenticated."
+      "explanation": "401 means the client needs valid credentials. A 403 indicates refusal and can occur even for an anonymous caller."
     },
     {
       "id": "http-5xx",
@@ -224,7 +224,7 @@
     },
     {
       "id": "http-cors",
-      "prompt": "A request works with curl but fails in the browser with a CORS error. Where is the problem?",
+      "prompt": "A request works in curl. The server sends the browser a reply but JavaScript on a different site gets a CORS error. Which response problem could explain this?",
       "options": [
         "The browser is broken and should be updated or reset",
         "The response lacks the required CORS headers",
@@ -234,7 +234,7 @@
       "correct": [
         1
       ],
-      "explanation": "CORS is enforced by browsers based on response headers."
+      "explanation": "The browser checks CORS headers before letting the page’s JavaScript read the response. In this case the server already received the request."
     }
   ],
   "assignment": {
@@ -253,9 +253,9 @@
     ]
   },
   "summary": [
-    "Methods state intent; GET is safe and GET, PUT and DELETE are idempotent.",
-    "2xx success, 4xx fix the request, 5xx server failure.",
-    "Headers carry content type, caching, location, retry timing and CORS.",
+    "A method describes the action. GET is safe, and GET, PUT and DELETE are idempotent.",
+    "2xx means success and 5xx signals a server problem. Check each 4xx code. A 401 requires valid credentials. A 403 means refusal. After a 408 or 429, waiting may help.",
+    "Headers describe content, caching, location, retry timing and cross-origin sharing. Retry temporary failures only for idempotent requests or with a server-supported idempotency key.",
     "Good API tests assert status, headers and body."
   ],
   "simplifications": [
@@ -353,9 +353,9 @@
     "exp.status.422": "422 Unprocessable Content: valid JSON, but the data breaks a rule. The body should name the field.",
     "exp.status.404": "404 Not Found: there is no order with that id.",
     "exp.status.401": "401 Unauthorized: the client is not authenticated. Get a valid token and try again.",
-    "exp.status.403": "403 Forbidden: the client is known but not allowed to touch this order.",
+    "exp.status.403": "403 Forbidden. Access is refused. In this example the token is valid, but a server can also refuse anonymous requests.",
     "exp.status.409": "409 Conflict: the request conflicts with the order's current state (already shipped).",
-    "exp.status.429": "429 Too Many Requests: slow down and retry after the time in Retry-After.",
+    "exp.status.429": "429 Too Many Requests. Wait for the time in Retry-After. The same request may then work if it is safe to repeat.",
     "exp.status.503": "503 Service Unavailable: a temporary server problem. Idempotent requests may be retried later.",
     "break.cachePublic": "GET /account sends Cache-Control: public, max-age=3600",
     "break.corsMissing": "API omits Access-Control-Allow-Origin for the web app's origin",
@@ -366,17 +366,17 @@
     "break.broken": "broken",
     "break.status.ok": "Correct headers: the API behaves the same for every client.",
     "break.status.leak": "Data leak: a shared cache served one user's account page to other users.",
-    "break.status.cors": "Browser-only failure: curl works, but the web app cannot read the response.",
+    "break.status.cors": "curl works, but the browser prevents this page’s JavaScript from reading the response. The request may have reached the server.",
     "break.status.parse": "Client failure: the response body is JSON, but the client is told it is HTML.",
     "break.event.clean": "Every response has the right Content-Type, private caching for personal data and CORS for the web app.",
     "break.event.cdnCached": "The CDN stores the first user's /account response for an hour and serves it to everyone.",
-    "break.event.cors": "The browser blocks the response: 'No Access-Control-Allow-Origin header is present'.",
+    "break.event.cors": "Access-Control-Allow-Origin is missing. The browser prevents the page’s JavaScript from reading the response.",
     "break.event.contentType": "The client's JSON parser is skipped or fails; it shows an empty page.",
     "model.events": "What happens",
     "model.noEvents": "Nothing happened yet.",
-    "why.get": "GET is safe: it only reads, so clients and caches can repeat it freely.",
+    "why.get": "GET asks only to read an order. Repeating it should leave the order unchanged.",
     "why.ok": "Headers describe the body and how it may be cached.",
-    "why.missing": "4xx means the request was wrong, so retrying it unchanged will not help.",
+    "why.missing": "This 404 calls for checking the order ID. Other 4xx codes can be temporary. After 408 or 429, the same GET may succeed unchanged after a wait.",
     "why.post": "WWW-Authenticate tells the client how to authenticate.",
     "why.token": "The same request with credentials gets past the auth check.",
     "why.created": "Location tells the client where the new resource lives.",
@@ -389,7 +389,7 @@
     "b.n1": "book 42",
     "b.intro": "Think of a library desk. You ask in a few standard ways, and the librarian answers with short, standard replies.",
     "b.step.0": "\"May I see book 42?\" Asking changes nothing in the library. This is like GET.",
-    "b.why.0": "Asking to read must never change anything.",
+    "b.why.0": "Asking to read a book leaves its contents unchanged.",
     "b.p1": "may I see 42?",
     "b.step.1": "\"Here it is.\" The answer is like 200 OK.",
     "b.why.1": "A short standard reply says what happened before you look at the details.",
@@ -400,7 +400,7 @@
     "b.p3": "not here",
     "b.n3": "reply: 404",
     "b.step.3": "\"Please add this new book.\" \"Show me your library card first.\" Like 401.",
-    "b.why.3": "Changing things needs proof of who you are.",
+    "b.why.3": "In this library, adding a book requires a valid card.",
     "b.p4": "add a book",
     "b.n4": "reply: 401",
     "b.step.4": "With the card shown, the book is added: \"Done, it's on shelf 1043.\" Like 201 Created, with a location.",
@@ -409,7 +409,7 @@
     "b.n5": "reply: 201",
     "b.n6": "book 1043 added",
     "b.step.5": "Just before closing: \"Come back in ten minutes.\" Like 503 with Retry-After.",
-    "b.why.5": "\"Try later\" tells you a retry is safe and when.",
+    "b.why.5": "Retry-After suggests when to try again. First check that repeating the action is safe.",
     "b.n7": "reply: 503, retry later"
   }
 }

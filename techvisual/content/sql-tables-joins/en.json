@@ -3,7 +3,7 @@
   "title": "SQL tables, keys and joins",
   "introduction": {
     "question": "What is a join in SQL?",
-    "meaning": "SQL is a language for working with tables of rows and columns. A join pairs rows from two tables using a rule.",
+    "meaning": "SQL is a language for working with tables of rows and columns. A join pairs rows by matching values from two tables.",
     "purpose": "You can connect facts stored on separate lists.",
     "example": "One table lists Mira as student 7. Another gives student 7 a score of 90. Joining by student number shows Mira scored 90.",
     "check": "Two runners share a name. Should their times be matched by name or unique race number?",
@@ -17,7 +17,7 @@
   "metaDescription": "Start SQL here: tables, rows and columns, primary and foreign keys, and how INNER and LEFT JOIN combine two tables, with the bugs keys prevent.",
   "objectives": [
     "Describe a relational table as rows and columns, and explain why each table has a primary key.",
-    "Use a foreign key to link one table to another, and say what it stops you from doing.",
+    "Explain what a foreign key checks and why a join can work without one.",
     "Write an INNER JOIN and a LEFT JOIN and predict exactly which rows each returns.",
     "Spot three classic join bugs: an accidental CROSS JOIN, a WHERE that undoes a LEFT JOIN, and duplicated rows from bad keys."
   ],
@@ -37,7 +37,7 @@
     "paragraphs": [
       "A table stores one kind of thing. Each row is one item (one customer) and each column is one attribute (id, name), with a fixed type. A primary key is a column, or set of columns, whose value is unique and never NULL in every row, such as customers.id. It is how you point at exactly one row.",
       "Related data goes in its own table. orders has its own primary key, id, plus a customer_id column holding the id of the customer who placed it. Declaring customer_id as a foreign key that REFERENCES customers(id) makes the database reject an order for a customer that does not exist, and refuse (or cascade) deleting a customer who still has orders.",
-      "A join combines rows from two tables. SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id = c.id pairs each customer with each of their orders. An INNER JOIN (the default JOIN) returns only pairs where the ON condition is true, so a customer with no orders does not appear. A LEFT JOIN returns every row of the left table, filling the right table's columns with NULL where nothing matched.",
+      "A join pairs rows using a condition you choose. It can match values between tables even without a foreign key. SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id = c.id pairs each customer with each of their orders. An INNER JOIN (the default JOIN) returns only pairs where the ON condition is true, so a customer with no orders does not appear. A LEFT JOIN returns every row of the left table, filling the right table's columns with NULL where nothing matched.",
       "Three bugs are worth remembering. CROSS JOIN pairs every customer with every order, even orders they never placed. In PostgreSQL a plain INNER JOIN needs ON or USING. Leaving out the condition causes a syntax error. SQLite allows this omission and pairs all rows. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high.",
       "Before making a chart, decide what a row means. If it represents an order, compare the order IDs, resolve duplicates and count unknown amounts separately. A customer may legitimately place two orders for the same price. Joining to multiple matching customer rows would inflate both the count and the sum.",
       "To aggregate a joined table, GROUP BY region forms one group per region. SELECT region, SUM(amount) FROM sales GROUP BY region returns one total per group. COUNT(*) counts rows even if the amount is unknown. SUM ignores nulls, so state which sales are missing.",
@@ -114,7 +114,7 @@
   "interview": [
     {
       "question": "What is the difference between a primary key and a foreign key?",
-      "answer": "A primary key uniquely identifies each row of its own table and cannot be NULL. A foreign key is a column whose values must match a key in another table, which links the tables and prevents orphan rows."
+      "answer": "A primary key uniquely identifies each row of its own table and cannot be NULL. A foreign key is a rule that checks a reference. Here each order must name an existing customer because customer_id is also NOT NULL. A nullable foreign key can be left empty."
     },
     {
       "question": "What is the difference between INNER JOIN and LEFT JOIN?",
@@ -186,7 +186,7 @@
   },
   "summary": [
     "A table holds one kind of thing; a primary key identifies each row.",
-    "A foreign key links a row to its parent and stops orphan rows.",
+    "A foreign key checks that a reference is valid. A join matches values, with or without a foreign key.",
     "INNER JOIN keeps only matches; LEFT JOIN keeps every left row, with NULLs for no match.",
     "Check row counts. An unintended CROSS JOIN or a non-unique key can repeat orders, and WHERE can undo a LEFT JOIN."
   ],
@@ -238,7 +238,7 @@
     "packet.error": "ERROR",
     "step.tables": "Data is split into tables. customers has one row per customer; orders has one row per order. Each column has a name and a type.",
     "step.pk": "customers.id is the primary key: every row has one, and no two rows share it. It is how anything else points at exactly one customer.",
-    "step.fk": "orders.customer_id holds the id of the customer who placed the order. Declared as a foreign key, it must always match an existing customers.id.",
+    "step.fk": "Here NOT NULL requires a customer number on every order. The foreign key checks that the number exists in customers.id.",
     "step.query": "To show names with order totals, you send a query that joins the tables: FROM customers c JOIN orders o ON o.customer_id = c.id.",
     "step.match": "The engine reads both tables and keeps every pair of rows where the ON condition is true: an order's customer_id equals a customer's id.",
     "step.inner": "An INNER JOIN returns the matching pairs: Asha with 250, Asha with 90, Ben with 40. Chen has no orders, so Chen is not in the result.",
@@ -246,7 +246,7 @@
     "step.protect": "Someone tries to insert an order for customer 9, who does not exist. The foreign key makes the engine reject it, so no order can belong to nobody.",
     "why.tables": "Storing each fact once means a customer's name is changed in one place only.",
     "why.pk": "Without a unique key, \"customer 2\" could mean two different rows.",
-    "why.fk": "The foreign key is the link that a join follows.",
+    "why.fk": "A join matches values using the condition in the query. It does not need a foreign key. The foreign key checks that stored references are valid.",
     "why.query": "A join puts back together data that was split across tables.",
     "why.match": "The ON condition decides which rows belong together. A CROSS JOIN produces all possible pairs.",
     "why.inner": "INNER JOIN keeps only matches; rows without a partner disappear silently.",
@@ -304,7 +304,7 @@
     "b.step.3": "Chen handed in nothing. A list of matches only leaves Chen out. A list of every student keeps Chen, with an empty space for marks.",
     "b.step.4": "A sheet arrives with roll number 9, which nobody in the register has. The rule at the door turns it away, so no sheet ever belongs to nobody.",
     "b.why.0": "In a database, the register is a table and the roll number is its primary key.",
-    "b.why.1": "The roll number on a sheet is a foreign key: it points at one row of the register.",
+    "b.why.1": "You can match roll numbers even without a rule checking that each number exists in the register.",
     "b.why.2": "Matching two lists by a shared number is a join.",
     "b.why.3": "Matches only is an INNER JOIN; everyone, with blanks, is a LEFT JOIN.",
     "b.why.4": "That rule is a foreign key constraint."

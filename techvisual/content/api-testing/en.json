@@ -333,7 +333,7 @@
       "correct": [
         1
       ],
-      "explanation": "401 Unauthorized means authentication is missing or invalid. 403 means authenticated but not allowed."
+      "explanation": "401 means valid credentials are required. 403 means access is refused, whether or not the caller is authenticated."
     },
     {
       "id": "api-aaa",

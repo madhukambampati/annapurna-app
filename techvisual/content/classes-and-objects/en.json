@@ -28,23 +28,23 @@
   },
   "explanation": {
     "paragraphs": [
-      "A class describes a kind of thing: the data each one holds (fields, such as balance) and what it can do (methods, such as deposit and withdraw). An object is one concrete instance created from a class, usually with new. Every object has its own copy of the fields, so changing one account's balance does not change another's.",
-      "In languages such as Java, C#, JavaScript and Python, a variable of a class type usually holds a reference to an object, not the object itself. Writing b = a copies the reference, so a and b refer to the same object. To get an independent object you must create a new one or copy it explicitly.",
+      "A class describes the data an object can hold and the actions it can perform, called methods. An object made from a class is an instance. In Python you call the class to make an object, using Account() if no arguments are required or Account(\"Asha\") in the example below. Python has no new keyword. Java uses new Account(\"Asha\"). Each account has its own instance field for its balance. A class attribute, such as a bank name defined on the Python class, is shared unless an instance overrides it.",
+      "In Python, Java, C# and JavaScript, if a refers to an account, writing b = a makes both names refer to the same object. A deposit through b will then show up when you check a. Create a second account to keep balances separate.",
       "Object-oriented programming (OOP) rests on four ideas. Encapsulation keeps an object's data private and lets other code change it only through methods that enforce the rules, for example that a balance never goes below zero. Abstraction means users of a class only need to know what its methods do, not how. Inheritance lets a class such as SavingsAccount extend BankAccount, reusing its fields and methods and adding new ones. Polymorphism lets code call the same method on different objects and get behaviour that fits each object's actual class.",
       "How strictly these rules are enforced depends on the language: Java and C# reject code that touches a private field, while Python relies on a naming convention (_balance). Inheritance is useful but can create tight coupling, so many designs prefer composition (an object holding other objects) when classes are not truly \"a kind of\" each other.",
       "The diagram and panels use a simplified model with Java-like code; real languages add details such as static members, interfaces and garbage collection."
     ]
   },
   "experiment": {
-    "intro": "Create BankAccount objects, copy a reference, copy an object and deposit money through different variables. Watch which variables see the change: a copied reference shares the same object, a copied object does not."
+    "intro": "In this Java-style example, create two BankAccount objects. Copy a reference and then copy an object. Make a deposit and check which names show the new balance."
   },
   "breakIt": {
-    "intro": "This account has one rule: the balance must never be negative. With the balance public, try withdrawing too much or setting the balance directly and watch the rule break. Then turn on encapsulation and try again."
+    "intro": "A withdrawal must be positive and cannot exceed the balance. Try withdraw(-100) and withdraw(0) with the checks off. Why does one increase the balance? Turn on encapsulation, start a new account and repeat both tests. Also try taking too much and setting the balance directly."
   },
   "interview": [
     {
       "question": "What is the difference between a class and an object? Give an example.",
-      "answer": "A class is a definition: it declares fields and methods, like BankAccount with balance, deposit and withdraw. An object is an instance of that class created at run time, with its own field values, such as Asha's account with a balance of 500 and Ravi's with 0. One class can have many objects; each keeps its own state while sharing the same methods."
+      "answer": "A class describes fields and methods, such as balance and deposit. An object is one instance of that class. Asha and Ravi can have different balances because each account has its own instance fields. Both accounts can read the same bank name from a shared class attribute."
     },
     {
       "question": "After writing b = a and calling b.deposit(100), a's balance also changed. Why?",
@@ -81,9 +81,9 @@
     "conn.extends": "extends",
     "packet.new": "new",
     "step.class": "The class BankAccount is a blueprint. It declares a balance field and the methods deposit() and withdraw(). No account exists yet.",
-    "step.newA": "a = new BankAccount() creates the first object. It gets its own balance, starting at 0.",
+    "step.newA": "In this Java-style diagram, a = new BankAccount() creates the first object. Its own balance starts at 0.",
     "step.newB": "b = new BankAccount() creates a second, separate object from the same class, also with balance 0.",
-    "step.deposit": "a.deposit(500) changes only object a. Object b still has balance 0, because each object has its own fields.",
+    "step.deposit": "a.deposit(500) changes the balance of the first account. The second account still has 0 because balance is an instance field.",
     "step.encapsulation": "Encapsulation: balance is private. Code outside the class can't set it directly; it must call deposit() or withdraw(), which check the rules.",
     "step.inherit": "Inheritance: SavingsAccount extends BankAccount. It reuses balance, deposit() and withdraw(), and adds addInterest().",
     "step.newS": "s = new SavingsAccount() creates an object of the subclass, here with a balance of 1000.",
@@ -104,7 +104,7 @@
     "break.encapsulation": "Make balance private (encapsulation)",
     "break.codeLabel": "Code of the BankAccount class",
     "break.code.public": "class BankAccount {\n  // anyone can change it\n  public int balance;\n\n  void deposit(int amount) {\n    balance += amount; // no check\n  }\n  void withdraw(int amount) {\n    balance -= amount; // no check\n  }\n}",
-    "break.code.private": "class BankAccount {\n  // only this class can change it\n  private int balance;\n\n  boolean deposit(int amount) {\n    if (amount <= 0)\n      return false;\n    balance += amount;\n    return true;\n  }\n  boolean withdraw(int amount) {\n    if (amount > balance)\n      return false;\n    balance -= amount;\n    return true;\n  }\n}",
+    "break.code.private": "class BankAccount {\n  // only this class can change it\n  private int balance;\n\n  boolean deposit(int amount) {\n    if (amount <= 0)\n      return false;\n    balance += amount;\n    return true;\n  }\n  boolean withdraw(int amount) {\n    if (amount <= 0 || amount > balance)\n      return false;\n    balance -= amount;\n    return true;\n  }\n}",
     "break.action.deposit": "deposit(100)",
     "break.action.withdraw": "withdraw(500)",
     "break.action.depositNegative": "deposit(-200)",
@@ -122,9 +122,9 @@
     "break.reason.insufficientFunds": "not enough money",
     "break.reason.privateField": "balance is private",
     "why.class": "A class is written once and describes every object made from it.",
-    "why.newA": "new creates a real object in memory with its own fields.",
-    "why.newB": "Objects from the same class share code, not data.",
-    "why.deposit": "Calling a method on one object changes only that object.",
+    "why.newA": "In Python, call the class directly with BankAccount(). Java uses new BankAccount().",
+    "why.newB": "Each account has its own balance. Class attributes can be shared by both accounts.",
+    "why.deposit": "The two names refer to different accounts and this method updates only the balance of the account it is called on.",
     "why.encapsulation": "Keeping fields private means every change passes through methods that enforce the rules.",
     "why.inherit": "A subclass reuses tested code instead of copying it.",
     "why.newS": "A subclass object is still a BankAccount, so it can go anywhere a BankAccount is expected.",
@@ -149,12 +149,15 @@
     "b.step.2": "Using the same plan, the builder builds house B. Same layout, but a separate house.",
     "b.why.2": "One plan can make many objects, each with its own data.",
     "b.step.3": "House A is painted blue. House B stays white.",
-    "b.why.3": "Changing one object never changes another object made from the same class.",
+    "b.why.3": "Each house has its own paint colour. An instance field works the same way.",
     "b.n5": "blue",
     "b.step.4": "A new plan, \"house with garden\", starts from the first plan and adds a garden.",
     "b.why.4": "Building on an existing plan instead of copying it is inheritance.",
     "b.step.5": "A house built from the garden plan has rooms, a door, paint and a garden.",
-    "b.why.5": "The new kind of house can do everything the old kind can, plus more."
+    "b.why.5": "The new kind of house can do everything the old kind can, plus more.",
+    "break.action.withdrawNegative": "withdraw(-100)",
+    "break.action.withdrawZero": "withdraw(0)",
+    "break.invalidAmount": "The method accepted a zero or negative amount. Even a positive balance can hide this mistake."
   },
   "objectives": [
     "Explain the difference between a class and an object.",
@@ -174,14 +177,14 @@
       {
         "title": "Java",
         "language": "java",
-        "code": "public class Account {\n    private final String owner;\n    private long balanceCents;\n\n    public Account(String owner) {\n        this.owner = owner;\n    }\n\n    public void deposit(long cents) {\n        if (cents <= 0) throw new IllegalArgumentException(\"amount must be positive\");\n        balanceCents += cents;\n    }\n\n    public void withdraw(long cents) {\n        if (cents > balanceCents) throw new IllegalStateException(\"insufficient funds\");\n        balanceCents -= cents;\n    }\n\n    public long getBalanceCents() { return balanceCents; }\n}\n\nAccount a = new Account(\"Asha\");\nAccount b = a;          // same object, two references\nb.deposit(1000);\nSystem.out.println(a.getBalanceCents()); // 1000",
+        "code": "public class Account {\n    private final String owner;\n    private long balanceCents;\n\n    public Account(String owner) {\n        this.owner = owner;\n    }\n\n    public void deposit(long cents) {\n        if (cents <= 0) throw new IllegalArgumentException(\"amount must be positive\");\n        balanceCents += cents;\n    }\n\n    public void withdraw(long cents) {\n        if (cents <= 0) throw new IllegalArgumentException(\"amount must be positive\");\n        if (cents > balanceCents) throw new IllegalStateException(\"insufficient funds\");\n        balanceCents -= cents;\n    }\n\n    public long getBalanceCents() { return balanceCents; }\n\n    public static void main(String[] args) {\n        Account a = new Account(\"Asha\");\n        Account b = a;          // same object, two references\n        b.deposit(1000);\n        System.out.println(a.getBalanceCents()); // 1000\n    }\n}",
         "explanation": "balanceCents is private, so other code can only change it through deposit and withdraw, which check the rules. Money is stored as whole cents to avoid floating-point rounding. b = a copies the reference, so a sees the deposit made through b."
       },
       {
         "title": "Python",
         "language": "python",
-        "code": "class Account:\n    def __init__(self, owner: str):\n        self.owner = owner\n        self._balance_cents = 0   # leading underscore: internal by convention\n\n    def deposit(self, cents: int) -> None:\n        if cents <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance_cents += cents\n\n    def withdraw(self, cents: int) -> None:\n        if cents > self._balance_cents:\n            raise ValueError(\"insufficient funds\")\n        self._balance_cents -= cents\n\n    @property\n    def balance_cents(self) -> int:\n        return self._balance_cents\n\na = Account(\"Asha\")\nb = Account(\"Ravi\")   # a different object with its own balance",
-        "explanation": "Python has no enforced private fields; a leading underscore tells other developers not to touch it. The property gives read-only access to the balance."
+        "code": "class Account:\n    def __init__(self, owner: str):\n        self.owner = owner\n        self._balance_cents = 0   # leading underscore: internal by convention\n\n    def deposit(self, cents: int) -> None:\n        if cents <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance_cents += cents\n\n    def withdraw(self, cents: int) -> None:\n        if cents <= 0:\n            raise ValueError(\"amount must be positive\")\n        if cents > self._balance_cents:\n            raise ValueError(\"insufficient funds\")\n        self._balance_cents -= cents\n\n    @property\n    def balance_cents(self) -> int:\n        return self._balance_cents\n\na = Account(\"Asha\")\nb = Account(\"Ravi\")   # a different object with its own balance\na.deposit(300)\n\n# Test invalid withdrawals before a valid one.\nfor amount in (-100, 0, 301):\n    try:\n        a.withdraw(amount)\n    except ValueError:\n        assert a.balance_cents == 300\n    else:\n        raise AssertionError(\"Invalid withdrawal accepted\")\n\na.withdraw(100)\nassert a.balance_cents == 200\nassert b.balance_cents == 0",
+        "explanation": "The underscore marks the balance as internal by convention. The property lets you read it. The test expects ValueError for a negative, zero or excessive withdrawal. Each refusal leaves 300 cents in the account. A valid withdrawal of 100 leaves 200 and keeps the other account unchanged."
       }
     ]
   },
@@ -236,7 +239,7 @@
       "correct": [
         1
       ],
-      "explanation": "The class describes fields and methods; each object created from it has its own field values."
+      "explanation": "The class defines fields and methods. Instance fields belong to each object. A class attribute can be shared across instances."
     },
     {
       "id": "oop-ref",
@@ -309,7 +312,7 @@
     ]
   },
   "summary": [
-    "A class defines fields and methods; objects are instances with their own field values.",
+    "An object is an instance of a class. Instance fields belong to each object. Class attributes are shared by default.",
     "Variables hold references, so assignment shares an object rather than copying it.",
     "Encapsulation keeps data private behind methods that enforce rules.",
     "Inheritance and polymorphism let code work with general types while each class keeps its own behaviour."

@@ -68,6 +68,20 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await expect(memory).toHaveAttribute('data-variables', '1');
     });
 
+    test('checks zero and negative withdrawals even when the balance stays positive', async ({ page }) => {
+      const balance = page.getByTestId('oop-balance');
+      await page.getByTestId('oop-action-withdrawNegative').click();
+      await expect(balance).toHaveAttribute('data-balance', '400');
+      await expect(page.getByTestId('oop-invariant')).toHaveAttribute('data-valid', 'false');
+      await page.getByTestId('oop-encapsulation').click();
+      await page.getByTestId('oop-account-reset').click();
+      for (const action of ['withdrawNegative', 'withdrawZero']) {
+        await page.getByTestId(`oop-action-${action}`).click();
+        await expect(balance).toHaveAttribute('data-balance', '300');
+      }
+      await expect(page.getByTestId('oop-log').locator('[data-type="rejected"]')).toHaveCount(2);
+    });
+
     test('break: a public balance goes negative; encapsulation protects it', async ({ page }) => {
       const balance = page.getByTestId('oop-balance');
       const invariant = page.getByTestId('oop-invariant');

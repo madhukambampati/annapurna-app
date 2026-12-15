@@ -11,7 +11,7 @@
   },
   "explanation": {
     "paragraphs": [
-      "Docker image అనేది ఒక application నడవడానికి కావలసినవన్నీ ఉన్న read-only package: చిన్న operating system file system, runtime, libraries, application code, start command లాంటి settings. దీన్ని Dockerfile నుండి docker build తో తయారు చేస్తారు. Files ని మార్చే ప్రతి instruction ఒక layer జోడిస్తుంది, image అంటే ఆ layers యొక్క stack.",
+      "Docker image ఒక read-only package. సాధారణంగా base image పైన app files, runtime, libraries, start command లాంటి settings ఉంటాయి. ఇది పూర్తి operating system కాదు. Linux containers హోస్ట్ కంప్యూటర్ kernel ని పంచుకుంటాయి. docker build ఆదేశం Dockerfile లోని సూచనలతో image ని తయారు చేస్తుంది. ఒక్కో దశలో జోడించిన, మార్చిన లేదా తీసివేసిన files వివరాలను layer అంటారు.",
       "Container అంటే ఒక image యొక్క నడుస్తున్న instance. మీరు ఒక image ని run చేసినప్పుడు, Docker image యొక్క read-only layers పైన ఒక పలుచని writable layer జోడించి, ప్రధాన process ని ఒక వేరుచేసిన వాతావరణంలో start చేస్తుంది. ఒకే image నుండి ఒకేసారి చాలా containers నడపవచ్చు; అవి disk మీద image layers ని పంచుకుంటాయి, ప్రతి దానికీ సొంత writable layer ఉంటుంది.",
       "Container తన file system లో చేసే మార్పులు దాని సొంత writable layer లోకి వెళ్తాయి. ఆ container ని stop చేసి మళ్ళీ start చేసినా అవి ఉంటాయి, కానీ container ని remove చేస్తే అవి తొలగించబడతాయి. Container కంటే ఎక్కువ కాలం ఉండాల్సిన data ని volume లో (లేదా బయటి database లేదా storage సర్వీస్‌లో) ఉంచాలి.",
       "Images ని registries ద్వారా పంచుకుంటారు. docker push ఒక image ని upload చేస్తుంది; docker pull దాన్ని వేరే machine లో download చేస్తుంది. Image ని ఒక పేరు మరియు tag (web:1.0 లాంటి) తో, ఇంకా ఖచ్చితంగా ఒక content digest తో గుర్తిస్తారు."
@@ -79,7 +79,7 @@
     "step.build": "docker build సూచనలను పాటించి ఒక image తయారు చేస్తుంది. Files ని మార్చే ప్రతి instruction ఒక layer జోడిస్తుంది.",
     "step.readonly": "Image ఒక read-only template. ఇంకా ఏదీ నడవడం లేదు, image ఎప్పుడూ మారదు.",
     "step.push": "వేరే machines వాడుకోవడానికి docker push image ని ఒక registry కి upload చేస్తుంది.",
-    "step.pull": "ఒక server లో, docker pull అదే image ని registry నుండి download చేస్తుంది.",
+    "step.pull": "సర్వర్‌లో docker pull తో అదే image ని తెస్తే మొదట ఒకే రకమైన files ఉంటాయి. Settings, data లేదా network మారితే ఫలితాలు మారవచ్చు.",
     "step.run1": "docker run image నుండి Container 1 ని సృష్టిస్తుంది: image యొక్క read-only layers మరియు పైన ఒక పలుచని writable layer, application process start అవుతుంది.",
     "step.run2": "మళ్ళీ docker run అదే image నుండి Container 2 ని సృష్టిస్తుంది. రెండు containers image layers ని పంచుకుంటాయి; ప్రతి దానికీ సొంత writable layer ఉంటుంది.",
     "step.write": "Container 1 ఒక file రాస్తుంది. అది Container 1 యొక్క writable layer లోకి మాత్రమే వెళ్తుంది. Image కి, Container 2 కి ఏమీ కాదు.",

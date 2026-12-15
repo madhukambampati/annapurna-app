@@ -16,7 +16,7 @@
   "explanation": {
     "paragraphs": [
       "ఒక Kubernetes cluster లో control plane మరియు worker nodes ఉంటాయి. సాధారణంగా మీరు pods ని చేతితో ప్రారంభించరు; మీకు ఎన్ని replicas కావాలో చెప్పే Deployment ని సృష్టిస్తారు. Deployment సృష్టించే ReplicaSet అన్ని pods ఉండేలా చూస్తుంది, ప్రతి కొత్త pod ఏ node పై నడవాలో scheduler నిర్ణయిస్తుంది.",
-      "ప్రతి node పై ఉండే kubelet క్రమం తప్పకుండా control plane కి రిపోర్ట్ చేస్తుంది. ఒక node మార్చగలిగే grace period (default గా కొన్ని పదుల సెకన్లు) కంటే ఎక్కువ సేపు రిపోర్ట్ చేయకపోతే, node controller దాన్ని NotReady గా గుర్తిస్తుంది. అప్పుడు ఆ node పై ఉన్న pods ready గా లెక్కించబడవు, Services వాటికి traffic పంపడం ఆపేస్తాయి.",
+      "ప్రతి node పై ఉండే kubelet క్రమం తప్పకుండా control plane కి రిపోర్ట్ చేస్తుంది. ఒక node మార్చగలిగే grace period (default గా కొన్ని పదుల సెకన్లు) కంటే ఎక్కువ సేపు రిపోర్ట్ చేయకపోతే, node controller దాన్ని NotReady గా గుర్తిస్తుంది. అప్పుడు ఆ node పై ఉన్న pods ready గా లెక్కించబడవు, సాధారణంగా Services వాటికి కొత్త traffic పంపడం ఆపేస్తాయి.",
       "Kubernetes ఆ pods ని వెంటనే తొలగించదు, ఎందుకంటే node కాసేపు మాత్రమే అందుబాటులో లేకపోవచ్చు. Default గా pods, అందుబాటులో లేని లేదా not-ready node ని 300 సెకన్లు (tolerationSeconds) సహిస్తాయి. ఆ తర్వాత అవి evict అవుతాయి, కావాల్సిన దానికంటే తక్కువ pods ఉన్నాయని ReplicaSet చూసి కొత్తవి సృష్టిస్తుంది, scheduler వాటిని చోటు ఉన్న ఆరోగ్యకరమైన nodes పై పెడుతుంది.",
       "పడిపోయిన node తిరిగి వచ్చినప్పుడు అది మళ్లీ Ready అవుతుంది, కానీ Kubernetes pods ని ఆటోమేటిక్‌గా వెనక్కి తరలించదు. Replicas ని nodes అంతటా పంచడం (ఉదాహరణకు topology spread constraints లేదా pod anti-affinity తో) ఒక్క node పడిపోతే ఎన్ని pods పోతాయో పరిమితం చేస్తుంది. కొత్త pods schedule అవ్వాలంటే తగినంత ఖాళీ సామర్థ్యం కూడా ఉండాలి.",
       "ఈ పాఠం ఒక సరళీకృత మోడల్‌ను వాడుతుంది: నిజమైన clusters లో ఇంకా ఎక్కువ timers, pod స్థితులు, scheduling నియమాలు ఉంటాయి, కొన్ని workloads (StatefulSets వంటివి) వేరేగా ప్రవర్తిస్తాయి."
@@ -31,7 +31,7 @@
   "interview": [
     {
       "question": "ఒక worker node కి పవర్ పోయింది. Kubernetes దశలవారీగా ఏం చేస్తుందో వివరించండి.",
-      "answer": "kubelet heartbeats పంపడం ఆపేస్తుంది. Node monitor grace period తర్వాత node controller ఆ node ని NotReady (లేదా Unknown) గా గుర్తిస్తుంది, దాని pods ready గా లెక్కించబడవు, కాబట్టి Services వాటికి traffic పంపడం ఆపేస్తాయి. Pods not-ready లేదా unreachable taint ని tolerationSeconds వరకు (default గా 300 సెకన్లు) సహిస్తాయి. ఆ తర్వాత అవి evict అవుతాయి; కావాల్సిన దానికంటే తక్కువ pods ఉన్నాయని ReplicaSet గమనించి కొత్తవి సృష్టిస్తుంది, scheduler వాటిని తగినంత resources ఉన్న ఆరోగ్యకరమైన nodes పై పెడుతుంది."
+      "answer": "kubelet heartbeats పంపడం ఆపేస్తుంది. Node monitor grace period తర్వాత node controller ఆ node ని NotReady (లేదా Unknown) గా గుర్తిస్తుంది, దాని pods ready గా లెక్కించబడవు, కాబట్టి సాధారణంగా Services వాటికి కొత్త traffic పంపడం ఆపేస్తాయి. Pods not-ready లేదా unreachable taint ని tolerationSeconds వరకు (default గా 300 సెకన్లు) సహిస్తాయి. ఆ తర్వాత అవి evict అవుతాయి; కావాల్సిన దానికంటే తక్కువ pods ఉన్నాయని ReplicaSet గమనించి కొత్తవి సృష్టిస్తుంది, scheduler వాటిని తగినంత resources ఉన్న ఆరోగ్యకరమైన nodes పై పెడుతుంది."
     },
     {
       "question": "Deployment లో 3 replicas ఉన్నా, ఒక node crash అయ్యాక వినియోగదారులకు కొన్ని నిమిషాలు errors వచ్చాయి. ఎందుకు జరగవచ్చు, దాన్ని ఎలా తగ్గిస్తారు?",

@@ -40,7 +40,7 @@
   },
   "explanation": {
     "paragraphs": [
-      "Retry only failures that may succeed later: timeouts, connection errors, 429 Too Many Requests and 503 Service Unavailable. Never retry 400 Bad Request or 401 Unauthorized, because the same request will fail the same way. Limit the number of attempts.",
+      "Limit retries to temporary failures such as a lost connection, 408 Request Timeout, 429 Too Many Requests or 503 Service Unavailable. The same request may succeed unchanged after a wait. Respect Retry-After if supplied, check that repeating the request is safe and limit the number of attempts. For 400, correct the request. For 401, supply valid credentials.",
       "Wait between attempts with exponential backoff (for example 100 ms, 200 ms, 400 ms) plus random jitter, so thousands of clients do not retry at the same instant. Without backoff, retries during an outage multiply the load and make recovery slower: a retry storm.",
       "A request is idempotent if repeating it has the same effect as doing it once. GET, PUT and DELETE are meant to be; POST usually is not. For non-idempotent operations such as payments, the client sends a unique Idempotency-Key header; the server stores the key with the result and returns the stored result for any repeat, instead of charging again.",
       "Every remote call needs a timeout. A circuit breaker counts failures to a dependency. After too many it opens: calls fail immediately without waiting, and the caller can use a fallback (a cached value, 'try again later', a queue). After a pause it lets a trial request through (half-open), and closes again if it succeeds.",
@@ -48,7 +48,7 @@
     ],
     "points": [
       "Retry transient failures only, with a limit, backoff and jitter.",
-      "Make retried operations idempotent: idempotency keys for POST.",
+      "Retry only idempotent requests or use the same idempotency key from the first attempt with a server that supports it.",
       "Every network call needs a timeout shorter than the caller's own deadline.",
       "Circuit breakers fail fast and protect threads; fallbacks keep the feature useful."
     ]
@@ -65,8 +65,8 @@
       {
         "title": "Retry with backoff, jitter and an idempotency key",
         "language": "typescript",
-        "code": "async function charge(order: Order) {\n  const key = order.id;                       // same key for every attempt\n  for (let attempt = 0; attempt <= 3; attempt++) {\n    try {\n      const res = await fetch('https://pay.example/charges', {\n        method: 'POST',\n        headers: { 'Idempotency-Key': key, 'Content-Type': 'application/json' },\n        body: JSON.stringify({ amount: order.total, currency: 'EUR' }),\n        signal: AbortSignal.timeout(2000),    // never wait forever\n      });\n      if (res.ok) return res.json();\n      if (![429, 502, 503, 504].includes(res.status)) throw new PermanentError(res.status);\n    } catch (e) {\n      if (e instanceof PermanentError) throw e;   // do not retry 4xx\n    }\n    const backoff = 100 * 2 ** attempt;\n    await sleep(backoff / 2 + Math.random() * backoff);  // jitter\n  }\n  throw new Error('payment failed after retries');\n}",
-        "explanation": "The idempotency key is derived from the order, so every retry carries the same key. Only transient statuses are retried, each wait is longer and randomised, and every attempt has a timeout."
+        "code": "async function charge(order: Order) {\n  const key = order.id;                       // same key for every attempt\n  for (let attempt = 0; attempt <= 3; attempt++) {\n    try {\n      const res = await fetch('https://pay.example/charges', {\n        method: 'POST',\n        headers: { 'Idempotency-Key': key, 'Content-Type': 'application/json' },\n        body: JSON.stringify({ amount: order.total, currency: 'EUR' }),\n        signal: AbortSignal.timeout(2000),    // never wait forever\n      });\n      if (res.ok) return res.json();\n      if (![408, 429, 502, 503, 504].includes(res.status)) throw new PermanentError(res.status);\n    } catch (e) {\n      if (e instanceof PermanentError) throw e;   // outside the retry list\n    }\n    const backoff = 100 * 2 ** attempt;\n    await sleep(backoff / 2 + Math.random() * backoff);  // jitter\n  }\n  throw new Error('payment failed after retries');\n}",
+        "explanation": "The example assumes one charge per order, with a server that recognises its key. Every attempt reuses the same key and has a timeout. The example uses randomised backoff. Production clients should also respect Retry-After when supplied."
       },
       {
         "title": "Server: store the key with the result",
@@ -85,7 +85,7 @@
   "mistakes": [
     {
       "mistake": "Retrying every error, including 400 and 401.",
-      "fix": "Retry only transient failures; client errors will fail the same way every time."
+      "fix": "Check the specific code. Correct invalid input for 400 and supply valid credentials for 401. An idempotent request that receives 408 or 429 may succeed unchanged after waiting."
     },
     {
       "mistake": "Retrying immediately in a tight loop.",
@@ -133,7 +133,7 @@
   "interview": [
     {
       "question": "Which failures should a client retry?",
-      "answer": "Transient ones that may succeed later: timeouts, connection resets, 429, 502, 503 and 504. Not client errors such as 400, 401, 403 or 404, which will fail the same way. Always cap the number of attempts."
+      "answer": "Consider a limited retry after timeouts, connection resets, 408, 429, 502, 503 or 504. Wait as directed by Retry-After. Retry only idempotent requests or use a key the server recognises from the first attempt. For 400, 401, 403 or 404, investigate the request before repeating it."
     },
     {
       "question": "What is idempotency and how do you make a POST idempotent?",
@@ -155,7 +155,7 @@
   "quiz": [
     {
       "id": "rt-which",
-      "prompt": "Which response should a client retry?",
+      "prompt": "A client sends a GET request. Which response most clearly suggests a limited retry after a wait?",
       "options": [
         "400 Bad Request (invalid input)",
         "401 Unauthorized (expired token)",
@@ -165,7 +165,7 @@
       "correct": [
         2
       ],
-      "explanation": "503 is temporary; the others will fail the same way again."
+      "explanation": "503 means the service is unavailable, often temporarily. Repeating this GET after a wait may help. Investigate invalid input, missing credentials or a missing item first."
     },
     {
       "id": "rt-dup",
@@ -235,13 +235,13 @@
     ],
     "doneWhen": [
       "Every order is charged exactly once despite dropped responses.",
-      "The client gives up on 4xx errors without retrying.",
+      "The client stops on invalid input (400) and invalid credentials (401). It limits retries for temporary failures such as 408 and 429.",
       "With the slow server, the client fails fast once the breaker opens."
     ]
   },
   "summary": [
-    "Retry only transient failures, with a limit, backoff and jitter.",
-    "Idempotency keys make retried writes take effect once.",
+    "Retry only idempotent requests or use an idempotency key supported by the server. Retry temporary failures with a limit, backoff and jitter.",
+    "Use one key per operation from the first attempt. The server uses it to recognise repeat attempts and avoid duplicate writes.",
     "Timeouts on every call; circuit breakers fail fast when a dependency is unhealthy.",
     "Fallbacks and separate pools keep the rest of the system working."
   ],

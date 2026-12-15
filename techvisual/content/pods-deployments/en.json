@@ -7,8 +7,8 @@
   "title": "Pods, Deployments and ReplicaSets",
   "introduction": {
     "question": "What is a pod in Kubernetes?",
-    "meaning": "Kubernetes manages apps across computers. A pod is one or more packaged programs that Kubernetes runs together on the same computer.",
-    "purpose": "You can set the number of copies to keep running in a plan called a Deployment.",
+    "meaning": "Kubernetes manages apps across computers called nodes. A pod groups one or more containers (packaged programs) on one node. A namespace groups resources such as pods under one name.",
+    "purpose": "Set the number of copies in a plan called a Deployment. It manages a ReplicaSet, which keeps that many matching pods running.",
     "example": "A music app needs two copies. One pod disappears. Kubernetes spots the gap and starts a replacement.",
     "check": "A library wants four copies of its search app. Two remain. How many replacements does it need?",
     "answer": "Two. Two existing copies plus two replacements make four."
@@ -16,7 +16,10 @@
   "vocabulary": {
     "Pod": "One or more containers Kubernetes places together on a machine.",
     "Replica": "One copy of the application workload.",
-    "Deployment": "A description of the pod version and how many copies should run."
+    "Deployment": "A description of the pod version and how many copies should run.",
+    "Node": "A physical or virtual computer where Kubernetes can run pods.",
+    "ReplicaSet": "A Kubernetes resource that keeps the requested number of matching pods running.",
+    "Namespace": "A named group of resources. Two teams can each have a Deployment called web in separate namespaces."
   },
   "metaDescription": "Start Kubernetes here: what a pod is, why you almost never create one by hand, and how a Deployment and its ReplicaSet keep the right number running.",
   "objectives": [
@@ -39,7 +42,7 @@
   },
   "explanation": {
     "paragraphs": [
-      "A pod is the smallest thing Kubernetes runs: one or more containers that share a network address and storage, scheduled together onto one node. Pods are disposable. When a pod is deleted or its node fails, that pod is gone for good; a replacement is a new pod with a new name and a new IP address.",
+      "A pod is the smallest unit Kubernetes places on a node. Its containers share a network namespace, meaning the same IP address and port space. They can share files by mounting the same storage volume. This network namespace is separate from the Kubernetes namespace that groups resources. A replacement pod has a new identity and may have a different name and IP address.",
       "A ReplicaSet keeps a set number of identical pods running. It has a pod template, a replica count and a label selector. Its controller counts the pods that match the selector and creates or deletes pods until the count equals the replica count. This compare-and-act cycle is called reconciliation, and almost every Kubernetes controller works this way.",
       "A Deployment sits above ReplicaSets. You change the Deployment, never its ReplicaSet: for each version of the pod template it creates a ReplicaSet, and it moves replicas from the old one to the new one during an update (the next lesson, rolling updates). If you edit or scale the ReplicaSet by hand, the Deployment puts it back to match its own spec.",
       "All of this is declarative. kubectl apply stores your desired state in the API server; controllers watch it and act. You describe the result you want, not the steps to get there."
@@ -115,7 +118,7 @@
   "interview": [
     {
       "question": "What is a pod, and how is it different from a container?",
-      "answer": "A pod is the unit Kubernetes schedules: one or more containers that share a network namespace and volumes and always run together on one node. A container is one process image inside it."
+      "answer": "A container runs an app in isolation. Kubernetes schedules one or more containers together as a pod on one node. They share a network namespace (the same IP address and ports) and can share volumes."
     },
     {
       "question": "Why do we use Deployments instead of creating pods directly?",
@@ -131,7 +134,7 @@
     },
     {
       "question": "You delete a pod and it comes back with a different name. Why?",
-      "answer": "Its ReplicaSet saw one pod fewer than desired and created a new pod from the template. Pods are never restarted after deletion; they are replaced, with a new name and IP."
+      "answer": "Its ReplicaSet saw one pod fewer than desired and created a new pod from the template. The replacement is a new pod. Its name and IP address can change."
     }
   ],
   "quiz": [

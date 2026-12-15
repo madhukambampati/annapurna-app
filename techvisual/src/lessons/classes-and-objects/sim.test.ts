@@ -61,6 +61,23 @@ describe('encapsulation', () => {
     expect(invariantHolds(ok)).toBe(true);
   });
 
+  it.each(['withdrawNegative', 'withdrawZero'] as const)('rejects %s even when funds are available', (action) => {
+    const guarded = act(createAccount(true), action);
+    expect(guarded.balance).toBe(STARTING_BALANCE);
+    expect(guarded.events[0]).toMatchObject({ outcome: 'rejected', reason: 'notPositive' });
+    const unchecked = act(createAccount(false), action);
+    expect(unchecked.balance).toBe(STARTING_BALANCE + (action === 'withdrawNegative' ? 100 : 0));
+    expect(unchecked.events[0]?.outcome).toBe('applied');
+  });
+
+  it('allows a positive withdrawal up to the full balance', () => {
+    const funded = act(act(createAccount(true), 'deposit'), 'deposit');
+    expect(funded.balance).toBe(500);
+    const empty = act(funded, 'withdraw');
+    expect(empty.balance).toBe(0);
+    expect(empty.events.at(-1)?.outcome).toBe('applied');
+  });
+
   it('turning encapsulation on stops further damage but does not repair the balance', () => {
     let s = act(createAccount(false), 'setDirectly');
     s = setEncapsulated(s, true);

@@ -7,7 +7,7 @@
   "title": "Git commits and history",
   "introduction": {
     "question": "What is a Git commit?",
-    "meaning": "Git is a tool that tracks changes to files. A commit records a version of the project with the changes you selected.",
+    "meaning": "Git tracks versions of files. A commit saves a snapshot, a record of the whole project at one point. The staging area holds the file versions for the next snapshot.",
     "purpose": "You can compare two commits to see when a mistake appeared.",
     "example": "A café saves a menu twice. Tea costs £2 in the first commit and £3 in the second.",
     "check": "A poster says Friday in one commit and Saturday in the next. Which has the original date?",
@@ -15,7 +15,10 @@
   },
   "vocabulary": {
     "Repository": "The project files and their saved history.",
-    "Staging area": "The changes you have selected for the next saved snapshot.",
+    "app.py": "A file containing a Python program. The .py ending tells you it is Python code.",
+    "README.md": "A text file that explains the project.",
+    "Staging area": "A draft of the next snapshot. It starts with the versions in your last commit. Staging an edit updates the draft.",
+    "git add": "A command that puts a file’s current version in the staging area. For example, git add app.py stages your latest edits to app.py.",
     "Commit ID": "A label Git calculates from a snapshot, its history and other details."
   },
   "metaDescription": "Start Git here: the working directory, the staging area and commits, how each commit points to its parent, and why rewriting shared history hurts.",
@@ -33,20 +36,20 @@
   },
   "analogy": {
     "paragraphs": [
-      "Imagine keeping a project album. You work on drawings at your desk. When some are ready, you put them in a tray. When the tray holds exactly what you want to keep, you photograph it, glue the photo onto the next numbered page and write a note under it saying what changed.",
+      "Imagine keeping a project album. A tray holds copies of both drawings on the last page. You edit two drawings at your desk. When one is ready, replace just its copy in the tray. Photograph the entire tray for the next page. The photo shows one new drawing and one old one.",
       "Pages are never edited: to fix a mistake you add a new page. Each page says which page came before it, so you can always flip back through the whole story."
     ]
   },
   "explanation": {
     "paragraphs": [
-      "A Git repository has three areas. The working directory is the files you edit. The staging area (also called the index) holds the exact changes that will go into the next commit; git add copies a file's current state there. The repository, stored in the hidden .git directory, holds every commit. git status shows which files are modified, which are staged, and which Git is not tracking yet.",
-      "git commit -m \"message\" turns whatever is staged into a commit: a snapshot of all tracked files, the author, a timestamp, the message, and the id of its parent commit. Changes you did not stage stay in your working directory and are not part of the commit. That is how you split unrelated work into separate, focused commits.",
-      "Each commit is identified by a hash of its contents, including its parent's id, shown as a short id such as 28e5239. A branch such as main is just a name pointing at one commit, and HEAD points at the branch you are on. git log starts at HEAD and follows parent links back to the first commit, so history is a chain where each link vouches for everything before it.",
+      "The working directory is where you edit files. The staging area (also called the index) holds the file versions for the next snapshot. After a normal commit it matches that commit. Running git add on a file copies its current version into the staging area. The repository keeps the history, usually in a hidden .git directory. Run git status to see staged edits, unstaged edits and untracked files.",
+      "git commit -m \"message\" saves a snapshot built from the staging area. Unstaged edits stay in your working directory. If you change two tracked files but stage only one, the snapshot still includes both files. It keeps the previous version of the other file. Git also records your message, author, timestamps and parent commit IDs.",
+      "Git calculates a commit ID from the snapshot, metadata and parent IDs. You can use a short ID such as 28e5239. A branch such as main points at one commit. HEAD usually points at your current branch. Starting at HEAD, git log follows links to earlier commits. A first commit has no parent and a merge has two or more.",
       "A commit ID depends on its contents and parent IDs. Editing a message with git commit --amend creates a replacement commit with a different ID. Replaying later commits on a new parent with git rebase changes their IDs too. The command git reset followed by a commit ID moves the current branch to that commit without creating any commits. Changing shared history can make a normal push fail or a forced push discard someone else’s work. Use git revert to record an undo on a shared branch."
     ]
   },
   "experiment": {
-    "intro": "You have edited app.py and README.md. Choose which changes to stage and whether to commit, and see what ends up in the commit and what is left behind."
+    "intro": "Your last commit includes app.py and README.md. Choose which files to edit, which versions to stage with git add and whether to commit. Compare the edits that reach the new snapshot with those left on your desk."
   },
   "breakIt": {
     "intro": "Your branch has four commits. Edit the message of one of them and watch which commit ids change, then decide whether the commits had already been pushed."
@@ -57,7 +60,7 @@
       {
         "title": "From an edit to a commit",
         "language": "bash",
-        "code": "git status                  # app.py and README.md modified\ngit diff                    # what changed but is not staged\ngit add app.py              # stage one file (git add -p stages parts of it)\ngit diff --staged           # exactly what the next commit will contain\ngit commit -m \"Fix login bug when the password has spaces\"\ngit status                  # README.md is still modified, not committed",
+        "code": "git status                  # app.py and README.md modified\ngit diff                    # what changed but is not staged\ngit add app.py              # stage one file (git add -p stages parts of it)\ngit diff --staged           # staged changes since the last commit\ngit commit -m \"Fix login bug when the password has spaces\"\ngit status                  # the README.md edit is still unstaged",
         "explanation": "Stage only what belongs together, check it with git diff --staged, then commit with a message that says why the change was made."
       },
       {
@@ -71,7 +74,7 @@
   "mistakes": [
     {
       "mistake": "Running git commit and assuming every edit was saved.",
-      "fix": "Only staged changes are committed. Check git status before and after, or use git add -A deliberately."
+      "fix": "git commit saves the snapshot in the staging area. Use git status to check for edits you have yet to stage."
     },
     {
       "mistake": "Writing messages like \"fix\" or \"changes\".",
@@ -89,7 +92,7 @@
   "troubleshooting": [
     {
       "symptom": "nothing added to commit but untracked files present, or no changes added to commit.",
-      "cause": "Nothing was staged; git commit only takes staged changes.",
+      "cause": "The staging area matches the last commit. There are no staged edits to record.",
       "check": "Run git status to see modified and untracked files.",
       "fix": "Stage what you want with git add <file>, then commit."
     },
@@ -108,18 +111,18 @@
   ],
   "workplace": {
     "paragraphs": [
-      "Every software team uses Git. Developers commit small, focused changes with clear messages and open pull requests for review; CI pipelines run on every commit; and when production breaks, git log and git blame lead to the change that caused it.",
+      "Developers often commit small, focused changes and open pull requests for review. A team can configure continuous integration (CI) to run tests on each push. When production breaks, git log and git blame can help trace the change.",
       "QA engineers and SDETs keep test code in Git like any other code, review test changes in pull requests, and use history to answer questions such as \"which commit made this test start failing?\", often with git bisect."
     ]
   },
   "interview": [
     {
       "question": "What are the working directory, the staging area and the repository?",
-      "answer": "The working directory is the files you edit; the staging area holds the changes chosen for the next commit; the repository (.git) stores all commits. git add moves changes to the staging area and git commit records them in the repository."
+      "answer": "The working directory contains your editable files. The staging area contains the versions selected for the next snapshot. git add updates those versions. git commit saves the snapshot in the repository alongside earlier commits."
     },
     {
       "question": "What does a commit contain?",
-      "answer": "A snapshot of the tracked files, the author and committer, timestamps, a message and the id of its parent commit (or two parents for a merge). Its id is a hash of all of that."
+      "answer": "A commit references a snapshot of tracked files and records the author, committer, timestamps, message and any parent IDs. A first commit has no parent. A merge has at least two. The commit ID is a hash of this record."
     },
     {
       "question": "What is HEAD?",
@@ -137,17 +140,17 @@
   "quiz": [
     {
       "id": "git-stage",
-      "prompt": "You edit app.py and README.md, run git add app.py, then git commit. What does the commit contain?",
+      "prompt": "Your last commit includes app.py and README.md. You edit both, run git add app.py and then git commit. Which file versions are in the new snapshot?",
       "options": [
-        "Both files",
-        "Only app.py",
-        "Only README.md",
-        "Nothing"
+        "Both files, with the edited app.py and the previous version of README.md",
+        "Both files, with the previous version of app.py and the edited README.md",
+        "Just the edited app.py, with README.md missing from the snapshot",
+        "Both files, with the latest edits to app.py and README.md"
       ],
       "correct": [
-        1
+        0
       ],
-      "explanation": "Only staged changes are committed; README.md stays modified in the working directory."
+      "explanation": "Git builds the snapshot from the staging area. git add app.py replaces the staged copy of app.py. The snapshot still contains the previous version of README.md. Its unstaged edit stays in your working directory."
     },
     {
       "id": "git-parent",
@@ -193,7 +196,7 @@
     },
     {
       "id": "git-staged-diff",
-      "prompt": "Which command shows exactly what your next commit will contain?",
+      "prompt": "Which command compares your staged snapshot with the last commit to show the edits you are about to save?",
       "options": [
         "git log --stat --oneline",
         "git diff",
@@ -203,14 +206,14 @@
       "correct": [
         2
       ],
-      "explanation": "git diff shows unstaged changes; git diff --staged shows what is staged for the next commit."
+      "explanation": "git diff --staged compares the staging area with the last commit. Plain git diff shows unstaged edits."
     }
   ],
   "assignment": {
     "task": "Create a small repository and practise the full cycle from edit to history.",
     "steps": [
       "Run git init in a new folder, create app.py and README.md, and make a first commit.",
-      "Edit both files, stage only app.py and commit it; confirm with git status that README.md is still modified.",
+      "Edit both files, run git add app.py and commit. Use git show HEAD:README.md to see the previous version in the new snapshot. Run git diff to find the unstaged README.md edit.",
       "Commit README.md separately with a clear message, then run git log --oneline.",
       "Amend the last commit's message and compare the ids in git log before and after.",
       "Make a commit that introduces a bug, then undo it with git revert and read the log."
@@ -221,9 +224,9 @@
     ]
   },
   "summary": [
-    "Changes go from the working directory, through the staging area, into a commit.",
-    "Only staged changes are committed.",
-    "Each commit points to its parent, and its id covers that parent, so history is a tamper-evident chain.",
+    "A commit saves a snapshot built from the staging area.",
+    "Staging updates the selected file versions. An unstaged edit stays in your working directory while the snapshot keeps the previously staged version.",
+    "Commit IDs depend on parent IDs. Following those links leads back to the first commit.",
     "Rewrite only commits nobody else has; undo shared commits with git revert."
   ],
   "simplifications": [
@@ -269,8 +272,8 @@
     "note.clean": "no changes",
     "note.modified": "app.py, README.md edited",
     "note.readmeLeft": "README.md still edited",
-    "note.empty": "nothing staged",
-    "note.staged": "app.py",
+    "note.empty": "no staged edits",
+    "note.staged": "app.py updated",
     "note.headC2": "HEAD → main → a790c1a",
     "note.headC3": "HEAD → main → 28e5239",
     "note.headNew": "HEAD → main → 7e9ee7e",
@@ -285,16 +288,16 @@
     "packet.log": "git log",
     "packet.amend": "--amend",
     "step.history": "The repository already has two commits. Commit 2 (a790c1a) records its parent, commit 1. The branch main points at commit 2, and HEAD points at main.",
-    "step.edit": "You edit app.py and README.md. The changes exist only in your working directory; git status lists both files as modified.",
-    "step.add": "git add app.py copies app.py's current state to the staging area. README.md stays modified but unstaged, so it will not be in the next commit.",
-    "step.commit": "git commit turns what is staged into commit 3 (28e5239), with your message and commit 2 as its parent. main and HEAD move forward to it, and the staging area is empty again.",
+    "step.edit": "Edit app.py and README.md. Both are in the previous commit. Only your working copies have changed, so git status lists both files as modified.",
+    "step.add": "git add app.py updates app.py in the staging area. The previous version of README.md stays there. Its latest edit remains unstaged.",
+    "step.commit": "git commit saves both files in commit 3 (28e5239). It includes the updated app.py and the previous version of README.md. The staging area now matches commit 3, so there are no staged edits.",
     "step.parent": "Each commit stores its parent's id, and its own id is a hash that covers that parent. Commit 3 therefore vouches for commit 2, and commit 2 for commit 1.",
     "step.log": "git log starts at HEAD and follows parent links back: 28e5239, a790c1a, 6d42f28. That is the project's history.",
     "step.amend": "git commit --amend does not edit commit 3. It makes a new commit, 7e9ee7e, and moves main to it. Anyone who already has 28e5239 now has a different history from yours.",
     "why.history": "History is a chain: each commit knows the one before it.",
-    "why.edit": "Editing a file never changes the repository until you commit.",
-    "why.add": "Staging lets you choose exactly what goes into each commit.",
-    "why.commit": "A commit is a permanent snapshot with a message explaining the change.",
+    "why.edit": "Editing a working copy leaves the staged snapshot unchanged.",
+    "why.add": "Staging lets you choose which edits to include in the next snapshot.",
+    "why.commit": "The snapshot records all tracked file versions, even the unchanged ones.",
     "why.parent": "Change anything in an old commit and every later id changes, so tampering is easy to spot.",
     "why.log": "Following parents is how Git, and you, read history.",
     "why.amend": "Rewrite only commits nobody else has; for shared ones, add a new commit instead.",
@@ -306,14 +309,14 @@
     "exp.add.all": "git add . (everything)",
     "exp.commit": "Then git commit",
     "exp.none": "none",
-    "exp.m.committed": "In the new commit",
+    "exp.m.committed": "Edits in the new commit",
     "exp.m.waiting": "Staged, waiting for a commit",
     "exp.m.notStaged": "Modified but not staged",
     "exp.status.noEdits": "Nothing was edited, so there is nothing to stage or commit.",
     "exp.status.nothing": "\"no changes added to commit\": nothing was staged, so git commit made no commit.",
     "exp.status.staged": "The staged changes are ready; they become part of history only when you commit.",
     "exp.status.unstaged": "Your edits exist only in the working directory. Git is not saving them yet.",
-    "exp.status.partial": "Committed, but some edits were left out because they were not staged. That is fine if intended, a surprise if not.",
+    "exp.status.partial": "The new snapshot includes both files. It saves the edited app.py and the previous version of README.md. The README.md edit is still unstaged.",
     "exp.status.all": "Every edit is now in a commit, and git status reports a clean working tree.",
     "break.edit": "Edit the message of",
     "break.edit.none": "no commit",
@@ -338,23 +341,23 @@
     "b.node.tray": "Ready tray",
     "b.node.album": "Album",
     "b.n1": "your work",
-    "b.n2": "empty",
+    "b.n2": "matches album",
     "b.n3": "pages 1 and 2",
     "b.n4": "two drawings changed",
-    "b.n5": "one drawing",
+    "b.n5": "one update",
     "b.n6": "page 3 added",
     "b.n7": "3 → 2 → 1",
     "b.n8": "page 4 fixes page 3",
     "b.s1": "changed",
     "b.p1": "this one is ready",
     "b.p2": "photo + note",
-    "b.step.0": "You change two drawings at your desk. Nothing is saved in the album yet; the changes are only on your desk.",
-    "b.step.1": "One drawing is finished, so you put it in the ready tray. The other stays on your desk because it is not done.",
-    "b.step.2": "You photograph exactly what is in the tray, glue the photo onto page 3 and write a note: what changed and why. The tray is empty again.",
+    "b.step.0": "The tray starts with copies of both drawings on page 2. Edit two drawings at your desk. The tray and album still show the old versions.",
+    "b.step.1": "Replace one copy in the tray with its finished drawing. Keep the previous version of the other drawing in the tray.",
+    "b.step.2": "Photograph both drawings in the tray for page 3 and add a note about your edit. Now the tray matches page 3.",
     "b.step.3": "Each page says which page came before it. Flip from page 3 back to 2 and 1 and you can read the whole story.",
     "b.step.4": "Found a mistake on page 3? You do not tear it out or paint over it, especially if others have copies. You add page 4 that fixes it.",
     "b.why.0": "In Git, your desk is the working directory.",
-    "b.why.1": "The tray is the staging area; git add puts things in it.",
+    "b.why.1": "The tray is the staging area. The git add command updates a file there.",
     "b.why.2": "A page is a commit; the note is the commit message.",
     "b.why.3": "git log flips back through the pages.",
     "b.why.4": "git revert adds a fixing page instead of changing history."

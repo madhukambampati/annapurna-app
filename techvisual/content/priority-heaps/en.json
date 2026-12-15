@@ -30,7 +30,7 @@
   "problem": {
     "paragraphs": [
       "The print shop keeps a pile of orders with deadlines. Every time the printer becomes free, someone reads the whole pile to find the earliest deadline. Urgent jobs arrive while other orders are printing.",
-      "Can the shop keep its next job ready without sorting the whole pile after every arrival?"
+      "Can the shop identify the next job without sorting the whole pile after every arrival?"
     ]
   },
   "analogy": {

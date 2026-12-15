@@ -5,7 +5,7 @@
     "lastReviewed": "2026-12-04"
   },
   "title": "Hashing మరియు hash tables",
-  "metaDescription": "Hash table ఒక్క అడుగులో value ని ఎలా కనుగొంటుందో చూడండి: hash function key ని bucket నంబర్‌గా మారుస్తుంది, collisions ఒకే bucket ని పంచుకుంటాయి, load factor table పెరగాలో చెబుతుంది.",
+  "metaDescription": "Hash table లో value ని ఎలా కనుగొంటారో, collisions వల్ల వెతికే విధానం ఎలా మారుతుందో, table ఎప్పుడు పెరుగుతుందో చూడండి.",
   "analogy": {
     "paragraphs": [
       "ఒక apartment building లో ప్రతి flat కి ఒక mailbox ఉంటుంది. Postman, Asha కోసం building మొత్తం వెతకడు: ఉత్తరంపై ఉన్న flat నంబర్ ఏ box లో వేయాలో ఖచ్చితంగా చెబుతుంది, Asha కూడా తీసుకోవడానికి నేరుగా అదే box కి వెళ్తుంది.",
@@ -15,9 +15,9 @@
   },
   "explanation": {
     "paragraphs": [
-      "Hash table (Java లో HashMap, Python లో dict, JavaScript లో Map లేదా object) key, value జంటలను buckets ఉన్న ఒక array లో ఉంచుతుంది. ఒక key ని put లేదా get చేయడానికి, key పై hash function నడిపి ఒక నంబర్ పొందుతుంది, ఆపై buckets సంఖ్యతో భాగించగా వచ్చే శేషంతో ఒక bucket ని ఎంచుకుంటుంది. అది ఆ bucket లో మాత్రమే చూస్తుంది, కాబట్టి తన దగ్గర ఉన్న ప్రతి key తో పోల్చదు.",
+      "Hash table లో key, value జంటలుగా ఉంటాయి. ఉదాహరణలు Java లో HashMap, Python లో dict. Hash function key ని ఒక సంఖ్యగా మారుస్తుంది. ఆ సంఖ్యతో table ఎక్కడ వెతకడం మొదలుపెట్టాలో నిర్ణయిస్తుంది. మన ఉదాహరణలో ఆ సంఖ్యని buckets సంఖ్యతో భాగిస్తే మిగిలే శేషం మొదటి bucket సంఖ్య.",
       "Hash function deterministic గా ఉండాలి: ఒకే key కి ఎప్పుడూ ఒకే hash రావాలి. మంచి function వేర్వేరు keys ని buckets అంతటా సమానంగా పంచుతుంది. అక్షరాల విలువలు కలపడం చేతితో లెక్కించడం సులువు కానీ బలహీనం: \"Mira\", \"Rima\" వంటి anagrams ఎప్పుడూ collide అవుతాయి, చిన్న పేర్లు చిన్న నంబర్లలో గుమిగూడతాయి. నిజమైన string hashes ప్రతి అక్షరాన్ని గుణకారంతో కలుపుతాయి, కాబట్టి key లో చిన్న మార్పు చాలా వేరే ఫలితాన్ని ఇస్తుంది.",
-      "ఒకే bucket లో పడే రెండు keys ని collision అంటారు. Collisions సహజం, ఎందుకంటే buckets కంటే సాధ్యమయ్యే keys చాలా ఎక్కువ. Separate chaining లో ప్రతి bucket ఒక చిన్న list ని ఉంచుకుంటుంది, table ఆ list లోని keys ని పోలుస్తుంది. Open addressing లో table ఖాళీ bucket దొరికే వరకు ఒక నిర్ణీత క్రమంలో ఇతర buckets ని probe చేస్తుంది.",
+      "రెండు వేర్వేరు keys కి ఒకే ప్రారంభ bucket వస్తే collision అంటారు. Separate chaining లో ఆ bucket లోని keys ని పరిశీలిస్తారు. Open addressing లో ఇతర slots ని కూడా వెతకవచ్చు. దీన్ని probing అంటారు. Linear probing లో పక్క slots ని వరుసగా చూస్తారు.",
       "Load factor అంటే keys సంఖ్యను buckets సంఖ్యతో భాగించగా వచ్చేది. అది పెరిగే కొద్దీ chains పొడవవుతాయి, lookups నెమ్మదిస్తాయి. Load factor 0.75 దాటినప్పుడు Java HashMap తన buckets ని రెట్టింపు చేసి, ప్రతి key ని దాని కొత్త bucket కి మారుస్తుంది (rehashing). ఒక resize ఖరీదైనది, కానీ అరుదుగా జరుగుతుంది, కాబట్టి ఒక put యొక్క సగటు ఖర్చు స్థిరంగా ఉంటుంది.",
       "మంచి hash function, resizing ఉంటే put, get, remove సగటున O(1) సమయం తీసుకుంటాయి. అన్ని keys collide అయ్యే చెత్త సందర్భంలో, lookup ఒక list లో వెతకడం అవుతుంది, O(n). Store అయి ఉన్నప్పుడు keys మారకూడదు, ఎందుకంటే bucket పాత hash తో ఎంచుకోబడింది. ప్రతి నంబర్ ని మీరు తనిఖీ చేయగలిగేలా diagram separate chaining ని, ఉద్దేశపూర్వకంగా సరళమైన hash ని వాడుతుంది."
     ]
@@ -31,7 +31,7 @@
   "interview": [
     {
       "question": "Hash map సగటున O(1) సమయంలో value ని ఎలా కనుగొంటుంది?",
-      "answer": "అది key ని hash చేసి ఒక నంబర్ పొంది, buckets సంఖ్యతో శేషం తీసుకుంటుంది, అది array లో ఒక bucket ని సూచిస్తుంది. Index తో array access స్థిర సమయం, మంచి hash function ఉండి load factor ఒక పరిమితి కంటే తక్కువగా ఉంటే, ప్రతి bucket లో కొన్ని entries మాత్రమే ఉంటాయి, కాబట్టి కొన్ని key పోలికలు చాలు. O(1) ఒక సగటు: చాలా keys collide అయితే, lookup O(n) వైపు దిగజారుతుంది."
+      "answer": "Hash వెతకడం ఎక్కడ మొదలుపెట్టాలో చెబుతుంది. Keys సమానంగా విస్తరించి table లో ఖాళీ ఉంటే సాధారణంగా కొన్ని keys లేదా slots చూస్తే సరిపోతుంది. Hash, పోలికల ఖర్చు స్థిరంగా ఉంటే సగటున O(1). చాలా collisions ఉంటే O(n) పట్టవచ్చు."
     },
     {
       "question": "Hash collision అంటే ఏమిటి, hash tables దాన్ని ఎలా నిర్వహిస్తాయి?",

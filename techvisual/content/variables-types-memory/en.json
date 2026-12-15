@@ -15,7 +15,7 @@
   },
   "vocabulary": {
     "Python": "A language for giving a computer instructions.",
-    "Assignment": "Giving a name a value. In tickets = 2, the name tickets refers to the number 2.",
+    "Assignment": "Making a name refer to a value. In Python, the = sign in tickets = 2 makes tickets refer to the number 2.",
     "Type": "The kind of value, such as a number or text, that determines which operations work."
   },
   "metaDescription": "Start programming here: what a variable really is, why a value has a type, why a number can overflow, and why two names can change the same list.",
@@ -34,13 +34,13 @@
   "analogy": {
     "paragraphs": [
       "Picture a warehouse of storage boxes. A value lives in a box. A variable is a name label stuck on a box, so you can find it again. You can stick a second label on the same box, or move a label to a different box.",
-      "Boxes also have shapes. A box made for small whole numbers cannot hold a number that is too big, and a box for text does not accept arithmetic. That shape is the value's type."
+      "The shape of a box stands for the type of value inside. A number and a piece of text have different shapes. In Python, the same name label can move from one shape to another."
     ]
   },
   "explanation": {
     "paragraphs": [
       "A variable is a name your program uses to refer to a value. In Python, age = 42 creates (or finds) an integer object 42 in memory and binds the name age to it. In Java or C, int age = 42 reserves a fixed-size slot named age and writes 42 into it. Either way, reading age later gives you the value.",
-      "A type tells a program what it can do with a value. For example, 1 is a number and \"1\" is text. Java checks many type rules before a program runs. Python and JavaScript check types as the code runs, but their rules differ. In Python, \"1\" + 1 raises a TypeError because text and a number cannot be added this way. In JavaScript, the number becomes text and the result is \"11\".",
+      "A type tells a program what it can do with a value. In Python, the type belongs to the value. After age = 42, you can write age = \"unknown\" to make the same name refer to text. The number 42 is still a number. Java checks many type rules before a program runs. Python and JavaScript check types as the code runs, but their rules differ. In Python, \"1\" + 1 raises a TypeError because text and a number cannot be added this way. In JavaScript, the number becomes text and the result is \"11\".",
       "Some whole numbers have a fixed range. A signed 8-bit number can hold −128 to 127. In Java, adding 1 to a byte holding 127 produces the wider number 128. Storing it back as a byte with an explicit cast or with += gives −128. This is called wrapping. Other languages may handle overflow differently. Python integers grow to fit, within available memory.",
       "In Python, b = a makes both names refer to the same object. If a is a list, adding an item with b.append(3) changes the list that both names refer to. If a is a number, b += 1 gives b a new value and leaves a unchanged. For a separate list, a.copy() copies the outer list. Objects inside it can still be shared."
     ]
@@ -223,8 +223,8 @@
   },
   "summary": [
     "A variable is a name that refers to a value in memory.",
-    "A type decides what a value means and what you can do with it.",
-    "The fixed-size values in this exercise wrap when stored. Python integers can grow as needed.",
+    "In Python, the type belongs to the value. A name can refer to a new value of a different type.",
+    "The fixed-size values in this exercise wrap at their limits. Python integers can grow as large as memory allows.",
     "b = a shares an object; copy mutable data when two names must be independent."
   ],
   "simplifications": [
@@ -306,7 +306,7 @@
     "step.list": "a = [1, 2] creates a list object. Lists are mutable: their contents can change in place.",
     "step.alias": "b = a puts a second name on the same list. Nothing is copied, exactly as with count = age.",
     "step.mutate": "b.append(3) changes the list itself. Because a refers to the same list, a now shows [1, 2, 3] too. This is the bug that 'nobody touched'.",
-    "step.copy": "c = list(a) builds a new list with the same items. Changes to c no longer affect a, and the other way round.",
+    "step.copy": "c = list(a) creates a separate list. Appending to c leaves a alone. Both lists still refer to the original items.",
     "why.assign": "A name is how your code finds a value again; the value itself lives in memory.",
     "why.share": "Assignment binds a name; it never duplicates the value.",
     "why.rebind": "The value of 42 cannot change. Python can reuse an existing object for 43.",
@@ -361,13 +361,13 @@
     "b.p2": "points to",
     "b.p3": "add milk",
     "b.step.0": "You put the number 42 in a box and stick a label on it saying age. Whenever your program says age, it looks in that box.",
-    "b.step.1": "The box has a shape: this one is made for whole numbers. That shape is the value's type. A small box cannot hold a huge number, and text does not fit a number box.",
+    "b.step.1": "The shape of the box represents the value’s type. In Python, you can move the same name label from a whole number to a piece of text.",
     "b.step.2": "Switch to a new example. This time the name label says basket and the box holds a shopping list. Items can be added to or removed from the list.",
     "b.step.3": "You stick a second label on the same box. Nothing was copied: two labels, one box.",
     "b.step.4": "Someone adds milk using the second label. Anyone reading the first label sees milk too, because there is only one list.",
     "b.step.5": "To keep them apart, photocopy the list into its own box and move the second label there. Now each label has its own list.",
     "b.why.0": "The label is the variable's name; the box is memory.",
-    "b.why.1": "Types stop you from putting the wrong thing in a box, and limit how big a number can be.",
+    "b.why.1": "The type tells you which operations make sense. Some languages have fixed-size number types. Python integers can grow as large as memory allows.",
     "b.why.2": "Values that can change in place are called mutable.",
     "b.why.3": "In code this is b = a: a second name, not a second list.",
     "b.why.4": "This is the most common 'it changed by itself' bug for beginners.",

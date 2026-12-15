@@ -35,7 +35,7 @@
   },
   "explanation": {
     "paragraphs": [
-      "The flow: create a branch, commit, push it, and open a pull request (PR) asking to merge it into main. The PR shows the diff, a description and a conversation. CI runs automatically on every push to the PR: build, lint, tests, security scans. Reviewers comment on specific lines, ask questions, request changes or approve. You push more commits to the same branch to address feedback, and CI and review run again.",
+      "Create a branch, commit, push it and open a pull request (PR) asking to merge it into main. The PR shows your changes, a description and a conversation. Reviewers can ask questions, request changes or approve. Push more commits to the same branch to address feedback. The PR updates automatically. Continuous integration (CI) runs checks such as builds and tests on these pushes only if the repository is configured to trigger them.",
       "Branch protection rules on main turn the process from a habit into a guarantee: require a pull request (no direct pushes), require status checks to pass, require one or more approvals, often from code owners for the files changed, and require the branch to be up to date with main or use a merge queue so the tested code is exactly what lands. Each rule stops a different kind of problem; CI catches what tests can see, review catches what only a person notices, such as a design problem or a hard-coded credential.",
       "Size matters more than any rule. Small pull requests, a few hundred lines or less with one purpose, are reviewed in hours instead of days and reviewers find more problems per line. Split big work into a series of small PRs, put refactors and behaviour changes in separate PRs, and use feature flags to merge unfinished work safely. A good description says what changed, why, how it was tested, and what to look at carefully, with screenshots for UI changes.",
       "When the PR is approved and green, it is merged. A merge commit keeps every commit and a two-parent merge; squash and merge turns the PR into one commit on main, giving a clean, revertable history; rebase and merge replays the commits without a merge commit. Delete the branch afterwards. As a reviewer, be specific and kind, separate must-fix issues from suggestions, and review promptly: waiting for review is often the slowest part of delivery."
@@ -54,7 +54,7 @@
         "title": "From branch to pull request",
         "language": "bash",
         "code": "git switch -c fix/login-timeout\n# ... commit small, focused changes ...\ngit push -u origin fix/login-timeout\n\ngh pr create --base main --title \"Fix login timeout on slow networks\" \\\n  --body-file .github/pull_request_template.md\ngh pr checks          # CI status\ngh pr view --comments # review feedback\n# address feedback, then push again: the PR updates itself\ngit push",
-        "explanation": "The GitHub CLI (gh) is optional; the same steps work in the web interface. Every push updates the PR and reruns CI."
+        "explanation": "You can use the GitHub command line (gh) or the website. Pushing to the same branch updates the PR. CI runs again only if configured for that update."
       },
       {
         "title": "A pull request template",
@@ -97,7 +97,7 @@
     ]
   },
   "interview": [
-    { "question": "What happens in a pull request workflow?", "answer": "You push a branch and open a PR to merge it into main. CI runs checks, reviewers comment and approve, you push fixes, and once checks pass and approvals are in, the PR is merged and the branch deleted." },
+    { "question": "What happens in a pull request workflow?", "answer": "You push a branch and open a PR to merge it into main. Reviewers can ask for fixes. If configured, CI checks your updates. Once the required approvals and checks are in, you can merge the PR and delete the branch." },
     { "question": "Why are small pull requests better?", "answer": "They are reviewed faster and more thoroughly, conflict less, are easier to revert, and let fewer defects through because reviewers can actually follow the change." },
     { "question": "What branch protection rules would you set on main?", "answer": "Require a pull request, require passing status checks, require at least one approval (code owners for sensitive areas), require up-to-date branches or a merge queue, and block force pushes." },
     { "question": "What is the difference between squash and merge and a merge commit?", "answer": "Squash turns all the PR's commits into one commit on main. A merge commit keeps every commit and adds a commit with two parents joining the branch." },
@@ -123,7 +123,7 @@
       "prompt": "What does \"require a pull request before merging\" prevent?",
       "options": ["Large commits", "Direct pushes to main", "Creating branches that have not passed the repository's CI checks", "Running CI"],
       "correct": [1],
-      "explanation": "All changes must go through a PR, so checks and review always apply."
+      "explanation": "Requiring a PR routes changes through a review page. Required approvals and status checks are separate rules."
     },
     {
       "id": "pr-squash",
@@ -137,7 +137,7 @@
       "prompt": "A reviewer asks for changes. How do you update the pull request?",
       "options": ["Push to a new branch and open a separate pull request", "Push to the same branch", "Email the diff", "Merge first, fix later"],
       "correct": [1],
-      "explanation": "The PR tracks the branch, so new commits appear in it and CI reruns."
+      "explanation": "The PR tracks the branch, so the new commits appear in it. CI reruns only if a workflow is configured for this update."
     }
   ],
   "assignment": {
@@ -155,7 +155,7 @@
     ]
   },
   "summary": [
-    "A pull request is the checkpoint between a branch and main: CI checks plus human review.",
+    "A pull request lets people review changes before merging. Teams can configure CI to test new commits on the branch.",
     "Small, single-purpose PRs are reviewed faster and let fewer defects through.",
     "Branch protection makes the process mandatory; CI and review catch different problems.",
     "Squash, merge commit or rebase decides how the PR appears in main's history."
@@ -203,14 +203,14 @@
     "packet.squash": "squash and merge",
     "step.branch": "You create fix/login-timeout, commit a small, focused change and push the branch. main is protected, so you cannot push to it directly.",
     "step.open": "You open a pull request to merge the branch into main, with a description of what changed, why, and how you tested it.",
-    "step.ci": "CI starts automatically: build, lint and tests. One test fails, so the required check is red and the merge button stays disabled.",
+    "step.ci": "This repository is configured to build, check code style and run tests on PR updates. One test fails, so a required check is red and the merge button stays disabled.",
     "step.review": "A code owner reads the diff and leaves two comments: one must-fix, one suggestion. The PR shows \"changes requested\".",
-    "step.fix": "You push two more commits to the same branch. The PR updates itself, CI runs again and passes.",
+    "step.fix": "You push two more commits to the same branch. The PR updates and triggers the configured checks. This time they pass.",
     "step.approve": "The reviewer checks the new commits and approves. Checks are green and the required approval is in.",
     "step.merge": "You squash and merge: main gets one clean commit for the whole change, and the branch is deleted.",
     "why.branch": "Branch protection makes the PR the only way in.",
     "why.open": "A good description makes review faster and better.",
-    "why.ci": "Machines check what tests can check, on every push.",
+    "why.ci": "The repository’s workflow settings decide which updates trigger tests.",
     "why.review": "People catch what tests cannot: design, clarity, security.",
     "why.fix": "The PR follows the branch, so feedback is just more commits.",
     "why.approve": "Both required gates are now satisfied.",
@@ -267,7 +267,7 @@
     "b.step.4": "Everything passes and the editor approves. Only now does it go into the magazine.",
     "b.why.0": "Small pull requests get better reviews.",
     "b.why.1": "Opening a PR asks for checks and review.",
-    "b.why.2": "CI checks automatically; reviewers read and comment.",
+    "b.why.2": "Here the team configured CI to check each update. Reviewers read and comment.",
     "b.why.3": "New commits on the branch update the PR.",
     "b.why.4": "Merging puts the change into main."
   }

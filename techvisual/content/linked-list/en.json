@@ -28,8 +28,8 @@
   },
   "explanation": {
     "paragraphs": [
-      "A singly linked list is a chain of nodes. Each node holds a value and a next pointer (a reference) to the following node; the last node's next is null. The list itself only stores a head pointer to the first node. Nodes can sit anywhere in memory, so the list grows one node at a time without ever copying everything.",
-      "That shape decides the costs. Reaching the k-th item means following k pointers from the head, so access and search are O(n). Inserting or deleting at the front only changes a pointer or two, so it is O(1). Inserting after a node you already hold is O(1) too, but finding that node first costs O(n). Appending at the end is O(1) only if the list also keeps a tail pointer.",
+      "A singly linked list is a chain of nodes. Each node holds a value and a next pointer (a reference) to the following node; the last node's next is null. Our example keeps a head pointer to the first node. Nodes can sit anywhere in memory, so the list grows one node at a time without ever copying everything.",
+      "To reach the fifth node, follow four links from the head. Finding a position can take O(n) time. Adding or removing the head takes O(1), a fixed number of steps. Inserting after a known node is also O(1). To delete a known node elsewhere in a singly linked list, you generally need the previous node so you can change its link. Finding it can take O(n). Appending takes O(1) with a tail pointer.",
       "An array (or ArrayList, or a Python list) is the opposite: reading any index is O(1), but inserting or deleting near the front shifts every later element, O(n). Arrays also keep elements next to each other in memory, which the CPU cache loves, so in practice arrays are often faster even where the big-O looks equal.",
       "Pointer updates must happen in the right order. To insert after a node, first point the new node at the node's current next, then point the node at the new one. Reversing the order loses the rest of the list. A wrong pointer can also create a cycle, where traversal never reaches null; Floyd's tortoise and hare algorithm detects it with two pointers and no extra memory.",
       "A doubly linked list adds a prev pointer to each node, so it can be walked both ways and a known node can be removed in O(1). Java's LinkedList, browser history and the LRU cache (a hash map plus a doubly linked list) use this. The diagram and panels use a singly linked list and simple step counts rather than real timings."
@@ -44,7 +44,7 @@
   "interview": [
     {
       "question": "When would you choose a linked list over an array?",
-      "answer": "Choose a linked list when you mostly insert or delete at the ends or at positions you already hold a reference to, and rarely need access by index: for example queues, LRU caches or splicing lists together, all O(1). Choose an array when you need indexing, binary search or fast iteration: access is O(1) and contiguous memory is cache-friendly. In practice ArrayList or a dynamic array is the default in most languages, because the cache benefit often outweighs the cost of shifting elements."
+      "answer": "A singly linked list works well if you often insert or remove at the head or immediately after a node you hold. Those operations take O(1). Removing a known node elsewhere can cost O(n) to find its predecessor. A doubly linked list can remove a known node in O(1) because it stores a link back to that predecessor. Choose an array for O(1) indexing, binary search on sorted data or fast iteration over adjacent items."
     },
     {
       "question": "How do you reverse a singly linked list?",
@@ -90,7 +90,7 @@
     "step.relink": "Step 2: point 10 at 15. Now 10 → 15 → 20 → 30, and nothing was moved or copied. Doing step 2 first would lose the only pointer to 20.",
     "step.delete": "To delete 20, point 15 at whatever follows 20. Now nothing points to 20: it is unreachable.",
     "step.gone": "The unreachable node is gone. With garbage collection it is freed automatically; in C you must free it yourself or the memory leaks.",
-    "step.cost": "Inserting and deleting only changed pointers, which takes constant time. The price is access: finding a position still means walking from head.",
+    "step.cost": "We already knew that 15 came before 20. Changing the link on 15 took constant time. Finding 15 from the head could have taken a walk through the list.",
     "exp.n": "Items in the list",
     "exp.tail": "Keep a tail pointer",
     "exp.unit": "Steps = elements shifted or nodes visited for one operation. The middle is position n / 2.",
@@ -134,9 +134,9 @@
     "why.newNode": "Nodes can be anywhere in memory, unlike array elements.",
     "why.linkNew": "Linking the new node first keeps the rest of the list reachable.",
     "why.relink": "Changing one pointer inserts without moving any data.",
-    "why.delete": "Removing is also just a pointer change.",
+    "why.delete": "Knowing the previous node lets us update its link in one step.",
     "why.gone": "Unreachable memory must be reclaimed, automatically or by hand.",
-    "why.cost": "Linked lists trade fast insert and delete for slow access by position.",
+    "why.cost": "Count the steps to find the previous node as well as the work to change the link.",
     "b.node.start": "Start note",
     "b.n1": "clue 1 is…",
     "b.node.c1": "Clue 1",
@@ -309,7 +309,7 @@
   },
   "summary": [
     "A singly linked list is a chain of nodes, each pointing to the next; the list keeps the head.",
-    "Access and search are O(n); insert or delete at a known position is O(1).",
+    "Deleting the head or the node after one you hold takes O(1). Finding the previous node can take O(n) in a singly linked list.",
     "Arrays give O(1) index access but O(n) inserts near the front.",
     "Update pointers in the right order and test empty, head and tail cases."
   ],

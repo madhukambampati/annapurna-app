@@ -16,7 +16,9 @@
   "vocabulary": {
     "HTML": "Text that describes the structure of a web page.",
     "CSS": "Rules for the size, position and appearance of page elements.",
-    "Paint": "The browser draws visible content. Some parts can appear before others."
+    "Paint": "Recording what to draw and where, much like a list of drawing instructions.",
+    "Rasterisation": "Turning the drawing instructions into coloured pixels.",
+    "Compositing": "Combining the layers into the view you see on screen."
   },
   "metaDescription": "Follow a page from download to pixels: HTML to DOM, CSS to CSSOM, render-blocking JavaScript, layout, paint and compositing, and how this drives Core Web Vitals such as LCP.",
   "objectives": [
@@ -41,7 +43,7 @@
     "paragraphs": [
       "HTML describes structure and meaning (headings, paragraphs, buttons, forms). CSS describes appearance and layout. JavaScript adds behaviour by reading and changing the page.",
       "The browser reads HTML to build a tree of elements called the DOM and turns CSS into style rules called the CSSOM. A classic external script without async or defer pauses HTML parsing while it loads and runs. An ordinary image can load while the browser continues reading the page.",
-      "DOM and CSSOM combine into a render tree. The browser then runs layout (calculating sizes and positions), paint (filling pixels) and composite (combining layers on the GPU). Changing width or top triggers layout again; changing transform or opacity usually only needs compositing.",
+      "The browser uses the DOM and styles to decide what to show. Layout calculates sizes and positions. Paint records drawing instructions. Rasterisation (raster) fills in the pixels. Compositing combines layers into the final image, often with help from a graphics processor (GPU). Changing width can trigger another layout. Changing transform or opacity may need only compositing if the element already has its own layer.",
       "First Contentful Paint (FCP) marks the first text or image the browser displays. Largest Contentful Paint (LCP) tracks when the largest eligible image or text block in view appears. In this example the heading appears first, followed by a larger banner. Google’s Core Web Vitals targets are LCP within 2.5 seconds, Interaction to Next Paint (INP) within 200 ms and Cumulative Layout Shift (CLS) of 0.1 or less. Check these at the 75th percentile of real visits.",
       "Common fixes: defer non-critical JavaScript, size and compress images (modern formats such as WebP or AVIF, responsive srcset), set width and height to avoid layout shift, and avoid reading and writing layout properties in alternation in loops.",
       "A checkout can look finished and still fail for someone who uses a keyboard. Start with semantic HTML. Use a heading for the task, a form for the purchase, a label whose for value matches the input ID, and a submit button. A plain div supplies none of the button’s built-in keyboard behaviour.",
@@ -53,7 +55,7 @@
     "intro": "This simulation shows two moments. The heading appears first. The banner is the largest image on this page. Change its size, then change how the script loads. Which times move?"
   },
   "breakIt": {
-    "intro": "A script resizes 100 boxes. Reading a size and writing a style in turn forces the browser to recalculate layout every time."
+    "intro": "A script resizes 100 boxes. Reading a size after changing a style can force the browser to update layout immediately. Compare alternating reads and writes with reading all sizes first."
   },
   "config": {
     "intro": "A page head that loads quickly, and a script that batches layout work.",
@@ -67,7 +69,7 @@
       {
         "title": "Batch reads and writes",
         "language": "javascript",
-        "explanation": "Reading all sizes first means only one layout calculation.",
+        "explanation": "Batching size reads before style writes avoids repeated forced layouts. The first read can still need a layout update, and the later writes can trigger another layout before the next frame.",
         "code": "const boxes = [...document.querySelectorAll('.box')];\n// Read everything first\nconst widths = boxes.map((b) => b.offsetWidth);\n// Then write everything\nboxes.forEach((b, i) => { b.style.height = `${widths[i] / 2}px`; });"
       }
     ]
@@ -131,7 +133,7 @@
     },
     {
       "question": "What is layout thrashing?",
-      "answer": "Alternating DOM reads and writes so the browser must recalculate layout repeatedly."
+      "answer": "Changing a size then immediately reading a position can force the browser to calculate layout. Repeating this in a loop can slow a page. Read sizes together first, then apply writes together. The writes can still trigger another layout."
     },
     {
       "question": "How do you make images load faster?",
@@ -213,11 +215,11 @@
   "assignment": {
     "task": "Measure and improve a page you control.",
     "steps": [
-      "Run Lighthouse in mobile mode and note LCP, INP and CLS.",
+      "Run a mobile Lighthouse lab test. Record LCP, CLS and Total Blocking Time (TBT). TBT is a lab proxy for responsiveness. A standard Lighthouse page load cannot measure Interaction to Next Paint (INP).",
       "Open the Network panel and find the largest resources.",
       "Defer one script and resize or compress one image.",
-      "Run Lighthouse again.",
-      "Write what changed and why."
+      "Repeat Lighthouse with the same settings. Compare LCP, CLS and TBT across several runs.",
+      "Explain the changes. For INP, look for field data from real visits in PageSpeed Insights. If there is too little data, record INP as unavailable. Keep the TBT result separate."
     ],
     "doneWhen": [
       "You can explain the waterfall for your page.",
@@ -226,8 +228,8 @@
   },
   "summary": [
     "HTML builds the DOM; CSS builds the CSSOM.",
-    "Blocking scripts and CSS delay the first paint.",
-    "Layout, paint and composite turn trees into pixels.",
+    "Layout finds positions, paint records drawing instructions, rasterisation produces pixels and compositing combines layers.",
+    "The Core Web Vitals are LCP, INP and CLS. Use field data for INP and TBT as a lab proxy.",
     "Core Web Vitals: LCP, INP and CLS."
   ],
   "simplifications": [
@@ -236,8 +238,8 @@
       "reality": "Browsers can overlap downloads. Caching, device speed and competing requests all affect the timing. Another image or a block of text may be the largest content in view."
     },
     {
-      "simplified": "Each forced layout costs the same time.",
-      "reality": "Layout cost depends on how much of the page is affected."
+      "simplified": "The model counts one forced layout for batched size reads and 100 for alternating reads and writes.",
+      "reality": "The number depends on which styles changed and when layout was last calculated. Writes may require another layout before display. The cost depends on how much of the page changed."
     }
   ],
   "references": [
@@ -270,9 +272,9 @@
     "break.pattern": "How a script resizes 100 boxes",
     "break.pattern.batched": "Read all sizes, then write all styles",
     "break.pattern.interleaved": "Read a size, write a style, repeat",
-    "break.status.smooth": "Smooth: one layout, and the frame fits in 16 ms (60 frames per second).",
-    "break.status.janky": "Janky: the browser recalculates layout 100 times and the animation stutters.",
-    "break.m.layouts": "Layout calculations",
+    "break.status.smooth": "In this model, batched reads force one layout. Later writes can trigger another. The modelled frame fits in 16 ms.",
+    "break.status.janky": "In this model, alternating writes and size reads force 100 layouts and the animation stutters.",
+    "break.m.layouts": "Forced layouts in the loop",
     "break.m.frame": "Frame time (ms)",
     "node.net": "Server",
     "note.net": "sends HTML, CSS, JS",
@@ -294,7 +296,7 @@
     "why.js": "Use defer or type=\"module\" so parsing continues.",
     "n.js.paint": "blank: waiting for app.js",
     "p.js.0": "blocked",
-    "step.layout": "The browser uses the elements and styles to position and draw the heading. In this example the larger banner arrives later, so its appearance sets the Largest Contentful Paint time.",
+    "step.layout": "Layout positions the heading. Paint records drawing instructions, rasterisation fills pixels and compositing combines layers. Here the larger banner arrives later, so its appearance sets the Largest Contentful Paint time.",
     "why.layout": "A smaller banner file can improve its loading time even when the heading already appears quickly.",
     "n.layout.paint": "LCP: hero image drawn",
     "p.layout.0": "render",
@@ -316,7 +318,7 @@
     "b.why.s2": "Waiting for one thing delays everything.",
     "b.n.s2.room": "still empty",
     "b.step.s3": "You assemble the pieces, measure where they go, and paint.",
-    "b.why.s3": "Measuring and painting take work every time something moves.",
+    "b.why.s3": "A change in size can mean measuring again. Some movements only require repositioning a finished layer.",
     "b.n.s3.room": "table in place",
     "b.intro": "Building flat-pack furniture: read the parts list, read the style guide, then assemble and paint."
   }
