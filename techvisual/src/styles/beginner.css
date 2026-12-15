@@ -100,7 +100,33 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: .45rem;
 }
-.workshop-stages { margin: .75rem 0; }
+/* The page already reserves space for the sticky header. Keep the row
+   together with its heading when a step receives keyboard focus. */
+#guided-practice, #visual-practice, .workshop-stages { scroll-margin-top: .75rem; }
+.workshop-stages :is(li, button) { scroll-margin-top: 5.25rem; }
+.workshop-stepper { position: relative; margin: .75rem 0; }
+.workshop-stages { margin: 0; scroll-padding-inline: 2rem; }
+.workshop-stepper__cue {
+  position: absolute;
+  inset-block: .35rem;
+  display: grid;
+  align-items: center;
+  width: 2rem;
+  padding-inline: .2rem;
+  pointer-events: none;
+  font: bold 1.5rem/1 var(--font);
+  color: var(--accent-strong);
+}
+.workshop-stepper__cue[data-edge="left"] {
+  left: 0;
+  background: linear-gradient(to right, var(--surface) 30%, transparent);
+}
+.workshop-stepper__cue[data-edge="right"] {
+  right: 0;
+  justify-items: end;
+  background: linear-gradient(to left, var(--surface) 30%, transparent);
+}
+.workshop-stepper:has(button:focus-visible) .workshop-stepper__cue { visibility: hidden; }
 .workshop-stages .btn { width: 100%; font-weight: 650; }
 .workshop-stages [aria-current], .workshop [aria-pressed='true'] {
   background: var(--accent-soft);

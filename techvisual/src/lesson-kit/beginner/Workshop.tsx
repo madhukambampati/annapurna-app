@@ -89,7 +89,7 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
   const shouldFocus = useRef(false);
   const stage = STAGES[index]!;
   useEffect(() => {
-    if (shouldFocus.current) ref.current?.focus();
+    if (shouldFocus.current) ref.current?.focus({ preventScroll: true });
   }, [index]);
   if (!guide) return null;
 
@@ -120,7 +120,7 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
         <h2 id="workshop-heading">{guide.heading}</h2>
         <p className="small muted">Guided practice · runs in this browser</p>
       </div>
-      <StageStrip current={index} highest={highest} passed={i => verified.has(i)} go={go} />
+      <StageStrip reveal={highest > 0} current={index} highest={highest} passed={i => verified.has(i)} go={go} />
       <div className="workshop__instruction">
         <h3 tabIndex={-1} ref={ref}>{stage} <span>· {index + 1} of {STAGES.length}</span></h3>
         {index !== 1 && index !== 7 && <p>{instruction}</p>}

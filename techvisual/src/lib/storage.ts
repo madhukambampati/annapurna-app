@@ -60,5 +60,6 @@ export const STORAGE_KEYS = {
   /** Optional "Read aloud" for diagram steps: 'on' | 'off'. Off unless chosen. */
   readAloud: 'techvisual.readAloud',
   theme: 'techvisual.theme',
+  git: 'techvisual.git.v1',
   terraform: 'techvisual.terraform.v1',
 } as const;

@@ -28,6 +28,16 @@ describe('linux server simulation', () => {
     expect(run(['truncate -s 0 /var/log/shop/debug.log', 'systemctl restart shop-api']).world.shopApi).toBe('active');
   });
 
+  it.each(['systemctl restart shop-api', 'sudo systemctl start shop-api.service'])('credits %s as soon as the API runs, even without the optional journal check', start => {
+    const freeSpace = 'truncate -s 0 /var/log/shop/debug.log';
+    expect(passed([start]).done).not.toContain('service');
+    expect(passed(['journalctl -u shop-api', freeSpace]).done).not.toContain('service');
+    expect(passed([freeSpace, start]).done).toContain('service');
+    expect(run([freeSpace, start, 'journalctl -u shop-api -n 1']).out).toEqual([
+      expect.stringContaining('Started shop-api.service'),
+    ]);
+  });
+
   it('requires trying SIGTERM on the stuck process before forcing it to stop', () => {
     for (const signal of ['-9', '-KILL', '-SIGKILL']) {
       const { world, out } = run([`kill ${signal} 2417`]);

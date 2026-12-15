@@ -2,6 +2,9 @@ import type { Lab } from '../../data/labs';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
 import { ancestors, BAD, GIT_SIM, PRICE_BOTH, type GitWorld } from './git';
+import { gitSnapshot } from './snapshot';
+
+const snapshot = gitSnapshot();
 
 function Panel(w: GitWorld) {
   const mainFiles = w.commits[w.branches.main!]!.files;
@@ -22,10 +25,11 @@ function Panel(w: GitWorld) {
           { label: 'origin/main currency setting', value: reverted ? 'GBP (bad commit reverted and pushed)' : w.commits[originMain]!.files['config.py']!.includes('XXX') ? 'XXX (bad test commit is live)' : 'GBP', good: !w.commits[originMain]!.files['config.py']!.includes('XXX') },
         ]}
       />
+      <p className="small muted">This browser keeps your simulated repository and recent terminal history between visits. Progress exports omit both. Use sample text only. Reset clears the local workspace.</p>
     </>
   );
 }
 
 export default function GitLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={GIT_SIM} panel={Panel} panelTitle="Repository ~/shop" />;
+  return <TerminalLab snapshot={snapshot} lab={lab} sim={GIT_SIM} panel={Panel} panelTitle="Repository ~/shop" />;
 }

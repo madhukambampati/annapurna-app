@@ -4,6 +4,20 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Reload, recovery and practice controls
+
+- Git restores the simulated repository and recent terminal history on this device.
+  Reset clears the workspace. Start over also clears earned tasks after confirmation.
+- Solved incidents reopen with the evidence, fix and prevention steps. Retrying
+  requires fresh evidence and preserves the first result.
+- My Learning explains damaged progress and preserves recoverable records.
+- Search keeps words and validated filters in shareable links. Keep private
+  details out of the address. Header submissions clear the header field.
+- Linux grants recovery credit when the API starts. Blank terminal submissions
+  do nothing. Reset announces its effect and distinguishes previous completion.
+- Lesson steps clear the sticky header and indicate horizontal overflow.
+  Diagram controls ignore rapid accidental resumes after a pause.
+
 ### Prelaunch QA fixes
 
 - Protected restores and deletion against storage failures. Added an export

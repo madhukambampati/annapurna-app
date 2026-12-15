@@ -64,11 +64,19 @@ export function parseArgs(argv: readonly string[], valueFlags: readonly string[]
       positional.push(a);
       continue;
     }
-    const name = m[1]!;
-    const allowed = (n: string) => known!.includes(n) || valueFlags.includes(n);
-    // A bundle of short flags such as -sv is fine when every letter is supported.
-    const bundle = !a.startsWith('--') && name.length > 1 && [...name].every(allowed);
-    if (known && !allowed(name) && !bundle) unknown.push(a.split('=')[0]!);
+    let name = m[1]!;
+    if (known && !known.includes(name) && !valueFlags.includes(name)) {
+      // Only a final short flag may consume the next word, e.g. git commit -am "fix".
+      const prefix = [...name.slice(0, -1)];
+      const last = name.at(-1)!;
+      if (!a.startsWith('--') && prefix.length && prefix.every(flag => known.includes(flag)) &&
+          (known.includes(last) || valueFlags.includes(last))) {
+        for (const flag of prefix) flags[flag] = true;
+        name = last;
+      } else {
+        unknown.push(a.split('=')[0]!);
+      }
+    }
     if (m[2] !== undefined) flags[name] = m[2];
     else if (valueFlags.includes(name) && i + 1 < argv.length) flags[name] = argv[++i]!;
     else flags[name] = true;
@@ -121,8 +129,8 @@ export const emptyTerminal = (banner: readonly string[] = []): TerminalState => 
  */
 export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$', raw = false): TerminalState {
   const trimmed = line.trim();
-  const history = trimmed && state.history[state.history.length - 1] !== trimmed ? [...state.history, trimmed].slice(-MAX_HISTORY) : state.history;
-  if (!trimmed) return { ...state, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ` }]) };
+  if (!trimmed) return state;
+  const history = state.history.at(-1) !== trimmed ? [...state.history, trimmed].slice(-MAX_HISTORY) : state.history;
   if (trimmed === 'clear') return { lines: [], history };
   const parsed: ParseResult = raw
     ? trimmed.length > MAX_LINE_LENGTH

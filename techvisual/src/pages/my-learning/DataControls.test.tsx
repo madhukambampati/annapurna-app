@@ -29,6 +29,7 @@ it('keeps the prior record, workspace and current tab intact when a restore exce
   const previous = toggleBookmark(emptyProgress(), 'lesson:rag');
   progressStore.replace(previous);
   storage.set(STORAGE_KEYS.terraform, 'saved-plan');
+  storage.set(STORAGE_KEYS.git, 'saved-branch');
   dashboard();
   const writes = denyWrites();
   choose();
@@ -38,6 +39,7 @@ it('keeps the prior record, workspace and current tab intact when a restore exce
   expect(progressStore.get()).toEqual(previous);
   expect(createProgressStore(storage).get()).toEqual(previous);
   expect(storage.get(STORAGE_KEYS.terraform)).toBe('saved-plan');
+  expect(storage.get(STORAGE_KEYS.git)).toBe('saved-branch');
 
   writes.mockRestore();
   choose();
@@ -45,18 +47,19 @@ it('keeps the prior record, workspace and current tab intact when a restore exce
   click('import-replace');
   expect(createProgressStore(storage).get().careerPath).toBe('devops');
   expect(storage.get(STORAGE_KEYS.terraform)).toBeNull();
+  expect(storage.get(STORAGE_KEYS.git)).toBeNull();
   expect(screen.getByTestId('data-message')).toHaveTextContent('Progress imported.');
 });
 
-it('distinguishes a successful restore with blocked workspace cleanup from a clean restore', async () => {
-  storage.set(STORAGE_KEYS.terraform, 'saved-plan');
+it.each([STORAGE_KEYS.terraform, STORAGE_KEYS.git])('reports a successful restore with blocked %s cleanup', async key => {
+  storage.set(key, 'saved-work');
   dashboard();
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});
   choose();
   await screen.findByTestId('import-confirm');
   click('import-replace');
   expect(createProgressStore(storage).get().careerPath).toBe('devops');
-  expect(storage.get(STORAGE_KEYS.terraform)).toBe('saved-plan');
+  expect(storage.get(key)).toBe('saved-work');
   expect(screen.getByTestId('data-message')).toHaveTextContent('could not confirm removal');
 });
 
@@ -111,6 +114,7 @@ it('warns on denied deletion, shows remaining progress and still attempts other 
 
 it('cancels pending imports on reset and explains what happens to downloads', async () => {
   storage.set(STORAGE_KEYS.language, 'te');
+  storage.set(STORAGE_KEYS.git, 'saved-branch');
   dashboard();
   choose();
   await screen.findByTestId('import-confirm');
@@ -120,6 +124,22 @@ it('cancels pending imports on reset and explains what happens to downloads', as
   click('reset-confirm-yes');
   expect(screen.getByTestId('data-message')).toHaveTextContent('were deleted');
   expect(storage.get(STORAGE_KEYS.language)).toBeNull();
+  expect(storage.get(STORAGE_KEYS.git)).toBeNull();
+});
+
+it('announces a repaired save without a dialog and clears the notice on an explicit restore', async () => {
+  storage.set(STORAGE_KEYS.progress, '{"version":2,"careerPath":"devops","quizzes":false}');
+  window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.progress }));
+  dashboard();
+  const notice = screen.getByTestId('progress-recovery');
+  expect(notice).toHaveAttribute('role', 'status');
+  expect(notice).toHaveTextContent('recovered');
+  expect(screen.getByTestId('my-path')).toHaveTextContent('DevOps');
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  choose();
+  await screen.findByTestId('import-confirm');
+  click('import-replace');
+  expect(screen.queryByTestId('progress-recovery')).toBeNull();
 });
 
 it('ignores a file read that finishes after the learner confirms deletion', async () => {

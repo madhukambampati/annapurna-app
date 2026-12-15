@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Terminal } from '../../components/Terminal';
 import type { Lab } from '../../data/labs';
 import { completeLabTask } from '../../platform/progress/model';
@@ -12,43 +12,72 @@ interface State<W> {
   world: W;
   term: TerminalState;
   commands: string[];
+  generation: number;
+  warning?: string;
 }
+
+type Snapshot<W> =
+  | { load: () => W | undefined; save: (world: W) => void }
+  | { restore: () => { world: W; term: TerminalState } | 'invalid' | undefined;
+      save: (world: W, term: TerminalState) => boolean; clear: () => boolean };
 
 /**
  * Shared page body for terminal labs: a status panel drawn from the simulated
  * world, a terminal wired to the simulation, the task list (checked after every
  * change) and the list of simplifications. Each lab supplies a pure `LabSim`.
  */
-export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snapshot?: { load: () => W | undefined; save: (world: W) => void }; lab: Lab; sim: LabSim<W>; panel: (world: W) => ReactNode; panelTitle: string }) {
-  const init = (): State<W> => ({ world: sim.initial(), term: emptyTerminal(sim.banner), commands: [] });
-  const [state, dispatch] = useReducer((s: State<W>, a: { type: 'run'; line: string } | { type: 'reset' }): State<W> => {
-    if (a.type === 'reset') return init();
-    let world = s.world;
+export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snapshot?: Snapshot<W>; lab: Lab; sim: LabSim<W>; panel: (world: W) => ReactNode; panelTitle: string }) {
+  const session = snapshot && 'restore' in snapshot ? snapshot : undefined;
+  const [state, setState] = useState<State<W>>(() => {
+    const restored = session?.restore();
+    if (restored && restored !== 'invalid') return { ...restored, commands: [], generation: 0 };
+    return {
+      world: (snapshot && 'load' in snapshot ? snapshot.load() : undefined) ?? sim.initial(),
+      term: emptyTerminal(sim.banner), commands: [], generation: 0,
+      warning: restored === 'invalid' ? 'The saved simulation could not be read. You have a fresh workspace. Running a command will replace the unreadable copy.' : undefined,
+    };
+  });
+  const reset = () => {
+    const cleared = session?.clear();
+    setState({
+      world: sim.initial(), term: emptyTerminal(sim.banner), commands: [], generation: state.generation + 1,
+      warning: cleared === false ? 'The simulation was reset here, but the browser could not remove its saved copy. It may return on reload.' : undefined,
+    });
+  };
+  const run = (input: string) => {
+    let world = state.world;
     const term = runLine(
-      s.term,
-      a.line,
+      state.term,
+      input,
       (argv) => {
         const r = sim.run(world, argv);
         world = r.world;
         return { lines: r.lines, ...(r.error ? { error: true } : {}) };
       },
-      sim.prompt(s.world),
+      sim.prompt(state.world),
       sim.raw ?? false,
     );
-    const line = a.line.trim();
-    return { world, term, commands: line ? [...s.commands, line].slice(-300) : s.commands };
-  }, undefined, () => ({ ...init(), world: snapshot?.load() ?? sim.initial() }));
-  useEffect(() => { snapshot?.save(state.world); }, [state.world, snapshot]);
+    const line = input.trim();
+    // Full sessions are written only in response to a command. Mounting a
+    // fresh or unreadable workspace must never replace the saved one.
+    const saved = line ? session?.save(world, term) : undefined;
+    setState({
+      ...state, world, term, commands: line ? [...state.commands, line].slice(-300) : state.commands,
+      warning: !line ? state.warning : saved === false ? 'The latest simulation changes could not be saved here. A reload may restore an earlier version.' : undefined,
+    });
+  };
+  useEffect(() => { if (snapshot && 'load' in snapshot) snapshot.save(state.world); }, [state.world, snapshot]);
   const progress = useProgress();
   const update = useProgressUpdate();
   const done = progress.labs[lab.id]?.tasks ?? [];
 
   useEffect(() => {
+    if (session && !state.commands.length) return;
     const ids = lab.tasks.map((t) => t.id);
     for (const t of lab.tasks) {
       if (sim.checks[t.id]?.(state.world, state.commands)) update((p) => completeLabTask(p, lab.id, t.id, ids, new Date()));
     }
-  }, [state.world, state.commands, lab, sim, update]);
+  }, [state.world, state.commands, lab, sim, update, session]);
 
   return (
     <div className="lab" data-testid={`${lab.id}-lab`}>
@@ -58,16 +87,21 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
             <h2 id="lab-panel-heading">{panelTitle}</h2>
           </div>
           {panel(state.world)}
+          {state.warning && <p className="notice" role="alert">{state.warning}</p>}
+          {session && done.some(id => !sim.checks[id]?.(state.world, state.commands)) && (
+            <p className="small" data-testid="prior-task-credit">Some Done tasks were earned in an earlier attempt. Their changes are absent from this workspace. You can practise them again.</p>
+          )}
           <div className="lab__controls">
-            <LabResetControls labId={lab.id} label="Reset the simulation" onReset={() => dispatch({ type: 'reset' })} hasProgress={done.length > 0} />
+            <LabResetControls labId={lab.id} label="Reset the simulation" onReset={reset} hasProgress={done.length > 0} />
           </div>
         </section>
         <section className="lab__terminal" aria-labelledby="terminal-heading">
           <h2 id="terminal-heading">Terminal</h2>
-          <LabLaunch labId={lab.id} onRun={(line) => dispatch({ type: 'run', line })} />
+          <LabLaunch labId={lab.id} onRun={run} />
           <Terminal
+            key={state.generation}
             state={state.term}
-            onRun={(line) => dispatch({ type: 'run', line })}
+            onRun={run}
             prompt={sim.prompt(state.world)}
             label={sim.terminalLabel}
             suggestions={sim.suggestions(state.world)}

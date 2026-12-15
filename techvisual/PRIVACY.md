@@ -9,9 +9,9 @@ is the engineering rule set behind it.
 2. **Local only.** Progress, bookmarks, preferences, quiz and assessment
    results live in `localStorage` under the keys in `STORAGE_KEYS`
    (`src/lib/storage.ts`). They are never sent to a server.
-3. **Local inputs.** Search terms, terminal commands, interview drafts,
-   workplace deliverables and quiz answers are processed in memory. Drafts are
-   not saved at all.
+3. **Local inputs.** Terminal commands, interview drafts, workplace
+   deliverables and quiz answers are processed locally. Git keeps a limited
+   command history on this device. Catalogue queries appear in the address.
 4. **No third-party trackers or adverts.** The CSP blocks every third-party
    script except Cloudflare Web Analytics (see ANALYTICS_SETUP.md), which is
    off until the owner enables it.
@@ -27,6 +27,8 @@ is the engineering rule set behind it.
 |---|---|---|
 | `techvisual.progress.v2` | lesson sections, successful workshop checks, selected study topic, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
+| `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
+| `techvisual.terraform.v1` | simulated resources, configuration, plan and task events | Terraform lab |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
 | `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |
 | `techvisual.narration` | no longer written; an old narration setting is deleted on every visit | removed by `src/lib/legacyAudio.ts` |
@@ -35,11 +37,20 @@ is the engineering rule set behind it.
 
 ## Search privacy
 
-Typing or submitting a query leaves the text in tab memory. Search URLs can
-include public filters. Opening an existing link that contains a legacy
-`?q=` value sends that URL to the host before the page can replace it.
-Avoid putting private information in any URL. The referrer policy limits
-subsequent referrers to the origin.
+Catalogue searches run locally. The URL and browser history include up to
+100 characters of query text in `q` and validated `type`, `level` and `tech`
+filters. Sharing, opening or reloading that link can reveal it to recipients
+or the web host. Use public search terms only. The referrer policy limits
+subsequent referrers to the origin. Queries are excluded from titles, saves
+and exports. Help questions stay separate from search.
+
+## Local recovery
+
+A damaged progress record is replaced with a validated copy, preserving
+usable activities and recovering older lessons when possible. Completely
+unreadable records with no fallback start empty. My Learning explains the
+recovery and offers backup import. If storage rejects the repair, export
+the usable copy before reloading.
 
 ## Import safety
 
@@ -50,7 +61,7 @@ rebuilds the candidate with the defensive parser and compares it to the
 original. Invalid activity keys, impossible scores, inconsistent topic
 totals and invalid dates cause rejection before any replacement. This
 checks consistency. A local file cannot certify who earned a valid score.
-A failed write preserves existing progress and the Terraform snapshot.
+A failed restore preserves existing progress and both lab snapshots.
 
 ## Narration
 
@@ -81,7 +92,10 @@ Learning Help to clear it. It is separate from progress export and reset.
 
 The Terraform lab keeps a bounded snapshot under `techvisual.terraform.v1`.
 It contains simulated configuration, resource state, the saved plan and a
-fixed vocabulary of task events. Command history and free-text rehearsal notes
-are kept in component memory. Successful import clears the previous
-simulation snapshot. Deletion checks all localStorage keys. A failure
+fixed vocabulary of task events. Terraform command history and free-text
+rehearsal notes stay in component memory.
+
+Git persists recent input and output as inert text. Use sample data only.
+Reset clears the Git workspace. Progress exports exclude both workspaces.
+Successful import clears both. Deletion checks all TechVisual localStorage keys. A failure
 notice explains how to clear remaining data through browser settings.

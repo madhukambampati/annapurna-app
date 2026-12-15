@@ -27,6 +27,7 @@ export function Terminal({
   }, [state.lines]);
 
   const submit = () => {
+    if (!value.trim()) return;
     onRun(value);
     setValue('');
     setIndex(null);

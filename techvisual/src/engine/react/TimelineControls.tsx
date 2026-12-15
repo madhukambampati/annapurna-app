@@ -29,6 +29,9 @@ export function TimelineControls({
       <button
         type="button"
         className="icon-btn icon-btn--primary"
+        onKeyDown={event => {
+          if (event.repeat && event.key === 'Enter') event.preventDefault();
+        }}
         onClick={() => dispatch({ type: 'toggle' })}
         aria-label={state.playing ? labels.pause : labels.play}
         title={state.playing ? labels.pause : labels.play}

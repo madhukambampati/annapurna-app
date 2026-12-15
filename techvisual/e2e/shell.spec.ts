@@ -134,7 +134,7 @@ test('header search finds lessons', async ({ page, isMobile }) => {
   await page.goto('/');
   await page.getByTestId('header-search').fill('kubernetes');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/search$/);
+  await expect(page).toHaveURL(/\/search\?q=kubernetes$/);
   await expect(page.getByTestId('search-input')).toHaveValue('kubernetes');
   await expect(page.locator('a[href="/learn/kubernetes/self-healing"]').first()).toBeVisible();
 });

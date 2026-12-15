@@ -71,7 +71,8 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       paragraphs: ['TechVisual uses your browser\'s local storage, on your device only, for:'],
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
-        'The Terraform lab saves its simulated configuration, resources and saved plan on this device so you can resume after a refresh. Command history and assignment rehearsal notes last only for the current session. Progress exports include task credit. The simulated workspace is stored separately and resets on import or deletion.',
+        'The Git lab saves your simulated repository and recent commands and output on this device. Use sample text only. Reset the simulation to clear this history.',
+        'The Terraform lab saves its simulated configuration, resources and saved plan. Other terminal histories and rehearsal notes last only for the current session. Progress exports include task credit. Both workspaces are separate and reset on import or deletion.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
         'Your homepage language, colour theme and Read aloud preference. Diagram narration is off by default. Some browsers use an online voice from the browser maker under their own privacy policy. TechVisual automatically removes the old voice-narration setting when storage permits.',
       ],
@@ -100,13 +101,14 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
     {
       heading: 'Your control',
       paragraphs: [
-        'My Learning lets you export and restore progress or delete progress, saved preferences and the simulated Terraform workspace. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
+        'My Learning lets you export and restore progress or delete progress, saved preferences and the simulated Git and Terraform workspaces. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
         'Deleting progress leaves offline lessons and optional model files in place. Remove these downloads separately or clear this site’s data in your browser to remove all of them. Exported backup files stay wherever you saved them until you delete them yourself.',
       ],
     },
     {
       heading: 'Hosting',
       paragraphs: [
+        'Catalogue searches run in your browser. Search words and filters appear in the URL and browser history. Opening, reloading or sharing a search link can reveal those words to the host or the recipient. Keep private information out of search.',
         'The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data (such as IP addresses) to deliver pages and protect the service, under Cloudflare\'s own privacy policy.',
       ],
     },

@@ -45,7 +45,7 @@ export default function GuidedLesson({ lessonId, content, diagram, beginner, Exp
   const [operated, setOperated] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (stage > 0 || focusOnStart) heading.current?.focus();
+    if (stage > 0 || focusOnStart) heading.current?.focus({ preventScroll: true });
   }, [stage, focusOnStart]);
   const finishDiagram = useCallback(() => setSeen(true), []);
   const text = makeText(content.strings);
@@ -80,7 +80,7 @@ export default function GuidedLesson({ lessonId, content, diagram, beginner, Exp
   }
   return <section className="workshop" id="guided-practice" aria-label="Guided workshop">
     <div className="workshop__intro"><h2>Guided workshop</h2><Link to="#objectives">Return to the full lesson</Link></div>
-    <StageStrip current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
+    <StageStrip reveal={focusOnStart || stage > 0} current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
     <div className="workshop__instruction">
       <h3 ref={heading} tabIndex={-1}>{STAGES[stage]} · {stage + 1} of 8</h3>
       <p>{captions[stage]}</p>

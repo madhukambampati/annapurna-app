@@ -315,7 +315,7 @@ export const LINUX_SIM: LabSim<LinuxWorld> = {
   checks: {
     disk: (w) => has(w, 'df') && has(w, 'du-log'),
     'free-space': (w) => diskPct(w) < 80,
-    service: (w) => has(w, 'journal') && w.shopApi === 'active',
+    service: (w) => w.shopApi === 'active',
     cpu: (w) => !w.procs.some((p) => p.pid === 2417),
     permissions: (w) => has(w, 'backup-ok'),
   },

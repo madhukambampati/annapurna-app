@@ -22,6 +22,15 @@ describe('parseArgs', () => {
       unknown: [],
     });
   });
+  it('splits supported short bundles and leaves undeclared flag names intact without a known list', () => {
+    expect(parseArgs(['-sv'], [], ['s', 'v']).flags).toEqual({ s: true, v: true });
+    expect(parseArgs(['-am', 'Update docs'], ['m'], ['a'])).toEqual({
+      flags: { a: true, m: 'Update docs' }, positional: [], unknown: [],
+    });
+    expect(parseArgs(['-sv']).flags).toEqual({ sv: true });
+    expect(parseArgs(['-sx'], [], ['s', 'v']).unknown).toEqual(['-sx']);
+  });
+
   it('reports flags outside the known list (QA TV-013)', () => {
     expect(parseArgs(['get', 'pods', '--watch', '-o', 'wide', '--bogus=1'], ['o'], []).unknown).toEqual(['--watch', '--bogus']);
     expect(unknownFlagLines('kubectl', ['--watch'], ['o', 'replicas'])[0]).toBe('kubectl: unknown flag --watch');
@@ -44,6 +53,15 @@ describe('runLine', () => {
     expect(s.history).toEqual(['say hi', 'fail']);
     expect(runLine(s, 'clear', echo).lines).toEqual([]);
   });
+  it.each([true, false])('ignores empty input without changing output or command history (raw=%s)', raw => {
+    const terminal = runLine(emptyTerminal(), 'say hi', echo);
+    let calls = 0;
+    for (const line of ['', '  ', '\t  ']) {
+      expect(runLine(terminal, line, () => { calls++; return { lines: [] }; }, '$', raw)).toBe(terminal);
+    }
+    expect(calls).toBe(0);
+  });
+
   it('survives a handler that throws', () => {
     const s = runLine(emptyTerminal(), 'x', () => {
       throw new Error('boom');

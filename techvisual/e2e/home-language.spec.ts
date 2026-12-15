@@ -72,7 +72,7 @@ test('header and catalogue searches have distinct landmark names and accessible 
   if (await page.getByTestId('header-search').isVisible()) {
     await page.keyboard.press('Control+k');
     await expect(site.getByRole('searchbox')).toBeFocused();
-    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Search lessons, labs and career paths');
+    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Site search');
   }
   await expectNoA11yViolations(page);
 });

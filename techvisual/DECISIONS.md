@@ -371,3 +371,18 @@ Free text belongs in component state. The header hands its text to Search
 through React context. Only published filters belong in a shareable URL.
 Reopening or refreshing a search clears the words. A direct visit to an old
 query URL may already have reached the host before the page can remove it.
+
+## D-035 Share catalogue searches and resume Git locally
+
+The owner's search QA request supersedes D-034. The catalogue query and
+allowlisted filters belong in the address so refresh and Back reproduce
+the same search. Keep query text out of the page title, local storage and
+progress exports. Explain link exposure on Search and Privacy. Keep Help,
+terminals, private answers and notes separate from catalogue navigation.
+
+Use an independent, bounded Git snapshot. Replaying arbitrary stored text
+would depend on command semantics and would recreate partial state after
+history truncation. Validate the graph and restore the terminal as display
+data. Keep v2 task credit portable. Deleting or importing progress clears
+both workspaces. Incident review needs only the first solve and authored
+evidence, so no incident command history is persisted.

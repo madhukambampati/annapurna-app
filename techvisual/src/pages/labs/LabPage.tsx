@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
@@ -13,6 +13,7 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
 import GuidedScene from '../../sims/guided/GuidedScene';
+import { LabResetScope } from '../../sims/shared/LabResetControls';
 
 const NextStudy = lazy(() => import('../../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 
@@ -52,6 +53,9 @@ function LabView({ lab }: { lab: Lab }) {
   const Sim = lab.guide ? GuidedLab : LAB_COMPONENTS[lab.id]!;
   const progress = useProgress();
   const completed = progress.labs[lab.id]?.tasks ?? [];
+  const completedAt = progress.labs[lab.id]?.completedAt;
+  const [previousCompletion, setPreviousCompletion] = useState(completedAt);
+  const retained = previousCompletion && previousCompletion === completedAt;
   const assessment = ASSESSMENTS.find(a => a.labId === lab.id || a.practiceLab === lab.id ||
     (a.id === lab.id && a.lessonIds?.includes(lab.prerequisites[0] ?? '')));
   const nextTask = lab.tasks.find((task) => !completed.includes(task.id));
@@ -94,15 +98,24 @@ function LabView({ lab }: { lab: Lab }) {
       )}
       </div>
       <section className="next-step lab-onramp" aria-labelledby="lab-next-heading">
-        <h2 id="lab-next-heading">{nextTask ? 'Your next lab task' : 'Lab tasks complete'}</h2>
+        <h2 id="lab-next-heading">{nextTask ? 'Your next lab task' : retained ? 'Lab tasks complete · saved progress' : 'Lab tasks complete'}</h2>
+        {retained && <p>You earned these tasks in a previous run. {lab.id === 'linux-server'
+          ? 'Each practice run starts with a nearly full disk and a failed API. Check the Server web-1 panel for its current state.'
+          : 'You can practise again without losing credit.'}</p>}
         {nextTask && <p><strong>{nextTask.title}</strong> {nextTask.detail}</p>}
         {nextTask && !lab.guide && <p className="small">Start with the one-click action to see how the lab responds. Use the task hints if you get stuck.</p>}
       </section>
       <Suspense fallback={<p>Loading the simulation…</p>}>
-        <Sim lab={lab} />
+        <LabResetScope onReset={clear => setPreviousCompletion(clear ? undefined : completedAt)}>
+          <Sim lab={lab} />
+        </LabResetScope>
         {assessment && <p><Link to={assessmentPath(assessment.id)}>Check your understanding · {assessment.title} ({assessment.count} questions)</Link></p>}
-        {isLabComplete(progress, lab.id) && <NextStudy item={itemKey('lab', lab.id)} recap={lab.summary} />}
       </Suspense>
+      {isLabComplete(progress, lab.id) && (
+        <Suspense fallback={null}>
+          <NextStudy item={itemKey('lab', lab.id)} recap={lab.summary} />
+        </Suspense>
+      )}
     </article>
   );
 }

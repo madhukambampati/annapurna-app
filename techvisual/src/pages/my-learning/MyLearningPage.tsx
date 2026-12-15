@@ -16,7 +16,7 @@ import { downloadProgress } from '../../lib/downloadProgress';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
 import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
-import { progressStore, useProgress } from '../../platform/progress/store';
+import { progressStore, useProgress, useProgressRecovery } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
 
@@ -32,6 +32,7 @@ const IMPORT_ERRORS = {
 export default function MyLearningPage() {
   const { t } = useI18n();
   const p = useProgress();
+  const recovery = useProgressRecovery();
   const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.myLearning'), path: '/my-learning' }];
   useDocumentHead({
     title: pageTitle('My Learning', t('site.name')),
@@ -72,6 +73,14 @@ export default function MyLearningPage() {
         crumbs={crumbs}
         intro={<p>Your progress stays in this browser. Export it to keep a copy or move it to another device.</p>}
       />
+      {recovery && (
+        <p className="notice" role="status" data-testid="progress-recovery">
+          {recovery === 'repaired'
+            ? 'Some saved progress was damaged. We recovered the records we could verify.'
+            : 'We couldn’t read your saved progress. We started with an empty progress record in this tab.'}
+          {' '}You can continue learning or <a href="#data-heading">import a backup under Your data</a>.
+        </p>
+      )}
       {empty && (
         <p className="notice" data-testid="empty-state">
           Nothing here yet. <Link to="/career-paths">Choose a career path</Link> or <Link to="/learn">start a lesson</Link>; your progress will appear here.
@@ -218,7 +227,7 @@ function DataControls({ p }: { p: Progress }) {
   return (
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
-      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out preferences and the simulated Terraform workspace.</p>
+      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out preferences and the simulated Git and Terraform workspaces.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
           Export progress
@@ -231,7 +240,7 @@ function DataControls({ p }: { p: Progress }) {
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser and reset the simulated Terraform workspace?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser and reset the simulated Git and Terraform workspaces?
           </p>
           <button
             type="button"
@@ -241,9 +250,9 @@ function DataControls({ p }: { p: Progress }) {
               const result = progressStore.replace(pending);
               setPending(null);
               if (result === 'failed') {
-                setMessage({ ok: false, text: 'Could not save the backup. Your current progress and Terraform workspace are unchanged. Check storage permissions or free up space, then try again.' });
+                setMessage({ ok: false, text: 'Could not save the backup. Your current progress and Git and Terraform workspaces are unchanged. Check storage permissions or free up space, then try again.' });
               } else if (result === 'cleanupFailed') {
-                setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of the old workspace or legacy progress. Check site storage permissions before continuing.' });
+                setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of the old Git or Terraform workspace or legacy progress. Check site storage permissions before continuing.' });
               } else {
                 setMessage({ ok: true, text: 'Progress imported.' });
               }
@@ -267,7 +276,7 @@ function DataControls({ p }: { p: Progress }) {
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, the Terraform workspace, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           <button
             type="button"
             className="btn btn--danger"
@@ -276,7 +285,7 @@ function DataControls({ p }: { p: Progress }) {
               const deleted = progressStore.clearAll();
               setConfirmReset(false);
               setMessage(deleted
-                ? { ok: true, text: 'Progress, the Terraform workspace and saved preferences were deleted. Reload to apply the default theme.' }
+                ? { ok: true, text: 'Progress, the Git and Terraform workspaces and saved preferences were deleted. Reload to apply the default theme.' }
                 : { ok: false, text: 'Could not confirm complete deletion. Some data may remain. Close other TechVisual tabs and clear this site’s data in your browser settings. This also removes offline lessons and model files.' });
             }}
           >

@@ -12,7 +12,7 @@ faults nor deletion should be tested against a learner's real data.
 | TVQ-02 | A blocked deletion identifies remaining data and explains how to clear it. | Block removal of one key, delete and reload. |
 | TVQ-03 | An earlier pass, XP and badge survive the rolling history limit. | Submit 101 in another subject, reload, export, delete and restore. |
 | TVQ-04 | Damaged or unattainable results cannot replace a backup. | Check unknown keys, invalid dates, scores and topic sums, then restore valid historical and current totals. |
-| TVQ-05 | Search terms stay in tab memory. | Inspect requests, referrers, title, history and storage after header and catalogue searches and refresh. |
+| TVQ-05 | Owner update D-035 makes catalogue searches shareable. | Check valid filters, refresh, back and fast typing. Only the address and navigation request may contain the query. Check asset referrers, title and local saves. |
 | TVQ-06 | A rollback allows a corrected redeployment or a reset. | Traverse Kubernetes repair transitions from every reachable state and verify the result again. |
 | TVQ-07 | A rejected or empty cluster query earns no task credit. | Try unsupported flags on pods and nodes, reload, then issue valid commands. |
 | TVQ-08 | The Fix step requires evidence of the requested outcome. | Restore a token with bad email, run one of two copies, or retrieve irrelevant context, then correct each result. |

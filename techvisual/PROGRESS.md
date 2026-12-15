@@ -6,6 +6,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 Prelaunch QA remediation on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only. Production remains on hold.
 
+## Reload and interaction QA on `df46b04`
+
+- The preceding preview passed 2,831 unit checks and 2,915 browser checks with 157 intentional skips. Additional QA reproduced Git reverting to main, empty prompts, a silently empty dashboard and search losing criteria.
+- Git now resumes branches, commits, pending changes, conflicts and recent terminal history. Reset removes the workspace and explains preserved task credit. Confirmed start-over also clears the tasks. Import and deletion cover both Git and Terraform. Earlier work without a snapshot cannot be recreated.
+- Solved scenarios reopen to first-result review. A retry requires fresh evidence. My Learning reports repairs, preserves valid activity and handles unwritable storage.
+- Search validates filters and supports shareable queries, Back, reload and older topic links. D-035 supersedes D-034. Linux credits an active API immediately. The shared terminal ignores blank commands. Guided steps clear the header and show overflow cues. Diagram playback guards rapid repeats.
+- Kept all 29 paths, 133 lessons, 45 labs and 20 technology groups. No catalogue additions, new dependencies, analytics, production changes or paid services. Regenerated the catalogue, with no generated changes.
+- Clean install, ESLint, TypeScript and all 2,898 Vitest tests passed. A first prerender exposed a missing lab route entry. Separating the shared reset controls fixed the build. Compared the full HTML route set and confirmed byte-identical CSP headers, redirects, robots and 372-entry sitemap against the previous build.
+- All 50 targeted Playwright checks passed across Chromium desktop and 375 px mobile emulation. These include keyboard navigation, held or repeated controls, saved and blocked writes, URL privacy, review, retry and simulated failures.
+- Next task is to verify the updated Cloudflare preview and the full CI matrix before a launch decision. Physical-device, human screen-reader and external content review remain open.
+
 ## Prelaunch audit of `4661c49`
 
 - Addressed TVQ-01 through TVQ-32 in [the regression checklist](QA_FIXES.md). Preserved 29 paths, 133 lessons, 45 labs, 20 technology groups, existing URLs and progress v2. No new projects, services or analytics were enabled.

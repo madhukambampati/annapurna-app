@@ -48,7 +48,17 @@ export function initialGit(): GitWorld {
 }
 
 const tip = (w: GitWorld) => w.commits[w.branches[w.head]!]!;
-const nextHash = (w: GitWorld) => HASHES[w.seq % HASHES.length]! + (w.seq >= HASHES.length ? String(w.seq) : '');
+export const hashAt = (seq: number) => HASHES[seq % HASHES.length]! + (seq >= HASHES.length ? String(seq) : '');
+export const MAX_BRANCHES = 32;
+export const MAX_COMMITS = 64;
+export const MAX_FILE_LENGTH = 8192;
+
+/** Branch names double as keys in the simulator's branch and origin maps. */
+export function validBranch(name: string): boolean {
+  return name.length <= 100 && /^[\w][\w./-]*$/.test(name) && name !== 'HEAD' &&
+    !Object.hasOwn(Object.prototype, name) && !name.includes('..') && !name.endsWith('.') &&
+    name.split('/').every(part => part.length > 0 && !part.startsWith('.') && !part.endsWith('.lock'));
+}
 
 export function ancestors(w: GitWorld, hash: string): Set<string> {
   const seen = new Set<string>();
@@ -78,13 +88,15 @@ function mergeBase(w: GitWorld, a: string, b: string): string {
 }
 
 function resolveRef(w: GitWorld, ref: string): string | undefined {
-  if (w.branches[ref]) return w.branches[ref];
+  if (Object.hasOwn(w.branches, ref)) return w.branches[ref];
   if (ref === 'HEAD') return w.branches[w.head];
-  if (ref.startsWith('origin/')) return w.origin[ref.slice(7)];
+  if (ref.startsWith('origin/')) return Object.hasOwn(w.origin, ref.slice(7)) ? w.origin[ref.slice(7)] : undefined;
   const m = /^HEAD~(\d+)$/.exec(ref);
   if (m) {
-    let h = w.branches[w.head]!;
-    for (let i = 0; i < Number(m[1]); i++) h = w.commits[h]?.parents[0] ?? h;
+    const depth = Number(m[1]);
+    if (depth >= Object.keys(w.commits).length) return;
+    let h: string | undefined = w.branches[w.head];
+    for (let i = 0; i < depth && h; i++) h = w.commits[h]?.parents[0];
     return h;
   }
   return Object.keys(w.commits).find((h) => ref.length >= 4 && h.startsWith(ref));
@@ -152,7 +164,7 @@ function log(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 }
 
 function commit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
-  const { flags } = parseArgs(argv.slice(2), ['m', 'message']);
+  const { flags } = parseArgs(argv.slice(2), ['m', 'message'], ['a']);
   const msg = typeof flags.m === 'string' ? flags.m : typeof flags.message === 'string' ? flags.message : undefined;
   const all = argv.includes('-a') || argv.includes('-am');
   let index = w.index;
@@ -163,7 +175,8 @@ function commit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   if (!changed && !w.merging) return fail(w, [`On branch ${w.head}`, 'nothing to commit, working tree clean']);
   const message = msg ?? (w.merging ? `Merge branch '${w.merging.branch}'` : undefined);
   if (!message) return fail(w, ['Aborting commit: this lab has no text editor. Use git commit -m "your message".']);
-  const hash = nextHash(w);
+  if (w.seq >= MAX_COMMITS) return fail(w, [`This practice repository allows ${MAX_COMMITS} new commits. Reset the simulation to practise again.`]);
+  const hash = hashAt(w.seq);
   const parents = w.merging ? [head.hash, w.merging.theirs] : [head.hash];
   const c: Commit = { hash, msg: message, parents, files: { ...index } };
   let world: GitWorld = { ...w, commits: { ...w.commits, [hash]: c }, branches: { ...w.branches, [w.head]: hash }, index: { ...index }, work: all ? { ...index } : w.work, merging: null, seq: w.seq + 1 };
@@ -232,7 +245,7 @@ function revert(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 
 function push(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   const branch = argv.slice(2).filter((a) => !a.startsWith('-') && a !== 'origin')[0] ?? w.head;
-  const local = w.branches[branch];
+  const local = Object.hasOwn(w.branches, branch) ? w.branches[branch] : undefined;
   if (!local) return fail(w, [`error: src refspec ${branch} does not match any`]);
   if (argv.includes('--force') || argv.includes('-f') || argv.includes('--force-with-lease')) {
     if (branch === 'main') return fail(note(w, 'force-refused'), ['remote: error: GH006: Protected branch update failed for refs/heads/main.', 'remote: error: Cannot force-push to this branch', ' ! [remote rejected] main -> main (protected branch hook declined)']);
@@ -247,14 +260,18 @@ function push(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   return ok(world, ['To github.com:shop/shop.git', `   ${remote ?? '0000000'}..${local}  ${branch} -> ${branch}`]);
 }
 
+function createBranch(w: GitWorld, branch: string, checkout: boolean): LabStep<GitWorld> {
+  if (!validBranch(branch)) return fail(w, [`fatal: '${branch}' is not a valid branch name`]);
+  if (Object.hasOwn(w.branches, branch)) return fail(w, [`fatal: a branch named '${branch}' already exists`]);
+  if (Object.keys(w.branches).length >= MAX_BRANCHES) return fail(w, [`This lab allows up to ${MAX_BRANCHES} branches.`]);
+  return ok({ ...w, branches: { ...w.branches, [branch]: w.branches[w.head]! }, head: checkout ? branch : w.head },
+    checkout ? [`Switched to a new branch '${branch}'`] : []);
+}
+
 function switchTo(w: GitWorld, branch: string, create: boolean): LabStep<GitWorld> {
   if (w.merging) return fail(w, ['error: you need to resolve your current index first']);
-  if (create) {
-    if (w.branches[branch]) return fail(w, [`fatal: a branch named '${branch}' already exists`]);
-    if (!/^[\w./-]+$/.test(branch)) return fail(w, [`fatal: '${branch}' is not a valid branch name`]);
-    return ok({ ...w, branches: { ...w.branches, [branch]: w.branches[w.head]! }, head: branch }, [`Switched to a new branch '${branch}'`]);
-  }
-  if (!w.branches[branch]) return fail(w, [`fatal: invalid reference: ${branch}`]);
+  if (create) return createBranch(w, branch, true);
+  if (!Object.hasOwn(w.branches, branch)) return fail(w, [`fatal: invalid reference: ${branch}`]);
   const { staged, unstaged } = changes(w);
   const target = w.commits[w.branches[branch]!]!.files;
   const dirty = [...new Set([...staged, ...unstaged])];
@@ -282,8 +299,7 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case 'branch': {
       const name = argv.slice(2).find((a) => !a.startsWith('-'));
       if (name && !argv.includes('-d') && !argv.includes('-D')) {
-        if (w.branches[name]) return fail(w, [`fatal: a branch named '${name}' already exists`]);
-        return ok({ ...w, branches: { ...w.branches, [name]: w.branches[w.head]! } }, []);
+        return createBranch(w, name, false);
       }
       return ok(w, Object.keys(w.branches).map((b) => `${b === w.head ? '*' : ' '} ${b}`));
     }
@@ -307,7 +323,7 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
       const files = targets.includes('.') || targets.includes('-A') || targets.includes('--all') ? Object.keys(w.work) : targets;
       let world = w;
       for (const f of files) {
-        if (!(f in w.work)) return fail(w, [`fatal: pathspec '${f}' did not match any files`]);
+        if (!Object.hasOwn(w.work, f)) return fail(w, [`fatal: pathspec '${f}' did not match any files`]);
         if (hasMarkers(w.work[f])) return fail(w, [`${f} still contains conflict markers (<<<<<<<, =======, >>>>>>>). Edit the file first: in this lab, run edit ${f}.`]);
         world = { ...world, index: { ...world.index, [f]: w.work[f]! } };
         if (world.merging) world = { ...world, merging: { ...world.merging, conflicts: world.merging.conflicts.filter((c) => c !== f) } };
@@ -369,7 +385,7 @@ const HELP = [
   '  edit price.py                     the editor resolves the conflict by keeping both changes',
 ];
 
-export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
+function command(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   const cmd = argv[0];
   switch (cmd) {
     case undefined:
@@ -381,14 +397,14 @@ export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case 'cat':
     case 'less': {
       const f = argv[1] ?? '';
-      if (!(f in w.work)) return fail(w, [`cat: ${f}: No such file (files: ${Object.keys(w.work).join(', ')})`]);
+      if (!Object.hasOwn(w.work, f)) return fail(w, [`cat: ${f}: No such file (files: ${Object.keys(w.work).join(', ')})`]);
       return ok(note(w, `cat:${f}`), w.work[f]!.split('\n'));
     }
     case 'ls':
       return ok(w, [Object.keys(w.work).join('  ')]);
     case 'append': {
       const [f, text] = [argv[1] ?? '', argv[2]];
-      if (!(f in w.work) || !text) return fail(w, ['usage: append <file> "text to add as a new line"']);
+      if (!Object.hasOwn(w.work, f) || !text) return fail(w, ['usage: append <file> "text to add as a new line"']);
       return ok({ ...w, work: { ...w.work, [f]: `${w.work[f]}\n${text}` } }, [`(added a line to ${f})`]);
     }
     case 'edit':
@@ -402,6 +418,15 @@ export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     default:
       return fail(w, unknownCommand(cmd));
   }
+}
+
+export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
+  if (argv.some(arg => arg.includes('\0'))) return fail(w, ['error: invalid character in command']);
+  const result = command(w, argv);
+  if (result.world.work !== w.work && Object.values(result.world.work).some(file => file.length > MAX_FILE_LENGTH)) {
+    return fail(w, [`This lab limits each simulated file to ${MAX_FILE_LENGTH} characters.`]);
+  }
+  return result;
 }
 
 export const GIT_SIM: LabSim<GitWorld> = {

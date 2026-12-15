@@ -1,6 +1,13 @@
-import { useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { clearLab } from '../../platform/progress/model';
 import { useProgressUpdate } from '../../platform/progress/store';
+
+// Keep the current run separate from the learner's saved task credit.
+const ResetContext = createContext<((clear: boolean) => void) | null>(null);
+
+export function LabResetScope({ onReset, children }: { onReset: (clear: boolean) => void; children: ReactNode }) {
+  return <ResetContext.Provider value={onReset}>{children}</ResetContext.Provider>;
+}
 
 /**
  * Reset buttons for a lab. "Reset" restarts the simulation and keeps the tasks
@@ -10,9 +17,26 @@ import { useProgressUpdate } from '../../platform/progress/store';
 export function LabResetControls({ labId, label, onReset, hasProgress }: { labId: string; label: string; onReset: () => void; hasProgress: boolean }) {
   const update = useProgressUpdate();
   const [confirming, setConfirming] = useState(false);
+  const [notice, setNotice] = useState<{ text: string }>();
+  const reportReset = useContext(ResetContext);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(undefined), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function reset(clear: boolean) {
+    onReset();
+    if (clear) update(p => clearLab(p, labId));
+    reportReset?.(clear);
+    setConfirming(false);
+    const message = clear ? 'Task progress cleared.' : hasProgress ? 'Your completed tasks still count.' : '';
+    setNotice({ text: ['Simulation reset.', message].filter(Boolean).join(' ') });
+  }
+
   return (
     <>
-      <button type="button" className="btn btn--small btn--quiet" onClick={onReset} data-testid="sim-reset">
+      <button type="button" className="btn btn--small btn--quiet" onClick={() => reset(false)} data-testid="sim-reset">
         {label}
       </button>
       {hasProgress && !confirming && (
@@ -26,11 +50,7 @@ export function LabResetControls({ labId, label, onReset, hasProgress }: { labId
           <button
             type="button"
             className="btn btn--small"
-            onClick={() => {
-              onReset();
-              update((p) => clearLab(p, labId));
-              setConfirming(false);
-            }}
+            onClick={() => reset(true)}
             data-testid="lab-start-over-confirm"
           >
             Yes, clear them
@@ -41,7 +61,10 @@ export function LabResetControls({ labId, label, onReset, hasProgress }: { labId
         </span>
       )}
       <p className="muted small lab__reset-note" data-testid="lab-reset-note">
-        {label} restarts the simulation. Tasks you have finished stay done; use Start the lab over to clear them as well.
+        <span role="status" aria-atomic="true" data-testid="lab-reset-feedback">
+          {notice && <strong className="ok-text">{notice.text} </strong>}
+        </span>
+        {label} restores the starting conditions. Finished tasks stay done. Choose Start the lab over to clear them too.
       </p>
     </>
   );

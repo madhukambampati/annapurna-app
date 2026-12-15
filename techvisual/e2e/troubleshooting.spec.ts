@@ -80,8 +80,54 @@ test.describe('Troubleshooting scenarios', () => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
     expect(saved.scenarios.crashloopbackoff.hintsUsed).toBe(1);
 
+    await page.reload();
+    await expect(page.getByTestId('scenario-review')).toBeVisible();
+    await expect(page.getByTestId('solve-stats')).toContainText('1 hint used');
+    await expect(page.getByTestId('step-repair')).toHaveCount(0);
+    await expect(page.getByTestId('debrief')).toContainText('DATABASE_URL');
+    await expectNoHorizontalOverflow(page);
+
     await page.goto('/troubleshooting');
     await expect(page.getByTestId('scenario-progress')).toContainText('1 of 32');
+  });
+
+  test('a solved DNS incident reopens for review and requires new evidence on retry', async ({ page }) => {
+    const scenario = findScenario('dns-nxdomain')!;
+    const solve = async () => {
+      const commands = availableCommands(scenario);
+      const root = page.getByTestId(`root-cause-choice-${scenario.rootCause.findIndex((c) => c.correct)}`);
+      for (const index of keyEvidence(scenario)) {
+        await expect(root).toBeDisabled();
+        await page.getByTestId('terminal-input').fill(commands[index]!);
+        await page.getByTestId('terminal-input').press('Enter');
+      }
+      await root.click();
+      await page.getByTestId(`fix-choice-${scenario.fix.findIndex((c) => c.correct)}`).click();
+      await expect(page.getByTestId('debrief')).toBeVisible();
+    };
+    const record = () => page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2')!).scenarios['dns-nxdomain']);
+    await page.goto('/troubleshooting/dns-nxdomain');
+    await page.getByTestId('show-hint').click();
+    await solve();
+    const saved = await record();
+    expect(saved.hintsUsed).toBe(1);
+
+    await page.reload();
+    await expect(page.getByTestId('scenario-review')).toBeVisible();
+    await expect(page.getByTestId('root-cause-locked')).toHaveCount(0);
+    await expect(page.getByTestId('evidence-count')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Review debrief' }).click();
+    await expect(page.getByRole('heading', { name: 'Incident debrief' })).toBeFocused();
+    await expect(page.getByTestId('debrief')).toContainText('staus.example.com');
+    await expect(page.getByTestId('solve-stats')).toContainText('1 hint used');
+    await expectNoHorizontalOverflow(page);
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByTestId('debrief')).toHaveCount(0);
+    await expect(page.getByTestId('evidence-count')).toContainText('0 of 5 commands');
+    await solve();
+    await expect(page.getByTestId('solve-stats')).toContainText('0 hints used');
+    expect(await record()).toEqual(saved);
   });
 
   for (const id of ['imagepullbackoff', 's3-access-denied', 'connection-pool-exhausted', 'database-deadlock', 'api-401-expired-token', 'cors-error']) {

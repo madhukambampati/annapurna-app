@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { storage, STORAGE_KEYS, type SafeStorage } from '../../lib/storage';
-import { emptyProgress, loadFromRaw, type Progress } from './model';
+import { emptyProgress, readStoredProgress, type Progress, type Recovery } from './model';
 
 /**
  * Client-side progress store shared by every page. Reads once, writes through
@@ -15,54 +15,64 @@ export interface ProgressStore {
   subscribe(listener: () => void): () => void;
   /** False when the latest progress is only available in this tab. */
   writable(): boolean;
+  /** Explanation of a repair for the current visit, never part of a backup. */
+  recovery(): Recovery;
 }
 
 export function createProgressStore(store: SafeStorage, win?: Window): ProgressStore {
-  let state: Progress | null = null;
-  let ok = true;
   const listeners = new Set<() => void>();
-  const read = () => loadFromRaw(store.get(STORAGE_KEYS.progress), store.get(STORAGE_KEYS.progressV1), new Date());
-  const emit = () => listeners.forEach((l) => l());
   const persist = (p: Progress) => store.set(STORAGE_KEYS.progress, JSON.stringify(p));
-  const publish = (p: Progress, saved: boolean) => {
-    state = p;
-    ok = saved;
-    emit();
+  function read(repair = true) {
+    const raw = store.get(STORAGE_KEYS.progress);
+    const result = readStoredProgress(raw, store.get(STORAGE_KEYS.progressV1), new Date());
+    // Never delete first. A denied write leaves both original keys intact.
+    // A concurrent edit from another tab also takes precedence over a repair.
+    const saved = !result.recovery || (repair && store.get(STORAGE_KEYS.progress) === raw && persist(result.progress));
+    return { ...result, saved };
+  }
+  // Recover once at startup, outside React render. Snapshot getters must be
+  // stable and side effect free even when React checks them repeatedly.
+  let state = read();
+  const publish = (next: typeof state) => {
+    state = next;
+    listeners.forEach(l => l());
   };
   win?.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEYS.progress || e.key === null) {
-      publish(read(), true);
+      publish(read());
     }
   });
   return {
-    get: () => (state ??= read()),
+    get: () => state.progress,
     update(fn) {
-      const current = state ?? read();
-      const next = fn(current);
-      if (next === current) return;
+      const next = fn(state.progress);
+      if (next === state.progress) return;
       const saved = persist(next);
       if (saved) store.remove(STORAGE_KEYS.progressV1);
-      publish(next, saved);
+      publish({ progress: next, saved, recovery: state.recovery });
     },
     replace(p) {
       // Unlike ordinary edits, a restore must not replace even the in-memory
       // state or clear a simulated workspace until persistence is verified.
       if (!persist(p)) return 'failed';
       const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
-      const workspaceCleared = store.remove(STORAGE_KEYS.terraform);
-      publish(p, true);
-      return legacyCleared && workspaceCleared ? 'restored' : 'cleanupFailed';
+      const terraformCleared = store.remove(STORAGE_KEYS.terraform);
+      const gitCleared = store.remove(STORAGE_KEYS.git);
+      publish({ progress: p, saved: true, recovery: null });
+      return legacyCleared && terraformCleared && gitCleared ? 'restored' : 'cleanupFailed';
     },
     clearAll() {
       const remaining = Object.values(STORAGE_KEYS).filter(key => !store.remove(key));
-      publish(remaining.length ? read() : emptyProgress(), true);
+      // Report anything left behind without recreating a key during deletion.
+      publish(remaining.length ? read(false) : { progress: emptyProgress(), saved: true, recovery: null });
       return remaining.length === 0;
     },
     subscribe(l) {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    writable: () => ok,
+    writable: () => state.saved,
+    recovery: () => state.recovery,
   };
 }
 
@@ -72,6 +82,10 @@ const EMPTY = emptyProgress();
 
 export function useProgress(): Progress {
   return useSyncExternalStore(progressStore.subscribe, progressStore.get, () => EMPTY);
+}
+
+export function useProgressRecovery(): Recovery {
+  return useSyncExternalStore(progressStore.subscribe, progressStore.recovery, () => null);
 }
 
 export function useProgressUpdate() {

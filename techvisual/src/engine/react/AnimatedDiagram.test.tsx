@@ -7,7 +7,7 @@ import { AnimatedDiagram } from './AnimatedDiagram';
 import { DEFAULT_STEP_MS, readingTimeMs } from './useTimeline';
 
 function setup(onFinished?: () => void) {
-  render(
+  return render(
     <I18nProvider lang="en">
       <AnimatedDiagram config={previewDiagram} strings={en.strings} title={en.title} onFinished={onFinished} />
     </I18nProvider>,
@@ -79,6 +79,54 @@ describe('AnimatedDiagram', () => {
     expect(canvas).toHaveAttribute('data-frozen', 'false');
     act(() => vi.advanceTimersByTime(Math.round((time - 1000) / 2) + 1));
     expect(description()).toBe(en.strings['step.query']);
+  });
+
+  it('pauses immediately during rapid activations and never queues a delayed replay', () => {
+    vi.useFakeTimers();
+    const { unmount } = setup();
+    const toggle = screen.getByTestId('ctrl-play');
+    const canvas = screen.getByTestId('diagram-viewport');
+    const initialTimers = vi.getTimerCount();
+    fireEvent.click(toggle);
+    expect(vi.getTimerCount()).toBe(initialTimers + 1);
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName('Play');
+    expect(canvas).toHaveAttribute('data-frozen', 'true');
+    for (let i = 0; i < 7; i++) fireEvent.click(toggle);
+    expect(vi.getTimerCount()).toBe(initialTimers);
+    act(() => vi.advanceTimersByTime(STEP_WAIT));
+    expect(toggle).toHaveAttribute('data-playing', 'false');
+    expect(description()).toBe(en.strings['step.idle']);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName('Pause');
+    expect(canvas).toHaveAttribute('data-frozen', 'false');
+    expect(vi.getTimerCount()).toBe(initialTimers + 1);
+    act(() => vi.advanceTimersByTime(readingTimeMs(en.strings['step.idle'])));
+    expect(description()).toBe(en.strings['step.request']);
+    expect(vi.getTimerCount()).toBe(initialTimers + 1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('handles a burst in a single render and permits playback immediately after a manual step', () => {
+    vi.useFakeTimers();
+    setup();
+    const toggle = screen.getByTestId('ctrl-play');
+    act(() => {
+      toggle.click();
+      toggle.click();
+      toggle.click();
+    });
+    expect(toggle).toHaveAttribute('data-playing', 'false');
+    expect(screen.getByTestId('diagram-viewport')).toHaveAttribute('data-frozen', 'true');
+    fireEvent.click(screen.getByTestId('ctrl-next'));
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('data-playing', 'true');
+    expect(fireEvent.keyDown(toggle, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(toggle, { key: 'Enter' })).toBe(true);
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('data-playing', 'false');
   });
 
   it('restarts the reading timer even when already on the first step', () => {

@@ -26,30 +26,48 @@ function open(path: string) {
   );
 }
 
-it('submits free text in memory, shares only filters and clears the query when leaving', async () => {
+it('shares only the catalogue query and filters without storing a draft in the header', async () => {
   open('/');
-  const marker = 'privatequeryxyz';
   const field = screen.getByTestId('header-search');
+  const marker = 'C++ & Git #1';
   fireEvent.change(field, { target: { value: marker } });
   fireEvent.submit(field.closest('form')!);
   expect(await screen.findByTestId('search-input')).toHaveValue(marker);
-  expect(field).toHaveValue('');
-  expect(location.pathname + location.search).toBe('/search');
+  expect(screen.getByTestId('header-search')).toHaveValue('');
+  expect(screen.getByRole('searchbox', { name: 'Site search' })).toBeInTheDocument();
+  expect(location.pathname + location.search).toBe('/search?q=C%2B%2B+%26+Git+%231');
   fireEvent.change(screen.getByTestId('search-kind'), { target: { value: 'lesson' } });
-  await waitFor(() => expect(location.search).toBe('?type=lesson'));
+  await waitFor(() => expect(location.search).toBe('?q=C%2B%2B+%26+Git+%231&type=lesson'));
   expect(screen.getByTestId('search-input')).toHaveValue(marker);
   expect(JSON.stringify([history.state, document.title, localStorage, sessionStorage])).not.toContain(marker);
   fireEvent.click(screen.getByRole('link', { name: /TechVisual – Home/ }));
   await screen.findByRole('heading', { name: 'Home' });
-  fireEvent.submit(field.closest('form')!);
+  fireEvent.submit(screen.getByTestId('header-search').closest('form')!);
   expect(await screen.findByTestId('search-input')).toHaveValue('');
 });
 
-it('can open old bookmarks, then removes the old query without losing the topic', async () => {
+it('opens old topic bookmarks and keeps the selected technology when accepting a spelling correction', async () => {
   open('/search?q=variabels&topic=programming');
   expect(await screen.findByTestId('search-input')).toHaveValue('variabels');
-  await waitFor(() => expect(location.search).toBe('?topic=programming'));
+  await waitFor(() => expect(location.search).toBe('?q=variabels&tech=programming'));
   fireEvent.click(screen.getByTestId('search-suggestion'));
-  expect(screen.getByTestId('search-input')).toHaveValue('variables');
-  expect(location.search).toBe('?topic=programming');
+  await waitFor(() => expect(screen.getByTestId('search-input')).toHaveValue('variables'));
+  expect(location.search).toBe('?q=variables&tech=programming');
+});
+
+it('ignores unknown filters while preserving real choices and unrelated campaign parameters', async () => {
+  open('/search?type=bogus&level=intermediate&tech=missing&utm_source=demo');
+  await waitFor(() => expect(location.search).toBe('?level=intermediate&utm_source=demo'));
+  expect(screen.getByTestId('search-kind')).toHaveValue('');
+  expect(screen.getByTestId('search-level')).toHaveValue('intermediate');
+  expect(screen.getByTestId('search-topic')).toHaveValue('');
+  expect(screen.getByTestId('search-results')).toBeInTheDocument();
+});
+
+it('bounds and normalizes direct links before using them', async () => {
+  open('/search?type=lesson&type=path&level=wrong&tech=git&q=%0A' + 'x'.repeat(140));
+  await waitFor(() => expect(location.search).toBe('?type=lesson&tech=git&q=' + 'x'.repeat(100)));
+  expect(screen.getByTestId('search-input')).toHaveValue('x'.repeat(100));
+  expect(screen.getByTestId('search-kind')).toHaveValue('lesson');
+  expect(screen.getByTestId('search-topic')).toHaveValue('git');
 });

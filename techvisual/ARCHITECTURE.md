@@ -358,9 +358,21 @@ and counts synchronously, without the question bank. v2 includes a bounded
 optional archive of assessment bests. A fresh read can recover intact
 entries from a corrupt local record. A user-selected replacement must pass
 validation in full. Restore writes and verifies progress before clearing
-the old workspace. Cleanup failure is a separate result. Closing a pending
+the Git and Terraform workspaces. Cleanup failure is a separate result. Closing a pending
 restore or starting deletion invalidates outstanding file reads.
 
 The storage adapter checks write and removal results. A failed ordinary
-edit stays available in memory for export. The header hands search text
-to Search in memory. Public filters remain addressable.
+edit stays available in memory for export. At startup, an unreadable v2 save
+is rebuilt with valid records and compatible older lessons where available.
+The store checks for intervening writes before replacing the record. My
+Learning shows the outcome for that visit, including any failure to save.
+
+Git resumes from a separate validated snapshot of its commit graph, working
+files, index, conflict state, task events and recent terminal transcript.
+A reset clears this snapshot. Confirmed start-over also clears lab credit.
+Solved incidents reconstruct the debrief from the first result and published
+evidence. A retry starts with an empty terminal and fresh evidence checks.
+
+Search reads validated criteria from the URL. Typing replaces that entry
+and reflects changes optimistically so rapid edits survive router transitions.
+The header clears submitted drafts. Legacy topic links map to tech (D-035).

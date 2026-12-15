@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Terminal } from '../../components/Terminal';
 import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
@@ -27,12 +27,12 @@ function ScenarioView({ s }: { s: Scenario }) {
   const { t } = useI18n();
   const progress = useProgress();
   const update = useProgressUpdate();
-  const [attempt, setAttempt] = useState<Attempt>(newAttempt);
-  const [seen, setSeen] = useState<number[]>([]);
-  const [term, setTerm] = useState<TerminalState>(() =>
-    emptyTerminal(['Simulated incident terminal. Outputs are fixed for this scenario; nothing runs on a real machine.', 'Type "help" to list the commands that return output.']),
-  );
-  const debriefRef = useRef<HTMLHeadingElement>(null);
+  const saved = progress.scenarios[s.id];
+  // A saved result opens in review. Numbered runs are fresh attempts and
+  // stay interactive when the first solve updates the progress store.
+  const [run, setRun] = useState<number | null>(() => saved ? null : 0);
+  const review = run === null ? saved : undefined;
+  const alertRef = useRef<HTMLHeadingElement>(null);
   const topic = findTopic(s.topic);
   const crumbs = [
     { name: t('nav.home'), path: '/' },
@@ -42,8 +42,57 @@ function ScenarioView({ s }: { s: Scenario }) {
   useDocumentHead({ title: pageTitle(s.title, t('site.name')), description: s.summary, path: scenarioPath(s), breadcrumbs: crumbs });
   useEffect(() => update((p) => visit(p, itemKey('scenario', s.id), new Date())), [s.id, update]);
 
+  const restart = () => {
+    setRun((n) => (n ?? 0) + 1);
+    alertRef.current?.focus();
+  };
+
+  return (
+    <article className="scenario" data-testid="scenario-page" data-scenario={s.id}>
+      <PageHeader title={s.title} eyebrow={`Troubleshooting · ${topic?.name ?? ''}`} crumbs={crumbs} intro={<p>{s.summary}</p>}>
+        <div className="lesson__meta">
+          <LevelBadge level={s.level} />
+          <Minutes minutes={s.minutes} />
+          {review && <span className="meta-chip">Solved</span>}
+          <BookmarkButton itemKey={itemKey('scenario', s.id)} label={s.title} />
+        </div>
+      </PageHeader>
+
+      {review && (
+        <section aria-labelledby="review-heading" className="status-line status-line--ok" data-testid="scenario-review">
+          <h2 id="review-heading">You solved this incident</h2>
+          <p>Review the evidence and fix below, or practise again. Your first result and XP stay the same.</p>
+          <div className="button-row">
+            <a className="btn btn--primary" href="#debrief-heading">Review debrief</a>
+            <button type="button" className="btn" onClick={restart} data-testid="restart">Try again</button>
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="alert-heading" className="alert-box" data-testid="scenario-alert">
+        <h2 id="alert-heading" ref={alertRef} tabIndex={-1}>{review ? 'Original alert' : 'The alert'}</h2>
+        {s.alert.map((a) => <p key={a}>{a}</p>)}
+      </section>
+
+      {review ? (
+        <Debrief s={s} wrong={review.wrongAttempts} hints={review.hintsUsed} />
+      ) : (
+        <Investigation key={run} s={s} restart={restart} />
+      )}
+      <p className="small muted">This incident is fictional. Names, hosts, numbers and outputs were written for teaching and simplified where needed.</p>
+    </article>
+  );
+}
+
+function Investigation({ s, restart }: { s: Scenario; restart: () => void }) {
+  const update = useProgressUpdate();
+  const [attempt, setAttempt] = useState<Attempt>(newAttempt);
+  const [seen, setSeen] = useState<number[]>([]);
+  const [term, setTerm] = useState<TerminalState>(() =>
+    emptyTerminal(['Simulated incident terminal. Outputs are fixed for this scenario; nothing runs on a real machine.', 'Type "help" to list the commands that return output.']),
+  );
+  const debriefRef = useRef<HTMLHeadingElement>(null);
   const handler = useMemo(() => scenarioHandler(s, (i) => setSeen((xs) => (xs.includes(i) ? xs : [...xs, i]))), [s]);
-  const solvedBefore = progress.scenarios[s.id];
   const keys = keyEvidence(s);
   const keysFound = keys.filter((i) => seen.includes(i)).length;
   const ready = canDiagnose(s, seen);
@@ -65,28 +114,8 @@ function ScenarioView({ s }: { s: Scenario }) {
     if (next.stage === 'solved' && attempt.stage !== 'solved') solve(next);
   };
 
-  const restart = () => {
-    setAttempt(newAttempt());
-    setSeen([]);
-    setTerm(emptyTerminal(['Scenario restarted. Type "help" to list the commands.']));
-  };
-
   return (
-    <article className="scenario" data-testid="scenario-page" data-scenario={s.id}>
-      <PageHeader title={s.title} eyebrow={`Troubleshooting · ${topic?.name ?? ''}`} crumbs={crumbs} intro={<p>{s.summary}</p>}>
-        <div className="lesson__meta">
-          <LevelBadge level={s.level} />
-          <Minutes minutes={s.minutes} />
-          {solvedBefore && <span className="meta-chip">Solved before</span>}
-          <BookmarkButton itemKey={itemKey('scenario', s.id)} label={s.title} />
-        </div>
-      </PageHeader>
-
-      <section aria-labelledby="alert-heading" className="alert-box" data-testid="scenario-alert">
-        <h2 id="alert-heading">The alert</h2>
-        {s.alert.map((a) => <p key={a}>{a}</p>)}
-      </section>
-
+    <>
       <section aria-labelledby="investigate-heading">
         <h2 id="investigate-heading">1. Investigate</h2>
         <p>
@@ -145,56 +174,66 @@ function ScenarioView({ s }: { s: Scenario }) {
       )}
 
       {attempt.stage === 'solved' && (
-        <section aria-labelledby="debrief-heading" className="debrief" data-testid="debrief">
-          <h2 id="debrief-heading" tabIndex={-1} ref={debriefRef}>
-            Solved: debrief
-          </h2>
-          <p data-testid="solve-stats">
-            {attempt.wrong === 0 ? 'No wrong answers' : `${attempt.wrong} wrong answer${attempt.wrong === 1 ? '' : 's'}`} · {attempt.hintsShown} hint
-            {attempt.hintsShown === 1 ? '' : 's'} used
-          </p>
-          <h3>What happened</h3>
-          {s.explanation.map((p) => <p key={p}>{p}</p>)}
-          <h3>Key evidence</h3>
-          <ul>
-            {s.evidence.filter((e) => e.key).map((e) => {
-              const c = Array.isArray(e.cmd) ? e.cmd[0]! : e.cmd;
+        <Debrief s={s} wrong={attempt.wrong} hints={attempt.hintsShown} headingRef={debriefRef} restart={restart} />
+      )}
+    </>
+  );
+}
+
+function Debrief({ s, wrong, hints, headingRef, restart }: {
+  s: Scenario;
+  wrong: number;
+  hints: number;
+  headingRef?: Ref<HTMLHeadingElement>;
+  restart?: () => void;
+}) {
+  return (
+    <section aria-labelledby="debrief-heading" className="debrief" data-testid="debrief">
+      <h2 id="debrief-heading" tabIndex={-1} ref={headingRef}>Incident debrief</h2>
+      <p data-testid="solve-stats">
+        {!restart && 'First solve · '}
+        {wrong === 0 ? 'No wrong answers' : `${wrong} wrong answer${wrong === 1 ? '' : 's'}`} · {hints} hint{hints === 1 ? '' : 's'} used
+      </p>
+      <h3>What happened</h3>
+      {s.explanation.map((p) => <p key={p}>{p}</p>)}
+      <h3>How to fix it</h3>
+      <p className="hint">{s.fix.find((choice) => choice.correct)!.text}</p>
+      <h3>Key evidence</h3>
+      <ul>
+        {s.evidence.filter((e) => e.key).map((e) => {
+          const c = Array.isArray(e.cmd) ? e.cmd[0]! : e.cmd;
+          return (
+            <li key={c}>
+              <code>{c}</code>
+              {!restart && <pre className="code-block"><code>{e.out.join('\n')}</code></pre>}
+            </li>
+          );
+        })}
+      </ul>
+      <h3>How to prevent it</h3>
+      <ul>{s.prevention.map((p) => <li key={p}>{p}</li>)}</ul>
+      {s.lessons.length > 0 && (
+        <>
+          <h3>Related lessons</h3>
+          <ul className="link-list">
+            {s.lessons.map((id) => {
+              const l = findLesson(id)!;
               return (
-                <li key={c}>
-                  <code>{c}</code>
+                <li key={id}>
+                  <Link to={lessonPath(l)}>{l.title}</Link>
                 </li>
               );
             })}
           </ul>
-          <h3>How to prevent it</h3>
-          <ul>{s.prevention.map((p) => <li key={p}>{p}</li>)}</ul>
-          {s.lessons.length > 0 && (
-            <>
-              <h3>Related lessons</h3>
-              <ul className="link-list">
-                {s.lessons.map((id) => {
-                  const l = findLesson(id)!;
-                  return (
-                    <li key={id}>
-                      <Link to={lessonPath(l)}>{l.title}</Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-          <p>
-            <button type="button" className="btn" onClick={restart} data-testid="restart">
-              Try it again
-            </button>{' '}
-            <Link to="/troubleshooting" className="btn btn--primary">
-              More scenarios
-            </Link>
-          </p>
-        </section>
+        </>
       )}
-      <p className="small muted">This incident is fictional. Names, hosts, numbers and outputs were written for teaching and simplified where needed.</p>
-    </article>
+      <p className="button-row">
+        {restart && <button type="button" className="btn" onClick={restart} data-testid="restart">Try again</button>}
+        <Link to="/troubleshooting" className="btn btn--primary">
+          More scenarios
+        </Link>
+      </p>
+    </section>
   );
 }
 

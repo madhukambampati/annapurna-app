@@ -3,9 +3,11 @@
 ## Local recovery limits
 
 - Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
-- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude preferences, offline downloads, optional AI files and the Terraform simulation.
+- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude preferences, offline downloads, optional AI files and the Git and Terraform simulations.
+- Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.
+- A solved incident shows its original result and published evidence. Reloading a retry returns to review. Unfinished attempts and private terminal input are not saved for incidents.
 - Import checks published activity keys and attainable score totals. It cannot authenticate the person who earned a result. A future catalogue change may require a migration.
-- A legacy search URL can reach hosting logs on its first request. New searches keep words in memory and retain public filters on refresh.
+- Search words and filters persist in the URL for sharing and refresh. Opening a link can expose it to the host and browser history. Keep private details out of search.
 
 
 Honest list of what TechVisual does not do yet, or does only in simplified

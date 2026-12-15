@@ -226,26 +226,53 @@ export function parseProgress(data: unknown, now?: Date): Progress {
 }
 
 /** Version 1 stored only lesson sections: `{ [lessonId]: { sections, lastVisited } }`. */
-export function migrateV1(data: unknown): Progress {
+export function migrateV1(data: unknown, now?: Date): Progress {
   const p = emptyProgress();
-  p.lessons = record(data, parseLesson);
+  p.lessons = record(data, (v, id) => parseLesson(v, id, now));
   return p;
+}
+
+export type Recovery = 'repaired' | 'reset' | null;
+
+function parseStored(raw: string | null): unknown {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** Only an existing, damaged v2 record calls for automatic repair. A missing
+ * key means a new learner or an older installation with lesson history. */
+export function readStoredProgress(v2: string | null, v1: string | null, now?: Date): {
+  progress: Progress; recovery: Recovery;
+} {
+  if (v2 === null) return { progress: migrateV1(parseStored(v1), now), recovery: null };
+  const raw = parseStored(v2);
+  const progress = parseProgress(raw, now);
+  if (sameRecords(raw, progress)) return { progress, recovery: null };
+
+  // Fall back to valid legacy lessons when the v2 lesson section is damaged.
+  // A sound v2 section (including an empty one) remains authoritative.
+  const lessons = isObj(raw) && raw.version === 2 ? raw.lessons : null;
+  if (v1 !== null && !sameRecords(lessons, progress.lessons)) {
+    const legacy = migrateV1(parseStored(v1), now);
+    for (const [id, old] of Object.entries(legacy.lessons)) {
+      const current = progress.lessons[id];
+      if (!current) progress.lessons[id] = old;
+      else if (isObj(lessons) && !sameRecords(lessons[id], current)) {
+        progress.lessons[id] = { ...old, ...current, sections: uniq([...old.sections, ...current.sections]) };
+      }
+    }
+  }
+  const recovery = sameRecords(progress, emptyProgress()) ? 'reset' : 'repaired';
+  return { progress, recovery };
 }
 
 /** Read the raw stored strings (v2 first, then v1). */
 export function loadFromRaw(v2: string | null, v1: string | null, now?: Date): Progress {
-  const parse = (raw: string | null): unknown => {
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return null;
-    }
-  };
-  const d2 = parse(v2);
-  if (isObj(d2) && d2.version === 2) return parseProgress(d2, now);
-  const d1 = parse(v1);
-  return isObj(d1) ? migrateV1(d1) : emptyProgress();
+  return readStoredProgress(v2, v1, now).progress;
 }
 
 /* ---------- updates (all pure, return new objects) ---------- */

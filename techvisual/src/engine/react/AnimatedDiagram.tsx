@@ -16,6 +16,9 @@ import { ZOOM_LEVELS } from './viewZoom';
 import type { TimelineAction } from '../timeline';
 import './diagram.css';
 
+// Ignore an accidental extra activation immediately after a pause.
+const RESUME_GUARD_MS = 200;
+
 export interface AnimatedDiagramProps {
   config: DiagramConfig;
   /** Lesson strings for the active language. */
@@ -76,14 +79,33 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
     if (visited.current.size === state.total) onFinished?.();
   }, [state.index, state.total, onFinished]);
 
-  // Manual stepping plays the new frame once. An explicit pause suspends
-  // the current transfer and narration together until playback resumes.
+  // Pointer events can arrive before React commits a new button label.
+  // Keep the latest intent synchronously. Pause always wins immediately,
+  // and the resume guard never schedules a delayed start.
+  const playback = useRef({ playing: false, pausedAt: -Infinity });
+  useEffect(() => {
+    playback.current.playing = state.playing;
+  }, [state.playing]);
+
   const control = (action: TimelineAction) => {
-    readAloud.start();
-    const pause = action.type === 'toggle' && state.playing;
+    const intent = playback.current;
+    if (action.type === 'toggle') {
+      const now = performance.now();
+      if (!intent.playing && now - intent.pausedAt < RESUME_GUARD_MS) return;
+      action = { type: intent.playing ? 'pause' : 'play' };
+      if (action.type === 'pause') intent.pausedAt = now;
+    } else {
+      // Manual navigation starts a fresh interaction.
+      intent.pausedAt = -Infinity;
+    }
+    intent.playing = action.type === 'play';
+    const pause = action.type === 'pause';
     setFrozen(pause);
     if (pause) readAloud.pause();
-    else if (frozen) readAloud.resume();
+    else {
+      readAloud.start();
+      if (frozen) readAloud.resume();
+    }
     dispatch(action);
   };
 

@@ -2,33 +2,62 @@ import { expect, test } from '@playwright/test';
 import { CATALOG } from '../src/data/catalog';
 import { expectNoHorizontalOverflow } from './helpers';
 
-test('header and catalogue searches never put typed words in requests, history, storage or titles', async ({ page, isMobile }) => {
-  const marker = 'privatecataloguequeryxyz';
+test('queries and filters survive refresh and back, with no query in subrequests, titles or saved work', async ({ page, isMobile }) => {
+  const marker = 'cataloguequeryxyz';
   const requests: string[] = [];
-  page.on('request', req => requests.push(JSON.stringify([req.url(), req.headers(), req.postData()])));
+  page.on('request', req => {
+    if (!req.isNavigationRequest()) requests.push(JSON.stringify([req.url(), req.headers(), req.postData()]));
+  });
   const query = page.getByTestId('search-input');
   if (isMobile) {
     await page.goto('/search');
+    await query.fill(marker);
   } else {
     await page.goto('/');
     const header = page.getByTestId('header-search');
     await header.fill(marker);
     await header.press('Enter');
-    await expect(page).toHaveURL(/\/search$/);
+    await expect(page).toHaveURL(/\/search\?q=cataloguequeryxyz$/);
     await expect(query).toHaveValue(marker);
     await expect(header).toHaveValue('');
   }
-  await query.fill(marker + 'now');
+  await query.press('End');
+  await query.pressSequentially('now');
   await page.getByTestId('search-kind').selectOption('lesson');
-  await expect(page).toHaveURL(/\/search\?type=lesson$/);
+  await expect(page).toHaveURL(/\/search\?q=cataloguequeryxyznow&type=lesson$/);
   await expect(query).toHaveValue(marker + 'now');
   await expect(page.getByTestId('search-empty')).toBeVisible();
-  const visible = await page.evaluate(() => JSON.stringify([location.href, history.state, document.title, localStorage, sessionStorage]));
+  const visible = await page.evaluate(() => JSON.stringify([history.state, document.title, localStorage, sessionStorage]));
   expect(visible).not.toContain(marker);
   await page.reload();
-  await expect(query).toHaveValue('');
+  await expect(query).toHaveValue(marker + 'now');
   await expect(page.getByTestId('search-kind')).toHaveValue('lesson');
   expect(requests.join(' ')).not.toContain(marker);
+  await query.fill('docker');
+  await page.getByTestId('search-topic').selectOption('docker');
+  await page.getByTestId('search-results').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/learn\/docker\//);
+  await page.goBack();
+  await expect(query).toHaveValue('docker');
+  await expect(page.getByTestId('search-topic')).toHaveValue('docker');
+  await expect(page.getByTestId('search-kind')).toHaveValue('lesson');
+  await query.clear();
+  await expect(page).toHaveURL(/\/search\?type=lesson&tech=docker$/);
+});
+
+test('invalid URL filters fall back to Any and produce the same list as an unfiltered visit', async ({ page }) => {
+  await page.goto('/search?type=bad&level=wizard&tech=unknown');
+  await expect(page).toHaveURL(/\/search$/);
+  for (const key of ['kind', 'level', 'topic']) await expect(page.getByTestId('search-' + key)).toHaveValue('');
+  await expect(page.locator('#results-heading')).toContainText(CATALOG.length + ' results');
+  const links = page.getByTestId('search-results').getByRole('link');
+  const titles = await links.allTextContents();
+  await page.goto('/search');
+  await expect(links).toHaveText(titles);
+  await page.goto('/search?type=nope&tech=git');
+  await expect(page.getByTestId('search-topic')).toHaveValue('git');
+  await expect(page).toHaveURL(/\/search\?tech=git$/);
+  await expect(page.locator('#results-heading')).toContainText(CATALOG.filter(d => d.topic === 'git').length + ' results');
 });
 
 test('filter-only search reaches every page and resets on text or category changes', async ({ page }) => {

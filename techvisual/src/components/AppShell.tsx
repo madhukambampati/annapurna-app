@@ -5,7 +5,6 @@ import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
-import { SearchSubmission } from './searchSubmission';
 import { PageErrorBoundary } from './LoadError';
 
 import { useProgress } from '../platform/progress/store';
@@ -15,27 +14,12 @@ const StudyBanner = lazy(() => import('./StudyFlow').then(module => ({ default: 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const progress = useProgress();
-  const { pathname, search } = useLocation();
-  const navigate = useNavigate();
-  const [submitted, setSubmitted] = useState(() =>
-    pathname === '/search' ? new URLSearchParams(search).get('q')?.slice(0, 100) ?? '' : '',
-  );
-  // Keep old bookmarks working, but strip the legacy free-text parameter
-  // from the address and history. New searches never generate it.
-  useEffect(() => {
-    if (pathname !== '/search') return;
-    const params = new URLSearchParams(search);
-    if (params.has('q')) {
-      params.delete('q');
-      navigate({ pathname, search: params.toString() }, { replace: true });
-    }
-  }, [navigate, pathname, search]);
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setMenuOpen(false);
-    if (pathname !== '/search') setSubmitted('');
   }
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -95,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <div className="site-header__tools">
-            <HeaderSearch onSubmit={setSubmitted} />
+            <HeaderSearch key={pathname} />
             <ThemeToggle />
             <NavLink className="learning-link" to="/my-learning"><Icon name="cap"/>{t('nav.myLearning')}</NavLink>
           </div>
@@ -122,9 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className="container site-main" data-home={pathname === '/' || undefined}>
         <PageErrorBoundary resetKey={pathname}>
           {(progress.careerPath || progress.studyTopic) && <Suspense fallback={null}><StudyBanner /></Suspense>}
-          <SearchSubmission.Provider value={{ query: submitted, setQuery: setSubmitted }}>
-            <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
-          </SearchSubmission.Provider>
+          <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
         </PageErrorBoundary>
       </main>
       <nav className="mobile-tabs" aria-label={t('nav.quick')}>
@@ -156,7 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function HeaderSearch({ onSubmit }: { onSubmit: (query: string) => void }) {
+function HeaderSearch() {
+  const { pathname, search } = useLocation();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
@@ -166,21 +149,28 @@ function HeaderSearch({ onSubmit }: { onSubmit: (query: string) => void }) {
       if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
       event.preventDefault();
       if (input.current?.offsetWidth) input.current.select();
+      else if (pathname === '/search') document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
       else navigate('/search');
     }
     document.addEventListener('keydown', showSearch);
     return () => document.removeEventListener('keydown', showSearch);
-  }, [navigate]);
+  }, [navigate, pathname]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmit(q.trim());
+    const text = q.trim();
     setQ('');
-    navigate('/search');
+    if (pathname === '/search' && !text) {
+      document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
+      return;
+    }
+    const params = new URLSearchParams(pathname === '/search' ? search : '');
+    if (text) params.set('q', text);
+    navigate({ pathname: '/search', search: params.toString() });
   };
   return (
     <form role="search" aria-label={t('search.site')} className="header-search" onSubmit={submit}>
       <label htmlFor="header-search-input" className="visually-hidden">
-        {t('search.label')}
+        {t('search.site')}
       </label>
       <input
         id="header-search-input"

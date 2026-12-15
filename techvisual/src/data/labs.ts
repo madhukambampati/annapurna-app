@@ -435,7 +435,7 @@ export const LABS: readonly Lab[] = [
       {
         id: 'service',
         title: 'Bring the API back',
-        detail: 'Find out from the service log why shop-api stopped, then start it again.',
+        detail: 'Restart shop-api after freeing space. This task is done when the service is active. We recommend checking journalctl -u shop-api first to see why it stopped.',
         hints: ['journalctl -u shop-api shows the service log.', 'The log says ENOSPC (no space left on device). Once the disk has space, run sudo systemctl restart shop-api.'],
       },
       {

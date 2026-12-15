@@ -23,7 +23,7 @@ export const VISUAL_PAGE: PageCopy = {
 export const SEARCH_PAGE: PageCopy = {
   title: 'Search',
   description: 'Search TechVisual lessons, labs, troubleshooting scenarios, projects, comparisons and career paths.',
-  intro: 'Search the English catalogue. Your words stay in this tab and clear on reload.',
+  intro: 'Search the English catalogue. Your search appears in the page address, so keep personal details out of it.',
 };
 
 export const CAREER_PAGE: PageCopy = {
