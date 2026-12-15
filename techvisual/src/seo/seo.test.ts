@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_SITE_URL } from '../../scripts/site-url.mjs';
 import redirects from '../../public/_redirects?raw';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import { lessonContent } from './sitePages';
@@ -94,10 +95,25 @@ describe('prerendered pages', () => {
 });
 
 describe('sitemap and robots', () => {
+  it('protects every preview while only public routes can be indexed in production', () => {
+    const privatePaths = ['/engine-preview', '/help', '/my-learning', '/search'];
+    for (const launch of [false, true]) {
+      const pages = prerenderPages(DEFAULT_SITE_URL, launch);
+      expect(pages.filter(p => p.noindex).map(p => p.path).sort()).toEqual(privatePaths);
+      for (const page of pages) {
+        const directive = launch && !privatePaths.includes(page.path) ? 'index,follow' : 'noindex';
+        const html = renderPage(TEMPLATE, page);
+        expect(html.match(/name="robots" content="[^"]+"/g), page.path).toEqual([`name="robots" content="${directive}"`]);
+        expect(html.includes('rel="canonical"'), page.path).toBe(!page.noindex);
+      }
+    }
+  });
+
   it('list only indexable pages', () => {
     const xml = sitemapXml(ORIGIN);
     const pages = prerenderPages(ORIGIN);
     expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
+    expect(xml.match(/<url>/g)).toHaveLength(372);
     expect(xml).toContain(`<loc>${ORIGIN}/learn/testing/api-testing</loc>`);
     expect(xml).not.toContain(`${ORIGIN}/search<`);
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);

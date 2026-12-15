@@ -36,12 +36,16 @@ export type HeadTag =
   | { tag: 'script'; type: 'application/ld+json'; json: string };
 
 /** Every meta, link and structured-data tag a page needs, with absolute URLs on `origin`. */
-export function headTags({ title, description, path, noindex, image, type, breadcrumbs }: HeadData, origin: string): HeadTag[] {
+export function headTags(
+  { title, description, path, noindex, image, type, breadcrumbs }: HeadData,
+  origin: string,
+  allowIndexing = false,
+): HeadTag[] {
   const url = `${origin}${path === '/' ? '/' : path}`;
   const meta = (attr: 'name' | 'property', key: string, content: string): HeadTag => ({ tag: 'meta', attr, key, content });
   const tags: HeadTag[] = [
     meta('name', 'description', description),
-    meta('name', 'robots', noindex ? 'noindex' : 'index,follow'),
+    meta('name', 'robots', allowIndexing && !noindex ? 'index,follow' : 'noindex'),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
     meta('property', 'og:type', type ?? (path === '/' ? 'website' : 'article')),
@@ -56,6 +60,7 @@ export function headTags({ title, description, path, noindex, image, type, bread
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', `${origin}${image ?? DEFAULT_OG_IMAGE}`),
   ];
+  // Keep public canonical URLs and breadcrumbs testable on preview builds.
   if (noindex) return tags;
   tags.push({ tag: 'link', rel: 'canonical', href: url });
   if (breadcrumbs && breadcrumbs.length > 1) {

@@ -4,11 +4,20 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Round 8 corrections on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+Round 8 owner decisions on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+
+## Round 8 · Approved theme and indexing policy
+
+- Continued from `c2f9b39`. [C1 and C2](ROUND8.md) are implemented. Shared palette, navigation, roadmap controls, activity surfaces, the local brand mark and all 134 social cards use the approved identity. Preserved the technical diagram legend, progress keys, route structure, three subject courses and learning content.
+- Retained 29 paths, 133 distinct lessons, 45 labs and 20 technologies. The 372 public URLs are identical in the preview and simulated launch sitemaps apart from the hostname. Local, direct upload and branch builds use `noindex`. No production release, service settings, analytics, storage or cost change.
+- Verified a clean install, ESLint, TypeScript, 2,542 Vitest tests across 337 files, the static build and a 5.5 MiB offline bundle. Checked all 377 HTML files in each of two builds. The preview had zero indexable pages. The isolated production simulation had 372 eligible pages. Four local browser combinations of build and serving hostname protected My Learning and only enabled public indexing on the simulated production host with the matching launch build.
+- The targeted Playwright runs passed 257 distinct desktop and 96 distinct 375 px mobile cases, with four desktop-only checks skipped on mobile. The first desktop sweep exhausted browser resources and a concurrent mobile Help page failed to load. After grouping the 133 lessons into fresh browser contexts of at most 12, all 26 rerun cases passed across the two widths, including both Help checks. Coverage included the 16 lesson sections, preview robots tags, light and dark contrast, all 29 roadmap starts, four Help languages, offline reload, progress export/reset/import and reduced motion. These were targeted runs, not the full CI matrix.
+- A supplemental 375 px WebKit walkthrough passed theme switching, navigation, robots, corrections, optional setup and the three Computer Science labs. Six synthetic cold Chromium visits at 6× CPU slowdown and 1.6 Mbps measured 1,068–2,304 ms LCP, including 2,304 ms on the homepage. No field measurements are claimed.
+- Next work requires testing on physical devices and independent technical review. Any public launch needs separate approval and a fresh Pages production build. Confirm live headers, canonicals, robots directives and the sitemap at launch. Search engine inclusion cannot be verified from a preview.
 
 ## Round 8 · Content, discovery and first paint
 
-- [Per-item record](ROUND8.md) covers A1–A26 and B1–B9. The theme and Cloudflare preview indexing settings await separate owner decisions. No production release, analytics activation, paid integration, new package, new learner storage or new route.
+- [Per-item record](ROUND8.md) covers A1–A26 and B1–B9. The subsequent owner decisions are recorded above. No production release, analytics activation, paid integration, new package, new learner storage or new route.
 - Preserved 29 paths (26 careers and three subjects), 133 distinct lessons, 45 labs, 20 technologies, 17 projects and 372 sitemap entries. Preserved existing saved progress, including shared Programming and Data Structures lessons. Added optional setup support to every lesson and project.
 - Corrected teaching text and synchronized exercises, diagrams and grading. Added negative and zero withdrawal regression cases and verified the Git snapshot against a real temporary index. Added typo suggestions, nearest Help links, internal review status, voice availability messaging and click-to-start speech. Guided lab credit waits for the last frame. Course badges and the cross-listing note explain coverage.
 - A static opening lets learners read the definition before React and the selected lesson arrive. Vite serves one reusable stylesheet. All 134 share images use the current tagline. Automated checks detected a first-frame text contrast failure and an ambiguous header selector during loading. The label now moves at full opacity and the initial banner has a distinct identity.

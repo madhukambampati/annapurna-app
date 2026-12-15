@@ -323,3 +323,21 @@ Keep spelling correction and nearest-topic matching local. Open a setup
 guide only on request and offer a browser exercise without local installation.
 Guided run credit uses the completion signal from the actual animations,
 including reduced motion and cancellation, without a guessed timeout.
+
+## D-030 Use the approved identity and preserve diagram semantics
+
+The shared palette lives in `src/styles/global.css`. Deep Navy anchors the
+header and diagrams, Teal identifies navigation and Amber marks the current
+step and main entry actions. Teal text uses darker shades on paper and
+lighter shades on navy to meet WCAG AA. Existing diagram colours, text
+labels and icons continue to distinguish technical states. The opening
+header, application and social card renderer use one local SVG.
+
+## D-031 Separate sitemap eligibility from deployment visibility
+
+Keep the route list stable for link testing across deployments. A preview
+serves those URLs with `noindex` regardless of the configured canonical URL.
+Use one build check for both HTML generation and the client bundle. Only
+the official Cloudflare Pages production build may enable public indexing,
+and the client also checks the address bar origin. The first public release
+still requires separate approval. See [Deployment](DEPLOYMENT.md).

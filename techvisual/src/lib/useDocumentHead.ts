@@ -13,7 +13,8 @@ export function useDocumentHead(data: HeadData) {
     document.title = d.title;
     document.documentElement.lang = 'en';
     document.head.querySelectorAll('[data-managed]').forEach((el) => el.remove());
-    for (const tag of headTags(d, __SITE_URL__)) {
+    const allowIndexing = __PRODUCTION_BUILD__ && window.location.origin === __SITE_URL__;
+    for (const tag of headTags(d, __SITE_URL__, allowIndexing)) {
       const el = document.createElement(tag.tag);
       if (tag.tag === 'meta') {
         el.setAttribute(tag.attr, tag.key);

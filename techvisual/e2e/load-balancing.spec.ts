@@ -26,7 +26,7 @@ for (const lang of PUBLISHED_LANGUAGES) {
       await expect(page.locator('.last-reviewed')).toHaveAttribute('data-reviewed', c._meta.lastReviewed);
       await expect(page).toHaveTitle(new RegExp(c.title.replace(/[?]/g, '\\?')));
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', c.metaDescription);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/system-design\/load-balancing$/);
       await expect(page.locator('.simulation-note')).toHaveCount(3);
     });

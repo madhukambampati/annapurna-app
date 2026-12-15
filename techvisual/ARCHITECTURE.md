@@ -164,18 +164,19 @@ component may import them.
 
 `npm run build` = `tsc -b && vite build && node scripts/prerender.mjs`.
 
-- `src/seo/meta.ts` holds the shared head rules (title format, canonical,
-  hreflang, OG/Twitter tags). `useDocumentHead` uses them at runtime and the
-  prerender uses them at build time, so the two cannot drift.
-- `src/seo/sitePages.ts` and `src/seo/extraPages.ts` list every page (139 at
-  the last build, 110 indexable); `src/seo/pages.ts` renders: head tags, a `<noscript>`
-  fallback with the lesson's title, analogy and explanation, `sitemap.xml`
-  and `robots.txt`. It is unit-tested.
+- `src/seo/meta.ts` builds shared title, canonical, robots and social tags for
+  both the prerenderer and `useDocumentHead` at runtime.
+- `src/seo/sitePages.ts` and `src/seo/extraPages.ts` list 376 routes.
+  `src/seo/pages.ts` renders the head, a `<noscript>` fallback, the 372 public
+  sitemap entries and `robots.txt`. The route's eligibility for the sitemap
+  is independent of whether the deployment permits indexing.
 - `scripts/prerender.mjs` bundles `src/seo/pages.ts` for Node with Vite, then
   writes one HTML file per route (for example `dist/learn/system-design/load-balancing.html`).
   All routes reuse Vite's cacheable, content-hashed stylesheet. The generated
   HTML includes the first explanation and the full no-JavaScript fallback.
-  A Cloudflare preview can send its own robots header.
+  The HTML and client both use `noindex` for local builds and previews,
+  matching Cloudflare's preview header. Only the official production build
+  can opt in to indexing. The client also verifies the serving origin.
 - Cloudflare Pages serves `/learn/system-design/load-balancing` from its `.html`
   file. Unknown paths get the prerendered `404.html` (noindex). The generated
   `_redirects` sends old `/en/...` and `/te/...` URLs (D-003) to the new paths
@@ -183,10 +184,10 @@ component may import them.
 - Prerendered tags carry `data-managed`; the client replaces them on navigation
   instead of duplicating them.
 - **`SITE_URL`** (build-time environment variable, an https origin) is used for
-  canonical, hreflang, `og:url`, `og:image` and the sitemap, both in the
-  prerender and in the client (`__SITE_URL__`, defined in `vite.config.ts` from
-  `scripts/site-url.mjs`). The default `https://techvisual.pages.dev` is a
-  placeholder: set the real origin in the Cloudflare build settings.
+  canonical, `og:url`, `og:image` and the sitemap. Both Vite and prerendering
+  read `scripts/site-url.mjs`. A Pages preview uses its deployment URL.
+  Manual preview builds use the branch alias as `SITE_URL`. The production
+  default and origin checks are described in [Deployment](DEPLOYMENT.md).
 - **OG images** (`public/og/<id|home>-<lang>.jpg`, 1200×630) are generated
   from lesson and UI text by `npm run og-images` (Playwright Chromium, Noto Sans
   Telugu) and committed. Re-run after changing a title or summary.

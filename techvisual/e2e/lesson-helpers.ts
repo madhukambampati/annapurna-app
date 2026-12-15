@@ -41,7 +41,7 @@ export function standardLessonTests(opts: {
       for (const s of SECTIONS) await expect(page.locator(`section#${s}`)).toBeVisible();
       await expect(page.locator('.last-reviewed')).toHaveAttribute('data-reviewed', c._meta.lastReviewed);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', c.metaDescription);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
       await expect(page.locator('.simulation-note')).toHaveCount(3);
     });
 

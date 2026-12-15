@@ -21,7 +21,7 @@
   background:
     radial-gradient(circle, #bdcfff29 .75px, transparent 1px) center / 14px 14px,
     radial-gradient(ellipse at center, color-mix(in srgb, var(--d-face) 22%, transparent), transparent 71%),
-    linear-gradient(130deg, #161336, #09102a);
+    linear-gradient(130deg, var(--navy), #0a162c);
 }
 
 .catalogue-art:is([data-topic="testing"], [data-topic="databases"], [data-topic="security"]) { --d-face: #45e6bc; }

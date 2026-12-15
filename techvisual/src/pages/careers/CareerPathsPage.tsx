@@ -36,10 +36,10 @@ function PathMeter({ count }: { count: number }) {
       <svg viewBox="0 0 360 208" fill="none">
         <defs>
           <linearGradient id="finder-trace">
-            <stop stopColor="#caa6ff"/><stop offset=".5" stopColor="#9281ff"/><stop offset="1" stopColor="#50eff9"/>
+            <stop stopColor="#ffc657"/><stop offset=".5" stopColor="#56e6d3"/><stop offset="1" stopColor="#65cffd"/>
           </linearGradient>
           <radialGradient id="finder-glass" cx=".35" cy=".14" r=".9">
-            <stop stopColor="#51469d"/><stop offset=".74" stopColor="#191c50"/><stop offset="1" stopColor="#292863"/>
+            <stop stopColor="#16767f"/><stop offset=".74" stopColor="#112e4a"/><stop offset="1" stopColor="#17405f"/>
           </radialGradient>
         </defs>
         <g stroke="url(#finder-trace)" strokeWidth="1.2">
@@ -47,7 +47,7 @@ function PathMeter({ count }: { count: number }) {
             <path d="M0 76h40l28-28h55M18 88h29l28-28h34M18 124h29l28 28h34M52 168h23l12-12h16"/>
             <path d="M360 136h-38l-28 28h-55M342 124h-29l-28 28h-34M342 88h-29l-28-28h-34M311 41h-23l-12 12h-21"/>
           </g>
-          <g fill="#111732">
+          <g fill="#0f2040">
             {[[40,76],[18,124],[75,60],[52,168],[322,136],[342,88],[285,152],[311,41]].map(([x,y],i) =>
               <circle key={i} cx={x} cy={y} r="2.6"/>)}
           </g>

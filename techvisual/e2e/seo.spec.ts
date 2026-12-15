@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { isProductionBuild } from '../scripts/site-url.mjs';
 import { LESSONS } from '../src/lessons/registry';
 import { lessonUrl } from './urls';
 
 const LESSON_PAGES = LESSONS.map((l) => lessonUrl(l.id));
 const PAGES = ['/', '/learn', '/career-paths', '/career-paths/devops', '/learn/kubernetes', ...LESSON_PAGES];
+const publicDirective = isProductionBuild() ? 'index,follow' : 'noindex';
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-level checks run once');
@@ -16,7 +18,7 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
       expect(html).toContain('<html lang="en"');
       expect(html).toMatch(/<title>[^<]*TechVisual[^<]*<\/title>/);
       expect(html.match(/name="description"/g)).toHaveLength(1);
-      expect(html).toContain('name="robots" content="index,follow"');
+      expect(html.match(/name="robots" content="[^"]+"/g)).toEqual([`name="robots" content="${publicDirective}"`]);
       const canonical = path === '/' ? /rel="canonical" href="https:\/\/[^"/]+\/"/ : new RegExp(`rel="canonical" href="https://[^"]+${path}"`);
       expect(html).toMatch(canonical);
       expect(html).not.toContain('hreflang=');
@@ -29,11 +31,16 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
     });
   }
 
-  test('sitemap lists indexable pages only; robots points to it', async ({ request }) => {
+  test('sitemap lists public pages only and robots points to it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap.match(/<url>/g)).toHaveLength(372);
     for (const p of PAGES.filter((x) => x !== '/')) expect(sitemap).toContain(`${p}</loc>`);
-    expect(sitemap).not.toContain('engine-preview');
-    expect(sitemap).not.toContain('/search<');
+    for (const path of ['/engine-preview', '/search', '/help', '/my-learning']) {
+      expect(sitemap).not.toContain(`${path}</loc>`);
+      const html = await (await request.get(path)).text();
+      expect(html).toContain('name="robots" content="noindex"');
+      expect(html).not.toContain('rel="canonical"');
+    }
     expect(sitemap).not.toContain('/en/');
     expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: https:\/\/\S+\/sitemap\.xml/);
   });
@@ -70,12 +77,14 @@ test('after the app starts, head tags are replaced, not duplicated', async ({ pa
   await expect(page).toHaveURL(/\/learn\/testing\/api-testing$/);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/testing\/api-testing$/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/api-testing-en\.jpg$/);
   await page.locator('a[href="/learn"]:visible').first().click();
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
 test('lesson cards show saved progress, migrated from the old format', async ({ page }) => {

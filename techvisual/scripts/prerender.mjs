@@ -3,12 +3,12 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadSeo, root } from './load-seo.mjs';
-import { DEFAULT_SITE_URL, siteUrl } from './site-url.mjs';
+import { DEFAULT_SITE_URL, isProductionBuild, siteUrl } from './site-url.mjs';
 import { writeOffline } from './write-offline.mjs';
 
 const dist = join(root, 'dist');
 const origin = siteUrl();
-if (!process.env.SITE_URL) console.warn(`[prerender] SITE_URL not set; using ${siteUrl()}${siteUrl() === DEFAULT_SITE_URL ? ' (production placeholder)' : ' (this preview deployment)'}`);
+if (!process.env.SITE_URL) console.warn(`[prerender] SITE_URL not set; using ${siteUrl()}${siteUrl() === DEFAULT_SITE_URL ? ' (default production origin)' : ' (this preview deployment)'}`);
 
 const seo = await loadSeo();
 const built = await readFile(join(dist, 'index.html'), 'utf8');
@@ -47,7 +47,8 @@ const art = {
   small: '/' + manifest['src/assets/web-stack-small.webp'].file,
   large: '/' + manifest['src/assets/web-stack.webp'].file,
 };
-const pages = seo.prerenderPages(origin);
+const allowIndexing = isProductionBuild();
+const pages = seo.prerenderPages(origin, allowIndexing);
 for (const page of pages) {
   const file = join(dist, page.file);
   await mkdir(dirname(file), { recursive: true });
@@ -57,6 +58,6 @@ await writeFile(join(dist, '404.html'), seo.renderNotFound(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));
 await writeFile(join(dist, 'robots.txt'), seo.robotsTxt(origin));
 await writeFile(join(dist, '_headers'), seo.headersFile());
-console.log(`[prerender] wrote ${pages.length} pages (${pages.filter((p) => !p.noindex).length} indexable), 404.html, sitemap.xml, robots.txt and _headers for ${origin}`);
+console.log(`[prerender] wrote ${pages.length} pages (${pages.filter((p) => !p.noindex).length} sitemap entries), 404.html, sitemap.xml, robots.txt and _headers for ${origin} (${allowIndexing ? 'public pages indexable' : 'noindex'})`);
 const offline = await writeOffline(root, dist);
 console.log(`[prerender] offline download: ${offline.files} files, ${(offline.bytes / 1024 / 1024).toFixed(1)} MiB`);

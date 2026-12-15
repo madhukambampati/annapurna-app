@@ -33,6 +33,35 @@ test.describe('home page', () => {
     }
   });
 
+  test('the brand, roadmap and lesson use the same palette with readable controls in both themes', async ({ page, isMobile }) => {
+    const navy = 'rgb(15, 32, 64)';
+    const amber = 'rgb(245, 158, 11)';
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0f2040');
+    await expect(page.locator('.site-header')).toHaveCSS('background-color', navy);
+    await expect.poll(() => page.locator('.site-header .brand__mark').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.welcome .btn--primary')).toHaveCSS('color', navy);
+    await expect(page.locator('.welcome .btn--primary')).toHaveCSS('background-image', /rgb\(245, 158, 11\)/);
+    if (!isMobile) {
+      const active = page.locator('.primary-nav a.active');
+      await expect(active).toHaveCSS('color', 'rgb(92, 229, 210)');
+      expect(await active.evaluate(el => getComputedStyle(el, '::after').backgroundColor)).toBe('rgb(14, 165, 164)');
+    }
+    await page.goto('/career-paths/ai-engineer');
+    const start = page.getByTestId('start-journey');
+    await expect(start).toHaveCSS('background-color', amber);
+    await expect(start).toHaveCSS('color', navy);
+    await start.click();
+    const primary = page.getByRole('button', { name: 'New ticket', exact: true });
+    await expect(primary).toHaveCSS('background-color', 'rgb(6, 107, 107)');
+    await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await page.getByTestId('theme-toggle').click();
+    await expect(primary).toHaveCSS('background-color', 'rgb(92, 229, 210)');
+    await expect(primary).toHaveCSS('color', navy);
+    await expectNoHorizontalOverflow(page);
+  });
+
   test('has no accessibility violations (light and dark)', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('lesson-list')).toBeVisible();
@@ -109,17 +138,22 @@ test('header search finds lessons', async ({ page, isMobile }) => {
   await expect(page.locator('a[href="/learn/kubernetes/self-healing"]').first()).toBeVisible();
 });
 
-test('every lesson renders the full structure and is indexable', async ({ page }) => {
-  // One page load per lesson: scale the budget with the catalogue (about 2 s each).
-  test.setTimeout(30_000 + LESSONS.length * 2_000);
-  for (const l of LESSONS) {
-    await page.goto(lessonUrl(l.id));
-    for (const s of ['objectives', 'problem', 'analogy', 'explanation', 'diagram', 'experiment', 'config', 'mistakes', 'breakIt', 'troubleshooting', 'workplace', 'interview', 'quiz', 'assignment', 'summary', 'references']) {
-      await expect(page.locator(`section#${s}`), `${l.id} ${s}`).toBeVisible();
+// A fresh Playwright context per group bounds Chromium's cache and history
+// when checking every lesson in the same worker on small CI runners.
+const groupSize = 12;
+for (let offset = 0; offset < LESSONS.length; offset += groupSize) {
+  const group = LESSONS.slice(offset, offset + groupSize);
+  test(`every lesson renders the full structure and stays noindex on the preview (${offset + 1}–${offset + group.length})`, async ({ page }) => {
+    test.setTimeout(30_000 + group.length * 2_000);
+    for (const l of group) {
+      await page.goto(lessonUrl(l.id));
+      for (const s of ['objectives', 'problem', 'analogy', 'explanation', 'diagram', 'experiment', 'config', 'mistakes', 'breakIt', 'troubleshooting', 'workplace', 'interview', 'quiz', 'assignment', 'summary', 'references']) {
+        await expect(page.locator(`section#${s}`), `${l.id} ${s}`).toBeVisible();
+      }
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     }
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
-  }
-});
+  });
+}
 
 test('lesson quiz grades answers and records the score', async ({ page }) => {
   await page.goto(lessonUrl('api-testing'));

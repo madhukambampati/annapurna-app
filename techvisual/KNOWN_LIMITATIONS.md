@@ -5,6 +5,7 @@ form. Updated for Round 8.
 
 ## Round 8 validation scope
 
+- Preview URLs remain accessible to people with the link. `noindex` asks search engines to exclude pages and provides no access control. A private test site would require separate access controls. Production crawling and inclusion remain unverified until after an approved launch.
 - Performance checks simulate a throttled Chromium phone on a local gzip server. Actual network speeds, field experience, physical phones and screen readers require separate evaluation.
 - Spelling suggestions prefer exact matches, skip very short acronyms and limit edit distance to two. A wholly unrecognizable Help question gets three clearly identified starter links. No guessed answer is graded.
 - Review dates refer to internal editing. Independent technical review remains pending. No analytics or production release change was made.

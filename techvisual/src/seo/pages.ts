@@ -12,6 +12,7 @@ export interface PrerenderPage {
   /** Output file relative to dist, e.g. "learn/kubernetes/self-healing.html". */
   file: string;
   title: string;
+  /** Always excluded from the sitemap, regardless of the deployment. */
   noindex: boolean;
   tags: HeadTag[];
   /** Readable fallback for visitors without JavaScript (inside <noscript>). */
@@ -22,13 +23,13 @@ export interface PrerenderPage {
 export const fileForPath = (path: string) => (path === '/' ? 'index.html' : `${path.slice(1)}.html`);
 
 /** Every route, ready to write. */
-export function prerenderPages(origin: string): PrerenderPage[] {
+export function prerenderPages(origin: string, allowIndexing = false): PrerenderPage[] {
   return sitePages().map((p) => ({
     path: p.head.path,
     file: fileForPath(p.head.path),
     title: p.head.title,
     noindex: !!p.head.noindex,
-    tags: headTags(p.head, origin),
+    tags: headTags(p.head, origin, allowIndexing),
     noscriptHtml: p.noscript,
     openingHtml: p.opening ?? `<h1>${escapeHtml(p.head.title.replace(/ – TechVisual$/, ''))}</h1><p>${escapeHtml(p.head.description)}</p>`,
   }));
@@ -80,7 +81,7 @@ function firstRead(page: PrerenderPage, art?: HeroArt) {
     </div></div>` : ''}
   </div>` : `<div class="page-header">${page.openingHtml}</div>`;
   return `<div id="first-read" hidden>
-    <div class="opening-banner"><div class="container site-header__inner"><span class="brand"><span class="brand__name">TechVisual</span></span></div></div>
+    <div class="opening-banner"><div class="container site-header__inner"><span class="brand"><img class="brand__mark" src="/favicon.svg" width="40" height="40" alt=""><span class="brand__name">TechVisual</span></span></div></div>
     <div class="container site-main"${home ? ' data-home' : ''}>${intro}</div>
   </div>`;
 }

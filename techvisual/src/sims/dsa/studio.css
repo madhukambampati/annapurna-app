@@ -55,10 +55,10 @@
 .dsa-plate {
   font-variant-numeric: tabular-nums;
   background:
-    radial-gradient(ellipse at 90% 5%, #783af433, transparent 60%),
+    radial-gradient(ellipse at 90% 5%, #0ea5a42e, transparent 60%),
     radial-gradient(ellipse at 0 90%, #11738c40, transparent 60%),
     radial-gradient(#c5d8ff12 .8px, transparent 1px) center / 16px 16px,
-    #0d1530;
+    var(--navy);
   color: #f7f8ff;
   border: 1px solid #424c73;
   padding: clamp(.7rem, 1.7vw, 1.2rem);

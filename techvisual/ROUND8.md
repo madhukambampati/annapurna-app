@@ -51,8 +51,10 @@ Scope is the 14 December 2026 correction list, based on commit `4231ce8`. The re
 
 | ID | Status | Current behavior |
 |---|---|---|
-| C1 | Needs owner decision | Preserved the purple theme including `#5d39ce`. |
-| C2 | Needs owner decision | Preserved Cloudflare preview indexing headers and the existing HTML robots policy. |
+| C1 | Done | Owner approved Deep Navy, Teal and Amber. Applied to shared styles, career navigation, lab surfaces, logo and all 134 share cards. The diagram legend retains distinct technical meanings. |
+| C2 | Done | Owner approved preview exclusion and public search at launch. Preview HTML and client navigation use `noindex`. Cloudflare keeps its preview header. Only eligible public pages on the official production build can opt into indexing. |
+
+The implementation does not publish to production. See [Deployment](DEPLOYMENT.md) for the separate launch checks.
 
 ## Performance evidence
 

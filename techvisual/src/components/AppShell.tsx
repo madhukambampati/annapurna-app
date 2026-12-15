@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="site-header">
         <div className="container site-header__inner">
           <Link to="/" className="brand" aria-label={`${t('site.name')} – ${t('nav.home')}`}>
-            <BrandMark />
+            <img className="brand__mark" src="/favicon.svg" width="40" height="40" alt="" />
             <span className="brand__name">{t('site.name')}</span>
           </Link>
           <nav className="primary-nav" aria-label={t('nav.primary')}>
@@ -136,22 +136,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </>
-  );
-}
-
-function BrandMark() {
-  return (
-    <svg className="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-      <defs>
-        <linearGradient id="brand-prism" x1="0" y1=".2" x2="1" y2=".8">
-          <stop stopColor="#ceafff"/><stop offset=".55" stopColor="#955aff"/><stop offset="1" stopColor="#655aff"/>
-        </linearGradient>
-        <linearGradient id="brand-base"><stop stopColor="#8e73ff"/><stop offset="1" stopColor="#45cfff"/></linearGradient>
-      </defs>
-      <path fill="url(#brand-prism)" d="m2 10 16-8a4 4 0 0 1 4 0l16 8q2 1 0 2L22 20a4 4 0 0 1-4 0L2 12q-2-1 0-2Z"/>
-      <path fill="#9074ff" d="m2 19 5-2.5L18 22a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 21q-2-1 0-2Z"/>
-      <path fill="url(#brand-base)" d="m2 28 5-2.5L18 31a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 30q-2-1 0-2Z"/>
-    </svg>
   );
 }
 

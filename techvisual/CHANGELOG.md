@@ -4,6 +4,11 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Round 8 owner decisions
+
+- Applied the Deep Navy, Teal and Amber palette to navigation, lessons, roadmaps and lab surfaces. The starting step, primary action and social cards now share the same visual identity. Light and dark controls use different teal shades to preserve contrast.
+- Kept preview pages out of search with matching robots instructions in the initial HTML and after navigation. Preserved the 372 public sitemap entries for launch and excluded utility pages in all environments.
+
 ### Round 8 learning and reliability fixes
 
 - Corrected 26 teaching issues, including the Python withdrawal bug and the Git staging quiz. Added definitions before predictions and a visible internal review label.

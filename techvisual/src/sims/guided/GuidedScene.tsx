@@ -46,7 +46,7 @@ function ObjectArt({ kind }: { kind: ObjectKind }) {
         <path d="M-45-22V-6L0 15 45-6V-22L0-1Z" fill={colour}/>
         <path d="M0-1V15M-36-9l15 7" stroke={bright} strokeWidth="2"/>
         <circle cx="29" cy="-6" r="2.6" fill={bright}/>
-        <circle cx="20" cy="-2" r="2.6" fill="#b497ff"/>
+        <circle cx="20" cy="-2" r="2.6" fill="#ffca65"/>
       </g>)}</>;
     case 'chart':
       return <>{[42,78,55].map((height, i) => <g key={i} transform={'translate(' + (i*27-27) + ' ' + (8-i*10) + ')'}>
@@ -104,7 +104,7 @@ function ObjectArt({ kind }: { kind: ObjectKind }) {
           kind === 'alert' ? <path d="M-36-34h18l10-21 13 40 11-23 8 4h12" stroke="#ffd687" strokeWidth="3" fill="none"/> :
           <>
             <path d="M-31-48h44M-31-36h27M-31-24h34" stroke={bright} strokeWidth="4"/>
-            <path d="M14-39l34 15-14 5 8 15-9 4-8-15-11 10Z" fill="#c5b8ff"/>
+            <path d="M14-39l34 15-14 5 8 15-9 4-8-15-11 10Z" fill="#ffcd73"/>
           </>}
       </g>;
   }
@@ -114,26 +114,26 @@ function ObjectArt({ kind }: { kind: ObjectKind }) {
 export default function GuidedScene({ id, completed }: { id: string; completed: boolean[] }) {
   const [left,right] = examples[id] ?? ['browser','database'];
   return <div className="lab-slice" aria-hidden="true">
-    <svg viewBox="0 0 320 180" fill="none" strokeLinejoin="round" strokeLinecap="round" stroke="#a4b3ff" strokeWidth="1.55">
+    <svg viewBox="0 0 320 180" fill="none" strokeLinejoin="round" strokeLinecap="round" stroke="#9cd5f7" strokeWidth="1.55">
       <defs>
         <linearGradient id="work-face" x2="1" y2=".45">
-          <stop stopColor="#5141c7"/><stop offset=".5" stopColor="#303c96"/><stop offset="1" stopColor="#142961"/>
+          <stop stopColor="#12888b"/><stop offset=".5" stopColor="#14677c"/><stop offset="1" stopColor="#113450"/>
         </linearGradient>
         <linearGradient id="work-top" x2="1" y2=".3">
-          <stop stopColor="#ad8dff"/><stop offset="1" stopColor="#5de8ff"/>
+          <stop stopColor="#7ff5dc"/><stop offset="1" stopColor="#5de8ff"/>
         </linearGradient>
         <pattern id="work-grid" width="48" height="24" patternUnits="userSpaceOnUse">
-          <path d="M0 0 48 24M0 24 48 0" stroke="#7795ff" strokeWidth="1" opacity=".2"/>
+          <path d="M0 0 48 24M0 24 48 0" stroke="#73c7ff" strokeWidth="1" opacity=".2"/>
         </pattern>
       </defs>
       <rect width="320" y="0" height="180" fill="url(#work-grid)" stroke="none"/>
-      <path d="M77 136 146 101L172 112 242 77" stroke="#9f76ff" strokeWidth="8" opacity=".2"/>
+      <path d="M77 136 146 101L172 112 242 77" stroke="#0ea5a4" strokeWidth="8" opacity=".2"/>
       <path className="lab-slice__circuit" d="M77 136 146 101L172 112 242 77" stroke="#65ecff" strokeWidth="2.5"/>
       {([[left,82,121],[right,237,108]] as const).map(([object,x,y]) =>
         <g key={x} transform={'translate(' + x + ' ' + y + ')'}>
-          <path d="M-66 5V15L0 47 66 15V5Z" fill="#272673" stroke="#8568ef"/>
+          <path d="M-66 5V15L0 47 66 15V5Z" fill="#173f6b" stroke="#48b8cb"/>
           <path d="M-66 5 0-27 66 5 0 37Z" fill="#131d4f" stroke="#74d9ff"/>
-          <path d="M-50 5 0-19 50 5 0 29Z" fill="#5140b6" stroke="#786cde"/>
+          <path d="M-50 5 0-19 50 5 0 29Z" fill="#19637f" stroke="#55bacc"/>
           <g className="lab-slice__object"><ObjectArt kind={object}/></g>
         </g>)}
     </svg>

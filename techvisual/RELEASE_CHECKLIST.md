@@ -23,5 +23,7 @@ A public deployment needs the owner's approval. Before asking for it:
 - [ ] Deploy `dist/` to Cloudflare Pages (DEPLOYMENT.md).
 - [ ] Smoke test the deployed URL: home, a lesson, the lab, an incident,
       My Learning export/import, search, dark theme, mobile width.
-- [ ] Check response headers on the deployed site.
+- [ ] Check the headers and rendered robots tags on both previews and production
+      following [Deployment](DEPLOYMENT.md). Verify the sitemap separately.
+      Keep utility pages excluded and never promote a preview build as-is.
 - [ ] Update CHANGELOG.md and PROGRESS.md with the deployed commit.

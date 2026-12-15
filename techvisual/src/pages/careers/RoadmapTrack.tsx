@@ -34,29 +34,29 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
         <svg viewBox={`0 0 ${width} ${height}`} fill="none" aria-hidden="true" className="roadmap-track__world">
           <defs>
             <pattern id={unique + 'grid'} width="58" height="29" patternUnits="userSpaceOnUse">
-              <path d="M0 0 58 29M0 29 58 0" stroke="#88adff" strokeOpacity=".18" strokeWidth=".8"/>
-              <circle cx="29" cy="14.5" r="1.3" fill="#819ff8" fillOpacity=".5"/>
+              <path d="M0 0 58 29M0 29 58 0" stroke="#8fd7e9" strokeOpacity=".18" strokeWidth=".8"/>
+              <circle cx="29" cy="14.5" r="1.3" fill="#6ad5ee" fillOpacity=".5"/>
             </pattern>
             <radialGradient id={unique + 'fade'}><stop offset=".48" stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
             <mask id={unique + 'field'}><ellipse cx="270" cy="135" rx="329" ry="117" fill={`url(#${unique}fade)`}/></mask>
             <linearGradient id={unique + 'side'}>
-              <stop stopColor="#5562b9"/><stop offset=".5" stopColor="#171b54"/>
-              <stop offset=".5" stopColor="#343c95"/><stop offset="1" stopColor="#171742"/>
+              <stop stopColor="#287d95"/><stop offset=".5" stopColor="#0b3446"/>
+              <stop offset=".5" stopColor="#12577b"/><stop offset="1" stopColor="#102945"/>
             </linearGradient>
             <linearGradient id={unique + 'beam'} x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="#63f5ff" stopOpacity="0"/><stop offset="1" stopColor="#63f5ff" stopOpacity=".42"/>
+              <stop stopColor="#ffd578" stopOpacity="0"/><stop offset="1" stopColor="#ffd578" stopOpacity=".42"/>
             </linearGradient>
             <path id={unique + 'deck'} d="M-35 0 0-18 35 0 0 18Z"/>
           </defs>
           <g mask={`url(#${unique}field)`}>
             <rect width={width} height={height} fill={`url(#${unique}grid)`}/>
-            <g stroke="#8aa6fc" strokeOpacity=".42" strokeLinejoin="round" strokeWidth="1.2">
+            <g stroke="#66cddc" strokeOpacity=".42" strokeLinejoin="round" strokeWidth="1.2">
               <path d="m-9 110 145-73 87 44 59-29 89 44 171-86M-20 115l156-78m-134 84L136 54l52 26"/>
               <path d="m217 224 74-37 29 15 115-58 67 34 46-23m-236 59 123-61 67 33 43-22"/>
               <path d="M33 204 147 147l53 27 26-13M18 88l60 30m150-12 21 11 106-53"/>
             </g>
             {[[188,80],[78,118],[249,117],[320,202],[355,64],[435,153],[226,161]].map(([x,y],i) =>
-              <circle key={i} cx={x} cy={y} r="2.5" fill="#77aaff" />)}
+              <circle key={i} cx={x} cy={y} r="2.5" fill="#6bd7ec" />)}
           </g>
           {points.slice(1).map((point, i) => {
             const d = bridge(points[i]!, point);
@@ -76,7 +76,7 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
               <ellipse cx="0" cy="24" rx="42" ry="18" fill="currentColor" fillOpacity=".14"/>
               <path d="M-35 8 0 26 35 8v13L0 39l-35-18Z" fill={`url(#${unique}side)`} stroke="currentColor" strokeOpacity=".5"/>
               <path d="M-35 15 0 33 35 15" stroke="currentColor" strokeWidth="2" />
-              <use href={`#${unique}deck`} y="8" fill="#17224a" stroke="currentColor" strokeWidth="1.5"/>
+              <use href={`#${unique}deck`} y="8" fill="#102945" stroke="currentColor" strokeWidth="1.5"/>
               <use href={`#${unique}deck`} y="8" fill="currentColor" fillOpacity=".24"/>
               {i === current && <>
                 <path d="M-23 4H23L35-72H-35Z" fill={`url(#${unique}beam)`}/>

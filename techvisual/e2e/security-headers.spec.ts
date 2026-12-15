@@ -37,11 +37,11 @@ test.describe('Content-Security-Policy from _headers', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // Assert the light and dark theme backgrounds so blocked CSS cannot silently pass.
       await expect(page.locator('.site-header')).toHaveCSS('display', /flex|grid|block/);
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 252)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 247, 251)');
       await page.getByTestId('theme-toggle').click();
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(8, 10, 23)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 22, 43)');
       await page.getByTestId('theme-toggle').click();
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 252)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 247, 251)');
       if (path.startsWith('/learn/') && path.split('/').length > 3) {
         await page.getByTestId('ctrl-next').click();
         await page.getByTestId('ctrl-play').click();

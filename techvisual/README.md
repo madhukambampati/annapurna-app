@@ -57,4 +57,4 @@ Policy and operations: [PRIVACY](PRIVACY.md) · [SECURITY](SECURITY.md) ·
 
 ## Deployment
 
-Configured for Cloudflare Pages. Only a preview deployment exists; production deployment needs the owner's approval. See [DEPLOYMENT.md](./DEPLOYMENT.md).
+Cloudflare Pages previews use `noindex`. Public production deployment needs the owner’s approval. See [DEPLOYMENT.md](./DEPLOYMENT.md).

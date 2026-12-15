@@ -1,5 +1,4 @@
 /* High-contrast controls use deeper teal on paper and mint on navy. */
-:root { --lift: 0 8px 26px rgb(15 32 64 / 9%); --paper: 0 2px 4px rgb(15 32 64 / 4%); }
 html { scroll-padding-block: 5rem 1rem; }
 h1, h2, h3 { letter-spacing: -.025em; text-wrap: pretty; }
 h1 { font-weight: 800; }
@@ -8,7 +7,6 @@ h1 { font-weight: 800; }
 button, summary { touch-action: manipulation; }
 summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
 .tv-icon { flex-shrink: 0; }
-.progress__bar > span, .lesson-progress__bar > span { background: var(--amber); }
 .progress__bar { height: 8px; border-radius: 8px; }
 .skip-link { z-index: 30; min-height: 44px; }
 .site-header { background: var(--navy); border-color: #ffffff20; }

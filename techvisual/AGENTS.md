@@ -82,7 +82,10 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
 - **Practical learning stays core:** execution in the browser where feasible,
   experimentation, debugging ("break it") and projects.
 - **Free, private and accessible.** No paid infrastructure without owner approval.
-- **Colours:** blue normal, green success, red failure, amber warning, purple
+- Use Deep Navy `#0f2040`, Teal `#0ea5a4` and Amber `#f59e0b` for the
+  site identity. Use the accessible text and control pairs from
+  `src/styles/global.css` on light and dark surfaces.
+- **Diagram colours:** blue normal, green success, red failure, amber warning, purple
   AI, grey inactive, and never colour alone (always a text label too).
 
 ## Owner approval required for
@@ -105,6 +108,9 @@ next incomplete task.
 - **Content** is typed data (`src/data/**`) or validated JSON (`content/**`),
   checked by unit tests (references resolve, no placeholders, required
   sections present, references listed, last-reviewed date set).
+- Previews and local builds must keep `noindex` in initial HTML and after
+  navigation. Follow `DEPLOYMENT.md` for the production-only search policy.
+  Never override Cloudflare's preview header.
 - **Unfinished work is labelled** "Planned" and is not indexed. Never claim a
   career path, lab or lesson is complete because its navigation page exists.
 - **UI strings** for chrome live in `src/i18n/ui/en.json`. English is the only

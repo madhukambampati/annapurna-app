@@ -3,7 +3,7 @@
   padding: .85rem;
   border-radius: .85rem;
   color: #f0f5ff;
-  background: radial-gradient(circle, #bac4f322 .75px, transparent 1px) 0 0 / 15px 15px, #111a35;
+  background: radial-gradient(circle, #bac4f322 .75px, transparent 1px) 0 0 / 15px 15px, var(--navy);
   font-size: .9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -25,7 +25,7 @@
 .picture-probability { display: contents; }
 .picture-probability strong { text-align: end; }
 .picture-rail { background: #354364; height: .86rem; border-radius: 1rem; }
-.picture-rail span { display: block; height: 100%; background: linear-gradient(90deg,#a78cff,#66eadf); border-radius: inherit; }
+.picture-rail span { display: block; height: 100%; background: linear-gradient(90deg,#4bccca,#66eadf); border-radius: inherit; }
 @media (prefers-reduced-motion:no-preference) {
   .picture-rail span { transition: width .32s ease-out; }
   .model-picture circle, .model-picture line { transition: fill .22s, stroke .22s; }

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <linearGradient id="brand-prism" x1="0" y1=".2" x2="1" y2=".8">
-          <stop stop-color="#ceafff"/><stop offset=".55" stop-color="#955aff"/><stop offset="1" stop-color="#655aff"/>
+          <stop stop-color="#92f5e0"/><stop offset=".55" stop-color="#24cfc0"/><stop offset="1" stop-color="#0ea5a4"/>
         </linearGradient>
-        <linearGradient id="brand-base"><stop stop-color="#8e73ff"/><stop offset="1" stop-color="#45cfff"/></linearGradient>
+        <linearGradient id="brand-base"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#ffd06a"/></linearGradient>
       </defs>
       <path fill="url(#brand-prism)" d="m2 10 16-8a4 4 0 0 1 4 0l16 8q2 1 0 2L22 20a4 4 0 0 1-4 0L2 12q-2-1 0-2Z"/>
-      <path fill="#9074ff" d="m2 19 5-2.5L18 22a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 21q-2-1 0-2Z"/>
+      <path fill="#0d9299" d="m2 19 5-2.5L18 22a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 21q-2-1 0-2Z"/>
       <path fill="url(#brand-base)" d="m2 28 5-2.5L18 31a4 4 0 0 0 4 0l11-5.5 5 2.5q2 1 0 2l-16 8a4 4 0 0 1-4 0L2 30q-2-1 0-2Z"/>
     </svg>

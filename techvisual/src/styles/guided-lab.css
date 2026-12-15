@@ -78,14 +78,14 @@
   --rv-fail: #ffa3af;
   --rv-warn: #ffd381;
   --rv-track: #303c61;
-  --rv-ink: #0d1330;
+  --rv-ink: var(--navy);
   --rv-white: #f5f9ff;
   background:
-    radial-gradient(ellipse at 100% 0, #5f4ce64f, transparent 70%),
+    radial-gradient(ellipse at 100% 0, #0ea5a43b, transparent 70%),
     radial-gradient(ellipse at 0 100%, #13475b70, transparent 62%),
     radial-gradient(#c1d2ff13 .75px, transparent .75px) center / 14px 14px,
     var(--rv-ink);
-  border:1px solid #414e79;
+  border:1px solid #395675;
   color:var(--rv-white);
   margin:1rem 0;
   padding:clamp(.75rem,1.7vw,1.2rem);

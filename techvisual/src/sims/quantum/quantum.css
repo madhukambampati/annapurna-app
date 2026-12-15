@@ -3,7 +3,7 @@
   --qc-lilac: #d3b9ff;
   --qc-muted: #bdc8e6;
   --qc-edge: #46547a;
-  --qc-ink: #0a1028;
+  --qc-ink: var(--navy);
   display: grid;
   gap: 1rem;
   margin-top: 1rem;
@@ -58,7 +58,7 @@
   display: grid;
   color: #f7f8ff;
   background:
-    radial-gradient(ellipse at 88% 18%, #5648bf42, transparent 45%),
+    radial-gradient(ellipse at 88% 18%, #0ea5a435, transparent 45%),
     radial-gradient(ellipse at 10% 95%, #1a7ca326, transparent 60%),
     var(--qc-ink);
 }

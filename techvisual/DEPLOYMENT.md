@@ -1,99 +1,99 @@
 # Deploying TechVisual to Cloudflare Pages
 
-> **Status: configured, not deployed.** Nothing in this repository deploys
-> automatically. The owner decides when (and whether) to deploy. No paid
-> services, domains or subscriptions are needed.
+Use the existing `techvisual` project. Preview testing and a public
+production release require separate approval. Keep preview work off
+`main`. Leave project settings, analytics and the free plan unchanged.
 
-## What the build produces
+## Build and verify a preview
 
-`npm run build` writes a fully static site to `techvisual/dist/`:
+Run from `techvisual/` with Node 22. For the `techvisual/fresher-roadmaps`
+branch, build against its stable alias so canonical links, share cards and
+sitemap entries work across unique deployments.
+
+```sh
+npm ci && npm run lint && npm run typecheck && npm test
+SITE_URL=https://techvisual-fresher-roadmaps.techvisual.pages.dev npm run build
+```
+
+Run the Playwright suite before release. It normally builds its own
+local site, so keep the same `SITE_URL` for that build. Confirm every
+check passed and verify the project, branch and current commit before
+uploading. An authorized direct preview uses Wrangler with
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` provided privately
+in the environment. Never place credentials in the client or repository.
+
+```sh
+npx wrangler pages deploy dist --project-name techvisual --branch techvisual/fresher-roadmaps --commit-dirty=true
+```
+
+If the API is unreachable or credentials are missing or rejected, stop the
+upload. Record both URLs returned by Wrangler and the tested commit SHA.
+Verify the unique deployment and the alias.
+
+- Open `/`, `/learn/kubernetes/self-healing`, `/paths` and `/sitemap.xml`.
+  The short link should redirect to `/career-paths`.
+- Check Cloudflare's `X-Robots-Tag: noindex` response header on a preview
+  page and a single matching `noindex` meta tag in both the original
+  HTML and the live head after clicking an internal link.
+- Confirm the sitemap contains 372 public URLs on the preview origin.
+  Do not submit a preview sitemap to a search service.
+
+## How the indexing decision works
+
+`scripts/site-url.mjs` supplies both Vite and the prerenderer. Direct
+Wrangler uploads and local builds default to `noindex`. Cloudflare Pages
+branch previews use their own `CF_PAGES_URL` for links even when a shared
+`SITE_URL` is configured. Cloudflare supplies the preview header. The app
+keeps the HTML directive consistent without modifying that header.
+
+The production policy requires **all** of these conditions at build time.
+
+- Cloudflare Pages supplies `CF_PAGES=1` and `CF_PAGES_BRANCH=main`.
+  `PRODUCTION_BRANCH` must be absent or set to `main`.
+- `CF_PAGES_URL` identifies `https://techvisual.pages.dev` or one of
+  its HTTPS deployment subdomains.
+- The canonical origin from `SITE_URL`, or its default when omitted, is
+  `https://techvisual.pages.dev`. A deployment hash does not replace the
+  production canonical origin.
+
+Only public pages in this build receive `index,follow`. The runtime checks
+the actual origin too. Private, developer and missing pages always retain
+`noindex`. Keep these checks in place if the branch or domain changes.
+Do not promote a preview artifact to production. Rebuild using the approved
+Pages production workflow after the owner's explicit release decision.
+
+## Build output and security
+
+The Pages build uses the `techvisual` root, `npm ci && npm run build` and
+the static `dist` directory. There are no application servers.
 
 | File | Purpose |
 |---|---|
-| `en.html`, `te.html`, `en/<lesson>.html`, `te/<lesson>.html` | Prerendered pages (12) with their own title, description, canonical, hreflang, OG tags and a no-JavaScript fallback |
-| `index.html` | SPA fallback for any other path (`noindex,follow`) |
-| `assets/*` | Content-hashed JS, CSS, fonts and lesson content chunks |
-| `og/*.jpg` | Social preview images |
-| `sitemap.xml`, `robots.txt` | For search engines |
-| `_headers` | Security headers and caching rules, read by Cloudflare Pages |
+| `index.html` and route-specific `.html` files | Prerendered pages with readable fallbacks |
+| `404.html`, `_redirects` | Unknown routes, short links and legacy URLs |
+| `assets/*`, `og/*.jpg` | Hashed scripts, styles, local fonts, content and social images |
+| `techvisual-offline.js` | Opt-in offline cache with the same app shell |
+| `sitemap.xml`, `robots.txt` | Public route inventory and crawl policy |
+| `_headers` | Content security, browser protections and caching |
 
-Cloudflare Pages serves `/en/load-balancing` from `en/load-balancing.html`, and
-because there is no top-level `404.html` it serves `index.html` for unknown
-paths, so the app's own "not found" page handles them. No `_redirects` file is
-needed.
+Serve the generated `_headers` with its corresponding assets. Hashed assets
+are cached for a year. The offline worker is revalidated. The main CSP
+includes the Cloudflare analytics allowlist. The optional local tutor
+worker has its own restricted download policy. Neither policy activates
+analytics or triggers a model download. See [Security](SECURITY.md) and
+[Analytics setup](ANALYTICS_SETUP.md).
 
-## Headers (`_headers`, generated at build time)
+## Launch checklist
 
-- **Content-Security-Policy:** only same-origin scripts, styles, fonts, images
-  and requests apart from the documented Cloudflare analytics allowlist.
-  No inline script permissions, framing or plugins. Serve the generated
-  `_headers` and hashed stylesheet together. Use `npm run build` to generate them.
-- `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
-  a restrictive `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`
-  and `Strict-Transport-Security: max-age=31536000`.
-- `/assets/*` is cached for a year (`immutable`), which is safe because those
-  file names change whenever their content changes. Everything else keeps
-  Cloudflare's default (revalidate on every request).
-
-The e2e suite (`e2e/security-headers.spec.ts`) applies the generated CSP to
-real pages and fails on any violation.
-
-## One-time setup (owner, in the Cloudflare dashboard)
-
-1. Create a free Cloudflare account if needed. **Do not buy anything**; the free
-   Pages plan and the free `*.pages.dev` subdomain are enough.
-2. Workers & Pages → Create → Pages → connect the GitHub repository.
-3. Build settings:
-   - Production branch: the branch you choose to publish from (for example
-     `main` after merging).
-   - Framework preset: **None**.
-   - Root directory: **`techvisual`**
-   - Build command: **`npm ci && npm run build`**
-   - Build output directory: **`dist`**
-4. Environment variables (Production and Preview):
-   - `SITE_URL` = the site's public https origin, for example
-     `https://<project-name>.pages.dev` or your own domain later. This is used
-     for canonical links, hreflang, OG URLs and the sitemap. Without it the
-     build uses the placeholder `https://techvisual.pages.dev` and prints a
-     warning.
-   - Preview builds (any branch other than `PRODUCTION_BRANCH`, default
-     `main`) always use Cloudflare's `CF_PAGES_URL`, even when `SITE_URL` is
-     set, so their canonical, OG and sitemap URLs work on the preview itself
-     (DECISIONS.md D-022).
-   - `NODE_VERSION` = `22` (also pinned in `techvisual/.nvmrc`).
-5. Save and deploy, **only after the owner approves going live**.
-
-For a Wrangler preview of `techvisual/fresher-roadmaps`, build with
-`SITE_URL=https://techvisual-fresher-roadmaps.techvisual.pages.dev`. The
-branch alias gives canonical URLs, Open Graph metadata and sitemap entries
-a consistent host across unique deployment URLs. This setting is specific
-to the preview. Configure the production site's origin separately.
-
-Preview deployments (other branches) get `X-Robots-Tag: noindex` from
-Cloudflare automatically, so they will not compete with the production site in
-search results.
-
-## Before going live: checklist
-
-- [ ] Owner has reviewed and approved the Telugu text (change each file's
-      `_meta.status` only after approval).
-- [ ] `SITE_URL` is set to the real origin.
-- [ ] CI is green on the commit being deployed.
-- [ ] After the first deploy: open `/`, `/en`, `/te`, a lesson in each language,
-      `/sitemap.xml`, `/robots.txt`; check the response headers in the browser's
-      developer tools; share one lesson link in a chat app to see its preview.
-- [ ] Optionally submit `sitemap.xml` in Google Search Console (free).
-
-## Optional: cookieless analytics (needs owner approval)
-
-Not enabled. If the owner approves, Cloudflare Web Analytics is free and
-cookieless. Enabling it adds a Cloudflare script, so the CSP in
-`src/seo/pages.ts` (`contentSecurityPolicy`) must be extended to allow that
-script and its reporting endpoint. Check the exact hosts in Cloudflare's
-documentation at that time, update the privacy line in the footer and
-`REQUIREMENTS.md`, and keep the security-headers e2e test passing.
-
-## Custom domain (later, optional)
-
-A domain costs money, so it needs an explicit owner decision. If one is added,
-set `SITE_URL` to it and rebuild; canonical URLs and the sitemap follow.
+- [ ] Obtain explicit approval for a public release and verify CI on the
+      selected commit. Preserve the existing production branch settings.
+- [ ] Confirm the build logs show the production origin and public pages
+      eligible for indexing.
+- [ ] On the production hostname, verify public pages have no conflicting
+      `X-Robots-Tag` and one `index,follow` meta tag before and after
+      browser navigation. Confirm the canonical URL uses the production host.
+- [ ] Check `/search`, `/help`, `/my-learning`, `/engine-preview` and an
+      unknown path retain `noindex` and remain outside the sitemap.
+- [ ] Verify `/robots.txt`, the production sitemap, redirects, sharing,
+      accessibility, offline use and privacy. Confirm previews remain
+      excluded from indexing.

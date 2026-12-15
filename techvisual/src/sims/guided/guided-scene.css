@@ -25,12 +25,12 @@
 .lab-page--guided .lab-onramp p { flex:1 1 26rem; margin:0; }
 .lab-page--guided .lab-onramp p strong { margin-inline-end:.3rem; }
 .lab-slice {
-  border: 1px solid #524f88;
+  border: 1px solid #395675;
   border-radius:var(--radius);
   background:
-    radial-gradient(ellipse at 10% -5%,#6345d467,transparent 74%),
-    radial-gradient(ellipse at 84% 67%,#125e8a73,transparent 56%),#0c1233;
-  box-shadow: inset 0 1px 0 #a293ff24, var(--lift);
+    radial-gradient(ellipse at 10% -5%,#0ea5a440,transparent 74%),
+    radial-gradient(ellipse at 84% 67%,#125e8a73,transparent 56%),var(--navy);
+  box-shadow: inset 0 1px 0 #6aefe424, var(--lift);
   overflow: hidden;
   position:relative;
   display:flex;
