@@ -20,8 +20,15 @@ test('opening the guided workshop and advancing keeps the steps clear of the sti
   await expect(heading).toBeFocused();
   await expectActiveStepInView(row);
   const next = guide.getByTestId('ctrl-next');
+  const predict = guide.getByRole('button', { name: 'Continue to Predict' });
+  await expect(predict).toBeDisabled();
   while (await next.isEnabled()) await next.click();
-  await guide.getByRole('button', { name: 'Continue to Predict' }).press('Enter');
+  // The last frame renders before its completion effect unlocks Continue.
+  // Keyboard presses do not wait for a disabled control to become actionable.
+  await expect(predict).toBeEnabled();
+  await predict.focus();
+  await expect(predict).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(heading).toHaveText(/Predict/);
   await expect(heading).toBeFocused();
   await expectActiveStepInView(row);

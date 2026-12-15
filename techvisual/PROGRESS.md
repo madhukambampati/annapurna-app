@@ -15,6 +15,7 @@ Prelaunch QA remediation on `techvisual/fresher-roadmaps`. Cloudflare Pages prev
 - Kept all 29 paths, 133 lessons, 45 labs and 20 technology groups. No catalogue additions, new dependencies, analytics, production changes or paid services. Regenerated the catalogue, with no generated changes.
 - Clean install, ESLint, TypeScript and all 2,898 Vitest tests passed. A first prerender exposed a missing lab route entry. Separating the shared reset controls fixed the build. Compared the full HTML route set and confirmed byte-identical CSP headers, redirects, robots and 372-entry sitemap against the previous build.
 - All 50 targeted Playwright checks passed across Chromium desktop and 375 px mobile emulation. These include keyboard navigation, held or repeated controls, saved and blocked writes, URL privacy, review, retry and simulated failures.
+- GitHub run [49582677805](https://github.com/madhukambampati/annapurna-app/actions/runs/49582677805) on `2573375` caught a timing issue in the new keyboard test. Enter was sent without waiting for the final frame to unlock Continue. The test now asserts disabled and enabled states, checks focus, sends Enter, and checks the new heading and visible steps. Five desktop and five mobile repeats passed locally without retries. The application bundle is unchanged by this test adjustment.
 - Next task is to verify the updated Cloudflare preview and the full CI matrix before a launch decision. Physical-device, human screen-reader and external content review remain open.
 
 ## Prelaunch audit of `4661c49`
