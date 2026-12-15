@@ -38,7 +38,7 @@ export function tokenize(text: string): string[] {
     .replace(/[^a-z0-9+#.\s-]/g, ' ')
     .split(/[\s-]+/)
     .map((w) => w.replace(/^\.+|\.+$/g, ''))
-    .filter(Boolean);
+    .filter((word) => /[a-z0-9]/.test(word));
 }
 
 // Catalogue entries are immutable. Cache only public search terms, never a query.
@@ -92,8 +92,11 @@ function tokenScore(token: string, title: Set<string>, tags: Set<string>, summar
 }
 
 /** Every query word must match the title, tags or summary (as a word or word prefix). */
-export function search(docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = 30): SearchHit[] {
+export function search(docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = docs.length): SearchHit[] {
   const q = tokenize(query.slice(0, MAX_QUERY_LENGTH));
+  // A blank box can list a whole category. Punctuation or text outside
+  // the indexed alphabet is an actual query and must not list everything.
+  if (!q.length && query.trim()) return [];
   const phrase = q.join(' ');
   const hits: SearchHit[] = [];
   for (const doc of docs) {
@@ -140,7 +143,7 @@ interface SearchResults {
  * Help calls search() directly for answers and uses corrections only for links.
  */
 export function searchWithSuggestion(
-  docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = 30,
+  docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = docs.length,
 ): SearchResults {
   const hits = search(docs, query, filters, limit);
   if (hits.length) return { hits };

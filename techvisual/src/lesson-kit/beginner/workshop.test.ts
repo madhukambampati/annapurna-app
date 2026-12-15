@@ -1,3 +1,4 @@
+import { meetsCodeGoal } from './codeExercise';
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../../lessons/registry';
 import { ACTIVITIES, CODE_GUIDES } from './activities';
@@ -73,5 +74,37 @@ describe('bounded Python workspace', () => {
     }
     expect(tracePython('for i in range(0):\n    print(i)\nprint("done")').output).toEqual(['done']);
     expect(tracePython('text = "a" + "b"\nprint(text)').output).toEqual(['ab']);
+  });
+});
+
+describe('workshop recovery and trace checks', () => {
+  it('uses a saved address locally before the router connects, with no DNS question', () => {
+    const activity = ACTIVITIES['open-a-website']!;
+    const frames = Array.from({ length: activity.positions }, (_, position) =>
+      activity.frame({ input: 1, position, fault: false, fixed: false }));
+    expect(frames.map(f => f.packet?.at)).toEqual([0, 0, 1, 3, 0]);
+    expect(frames[1]?.caption).toContain('skips the name lookup');
+    expect(frames[2]?.packet?.label).toBe('Connection request');
+    expect(frames.at(-1)?.result).toBe('Page received');
+  });
+
+  it.each(['if = 2', 'class = 2', 'True = 2', 'x = 007', 'print(-03)', 'for pass in range(1):\n    print(2)',
+    'for i in range(0):\n    if = 5', 'for i in range(0):\n    print(007)'])('rejects illegal Python syntax in %s', source => {
+    expect(tracePython(source).error).toBeDefined();
+  });
+
+  it('distinguishes Python zero and text literals from invalid decimal literals', () => {
+    expect(tracePython('count = 00\nprint(count)\nprint("007")').output).toEqual(['0', '007']);
+  });
+
+  it('requires real counter changes and iterations while allowing renamed variables and equivalent addition', () => {
+    const variable = CODE_GUIDES['variables-types-memory']!;
+    const loop = CODE_GUIDES['control-flow-functions']!;
+    expect(meetsCodeGoal(variable, 'Practise', tracePython('n=4\nn=1+n\nprint(n)'))).toBe(true);
+    expect(meetsCodeGoal(variable, 'Practise', tracePython('n=4\nn=5\nprint(n)'))).toBe(false);
+    expect(meetsCodeGoal(variable, 'Practise', tracePython('n=4\nn=n+1\nprint(5)'))).toBe(false);
+    expect(meetsCodeGoal(loop, 'Fix', tracePython('x=0\nfor i in range(3):\n    x=2+x\nprint(x)'))).toBe(true);
+    expect(meetsCodeGoal(loop, 'Fix', tracePython('x=0\nx=x+2\nx=x+2\nx=x+2\nprint(x)'))).toBe(false);
+    expect(meetsCodeGoal(loop, 'Fix', tracePython('x=0\nfor i in range(2):\n    x=x+3\nprint(x)'))).toBe(false);
   });
 });

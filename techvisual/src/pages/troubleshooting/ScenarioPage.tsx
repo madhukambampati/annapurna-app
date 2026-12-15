@@ -266,8 +266,8 @@ function RepairStep({ spec, active, onVerified }: { spec: RepairSpec; active: bo
       <h2 id="repair-heading">4. Apply the repair and verify it</h2>
       {active ? (
         <p>
-          Choosing the fix is not the end: apply it to the simulated cluster, then run a verification check. Every change makes the previous check out of date, so the incident
-          is only closed by a check run after your last change that shows every pod ready and the Service with endpoints. Rollbacks and removed safety settings count as mitigation.
+          Apply a fix to the simulated cluster. After each change, verify that the pods are ready and the Service can reach them.
+          {spec.actions.some((action) => action.id === 'rollback') && ' A rollback can restore traffic temporarily. Redeploy the corrected release and verify it to close the incident.'}
         </p>
       ) : (
         <p className="muted">Repair verified. You can still try other actions here to see how the cluster reacts.</p>
@@ -284,9 +284,9 @@ function RepairStep({ spec, active, onVerified }: { spec: RepairSpec; active: bo
         ))}
       </ul>
       <div aria-live="polite" data-testid="repair-state">
-        {last ? <p>Applied: {last.label}. The last check is now out of date; run a fresh verification.</p> : <p>No changes applied yet.</p>}
+        {last ? <p>Applied: {last.label}.{!r.lastCheck && ' Run a fresh verification.'}</p> : <p>No changes applied yet.</p>}
       </div>
-      <p>
+      <div className="button-row">
         <button
           type="button"
           className="btn btn--primary"
@@ -299,9 +299,12 @@ function RepairStep({ spec, active, onVerified }: { spec: RepairSpec; active: bo
           data-testid="repair-verify"
         >
           Run verification check
-        </button>{' '}
-        <code className="small">{spec.checkCommand}</code>
-      </p>
+        </button>
+        <button type="button" className="btn" onClick={() => setR(startRepair(spec))} data-testid="repair-reset">
+          Reset repair
+        </button>
+      </div>
+      <p><code className="small">{spec.checkCommand}</code></p>
       {r.lastCheck && (
         <div data-testid="repair-check" data-outcome={r.lastCheck.outcome}>
           {/* The output scrolls sideways on phones; keyboard users must be able to focus it to scroll (WCAG 2.1.1). */}

@@ -2,6 +2,20 @@ import type { Scenario } from '../../platform/scenario/scenario';
 
 const P = 'ops@bastion:~$';
 
+// The first verification and the investigation describe the same pods.
+export const CATALOGUE_PODS = {
+  ready: ['catalogue-5c7b9d8f4-9wq2x', 'catalogue-5c7b9d8f4-k7mzd', 'catalogue-5c7b9d8f4-x2p8r'],
+  candidate: 'catalogue-6f8d7c5b9-hn4tq',
+};
+export const SEARCH_PODS = {
+  ready: ['search-5b8c7d9f6-2wmvq', 'search-5b8c7d9f6-8pzkt'],
+  candidate: 'search-9d7f6c8b4-qk2hn',
+};
+export const PAYMENTS_PODS = {
+  ready: ['payments-7f9c8d6b5-6tpl2', 'payments-7f9c8d6b5-wq8zr'],
+  labels: 'app.kubernetes.io/name=payments,pod-template-hash=7f9c8d6b5',
+};
+
 export const KUBERNETES_SCENARIOS: Scenario[] = [
   {
     id: 'crashloopbackoff',
@@ -45,9 +59,9 @@ export const KUBERNETES_SCENARIOS: Scenario[] = [
     alert: ['CI/CD: "Deploy catalogue 4.1.0 to production" has been waiting for rollout for 20 minutes.', 'Users report no problems: the old version still serves traffic.'],
     prompt: P,
     evidence: [
-      { cmd: ['kubectl get pods -l app=catalogue', 'kubectl get pods'], out: ['NAME                         READY   STATUS             RESTARTS   AGE', 'catalogue-5c7b9d8f4-9wq2x    1/1     Running            0          3d', 'catalogue-5c7b9d8f4-k7mzd    1/1     Running            0          3d', 'catalogue-5c7b9d8f4-x2p8r    1/1     Running            0          3d', 'catalogue-6f8d7c5b9-hn4tq    0/1     ImagePullBackOff   0          20m'] },
+      { cmd: ['kubectl get pods -l app=catalogue', 'kubectl get pods'], out: ['NAME                         READY   STATUS             RESTARTS   AGE', ...CATALOGUE_PODS.ready.map((name) => `${name}    1/1     Running            0          3d`), `${CATALOGUE_PODS.candidate}    0/1     ImagePullBackOff   0          20m`] },
       { cmd: ['kubectl describe pod catalogue-6f8d7c5b9-hn4tq'], key: true, out: ['Containers:', '  catalogue:', '    Image:          registry.example.com/shop/catalogue:4.1.O', '    State:          Waiting', '      Reason:       ImagePullBackOff', 'Events:', '  Normal   Pulling  19m (x4 over 20m)  kubelet  Pulling image "registry.example.com/shop/catalogue:4.1.O"', '  Warning  Failed   19m (x4 over 20m)  kubelet  Failed to pull image "registry.example.com/shop/catalogue:4.1.O": manifest unknown: manifest tagged by "4.1.O" is not found', '  Normal   BackOff  2m (x80 over 20m)  kubelet  Back-off pulling image'] },
-      { cmd: ['crane ls registry.example.com/shop/catalogue', 'docker search registry.example.com/shop/catalogue'], key: true, out: ['4.0.2', '4.0.3', '4.1.0'] },
+      { cmd: 'crane ls registry.example.com/shop/catalogue', key: true, out: ['4.0.2', '4.0.3', '4.1.0'] },
       { cmd: ['kubectl rollout status deployment/catalogue'], out: ['Waiting for deployment "catalogue" rollout to finish: 1 out of 3 new replicas have been updated...'] },
       { cmd: ['kubectl get events --field-selector type=Warning'], out: ['LAST SEEN   TYPE      REASON   OBJECT                           MESSAGE', '2m          Warning   Failed   pod/catalogue-6f8d7c5b9-hn4tq    Error: ImagePullBackOff'] },
     ],
@@ -141,7 +155,7 @@ export const KUBERNETES_SCENARIOS: Scenario[] = [
     alert: ['ALERT checkout: 100% of calls to http://payments:8080 fail with "connection refused" since 11:02.', '11:00: merged "Standardise labels: app -> app.kubernetes.io/name".'],
     prompt: P,
     evidence: [
-      { cmd: ['kubectl get pods -l app.kubernetes.io/name=payments --show-labels', 'kubectl get pods --show-labels'], out: ['NAME                        READY   STATUS    LABELS', 'payments-7f9c8d6b5-6tpl2    1/1     Running   app.kubernetes.io/name=payments,pod-template-hash=7f9c8d6b5', 'payments-7f9c8d6b5-wq8zr    1/1     Running   app.kubernetes.io/name=payments,pod-template-hash=7f9c8d6b5'] },
+      { cmd: ['kubectl get pods -l app.kubernetes.io/name=payments --show-labels', 'kubectl get pods --show-labels'], out: ['NAME                        READY   STATUS    LABELS', ...PAYMENTS_PODS.ready.map((name) => `${name}    1/1     Running   ${PAYMENTS_PODS.labels}`)] },
       { cmd: ['kubectl describe service payments', 'kubectl describe svc payments'], key: true, out: ['Name:              payments', 'Selector:          app=payments', 'Type:              ClusterIP', 'IP:                10.96.41.7', 'Port:              http  8080/TCP', 'TargetPort:        8080/TCP', 'Endpoints:         <none>'] },
       { cmd: ['kubectl get endpoints payments', 'kubectl get endpointslices -l kubernetes.io/service-name=payments'], key: true, out: ['NAME       ENDPOINTS   AGE', 'payments   <none>      300d'] },
       { cmd: ['kubectl logs deploy/payments'], out: ['INFO payments listening on :8080', 'INFO health check OK'] },
@@ -173,7 +187,7 @@ export const KUBERNETES_SCENARIOS: Scenario[] = [
     alert: ['Deploy of search 3.0.0 has not progressed for 12 minutes: new pods are 0/1 READY.', 'Release notes: "Moved health endpoints under /internal/".'],
     prompt: P,
     evidence: [
-      { cmd: ['kubectl get pods -l app=search', 'kubectl get pods'], out: ['NAME                      READY   STATUS    RESTARTS   AGE', 'search-5b8c7d9f6-2wmvq    1/1     Running   0          5d', 'search-5b8c7d9f6-8pzkt    1/1     Running   0          5d', 'search-9d7f6c8b4-qk2hn    0/1     Running   0          12m'] },
+      { cmd: ['kubectl get pods -l app=search', 'kubectl get pods'], out: ['NAME                      READY   STATUS    RESTARTS   AGE', ...SEARCH_PODS.ready.map((name) => `${name}    1/1     Running   0          5d`), `${SEARCH_PODS.candidate}    0/1     Running   0          12m`] },
       { cmd: ['kubectl describe pod search-9d7f6c8b4-qk2hn'], key: true, out: ['    Readiness:  http-get http://:8080/healthz delay=5s timeout=1s period=10s #success=1 #failure=3', '    Ready:          False', 'Events:', '  Warning  Unhealthy  10s (x70 over 12m)  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404'] },
       { cmd: ['kubectl logs search-9d7f6c8b4-qk2hn'], key: true, out: ['INFO search 3.0.0 listening on :8080', 'INFO routes: /api/search, /internal/healthz, /internal/ready', 'WARN 404 GET /healthz (user-agent: kube-probe/1.31)'] },
       { cmd: ['kubectl exec search-9d7f6c8b4-qk2hn -- curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/internal/ready'], out: ['200'] },

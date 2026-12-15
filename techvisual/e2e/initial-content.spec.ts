@@ -30,6 +30,12 @@ test('shared metadata, footer and lazy artwork on the home page', async ({ page 
   for (const selector of ['[name="twitter:title"]', '[property="og:title"]']) {
     await expect(page.locator('meta' + selector)).toHaveAttribute('content', await page.title());
   }
-  await expect(page.locator('.network-stage img')).toHaveAttribute('loading', 'lazy');
+  const diagram = page.locator('.network-stage img');
+  await expect(diagram).toHaveAttribute('loading', 'lazy');
+  const preload = page.locator('link[rel="preload"][as="image"]');
+  await expect(preload).toHaveAttribute('imagesrcset', (await diagram.getAttribute('srcset'))!);
+  await expect(preload).toHaveAttribute('imagesizes', (await diagram.getAttribute('sizes'))!);
+  await expect.poll(() => diagram.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.includes('/web-stack-')).length)).toBe(1);
   await expect(page.locator('.path-art img').first()).toHaveAttribute('loading', 'lazy');
 });

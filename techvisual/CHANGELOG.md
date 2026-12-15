@@ -4,6 +4,20 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Prelaunch QA fixes
+
+- Protected restores and deletion against storage failures. Added an export
+  warning when a save fails. Kept earlier best scores after 100 attempts.
+- Kept search text local and added pagination, clearer empty results,
+  prerequisite-aware recommendations, project estimates and fresh retries.
+- Corrected Kubernetes repair, terminal results and task credit. Workshops
+  check final outcomes and Python execution. Cached addresses skip DNS.
+- Separated predictions from quiz items. Restored numbers and units to
+  sliders, separated concurrent diagram captions and wrapped mobile hints.
+- Updated three reference links and prioritized visible home artwork.
+
+See [QA fixes](QA_FIXES.md) for individual verification steps.
+
 ### Round 10 usability fixes
 
 - Added an opt-in Telugu homepage and web request demo. The language choice

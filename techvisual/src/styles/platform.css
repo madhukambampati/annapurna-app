@@ -109,6 +109,12 @@
 .hero__promises li::before { content: '✓ '; color: var(--ok); }
 .callout, .notice, .next-step, .next-lesson { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.5rem 0; }
 .notice { border-left-color: var(--warn); }
+.storage-warning { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text); margin: .5rem 0; }
+.storage-warning span { flex: 1 1 10rem; }
+@media (min-height: 38rem) {
+  .storage-warning { position: sticky; top: 5rem; z-index: 12; }
+  html:has(.storage-warning) { scroll-padding-top: 15rem; }
+}
 .callout h2, .next-step h2, .next-lesson h2 { margin-top: 0.25rem; }
 
 /* Lesson extras */
@@ -237,7 +243,7 @@
 .lab-task { margin-bottom: 1rem; }
 .lab-task p { margin: 0.25rem 0; }
 .lab-task--done .lab-task__title strong { text-decoration: none; }
-.hint { background: var(--accent-soft); color: var(--text); border-radius: 6px; padding: 0.4rem 0.6rem; }
+.hint { background: var(--accent-soft); color: var(--text); border-radius: 6px; padding: 0.4rem 0.6rem; overflow-wrap: anywhere; }
 
 /* Troubleshooting scenarios */
 .alert-box { border: 1px solid var(--bad); border-left-width: 6px; background: var(--bad-soft); border-radius: 8px; padding: 0.6rem 1rem; }
@@ -254,6 +260,7 @@
 .choice-feedback--wrong { border-left-color: var(--bad); }
 .choice-feedback--correct { border-left-color: var(--ok); }
 .debrief { border: 1px solid var(--ok); border-radius: 10px; padding: 0.5rem 1.1rem 1rem; background: var(--surface); }
+.debrief code { overflow-wrap: anywhere; }
 .chip-list--links { margin: 0.5rem 0 1rem; }
 .chip-list--links a { padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.9rem; min-height: 2.75rem; display: inline-flex; align-items: center; }
 

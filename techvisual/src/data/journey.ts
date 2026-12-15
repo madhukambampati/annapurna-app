@@ -3,29 +3,14 @@ import { finishedStudy, isLabComplete, lessonRatio, type Progress } from '../pla
 import { isItemDone } from './completion';
 import { guidedRoadmap, roadmapListId } from './guidedRoadmaps';
 import { findLabEntry } from './labIndex';
-import { orderedTopicLessons } from './sequence';
+import { orderedTopicLessons, withPrerequisites } from './sequence';
 import { TOPIC_START } from './topicStart';
 import type { ItemKey } from './types';
-
-/** Add the smallest chain of earlier lessons that explains each new resource. */
-function expand(resources: readonly ItemKey[], seen: Set<ItemKey>): ItemKey[] {
-  const order: ItemKey[] = [];
-  function add(key: ItemKey) {
-    if (seen.has(key)) return;
-    seen.add(key);
-    const [kind, id] = key.split(':');
-    const entry = kind === 'lesson' ? findLesson(id!) : kind === 'lab' ? findLabEntry(id) : undefined;
-    for (const prior of entry?.prerequisites ?? []) add(`lesson:${prior}`);
-    order.push(key);
-  }
-  resources.forEach(add);
-  return order;
-}
 
 export function studySequence(topic: string): LessonEntry[] {
   const before = TOPIC_START[topic]?.before ?? [];
   const ids = [...before, ...orderedTopicLessons(topic).map(l => l.id)];
-  return expand(ids.map<ItemKey>(id => `lesson:${id}`), new Set()).map(key => findLesson(key.slice(7))!);
+  return withPrerequisites(ids.map<ItemKey>(id => `lesson:${id}`)).map(key => findLesson(key.slice(7))!);
 }
 
 export function duration(minutes: number) {
@@ -46,7 +31,7 @@ function estimate(key: ItemKey): number {
 function plan(id: string) {
   const seen = new Set<ItemKey>();
   return guidedRoadmap(id)!.steps.map(step => {
-    const resources = expand(step.resources, seen);
+    const resources = withPrerequisites(step.resources, seen);
     // A repeated lab can be used for a different task later in the roadmap.
     for (const key of step.resources) if (!resources.includes(key)) resources.push(key);
     return { ...step, resources, minutes: resources.reduce((sum, key) => sum + estimate(key), 0) };

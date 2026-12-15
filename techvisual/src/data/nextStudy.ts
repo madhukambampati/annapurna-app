@@ -4,7 +4,9 @@ import { findStudyLink } from './studyLinks';
 import { findPath } from './careers';
 import { isItemDone } from './completion';
 import { journey, studySequence } from './journey';
-import { orderedTopicLessons } from './sequence';
+import { afterLesson } from './lessonTarget';
+import { withPrerequisites } from './sequence';
+import { findSkill } from './skills';
 import { findTopic } from './topics';
 import type { ItemKey } from './types';
 
@@ -13,6 +15,13 @@ export function nextResource(resources: readonly ItemKey[], p: Progress) {
     ? !finishedStudy(p, key.slice(7))
     : !isItemDone(p, key));
   return key && findStudyLink(key);
+}
+
+// Skill resources are grouped by subject, not necessarily by learning order.
+// Resolve the first unfinished activity without reopening work the learner already finished.
+export function nextSkillResource(skillId: string, p: Progress) {
+  const key = findSkill(skillId)?.resources.find(r => findStudyLink(r) && !isItemDone(p, r));
+  return key && nextResource(withPrerequisites([key]), p);
 }
 
 export function currentPath(p: Progress, key?: string) {
@@ -59,9 +68,8 @@ export function resumeTarget(p: Progress) {
   if (last.kind === 'lesson') {
     const lesson = findLesson(last.key.slice(7))!;
     if (finishedStudy(p, lesson.id)) {
-      const lessons = orderedTopicLessons(lesson.topic);
-      const next = lessons.slice(lessons.indexOf(lesson) + 1).find(l => !finishedStudy(p, l.id));
-      if (next) return { label: 'Up next', title: next.title, url: lessonPath(next) };
+      const next = afterLesson(lesson, p);
+      if (!next.endOfSequence) return { label: 'Up next', ...next };
     }
   }
   return { label: 'Recently viewed', title: last.title, url: last.url };

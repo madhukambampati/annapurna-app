@@ -73,7 +73,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
         'The Terraform lab saves its simulated configuration, resources and saved plan on this device so you can resume after a refresh. Command history and assignment rehearsal notes last only for the current session. Progress exports include task credit. The simulated workspace is stored separately and resets on import or deletion.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
-        'Preferences: colour theme, and whether the optional Read aloud for diagrams is on (off unless you turn it on). Read aloud uses your browser\'s built-in voice and TechVisual sends nothing anywhere for it; some browsers use an online voice from the browser maker, which is covered by their privacy policy. An old voice-narration setting from earlier versions is deleted automatically.',
+        'Your homepage language, colour theme and Read aloud preference. Diagram narration is off by default. Some browsers use an online voice from the browser maker under their own privacy policy. TechVisual automatically removes the old voice-narration setting when storage permits.',
       ],
     },
     {
@@ -92,9 +92,16 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       ],
     },
     {
+      heading: 'Offline learning',
+      paragraphs: [
+        'If you choose Download offline lessons, your browser saves public site files in Cache Storage and registers a service worker to open them offline. This download contains no personal progress. Use Remove offline download on My Learning to remove the files and unregister the worker.',
+      ],
+    },
+    {
       heading: 'Your control',
       paragraphs: [
-        'On My Learning you can export your progress to a file, import it on another device or browser, or delete your learning data. Clearing your browser\'s site data also removes the cached model.',
+        'My Learning lets you export and restore progress or delete progress, saved preferences and the simulated Terraform workspace. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
+        'Deleting progress leaves offline lessons and optional model files in place. Remove these downloads separately or clear this site’s data in your browser to remove all of them. Exported backup files stay wherever you saved them until you delete them yourself.',
       ],
     },
     {

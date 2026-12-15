@@ -5,7 +5,7 @@
  * is no leaderboard and no comparison with other learners.
  */
 
-import { finishedStudy, localDay, type Progress } from './model';
+import { bestAssessments, finishedStudy, localDay, type Progress } from './model';
 
 export const XP_RULES = {
   section: 10,
@@ -37,8 +37,8 @@ export function xpBreakdown(p: Progress) {
   );
   const checklists = Object.values(p.checklists).reduce((s, items) => s + items.length * XP_RULES.checklistItem, 0);
   // Only the best passing attempt per assessment counts, so retakes do not farm XP.
-  const passed = new Set(p.assessments.filter((a) => a.total > 0 && a.score / a.total >= PASS_RATIO).map((a) => a.id));
-  const assessments = passed.size * XP_RULES.assessmentPassed;
+  const passed = [...bestAssessments(p).values()].filter(a => a.score / a.total >= PASS_RATIO);
+  const assessments = passed.length * XP_RULES.assessmentPassed;
   return { lessons, quizzes, labs, scenarios, checklists, assessments, total: lessons + quizzes + labs + scenarios + checklists + assessments };
 }
 
@@ -110,7 +110,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'first-incident', title: 'On call', description: 'Solve a troubleshooting scenario.', earned: (p) => Object.keys(p.scenarios).length >= 1 },
   { id: 'no-hints', title: 'Root cause, no hints', description: 'Solve a scenario without hints or wrong answers.', earned: (p) => Object.values(p.scenarios).some((s) => s.hintsUsed === 0 && s.wrongAttempts === 0) },
   { id: 'five-incidents', title: 'Incident veteran', description: 'Solve five troubleshooting scenarios.', earned: (p) => Object.keys(p.scenarios).length >= 5 },
-  { id: 'assessment-passed', title: 'Assessed', description: 'Pass an assessment with 70% or more.', earned: (p) => p.assessments.some((a) => a.score / a.total >= PASS_RATIO) },
+  { id: 'assessment-passed', title: 'Assessed', description: 'Pass an assessment with 70% or more.', earned: (p) => [...bestAssessments(p).values()].some((a) => a.score / a.total >= PASS_RATIO) },
   { id: 'streak-3', title: 'Three-day streak', description: 'Learn on three days in a row.', earned: (p) => longestStreak(p.activityDays) >= 3 },
   { id: 'streak-7', title: 'Seven-day streak', description: 'Learn on seven days in a row.', earned: (p) => longestStreak(p.activityDays) >= 7 },
   { id: 'path-chosen', title: 'Direction set', description: 'Choose a career path to follow.', earned: (p) => !!p.careerPath },

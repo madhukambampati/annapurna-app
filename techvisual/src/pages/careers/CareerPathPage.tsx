@@ -7,6 +7,7 @@ import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '.
 import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
 import { studySequence } from '../../data/journey';
+import { nextSkillResource } from '../../data/nextStudy';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
@@ -234,9 +235,7 @@ function PathView({ path }: { path: CareerPath }) {
 
 function NextResource({ skillId }: { skillId: string }) {
   const progress = useProgress();
-  const published = new Set(STUDY_LINKS.map((d) => d.key as string));
-  const next = findSkill(skillId)!.resources.find((r) => published.has(r) && !isItemDone(progress, r));
-  const d = next ? findStudyLink(next) : undefined;
+  const d = nextSkillResource(skillId, progress);
   if (!d) return null;
   return (
     <p>

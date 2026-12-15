@@ -25,6 +25,7 @@ export interface Guide {
 export interface CodeGuide extends Guide {
   starter: string;
   broken: string;
+  task: 'tickets' | 'deliveries';
   target: string;
 }
 
@@ -45,6 +46,8 @@ export interface SceneFrame {
   parts: readonly Part[];
   caption: string;
   result: string;
+  /** True only when this run demonstrates the requested recovery. */
+  recovered: boolean;
   packet?: { at: number; label: string };
 }
 

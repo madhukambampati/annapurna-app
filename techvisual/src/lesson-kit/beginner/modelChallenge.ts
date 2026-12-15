@@ -1,5 +1,5 @@
 import { initialInputs, sampleInputs, type ControlSpec, type Inputs, type PanelModel } from '../model';
-import type { TextFn } from '../text';
+import { sliderValue, type TextFn } from '../text';
 
 /** Choose a reachable contrast in the actual lesson model, changing as few controls as possible. */
 export function challengePair(model: PanelModel) {
@@ -19,7 +19,7 @@ export function settingLabel(c: ControlSpec, inputs: Inputs, text: TextFn) {
   const v = inputs[c.id]!;
   if (c.kind === 'choice') return text(c.options.find(o => o.value === v)!.labelKey);
   if (c.kind === 'toggle') return v ? 'on' : 'off';
-  return c.unitKey ? text(c.unitKey, { value: Number(v) }) : String(v);
+  return sliderValue(text, Number(v), c.unitKey);
 }
 
 /** Ask for an observable consequence of a concrete input change before showing the result. */

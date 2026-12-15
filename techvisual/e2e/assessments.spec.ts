@@ -19,11 +19,21 @@ test('take an assessment: score, topic breakdown and saved attempt', async ({ pa
   await expectNoHorizontalOverflow(page);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2') ?? '{}'));
   expect(saved.assessments[0]).toMatchObject({ id: 'ai-engineering', total: 15 });
+  await page.getByTestId('assessment-quiz-retry').click();
+  await expect(page.getByTestId('assessment-result')).toHaveCount(0);
+  await expect(page.getByTestId('assessment-quiz').locator('input:checked')).toHaveCount(0);
+  await expect(page.getByTestId('assessment-quiz-submit')).toBeDisabled();
+  const first = page.getByTestId('quiz-q-0').locator('input').first();
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport();
+  await expect(page.getByTestId('attempt-history').getByRole('listitem')).toHaveCount(1);
 });
 
 for (const id of ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi', 'data-structures', 'algorithms', 'quantum-computing']) {
   test(id + ' assessment requires all 15 answers and saves the result locally', async ({ page }) => {
     await page.goto('/assessments/' + id);
+    const samePool = ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi'].includes(id);
+    await expect(page.getByTestId('assessment-start')).toContainText(samePool ? 'the same questions' : 'Some questions may repeat');
     await page.getByTestId('assessment-begin').click();
     const submit = page.getByTestId('assessment-quiz-submit');
     await expect(page.locator('[data-testid^="quiz-q-"][data-testid$="-opt-0"]')).toHaveCount(15);
@@ -33,6 +43,10 @@ for (const id of ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark',
     }
     await submit.click();
     await expect(page.getByTestId('assessment-result')).toBeVisible();
+    await page.getByTestId('assessment-retake').click();
+    await expect(page.getByTestId('assessment-result')).toHaveCount(0);
+    await expect(page.getByTestId('quiz-q-0').locator('input').first()).toBeFocused();
+    await expect(submit).toBeDisabled();
     await page.reload();
     await expect(page.getByTestId('attempt-history').getByRole('listitem')).toHaveCount(1);
     await expectNoHorizontalOverflow(page);

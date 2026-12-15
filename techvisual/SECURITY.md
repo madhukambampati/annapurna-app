@@ -13,7 +13,7 @@ removes most attack surface. The remaining risks are in the browser.
   `frame-ancestors 'none'`. An e2e suite (`e2e/security-headers.spec.ts`)
   loads key pages under this exact CSP and fails on any violation.
 - **Other headers:** `X-Frame-Options: DENY`, `X-Content-Type-Options:
-  nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive
+  nosniff`, `Referrer-Policy: strict-origin`, a restrictive
   `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, HSTS.
 - **No HTML injection:** React escapes all text. There is no
   `dangerouslySetInnerHTML` in app code. Prerendered fallback HTML is built

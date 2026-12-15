@@ -4,7 +4,7 @@ import { RadioGroup, Slider, Toggle } from './controls';
 import { EventLog } from './EventLog';
 import { initialInputs, type Inputs, type Outcome, type PanelModel } from './model';
 import type { PanelProps } from './StandardLesson';
-import type { TextFn } from './text';
+import { sliderValue, type TextFn } from './text';
 
 const cell = (text: TextFn, c: string | number) => (typeof c === 'string' && c.startsWith('@') ? text(c.slice(1)) : String(c));
 
@@ -42,7 +42,7 @@ export function ModelPanel({ model, text, onInteract, start, checkResult, visual
                 min={c.min}
                 max={c.max}
                 step={c.step ?? 1}
-                {...(c.unitKey ? { valueText: text(c.unitKey, { value: inputs[c.id] as number }) } : {})}
+                valueText={sliderValue(text, inputs[c.id] as number, c.unitKey)}
                 onChange={(v) => set(c.id, v)}
                 testId={`${t}-${c.id}`}
               />

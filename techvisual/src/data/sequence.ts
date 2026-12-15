@@ -1,4 +1,6 @@
 import { findLesson, lessonsInTopic, type LessonEntry } from '../lessons/registry';
+import { findLabEntry } from './labIndex';
+import type { ItemKey } from './types';
 
 /**
  * Recommended order through the published lessons, from foundations to
@@ -146,6 +148,21 @@ export function orderedTopicLessons(topicId: string): LessonEntry[] {
   return lessonsInTopic(topicId).sort((a, b) =>
     (sequencePosition.get(a.id) ?? Infinity) - (sequencePosition.get(b.id) ?? Infinity),
   );
+}
+
+/** Add the smallest chain of earlier lessons that explains each new resource. */
+export function withPrerequisites(resources: readonly ItemKey[], seen = new Set<ItemKey>()): ItemKey[] {
+  const order: ItemKey[] = [];
+  function add(key: ItemKey) {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const [kind, id] = key.split(':');
+    const entry = kind === 'lesson' ? findLesson(id!) : kind === 'lab' ? findLabEntry(id) : undefined;
+    for (const prior of entry?.prerequisites ?? []) add(`lesson:${prior}`);
+    order.push(key);
+  }
+  resources.forEach(add);
+  return order;
 }
 
 export function nextLessonFor(id: string): LessonEntry | undefined {

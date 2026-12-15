@@ -18,7 +18,7 @@ export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
     see: 'Python is a language for writing instructions. Memory is where the computer keeps values while a program runs. Start with two open tickets. In tickets = 2, the = sign makes the name tickets refer to the value 2. Run just the first line, then predict what happens next.',
     starter: 'tickets = 2\ntickets = tickets + 1\nprint(tickets)',
     broken: 'tickets = "2"\ntickets = tickets + 1\nprint(tickets)',
-    target: '5',
+    task: 'tickets', target: '5',
     predict: check('There are 2 open tickets. What should the screen show when one more arrives?', ['2', '3', '1'], 1, 'The second line reads the old value, adds one and makes tickets refer to the result.', ['2 is the starting value. The next line adds one before print runs.', '', 'The new request adds one to the two tickets that are already open.']),
     interact: 'Run one line at a time. Watch the value of tickets change in memory. Which line shows the result on screen?',
     understand: 'A variable is a name that points to a value. The right side of = is worked out first. The left side is the name to update. print shows a value on the screen.',
@@ -33,7 +33,7 @@ export const CODE_GUIDES: Readonly<Record<string, CodeGuide>> = {
     see: 'A delivery worker puts two parcels on a shelf per trip. The loop repeats a trip for each number in range(3), which gives 0, 1 and 2. Run just the first line to start with an empty shelf, then predict the result.',
     starter: 'total = 0\nfor trip in range(3):\n    total = total + 2\nprint(total)',
     broken: 'total = 0\nfor trip in range(3):\ntotal = total + 2\nprint(total)',
-    target: '8',
+    task: 'deliveries', target: '8',
     predict: check('Three trips bring two parcels each. What number should the program print?', ['Three', 'Four', 'Six'], 2, 'Adding 2 three times gives 6. The work inside the loop repeats.', ['Three counts the trips. The program adds two parcels for every trip.', 'Four parcels are on the shelf after trip two. Count the parcels from the third trip too.', '']),
     interact: 'Step through the code until it prints. Watch trip move through 0, 1 and 2 and total change after each delivery.',
     understand: 'range(3) supplies three numbers: 0, 1 and 2. The indented line runs once per number. print lines up with for, so it runs once after the loop.',
@@ -55,7 +55,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
     understand: 'The router forwards data. DNS (Domain Name System) answers the name lookup. The browser then opens a connection to the web server.',
     practise: 'Try the saved-address case and watch which lookup the browser skips.',
     break: 'Disconnect the name service. Start a fresh lookup without a saved address.',
-    fix: 'Reconnect the name service and trace the request again. The page should arrive.',
+    fix: 'Reconnect the name service. Use a new website name to check that the lookup works and the page arrives.',
     validate: check('The address lookup fails and the browser has no saved address. What happens next?', ['The browser waits for an address before connecting', 'The server sends the page immediately', 'A newer browser can invent the address'], 0, 'Until a lookup or a saved entry gives an address, the browser cannot contact this server.', ["", "The server has not received a request. How could it send the page?", "A newer browser still needs a valid address to reach this server."]),
     terms: [['Packet', 'A small piece of data sent across a network.'], ['Router', 'A device that forwards data toward its destination.'], ['DNS', 'The service that looks up network addresses for names.']],
     choices: ['New website name', 'Address already saved'], run: 'Move request one step', faultLabel: 'Disconnect name service', fixLabel: 'Reconnect name service', positions: 5,
@@ -63,8 +63,20 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
       const cached = input === 1;
       const result = loadPage({ ...NO_FAULTS, cachedAddress: cached, primaryResolverDown: fault, backupResolver: false });
       const stalled = result.outcome === 'dnsError' && position >= 2;
-      const packetAt = position === 4 || (position === 2 && cached) ? 0 : position;
-      const captions = ['The browser has a name and needs an address.', 'The router forwards the lookup from the laptop.', cached ? 'The laptop already has the address. It skips the name lookup.' : 'The name service returns the web server’s address.', 'The browser opens a connection to the web server.', 'The server sends the page back to the browser.'];
+      const lookup = cached ? [
+        { at: 0, label: 'Website name', caption: 'The browser checks for a saved address for this name.' },
+        { at: 0, label: 'Saved address', caption: 'The saved address is still valid. The browser skips the name lookup.' },
+        { at: 1, label: 'Connection request', caption: 'The router forwards a connection request to the saved server address.' },
+      ] : [
+        { at: 0, label: 'Website name', caption: 'The browser has a name and needs an address.' },
+        { at: 1, label: 'Address question', caption: 'The router forwards the lookup from the laptop.' },
+        { at: 2, label: 'Address answer', caption: 'The name service returns the web server’s address.' },
+      ];
+      const step = stalled ? { at: 2, label: 'Lookup failed', caption: 'The lookup gets no answer. The web server has received no page request.' } : [
+        ...lookup,
+        { at: 3, label: 'Page request', caption: 'The browser opens a connection to the web server and asks for the page.' },
+        { at: 0, label: 'Page response', caption: 'The server sends the page back to the browser.' },
+      ][position]!;
       return {
         parts: [
           part('browser', 'laptop', 'Your browser', position >= 4 && !stalled ? 'Page received' : 'Asking for shop.example'),
@@ -72,8 +84,9 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           part('dns', 'rack', 'Name service', fault ? 'Disconnected' : cached ? 'Lookup skipped' : 'Knows the server address', fault ? 'bad' : undefined),
           part('web', 'rack', 'Web server', position >= 3 && !stalled ? 'Connection open' : 'Waiting for request'),
         ],
-        packet: { at: stalled ? 2 : packetAt, label: stalled ? 'Lookup failed' : ['Website name', 'Address question', cached ? 'Saved address' : 'Address answer', 'Page request', 'Page response'][position]! },
-        caption: stalled ? 'The lookup gets no answer. The web server has received no page request.' : captions[position]!,
+        packet: { at: step.at, label: step.label },
+        caption: step.caption,
+        recovered: position === 4 && !cached && result.outcome === 'loaded',
         result: stalled ? 'Page unavailable · no address' : position >= 4 ? 'Page received' : 'Request in progress',
       };
     },
@@ -107,6 +120,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           part('records', 'table', 'Saved customers', `${finished ? store.users.length : initial.users.length} record(s)`, undefined, (finished ? store : initial).users.map((user) => user.name)),
         ],
         packet: { at: finished ? 0 : position, label: finished ? `${response.status} ${response.statusText}` : 'New customer form' },
+        recovered: finished && response.status === 201 && store.users.length === initial.users.length + 1 && store.users.at(-1)?.email === email,
         caption: finished ? message : position ? 'The service receives the form and checks it.' : 'The browser has the form ready to send.',
         result: finished ? `${response.status} ${response.statusText}` : 'Waiting for a reply',
       };
@@ -150,7 +164,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           part('orders', 'table', 'Receipts', 'Receipt number · customer number', fault ? 'bad' : undefined, data.orders.map((r) => `#${r.id} · customer ${r.customerId}`)),
           part('join', 'table', 'Matched results', ran ? `${rows.length} rows` : 'Run the match to see the results', ran ? 'good' : undefined, ran ? rows.map((r) => `${r.name} · ${r.orderId === null ? 'no receipt' : `#${r.orderId}`}`) : []),
         ],
-        result, caption,
+        result, caption, recovered: data.rejected && checkData.orphans === 0,
       };
     },
   },
@@ -176,6 +190,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
       if (fault || fixed) state = crash(state, first);
       if (fixed) state = start(state, first);
       const copies = position >= 3 ? state.containers : [];
+      const running = copies.filter((c) => c.status === 'running').length;
       return {
         parts: [
           part('recipe', 'file', 'App recipe', 'Files to pack', undefined, ['Base', 'Dependencies', 'App']),
@@ -183,7 +198,8 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           ...copies.map((c) => part(c.id, 'package', `Container ${c.id}`, c.status === 'running' ? 'Running' : 'Stopped', c.status === 'running' ? 'good' : 'bad', [`${c.files} new local file(s)`])),
         ],
         caption: fault ? 'The first container stops. The saved image still exists.' : fixed ? 'The same container starts again with its own file.' : position >= 3 ? 'Both the image and its starting files stay the same. Different settings, data or network access can change how the app runs.' : 'Each step adds part of the reusable image.',
-        result: position >= 3 ? `${copies.filter((c) => c.status === 'running').length} running copies` : `${layers.length} of 3 layers packed`,
+        recovered: running === 2 && copies.find(c => c.id === first)?.files === 1,
+        result: position >= 3 ? `${running} running ${running === 1 ? 'copy' : 'copies'}` : `${layers.length} of 3 layers packed`,
       };
     },
   },
@@ -216,6 +232,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           ...(pending.length ? [part('pending', 'pod', 'Waiting for capacity', 'No free slots', 'warning', pending.map((p) => p.id))] : []),
         ],
         caption: fault ? 'The failed machine stops serving. Central detection takes longer.' : fixed ? cluster.time < GRACE_SECONDS ? 'Kubernetes waits for the failure detector before replacing pods.' : 'The scheduler can place replacements only on machines with open slots.' : 'Pods sit inside machines. Spare slots allow recovery.',
+        recovered: fixed && live === cluster.replicas,
         result: `${live} of ${cluster.replicas} desired pods serving · ${readyPods(cluster)} marked running · ${cluster.time}s simulated`,
       };
     },
@@ -242,6 +259,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
         parts: stations.map((label, i) => part(`station-${i}`, i === 2 ? 'package' : i === 0 ? 'file' : 'gate', label, blocked && i === 1 ? 'Price test failed' : blocked && i > 1 ? 'Blocked' : i <= position ? 'Passed' : 'Waiting', blocked && i === 1 ? 'bad' : i === cursor ? 'active' : undefined)),
         packet: { at: cursor, label: cursor >= 2 ? 'Versioned app package' : 'Code change' },
         caption: blocked ? 'The failed test stops the change. No package is released.' : position >= 4 ? 'Required tests passed and the package can ship.' : 'The change advances after this stage completes.',
+        recovered: !blocked && cursor === stations.length - 1,
         result: blocked ? 'Release blocked' : `${position >= 4 ? 'Release allowed' : 'Checks in progress'} · ${elapsed} min estimated test pipeline`,
       };
     },
@@ -255,7 +273,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
     understand: 'Retrieval means finding useful text. The found passage gives the answering system evidence. In this exercise the answer is simulated from a small sample, with no model call.',
     practise: 'Switch from leave to travel. Run the retrieval again and look for a different supporting passage.',
     break: 'Update the handbook without updating the search copy. Compare the two leave figures.',
-    fix: 'Refresh the search copy and ask again. The answer should match the updated source.',
+    fix: 'Refresh the search copy and ask about leave again. Check that the answer cites the updated 24-day policy.',
     validate: check('How do you check the result after re-indexing?', ['Confirm only that words appeared', 'Compare the cited paragraph and the new answer with the latest handbook', 'Turn off search and ask twice'], 1, 'Matching the latest source and answering from it confirms both retrieval and the response.', ["An answer can contain words from an obsolete paragraph. Inspect the citation.", "", "Repeating a question without retrieval does not check the new index."]),
     terms: [['Chunk', 'One passage from a document.'], ['Index', 'The searchable copy of the passages.'], ['Citation', 'A pointer to the source used for an answer.']],
     choices: ['Ask about leave', 'Ask about travel'], run: 'Open the next part', faultLabel: 'Change the handbook to 24 days', fixLabel: 'Refresh the search copy', positions: 4,
@@ -275,7 +293,8 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
           part('retrieval', 'file', 'Search results', position >= 2 ? 'Most relevant passages' : 'Waiting for the question', fault ? 'warning' : undefined, position >= 2 ? hits.map((hit) => hit.chunk.text) : []),
           part('answer', 'file', 'Simulated answer', position >= 3 ? replyText : 'Waiting for evidence', position >= 3 ? fault ? 'bad' : 'good' : undefined, position >= 3 && citation ? [`Source: ${citation}`] : []),
         ],
-        caption: fault ? 'Search still finds the old 18-day policy even though the handbook says 24.' : fixed ? 'Search now returns the updated passage. The answer cites the new policy.' : 'The selected passage supplies the number and source.',
+        recovered: position === 3 && input === 0 && reply.outcome === 'correct' && reply.days === 24 && reply.source === leading?.source,
+        caption: input ? 'The travel passage explains how to book a trip. It cannot confirm a change to the leave policy.' : fault ? 'Search still finds the old 18-day policy even though the handbook says 24.' : fixed ? 'Search now returns the updated passage. The answer cites the new policy.' : 'The selected passage supplies the number and source.',
         result: position >= 3 ? input ? 'Answer drawn from the selected travel passage' : `${reply.days ?? 'No'} days${fault ? ' · stale evidence' : ' · with source'}` : 'Building the answer',
       };
     },
@@ -305,6 +324,7 @@ export const ACTIVITIES: Readonly<Record<string, Activity>> = {
         ],
         packet: { at: r.loaded ? Math.min(position, 2) : 1, label: finished && r.loaded ? 'Streamed tokens' : 'Model request' },
         caption: !r.loaded ? 'The model cannot start. There is no first token to measure.' : finished ? 'The replies finish. The two settings used the same questions.' : ['Questions arrive.', 'Requests wait until memory and a slot are available.', 'The model reads prompts and starts writing replies.'][position]!,
+        recovered: finished && r.loaded && r.completed === r.sent && r.rejected === 0,
         result: !r.loaded ? 'Startup failed · insufficient memory' : finished ? `${r.ttftP95} ms p95 first token · ${r.tokensPerSecond.toFixed(1)} tokens/s · ${r.rejected} rejected` : 'Serving in progress',
       };
     },

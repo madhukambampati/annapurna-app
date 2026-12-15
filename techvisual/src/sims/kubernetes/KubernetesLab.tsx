@@ -7,32 +7,33 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { LabResetControls } from '../shared/LabResetControls';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { advance, EVICTION_TICKS, failNode, findDeployment, podsOf, recoverNode, SIMPLIFICATIONS, TICK_SECONDS, usedCpu, type Cluster, type Pod } from './cluster';
-import { kubectl } from './kubectl';
+import { kubectl, type ListedResource } from './kubectl';
 import { startCluster, TASK_CHECKS } from './lab';
 
 interface State {
   cluster: Cluster;
   term: TerminalState;
-  commands: string[];
+  listed: ReadonlySet<ListedResource>;
 }
 
 type Action = { type: 'run'; line: string } | { type: 'tick' } | { type: 'fail' | 'recover'; node: string } | { type: 'reset' };
 
 const BANNER = ['Simulated cluster "techvisual-lab" (3 worker nodes). Type "help" for the supported commands.'];
 
-const initial = (): State => ({ cluster: startCluster(), term: emptyTerminal(BANNER), commands: [] });
+const initial = (): State => ({ cluster: startCluster(), term: emptyTerminal(BANNER), listed: new Set() });
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'run': {
       let cluster = s.cluster;
+      let listed = s.listed;
       const term = runLine(s.term, a.line, (argv) => {
         const r = kubectl(cluster, argv);
         cluster = r.cluster;
+        if (r.listed) listed = new Set(listed).add(r.listed);
         return r;
       });
-      const line = a.line.trim();
-      return { cluster, term, commands: line ? [...s.commands, line].slice(-300) : s.commands };
+      return { cluster, term, listed };
     }
     case 'tick':
       return { ...s, cluster: advance(s.cluster, 1) };
@@ -68,9 +69,9 @@ export default function KubernetesLab({ lab }: { lab: Lab }) {
     const taskIds = lab.tasks.map((t) => t.id);
     for (const t of lab.tasks) {
       // completeLabTask ignores tasks that are already done.
-      if (TASK_CHECKS[t.id]?.(state.cluster, state.commands)) update((p) => completeLabTask(p, lab.id, t.id, taskIds, new Date()));
+      if (TASK_CHECKS[t.id]?.(state.cluster, state.listed)) update((p) => completeLabTask(p, lab.id, t.id, taskIds, new Date()));
     }
-  }, [state.cluster, state.commands, lab, update]);
+  }, [state.cluster, state.listed, lab, update]);
 
   const c = state.cluster;
   const web = findDeployment(c, 'web')!;

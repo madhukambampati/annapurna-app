@@ -349,3 +349,18 @@ All use the existing lab reset, bookmark, progress and next-study APIs.
 `specialistPractice.ts` supplies the three introductory paths with separate
 interview rubrics and scored questions. Each has a dedicated lab ID in the
 assessment pool so AWS and Azure questions stay with their source.
+
+### Catalogue validation and local recovery
+
+The catalogue generator writes `src/data/progressIndex.json` alongside
+the study and lab indexes. The progress parser imports these identifiers
+and counts synchronously, without the question bank. v2 includes a bounded
+optional archive of assessment bests. A fresh read can recover intact
+entries from a corrupt local record. A user-selected replacement must pass
+validation in full. Restore writes and verifies progress before clearing
+the old workspace. Cleanup failure is a separate result. Closing a pending
+restore or starting deletion invalidates outstanding file reads.
+
+The storage adapter checks write and removal results. A failed ordinary
+edit stays available in memory for export. The header hands search text
+to Search in memory. Public filters remain addressable.

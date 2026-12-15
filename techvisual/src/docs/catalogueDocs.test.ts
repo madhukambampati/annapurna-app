@@ -2,13 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { LAB_INDEX, findLabEntry } from '../data/labIndex';
 import { LABS, labPath } from '../data/labs';
 import labs from '../data/labIndex.json?raw';
+import progress from '../data/progressIndex.json?raw';
 import links from '../data/studyLinks.json?raw';
 import questions from '../data/lessonQuestions.json?raw';
-import { CATALOGUE_DOCS, labIndex, lessonQuestions, studyLinks } from './catalogueDocs';
+import { CATALOGUE_DOCS, labIndex, lessonQuestions, progressIndex, studyLinks } from './catalogueDocs';
 
 const committed = import.meta.glob<string>('../../*.md', { eager: true, query: '?raw', import: 'default' });
 
 describe('catalogue docs', () => {
+  it('keeps progress validation in sync with published activities (run npm run docs:catalogue)', () => {
+    expect(progress).toBe(progressIndex());
+  });
   it('keeps Help in sync with the published lesson questions (run npm run docs:catalogue)', () => {
     expect(questions).toBe(lessonQuestions());
   });

@@ -10,6 +10,7 @@ import { duration, journey } from '../../data/journey';
 import { introductions } from '../../data/firstSteps';
 import { nextResource } from '../../data/nextStudy';
 import { findPath } from '../../data/careers';
+import { findProject } from '../../data/projects';
 import { Icon } from '../../components/Icons';
 import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
 import { TicketCounter } from './TicketCounter';
@@ -49,7 +50,9 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
   const sources = Array.from(new Map(roadmap.steps.flatMap((step) =>
     (step.references ?? []).map((ref) => [ref.href, ref] as const),
   )).values());
-  const lessonIds = [...new Set(steps.flatMap((step) => step.resources.filter((r) => r.startsWith('lesson:'))))];
+  const resources = [...new Set(steps.flatMap(step => step.resources))];
+  const lessonIds = resources.filter(key => key.startsWith('lesson:'));
+  const projects = resources.filter(key => key.startsWith('project:')).map(key => findProject(key.slice(8))!);
 
   return (
     <section aria-labelledby="guided-roadmap-heading" className="guided-roadmap" data-testid="guided-roadmap">
@@ -57,7 +60,13 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
         <div className="roadmap-overview">
           <div className="eyebrow"><Icon name="path"/> Your roadmap</div>
           <h2 id="guided-roadmap-heading">{current ? `Step ${steps.indexOf(current) + 1} · ${current.title}` : 'Checklist complete'}</h2>
-          <p><span>{done} of {steps.length} steps complete</span> · ≈ {duration(minutes)} total</p>
+          <p><span>{done} of {steps.length} steps complete</span> · ≈ {duration(minutes)} guided time</p>
+          {projects.length > 0 && <details>
+            <summary>Independent project time is extra</summary>
+            <ul>{projects.map(project => (
+              <li key={project.id}>{project.title} · {project.hours}</li>
+            ))}</ul>
+          </details>}
           <ProgressBar value={percent / 100} label="Roadmap checklist progress" text={`${percent}%`} />
           {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={follow}>
             {percent ? 'Continue' : path.course ? 'Start' : 'Start with'} {path.course && '· '}{first.title} <Icon name="arrow"/>
@@ -80,7 +89,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
                   <span>Step {index + 1}. {step.title}</span>
                   <span className="milestone-meta">
                     {step.done ? <span className="badge badge--status-done">Complete</span> : current === step ? <span className="milestone-current">You are here</span> : null}
-                    {duration(step.minutes)}
+                    {duration(step.minutes)} guided
                   </span>
                 </summary>
                 <div className="guided-roadmap__content">
@@ -147,7 +156,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
       <details className="roadmap-prep" open={pathId === 'qa-automation'}>
         <summary>Background and prerequisites</summary>
         <p>{roadmap.start}</p>
-        <p>Time estimates add up lesson and lab durations. Allow about 90 minutes per guided project and 30 minutes per other activity. Independent portfolio work can take longer.</p>
+        <p>Guided time includes lessons, labs, about 90 minutes for each guided project session and 30 minutes for each other activity. Full independent builds are separate. If a project comes up twice, keep working on the same build.</p>
       {readiness && (
         <section aria-labelledby="career-readiness-heading" className="next-step" data-testid="career-readiness">
           <h3 id="career-readiness-heading">Before you start</h3>

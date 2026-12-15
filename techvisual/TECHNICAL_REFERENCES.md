@@ -100,7 +100,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### How does load balancing work? (reviewed 2026-12-13)
 
-- [NGINX documentation: HTTP load balancing](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/)
+- [NGINX documentation: Using nginx as an HTTP load balancer](https://nginx.org/en/docs/http/load_balancing.html)
 - [AWS Elastic Load Balancing: health checks for target groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
 - [Kubernetes documentation: Service](https://kubernetes.io/docs/concepts/services-networking/service/)
 
@@ -316,7 +316,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 ### CPU, memory and disk troubleshooting (reviewed 2026-12-13)
 
-- [Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds](https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55)
+- [Brendan Gregg: Linux Performance](https://www.brendangregg.com/linuxperf.html)
 - [Linux manual on out-of-memory scoring and adjustments](https://man7.org/linux/man-pages/man5/proc_pid_oom_score_adj.5.html)
 - [free(1) manual page](https://man7.org/linux/man-pages/man1/free.1.html)
 - [proc(5): /proc/loadavg and /proc/meminfo](https://man7.org/linux/man-pages/man5/proc.5.html)
@@ -725,7 +725,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 - [MITRE ATT&CK: Password Spraying (T1110.003)](https://attack.mitre.org/techniques/T1110/003/)
 - [Sigma rules project](https://github.com/SigmaHQ/sigma)
-- [NIST SP 800-61: Incident handling guide](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [Microsoft Learn: Plan and run security incident operations](https://learn.microsoft.com/en-us/security/operations/incident-response-overview)
 
 ### Webhooks and customer integrations (reviewed 2026-12-08)
 

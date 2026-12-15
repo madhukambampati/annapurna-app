@@ -12,9 +12,10 @@ import { LABS } from '../../data/labs';
 import { SCENARIOS } from '../../data/scenarios';
 import { useI18n } from '../../i18n/useI18n';
 import { LESSONS, lessonPath } from '../../lessons/registry';
+import { downloadProgress } from '../../lib/downloadProgress';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
-import { exportProgress, importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
+import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
 import { progressStore, useProgress } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
@@ -23,6 +24,7 @@ const IMPORT_ERRORS = {
   tooLarge: `That file is too large to be a TechVisual export (the limit is ${MAX_IMPORT_BYTES / 1024} KB).`,
   notJson: 'That file is not valid JSON. Choose a file exported from My Learning.',
   wrongFormat: 'That file is not a TechVisual progress export.',
+  invalidRecords: 'This backup contains invalid scores, dates or activities that do not match this version of TechVisual. Nothing was changed.',
   incomplete: 'That file is missing part of a TechVisual export (for example quiz scores or labs), so importing it would erase that progress. Nothing was changed. Export again and import the new file.',
   unreadable: 'The file could not be read.',
 } as const;
@@ -68,13 +70,8 @@ export default function MyLearningPage() {
       <PageHeader
         title="My Learning"
         crumbs={crumbs}
-        intro={<p>Your progress is stored only in this browser. Nothing is uploaded; export it to keep a copy or move it to another device.</p>}
+        intro={<p>Your progress stays in this browser. Export it to keep a copy or move it to another device.</p>}
       />
-      {!progressStore.writable() && (
-        <p className="notice" role="alert" data-testid="storage-warning">
-          This browser is not letting TechVisual save progress (for example in some private windows). Progress will be lost when you close the tab; export it to keep it.
-        </p>
-      )}
       {empty && (
         <p className="notice" data-testid="empty-state">
           Nothing here yet. <Link to="/career-paths">Choose a career path</Link> or <Link to="/learn">start a lesson</Link>; your progress will appear here.
@@ -178,46 +175,50 @@ export default function MyLearningPage() {
 
 function DataControls({ p }: { p: Progress }) {
   const fileId = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const fileRead = useRef(0);
   const [pending, setPending] = useState<Progress | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const download = () => {
-    const blob = new Blob([exportProgress(p, new Date())], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `techvisual-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage({ ok: true, text: 'Progress exported. The file is in your downloads.' });
+    downloadProgress(p);
+    setMessage({ ok: true, text: 'Export requested. Check your browser’s downloads for the backup.' });
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
+    const read = ++fileRead.current;
+    setConfirmReset(false);
     setPending(null);
+    setMessage(null);
     if (!f) return;
     if (f.size > MAX_IMPORT_BYTES) return setMessage({ ok: false, text: IMPORT_ERRORS.tooLarge });
     let text: string;
     try {
       text = await f.text();
     } catch {
-      return setMessage({ ok: false, text: IMPORT_ERRORS.unreadable });
+      if (read === fileRead.current) setMessage({ ok: false, text: IMPORT_ERRORS.unreadable });
+      return;
     }
-    const r = importProgress(text);
+    if (read !== fileRead.current) return;
+    const r = importProgress(text, new Date());
     if (!r.ok) return setMessage({ ok: false, text: IMPORT_ERRORS[r.error] });
-    setMessage(null);
     setPending(r.progress);
   };
+
+  function beginReset() {
+    // Also invalidate any file.text() still running in the background.
+    fileRead.current++;
+    setPending(null);
+    setMessage(null);
+    setConfirmReset(true);
+  }
 
   return (
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
-      <p>Everything above is stored in this browser only. Use these controls to keep a copy, move to another device, or delete it.</p>
+      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out preferences and the simulated Terraform workspace.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
           Export progress
@@ -225,21 +226,27 @@ function DataControls({ p }: { p: Progress }) {
         <label htmlFor={fileId} className="btn">
           Import progress
         </label>
-        <input id={fileId} ref={fileRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={onFile} data-testid="import-file" />
+        <input id={fileId} type="file" accept="application/json,.json" className="visually-hidden" onChange={onFile} data-testid="import-file" />
       </div>
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace the progress in this browser with it?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser and reset the simulated Terraform workspace?
           </p>
           <button
             type="button"
             className="btn btn--primary"
             data-testid="import-replace"
             onClick={() => {
-              progressStore.replace(pending);
+              const result = progressStore.replace(pending);
               setPending(null);
-              setMessage({ ok: true, text: 'Progress imported.' });
+              if (result === 'failed') {
+                setMessage({ ok: false, text: 'Could not save the backup. Your current progress and Terraform workspace are unchanged. Check storage permissions or free up space, then try again.' });
+              } else if (result === 'cleanupFailed') {
+                setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of the old workspace or legacy progress. Check site storage permissions before continuing.' });
+              } else {
+                setMessage({ ok: true, text: 'Progress imported.' });
+              }
             }}
           >
             Replace my progress
@@ -249,25 +256,31 @@ function DataControls({ p }: { p: Progress }) {
           </button>
         </div>
       )}
-      <h3>Delete everything</h3>
+      <h3>Delete progress and preferences</h3>
+      <p>
+        Offline lessons, optional model files and exported backups stay on this device. Use <a href="#offline-heading">Remove offline download</a> above
+        or <Link to="/help">Remove downloaded model in Learning Help</Link>. Delete exported files from your downloads separately.
+      </p>
       {!confirmReset ? (
-        <button type="button" className="btn btn--danger" onClick={() => setConfirmReset(true)} data-testid="reset-progress">
-          Delete all TechVisual data in this browser
+        <button type="button" className="btn btn--danger" onClick={beginReset} data-testid="reset-progress">
+          Delete progress and preferences
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">This deletes your progress, bookmarks, badges and preferences in this browser. It cannot be undone unless you exported a copy.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, the Terraform workspace, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           <button
             type="button"
             className="btn btn--danger"
             data-testid="reset-confirm-yes"
             onClick={() => {
-              progressStore.clearAll();
+              const deleted = progressStore.clearAll();
               setConfirmReset(false);
-              setMessage({ ok: true, text: 'All TechVisual data in this browser was deleted.' });
+              setMessage(deleted
+                ? { ok: true, text: 'Progress, the Terraform workspace and saved preferences were deleted. Reload to apply the default theme.' }
+                : { ok: false, text: 'Could not confirm complete deletion. Some data may remain. Close other TechVisual tabs and clear this site’s data in your browser settings. This also removes offline lessons and model files.' });
             }}
           >
-            Yes, delete everything
+            Yes, delete progress and preferences
           </button>{' '}
           <button type="button" className="btn" onClick={() => setConfirmReset(false)}>
             Cancel

@@ -7,6 +7,9 @@ export interface TraceFrame {
   output: string[];
   caption: string;
   changed?: string;
+  /** Original operands distinguish printing a counter from printing its expected answer. */
+  operands?: readonly string[];
+  iteration?: number;
 }
 
 export interface Trace {
@@ -16,7 +19,18 @@ export interface Trace {
 }
 
 const NAME = /^[a-zA-Z][a-zA-Z0-9_]*$/;
-const STATEMENTS = /^(?:[a-zA-Z][a-zA-Z0-9_]*\s*=|print\()/;
+const KEYWORDS = new Set([
+  'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
+  'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global',
+  'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return',
+  'try', 'while', 'with', 'yield',
+]);
+
+function checkName(name: string) {
+  if (KEYWORDS.has(name)) throw new Error(`Python reserves “${name}”. Choose a different variable name.`);
+  if (name === 'range' || name === 'print') throw new Error(`Keep “${name}” available as a function in this workspace.`);
+}
+
 const MAX_STEPS = 160;
 export const MAX_SOURCE = 2800;
 
@@ -39,12 +53,21 @@ function atom(token: string, values: ReadonlyMap<string, Value>): Value {
   throw new Error('Use a whole number, text in quotes, or the name of an existing variable.');
 }
 
-function expression(source: string, values: ReadonlyMap<string, Value>): Value {
+function parseExpression(source: string): string[] {
   const match = /^("[^"\\]*"|'[^'\\]*'|[a-zA-Z][a-zA-Z0-9_]*|-?\d+)\s*(?:\+\s*("[^"\\]*"|'[^'\\]*'|[a-zA-Z][a-zA-Z0-9_]*|-?\d+))?$/.exec(source.trim());
   if (!match) throw new Error('This workspace understands a value or two values joined with +.');
-  const left = atom(match[1]!, values);
-  if (match[2] === undefined) return left;
-  const right = atom(match[2], values);
+  const operands = match.slice(1).filter(Boolean);
+  for (const token of operands) {
+    if (NAME.test(token)) checkName(token);
+    if (/^-?0[0-9]*[1-9]/.test(token)) throw new Error('Remove leading zeros from the whole number.');
+  }
+  return operands;
+}
+
+function evaluate(operands: string[], values: ReadonlyMap<string, Value>): Value {
+  const left = atom(operands[0]!, values);
+  if (operands[1] === undefined) return left;
+  const right = atom(operands[1], values);
   if (typeof left === 'number' && typeof right === 'number') return checked(left + right);
   if (typeof left === 'string' && typeof right === 'string') return checked(left + right);
   throw new Error('Python cannot add text and a number. Remove the quotes if both values should be numbers.');
@@ -56,25 +79,29 @@ export function tracePython(source: string): Trace {
   const output: string[] = [];
   const frames: TraceFrame[] = [];
   let line = 1;
-  const record = (caption: string, changed?: string) => {
+  const record = (caption: string, info: Pick<TraceFrame, 'changed' | 'operands' | 'iteration'> = {}) => {
     if (frames.length >= MAX_STEPS) throw new Error('The workspace reached its step limit. Try a smaller loop.');
-    frames.push({ line, caption, memory: [...memory], output: [...output], changed });
+    frames.push({ line, caption, memory: [...memory], output: [...output], ...info });
   };
-  const statement = (text: string) => {
+  // Check loop bodies even when range(0) prevents their execution.
+  const parseStatement = (text: string) => {
     const assign = /^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.+)$/.exec(text);
     const print = /^print\((.+)\)$/.exec(text);
-    if (assign) {
-      if (['for', 'in', 'range', 'print'].includes(assign[1]!)) throw new Error('Choose a different variable name.');
-      const value = expression(assign[2]!, memory);
-      memory.set(assign[1]!, value);
-      record(`${assign[1]} now holds ${JSON.stringify(value)}.`, assign[1]);
-    } else if (print) {
-      const value = expression(print[1]!, memory);
-      output.push(String(value));
-      record(`print showed ${JSON.stringify(value)} in the output.`);
-    } else {
-      throw new Error('Use a line such as total = 2 or print(total).');
-    }
+    const name = assign?.[1];
+    if (name) checkName(name);
+    const source = assign?.[2] ?? print?.[1];
+    if (!source) throw new Error('Use an assignment such as total = 2 or print(total). Nested loops are outside this workspace.');
+    const operands = parseExpression(source);
+    return () => {
+      const value = evaluate(operands, memory);
+      if (name) {
+        memory.set(name, value);
+        record(`${name} now refers to ${JSON.stringify(value)}.`, { changed: name, operands });
+      } else {
+        output.push(String(value));
+        record(`print showed ${JSON.stringify(value)} in the output.`, { operands });
+      }
+    };
   };
   const ignore = (text: string) => !text.trim() || text.trim().startsWith('#');
 
@@ -87,29 +114,30 @@ export function tracePython(source: string): Trace {
       if (/^\s/.test(text)) throw new Error('Only lines inside a loop need four spaces at the start.');
       const loop = /^for ([a-zA-Z][a-zA-Z0-9_]*) in range\(([^)]+)\):$/.exec(text);
       if (!loop) {
-        statement(text.trimEnd());
+        parseStatement(text.trimEnd())();
         continue;
       }
-      const limit = expression(loop[2]!, memory);
+      checkName(loop[1]!);
+      const limit = evaluate(parseExpression(loop[2]!), memory);
       if (typeof limit !== 'number' || limit > 20) throw new Error('Use a whole number of at most 20 in range.');
       let end = i + 1;
       while (end < lines.length && (ignore(lines[end]!) || /^ {4}\S/.test(lines[end]!))) end++;
-      if (!lines.slice(i + 1, end).some((body) => !ignore(body))) throw new Error('Add a loop body below, indented with four spaces.');
+      const body = [];
       for (let j = i + 1; j < end; j++) {
         if (ignore(lines[j]!)) continue;
         line = j + 1;
-        if (!STATEMENTS.test(lines[j]!.slice(4))) throw new Error('Use an assignment or print inside this loop. Nested loops are outside this workspace.');
+        body.push({ line, run: parseStatement(lines[j]!.slice(4).trimEnd()) });
       }
+      if (!body.length) throw new Error('Add a loop body below, indented with four spaces.');
       line = i + 1;
       if (limit <= 0) record('The range is empty. Python skips the loop body.');
       for (let n = 0; n < limit; n++) {
         line = i + 1;
         memory.set(loop[1]!, n);
-        record(`Iteration ${n + 1}. ${loop[1]} is ${n}.`, loop[1]);
-        for (let j = i + 1; j < end; j++) {
-          if (ignore(lines[j]!)) continue;
-          line = j + 1;
-          statement(lines[j]!.slice(4).trimEnd());
+        record(`Iteration ${n + 1}. ${loop[1]} is ${n}.`, { changed: loop[1], iteration: n });
+        for (const action of body) {
+          line = action.line;
+          action.run();
         }
       }
       i = end - 1;

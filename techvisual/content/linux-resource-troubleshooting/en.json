@@ -165,7 +165,7 @@
     { "simplified": "Each problem has a single right first command.", "reality": "Real incidents often combine problems, such as swapping that causes I/O wait that raises load; methods like USE (utilisation, saturation, errors) check every resource systematically." }
   ],
   "references": [
-    { "title": "Brendan Gregg: Linux Performance Analysis in 60,000 Milliseconds", "url": "https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55" },
+    { "title": "Brendan Gregg: Linux Performance", "url": "https://www.brendangregg.com/linuxperf.html" },
     { "title": "Linux manual on out-of-memory scoring and adjustments", "url": "https://man7.org/linux/man-pages/man5/proc_pid_oom_score_adj.5.html" },
     { "title": "free(1) manual page", "url": "https://man7.org/linux/man-pages/man1/free.1.html" },
     { "title": "proc(5): /proc/loadavg and /proc/meminfo", "url": "https://man7.org/linux/man-pages/man5/proc.5.html" },

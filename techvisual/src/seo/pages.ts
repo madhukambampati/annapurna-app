@@ -164,7 +164,7 @@ export function headersFile(styleHashes: readonly string[] = []): string {
     `  Content-Security-Policy: ${contentSecurityPolicy(styleHashes)}`,
     '  X-Frame-Options: DENY',
     '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Referrer-Policy: strict-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     '  Cross-Origin-Opener-Policy: same-origin',
     '  Strict-Transport-Security: max-age=31536000',

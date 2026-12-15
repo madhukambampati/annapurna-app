@@ -96,7 +96,7 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
             return (
               <li key={step.id} style={{ left: `${100 * point.x / width}%`, top: `${100 * point.y / height}%` }}>
                 <button type="button" data-state={state(i)}
-                  aria-label={`Step ${i + 1}. ${step.title}. ${status} · ${duration(step.minutes)}`}
+                  aria-label={`Step ${i + 1}. ${step.title}. ${status} · ${duration(step.minutes)} guided`}
                   aria-current={i === current ? 'step' : undefined} aria-controls={`milestone-${step.id}`}
                   onMouseEnter={() => setPeek(i)} onMouseLeave={() => setPeek(undefined)}
                   onFocus={() => setPeek(i)} onBlur={() => setPeek(undefined)}
@@ -109,7 +109,7 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
         </ol>
       </div>
       <div className="roadmap-track__caption" aria-hidden="true">
-        {preview ? <>{preview.title} · {duration(preview.minutes)}</> : 'Select a step to open its tasks'}
+        {preview ? <>{preview.title} · {duration(preview.minutes)} guided</> : 'Select a step to open its tasks'}
       </div>
     </div>
   );

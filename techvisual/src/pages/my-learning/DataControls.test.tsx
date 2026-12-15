@@ -1,0 +1,134 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import { BookmarkButton } from '../../components/ui';
+import { I18nProvider } from '../../i18n/I18nProvider';
+import * as download from '../../lib/downloadProgress';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { emptyProgress, exportProgress, setCareerPath, toggleBookmark } from '../../platform/progress/model';
+import { createProgressStore, progressStore } from '../../platform/progress/store';
+import RootLayout from '../RootLayout';
+import MyLearningPage from './MyLearningPage';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  progressStore.clearAll();
+});
+
+const backup = exportProgress(setCareerPath(emptyProgress(), 'devops'), new Date());
+const click = (id: string) => fireEvent.click(screen.getByTestId(id));
+const choose = (text = async () => backup) =>
+  fireEvent.change(screen.getByTestId('import-file'), { target: { files: [{ size: backup.length, text }] } });
+const dashboard = () => render(<MemoryRouter><I18nProvider lang="en"><MyLearningPage /></I18nProvider></MemoryRouter>);
+const denyWrites = () => vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+  throw new DOMException('Full', 'QuotaExceededError');
+});
+
+it('keeps the prior record, workspace and current tab intact when a restore exceeds quota', async () => {
+  const previous = toggleBookmark(emptyProgress(), 'lesson:rag');
+  progressStore.replace(previous);
+  storage.set(STORAGE_KEYS.terraform, 'saved-plan');
+  dashboard();
+  const writes = denyWrites();
+  choose();
+  await screen.findByTestId('import-confirm');
+  click('import-replace');
+  expect(screen.getByTestId('data-message')).toHaveTextContent('Could not save');
+  expect(progressStore.get()).toEqual(previous);
+  expect(createProgressStore(storage).get()).toEqual(previous);
+  expect(storage.get(STORAGE_KEYS.terraform)).toBe('saved-plan');
+
+  writes.mockRestore();
+  choose();
+  await screen.findByTestId('import-confirm');
+  click('import-replace');
+  expect(createProgressStore(storage).get().careerPath).toBe('devops');
+  expect(storage.get(STORAGE_KEYS.terraform)).toBeNull();
+  expect(screen.getByTestId('data-message')).toHaveTextContent('Progress imported.');
+});
+
+it('distinguishes a successful restore with blocked workspace cleanup from a clean restore', async () => {
+  storage.set(STORAGE_KEYS.terraform, 'saved-plan');
+  dashboard();
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});
+  choose();
+  await screen.findByTestId('import-confirm');
+  click('import-replace');
+  expect(createProgressStore(storage).get().careerPath).toBe('devops');
+  expect(storage.get(STORAGE_KEYS.terraform)).toBe('saved-plan');
+  expect(screen.getByTestId('data-message')).toHaveTextContent('could not confirm removal');
+});
+
+it('refuses future activity before showing a replacement prompt', async () => {
+  progressStore.replace(toggleBookmark(emptyProgress(), 'lesson:rag'));
+  dashboard();
+  choose(async () => exportProgress({ ...emptyProgress(), activityDays: ['9999-12-31'] }, new Date()));
+  await screen.findByText(/invalid scores, dates or activities/);
+  expect(screen.queryByTestId('import-confirm')).toBeNull();
+  expect(createProgressStore(storage).get().bookmarks).toEqual(['lesson:rag']);
+});
+
+it('warns on the first failed bookmark and offers a current export until saving works', () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const saveCopy = vi.spyOn(download, 'downloadProgress').mockImplementation(() => {});
+  render(<MemoryRouter initialEntries={['/learn/ai/rag']}>
+    <Routes>
+      <Route element={<RootLayout />}>
+        <Route path="/learn/ai/rag" element={<BookmarkButton itemKey="lesson:rag" label="RAG" />} />
+      </Route>
+    </Routes>
+  </MemoryRouter>);
+  expect(screen.queryByTestId('storage-warning')).toBeNull();
+  const writes = denyWrites();
+  click('bookmark');
+  expect(screen.getByRole('alert')).toHaveTextContent('before reloading');
+  fireEvent.click(screen.getByRole('button', { name: 'Export a copy' }));
+  expect(saveCopy).toHaveBeenCalledWith(expect.objectContaining({ bookmarks: ['lesson:rag'] }));
+  expect(storage.get(STORAGE_KEYS.progress)).toBeNull();
+  writes.mockRestore();
+  click('bookmark');
+  expect(screen.queryByTestId('storage-warning')).toBeNull();
+  expect(createProgressStore(storage).get().bookmarks).toEqual([]);
+});
+
+it('warns on denied deletion, shows remaining progress and still attempts other keys', () => {
+  progressStore.replace(toggleBookmark(emptyProgress(), 'lesson:rag'));
+  storage.set(STORAGE_KEYS.terraform, 'saved-plan');
+  const remove = Storage.prototype.removeItem;
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+    if (key === STORAGE_KEYS.progress) throw new DOMException('Blocked', 'SecurityError');
+    remove.call(this, key);
+  });
+  dashboard();
+  click('reset-progress');
+  click('reset-confirm-yes');
+  expect(screen.getByTestId('data-message')).toHaveTextContent('clear this site’s data');
+  expect(screen.getByTestId('bookmarks')).toBeInTheDocument();
+  expect(createProgressStore(storage).get().bookmarks).toEqual(['lesson:rag']);
+  expect(storage.get(STORAGE_KEYS.terraform)).toBeNull();
+});
+
+it('cancels pending imports on reset and explains what happens to downloads', async () => {
+  storage.set(STORAGE_KEYS.language, 'te');
+  dashboard();
+  choose();
+  await screen.findByTestId('import-confirm');
+  click('reset-progress');
+  expect(screen.queryByTestId('import-confirm')).toBeNull();
+  expect(screen.getByText(/Offline lessons, optional model files/)).toBeVisible();
+  click('reset-confirm-yes');
+  expect(screen.getByTestId('data-message')).toHaveTextContent('were deleted');
+  expect(storage.get(STORAGE_KEYS.language)).toBeNull();
+});
+
+it('ignores a file read that finishes after the learner confirms deletion', async () => {
+  dashboard();
+  let finish!: (text: string) => void;
+  choose(() => new Promise(resolve => { finish = resolve; }));
+  click('reset-progress');
+  click('reset-confirm-yes');
+  await act(async () => finish(backup));
+  expect(screen.queryByTestId('import-confirm')).toBeNull();
+  expect(screen.getByTestId('data-message')).toHaveTextContent('were deleted');
+});

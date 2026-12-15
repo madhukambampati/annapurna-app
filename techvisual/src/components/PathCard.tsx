@@ -36,7 +36,7 @@ export function PathCard({ path, description }: { path: CareerPath; description?
     </div>
     <p>{description ?? introductions[path.id]!.work}</p>
     <div className="path-tile__details">
-      <span>{t('home.steps', { count: steps.length })}</span> · <span>{t('home.skills', { count: pathSkills(path).length })}</span> · <span>≈ {time}</span>
+      <span>{t('home.steps', { count: steps.length })}</span> · <span>{t('home.skills', { count: pathSkills(path).length })}</span> · <span>≈ {t('home.guidedTime', { time })}</span>
     </div>
     {active
       ? <ProgressBar value={percent / 100} label={path.title} text={`${percent}% · ${percent === 100 ? t('home.checklistDone') : t('home.continue')}`} />

@@ -1,7 +1,7 @@
 import { useId, useMemo, type CSSProperties } from 'react';
 import { connectorSegment, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT } from '../geometry';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
-import { ems, messagePosition, nodeLines } from './diagramText';
+import { ems, nodeLines, packetLayout } from './diagramText';
 import { NodeIcon } from './NodeIcon';
 
 export interface DiagramCanvasProps {
@@ -33,6 +33,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       return [c.id, seg] as const;
     }));
   }, [scene, hh, illustration]);
+  const { transfers, height } = packetLayout(scene, hh, frame.packets.filter(p => !frame.hiddenConnectors.has(p.connectorId)), segments, text);
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
     if (n.quiet && state === 'healthy') return '';
     const key = n.stateLabelKeys?.[state];
@@ -42,7 +43,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   return (
     <svg
       className="diagram"
-      viewBox={`0 0 ${scene.width} ${scene.height}`}
+      viewBox={`0 0 ${scene.width} ${height}`}
       role="img"
       aria-label={title}
       data-step={frame.step.id}
@@ -94,22 +95,19 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       </g>
 
       <g className="diagram__packets">
-        {frame.packets.map(p => {
-          const seg = segments.get(p.connectorId);
-          if (!seg || frame.hiddenConnectors.has(p.connectorId)) return null;
+        {transfers.map(({ p, seg, name, position }) => {
           const length = Math.hypot(seg.end.x - seg.start.x, seg.end.y - seg.start.y);
           // Compact layouts have short links. Keep the arrow head off the nodes.
           const inset = Math.min(.45, Math.max(PACKET_START, 10 / length));
           const from = pointAlong(seg, inset, p.direction);
           const to = pointAlong(seg, 1 - inset, p.direction);
           const angle = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI;
-          const name = p.labelKey ? text(p.labelKey) : undefined;
-          const position = name && messagePosition(scene, hh, seg, name);
           const tone = p.tone ?? 'request';
           return (
             <g key={`${frame.step.id}-${p.id}`} className={`transfer transfer--${tone}`} data-direction={p.direction}>
               <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} pathLength="1" className="transfer__trail"/>
-              {position && <text x={position.x} y={position.y + 4} className="packet__label" textAnchor="middle">{name}</text>}
+              {position && name && <text x={position.x} y={position.y + 4} className="packet__label" textAnchor="middle"
+                {...fit(name, 12, scene.width - 16)}>{name}</text>}
               <g
                 className={`packet packet--${tone}${reducedMotion ? ' is-static' : ''}`}
                 data-packet={p.id}

@@ -6,12 +6,44 @@ const run = async (page: Page, line: string) => {
   await page.getByTestId('terminal-input').press('Enter');
 };
 
+test('long hints wrap inside lab cards on narrow phones', async ({ page }) => {
+  for (const id of ['networking', 'api-testing', 'web-security', 'docker']) {
+    await page.goto('/labs/' + id);
+    await expect(page.getByTestId('lab-tasks')).toBeVisible();
+    const reveal = page.locator('.hints button');
+    while (await reveal.count()) await reveal.first().click();
+    await expect(page.locator('.hint').first()).toBeVisible();
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 740 });
+      await expectNoHorizontalOverflow(page);
+      expect(await page.locator('.hint').evaluateAll(hints => hints.every(h => h.scrollWidth <= h.clientWidth))).toBe(true);
+    }
+  }
+});
+
 test.describe('Kubernetes cluster lab', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/labs/kubernetes-cluster');
     await expect(page.getByTestId('k8s-lab')).toBeVisible();
     await page.getByTestId('sim-auto').click(); // pause the clock so the test is deterministic
     await expect(page.getByTestId('sim-auto')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('rejected kubectl commands cannot persist task credit', async ({ page }) => {
+    await run(page, 'kubectl get pods --wrong');
+    await run(page, 'kubectl get nodes --wrong');
+    await expect(page.getByTestId('terminal-output')).toContainText('unknown flag');
+    const explore = page.locator('[data-task="explore"]');
+    await expect(explore).toHaveAttribute('data-done', 'false');
+    await page.reload();
+    await expect(explore).toHaveAttribute('data-done', 'false');
+    await run(page, 'kubectl get pods missing');
+    await run(page, 'kubectl get nodes -n other');
+    await expect(page.getByTestId('terminal-output')).toContainText('NotFound');
+    await expect(page.getByTestId('terminal-output')).toContainText('worker-1');
+    await expect(explore).toHaveAttribute('data-done', 'false');
+    await run(page, 'kubectl get pods -o wide');
+    await expect(explore).toHaveAttribute('data-done', 'true');
   });
 
   test('kubectl output reflects the simulation and tasks complete', async ({ page }) => {

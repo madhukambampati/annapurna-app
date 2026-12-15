@@ -4,7 +4,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Round 10 usability follow-up on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only.
+Prelaunch QA remediation on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only. Production remains on hold.
+
+## Prelaunch audit of `4661c49`
+
+- Addressed TVQ-01 through TVQ-32 in [the regression checklist](QA_FIXES.md). Preserved 29 paths, 133 lessons, 45 labs, 20 technology groups, existing URLs and progress v2. No new projects, services or analytics were enabled.
+- Updated restore, deletion, assessment history, local search, lesson gates, prerequisite routing, lab and incident state, diagram captions, slider values, mobile layout and interview filters. Replaced three unavailable source links.
+- Ran a clean npm install, catalogue generation, ESLint, TypeScript, 2,829 Vitest checks and a static build. The build generated 376 pages, a separate error page and 372 sitemap entries. Initial six-route cold Chromium test recorded 1,100–1,512 ms LCP on a 360 px simulated device. These are lab values.
+- Replayed 1,734 suggested resources, 133 direct lesson destinations, 31 reachable incident repair states and 33 positive and negative workshop probes. A browser check of 346 multi-message frames found no remaining label collisions with reduced motion. Desktop checks passed for the first AI Engineer milestone, all career starts, filtered search, assessment retries and rejection of invalid Kubernetes commands.
+- Follow-up checks identified older five-question results, time-zone changes on restore and a 365-day slider that stopped at 360. Added compatibility handling, adjusted the slider increment and added regression cases.
+- Next implementation task is to verify the final preview and complete the desktop and mobile regression run after those follow-ups. Record any remaining failures before a release decision. Human screen-reader testing, physical devices and independent content review remain open. Scores lost before this fix require an earlier backup.
 
 ## Round 10 · Beginner setup, language and search
 

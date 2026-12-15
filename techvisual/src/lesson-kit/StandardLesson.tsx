@@ -183,7 +183,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
           <Workshop lessonId={lessonId} meaning={content.introduction.meaning} onProgress={recordWorkshopProgress} />
         </Suspense>
-      ) : <LessonGuide lessonId={lessonId} content={content} />}
+      ) : <LessonGuide lessonId={lessonId} content={content} experiment={models?.experiment} />}
 
       <div className="lesson-reference">
         <h2>Go deeper at your own pace</h2>

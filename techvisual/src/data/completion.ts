@@ -1,10 +1,10 @@
 import { STUDY_LINKS } from './studyLinks';
 import { hasMaterial, SKILLS } from './skills';
 import { parseItemKey } from './types';
-import { isLabComplete, finishedStudy, type Progress } from '../platform/progress/model';
+import { bestAssessments, isLabComplete, finishedStudy, type Progress } from '../platform/progress/model';
 import { skillStatuses } from '../platform/roadmap/roadmap';
 import { PASS_RATIO } from '../platform/progress/gamification';
-import { checklistLength } from './checklists';
+import { checklistIds } from '../platform/progress/catalogue';
 
 /** Whether a learning item counts as done, from local progress. */
 export function isItemDone(p: Progress, key: string): boolean {
@@ -20,11 +20,14 @@ export function isItemDone(p: Progress, key: string): boolean {
     case 'project':
     case 'workplace':
     case 'interview': {
-      const n = checklistLength(`${k.kind}-${k.id}`);
-      return n > 0 && (p.checklists[`${k.kind}-${k.id}`]?.length ?? 0) >= n;
+      const id = `${k.kind}-${k.id}`;
+      const required = checklistIds(id);
+      return !!required?.length && required.every(item => p.checklists[id]?.includes(item));
     }
-    case 'assessment':
-      return p.assessments.some((a) => a.id === k.id && a.score / a.total >= PASS_RATIO);
+    case 'assessment': {
+      const best = bestAssessments(p).get(k.id);
+      return !!best && best.score / best.total >= PASS_RATIO;
+    }
     default:
       return false;
   }

@@ -8,6 +8,7 @@ import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 test('interview practice: reveal, rubric score and mark as practised', async ({ page }) => {
   await page.goto('/interviews');
   await expect(page.getByTestId('interview-sets').getByRole('listitem')).toHaveCount(INTERVIEW_SETS.length);
+  await expect(page.getByRole('heading', { name: 'Other career paths' })).toHaveCount(0);
   await page.getByTestId('interview-card-devops').getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DevOps Engineer interview questions');
 
@@ -44,6 +45,10 @@ for (const p of CAREER_PATHS) {
     await page.getByRole('link', { name: `Interview questions for ${p.title}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${p.title} interview questions`);
     await expectNoA11yViolations(page);
+    const set = INTERVIEW_SETS.find(x => x.pathId === p.id)!;
+    const kinds = [...new Set(set.questions.map(q => q.kind))].sort();
+    const values = await page.getByTestId('kind-filter').locator('option').evaluateAll(options => options.map(o => o.getAttribute('value')));
+    expect(values.sort()).toEqual(['', ...kinds]);
     const a = ASSESSMENTS.find((x) => x.pathId === p.id)!;
     await page.goto(`/assessments/${a.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(a.title);

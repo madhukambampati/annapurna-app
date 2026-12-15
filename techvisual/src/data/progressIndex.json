@@ -1,0 +1,1707 @@
+{
+  "lessons": {
+    "variables-types-memory": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "linux-filesystem-paths": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "git-commits-history": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "sql-tables-joins": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "linux-users-permissions": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "git-branches-merging": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "sql-indexes-query-plans": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "classes-and-objects": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "hashing": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "stack-and-queue": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "linked-list": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "open-a-website": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "api-testing": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "load-balancing": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "docker-image-vs-container": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "pods-deployments": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "kubernetes-node-failure": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "how-llms-work": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "rag": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "ai-agent-loop": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "terraform-plan-apply": {
+      "questions": 6,
+      "criteria": 3
+    },
+    "probes-requests-limits": {
+      "questions": 6,
+      "criteria": 3
+    },
+    "rolling-updates": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "canary-releases": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "flaky-tests": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "structured-output": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "retries-circuit-breakers": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "regions-availability-zones": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "horizontal-pod-autoscaler": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "ai-guardrails": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "ci-pipelines": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "test-design-techniques": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "http-methods-status-codes": {
+      "questions": 6,
+      "criteria": 3
+    },
+    "identity-access-management": {
+      "questions": 6,
+      "criteria": 3
+    },
+    "dockerfile-layers": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "playwright-page-objects": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "services-ingress": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "tokenization-embeddings": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "llm-evaluation": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "model-context-protocol": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "terraform-state-locking": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "linux-processes-signals": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "linux-services-logs": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "linux-resource-troubleshooting": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "git-merge-conflicts": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "git-rebase-cherry-pick-revert": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "git-pull-requests": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "sql-transactions-acid": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "sql-locks-deadlocks": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "sql-replication-sharding": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "control-flow-functions": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "exceptions-error-handling": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "async-programming": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "concurrency-threads": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "ip-subnets": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "tcp-udp": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "tls-https": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "reverse-proxy-nat": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "network-troubleshooting": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "defect-lifecycle": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "testing-llm-rag": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "api-auth": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "rest-graphql-grpc": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "caching-cdns": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "replication-consistency": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "rate-limiting": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "message-queues": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "docker-volumes-networking": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "multi-stage-builds": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "container-security": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "rbac-network-policies": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "vpc-subnets-security-groups": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "cloud-storage-types": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "ha-disaster-recovery": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "cloud-cost-optimisation": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "terraform-modules-variables": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "infrastructure-drift": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "ansible-config-management": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "artifacts-registries": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "gitops-argocd": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "pipeline-security": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "kafka-topics-partitions": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "kafka-consumer-groups": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "kafka-consumer-lag": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "kafka-delivery-guarantees": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "etl-vs-elt": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "batch-vs-stream": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "data-lakes-warehouses": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "data-quality-lineage": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "attention-transformers": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "hashing-vs-encryption": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "authn-vs-authz": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "web-vulnerabilities": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "certificates-tls": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "secrets-management": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "supply-chain-security": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "requirements-acceptance-criteria": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "how-browsers-render": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "web-accessibility-testing": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "performance-load-testing": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "components-and-state": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "mobile-app-lifecycle": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "data-modelling-normalisation": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "routing-vlans": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "threat-detection-siem": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "webhooks-integrations": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "architecture-decisions": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "ml-training-overfitting": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "neural-networks-gradient-descent": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "mlops-model-drift": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "llm-production-cost-latency": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "llm-inference-serving": {
+      "questions": 6,
+      "criteria": 1
+    },
+    "power-bi": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "spark": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "jenkins": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "cypress": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "selenium": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "array-operations": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "binary-search-trees": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "graph-representations": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "priority-heaps": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "search-complexity": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "sorting-algorithms": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "sliding-windows": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "recursion-backtracking": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "graph-traversal": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "dynamic-programming": {
+      "questions": 5,
+      "criteria": 1
+    },
+    "bits-and-qubits": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "quantum-gates": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "quantum-interference": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "quantum-entanglement": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "quantum-noise": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "quantum-algorithms": {
+      "questions": 5,
+      "criteria": 2
+    }
+  },
+  "labs": {
+    "kubernetes-cluster": [
+      "explore",
+      "self-heal",
+      "scale",
+      "node-failure",
+      "bad-rollout",
+      "drain"
+    ],
+    "networking": [
+      "resolve",
+      "trace",
+      "hosts",
+      "firewall",
+      "verify"
+    ],
+    "kafka": [
+      "describe",
+      "keys",
+      "lag",
+      "scale",
+      "limit"
+    ],
+    "database": [
+      "explore",
+      "slow",
+      "index",
+      "selectivity",
+      "composite"
+    ],
+    "api-testing": [
+      "smoke",
+      "negative-quantity",
+      "missing-product",
+      "delete-without-auth",
+      "pagination"
+    ],
+    "inference-serving": [
+      "baseline",
+      "compare",
+      "recover",
+      "overload"
+    ],
+    "ai-evaluation": [
+      "inspect",
+      "faithfulness",
+      "diagnose",
+      "report",
+      "topk"
+    ],
+    "linux-server": [
+      "disk",
+      "free-space",
+      "service",
+      "cpu",
+      "permissions"
+    ],
+    "docker": [
+      "explore",
+      "port",
+      "exit-code",
+      "volume",
+      "size"
+    ],
+    "git": [
+      "explore",
+      "branch",
+      "merge",
+      "revert"
+    ],
+    "web-security": [
+      "recon",
+      "idor",
+      "sqli",
+      "admin",
+      "secret"
+    ],
+    "terraform": [
+      "init",
+      "drift",
+      "ssh",
+      "bucket",
+      "replace"
+    ],
+    "incident-response": [
+      "triage",
+      "communicate",
+      "evidence",
+      "mitigate",
+      "root-cause"
+    ],
+    "ui-automation": [
+      "run",
+      "flaky",
+      "a11y",
+      "locator"
+    ],
+    "ml-training": [
+      "explore",
+      "clean",
+      "leakage",
+      "overfit",
+      "drift"
+    ],
+    "structure-workbench": [
+      "insert",
+      "delete",
+      "push",
+      "pop"
+    ],
+    "algorithm-race": [
+      "race",
+      "miss",
+      "sort",
+      "recover"
+    ],
+    "quantum-circuits": [
+      "split",
+      "interfere",
+      "entangle",
+      "readout"
+    ],
+    "responsive-checkout": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "rest-orders": [
+      "check-1",
+      "check-2",
+      "check-3",
+      "check-4"
+    ],
+    "sales-analysis": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "request-dashboard": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "test-pyramid": [
+      "check-1",
+      "check-2"
+    ],
+    "role-review": [
+      "check-1",
+      "check-2"
+    ],
+    "private-network": [
+      "check-1",
+      "check-2"
+    ],
+    "blameless-review": [
+      "check-1",
+      "check-2"
+    ],
+    "map-refunds": [
+      "check-1",
+      "check-2"
+    ],
+    "api-roles": [
+      "check-1",
+      "check-2"
+    ],
+    "service-boundaries": [
+      "check-1",
+      "check-2"
+    ],
+    "managed-recovery": [
+      "check-1",
+      "check-2"
+    ],
+    "parallel-runs": [
+      "check-1",
+      "check-2"
+    ],
+    "detail-route": [
+      "check-1",
+      "check-2"
+    ],
+    "mobile-release": [
+      "check-1",
+      "check-2"
+    ],
+    "vpn-monitor": [
+      "check-1",
+      "check-2"
+    ],
+    "gradient-loop": [
+      "check-1",
+      "check-2"
+    ],
+    "pipeline-replay": [
+      "check-1",
+      "check-2"
+    ],
+    "prompt-contract": [
+      "check-1",
+      "check-2"
+    ],
+    "etl-reconciliation": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "aws-s3-access": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "azure-blob-access": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "power-bi": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "spark": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "jenkins": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "cypress": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ],
+    "selenium": [
+      "check-1",
+      "check-2",
+      "check-3"
+    ]
+  },
+  "scenarios": {
+    "crashloopbackoff": 3,
+    "imagepullbackoff": 3,
+    "pending-insufficient-cpu": 3,
+    "oomkilled": 3,
+    "service-no-endpoints": 3,
+    "readiness-probe-failing": 3,
+    "container-exits-immediately": 3,
+    "port-not-published": 3,
+    "disk-full": 3,
+    "permission-denied-script": 3,
+    "high-cpu-runaway-process": 3,
+    "dns-nxdomain": 3,
+    "connection-refused-wrong-port": 3,
+    "tls-certificate-expired": 3,
+    "firewall-blocked-port": 3,
+    "bad-gateway-502": 3,
+    "s3-access-denied": 3,
+    "terraform-state-lock": 3,
+    "pipeline-missing-secret": 3,
+    "flaky-test-timing": 3,
+    "git-detached-head": 3,
+    "slow-query-missing-index": 3,
+    "connection-pool-exhausted": 3,
+    "database-deadlock": 3,
+    "kafka-consumer-lag": 3,
+    "kafka-rebalance-loop": 3,
+    "api-401-expired-token": 3,
+    "cors-error": 3,
+    "test-env-data-collision": 3,
+    "rag-wrong-answers": 3,
+    "agent-infinite-loop": 3,
+    "llm-truncated-output": 3
+  },
+  "topics": [
+    "programming",
+    "data-structures",
+    "algorithms",
+    "quantum-computing",
+    "networking",
+    "linux",
+    "git",
+    "testing",
+    "apis",
+    "system-design",
+    "docker",
+    "kubernetes",
+    "cloud",
+    "iac",
+    "cicd",
+    "databases",
+    "kafka",
+    "data-engineering",
+    "ai",
+    "security"
+  ],
+  "comparisons": [
+    "containers-vs-virtual-machines",
+    "tcp-vs-udp",
+    "sql-vs-nosql",
+    "rest-vs-graphql",
+    "kafka-vs-rabbitmq",
+    "terraform-vs-ansible",
+    "selenium-vs-playwright",
+    "rag-vs-fine-tuning",
+    "deployment-vs-statefulset",
+    "monolith-vs-microservices"
+  ],
+  "checklists": {
+    "project-ticket-priority": [
+      "input",
+      "baseline",
+      "heap",
+      "repair",
+      "proof"
+    ],
+    "project-search-audit": [
+      "baseline",
+      "break",
+      "repair",
+      "compare",
+      "report"
+    ],
+    "project-quantum-evidence": [
+      "prepare",
+      "clean",
+      "noisy",
+      "prediction",
+      "limits"
+    ],
+    "project-inference-serving-benchmark": [
+      "setup",
+      "baseline",
+      "compare",
+      "failure",
+      "report"
+    ],
+    "project-api-test-framework": [
+      "choose",
+      "skeleton",
+      "happy",
+      "negative",
+      "data",
+      "ci",
+      "readme"
+    ],
+    "project-ui-e2e-suite": [
+      "journeys",
+      "pages",
+      "tests",
+      "stability",
+      "ci",
+      "readme"
+    ],
+    "project-cicd-container-pipeline": [
+      "app",
+      "docker",
+      "ci",
+      "registry",
+      "deploy",
+      "rollback",
+      "readme"
+    ],
+    "project-kubernetes-app-deploy": [
+      "cluster",
+      "manifests",
+      "probes",
+      "scale",
+      "drill",
+      "readme"
+    ],
+    "project-terraform-cloud-network": [
+      "budget",
+      "state",
+      "network",
+      "app",
+      "review",
+      "destroy",
+      "readme"
+    ],
+    "project-observability-stack": [
+      "compose",
+      "metrics",
+      "logs",
+      "traces",
+      "slo",
+      "runbook"
+    ],
+    "project-rag-assistant": [
+      "data",
+      "ingest",
+      "retrieve",
+      "answer",
+      "eval",
+      "compare",
+      "readme"
+    ],
+    "project-tool-using-agent": [
+      "task",
+      "tools",
+      "loop",
+      "approval",
+      "eval",
+      "readme"
+    ],
+    "project-event-pipeline": [
+      "compose",
+      "producer",
+      "consumers",
+      "errors",
+      "load",
+      "readme"
+    ],
+    "project-sql-performance-report": [
+      "setup",
+      "queries",
+      "measure",
+      "improve",
+      "report"
+    ],
+    "project-checkout-api-contract": [
+      "workbench",
+      "local",
+      "extend",
+      "readme"
+    ],
+    "project-checkout-browser-automation": [
+      "workbench",
+      "run",
+      "seeded",
+      "ci",
+      "readme"
+    ],
+    "project-checkout-release-evidence": [
+      "workbench",
+      "report",
+      "overload",
+      "readme"
+    ],
+    "workplace-test-plan-discount-codes": [
+      "scope",
+      "risks",
+      "boundaries",
+      "layers",
+      "questions"
+    ],
+    "workplace-review-flaky-test-pr": [
+      "cause",
+      "suggest",
+      "retries",
+      "tone"
+    ],
+    "workplace-oncall-disk-alert": [
+      "time",
+      "safe",
+      "cause",
+      "update",
+      "follow"
+    ],
+    "workplace-pipeline-design-review": [
+      "stages",
+      "artifact",
+      "approval",
+      "migrations",
+      "secrets",
+      "rollback"
+    ],
+    "workplace-iam-request": [
+      "scope",
+      "read",
+      "billing",
+      "role",
+      "tone"
+    ],
+    "workplace-rag-quality-complaint": [
+      "trace",
+      "causes",
+      "mitigate",
+      "eval",
+      "metrics"
+    ],
+    "workplace-agent-approval-design": [
+      "injection",
+      "identity",
+      "approval",
+      "limits",
+      "audit"
+    ],
+    "workplace-kafka-lag-capacity": [
+      "math",
+      "partitions",
+      "keys",
+      "test"
+    ],
+    "interview-etl-testing": [
+      "case-0",
+      "case-1",
+      "case-2",
+      "case-3",
+      "case-4",
+      "explain"
+    ],
+    "interview-aws": [
+      "case-0",
+      "case-1",
+      "case-2",
+      "case-3",
+      "case-4",
+      "explain"
+    ],
+    "interview-azure": [
+      "case-0",
+      "case-1",
+      "case-2",
+      "case-3",
+      "case-4",
+      "explain"
+    ],
+    "interview-data-structures": [
+      "insert",
+      "undo",
+      "collision",
+      "tree",
+      "fairness"
+    ],
+    "interview-algorithms": [
+      "halve",
+      "stable",
+      "window",
+      "fewest",
+      "counterexample"
+    ],
+    "interview-quantum-computing": [
+      "sample",
+      "phase",
+      "pairs",
+      "errors",
+      "limits"
+    ],
+    "interview-inference-engineering": [
+      "prefill-decode",
+      "weight-kv-budget",
+      "latency-regression",
+      "compare-batching",
+      "communicate-tradeoff"
+    ],
+    "interview-qa-automation": [
+      "test-pyramid",
+      "flaky-test",
+      "api-test-design",
+      "framework-design",
+      "bug-report",
+      "behavioural-disagreement"
+    ],
+    "interview-devops": [
+      "ci-cd-pipeline",
+      "pod-crashloop",
+      "node-failure",
+      "disk-full",
+      "terraform-state",
+      "behavioural-incident"
+    ],
+    "interview-cloud": [
+      "iam-least-privilege",
+      "vpc-design",
+      "high-availability",
+      "cost",
+      "containers-vs-serverless",
+      "behavioural-learning"
+    ],
+    "interview-ai-engineer": [
+      "how-llm-works",
+      "rag-design",
+      "evaluation",
+      "structured-output",
+      "prompt-injection",
+      "behavioural-tradeoff"
+    ],
+    "interview-agentic-ai": [
+      "agent-loop",
+      "tool-design",
+      "agent-loop-stuck",
+      "guardrails",
+      "agent-evaluation",
+      "behavioural-ambiguity"
+    ],
+    "interview-qa-engineer": [
+      "test-a-login",
+      "severity-priority",
+      "bug-not-reproducible",
+      "release-with-open-bugs",
+      "behavioural-missed-bug"
+    ],
+    "interview-ai-quality": [
+      "test-nondeterministic",
+      "rag-hallucination",
+      "prompt-injection",
+      "agent-loop",
+      "behavioural-quality-bar"
+    ],
+    "interview-platform": [
+      "golden-path",
+      "multi-tenant-k8s",
+      "pending-pods",
+      "drift-gitops",
+      "behavioural-platform-adoption"
+    ],
+    "interview-sre": [
+      "slo-error-budget",
+      "latency-spike",
+      "alert-fatigue",
+      "disk-full",
+      "behavioural-postmortem"
+    ],
+    "interview-ml-engineer": [
+      "overfitting",
+      "model-drift",
+      "serving-choice",
+      "training-serving-skew",
+      "behavioural-tradeoff"
+    ],
+    "interview-frontend": [
+      "event-loop",
+      "cors-error",
+      "accessible-modal",
+      "slow-page",
+      "behavioural-design-feedback"
+    ],
+    "interview-backend": [
+      "design-api",
+      "pool-exhausted",
+      "n-plus-one",
+      "double-charge",
+      "behavioural-legacy"
+    ],
+    "interview-fullstack": [
+      "request-journey",
+      "slow-dashboard",
+      "auth-tokens",
+      "migration-breaks",
+      "behavioural-ownership"
+    ],
+    "interview-data-engineer": [
+      "star-schema",
+      "pipeline-rerun",
+      "batch-or-stream",
+      "consumer-lag",
+      "behavioural-data-incident"
+    ],
+    "interview-data-analyst": [
+      "sql-top-customers",
+      "metric-definition",
+      "average-misleading",
+      "sudden-drop",
+      "behavioural-stakeholder"
+    ],
+    "interview-security": [
+      "https-handshake",
+      "leaked-key",
+      "idor",
+      "triage-findings",
+      "behavioural-security-pushback"
+    ],
+    "interview-network-engineer": [
+      "subnetting",
+      "cannot-reach",
+      "tcp-vs-udp",
+      "slow-vpn",
+      "behavioural-outage"
+    ],
+    "interview-database-engineer": [
+      "index-choice",
+      "isolation-levels",
+      "deadlocks",
+      "replica-lag",
+      "behavioural-restore"
+    ],
+    "interview-mobile": [
+      "app-lifecycle",
+      "offline-sync",
+      "token-refresh",
+      "app-performance",
+      "behavioural-release"
+    ],
+    "interview-business-analyst": [
+      "acceptance-criteria",
+      "conflicting-stakeholders",
+      "vague-request",
+      "requirements-to-api",
+      "behavioural-wrong-requirement"
+    ],
+    "interview-fde": [
+      "integration-design",
+      "customer-env-debug",
+      "rag-customer",
+      "scope-creep",
+      "behavioural-difficult-customer"
+    ],
+    "interview-solutions-architect": [
+      "design-approach",
+      "monolith-microservices",
+      "multi-region",
+      "cost-spike",
+      "behavioural-influence"
+    ],
+    "roadmap-qa-engineer": [
+      "requirements",
+      "defects",
+      "release"
+    ],
+    "roadmap-qa-automation": [
+      "manual-qa",
+      "cases",
+      "api-ui",
+      "ci"
+    ],
+    "roadmap-devops": [
+      "shell-git",
+      "delivery",
+      "operate"
+    ],
+    "roadmap-cloud": [
+      "systems",
+      "provider",
+      "network-iam",
+      "terraform",
+      "operate"
+    ],
+    "roadmap-ai-engineer": [
+      "python",
+      "ml",
+      "llm-api",
+      "retrieval",
+      "agent",
+      "portfolio"
+    ],
+    "roadmap-inference-engineering": [
+      "serve",
+      "memory",
+      "measure",
+      "portfolio"
+    ],
+    "roadmap-agentic-ai": [
+      "model",
+      "tool",
+      "evaluate"
+    ],
+    "roadmap-ai-quality": [
+      "rubric",
+      "retrieval",
+      "regression"
+    ],
+    "roadmap-platform": [
+      "workload",
+      "templates",
+      "handoff"
+    ],
+    "roadmap-sre": [
+      "signals",
+      "objective",
+      "incident"
+    ],
+    "roadmap-ml-engineer": [
+      "data",
+      "baseline",
+      "drift"
+    ],
+    "roadmap-frontend": [
+      "page",
+      "states",
+      "portfolio"
+    ],
+    "roadmap-backend": [
+      "http",
+      "sql",
+      "reliability"
+    ],
+    "roadmap-fullstack": [
+      "interface",
+      "persist",
+      "package"
+    ],
+    "roadmap-data-engineer": [
+      "sql",
+      "pipeline",
+      "operations"
+    ],
+    "roadmap-data-analyst": [
+      "question",
+      "query",
+      "report"
+    ],
+    "roadmap-security": [
+      "access",
+      "controls",
+      "response"
+    ],
+    "roadmap-network-engineer": [
+      "request",
+      "addressing",
+      "transport",
+      "routing",
+      "network-portfolio"
+    ],
+    "roadmap-database-engineer": [
+      "schema",
+      "performance",
+      "recovery"
+    ],
+    "roadmap-mobile": [
+      "screen",
+      "data",
+      "test"
+    ],
+    "roadmap-business-analyst": [
+      "discovery",
+      "flows",
+      "handoff"
+    ],
+    "roadmap-fde": [
+      "scope",
+      "integration",
+      "handoff"
+    ],
+    "roadmap-solutions-architect": [
+      "constraints",
+      "alternatives",
+      "present"
+    ],
+    "roadmap-etl-testing": [
+      "mapping",
+      "reconcile",
+      "rerun"
+    ],
+    "roadmap-aws": [
+      "objects",
+      "role",
+      "resilience"
+    ],
+    "roadmap-azure": [
+      "blob",
+      "identity",
+      "recovery"
+    ],
+    "roadmap-data-structures": [
+      "positions",
+      "order",
+      "lookup",
+      "relationships",
+      "triage"
+    ],
+    "roadmap-algorithms": [
+      "search",
+      "sort",
+      "reuse",
+      "routes",
+      "audit"
+    ],
+    "roadmap-quantum-computing": [
+      "chance",
+      "circuit",
+      "pairs",
+      "noise",
+      "evidence"
+    ],
+    "lesson-canary-releases-rollout": [
+      "hold",
+      "promote"
+    ]
+  },
+  "assessments": {
+    "qa-automation": {
+      "total": 15,
+      "topics": {
+        "programming": 60,
+        "git": 26,
+        "testing": 77,
+        "cicd": 41,
+        "apis": 28
+      }
+    },
+    "devops": {
+      "total": 20,
+      "topics": {
+        "linux": 28,
+        "git": 26,
+        "networking": 40,
+        "docker": 27,
+        "kubernetes": 42,
+        "iac": 27,
+        "cicd": 41
+      }
+    },
+    "cloud": {
+      "total": 20,
+      "topics": {
+        "databases": 33,
+        "networking": 40,
+        "system-design": 30,
+        "docker": 27,
+        "kubernetes": 42,
+        "iac": 27,
+        "cloud": 32
+      }
+    },
+    "ai-engineering": {
+      "total": 15,
+      "topics": {
+        "ai": 74
+      }
+    },
+    "inference-engineering": {
+      "total": 8,
+      "topics": {
+        "ai": 11
+      }
+    },
+    "agentic-ai": {
+      "total": 15,
+      "topics": {
+        "ai": 74,
+        "apis": 28,
+        "security": 35
+      }
+    },
+    "backend-data": {
+      "total": 15,
+      "topics": {
+        "programming": 60,
+        "databases": 33,
+        "system-design": 30,
+        "apis": 28,
+        "kafka": 22
+      }
+    },
+    "qa-engineer": {
+      "total": 15,
+      "topics": {
+        "databases": 33,
+        "testing": 77,
+        "apis": 28
+      }
+    },
+    "ai-quality": {
+      "total": 15,
+      "topics": {
+        "testing": 77,
+        "ai": 74
+      }
+    },
+    "platform": {
+      "total": 20,
+      "topics": {
+        "docker": 27,
+        "kubernetes": 42,
+        "iac": 27,
+        "cicd": 41,
+        "security": 35
+      }
+    },
+    "sre": {
+      "total": 20,
+      "topics": {
+        "linux": 28,
+        "databases": 33,
+        "networking": 40,
+        "system-design": 30,
+        "kubernetes": 42
+      }
+    },
+    "ml-engineering": {
+      "total": 15,
+      "topics": {
+        "programming": 60,
+        "docker": 27,
+        "ai": 74,
+        "data-engineering": 50
+      }
+    },
+    "frontend": {
+      "total": 15,
+      "topics": {
+        "programming": 60,
+        "testing": 77,
+        "apis": 28,
+        "security": 35
+      }
+    },
+    "fullstack": {
+      "total": 20,
+      "topics": {
+        "programming": 60,
+        "databases": 33,
+        "docker": 27,
+        "cicd": 41,
+        "apis": 28,
+        "security": 35
+      }
+    },
+    "data-engineering": {
+      "total": 15,
+      "topics": {
+        "databases": 33,
+        "kafka": 22,
+        "data-engineering": 50
+      }
+    },
+    "data-analysis": {
+      "total": 15,
+      "topics": {
+        "databases": 33,
+        "data-engineering": 50
+      }
+    },
+    "security": {
+      "total": 15,
+      "topics": {
+        "networking": 40,
+        "docker": 27,
+        "cloud": 32,
+        "security": 35
+      }
+    },
+    "networking": {
+      "total": 15,
+      "topics": {
+        "linux": 28,
+        "networking": 40,
+        "security": 35
+      }
+    },
+    "databases": {
+      "total": 15,
+      "topics": {
+        "databases": 33
+      }
+    },
+    "mobile": {
+      "total": 15,
+      "topics": {
+        "programming": 60,
+        "testing": 77,
+        "apis": 28,
+        "security": 35
+      }
+    },
+    "business-analysis": {
+      "total": 15,
+      "topics": {
+        "databases": 33,
+        "testing": 77,
+        "apis": 28
+      }
+    },
+    "forward-deployed": {
+      "total": 20,
+      "topics": {
+        "docker": 27,
+        "ai": 74,
+        "apis": 28,
+        "cloud": 32,
+        "security": 35
+      }
+    },
+    "solutions-architecture": {
+      "total": 20,
+      "topics": {
+        "databases": 33,
+        "networking": 40,
+        "system-design": 30,
+        "cloud": 32,
+        "security": 35
+      }
+    },
+    "etl-testing": {
+      "total": 15,
+      "topics": {
+        "data-engineering": 15
+      }
+    },
+    "aws": {
+      "total": 15,
+      "topics": {
+        "cloud": 15
+      }
+    },
+    "azure": {
+      "total": 15,
+      "topics": {
+        "cloud": 15
+      }
+    },
+    "power-bi": {
+      "total": 15,
+      "topics": {
+        "data-engineering": 15
+      }
+    },
+    "spark": {
+      "total": 15,
+      "topics": {
+        "data-engineering": 15
+      }
+    },
+    "jenkins": {
+      "total": 15,
+      "topics": {
+        "cicd": 15
+      }
+    },
+    "cypress": {
+      "total": 15,
+      "topics": {
+        "testing": 15
+      }
+    },
+    "selenium": {
+      "total": 15,
+      "topics": {
+        "testing": 15
+      }
+    },
+    "data-structures": {
+      "total": 15,
+      "topics": {
+        "programming": 15,
+        "data-structures": 20
+      }
+    },
+    "algorithms": {
+      "total": 15,
+      "topics": {
+        "algorithms": 30
+      }
+    },
+    "quantum-computing": {
+      "total": 15,
+      "topics": {
+        "quantum-computing": 30
+      }
+    },
+    "mixed": {
+      "total": 20,
+      "topics": {
+        "programming": 60,
+        "linux": 28,
+        "git": 26,
+        "databases": 33,
+        "networking": 40,
+        "testing": 77,
+        "system-design": 30,
+        "docker": 27,
+        "kubernetes": 42,
+        "ai": 74,
+        "iac": 27,
+        "cicd": 41,
+        "apis": 28,
+        "cloud": 32,
+        "kafka": 22,
+        "data-engineering": 50,
+        "security": 35,
+        "data-structures": 20,
+        "algorithms": 30,
+        "quantum-computing": 30
+      }
+    }
+  }
+}

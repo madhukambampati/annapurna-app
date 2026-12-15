@@ -1,13 +1,14 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { I18nProvider } from '../i18n/I18nProvider';
-import { emptyProgress, markSection, passWorkshop, type Progress } from '../platform/progress/model';
+import { emptyProgress, markSection, passWorkshop, visit, type Progress } from '../platform/progress/model';
 import { progressStore } from '../platform/progress/store';
 import { findLesson, lessonPath, LESSONS } from '../lessons/registry';
 import { orderedTopicLessons } from '../data/sequence';
 import { studySequence } from '../data/journey';
 import { afterLesson } from '../data/lessonTarget';
+import ContinueLearning from './ContinueLearning';
 import { NextPreview } from './NextPreview';
 import { NextStudy } from './StudyFlow';
 
@@ -46,6 +47,25 @@ describe('forward lesson navigation', () => {
     ['spark', 'data-lakes-warehouses'],
   ] as const)('keeps the suggested destination after the %s quiz', (id, next) => {
     checkNext(id, url(next));
+  });
+
+  it('guides a direct Kubernetes visitor through the missing network foundation and back to Kubernetes', () => {
+    checkNext('pods-deployments', url('open-a-website'));
+    fireEvent.click(within(screen.getByTestId('study-next')).getByRole('link', { name: 'Continue' }));
+    const p = progressStore.get();
+    expect(p.studyTopic).toBe('kubernetes');
+    expect(afterLesson(findLesson('open-a-website')!, p, 'kubernetes', studySequence('kubernetes')).url).toBe(url('load-balancing'));
+    expect(afterLesson(findLesson('load-balancing')!, p, 'kubernetes', studySequence('kubernetes')).url).toBe(url('kubernetes-node-failure'));
+  });
+
+  it('resumes a direct lesson on the next missing foundation without losing the original subject', () => {
+    const p = finish(finish(emptyProgress(), 'pods-deployments'), 'open-a-website');
+    progressStore.replace(visit(p, 'lesson:pods-deployments', now));
+    render(<MemoryRouter><I18nProvider lang="en"><ContinueLearning /></I18nProvider></MemoryRouter>);
+    const link = within(screen.getByTestId('continue-learning')).getByRole('link');
+    expect(link).toHaveAttribute('href', url('load-balancing'));
+    fireEvent.click(link);
+    expect(progressStore.get().studyTopic).toBe('kubernetes');
   });
 
   it('does not return to earlier ETL lessons when following data engineering', () => {

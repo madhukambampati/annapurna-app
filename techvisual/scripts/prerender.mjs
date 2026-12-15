@@ -52,7 +52,14 @@ const pages = seo.prerenderPages(origin, allowIndexing);
 for (const page of pages) {
   const file = join(dist, page.file);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, seo.renderPage(template.replace('<!--route-preload-->', preload(page.path)), page, art));
+  // Start the visible request diagram with the stylesheet, ahead of React.
+  // Short screens keep the normal lazy image. Use the same responsive
+  // candidates as the opening and interactive image to avoid a second fetch.
+  const hero = page.path === '/'
+    ? `<link rel="preload" as="image" imagesrcset="${art.small} 720w, ${art.large} 1200w" imagesizes="(max-width: 760px) 100vw, 700px" media="(min-width: 960px), (min-height: 560px)" fetchpriority="high">`
+    : '';
+  const html = template.replace('<!--route-preload-->', hero || preload(page.path));
+  await writeFile(file, seo.renderPage(html, page, art));
 }
 await writeFile(join(dist, '404.html'), seo.renderNotFound(template));
 await writeFile(join(dist, 'sitemap.xml'), seo.sitemapXml(origin));

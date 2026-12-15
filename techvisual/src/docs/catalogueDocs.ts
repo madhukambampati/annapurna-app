@@ -5,17 +5,20 @@
  * what is actually published. Run `npm run docs:catalogue`; a unit test fails
  * when the committed files are out of date.
  */
+import { ASSESSMENTS } from '../data/assessments';
+import { assessmentPool } from '../data/assessmentBank';
+import { guidedRoadmap, roadmapListId } from '../data/guidedRoadmaps';
 import { CATALOG } from '../data/catalog';
 import type { LessonContent } from '../content/schema';
 import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from '../data/careers';
 import { COMPARISONS } from '../data/comparisons';
-import { INTERVIEW_SETS } from '../data/interviews';
+import { INTERVIEW_SETS, interviewListId } from '../data/interviews';
 import { LABS, PLANNED_LABS, labPath } from '../data/labs';
-import { PROJECTS } from '../data/projects';
+import { PROJECTS, projectListId } from '../data/projects';
 import { SCENARIOS } from '../data/scenarios';
 import { findSkill } from '../data/skills';
 import { DOMAINS, TOPICS } from '../data/topics';
-import { TICKETS } from '../data/workplace';
+import { TICKETS, ticketListId } from '../data/workplace';
 import { orderedTopicLessons } from '../data/sequence';
 import { LESSONS, lessonPath } from '../lessons/registry';
 
@@ -130,6 +133,35 @@ export function labIndex() {
     JSON.stringify({ id, title, topic, url: labPath(id), minutes, prerequisites, guided: Boolean(guide), taskIds: tasks.map(task => task.id) }),
   );
   return '[\n  ' + rows.join(',\n  ') + '\n]\n';
+}
+
+// The progress store starts on every route. Do not ship the question bank,
+// lesson content or project instructions just to validate a saved record.
+export function progressIndex() {
+  const ids = (items: readonly { id: string }[]) => items.map(item => item.id);
+  return JSON.stringify({
+    lessons: Object.fromEntries(LESSONS.map(({ id }) => {
+      const lesson = lessonContent(id)!;
+      return [id, { questions: lesson.quiz.length, criteria: lesson.assignment.doneWhen.length }];
+    })),
+    labs: Object.fromEntries(LABS.map(l => [l.id, ids(l.tasks)])),
+    scenarios: Object.fromEntries(SCENARIOS.map(s => [s.id, s.hints.length])),
+    topics: ids(TOPICS),
+    comparisons: ids(COMPARISONS),
+    checklists: Object.fromEntries([
+      ...PROJECTS.map(p => [projectListId(p.id), ids(p.steps)]),
+      ...TICKETS.map(t => [ticketListId(t.id), ids(t.acceptance)]),
+      ...INTERVIEW_SETS.map(s => [interviewListId(s.pathId), ids(s.questions)]),
+      ...CAREER_PATHS.map(p => [roadmapListId(p.id), ids(guidedRoadmap(p.id)!.steps)]),
+      ['lesson-canary-releases-rollout', ['hold', 'promote']],
+    ]),
+    assessments: Object.fromEntries(ASSESSMENTS.map(a => {
+      const pool = assessmentPool(a);
+      const topics: Record<string, number> = {};
+      for (const q of pool) topics[q.topic] = (topics[q.topic] ?? 0) + 1;
+      return [a.id, { total: Math.min(a.count, pool.length), topics }];
+    })),
+  }, null, 2) + '\n';
 }
 
 /** Roadmaps need resource links and checklist sizes, never the entire interview,

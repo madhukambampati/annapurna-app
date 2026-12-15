@@ -6,6 +6,7 @@
  * this data (see gamification.ts), never stored.
  */
 
+import { assessmentSpec, checklistIds, hintCount, labTasks, lessonSpec, publishedKey } from './catalogue';
 import { parseItemKey, type ItemKey } from '../../data/types';
 
 export const SECTION_IDS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview', 'quiz'] as const;
@@ -60,6 +61,8 @@ export interface Progress {
   /** Checklist item ids ticked per project or workplace assignment. */
   checklists: Record<string, string[]>;
   assessments: AssessmentAttempt[];
+  /** Best older results that have rolled out of the 100-attempt window. */
+  assessmentBests?: AssessmentAttempt[];
   bookmarks: ItemKey[];
   recent: RecentItem[];
   /** Days (YYYY-MM-DD, learner's local date) with any learning activity. */
@@ -91,78 +94,134 @@ export const emptyProgress = (): Progress => ({
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= MAX_ID && /^[a-z0-9][a-z0-9-]*$/.test(v);
-const isIso = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
-const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isDay = (v: unknown): v is string => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const instant = Date.parse(v);
+  return Number.isFinite(instant) && new Date(instant).toISOString().slice(0, 10) === v;
+};
+const isIso = (v: unknown, now?: Date): v is string =>
+  typeof v === 'string' && v.length <= 40 && isDay(v.slice(0, 10)) &&
+  /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(v) &&
+  Number.isFinite(Date.parse(v)) && (!now || Date.parse(v) <= now.getTime());
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100000;
 const isSection = (v: unknown): v is SectionId => typeof v === 'string' && (SECTION_IDS as readonly string[]).includes(v);
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 
-function record<T>(v: unknown, parse: (x: unknown) => T | null): Record<string, T> {
+function record<T>(v: unknown, parse: (x: unknown, id: string) => T | null): Record<string, T> {
   const out: Record<string, T> = {};
   if (!isObj(v)) return out;
   for (const [k, x] of Object.entries(v)) {
     if (!isId(k)) continue;
-    const parsed = parse(x);
+    const parsed = parse(x, k);
     if (parsed !== null) out[k] = parsed;
   }
   return out;
 }
 
-const parseLesson = (v: unknown): LessonRecord | null => {
-  if (!isObj(v)) return null;
+function parseLesson(v: unknown, id: string, now?: Date): LessonRecord | null {
+  if (!lessonSpec(id) || !isObj(v)) return null;
   const sections = Array.isArray(v.sections) ? uniq(v.sections.filter(isSection)) : [];
-  return { sections, ...(v.workshopPassed === true ? { workshopPassed: true as const } : {}), ...(isIso(v.lastVisited) ? { lastVisited: v.lastVisited } : {}) };
-};
-
-const parseScore = (v: unknown): ScoreRecord | null => {
-  if (!isObj(v) || !isCount(v.best) || !isCount(v.total) || !isCount(v.attempts) || !isIso(v.last) || v.best > v.total || v.total === 0) return null;
-  return { best: v.best, total: v.total, attempts: v.attempts, last: v.last };
-};
-
-const parseLab = (v: unknown): LabRecord | null => {
-  if (!isObj(v)) return null;
-  const tasks = Array.isArray(v.tasks) ? uniq(v.tasks.filter(isId)) : [];
-  return { tasks, ...(isIso(v.completedAt) ? { completedAt: v.completedAt } : {}) };
-};
-
-const parseScenario = (v: unknown): ScenarioRecord | null => {
-  if (!isObj(v) || !isIso(v.solvedAt) || !isCount(v.hintsUsed) || !isCount(v.wrongAttempts)) return null;
-  return { solvedAt: v.solvedAt, hintsUsed: v.hintsUsed, wrongAttempts: v.wrongAttempts };
-};
-
-const parseChecklist = (v: unknown): string[] | null => (Array.isArray(v) ? uniq(v.filter(isId)) : null);
-
-function parseAssessment(v: unknown): AssessmentAttempt | null {
-  if (!isObj(v) || !isId(v.id) || !isIso(v.at) || !isCount(v.score) || !isCount(v.total) || v.score > v.total) return null;
-  const byTopic = record(v.byTopic, (x) =>
-    isObj(x) && isCount(x.correct) && isCount(x.total) && x.correct <= x.total ? { correct: x.correct, total: x.total } : null,
-  );
-  return { id: v.id, at: v.at, score: v.score, total: v.total, byTopic };
+  return { sections, ...(v.workshopPassed === true ? { workshopPassed: true as const } : {}), ...(isIso(v.lastVisited, now) ? { lastVisited: v.lastVisited } : {}) };
 }
 
-const isKey = (v: unknown): v is ItemKey => typeof v === 'string' && v.length <= MAX_ID + 12 && parseItemKey(v) !== null;
+function parseScore(v: unknown, key: string, now?: Date): ScoreRecord | null {
+  const total = key.startsWith('lesson-') && lessonSpec(key.slice(7))?.questions;
+  if (!total || !isObj(v) || v.total !== total || !isCount(v.best) || v.best > total ||
+      !isCount(v.attempts) || !v.attempts || !isIso(v.last, now)) return null;
+  return { best: v.best, total, attempts: v.attempts, last: v.last };
+}
 
-/** Turn any stored or imported value into valid progress. */
-export function parseProgress(data: unknown): Progress {
+function parseLab(v: unknown, id: string, now?: Date): LabRecord | null {
+  const required = labTasks(id);
+  if (!required || !isObj(v) || !Array.isArray(v.tasks)) return null;
+  const tasks = uniq(v.tasks.filter((t): t is string => isId(t) && required.includes(t)));
+  const complete = required.length > 0 && tasks.length === required.length;
+  return { tasks, ...(complete && isIso(v.completedAt, now) ? { completedAt: v.completedAt } : {}) };
+}
+
+function parseScenario(v: unknown, id: string, now?: Date): ScenarioRecord | null {
+  const limit = hintCount(id);
+  if (limit === undefined || !isObj(v) || !isIso(v.solvedAt, now) ||
+      !isCount(v.hintsUsed) || v.hintsUsed > limit || !isCount(v.wrongAttempts)) return null;
+  return { solvedAt: v.solvedAt, hintsUsed: v.hintsUsed, wrongAttempts: v.wrongAttempts };
+}
+
+function parseChecklist(v: unknown, id: string): string[] | null {
+  const allowed = checklistIds(id);
+  return allowed && Array.isArray(v) ? uniq(v.filter((i): i is string => isId(i) && allowed.includes(i))) : null;
+}
+
+function parseAssessment(v: unknown, now?: Date): AssessmentAttempt | null {
+  if (!isObj(v) || !isId(v.id) || !isIso(v.at, now) || !isCount(v.score) || !isObj(v.byTopic)) return null;
+  const spec = assessmentSpec(v.id);
+  // Before the question banks expanded, these three assessments drew five
+  // questions each. Keep their original denominator and verify topic counts.
+  const firstEdition = v.total === 5 && ['aws', 'azure', 'etl-testing'].includes(v.id);
+  if (!spec || !spec.total || (!firstEdition && v.total !== spec.total) || v.score > spec.total) return null;
+  let total = 0;
+  let score = 0;
+  const byTopic: AssessmentAttempt['byTopic'] = {};
+  for (const [topic, x] of Object.entries(v.byTopic)) {
+    if (!Object.hasOwn(spec.topics, topic) || !isObj(x) || !isCount(x.total) || !x.total ||
+        x.total > spec.topics[topic]! || !isCount(x.correct) || x.correct > x.total) return null;
+    byTopic[topic] = { correct: x.correct, total: x.total };
+    total += x.total;
+    score += x.correct;
+  }
+  if (total !== v.total || score !== v.score) return null;
+  return { id: v.id, at: v.at, score, total, byTopic };
+}
+
+const isKey = (v: unknown): v is ItemKey => typeof v === 'string' && v.length <= MAX_ID + 12 && publishedKey(v);
+
+function attempts(raw: unknown, now?: Date): AssessmentAttempt[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(a => parseAssessment(a, now)).filter((a): a is AssessmentAttempt => a !== null);
+}
+
+function bestById(records: readonly AssessmentAttempt[]) {
+  const best = new Map<string, AssessmentAttempt>();
+  for (const a of records) {
+    const previous = best.get(a.id);
+    if (a.total > 0 && (!previous || a.score / a.total > previous.score / previous.total)) best.set(a.id, a);
+  }
+  return best;
+}
+
+/** Older v2 saves have only the history. Include both sources when reading credit. */
+export function bestAssessments(p: Progress) {
+  return bestById([...(p.assessmentBests ?? []), ...p.assessments]);
+}
+
+/** Keep at most one displaced best per assessment, separately from recent attempts. */
+function history(all: AssessmentAttempt[], archived: AssessmentAttempt[]) {
+  const assessments = all.slice(-MAX_ASSESSMENTS);
+  const bests = [...bestById([...archived, ...all.slice(0, -MAX_ASSESSMENTS)]).values()];
+  return { assessments, ...(bests.length ? { assessmentBests: bests } : {}) };
+}
+
+export function parseProgress(data: unknown, now?: Date): Progress {
   if (!isObj(data) || data.version !== 2) return emptyProgress();
   const recent = Array.isArray(data.recent)
-    ? data.recent.filter((r): r is RecentItem => isObj(r) && isKey(r.key) && isIso(r.at)).map((r) => ({ key: r.key, at: r.at }))
+    ? data.recent.filter((r): r is RecentItem => isObj(r) && isKey(r.key) && isIso(r.at, now)).map((r) => ({ key: r.key, at: r.at }))
     : [];
+  // Activity days store a calendar date without the writer's time zone. A
+  // backup from UTC+14 may already include tomorrow on the receiving device.
+  const latestDay = now && new Date(now.getTime() + 14 * 3600_000).toISOString().slice(0, 10);
   return {
     version: 2,
-    lessons: record(data.lessons, parseLesson),
-    quizzes: record(data.quizzes, parseScore),
-    labs: record(data.labs, parseLab),
-    scenarios: record(data.scenarios, parseScenario),
+    lessons: record(data.lessons, (v, id) => parseLesson(v, id, now)),
+    quizzes: record(data.quizzes, (v, id) => parseScore(v, id, now)),
+    labs: record(data.labs, (v, id) => parseLab(v, id, now)),
+    scenarios: record(data.scenarios, (v, id) => parseScenario(v, id, now)),
     checklists: record(data.checklists, parseChecklist),
-    assessments: Array.isArray(data.assessments)
-      ? data.assessments.map(parseAssessment).filter((a): a is AssessmentAttempt => a !== null).slice(-MAX_ASSESSMENTS)
-      : [],
+    ...history(attempts(data.assessments, now), attempts(data.assessmentBests, now)),
     bookmarks: Array.isArray(data.bookmarks) ? uniq(data.bookmarks.filter(isKey)) : [],
     recent: recent.slice(0, MAX_RECENT),
-    activityDays: Array.isArray(data.activityDays) ? uniq(data.activityDays.filter(isDay)).sort().slice(-MAX_ACTIVITY_DAYS) : [],
-    ...(isId(data.studyTopic) ? { studyTopic: data.studyTopic } : {}),
-    ...(isId(data.careerPath) ? { careerPath: data.careerPath } : {}),
+    activityDays: Array.isArray(data.activityDays)
+      ? uniq(data.activityDays.filter((d): d is string => isDay(d) && (!latestDay || d <= latestDay))).sort().slice(-MAX_ACTIVITY_DAYS) : [],
+    ...(isId(data.studyTopic) && publishedKey('topic:' + data.studyTopic) ? { studyTopic: data.studyTopic } : {}),
+    ...(isId(data.careerPath) && publishedKey('path:' + data.careerPath) ? { careerPath: data.careerPath } : {}),
   };
 }
 
@@ -174,7 +233,7 @@ export function migrateV1(data: unknown): Progress {
 }
 
 /** Read the raw stored strings (v2 first, then v1). */
-export function loadFromRaw(v2: string | null, v1: string | null): Progress {
+export function loadFromRaw(v2: string | null, v1: string | null, now?: Date): Progress {
   const parse = (raw: string | null): unknown => {
     if (!raw) return null;
     try {
@@ -184,7 +243,7 @@ export function loadFromRaw(v2: string | null, v1: string | null): Progress {
     }
   };
   const d2 = parse(v2);
-  if (isObj(d2) && d2.version === 2) return parseProgress(d2);
+  if (isObj(d2) && d2.version === 2) return parseProgress(d2, now);
   const d1 = parse(v1);
   return isObj(d1) ? migrateV1(d1) : emptyProgress();
 }
@@ -268,7 +327,7 @@ export function markChecklistItem(p: Progress, listId: string, itemId: string, n
 }
 
 export function addAssessment(p: Progress, a: AssessmentAttempt, now: Date): Progress {
-  return touchDay({ ...p, assessments: [...p.assessments, a].slice(-MAX_ASSESSMENTS) }, now);
+  return touchDay({ ...p, ...history([...p.assessments, a], p.assessmentBests ?? []) }, now);
 }
 
 export function setCareerPath(p: Progress, id: string | undefined): Progress {
@@ -311,13 +370,25 @@ export function exportProgress(p: Progress, now: Date): string {
   return JSON.stringify({ format: EXPORT_FORMAT, exportedAt: now.toISOString(), progress: p }, null, 2);
 }
 
-export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: 'tooLarge' | 'notJson' | 'wrongFormat' | 'incomplete' };
+export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: 'tooLarge' | 'notJson' | 'wrongFormat' | 'incomplete' | 'invalidRecords' };
 
 /** Sections every export contains. A file missing one would silently wipe that part of the learner's progress (QA TV-021). */
 const OBJECT_SECTIONS = ['lessons', 'quizzes', 'labs', 'scenarios', 'checklists'] as const;
 const LIST_SECTIONS = ['assessments', 'bookmarks', 'recent', 'activityDays'] as const;
 
-export function importProgress(text: string): ImportResult {
+// Compare against the bounded, known schema. The input can have arbitrary
+// key order and nesting, so only descend along the validated side.
+function sameRecords(raw: unknown, parsed: unknown): boolean {
+  if (raw === parsed) return true;
+  if (Array.isArray(parsed)) {
+    return Array.isArray(raw) && raw.length === parsed.length && parsed.every((v, i) => sameRecords(raw[i], v));
+  }
+  if (!isObj(parsed) || !isObj(raw)) return false;
+  return Object.keys(raw).length === Object.keys(parsed).length &&
+    Object.entries(parsed).every(([k, v]) => Object.hasOwn(raw, k) && sameRecords(raw[k], v));
+}
+
+export function importProgress(text: string, now?: Date): ImportResult {
   if (text.length > MAX_IMPORT_BYTES) return { ok: false, error: 'tooLarge' };
   let data: unknown;
   try {
@@ -332,5 +403,9 @@ export function importProgress(text: string): ImportResult {
   if (!OBJECT_SECTIONS.every((k) => isObj(raw[k])) || !LIST_SECTIONS.every((k) => Array.isArray(raw[k]))) {
     return { ok: false, error: 'incomplete' };
   }
-  return { ok: true, progress: parseProgress(raw) };
+  // Local reads salvage intact records. A file replacing existing work must
+  // be valid in full, or it is rejected before the confirmation dialog.
+  const progress = parseProgress(raw, now);
+  if (!sameRecords(raw, progress)) return { ok: false, error: 'invalidRecords' };
+  return { ok: true, progress };
 }

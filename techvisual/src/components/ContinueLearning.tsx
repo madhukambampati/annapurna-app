@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { resumeTarget } from '../data/nextStudy';
-import { useProgress } from '../platform/progress/store';
+import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { Icon } from './Icons';
 import { useI18n } from '../i18n/useI18n';
 import { ProgressBar } from './ui';
@@ -8,6 +8,7 @@ import { ProgressBar } from './ui';
 export default function ContinueLearning() {
   const { t } = useI18n();
   const progress = useProgress();
+  const update = useProgressUpdate();
   const target = resumeTarget(progress);
   if (!target) return null;
   return (
@@ -18,7 +19,9 @@ export default function ContinueLearning() {
         {'detail' in target && <p lang="en">{target.detail}</p>}
         {'percent' in target && target.percent !== undefined && <ProgressBar value={target.percent / 100} label={target.label} text={t('home.percent', { percent: target.percent })}/>}
       </div>
-      <Link className="btn btn--primary" to={target.url}>{t('home.continue')} <Icon name="arrow"/></Link>
+      <Link className="btn btn--primary" to={target.url} onClick={() => {
+        if ('studyTopic' in target && target.studyTopic) update(p => ({ ...p, studyTopic: target.studyTopic }));
+      }}>{t('home.continue')} <Icon name="arrow"/></Link>
     </section>
   );
 }

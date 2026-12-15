@@ -13,14 +13,14 @@ describe('interactive roadmap', () => {
     const visit = vi.fn();
     const { container } = render(<RoadmapTrack steps={steps} onVisit={visit}/>);
     const buttons = screen.getAllByRole('button');
-    expect(buttons[1]).toHaveAccessibleName('Step 2. Practise. You are here · 1h 15m');
+    expect(buttons[1]).toHaveAccessibleName('Step 2. Practise. You are here · 1h 15m guided');
     expect(buttons[1]).toHaveAttribute('aria-current', 'step');
     expect(buttons[2]).toHaveAttribute('aria-controls', 'milestone-review');
     expect(container.querySelectorAll('[data-reached="true"]')).toHaveLength(1);
     fireEvent.focus(buttons[2]!);
-    expect(screen.getByText('Review · 20 min')).toBeVisible();
+    expect(screen.getByText('Review · 20 min guided')).toBeVisible();
     fireEvent.blur(buttons[2]!);
-    expect(screen.queryByText('Review · 20 min')).not.toBeInTheDocument();
+    expect(screen.queryByText('Review · 20 min guided')).not.toBeInTheDocument();
     expect(visit).not.toHaveBeenCalled();
     fireEvent.click(buttons[2]!);
     expect(visit).toHaveBeenCalledWith('review');

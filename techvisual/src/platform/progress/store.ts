@@ -9,11 +9,11 @@ import { emptyProgress, loadFromRaw, type Progress } from './model';
 export interface ProgressStore {
   get(): Progress;
   update(fn: (p: Progress) => Progress): void;
-  replace(p: Progress): void;
-  /** Delete every TechVisual key from this browser. */
-  clearAll(): void;
+  replace(p: Progress): 'restored' | 'failed' | 'cleanupFailed';
+  /** True only when every TechVisual localStorage key is gone. */
+  clearAll(): boolean;
   subscribe(listener: () => void): () => void;
-  /** False when the last write failed (private mode, quota, disabled storage). */
+  /** False when the latest progress is only available in this tab. */
   writable(): boolean;
 }
 
@@ -21,18 +21,17 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
   let state: Progress | null = null;
   let ok = true;
   const listeners = new Set<() => void>();
-  const read = () => loadFromRaw(store.get(STORAGE_KEYS.progress), store.get(STORAGE_KEYS.progressV1));
+  const read = () => loadFromRaw(store.get(STORAGE_KEYS.progress), store.get(STORAGE_KEYS.progressV1), new Date());
   const emit = () => listeners.forEach((l) => l());
-  const save = (p: Progress) => {
+  const persist = (p: Progress) => store.set(STORAGE_KEYS.progress, JSON.stringify(p));
+  const publish = (p: Progress, saved: boolean) => {
     state = p;
-    ok = store.set(STORAGE_KEYS.progress, JSON.stringify(p));
-    if (ok) store.remove(STORAGE_KEYS.progressV1);
+    ok = saved;
     emit();
   };
   win?.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEYS.progress || e.key === null) {
-      state = read();
-      emit();
+      publish(read(), true);
     }
   });
   return {
@@ -40,13 +39,24 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
     update(fn) {
       const current = state ?? read();
       const next = fn(current);
-      if (next !== current) save(next);
+      if (next === current) return;
+      const saved = persist(next);
+      if (saved) store.remove(STORAGE_KEYS.progressV1);
+      publish(next, saved);
     },
-    replace(p) { store.remove(STORAGE_KEYS.terraform); save(p); },
+    replace(p) {
+      // Unlike ordinary edits, a restore must not replace even the in-memory
+      // state or clear a simulated workspace until persistence is verified.
+      if (!persist(p)) return 'failed';
+      const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
+      const workspaceCleared = store.remove(STORAGE_KEYS.terraform);
+      publish(p, true);
+      return legacyCleared && workspaceCleared ? 'restored' : 'cleanupFailed';
+    },
     clearAll() {
-      for (const key of Object.values(STORAGE_KEYS)) store.remove(key);
-      state = emptyProgress();
-      emit();
+      const remaining = Object.values(STORAGE_KEYS).filter(key => !store.remove(key));
+      publish(remaining.length ? read() : emptyProgress(), true);
+      return remaining.length === 0;
     },
     subscribe(l) {
       listeners.add(l);

@@ -6,7 +6,7 @@
 export interface SafeStorage {
   get(key: string): string | null;
   set(key: string, value: string): boolean;
-  remove(key: string): void;
+  remove(key: string): boolean;
 }
 
 export function createSafeStorage(getStore: () => Storage | undefined): SafeStorage {
@@ -22,17 +22,23 @@ export function createSafeStorage(getStore: () => Storage | undefined): SafeStor
       try {
         const store = getStore();
         if (!store) return false;
+        // Do not overwrite an unreadable record. A write only counts if the
+        // same value is available on readback, even if setItem silently failed.
+        if (store.getItem(key) === value) return true;
         store.setItem(key, value);
-        return true;
+        return store.getItem(key) === value;
       } catch {
         return false;
       }
     },
     remove(key) {
       try {
-        getStore()?.removeItem(key);
+        const store = getStore();
+        if (!store) return false;
+        store.removeItem(key);
+        return store.getItem(key) === null;
       } catch {
-        /* ignore */
+        return false;
       }
     },
   };

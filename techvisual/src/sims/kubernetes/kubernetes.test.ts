@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, createCluster, EVICTION_TICKS, failNode, findDeployment, isHealthy, podsOf, recoverNode, type Cluster } from './cluster';
-import { kubectl } from './kubectl';
+import { kubectl, type ListedResource } from './kubectl';
 
 const setup = () =>
   createCluster({
@@ -104,6 +104,35 @@ describe('cluster simulation', () => {
 });
 
 describe('kubectl output and errors', () => {
+  it('looks up exactly one named object and rejects absent or malformed targets', () => {
+    const c = setup();
+    for (const [kind, name] of [['pod', c.pods[0]!.name], ['node', 'worker-2'], ['deployment', 'web']] as const) {
+      for (const sep of [' ', '/']) {
+        const found = run(c, `kubectl get ${kind}${sep}${name} -o wide`);
+        expect(found.lines).toHaveLength(2);
+        expect(found.lines[1]).toContain(name);
+        expect(found.listed).toBeUndefined();
+        expect(found.cluster).toBe(c);
+        const absent = run(c, `kubectl get ${kind}${sep}missing`);
+        expect(absent.error).toBe(true);
+        expect(absent.lines[0]).toContain('NotFound');
+      }
+    }
+    for (const arg of ['pod/', 'pod/a/b', 'node/worker-1 extra', 'events name', 'pods a b', 'deploy -o json', 'pods -n']) {
+      expect(run(c, 'kubectl get ' + arg).error, arg).toBe(true);
+    }
+  });
+
+  it('keeps nodes cluster scoped while filtering namespaced resources', () => {
+    const c = setup();
+    for (const line of ['k get no', 'kubectl get node/worker-1', 'kubectl describe node worker-1']) {
+      expect(run(c, line + ' --namespace other')).toEqual(run(c, line));
+    }
+    expect(run(c, 'kubectl get pods -n other').lines).toEqual(['No resources found in other namespace.']);
+    expect(run(c, 'kubectl get deploy web -n other').error).toBe(true);
+    expect(run(c, 'kubectl get pods -n default').listed).toBe('pods');
+  });
+
   it('prints kubectl-style tables', () => {
     const c = setup();
     const pods = run(c, 'kubectl get pods -o wide').lines;
@@ -133,21 +162,34 @@ import { startCluster, TASK_CHECKS } from './lab';
 
 describe('Kubernetes lab tasks', () => {
   const lab = LABS.find((l) => l.id === 'kubernetes-cluster')!;
-  const cmd = (state: { c: Cluster; cmds: string[] }, line: string) => {
-    state.cmds.push(line);
-    state.c = kubectl(state.c, line.split(' ')).cluster;
+  const cmd = (state: { c: Cluster; listed: Set<ListedResource> }, line: string) => {
+    const result = run(state.c, line);
+    state.c = result.cluster;
+    if (result.listed) state.listed.add(result.listed);
   };
+
+  it('only credits exploration after two successful, non-empty lists', () => {
+    const s = { c: startCluster(), listed: new Set<ListedResource>() };
+    for (const line of ['kubectl get pods --wrong', 'kubectl get nodes --wrong', 'k get pods --previous',
+      'k get pods -n other', 'k get pods missing', 'k get node worker-1']) cmd(s, line);
+    expect(s.listed.size).toBe(0);
+    expect(run({ ...s.c, pods: [] }, 'k get pods').listed).toBeUndefined();
+    cmd(s, 'k get no -n other');
+    expect(TASK_CHECKS.explore!(s.c, s.listed)).toBe(false);
+    cmd(s, 'k get po -o wide');
+    expect(TASK_CHECKS.explore!(s.c, s.listed)).toBe(true);
+  });
 
   it('every task has a check and none pass at the start', () => {
     for (const t of lab.tasks) {
       expect(TASK_CHECKS[t.id], t.id).toBeTypeOf('function');
-      expect(TASK_CHECKS[t.id]!(startCluster(), []), t.id).toBe(false);
+      expect(TASK_CHECKS[t.id]!(startCluster(), new Set()), t.id).toBe(false);
     }
   });
 
   it('each task can be completed with the commands its hints describe', () => {
-    const s = { c: startCluster(), cmds: [] as string[] };
-    const done = (id: string) => TASK_CHECKS[id]!(s.c, s.cmds);
+    const s = { c: startCluster(), listed: new Set<ListedResource>() };
+    const done = (id: string) => TASK_CHECKS[id]!(s.c, s.listed);
     cmd(s, 'kubectl get pods -o wide');
     cmd(s, 'kubectl get nodes');
     expect(done('explore')).toBe(true);

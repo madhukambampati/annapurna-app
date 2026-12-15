@@ -65,7 +65,7 @@ export function NetworkPreview({ lang = 'en' }: { lang?: Lang }) {
     <figure ref={figure} className="network-preview" data-paused={paused || !visible} data-step={step} aria-label={ui['web.figure']}>
       <div className="network-stage">
         <img src={stack} srcSet={smallStack + ' 720w, ' + stack + ' 1200w'} sizes="(max-width: 760px) 100vw, 700px"
-          width="1200" height="800" alt="" loading="lazy" decoding="async" fetchPriority="low" />
+          width="1200" height="800" alt="" loading="lazy" decoding="async" />
         <svg className="network-scene" viewBox="0 0 600 400" role="img" aria-label={ui['web.description']}>
           <defs>
             <radialGradient id="signal"><stop stopColor="white"/><stop offset=".24" stopColor="currentColor"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>

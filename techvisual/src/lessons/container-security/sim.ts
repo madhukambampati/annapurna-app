@@ -49,7 +49,7 @@ export const EXPERIMENT: PanelModel = {
 export const BREAK_IT: PanelModel = {
   testId: 'cve-break',
   controls: [
-    { kind: 'slider', id: 'days', labelKey: 'break.days', min: 0, max: 365, step: 15, initial: 180, unitKey: 'break.days.unit' },
+    { kind: 'slider', id: 'days', labelKey: 'break.days', min: 0, max: 365, step: 5, initial: 180, unitKey: 'break.days.unit' },
     { kind: 'toggle', id: 'gate', labelKey: 'break.gate', initial: false },
   ],
   evaluate(x: Inputs): Outcome {

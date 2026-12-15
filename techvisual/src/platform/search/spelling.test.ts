@@ -36,3 +36,18 @@ describe('suggest spelling only when direct catalogue results run out', () => {
     expect(searchWithSuggestion(CATALOG, 'kubernetes intergalactic')).toEqual({ hits: [] });
   });
 });
+
+describe('full catalogue filtering', () => {
+  it.each(['lesson', 'lab', 'scenario', 'assessment'] as const)('returns all matching %s entries before pagination', kind => {
+    const { hits } = searchWithSuggestion(CATALOG, ' ', { kinds: [kind] });
+    const expected = CATALOG.filter(doc => doc.kind === kind);
+    expect(expected.length).toBeGreaterThan(30);
+    expect(hits.map(h => h.doc.key).sort()).toEqual(expected.map(doc => doc.key).sort());
+    expect(search(CATALOG, '', { kinds: [kind] }, 3)).toHaveLength(3);
+  });
+
+  it.each(['డాకర్', 'नेटवर्क', '???', '💡', '+', '#', '   ...  '])('does not interpret %s as a filter-only search', query => {
+    expect(searchWithSuggestion(CATALOG, query)).toEqual({ hits: [] });
+    expect(searchWithSuggestion(CATALOG, query, { kinds: ['lesson'] })).toEqual({ hits: [] });
+  });
+});

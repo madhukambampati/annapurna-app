@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Check } from './types';
 
-export function AnswerCheck({ question, onSolved, reveal = false }: { question: Check; onSolved?: () => void; reveal?: boolean }) {
+export function AnswerCheck({ question, onSolved, onRetry, reveal = false }: { question: Check; onSolved?: () => void; onRetry?: () => void; reveal?: boolean }) {
   const [selected, setSelected] = useState<number>();
   const correct = selected === question.correct;
   const showAnswer = selected !== undefined && (reveal || correct);
@@ -13,6 +13,7 @@ export function AnswerCheck({ question, onSolved, reveal = false }: { question: 
         <button className="btn" type="button" data-verdict={showAnswer && i === question.correct ? 'correct' : selected === i ? 'retry' : undefined} aria-pressed={selected === i} key={option} onClick={() => {
           setSelected(i);
           if (i === question.correct) onSolved?.();
+          else onRetry?.();
         }}>
           {selected === i && <span aria-hidden="true">{correct ? '✓ ' : '× '}</span>}{option}{showAnswer && i === question.correct && <span className="workshop-option-note">Correct answer</span>}
         </button>

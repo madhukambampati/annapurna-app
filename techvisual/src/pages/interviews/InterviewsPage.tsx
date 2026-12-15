@@ -14,6 +14,7 @@ export default function InterviewsPage() {
   const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.interviews'), path: '/interviews' }];
   useDocumentHead({ title: pageTitle(INTERVIEWS_PAGE.title, t('site.name')), description: INTERVIEWS_PAGE.description, path: '/interviews', breadcrumbs: crumbs });
   const covered = new Set(INTERVIEW_SETS.map((s) => s.pathId));
+  const remaining = CAREER_PATHS.filter((p) => !covered.has(p.id));
   return (
     <>
       <PageHeader title={INTERVIEWS_PAGE.title} intro={<p>{INTERVIEWS_PAGE.intro}</p>} crumbs={crumbs} />
@@ -34,15 +35,19 @@ export default function InterviewsPage() {
           );
         })}
       </ul>
-      <h2>Other career paths</h2>
-      <p className="muted">Question sets for these paths are planned. Their roadmaps already list the skills interviews usually cover.</p>
-      <ul className="link-list">
-        {CAREER_PATHS.filter((p) => !covered.has(p.id)).map((p) => (
-          <li key={p.id}>
-            <Link to={`/career-paths/${p.id}`}>{p.title}</Link>
-          </li>
-        ))}
-      </ul>
+      {remaining.length > 0 && (
+        <section>
+          <h2>Other career paths</h2>
+          <p className="muted">Question sets for these paths are planned. Their roadmaps already list the skills interviews usually cover.</p>
+          <ul className="link-list">
+            {remaining.map((p) => (
+              <li key={p.id}>
+                <Link to={`/career-paths/${p.id}`}>{p.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

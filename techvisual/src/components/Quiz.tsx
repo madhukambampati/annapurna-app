@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { gradeQuiz, isMulti, optionOrder, selectOption, type Answers, type QuizQuestion, type QuizResult } from '../platform/quiz/quiz';
 
 const MULTI_HINT = /(?:\s+\(select all that apply\.?\)|\s+select all that apply\.?)\s*$/i;
@@ -9,10 +9,12 @@ const MULTI_HINT = /(?:\s+\(select all that apply\.?\)|\s+select all that apply\
  * the answers. `onGraded` receives the result (used to record progress).
  */
 export function Quiz({
-  questions, onGraded, testId = 'quiz', submitLabel = 'Check answers',
+  questions, onGraded, onRetry, focusOnStart = false, testId = 'quiz', submitLabel = 'Check answers',
 }: {
   questions: readonly QuizQuestion[];
   onGraded?: (r: QuizResult) => void;
+  onRetry?: () => void;
+  focusOnStart?: boolean;
   testId?: string;
   submitLabel?: string;
 }) {
@@ -20,6 +22,23 @@ export function Quiz({
   const [result, setResult] = useState<QuizResult | null>(null);
   const baseId = useId();
   const unanswered = questions.filter((q) => !(answers[q.id]?.length)).length;
+
+  const firstChoice = useRef<HTMLInputElement>(null);
+  const retrying = useRef(false);
+  useEffect(() => {
+    // An inline lesson quiz should never take focus on a normal page visit.
+    if (result || (!focusOnStart && !retrying.current)) return;
+    retrying.current = false;
+    firstChoice.current?.focus({ preventScroll: true });
+    firstChoice.current?.scrollIntoView?.({ block: 'center' });
+  }, [focusOnStart, result]);
+
+  const retry = () => {
+    retrying.current = true;
+    setAnswers({});
+    setResult(null);
+    onRetry?.();
+  };
 
   const submit = () => {
     const r = gradeQuiz(questions, answers);
@@ -42,13 +61,14 @@ export function Quiz({
                   {multi && <span className="quiz__hint"> (select all that apply)</span>}
                 </legend>
                 {q.context && <pre className="quiz__context">{q.context.join('\n')}</pre>}
-                {optionOrder(q).map((oi) => {
+                {optionOrder(q).map((oi, position) => {
                   const opt = q.options[oi]!;
                   const checked = answers[q.id]?.includes(oi) ?? false;
                   const isCorrect = q.correct.includes(oi);
                   return (
                     <label key={oi} className={`quiz__opt${result && isCorrect ? ' quiz__opt--correct' : ''}${result && checked && !isCorrect ? ' quiz__opt--chosen-wrong' : ''}`}>
                       <input
+                        ref={qi === 0 && position === 0 ? firstChoice : undefined}
                         type={multi ? 'checkbox' : 'radio'}
                         name={name}
                         checked={checked}
@@ -80,7 +100,7 @@ export function Quiz({
             </strong>{' '}
             {result.score === result.total ? 'Excellent: every answer is right.' : 'Read the explanations, then try again.'}
           </p>
-          <button type="button" className="btn" onClick={() => { setAnswers({}); setResult(null); }} data-testid={`${testId}-retry`}>
+          <button type="button" className="btn" onClick={retry} data-testid={`${testId}-retry`}>
             Try again
           </button>
         </div>

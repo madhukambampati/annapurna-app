@@ -11,7 +11,8 @@ import {
 
 export const KUBECTL_HELP = [
   'Supported commands (simulated):',
-  '  kubectl get pods|nodes|deployments|events [-o wide]',
+  '  kubectl get pods|nodes|deployments [NAME] [-o wide]',
+  '  kubectl get events',
   '  kubectl describe pod|node|deployment NAME',
   '  kubectl logs POD',
   '  kubectl delete pod POD',
@@ -23,8 +24,11 @@ export const KUBECTL_HELP = [
   '  clear              clear the screen',
 ];
 
+export type ListedResource = 'pods' | 'nodes';
 export interface KubectlResult extends CommandOutput {
   cluster: Cluster;
+  /** Only a successful, non-empty list earns evidence for Look around the cluster. */
+  listed?: ListedResource;
 }
 
 const ok = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines });
@@ -172,9 +176,14 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
 
   const { positional, flags, unknown } = parseArgs(rest, ['o', 'n', 'namespace', 'replicas'], KUBECTL_FLAGS);
   if (unknown.length) return fail(c, unknownFlagLines('kubectl', unknown, ['o', 'n', 'namespace', 'replicas', ...KUBECTL_FLAGS]));
-  const ns = flags.n ?? flags.namespace;
-  if (ns !== undefined && ns !== 'default') return ok(c, [`No resources found in ${String(ns)} namespace.`]);
   const [verb] = positional;
+  const ns = flags.n ?? flags.namespace;
+  if (ns !== undefined && (typeof ns !== 'string' || !ns || ns.startsWith('-'))) return fail(c, ['error: expected a namespace name']);
+  // Nodes are cluster-scoped even when the user selects a namespace.
+  const otherNamespace = ns !== undefined && ns !== 'default';
+  const nodeCommand = verb === 'cordon' || verb === 'uncordon' || verb === 'drain' ||
+    (verb === 'describe' && target(positional, 1)[0] === 'nodes');
+  if (otherNamespace && verb !== 'get' && !nodeCommand) return fail(c, [`No resources found in ${ns} namespace.`]);
   const wide = flags.o === 'wide';
 
   switch (verb) {
@@ -182,13 +191,35 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
     case 'help':
       return ok(c, KUBECTL_HELP);
     case 'get': {
-      const kind = RESOURCE[positional[1] ?? ''];
-      if (positional[1] === 'all') return ok(c, [...getPods(c, wide), '', ...getDeployments(c, wide)]);
-      if (kind === 'pods') return ok(c, getPods(c, wide));
-      if (kind === 'nodes') return ok(c, getNodes(c, wide));
+      const [kind, name] = target(positional, 1);
+      const resource = positional[1] ?? '';
+      if (Object.keys(flags).some(flag => !['o', 'n', 'namespace'].includes(flag)) || (flags.o !== undefined && !wide)) {
+        return fail(c, ['error: get supports only -o wide and -n NAME or --namespace NAME here']);
+      }
+      if (positional.length > 3 || (resource.includes('/') && (positional.length > 2 || !/^[^/]+\/[^/]+$/.test(resource))) ||
+          name === '' || (name && (kind === 'events' || resource === 'all'))) {
+        return fail(c, ['error: get accepts one resource type and, for pods, nodes and deployments, one optional name']);
+      }
+      if (!['pods', 'nodes', 'deployments', 'events'].includes(kind ?? '') && resource !== 'all') {
+        return fail(c, [`error: the server doesn't have a resource type "${resource}"`]);
+      }
+      if (otherNamespace && kind !== 'nodes' && !name) return ok(c, [`No resources found in ${ns} namespace.`]);
+      if (name) {
+        const node = kind === 'nodes' && findNode(c, name);
+        const pod = !otherNamespace && kind === 'pods' && findPod(c, name);
+        const deployment = !otherNamespace && kind === 'deployments' && findDeployment(c, name);
+        if (node) return ok(c, getNodes({ ...c, nodes: [node] }, wide));
+        if (pod) return ok(c, getPods({ ...c, pods: [pod] }, wide));
+        if (deployment) return ok(c, getDeployments({ ...c, deployments: [deployment] }, wide));
+        return fail(c, [`Error from server (NotFound): ${kind === 'deployments' ? 'deployments.apps' : kind} "${name}" not found`]);
+      }
+      if (resource === 'all') return ok(c, [...getPods(c, wide), '', ...getDeployments(c, wide)]);
+      if (kind === 'pods' || kind === 'nodes') {
+        const lines = kind === 'pods' ? getPods(c, wide) : getNodes(c, wide);
+        return { cluster: c, lines, listed: c[kind].length ? kind : undefined };
+      }
       if (kind === 'deployments') return ok(c, getDeployments(c, wide));
-      if (kind === 'events') return ok(c, getEvents(c));
-      return fail(c, [`error: the server doesn't have a resource type "${positional[1] ?? ''}"`]);
+      return ok(c, getEvents(c));
     }
     case 'describe': {
       const [kind, name] = target(positional, 1);

@@ -247,8 +247,8 @@
       "url": "https://github.com/SigmaHQ/sigma"
     },
     {
-      "title": "NIST SP 800-61: Incident handling guide",
-      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      "title": "Microsoft Learn: Plan and run security incident operations",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-overview"
     }
   ],
   "strings": {

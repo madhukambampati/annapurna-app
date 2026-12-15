@@ -1,5 +1,13 @@
 # TechVisual — Known limitations
 
+## Local recovery limits
+
+- Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
+- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude preferences, offline downloads, optional AI files and the Terraform simulation.
+- Import checks published activity keys and attainable score totals. It cannot authenticate the person who earned a result. A future catalogue change may require a migration.
+- A legacy search URL can reach hosting logs on its first request. New searches keep words in memory and retain public filters on refresh.
+
+
 Honest list of what TechVisual does not do yet, or does only in simplified
 form. Updated for Round 10.
 

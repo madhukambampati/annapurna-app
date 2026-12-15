@@ -350,3 +350,24 @@ homepage only. State the language boundary next to the main actions. Keep
 the same lesson URLs, progress keys, search and local Help. Opening Help
 from the Telugu link selects Telugu answers without putting questions or a
 language code in the URL. Do not publish draft lesson translations.
+
+## D-033 Preserve earned scores independently of recent activity
+
+A rolling window of 100 attempts previously decided whether a learner had
+passed. Keep the best displaced result for each published assessment in
+`assessmentBests`, an optional v2 field. Compute XP, badges and completion
+from the better result across recent and older attempts. The recent list
+stays bounded. Scores already lost before this change need an earlier backup.
+
+Use a generated catalogue of accepted IDs, topics and counts for validation.
+It keeps full lessons and question banks out of the initial bundle. Rebuild
+it with `npm run docs:catalogue`. Preserve historical five-question cloud
+and ETL results. Future content changes that retire keys or change scores
+need a migration test using an actual earlier export.
+
+## D-034 Keep search text in memory
+
+Free text belongs in component state. The header hands its text to Search
+through React context. Only published filters belong in a shareable URL.
+Reopening or refreshing a search clears the words. A direct visit to an old
+query URL may already have reached the host before the page can remove it.

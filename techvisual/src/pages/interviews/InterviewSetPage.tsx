@@ -37,6 +37,7 @@ function SetView({ set }: { set: InterviewSet }) {
   useDocumentHead({ title: pageTitle(title, t('site.name')), description: `${set.questions.length} ${path.title} interview questions with model answers, scoring rubrics and red flags. Free practice.`, path: interviewPath(set.pathId), breadcrumbs: crumbs });
   useEffect(() => update((p) => visit(p, itemKey('interview', set.pathId), new Date())), [set.pathId, update]);
   const practised = progress.checklists[interviewListId(set.pathId)] ?? [];
+  const availableKinds = KINDS.filter((k) => set.questions.some((q) => q.kind === k));
   const shown = set.questions.filter((q) => !kind || q.kind === kind);
 
   return (
@@ -51,7 +52,7 @@ function SetView({ set }: { set: InterviewSet }) {
         <label htmlFor={filterId}>Question type </label>
         <select id={filterId} value={kind} onChange={(e) => setKind(e.target.value as QuestionKind | '')} data-testid="kind-filter">
           <option value="">All types</option>
-          {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+          {availableKinds.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
         </select>
       </p>
       <ol className="question-list">

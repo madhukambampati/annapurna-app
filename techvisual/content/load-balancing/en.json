@@ -350,8 +350,8 @@
   ],
   "references": [
     {
-      "title": "NGINX documentation: HTTP load balancing",
-      "url": "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/"
+      "title": "NGINX documentation: Using nginx as an HTTP load balancer",
+      "url": "https://nginx.org/en/docs/http/load_balancing.html"
     },
     {
       "title": "AWS Elastic Load Balancing: health checks for target groups",

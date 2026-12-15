@@ -1,6 +1,10 @@
 import { predictions as structures } from '../../lessons/structuresCourse';
 import { predictions as algorithms } from '../../lessons/algorithmsCourse';
 import { predictions as quantum } from '../../lessons/quantumCourse';
+import type { LessonContent } from '../../content/schema';
+import type { PanelModel } from '../model';
+import { makeText } from '../text';
+import { predictOutcome } from './modelChallenge';
 import type { Check } from './types';
 
 type LessonPreview = { question: Check };
@@ -10,6 +14,33 @@ export const LESSON_PREVIEWS: Readonly<Record<string, LessonPreview>> = {
   ...structures,
   ...algorithms,
   ...quantum,
+  'load-balancing': {
+    question: {
+      question: 'Three computers take turns handling requests in the order A, B, C. A fourth request arrives. Who gets it?',
+      options: ['Computer C', 'Computer A', 'All three computers'],
+      correct: 1,
+      reason: 'After C the turn moves back to A. This way of sharing work is called round robin.',
+      hints: ['C just had its turn. Who starts the next round?', '', 'Only one computer handles each request here.'],
+    },
+  },
+  'how-llms-work': {
+    question: {
+      question: 'A model picks the next word at random. The word “blue” has an 80% chance and “grey” has a 20% chance. Could two runs give different answers?',
+      options: ['Yes, either word can be picked each time', 'No, blue always wins', 'Only if the question changes'],
+      correct: 0,
+      reason: 'Blue is more likely, but grey still has a chance on each run. Try repeating the same prompt.',
+      hints: ['', 'An 80% chance still leaves room for the other word.', 'The question can stay the same while the random pick changes.'],
+    },
+  },
+  'ai-agent-loop': {
+    question: {
+      question: 'An assistant checks a weather report before setting a rain reminder. It has one action left, and reading the report takes one action. What can it do?',
+      options: ['Read the report and set the reminder', 'Know the forecast without checking', 'Read the report but stop before setting the reminder'],
+      correct: 2,
+      reason: 'The weather check uses the last allowed action. Setting a reminder would require another action.',
+      hints: ['Count the two actions separately.', 'It needs the weather report to know the forecast.', ''],
+    },
+  },
   'power-bi': {
     question: {
       question: "A manager wants only East revenue. Which receipts should you add?", options: ["Every receipt in the box", "Only receipts with East codes", "Just one receipt per region"], correct: 1,
@@ -113,3 +144,17 @@ export const LESSON_PREVIEWS: Readonly<Record<string, LessonPreview>> = {
     },
   },
 };
+
+/** Both reading and guided modes use practice material independent of the scored quiz. */
+export function lessonPrediction(id: string, content: LessonContent, experiment?: PanelModel): Check {
+  const preview = LESSON_PREVIEWS[id];
+  if (preview) return preview.question;
+  if (experiment) return predictOutcome(experiment, makeText(content.strings));
+  const incident = content.troubleshooting[0]!;
+  return {
+    question: `${incident.symptom} What could cause this?`,
+    options: content.troubleshooting.map(row => row.cause),
+    correct: 0,
+    reason: incident.check,
+  };
+}

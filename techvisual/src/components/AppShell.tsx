@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
+import { SearchSubmission } from './searchSubmission';
 import { PageErrorBoundary } from './LoadError';
 
 import { useProgress } from '../platform/progress/store';
@@ -14,11 +15,28 @@ const StudyBanner = lazy(() => import('./StudyFlow').then(module => ({ default: 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const progress = useProgress();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const [submitted, setSubmitted] = useState(() =>
+    pathname === '/search' ? new URLSearchParams(search).get('q')?.slice(0, 100) ?? '' : '',
+  );
+  // Keep old bookmarks working, but strip the legacy free-text parameter
+  // from the address and history. New searches never generate it.
+  useEffect(() => {
+    if (pathname !== '/search') return;
+    const params = new URLSearchParams(search);
+    if (params.has('q')) {
+      params.delete('q');
+      navigate({ pathname, search: params.toString() }, { replace: true });
+    }
+  }, [navigate, pathname, search]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [openedAt, setOpenedAt] = useState(pathname);
-  // Close the menu after navigating (derived during render, no effect needed).
-  if (menuOpen && openedAt !== pathname) setMenuOpen(false);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMenuOpen(false);
+    if (pathname !== '/search') setSubmitted('');
+  }
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -66,10 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="menu-btn"
               aria-expanded={menuOpen}
               aria-controls={menuId}
-              onClick={() => {
-                setOpenedAt(pathname);
-                setMenuOpen((o) => !o);
-              }}
+              onClick={() => setMenuOpen((o) => !o)}
               data-testid="menu-toggle"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -80,7 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <div className="site-header__tools">
-            <HeaderSearch />
+            <HeaderSearch onSubmit={setSubmitted} />
             <ThemeToggle />
             <NavLink className="learning-link" to="/my-learning"><Icon name="cap"/>{t('nav.myLearning')}</NavLink>
           </div>
@@ -107,7 +122,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className="container site-main" data-home={pathname === '/' || undefined}>
         <PageErrorBoundary resetKey={pathname}>
           {(progress.careerPath || progress.studyTopic) && <Suspense fallback={null}><StudyBanner /></Suspense>}
-          <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
+          <SearchSubmission.Provider value={{ query: submitted, setQuery: setSubmitted }}>
+            <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
+          </SearchSubmission.Provider>
         </PageErrorBoundary>
       </main>
       <nav className="mobile-tabs" aria-label={t('nav.quick')}>
@@ -139,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function HeaderSearch() {
+function HeaderSearch({ onSubmit }: { onSubmit: (query: string) => void }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
@@ -156,7 +173,9 @@ function HeaderSearch() {
   }, [navigate]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search');
+    onSubmit(q.trim());
+    setQ('');
+    navigate('/search');
   };
   return (
     <form role="search" aria-label={t('search.site')} className="header-search" onSubmit={submit}>
@@ -168,6 +187,8 @@ function HeaderSearch() {
         ref={input}
         aria-keyshortcuts="Control+k Meta+k"
         type="search"
+        autoComplete="off"
+        spellCheck={false}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('search.placeholder')}

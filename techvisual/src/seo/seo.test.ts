@@ -153,6 +153,7 @@ describe('Cloudflare _headers', () => {
   it('sets a strict CSP that allows only the given inline style hashes and Cloudflare analytics', () => {
     const file = headersFile(['sha256-abc=']);
     expect(file.startsWith('/*\n')).toBe(true);
+    expect(file).toContain('  Referrer-Policy: strict-origin\n');
     expect(file).toMatch(/script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
     expect(file).toContain("style-src 'self' 'sha256-abc=';");
     expect(file).not.toContain('unsafe-inline');

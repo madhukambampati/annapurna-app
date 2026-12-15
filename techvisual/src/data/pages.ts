@@ -23,7 +23,7 @@ export const VISUAL_PAGE: PageCopy = {
 export const SEARCH_PAGE: PageCopy = {
   title: 'Search',
   description: 'Search TechVisual lessons, labs, troubleshooting scenarios, projects, comparisons and career paths.',
-  intro: 'Search runs entirely in your browser. Nothing you type is sent anywhere.',
+  intro: 'Search the English catalogue. Your words stay in this tab and clear on reload.',
 };
 
 export const CAREER_PAGE: PageCopy = {
@@ -80,7 +80,7 @@ export const INTERVIEWS_PAGE: PageCopy = {
 export const ASSESSMENTS_PAGE: PageCopy = {
   title: 'Assessments',
   description: 'Free technical assessments for QA automation, DevOps, cloud and AI engineering. Instant scoring, explanations and weak-area analysis, saved only in your browser.',
-  intro: 'Check what you know. Each attempt draws a fresh mix of questions from TechVisual lessons and troubleshooting incidents, scores it instantly, explains every answer and shows your weak areas. 70% is a pass. Results stay in this browser.',
+  intro: 'Check what you know. Answer questions from lessons, labs and troubleshooting incidents. See your score, explanations and weak areas, then try again or start a shuffled attempt. 70% is a pass. Results stay in this browser.',
 };
 
 export const PROJECTS_PAGE: PageCopy = {

@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
+import type { PanelModel } from '../model';
 import { Link } from 'react-router-dom';
 import type { LessonContent } from '../../content/schema';
 import { AnswerCheck } from './AnswerCheck';
-import { LESSON_PREVIEWS } from './lessonPredictions';
+import { lessonPrediction } from './lessonPredictions';
 
 const STEPS = [
   ['See', 'diagram', 'Watch the idea in motion'],
@@ -15,11 +17,8 @@ const STEPS = [
 ] as const;
 
 /** A direct route through each existing lesson’s own diagram and experiments. */
-export function LessonGuide({ lessonId, content }: { lessonId: string; content: LessonContent }) {
-  const preview = LESSON_PREVIEWS[lessonId];
-  const warmUp = content.quiz.find((entry) => entry.correct.length === 1);
-  const question = preview?.question ?? (warmUp && { question: warmUp.prompt, options: warmUp.options, correct: warmUp.correct[0]!, reason: warmUp.explanation });
-  if (!question) return null;
+export function LessonGuide({ lessonId, content, experiment }: { lessonId: string; content: LessonContent; experiment?: PanelModel }) {
+  const question = useMemo(() => lessonPrediction(lessonId, content, experiment), [lessonId, content, experiment]);
   return (
     <section className="lesson-guide" aria-labelledby="lesson-guide-heading">
       <h2 id="lesson-guide-heading">Learn by doing</h2>

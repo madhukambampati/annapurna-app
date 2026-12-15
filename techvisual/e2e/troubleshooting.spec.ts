@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { findScenario } from '../src/data/scenarios';
+import { availableCommands, keyEvidence } from '../src/platform/scenario/scenario';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 test.describe('Troubleshooting scenarios', () => {
@@ -56,7 +58,19 @@ test.describe('Troubleshooting scenarios', () => {
     // Kubernetes scenarios add a repair stage: apply the fix, then verify with a fresh check.
     await expect(page.getByTestId('step-repair')).toBeVisible();
     await expect(page.getByTestId('debrief')).toHaveCount(0);
+    await page.getByTestId('repair-action-rollback').click();
+    await page.getByTestId('repair-verify').click();
+    await expect(page.getByTestId('repair-check')).toHaveAttribute('data-outcome', 'mitigated');
+    await page.getByTestId('repair-reset').click();
+    await expect(page.getByTestId('repair-state')).toContainText('No changes applied');
+    await expect(page.getByTestId('repair-check')).toHaveCount(0);
+    await page.getByTestId('repair-verify').click();
+    await expect(page.getByTestId('repair-check')).toHaveAttribute('data-outcome', 'failing');
+    await page.getByTestId('repair-action-rollback').click();
+    await page.getByTestId('repair-verify').click();
     await page.getByTestId('repair-action-secret').click();
+    await expect(page.getByTestId('repair-check')).toHaveCount(0);
+    await expect(page.getByTestId('debrief')).toHaveCount(0);
     await page.getByTestId('repair-verify').click();
     await expect(page.getByTestId('debrief')).toBeVisible();
     await expect(page.getByTestId('solve-stats')).toContainText('1 hint used');
@@ -69,6 +83,32 @@ test.describe('Troubleshooting scenarios', () => {
     await page.goto('/troubleshooting');
     await expect(page.getByTestId('scenario-progress')).toContainText('1 of 32');
   });
+
+  for (const id of ['imagepullbackoff', 's3-access-denied', 'connection-pool-exhausted', 'database-deadlock', 'api-401-expired-token', 'cors-error']) {
+    test(`${id} keeps hints and solved evidence inside the viewport`, async ({ page, isMobile }) => {
+      const scenario = findScenario(id)!;
+      await page.setViewportSize({ width: isMobile ? 375 : 430, height: 795 });
+      await page.goto(`/troubleshooting/${id}`);
+      for (let index = 0; index < scenario.hints.length; index++) await page.getByTestId('show-hint').click();
+      await expectNoHorizontalOverflow(page);
+      const commands = availableCommands(scenario);
+      for (const index of keyEvidence(scenario)) {
+        await page.getByTestId('terminal-input').fill(commands[index]!);
+        await page.getByTestId('terminal-input').press('Enter');
+      }
+      await page.getByTestId(`root-cause-choice-${scenario.rootCause.findIndex((choice) => choice.correct)}`).click();
+      await page.getByTestId(`fix-choice-${scenario.fix.findIndex((choice) => choice.correct)}`).click();
+      if (id === 'imagepullbackoff') {
+        await page.getByTestId('repair-action-tag').click();
+        await page.getByTestId('repair-verify').click();
+      }
+      await expect(page.getByTestId('debrief')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await expectNoHorizontalOverflow(page);
+      await page.setViewportSize({ width: 320, height: 795 });
+      await expectNoHorizontalOverflow(page);
+    });
+  }
 
   test('suggestion chips run evidence commands', async ({ page }) => {
     await page.goto('/troubleshooting/disk-full');

@@ -12,7 +12,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { lessonPath, lessonsInTopic } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { PASS_RATIO } from '../../platform/progress/gamification';
-import { addAssessment, visit } from '../../platform/progress/model';
+import { addAssessment, bestAssessments, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import type { QuizResult } from '../../platform/quiz/quiz';
 import { pageTitle } from '../../seo/meta';
@@ -40,13 +40,16 @@ function AssessmentView({ a }: { a: Assessment }) {
   ];
   useDocumentHead({ title: pageTitle(`${a.title} assessment`, t('site.name')), description: a.summary, path: assessmentPath(a.id), breadcrumbs: crumbs });
   useEffect(() => update((p) => visit(p, itemKey('assessment', a.id), new Date())), [a.id, update]);
+  const best = bestAssessments(progress).get(a.id);
   const attempts = progress.assessments.filter((x) => x.id === a.id).slice(-5).reverse();
-  const count = Math.min(a.count, assessmentPool(a).length);
-  const topics = (a.topics.length ? a.topics : [...new Set(assessmentPool(a).map((q) => q.topic))]).map((id) => findTopic(id)?.name ?? id);
+  const pool = assessmentPool(a);
+  const count = Math.min(a.count, pool.length);
+  const topics = (a.topics.length ? a.topics : [...new Set(pool.map((q) => q.topic))]).map((id) => findTopic(id)?.name ?? id);
 
   const start = () => {
     setResult(null);
-    setSeed(Date.now() & 0x7fffffff);
+    const now = Date.now() & 0x7fffffff;
+    setSeed(previous => previous === now ? now + 1 : now);
   };
 
   const onGraded = (r: QuizResult) => {
@@ -62,7 +65,12 @@ function AssessmentView({ a }: { a: Assessment }) {
         <section aria-labelledby="start-heading" data-testid="assessment-start">
           <h2 id="start-heading">Before you start</h2>
           <ul>
-            <li>{count} multiple-choice questions, drawn at random each attempt. No time limit.</li>
+            <li>
+              {count} multiple-choice questions. No time limit.{' '}
+              {count === pool.length
+                ? 'Each new attempt shuffles the same questions and answer choices.'
+                : 'A new attempt draws from a question bank. Some questions may repeat.'}
+            </li>
             <li>Topics: {topics.join(', ')}.</li>
             <li>Pass mark: {Math.round(PASS_RATIO * 100)}%. You see every explanation and your weak areas at the end.</li>
             <li>Your result is saved only in this browser.</li>
@@ -78,9 +86,16 @@ function AssessmentView({ a }: { a: Assessment }) {
         </section>
       ) : (
         <>
-          <Quiz key={seed} questions={questions} onGraded={onGraded} testId="assessment-quiz" submitLabel="Submit and score" />
+          <Quiz key={seed} questions={questions} onGraded={onGraded} onRetry={() => setResult(null)}
+            focusOnStart testId="assessment-quiz" submitLabel="Submit and score" />
           {result && <Results a={a} result={result} questions={questions} headingRef={resultRef} onRetake={start} />}
         </>
+      )}
+      {best && !attempts.includes(best) && (
+        <p data-testid="saved-best">
+          Best score from an earlier attempt: {best.score} of {best.total} ({Math.round(100 * best.score / best.total)}%).
+          Your best score stays on record even when an attempt leaves the recent history.
+        </p>
       )}
       {attempts.length > 0 && (
         <section aria-labelledby="history-heading">
@@ -176,7 +191,7 @@ function Results({
         </>
       )}
       <button type="button" className="btn btn--primary" onClick={onRetake} data-testid="assessment-retake">
-        New attempt with different questions
+        Start a shuffled attempt
       </button>{' '}
       <Link to="/assessments" className="btn">
         All assessments

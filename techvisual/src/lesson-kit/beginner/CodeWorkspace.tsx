@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { meetsCodeGoal } from './codeExercise';
 import { MAX_SOURCE, tracePython, type Trace } from './pythonTrace';
 import type { CodeGuide, Stage } from './types';
 
 export type Evidence = 'see' | 'interact' | 'understand' | 'practise' | 'break' | 'fix';
 
-export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; stage: Stage; onEvidence: (event: Evidence) => void }) {
+export function CodeWorkspace({ guide, stage, onEvidence, onChange }: { guide: CodeGuide; stage: Stage; onEvidence: (event: Evidence) => void; onChange: () => void }) {
   const [source, setSource] = useState(guide.starter);
   const [trace, setTrace] = useState<Trace>(() => tracePython(guide.starter));
   const [shown, setShown] = useState(0);
@@ -17,9 +18,15 @@ export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; 
   const frame = trace.frames[shown - 1];
   const complete = shown >= trace.frames.length;
   const error = complete && shown > 0 ? trace.error : undefined;
+  const exercise = stage === 'Practise' || stage === 'Fix';
+  const reachedGoal = exercise && meetsCodeGoal(guide, stage, trace);
+  const hint = guide.task === 'tickets'
+    ? 'Set the starting number of tickets, add one to that variable and print the updated variable.'
+    : 'Start at zero, add two to the total inside each trip and print the total once after the loop.';
   const lines = source.split('\n');
 
   function replace(next: string) {
+    onChange();
     setSource(next);
     setTrace(tracePython(next));
     setShown(0);
@@ -32,9 +39,9 @@ export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; 
     if (stage === 'See' && next >= 1) onEvidence('see');
     if (next < end) return;
     if (stage === 'Interact' && !trace.error) onEvidence('interact');
-    if (stage === 'Practise' && !trace.error && trace.output.at(-1) === guide.target && source !== guide.starter) onEvidence('practise');
+    if (stage === 'Practise' && reachedGoal) onEvidence('practise');
     if (stage === 'Break' && loadedFault && trace.error) onEvidence('break');
-    if (stage === 'Fix' && loadedFault && !trace.error && trace.output.join('\n') === tracePython(guide.starter).output.join('\n')) onEvidence('fix');
+    if (stage === 'Fix' && loadedFault && reachedGoal) onEvidence('fix');
   }
 
   return (
@@ -76,6 +83,7 @@ export function CodeWorkspace({ guide, stage, onEvidence }: { guide: CodeGuide; 
       </div>
       <p className="workshop-feedback" role="status" data-testid="trace-caption">
         {error ? `Line ${error.line}: ${error.message}` : frame?.caption ?? 'Ready to run the first line.'}
+        {exercise && shown > 0 && complete && !error && !reachedGoal && ` ${hint}`}
       </p>
       {(stage === 'Practise' || stage === 'Break' || stage === 'Fix') && (
         <label className="code-studio__editor">
