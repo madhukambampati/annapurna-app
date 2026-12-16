@@ -6,6 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Programming feedback · Regression checks · 2026-12-16
+
+- Paired each replacement line with its own explanation across Python, JavaScript, TypeScript, Java and Rust. The 50 incorrect repairs each have distinct feedback. Each of the 25 Practise prompts now gives an explicit slider target. This patch changes no storage keys, courses, routes or completion requirements.
+- All 66 programming unit tests passed, including checks for the seven reported choices. Compared all 25 modules with the previous build. The original choices, ordering, correct answers, success messages, hints, predictions and slider targets matched. The 746 working and faulty traces across all supported input values matched as well.
+- Lint, type checking, catalogue regeneration and the static build passed. Local Vitest passed 3,154 tests in 382 files across two runs (3,145 in the shared worker and nine dashboard data control tests in isolation). All 12 programming Playwright cases passed on desktop Chromium and a 375px emulated mobile viewport. Both incorrect choices, the successful repair and its message were checked for every module alongside course completion and reload.
+- Separate local examples confirmed the skipped Python parcel, the JavaScript shipping results for $49 through $56, the fixed first row for three different item quantities and the ten-person increment. The TypeScript compiler rejected the comparison on the union and accepted the number guard.
+- Next check the full branch CI suite before release. Production remains on the previously approved build.
+
 ## Production release · Programming foundations and Data Scientist · 2026-12-16
 
 - [TechVisual](https://techvisual.pages.dev/) is serving [deployment cb1ef90f](https://cb1ef90f.techvisual.pages.dev/) from commit `7f558c5e6f9c2c6016f3752e1c48eb1717a4800d` on `techvisual/fresher-roadmaps`. Cloudflare confirmed the owner-approved production release at 08:45 UTC. The entry script is `index-Dwidofyl.js`. The existing Pages project, production branch setting, analytics and pricing were unchanged.

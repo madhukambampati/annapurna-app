@@ -9,10 +9,10 @@ it('keeps every Java trace on executable source and every repair on its changed 
     const fixed = step.run(initial, false);
     const broken = step.run(initial, true);
     expect(new Set(step.prediction.choices).size).toBe(3);
-    expect(new Set(step.bug.fixes).size).toBe(3);
+    expect(new Set(step.bug.fixes.map(fix => fix.line)).size).toBe(3);
     expect(step.prediction.choices[step.prediction.correct]).toBe(fixed.frames.at(-1)?.output);
     const changed = fixed.lines.filter((line, i) => line !== broken.lines[i]);
-    expect(changed.map(line => line.trim())).toEqual([step.bug.fixes[step.bug.correct]]);
+    expect(changed.map(line => line.trim())).toEqual([step.bug.fixes[step.bug.correct].line]);
     expect(broken.frames.at(-1)?.output).not.toEqual(fixed.frames.at(-1)?.output);
     expect(step.practice.value).not.toBe(initial);
     for (let value = min; value <= max; value++) {

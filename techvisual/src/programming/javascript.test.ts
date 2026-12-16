@@ -9,7 +9,7 @@ describe('JavaScript shop examples', () => {
     const working = exercise.run(initial, false);
     const broken = exercise.run(initial, true);
     const changed = working.lines.filter((line, i) => line !== broken.lines[i]);
-    expect(changed.map(line => line.trim())).toEqual([exercise.bug.fixes[exercise.bug.correct]]);
+    expect(changed.map(line => line.trim())).toEqual([exercise.bug.fixes[exercise.bug.correct].line]);
     expect(working.frames.at(-1)?.output).not.toEqual(broken.frames.at(-1)?.output);
     const last = working.frames.at(-1)?.output?.split('\n').at(-1);
     expect(last).toBe(exercise.prediction.choices[exercise.prediction.correct]);

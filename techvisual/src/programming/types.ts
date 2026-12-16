@@ -15,6 +15,11 @@ export interface Trace {
   frames: TraceFrame[];
 }
 
+interface Repair {
+  line: string;
+  feedback: string;
+}
+
 export interface Exercise {
   title: string;
   concept: string;
@@ -26,7 +31,7 @@ export interface Exercise {
   // Ask for a specific input and a result the learner should observe.
   practice: { value: number; task: string; why: string };
   // Show the broken run and let the learner choose a replacement line.
-  bug: { task: string; hint: string; fixes: [string, string, string]; correct: number; why: string };
+  bug: { task: string; hint: string; fixes: [Repair, Repair, Repair]; correct: 0 | 1 | 2 };
   // When broken=false, use the correct repair. Its line must appear verbatim (trimmed) in lines.
   run: (value: number, broken: boolean) => Trace;
   takeaway: string;

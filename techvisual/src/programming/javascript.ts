@@ -44,14 +44,18 @@ const course: LanguageCourse = {
         why: 'Both values are numbers, so + calculates 2 plus 1. The original name items still refers to 2.',
       },
       practice: {
-        value: 7, task: 'Start with 7 items. Step through the addition and check that next becomes 8 while items stays 7.',
+        value: 7, task: 'Set the slider to 7 items. Step through the addition and check that next becomes 8 while items stays 7.',
         why: 'The calculation creates a new result. Only console.log sends it to the output area.',
       },
       bug: {
         task: 'The page joins a digit to the count. Make every click increase the count by exactly one.',
         hint: 'Quotation marks make "1" text. Which repair adds a number?',
-        fixes: ['const next = items - 1;', cartLine, 'const next = items * 2;'], correct: 1,
-        why: 'When one side of + is text here, JavaScript turns the other side into text and joins them. Removing the quotes restores addition.',
+        fixes: [
+          { line: 'const next = items - 1;', feedback: 'Subtracting 1 removes an item. A cart with 2 items would drop to 1.' },
+          { line: cartLine, feedback: 'When one side of + is text here, JavaScript turns the other side into text and joins them. Removing the quotes restores addition.' },
+          { line: 'const next = items * 2;', feedback: 'Multiplying by 2 doubles the count. A cart with 2 items would jump to 4 after one click.' },
+        ],
+        correct: 1,
       },
       run(items, broken): Trace {
         const next = broken ? items + '1' : items + 1;
@@ -79,14 +83,18 @@ const course: LanguageCourse = {
         why: 'The test includes equality. At $50 the condition is true, so the fee changes to zero.',
       },
       practice: {
-        value: 49, task: 'Set the subtotal to 49. Watch which line gets skipped and check that the printed fee stays 5.',
+        value: 49, task: 'Set the slider to 49 dollars. Watch which line gets skipped and check that the printed fee stays 5.',
         why: '49 is below the cutoff. The program goes directly from the condition to the print instruction.',
       },
       bug: {
         task: 'The shop charges shipping at exactly $50. Make every order from $50 upwards qualify.',
         hint: 'A strict > test leaves out the boundary. Check $49, $50 and $51.',
-        fixes: [shippingLine, 'if (subtotal < 50) {', 'if (subtotal >= 55) {'], correct: 0,
-        why: 'The test subtotal >= 50 includes the boundary and every larger amount. Lower amounts retain the original fee.',
+        fixes: [
+          { line: shippingLine, feedback: 'The test subtotal >= 50 includes the boundary and every larger amount. Lower amounts retain the original fee.' },
+          { line: 'if (subtotal < 50) {', feedback: 'The < sign gives free shipping only to orders below $50. A $49 order would qualify and a $50 order would still pay $5.' },
+          { line: 'if (subtotal >= 55) {', feedback: 'The >= 55 check starts free shipping at $55. It misses orders from $50 to $54, which should also ship for free.' },
+        ],
+        correct: 0,
       },
       run(subtotal, broken): Trace {
         const qualifies = broken ? subtotal > 50 : subtotal >= 50;
@@ -117,14 +125,18 @@ const course: LanguageCourse = {
         why: 'The balances are 2, 4 and 6. Once the counter reaches 3, the next test is false.',
       },
       practice: {
-        value: 4, task: 'Process 4 orders. Watch the balance rise through 2, 4, 6 and 8. Step once more to see the final condition check.',
+        value: 4, task: 'Set the slider to 4 orders. Watch the balance rise through 2, 4, 6 and 8. Step once more to see the final condition check.',
         why: 'After four passes, processed equals orders. The loop checks again and stops without printing a fifth balance.',
       },
       bug: {
         task: 'Each receipt shows a balance of 2. Carry the old balance into each update and add two points.',
         hint: 'Read the old value on the right of = before replacing it on the left.',
-        fixes: ['points = points + 1;', 'points = points * 2;', pointsLine], correct: 2,
-        why: 'Assigning 2 repeatedly discards earlier points. Adding 2 to the previous balance retains them.',
+        fixes: [
+          { line: 'points = points + 1;', feedback: 'Adding 1 awards only one point per order. Three orders would earn 3 points instead of 6.' },
+          { line: 'points = points * 2;', feedback: 'The balance starts at 0. Multiplying 0 by 2 leaves it at 0 on every pass.' },
+          { line: pointsLine, feedback: 'Assigning 2 repeatedly discards earlier points. Adding 2 to the previous balance retains them.' },
+        ],
+        correct: 2,
       },
       run(orders, broken): Trace {
         let processed = 0;
@@ -169,14 +181,18 @@ const course: LanguageCourse = {
         why: 'The parameter units receives 3. The function multiplies it by 4, then returns 12.',
       },
       practice: {
-        value: 5, task: 'Set the quantity to 5. Follow the value 20 back to subtotal. Notice when the local names units and amount leave the trace.',
+        value: 5, task: 'Set the slider to 5 refills. Follow the value 20 back to subtotal. Notice when the local names units and amount leave the trace.',
         why: 'The local names belong to this call. After it finishes, the caller keeps the returned number in subtotal.',
       },
       bug: {
         task: 'The pricing desk adds the quantity to the unit price. Restore the $4 charge for each refill.',
         hint: 'Each extra unit should add another $4 to the price.',
-        fixes: [amountLine, 'const amount = units - 4;', 'const amount = 4;'], correct: 0,
-        why: 'Multiplication by 4 charges for every unit. A fixed amount would only be right for one refill.',
+        fixes: [
+          { line: amountLine, feedback: 'Multiplication by 4 charges for every unit. A fixed amount would only be right for one refill.' },
+          { line: 'const amount = units - 4;', feedback: 'This subtracts 4 from the refill count. For 3 refills, the price would be negative (3 − 4 = −1).' },
+          { line: 'const amount = 4;', feedback: 'A fixed $4 charge ignores the quantity. Three refills would cost just $4 instead of $12.' },
+        ],
+        correct: 0,
       },
       run(quantity, broken): Trace {
         const units = quantity;
@@ -210,14 +226,18 @@ const course: LanguageCourse = {
         why: 'Three rows describe 2 + 4 + 3 individual items. Each pass adds the quantity from the current row.',
       },
       practice: {
-        value: 5, task: 'Set the cap count to 5. Look for running totals of 2, 7 and 10 as item moves through the list.',
+        value: 5, task: 'Set the slider to 5 caps. Look for running totals of 2, 7 and 10 as item moves through the list.',
         why: 'Changing the cap row affects the second addition. The last pass still adds three mugs.',
       },
       bug: {
         task: 'The packer counts the middle row three times. Read the quantity from the current product on every pass.',
         hint: 'order[1] always means the second row. The name item changes on each pass.',
-        fixes: ['total = total + order[0].qty;', sumLine, 'total = total + order[2].qty;'], correct: 1,
-        why: 'The loop assigns the next object to item. Its qty property gives the amount to add for that product.',
+        fixes: [
+          { line: 'total = total + order[0].qty;', feedback: 'order[0] always reads the first row instead of the current item. The loop adds 2 bags three times and counts 6 items.' },
+          { line: sumLine, feedback: 'The loop assigns the next object to item. Its qty property gives the amount to add for that product.' },
+          { line: 'total = total + order[2].qty;', feedback: 'order[2] always reads the third row. Counting 3 mugs three times gives 9 even if the number of caps changes.' },
+        ],
+        correct: 1,
       },
       run(caps, broken): Trace {
         const rows = [{ name: 'Bag', qty: 2 }, { name: 'Cap', qty: caps }, { name: 'Mug', qty: 3 }];

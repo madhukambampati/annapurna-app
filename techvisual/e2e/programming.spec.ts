@@ -61,6 +61,7 @@ for (const course of [python, javascript, typescript, java, rust]) {
         await expect(activity).toContainText('Try setting the input');
         await expectNoA11yViolations(page);
       }
+      await expect(activity).toContainText(step.practice.task);
       const slider = activity.getByRole('slider');
       await slider.evaluate((input, value) => {
         const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
@@ -70,14 +71,23 @@ for (const course of [python, javascript, typescript, java, rust]) {
       await button('Run to end').click();
       await button('Continue to Fix →').click();
       await button('Run to end').click();
-      await choose('Choose a replacement line', (step.bug.correct + 1) % 3);
-      await expect(activity).toContainText('Try a different line');
-      await expectNoHorizontalOverflow(page);
+      const feedback = activity.getByRole('status');
+      const repairs = activity.getByRole('group', { name: 'Choose a replacement line' });
+      for (const [i, fix] of step.bug.fixes.entries()) {
+        if (i === step.bug.correct) continue;
+        await repairs.getByRole('button', { name: fix.line, exact: true }).click();
+        await expect(feedback).toHaveText('Try a different line. ' + fix.feedback);
+        await expectNoHorizontalOverflow(page);
+      }
+      if (!index) {
+        await activity.getByText('Show a hint').click();
+        await expect(activity.getByText(step.bug.hint, { exact: true })).toBeVisible();
+      }
       await choose('Choose a replacement line', step.bug.correct);
       await expect(activity).toContainText('Repair applied');
       await expect(button('Next line')).toBeFocused();
       await button('Run to end').click();
-      await expect(activity).toContainText('Module complete.');
+      await expect(feedback).toHaveText('Module complete. ' + step.bug.fixes[step.bug.correct].feedback);
       if (index < course.steps.length - 1) await button('Next module →').click();
     }
     await activity.getByRole('link', { name: 'View saved progress' }).click();

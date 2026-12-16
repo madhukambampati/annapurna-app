@@ -24,14 +24,18 @@ const stock = example({
     why: 'Python subtracts 3 from 8. The name stock now refers to 5 when print reads it.',
   },
   practice: {
-    value: 3, task: 'Start with 3 units. Step past the pickup and check that the remaining stock prints as 0.',
+    value: 3, task: 'Set the slider to 3 units. Step past the pickup and check that the remaining stock prints as 0.',
     why: 'The courier took every unit. Zero is a valid count and Python can print it.',
   },
   bug: {
     task: 'The count goes up when a courier collects stock. Repair the calculation so every pickup reduces the balance by 3.',
     hint: 'Start with all available units. Take away the quantity collected.',
-    fixes: ['stock = picked', 'stock = picked - stock', 'stock = stock - picked'], correct: 2,
-    why: 'Subtract the collected quantity from the previous stock. Reversing the order would produce a negative count when some units remain.',
+    fixes: [
+      { line: 'stock = picked', feedback: 'This replaces the stock count with the pickup quantity. It gives 3 for every starting count, even when all 3 units leave.' },
+      { line: 'stock = picked - stock', feedback: 'This subtracts the stock from the pickup. With 8 units in stock, 3 minus 8 gives −5, but 5 units remain.' },
+      { line: 'stock = stock - picked', feedback: 'Subtract the collected quantity from the previous stock. Reversing the order would produce a negative count when some units remain.' },
+    ],
+    correct: 2,
   },
   run(start, broken): Trace {
     const picked = 3;
@@ -67,14 +71,18 @@ const delivery = example({
     why: 'The equal part of >= includes the exact cutoff. Python assigns zero to fee and skips the other branch.',
   },
   practice: {
-    value: 499, task: 'Set the order to ₹499. Watch which line sets fee and check that the output is 40.',
+    value: 499, task: 'Set the slider to ₹499. Watch which line sets fee and check that the output is 40.',
     why: 'One rupee below the cutoff, the condition is false. Only the line inside else sets the fee.',
   },
   bug: {
     task: 'A customer spending exactly ₹500 was charged. Repair the rule so orders of ₹500 and above qualify for free delivery.',
     hint: 'Check three amounts around the cutoff. ₹499 pays the fee, while ₹500 and ₹501 both qualify.',
-    fixes: ['if amount >= 500:', 'if amount == 500:', 'if amount <= 500:'], correct: 0,
-    why: '>= includes the cutoff and larger amounts. == means exactly equal, and <= means at most.',
+    fixes: [
+      { line: 'if amount >= 500:', feedback: '>= includes the cutoff and larger amounts. == means exactly equal, and <= means at most.' },
+      { line: 'if amount == 500:', feedback: '== accepts only ₹500. A customer spending ₹501 would still pay ₹40 for delivery.' },
+      { line: 'if amount <= 500:', feedback: '<= gives free delivery to orders of ₹500 or less. That includes ₹499 and leaves out ₹501.' },
+    ],
+    correct: 0,
   },
   run(amount, broken): Trace {
     const free = broken ? amount > 500 : amount >= 500;
@@ -112,14 +120,18 @@ const packing = example({
     why: 'The three passes share the same labels variable. Each pass adds two to the previous total before printing it.',
   },
   practice: {
-    value: 4, task: 'Pack 4 parcels. Check that the fourth line of output shows 8 and the earlier three lines are still visible.',
+    value: 4, task: 'Set the slider to 4 parcels. Check that the fourth line of output shows 8 and the earlier three lines are still visible.',
     why: 'Each pass adds two labels to the running total. Four parcels need eight labels.',
   },
   bug: {
     task: 'The final parcel gets skipped. Choose a range that visits parcel numbers 1 through parcels, including both ends.',
     hint: 'range(1, 3) supplies only 1 and 2. Think about where to stop to reach 3.',
-    fixes: ['for parcel in range(0, parcels + 1):', 'for parcel in range(1, parcels + 1):', 'for parcel in range(2, parcels + 1):'], correct: 1,
-    why: 'Adding one to the stop lets the final parcel number appear. Starting at 0 adds a parcel and starting at 2 misses the first.',
+    fixes: [
+      { line: 'for parcel in range(0, parcels + 1):', feedback: 'Starting at 0 adds an extra parcel numbered 0. For 3 parcels, the loop would use 8 labels instead of 6.' },
+      { line: 'for parcel in range(1, parcels + 1):', feedback: 'Adding one to the stop lets the final parcel number appear. Starting at 0 adds a parcel and starting at 2 misses the first.' },
+      { line: 'for parcel in range(2, parcels + 1):', feedback: 'Starting at 2 skips parcel 1. With 3 parcels, the loop visits only 2 and 3 and uses just 4 labels.' },
+    ],
+    correct: 1,
   },
   run(parcels, broken): Trace {
     const stop = broken ? parcels : parcels + 1;
@@ -164,14 +176,18 @@ const rental = example({
     why: 'The function multiplies 3 by 400. It returns 1200 to the caller, which saves the result as invoice and prints it.',
   },
   practice: {
-    value: 5, task: 'Book the room for 5 hours. Follow the charge back to invoice and check that 2000 appears once.',
+    value: 5, task: 'Set the slider to 5 hours. Follow the charge back to invoice and check that 2000 appears once.',
     why: 'The function returns the calculated value to the booking code. Only the final line displays it.',
   },
   bug: {
     task: 'The price appears on screen, but invoice receives None, Python’s marker for no value. Repair the function so the caller gets the charge.',
     hint: 'A function that reaches its end without return gives the caller None. Which value needs to leave the function?',
-    fixes: ['return hours', 'return 400', 'return charge'], correct: 2,
-    why: 'The caller needs the calculated price. Returning the input hours or just the hourly rate leaves the multiplication unused.',
+    fixes: [
+      { line: 'return hours', feedback: 'This returns the number of hours. For 3 hours, the invoice would show 3 instead of the ₹1200 charge.' },
+      { line: 'return 400', feedback: 'This always returns the hourly rate of ₹400, even when the booking lasts several hours.' },
+      { line: 'return charge', feedback: 'The caller needs the calculated price. Returning the input hours or just the hourly rate leaves the multiplication unused.' },
+    ],
+    correct: 2,
   },
   run(booked, broken): Trace {
     const charge = booked * 400;
@@ -213,14 +229,18 @@ const analysis = example({
     why: 'Web receives two calls. The middle call adds five minutes only to Ops.',
   },
   practice: {
-    value: 8, task: 'Set each call to 8 minutes. Follow the two dictionary entries. Look for Web at 16 and Ops at 8, then check which number prints.',
+    value: 8, task: 'Set the slider to 8 minutes per call. Follow the two dictionary entries. Look for Web at 16 and Ops at 8, then check which number prints.',
     why: 'Two visits to the Web key add 8 twice. The last line asks for Web alone, so the output is 16.',
   },
   bug: {
     task: 'A KeyError means the requested label is missing. The broken lookup asks for the literal word “team”. Repair the line to update the current team’s running total.',
     hint: 'Quotes mean exact text. Without quotes, team refers to the name selected by the loop.',
-    fixes: ['totals[team] = totals[team] + minutes', 'totals[team] = minutes', 'totals["Web"] = totals["Web"] + minutes'], correct: 0,
-    why: 'On each pass, read the current team’s total and update that same entry. Replacing a total loses earlier calls. Always updating Web also counts the Ops call.',
+    fixes: [
+      { line: 'totals[team] = totals[team] + minutes', feedback: 'On each pass, read the current team’s total and update that same entry. Replacing a total loses earlier calls. Always updating Web also counts the Ops call.' },
+      { line: 'totals[team] = minutes', feedback: 'This replaces the previous total. Two 5-minute Web calls would leave Web at 5 minutes instead of 10.' },
+      { line: 'totals["Web"] = totals["Web"] + minutes', feedback: 'This always adds minutes to Web, even during the Ops call. Ops stays at zero.' },
+    ],
+    correct: 0,
   },
   run(minutes, broken): Trace {
     const teams = ['Web', 'Ops', 'Web'] as const;

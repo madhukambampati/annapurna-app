@@ -59,7 +59,9 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
   const [speed, setSpeed] = useState(1);
   const predicting = stage === 0;
   const debugging = stage === 3;
+  const choices = predicting ? prediction.choices : bug.fixes.map(fix => fix.line);
   const answer = predicting ? prediction.correct : bug.correct;
+  const selectedRepair = debugging && choice !== undefined ? bug.fixes[choice] : undefined;
   const repaired = debugging && choice === answer;
   const trace = step.run(value, debugging && !repaired);
   const last = trace.frames.length - 1;
@@ -101,7 +103,7 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
     practice.task,
     repaired ? 'Your replacement is in the code. Run it to the end to verify the result.' : bug.task + ' Run the faulty version first, then choose a repair.',
   ][stage];
-  const feedback = [prediction.why, 'The trace shows the order in which the instructions ran. A line can run more than once or be skipped.', practice.why, bug.why][stage];
+  const feedback = [prediction.why, 'The trace shows the order in which the instructions ran. A line can run more than once or be skipped.', practice.why, selectedRepair?.feedback][stage];
 
   return <div className="coding-activity" data-testid="code-activity" data-stage={stage}>
     <h3 id="stage-heading" tabIndex={-1}>{prompt}</h3>
@@ -129,7 +131,7 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
     {debugging && !repaired && <details><summary>Show a hint</summary><p>{bug.hint}</p></details>}
     {(predicting || (debugging && atEnd && !repaired)) &&
       <div className="coding-choices" role="group" aria-label={predicting ? 'Choose your prediction' : 'Choose a replacement line'}>
-        {(predicting ? prediction.choices : bug.fixes).map((item, i) =>
+        {choices.map((item, i) =>
           <button key={item} type="button" aria-pressed={i === choice} disabled={passed} onClick={() => {
             setChoice(i);
             if (i === answer) {
@@ -140,7 +142,7 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
       </div>}
     <div role="status">
       {choice !== undefined && choice !== answer && <p className="coding-feedback try-again">
-        {predicting ? 'Try again. Follow the starting value and check what the final instruction asks the program to show.' : 'Try a different line. ' + bug.hint}
+        {predicting ? 'Try again. Follow the starting value and check what the final instruction asks the program to show.' : <>Try a different line. {selectedRepair?.feedback}</>}
       </p>}
       {stage === 2 && atEnd && !passed && <p className="coding-feedback try-again">Try setting the input to {practice.value} and run it again.</p>}
       {repaired && !passed && <p className="coding-feedback">Repair applied. Run the changed code to verify it.</p>}

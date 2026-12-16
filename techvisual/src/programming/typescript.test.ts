@@ -14,9 +14,9 @@ describe('TypeScript examples', () => {
     for (let value = input.min; value <= input.max; value++) {
       const good = run(value, false);
       const bad = run(value, true);
-      expect(good.lines.map(s => s.trim())).toContain(bug.fixes[bug.correct]);
+      expect(good.lines.map(s => s.trim())).toContain(bug.fixes[bug.correct].line);
       const changed = good.lines.filter((line, i) => line !== bad.lines[i]);
-      expect(changed.map(s => s.trim())).toEqual([bug.fixes[bug.correct]]);
+      expect(changed.map(s => s.trim())).toEqual([bug.fixes[bug.correct].line]);
       for (const trace of [good, bad]) {
         for (const frame of trace.frames) {
           expect(trace.lines[frame.line - 1]?.trim()).toBeTruthy();

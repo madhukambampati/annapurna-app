@@ -22,11 +22,39 @@ it('publishes a standalone course and stable resume checkpoints for every langua
       expect(step.practice.value).not.toBe(step.input.initial);
       const trace = step.run(step.input.initial, false);
       expect(trace.frames.length).toBeGreaterThan(1);
-      expect(trace.lines.map(s => s.trim())).toContain(step.bug.fixes[step.bug.correct]);
+      expect(trace.lines.map(s => s.trim())).toContain(step.bug.fixes[step.bug.correct].line);
       expect(trace.frames.at(-1)?.output).toBeTruthy();
-      expect(new Set(step.bug.fixes).size).toBe(3);
+      expect(new Set(step.bug.fixes.map(fix => fix.line)).size).toBe(3);
       expect(new Set(step.prediction.choices).size).toBe(3);
     }
+  }
+});
+
+it('names the slider target and gives every replacement its own explanation, separate from the hint', () => {
+  for (const { steps } of courses) {
+    for (const { practice, bug, title } of steps) {
+      expect(practice.task, title).toMatch(new RegExp('^Set the slider to [₹$]?' + practice.value + '\\b'));
+      const messages = bug.fixes.map(fix => fix.feedback.trim());
+      expect(messages, title).not.toContain('');
+      expect(new Set([bug.hint.trim(), ...messages]).size, title).toBe(4);
+    }
+  }
+});
+
+it('explains the actual boundary, row, increment or type check in each reported wrong repair', () => {
+  const cases = [
+    [python.steps[2], 'for parcel in range(2, parcels + 1):', /skips parcel 1/],
+    [javascript.steps[1], 'if (subtotal >= 55) {', /\$50.*\$54/],
+    [javascript.steps[4], 'total = total + order[0].qty;', /first row.*current item/],
+    [rust.steps[1], 'let action = if waiting == 5 {', /above 5/],
+    [rust.steps[2], 'for batch in 0..=batches {', /extra.*batch 0/],
+    [typescript.steps[0], 'waiting = waiting + 10;', /10 instead of 1/],
+    [typescript.steps[4], 'if (days > 0) {', /number \| string.*typeof days === "number"/],
+  ] as const;
+  for (const [{ bug }, line, explanation] of cases) {
+    const repair = bug.fixes.find(fix => fix.line === line);
+    expect(repair, line).not.toBe(bug.fixes[bug.correct]);
+    expect(repair?.feedback, line).toMatch(explanation);
   }
 });
 

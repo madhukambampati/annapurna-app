@@ -2,6 +2,11 @@
 
 Built from the git history of `techvisual/` (newest first).
 
+## Unreleased — Programming exercise feedback
+
+- All 25 Fix exercises now explain each incorrect replacement line. The optional hint still explains the original bug.
+- Practise now names the target slider setting before asking learners to check the output.
+
 ## 2026-12-16 — Programming foundations
 
 - Added a separate language directory and five courses with 25 interactive modules. Explore the current instruction and memory, vary inputs and validate repairs. Courses use local checkpoints and support My Learning, backup and restore.

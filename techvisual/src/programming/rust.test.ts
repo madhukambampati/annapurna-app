@@ -9,7 +9,7 @@ describe('Rust support desk traces', () => {
     const fixed = run(input.initial, false);
     const broken = run(input.initial, true);
     const changed = fixed.lines.filter((line, index) => line !== broken.lines[index]);
-    expect(changed.map(line => line.trim())).toEqual([bug.fixes[bug.correct]]);
+    expect(changed.map(line => line.trim())).toEqual([bug.fixes[bug.correct].line]);
     expect(practice.value).not.toBe(input.initial);
     expect(run(practice.value, false).frames.at(-1)!.output).not.toBe(fixed.frames.at(-1)!.output);
     expect(broken.frames.at(-1)!.output).not.toBe(fixed.frames.at(-1)!.output);

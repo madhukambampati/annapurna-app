@@ -43,15 +43,18 @@ const course: LanguageCourse = {
       },
       practice: {
         value: 9,
-        task: 'Start with 9 people. Step through the update and check that the counter prints 10.',
+        task: 'Set the slider to 9 people. Step through the update and check that the counter prints 10.',
         why: 'The value changed from a single digit to two digits. Its type is still number.',
       },
       bug: {
         task: 'Someone put quotes around 1. Which line increases the counter by exactly one and keeps it numeric?',
         hint: 'Adding text to a number joins their text forms. The result is a string.',
-        fixes: ['waiting = waiting + "1";', 'waiting = waiting + 10;', 'waiting = waiting + 1;'],
+        fixes: [
+          { line: 'waiting = waiting + "1";', feedback: 'The quotes turn 1 into text. With 4 people, the result would be "41", which TypeScript rejects because waiting expects a number.' },
+          { line: 'waiting = waiting + 10;', feedback: 'This increases the count by 10 instead of 1. With 4 people waiting, the counter would jump to 14.' },
+          { line: 'waiting = waiting + 1;', feedback: 'The unquoted 1 is a number. The update adds exactly one and the result matches the inferred type.' },
+        ],
         correct: 2,
-        why: 'The unquoted 1 is a number. The update adds exactly one and the result matches the inferred type.',
       },
       run(value, broken): Trace {
         const lines = [
@@ -82,15 +85,18 @@ const course: LanguageCourse = {
       },
       practice: {
         value: 50,
-        task: 'Refund the full 50. Follow the value back to the caller and verify that the balance is 0.',
+        task: 'Set the slider to 50 for a full refund. Follow the value back to the caller and verify that the balance is 0.',
         why: 'A full refund is a useful test case. The result has to be zero when both inputs are equal.',
       },
       bug: {
         task: 'The code passes its type check but adds the refund. Which line returns the amount kept for every allowed refund?',
         hint: 'Start with the payment and take away the amount returned to the customer.',
-        fixes: ['return paid + refund;', 'return paid - refund;', 'return refund - paid;'],
+        fixes: [
+          { line: 'return paid + refund;', feedback: 'Adding the refund makes the shop appear to keep more money. A refund of 10 on a payment of 50 would give 60.' },
+          { line: 'return paid - refund;', feedback: 'All three lines return a number. Only paid minus refund follows the rule for both partial and full refunds.' },
+          { line: 'return refund - paid;', feedback: 'This subtracts the payment from the refund. A full refund still gives 0, but a refund of 10 on a payment of 50 gives −40.' },
+        ],
         correct: 1,
-        why: 'All three lines return a number. Only paid minus refund follows the rule for both partial and full refunds.',
       },
       run(value, broken): Trace {
         const lines = [
@@ -123,15 +129,18 @@ const course: LanguageCourse = {
       },
       practice: {
         value: 5,
-        task: 'Set the number waiting to 5. Check the two properties and explain why the output is false.',
+        task: 'Set the slider to 5 people. Check the two properties and explain why the output is false.',
         why: 'The room is exactly full. A strict greater-than comparison excludes equality.',
       },
       bug: {
         task: 'An edit introduced a property called max. Which line uses the declared properties and warns only when the limit is exceeded?',
         hint: 'Read the two names in the type alias and decide what should happen at exactly 5.',
-        fixes: ['const busy = room.waiting > room.limit;', 'const busy = room.waiting >= room.limit;', 'const busy = room.waiting > room.max;'],
+        fixes: [
+          { line: 'const busy = room.waiting > room.limit;', feedback: 'Room declares waiting and limit. The strict greater-than sign keeps the warning off at equality.' },
+          { line: 'const busy = room.waiting >= room.limit;', feedback: 'The >= sign includes equality. It would warn at 5 people, when the room is exactly full.' },
+          { line: 'const busy = room.waiting > room.max;', feedback: 'Room defines waiting and limit. Reading room.max fails the type check because there is no property named max.' },
+        ],
         correct: 0,
-        why: 'Room declares waiting and limit. The strict greater-than sign keeps the warning off at equality.',
       },
       run(value, broken): Trace {
         const lines = [
@@ -165,15 +174,18 @@ const course: LanguageCourse = {
       },
       practice: {
         value: 0,
-        task: 'Set the second delivery to 0. Check that the console prints 2, then 2 again, then 3.',
+        task: 'Set the slider to 0 boxes in the second delivery. Check that the console prints 2, then 2 again, then 3.',
         why: 'Zero is a real number in the array. The loop visits it, adds zero and prints the unchanged total.',
       },
       bug: {
         task: 'The display forgets earlier deliveries. Which line keeps every box in the running total?',
         hint: 'The next total needs both the previous total and the current delivery.',
-        fixes: ['total = boxes;', 'total = total + 1;', 'total = total + boxes;'],
+        fixes: [
+          { line: 'total = boxes;', feedback: 'This replaces the total with the latest delivery. The last delivery has 1 box, so the final total would always be 1.' },
+          { line: 'total = total + 1;', feedback: 'Adding 1 counts deliveries. The first delivery contains 2 boxes, but this line would print 1.' },
+          { line: 'total = total + boxes;', feedback: 'Each visit adds that delivery to the previous total. Adding one would count deliveries instead of boxes.' },
+        ],
         correct: 2,
-        why: 'Each visit adds that delivery to the previous total. Adding one would count deliveries instead of boxes.',
       },
       run(value, broken): Trace {
         const list = [2, value, 1];
@@ -221,15 +233,18 @@ const course: LanguageCourse = {
       },
       practice: {
         value: 0,
-        task: 'Enter 0 for an unknown travel time. Find where the value changes to text and check that the output is PENDING.',
+        task: 'Set the slider to 0 for an unknown travel time. Find where the value changes to text and check that the output is PENDING.',
         why: 'This shop uses zero as a special code. The program replaces it with text, then uses the text branch to print capital letters.',
       },
       bug: {
         task: 'The check sends numbers to a text operation. Which line sends numbers to addition and leaves text for the other branch?',
         hint: 'The method toUpperCase turns text into capital letters. It belongs on the side where days is a string.',
-        fixes: ['if (typeof days === "string") {', 'if (typeof days === "number") {', 'if (days > 0) {'],
+        fixes: [
+          { line: 'if (typeof days === "string") {', feedback: 'The string check sends "pending" to addition, which would produce "pending1". It also sends numbers to toUpperCase, so the type check fails.' },
+          { line: 'if (typeof days === "number") {', feedback: 'A number check makes addition safe in the first branch. The only remaining type in the else branch is string.' },
+          { line: 'if (days > 0) {', feedback: 'TypeScript still sees days as number | string and rejects the comparison days > 0. Use typeof days === "number" to narrow the type before adding a day.' },
+        ],
         correct: 1,
-        why: 'A number check makes addition safe in the first branch. The only remaining type in the else branch is string.',
       },
       run(value, broken): Trace {
         const lines = [

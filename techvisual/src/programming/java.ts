@@ -35,15 +35,18 @@ const tickets = exercise({
   },
   practice: {
     value: 6,
-    task: 'Start with 6 tickets. Find the line where the count changes to 7, then check when 7 appears in the output.',
+    task: 'Set the slider to 6 open tickets. Find the line where the count changes to 7, then check when 7 appears in the output.',
     why: 'The assignment updates the count. The next instruction prints that updated value.',
   },
   bug: {
     task: 'The counter forgets the existing tickets. Keep them and count one new request.',
     hint: 'Look for the old value of open on the right of the equals sign.',
-    fixes: ['open = open - 1;', 'open = open + 1;', 'open = open + 2;'],
+    fixes: [
+      { line: 'open = open - 1;', feedback: 'Subtracting 1 makes the count drop from 2 to 1 even though a new ticket arrived.' },
+      { line: 'open = open + 1;', feedback: 'Assigning 1 alone replaces the whole count. Adding 1 to open includes the earlier tickets.' },
+      { line: 'open = open + 2;', feedback: 'Adding 2 counts the new ticket twice. With 2 open, the count would jump to 4 instead of 3.' },
+    ],
     correct: 1,
-    why: 'Assigning 1 alone replaces the whole count. Adding 1 to open includes the earlier tickets.',
   },
   run(value, broken) {
     const open = broken ? 1 : value + 1;
@@ -79,15 +82,18 @@ const review = exercise({
   },
   practice: {
     value: 3,
-    task: 'Set the count to 3. Follow the false result into else and check that only Hold appears.',
+    task: 'Set the slider to 3 passing checks. Follow the false result into else and check that only Hold appears.',
     why: 'Three is below four, so the program skips the Review instruction.',
   },
   bug: {
     task: 'The build gets held at exactly four passes. Restore the rule that four or more qualify.',
     hint: 'Test the counts just below, at and above the minimum. The > sign excludes equality, == tests for equality alone and <= means at most.',
-    fixes: ['if (passed == required) {', 'if (passed <= required) {', 'if (passed >= required) {'],
+    fixes: [
+      { line: 'if (passed == required) {', feedback: '== accepts exactly 4 passes. A build that passes all 5 checks would still print Hold.' },
+      { line: 'if (passed <= required) {', feedback: '<= accepts 4 or fewer passes. It sends a build with only 3 passes to review and holds one with 5.' },
+      { line: 'if (passed >= required) {', feedback: 'Equality alone rejects five passes. The >= comparison includes four and every larger count.' },
+    ],
     correct: 2,
-    why: 'Equality alone rejects five passes. The >= comparison includes four and every larger count.',
   },
   run(passed, broken) {
     const required = 4;
@@ -130,15 +136,18 @@ const cases = exercise({
   },
   practice: {
     value: 5,
-    task: 'Set the checklist size to 5. Check that the final printed line is Case 5 while the counter ends at 6.',
+    task: 'Set the slider to 5 test cases. Check that the final printed line is Case 5 while the counter ends at 6.',
     why: 'After printing Case 5, Java adds one and checks the condition again. The number 6 fails that check.',
   },
   bug: {
     task: 'The log skips even-numbered cases. Make the counter visit every number exactly once.',
     hint: 'Compare the counter immediately before and after the update. A jump of two skips a case. The * sign means multiplication.',
-    fixes: ['number = number + 1;', 'number = number * 2;', 'number = total + 1;'],
+    fixes: [
+      { line: 'number = number + 1;', feedback: 'Adding one moves to the next case. Doubling skips numbers and jumping past total ends the loop early.' },
+      { line: 'number = number * 2;', feedback: 'Multiplying by 2 moves the counter from 1 to 2 to 4, skipping Case 3.' },
+      { line: 'number = total + 1;', feedback: 'total + 1 jumps past the last case on the first update. The loop ends after printing only Case 1.' },
+    ],
     correct: 0,
-    why: 'Adding one moves to the next case. Doubling skips numbers and jumping past total ends the loop early.',
   },
   run(total, broken) {
     const step = broken ? 2 : 1;
@@ -199,15 +208,18 @@ const batches = exercise({
   },
   practice: {
     value: 6,
-    task: 'Set the count to 6. Watch the method receive 6 and send back 2. Check that no empty batch is added.',
+    task: 'Set the slider to 6 test cases. Watch the method receive 6 and send back 2. Check that no empty batch is added.',
     why: 'An exact division already gives a whole number, so rounding up leaves it unchanged.',
   },
   bug: {
     task: 'Seven tests are scheduled into just two batches. Fix the calculation for both full and partial batches.',
     hint: 'For positive whole numbers, Java’s / operator drops the fractional part. A remainder needs one more batch.',
-    fixes: ['return count / 3 + 1;', 'return Math.ceilDiv(count, 3);', 'return count * 3;'],
+    fixes: [
+      { line: 'return count / 3 + 1;', feedback: 'Adding 1 every time creates an empty batch when the cases divide evenly. Six cases would get 3 batches but need only 2.' },
+      { line: 'return Math.ceilDiv(count, 3);', feedback: 'Math.ceilDiv includes a partial batch when needed. Always adding one would schedule an extra batch for six tests.' },
+      { line: 'return count * 3;', feedback: 'Multiplying by 3 counts three batches per case. Seven cases would get 21 batches but need only 3.' },
+    ],
     correct: 1,
-    why: 'Math.ceilDiv includes a partial batch when needed. Always adding one would schedule an extra batch for six tests.',
   },
   run(tests, broken) {
     const batches = broken ? Math.floor(tests / 3) : Math.ceil(tests / 3);
@@ -249,15 +261,18 @@ const runs = exercise({
   },
   practice: {
     value: 0,
-    task: 'Start checkout at 0. Watch the search failure be recorded and check for Checkout 0 followed by Search 1.',
+    task: 'Set the slider to 0 checkout failures. Watch the search failure be recorded and check for Checkout 0 followed by Search 1.',
     why: 'Both counts start at zero. Separate objects let one count change independently.',
   },
   bug: {
     task: 'A search failure was added to the checkout report. Choose the call that records it on the right object.',
     hint: 'Read the name immediately before the dot in the method call.',
-    fixes: ['search.failed = checkout.failed;', 'checkout.failed = 1;', 'search.recordFailure();'],
+    fixes: [
+      { line: 'search.failed = checkout.failed;', feedback: 'This copies the checkout count into search. With 3 checkout failures, search would report 3 failures for one failed check.' },
+      { line: 'checkout.failed = 1;', feedback: 'This sets the checkout count to 1 and leaves search at 0. The search failure still goes unrecorded.' },
+      { line: 'search.recordFailure();', feedback: 'The object before the dot receives the call. The method adds one to its own failed field.' },
+    ],
     correct: 2,
-    why: 'The object before the dot receives the call. The method adds one to its own failed field.',
   },
   run(value, broken) {
     const target = broken ? 'checkout' : 'search';

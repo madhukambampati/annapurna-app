@@ -11,9 +11,9 @@ describe('Python workplace examples', () => {
       const damaged = step.run(input.initial, true);
       expect(prediction.choices[prediction.correct]).toBe(original.frames.at(-1)?.output);
       expect(new Set(prediction.choices).size).toBe(3);
-      expect(new Set(bug.fixes).size).toBe(3);
+      expect(new Set(bug.fixes.map(fix => fix.line)).size).toBe(3);
       const changes = original.lines.filter((line, i) => line !== damaged.lines[i]);
-      expect(changes.map(line => line.trim())).toEqual([bug.fixes[bug.correct]]);
+      expect(changes.map(line => line.trim())).toEqual([bug.fixes[bug.correct].line]);
       expect(damaged.frames.at(-1)?.output).not.toEqual(original.frames.at(-1)?.output);
       expect(practice.value).not.toBe(input.initial);
       expect(practice.value).toBeGreaterThanOrEqual(input.min);
