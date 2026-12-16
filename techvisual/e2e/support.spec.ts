@@ -32,6 +32,7 @@ test('optional support is available in both home languages and does not contact 
 });
 
 test('sponsorship enquiry is copied only on request', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (text: string) => { document.documentElement.dataset.copied = text; } },
@@ -47,6 +48,7 @@ test('sponsorship enquiry is copied only on request', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-copied', (await message.innerText()).trim());
   await expect(page.locator('.support-enquiry [role=status]')).toHaveText('Copied to clipboard.');
   await page.getByTestId('theme-toggle').click();
+  await expect(message).toHaveCSS('transition-duration', '0s');
   await expectNoHorizontalOverflow(page);
   await expectNoA11yViolations(page);
   await expect(page).toHaveURL(/\/sponsors$/);

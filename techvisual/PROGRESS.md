@@ -6,6 +6,12 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Voluntary support and sponsor contact
+
+- Added the same public Buy Me a Coffee and X destinations as AppDoctor. The English and Telugu homepages link to optional support. The Sponsors page includes a sample enquiry, copy feedback and a selectable fallback. No sponsor was activated.
+- The first build passed 2,950 unit tests, 20 desktop and mobile Chromium checks, three Firefox checks and the 423-file offline download and progress recovery test.
+- A WebKit check caught a brief loss of contrast when switching from dark to light with reduced motion. Setting the transition duration to zero kept the text and background in sync in the frame check. Recheck the final build and verify the deployment before reporting the links as live.
+
 ## Production release of `3fe3083`
 
 - Cloudflare Pages confirmed production deployment [`e95e5ade`](https://e95e5ade.techvisual.pages.dev/) from `3fe30830525506f9c55e2bf0d63671f731aca584` on `techvisual/fresher-roadmaps`. This was a direct upload of a clean export. The GitHub production branch, Pages project settings and analytics were unchanged.
