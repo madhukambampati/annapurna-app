@@ -4,6 +4,8 @@ Built from the git history of `techvisual/` (newest first).
 
 ## 2026-12-16 — Search privacy, accessibility and loading
 
+- Released [139dc4a](https://github.com/madhukambampati/annapurna-app/commit/139dc4a622ed912ba54218a07255dd9e239c896f) to [TechVisual](https://techvisual.pages.dev/) at 19:26 UTC. Verified all 388 public URLs and the production security headers.
+
 - Search remembers the words in the current tab. The search link shares filters. Header and catalogue search controls have distinct accessible names.
 - Roadmap suggestions follow the learner’s current step. Optional skill practice is labelled after the checklist.
 - Diagram labels wrap around captions and status details. Sliders expose their units and display the two limits.

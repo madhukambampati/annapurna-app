@@ -6,7 +6,15 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Minor fixes · 2026-12-16 · working branch
+## Production release · Search, learning guidance and performance · 2026-12-16
+
+- Cloudflare confirmed [production](https://techvisual.pages.dev/) at 19:26 UTC for [139dc4a](https://github.com/madhukambampati/annapurna-app/commit/139dc4a622ed912ba54218a07255dd9e239c896f). [Deployment record](https://b8ea6684.techvisual.pages.dev/). The previous release was 03188b7. Project settings, production branch and analytics stayed unchanged.
+- Built a clean Git export after checking all seven CI jobs. All 994 files matched the previously tested production-mode build. All 16,715 static checks and 183 targeted tests passed. Production-mode Chromium passed 43 cases with one desktop-only header case skipped on mobile. The separate offline exercise passed, including progress recovery, Python resume and cache removal.
+- The public hostname passed 484 HTTP checks on the first attempt. All 388 public routes, four utilities, 63 assets, 28 redirects and the expected 404 matched. Public pages had index,follow, the self-only page script and connection policy and no conflicting robots header. No responses set cookies.
+- Live Chromium checked both featured workshops, lessons, Git lab, incident navigation, search privacy, a 15-question assessment, programming resume at 360px and progress export, reset, import and reload in an isolated context. The first combined harness returned a non-zero status despite its pass messages. All three scripts returned zero when rechecked individually. The dashboard run observed 242 same-origin GETs, zero page errors and zero cookies. Axe reported no violations in the tested rules on Home, Python programming, Sponsors and My Learning.
+- The fixed production hostname is the social sharing destination. The previous preview alias remains a separate deployment. The next QA tasks are the three external references and real phone measurements listed below.
+
+## Minor fixes · 2026-12-16 · pre-release verification
 
 - Kept catalogue text in tab memory and session storage, removed legacy q parameters before the app starts, distinguished both search landmarks and restricted the page CSP to same-origin scripts and connections while analytics is disabled. An old query link can still reach the host in the initial request.
 - Aligned recommendations with all 30 roadmap starts and kept optional post-checklist practice separate. Added CI guidance to relevant setup panels and a private raw download for damaged v2 progress. The original is retained when the recovery copy cannot be saved.
@@ -17,7 +25,7 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ### Verification of the working branch
 
-- Pushed [139dc4a](https://github.com/madhukambampati/annapurna-app/commit/139dc4a622ed912ba54218a07255dd9e239c896f) on `techvisual/fresher-roadmaps`. Production at `03188b7` was unchanged. No analytics activation, settings change or paid service.
+- Pushed [139dc4a](https://github.com/madhukambampati/annapurna-app/commit/139dc4a622ed912ba54218a07255dd9e239c896f) on `techvisual/fresher-roadmaps`. Production still served `03188b7` at the time of this pre-release check. No analytics activation, settings change or paid service.
 - All seven jobs in [GitHub Actions run 49874979665](https://github.com/madhukambampati/annapurna-app/actions/runs/49874979665) succeeded on a fresh install. All 3,170 unit and component tests passed. Browser groups passed 816, 816, 812 and 651 cases for 3,095 passes, 169 skips and zero failures.
 - A separate local production-mode build emitted 388 indexable sitemap URLs, four utility routes and a 404. All public files retained index,follow. The headers restrict page scripts and connections to self. A temporary disk-space problem during the separate prerender was resolved by clearing a local test cache and rerunning the check.
 - Chromium traversed every lesson at both 1366px and 375px. All 2,830 frames across the two diagram modes cleared the text, icon and clipping checks. Development sweeps at 1280px and 360px also passed. A 375px sweep checked all 162 lesson sliders against changed values, spoken text and endpoints, plus all 137 timelines, with zero horizontal overflow, outside requests or cookies.
@@ -39,7 +47,7 @@ Local gzip server, Chromium, 390 × 844 mobile viewport, 4× CPU slowdown, 150 m
 
 The Variables opening appeared earlier and delivered fewer bytes. React took 99 ms longer on that page in this sample. The separate `node scripts/phone-budget.mjs` pass at 360 × 640 with 6× slowdown measured 1,040–2,400 ms LCP across eight routes, including 1,504 ms on Home.
 
-Next check the three unverified external lesson references with their publishers and repeat the measurements on physical phones before making device-specific performance claims. Public release remains an owner decision.
+Next check the three unverified external lesson references with their publishers and repeat the measurements on physical phones before making device-specific performance claims.
 
 ## Production release · Programming feedback · 2026-12-16
 
