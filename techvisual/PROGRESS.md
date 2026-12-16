@@ -6,7 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Programming feedback · Regression checks · 2026-12-16
+## Production release · Programming feedback · 2026-12-16
+
+- Cloudflare confirmed the owner-approved [production deployment](https://15456814.techvisual.pages.dev/) at 16:55 UTC. [Programming](https://techvisual.pages.dev/programming) serves commit `03188b782c9ec6da1b10b536c21eee1750d709c9` from the existing working branch with entry `index-BGJjge5e.js`. The previous production deployment was `cb1ef90f`. No project settings, analytics, pricing or Git branches changed.
+- Rebuilt from a clean export of the tested commit. All 16,524 static checks, 66 programming tests and 18 production-build Chromium tests for programming and search passed. The flagged phrase “work in progress” describes memory in the Linux lesson. The offline test cached 445 files and passed navigation, progress backup, restore and cache removal.
+- The production hostname passed all 483 HTTP checks on first request, covering 388 public routes, four utilities, 62 assets, 28 redirects and one expected 404. All seven reported wrong choices passed at both 375px and 1366px in Chromium, including slider settings, feedback switching, completion gating and a Rust progress reload. The old preview remains on its earlier build and does not have the Python course.
+- Live checks also passed for Python resume, search, lessons, labs, incident navigation and an isolated mobile dashboard export, reset and restore. Axe found no violations in the tested rules on Home, Python, Sponsors and My Learning. The dashboard test observed zero outside requests, cookies or page errors.
+
+### Pre-release checks
 
 - Paired each replacement line with its own explanation across Python, JavaScript, TypeScript, Java and Rust. The 50 incorrect repairs each have distinct feedback. Each of the 25 Practise prompts now gives an explicit slider target. This patch changes no storage keys, courses, routes or completion requirements.
 - All 66 programming unit tests passed, including checks for the seven reported choices. Compared all 25 modules with the previous build. The original choices, ordering, correct answers, success messages, hints, predictions and slider targets matched. The 746 working and faulty traces across all supported input values matched as well.
@@ -15,11 +22,11 @@ Updated at the end of every task. Test results here are real outputs only.
 - [GitHub Actions](https://github.com/madhukambampati/annapurna-app/actions/runs/49842638795) passed all seven jobs on `03188b7`. The fresh install passed lesson references, lint, type checks, 3,154 tests across 382 files and 3,086 browser checks with 168 skipped.
 - The same local build passed all six programming cases each in Firefox and WebKit at 360px, bringing the targeted total to 24. The first extra runs stopped at browser setup or navigation. The successful rerun used a static local server and a test-only Firefox profile configured for the restricted workspace. These were browser engines, not physical phones.
 - All five courses opened offline in Chromium. The keyboard test waited for the focus change between stages and verified that Python retained three checkpoints after a wrong choice and reload. Applying the right fix still left three until running it earned the fourth. A second reload opened module 2. No external requests or cookies were observed in this test.
-- No known blocker for this patch. Production remains on the previously approved build. Next include the patch in the next owner-approved release and verify the feedback on the published courses.
+- No known blocker for the feedback release. Next collect learner feedback on the explanations and repeat the phone checks on physical devices.
 
 ## Production release · Programming foundations and Data Scientist · 2026-12-16
 
-- [TechVisual](https://techvisual.pages.dev/) is serving [deployment cb1ef90f](https://cb1ef90f.techvisual.pages.dev/) from commit `7f558c5e6f9c2c6016f3752e1c48eb1717a4800d` on `techvisual/fresher-roadmaps`. Cloudflare confirmed the owner-approved production release at 08:45 UTC. The entry script is `index-Dwidofyl.js`. The existing Pages project, production branch setting, analytics and pricing were unchanged.
+- [TechVisual](https://techvisual.pages.dev/) previously served [deployment cb1ef90f](https://cb1ef90f.techvisual.pages.dev/) from commit `7f558c5e6f9c2c6016f3752e1c48eb1717a4800d` on `techvisual/fresher-roadmaps`. Cloudflare confirmed the owner-approved production release at 08:45 UTC. The entry script is `index-Dwidofyl.js`. The existing Pages project, production branch setting, analytics and pricing were unchanged.
 - [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/49753162874) passed 7 of 7 jobs. A fresh installation passed lint, types, lesson references, 3,152 unit and component tests across 382 files, and 3,086 browser cases with 168 skipped. The earlier candidate failed one mobile churn accessibility check. The new run includes the keyboard and table fixes.
 - Local targeted regression passed 204 tests. The production build passed 16,524 static checks on 388 public pages, four utility pages and the 404 response. A text scan matched the words “work in progress” in an explanation of computer memory. The phrase describes the data in memory.
 - Production-build Chromium passed 28 checks across desktop and 360px mobile emulation. They include all 25 modules, predictions, recovery after a wrong choice, input changes, code repairs, the course completion labels, search and the checkout lab. The language directory and full Python course also passed four additional Firefox and WebKit checks. These are engine tests, with no claim of physical phone testing.

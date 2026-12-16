@@ -2,7 +2,9 @@
 
 Built from the git history of `techvisual/` (newest first).
 
-## Unreleased — Programming exercise feedback
+## 2026-12-16 — Programming exercise feedback
+
+- Released [`03188b7`](https://github.com/madhukambampati/annapurna-app/commit/03188b782c9ec6da1b10b536c21eee1750d709c9) to [TechVisual Programming](https://techvisual.pages.dev/programming) at 16:55 UTC.
 
 - All 25 Fix exercises now explain each incorrect replacement line. The optional hint still explains the original bug.
 - Practise now names the target slider setting before asking learners to check the output.
