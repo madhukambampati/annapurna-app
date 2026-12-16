@@ -4,7 +4,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-Prelaunch QA remediation on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only. Production remains on hold.
+[Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
+
+## Production release of `3fe3083`
+
+- Cloudflare Pages confirmed production deployment [`e95e5ade`](https://e95e5ade.techvisual.pages.dev/) from `3fe30830525506f9c55e2bf0d63671f731aca584` on `techvisual/fresher-roadmaps`. This was a direct upload of a clean export. The GitHub production branch, Pages project settings and analytics were unchanged.
+- [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/49712617451) passed on that commit. Final QA passed lint, type checking, 2,949 unit tests in the original checkout, and 98 distinct browser checks across Chromium, Firefox and WebKit. The clean checkout rerun resolved temporary dependency path and timing failures. Mobile coverage used emulation.
+- The Node 22.24.0 production rebuild matched all 938 files in the rehearsal. The production entry is `index-CV3S4vCn.js`. The [approved preview](https://dcdf65c2.techvisual.pages.dev/) still serves `index-gwTbYYyT.js` with noindex.
+- All 457 live HTTP checks passed. All 372 public pages matched the release files and had indexable metadata and canonical URLs. Four utility pages and the 404 retained noindex. All 28 redirects and 52 sampled assets passed, including the sitemap, robots file and offline worker.
+- Live Chromium checks confirmed client navigation, lesson interaction, the Git lab, DNS incident, search, Help, and export, reset, import and reload in an isolated test profile. A transient favicon connection reset cleared on rerun. No outside requests or cookies were observed. Automated axe checks found no violations on Home and My Learning.
+- The production files also passed the local offline check with 420 cached files. The release retained 29 paths, 133 lessons, 45 labs and 20 technology groups.
+- No open launch blocker. Before the next release, check the source revision of any automatic build from `main`. Physical phones and human screen reader checks remain follow-up work. Indexing eligibility was verified, actual search engine inclusion was not.
 
 ## Lesson transitions and progress QA on `4f37d0d`
 

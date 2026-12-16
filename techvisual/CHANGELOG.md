@@ -1,8 +1,14 @@
 # TechVisual — Changelog
 
-Built from the git history of `techvisual/` (newest first). Not released to production.
+Built from the git history of `techvisual/` (newest first).
 
-## Unreleased (TechVisual platform)
+## 2026-12-16 — First production release
+
+[TechVisual](https://techvisual.pages.dev/) launched on Cloudflare Pages from
+[`3fe3083`](https://github.com/madhukambampati/annapurna-app/commit/3fe30830525506f9c55e2bf0d63671f731aca584).
+The release includes 29 paths, 133 lessons, 45 labs and 20 technology groups.
+All 372 sitemap pages use the production canonical origin. Preview links,
+utilities and error pages remain excluded from search.
 
 ### Navigation and progress
 
