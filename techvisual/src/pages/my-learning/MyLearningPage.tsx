@@ -8,7 +8,7 @@ import { topicQuestions } from '../../data/firstSteps';
 import { CAREER_PATHS, findPath, pathSkills } from '../../data/careers';
 import { findDoc } from '../../data/catalog';
 import { learnerSkillStatuses } from '../../data/completion';
-import { LABS } from '../../data/labs';
+import { LABS, labPath } from '../../data/labs';
 import { SCENARIOS } from '../../data/scenarios';
 import { useI18n } from '../../i18n/useI18n';
 import { LESSONS, lessonPath } from '../../lessons/registry';
@@ -50,6 +50,7 @@ export default function MyLearningPage() {
   const lvl = levelFor(xp.total);
   const now = new Date();
   const lessonsDone = LESSONS.filter((l) => finishedStudy(p, l.id)).length;
+  const practised = LABS.filter(l => p.labs[l.id]?.practice?.length);
   const labsDone = LABS.filter((l) => isLabComplete(p, l.id)).length;
   const scenariosDone = SCENARIOS.filter((s) => p.scenarios[s.id]).length;
   const path = findPath(p.careerPath);
@@ -117,6 +118,20 @@ export default function MyLearningPage() {
           return <li key={c.id}>
             <Link to={'/programming/' + c.id} className="study-link">{c.name}</Link>
             {' · '}{status.count} of {MODULE_COUNT} modules · {status.finished ? 'Foundations complete' : 'Continue at module ' + (status.step + 1) + ' · ' + STAGES[status.stage]}
+          </li>;
+        })}</ul>
+      </section>}
+      {practised.length > 0 && <section aria-labelledby="commands-heading">
+        <h2 id="commands-heading">Command practice</h2>
+        <ul className="link-list">{practised.map(lab => {
+          const modes = p.labs[lab.id]!.practice!;
+          const next = !modes.includes('guided') ? 'guided' : !modes.includes('challenge') ? 'challenge' : 'full';
+          return <li key={lab.id}>
+            <strong>{lab.title}</strong>
+            <p>{modes.includes('guided') && 'Guided practice complete. '}{modes.includes('challenge') && 'Challenge complete.'}</p>
+            <Link className="study-link" to={labPath(lab.id) + '#' + next}>
+              {next === 'guided' ? 'Review the guided practice' : next === 'challenge' ? 'Try the challenge' : 'Open the full lab'}
+            </Link>
           </li>;
         })}</ul>
       </section>}

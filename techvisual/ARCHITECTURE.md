@@ -422,3 +422,11 @@ separate chunk. Review links load only when a learner needs them.
 `src/programming/catalogue.ts` keeps language metadata small. The directory, search and progress UI do not need the five exercise payloads. Each language loads on demand in `ProgrammingPage.tsx`. The static renderer imports all five at build time for accessible HTML.
 
 `Studio.tsx` steps through pure, bounded trace functions. One-based line numbers map to the displayed program. A frame contains named values, an explanation and any cumulative output or simplified diagnostic. Never run displayed strings or imported code. A correct prediction, trace, changed-input run and verified repair each save one idempotent checkpoint. The keys are stable per course and module position, so preserve order or migrate the keys when editing. Catalogue generation registers them with the existing v2 backup validator. No new storage keys, account, telemetry or server required.
+
+## Command practice in terminal labs
+
+`src/data/commandLabs.ts` declares the five participating labs and maps ten relevant lessons to guided practice. The existing lab path accepts `#watch`, `#guided`, `#challenge` and `#full`. The unqualified route and unfamiliar fragments keep the full lab. Search terms, command text and scores have no place in URLs.
+
+Each participating lab loads its own `commandPlan.ts` and `CommandScene.tsx` through the existing lazy route. The plan supplies plain-language goals and predicates over the simulated operation. The shared player, terminal and visual state are driven by one transition. React Activity suspends the full lab's effects, including the cluster timer, while keeping its state intact. The two manual sessions survive switching modes in the same lab. The full lab's confirmed start-over clears both.
+
+`LabRecord.practice` is an optional, validated list of completed manual modes. The dashboard reads those flags. No new storage keys, services or package dependencies are required.

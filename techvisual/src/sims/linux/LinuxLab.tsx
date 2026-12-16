@@ -1,4 +1,6 @@
-import type { Lab } from '../../data/labs';
+import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import CommandScene from './CommandScene';
+import { plan } from './commandPlan';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
 import { cpuTotal, DISK_GB, diskPct, LINUX_SIM, usedGb, type LinuxWorld } from './linux';
@@ -25,6 +27,8 @@ function Panel(w: LinuxWorld) {
   );
 }
 
-export default function LinuxLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={LINUX_SIM} panel={Panel} panelTitle="Server web-1" />;
+export default function LinuxLab({ lab, mode }: CommandLabProps) {
+  return <CommandWorkspace id="linux-server" plan={plan} Scene={CommandScene} mode={mode}>
+    <TerminalLab lab={lab} sim={LINUX_SIM} panel={Panel} panelTitle="Server web-1" />
+  </CommandWorkspace>;
 }

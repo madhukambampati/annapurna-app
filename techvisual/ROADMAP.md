@@ -157,6 +157,9 @@ Phase 2 for each lesson, in a new "Programming basics" category.
 ### P4 — Terminal and labs ✅
 - [x] Terminal engine; Kubernetes cluster lab.
 - [x] Networking, Kafka, database, API testing and AI evaluation labs.
+- [x] Add Watch, Guided practice and Challenge to Linux, Git, Docker, Kubernetes
+      and SQL. Check typed commands against simulator results and keep existing
+      full-lab credit separate.
 
 ### P5 — Troubleshooting ✅
 - [x] Scenario engine and 32 incidents across Kubernetes, Docker, Linux,

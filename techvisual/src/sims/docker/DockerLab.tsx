@@ -1,4 +1,6 @@
-import type { Lab } from '../../data/labs';
+import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import CommandScene from './CommandScene';
+import { plan } from './commandPlan';
 import { TerminalLab } from '../shared/TerminalLab';
 import { DOCKER_SIM, ordersIn, type DockerWorld } from './docker';
 
@@ -45,6 +47,8 @@ function Panel(w: DockerWorld) {
   );
 }
 
-export default function DockerLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={DOCKER_SIM} panel={Panel} panelTitle="Containers on your laptop" />;
+export default function DockerLab({ lab, mode }: CommandLabProps) {
+  return <CommandWorkspace id="docker" plan={plan} Scene={CommandScene} mode={mode}>
+    <TerminalLab lab={lab} sim={DOCKER_SIM} panel={Panel} panelTitle="Containers on your laptop" />
+  </CommandWorkspace>;
 }

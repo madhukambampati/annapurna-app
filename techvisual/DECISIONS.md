@@ -429,3 +429,9 @@ A random history ID restores searches from bounded tab memory or the
 current session entry. Old q links are scrubbed on arrival. The host may
 already have received the first request. Analytics remains disabled and
 the same flag gates disclosure and the optional CSP origins.
+
+## D-040 Rehearse commands in separate browser simulations
+
+Beginners can watch an action, type it with explanations, and apply it to a different task from memory. All three modes use the same parser and simulation as the corresponding full lab. Each mode gets its own state so watching an example cannot solve a task, modify a saved repository or expose a previous command as the answer to a challenge.
+
+Only a successful simulated result that meets the current goal advances practice. Save finished manual modes as optional fields on the existing lab record. Keep practice transcripts and undo history in memory. These exercises are additional practice and do not change the XP formula, path requirements or full-lab completion criteria.

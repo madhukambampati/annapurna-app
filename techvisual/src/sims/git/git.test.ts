@@ -29,6 +29,15 @@ describe('git simulation', () => {
     expect(world.commits[world.origin.main!]!.files['config.py']).toContain('GBP');
   });
 
+  it.each([['switch', '-b', '-c'], ['checkout', '-c', '-b']])('rejects swapped creation flags for git %s', (sub, invalid, valid) => {
+    const w = GIT_SIM.initial();
+    const wrong = GIT_SIM.run(w, ['git', sub, invalid, 'docs/tests']);
+    expect(wrong.error).toBe(true);
+    expect(wrong.world).toEqual(GIT_SIM.initial());
+    expect(wrong.lines.join(' ')).toContain(`git ${sub} ${valid}`);
+    expect(GIT_SIM.run(w, ['git', sub, valid, 'docs/tests']).world.head).toBe('docs/tests');
+  });
+
   it('switching branches carries uncommitted changes that do not clash', () => {
     const { world } = run(['append README.md "Tests: pytest"', 'git switch feature/discount']);
     expect(world.head).toBe('feature/discount');

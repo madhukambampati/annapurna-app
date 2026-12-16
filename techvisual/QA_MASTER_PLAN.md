@@ -25,6 +25,10 @@
   New page → e2e spec with axe at both viewports.
 - Deterministic tests: seeded randomness, no sleeps on timing (wait for state).
 
+## Command practice regression checks
+
+Run `e2e/command-practice.spec.ts` on both projects and the offline case in `e2e/integration.spec.ts`. Verify the ten exercise paths, incorrect input, undo, keyboard history, mobile editing, accessibility, storage failure, privacy and separation from full-lab credit. For simulator changes also run the command plans and engine tests, plus the existing terminal, Git resume and Linux reset suites.
+
 ## Risk areas and what covers them
 
 - *Progress data loss or corruption* → defensive parser tests, import

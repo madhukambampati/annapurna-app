@@ -312,9 +312,13 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
         const side = rest[0] === '--ours' ? tip(w).files[f]! : w.commits[w.merging.theirs]!.files[f]!;
         return ok(note({ ...w, work: { ...w.work, [f]: side } }, `took-${rest[0].slice(2)}`), [`Updated 1 path from the index (kept only ${rest[0] === '--ours' ? 'your branch' : w.merging.branch}'s version: the other side's change is dropped)`]);
       }
-      const create = rest[0] === '-c' || rest[0] === '-b';
+      const createFlag = sub === 'switch' ? '-c' : '-b';
+      if ((rest[0] === '-c' || rest[0] === '-b') && rest[0] !== createFlag) {
+        return fail(w, [`error: git ${sub} does not accept ${rest[0]}. To create a branch, use git ${sub} ${createFlag} <branch>.`]);
+      }
+      const create = rest[0] === createFlag;
       const name = create ? rest[1] : rest[0];
-      if (!name) return fail(w, [`usage: git ${sub} ${sub === 'switch' ? '[-c]' : '[-b]'} <branch>`]);
+      if (!name) return fail(w, [`usage: git ${sub} [${createFlag}] <branch>`]);
       return switchTo(w, name, create);
     }
     case 'add': {

@@ -7,6 +7,7 @@
  */
 
 import { assessmentSpec, checklistIds, hintCount, labTasks, lessonSpec, publishedKey } from './catalogue';
+import { hasCommandPractice, type CommandLab, type ManualMode } from '../../data/commandLabs';
 import { parseItemKey, type ItemKey } from '../../data/types';
 
 export const SECTION_IDS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview', 'quiz'] as const;
@@ -28,6 +29,8 @@ export interface ScoreRecord {
 export interface LabRecord {
   /** Lab task ids the learner has completed. */
   tasks: string[];
+  /** Independent exercises. Watching never awards credit or changes full-lab XP. */
+  practice?: ManualMode[];
   completedAt?: string;
 }
 
@@ -138,7 +141,10 @@ function parseLab(v: unknown, id: string, now?: Date): LabRecord | null {
   if (!required || !isObj(v) || !Array.isArray(v.tasks)) return null;
   const tasks = uniq(v.tasks.filter((t): t is string => isId(t) && required.includes(t)));
   const complete = required.length > 0 && tasks.length === required.length;
-  return { tasks, ...(complete && isIso(v.completedAt, now) ? { completedAt: v.completedAt } : {}) };
+  const practice = hasCommandPractice(id) && Array.isArray(v.practice)
+    ? uniq(v.practice.filter((mode): mode is ManualMode => mode === 'guided' || mode === 'challenge'))
+    : [];
+  return { tasks, ...(practice.length ? { practice } : {}), ...(complete && isIso(v.completedAt, now) ? { completedAt: v.completedAt } : {}) };
 }
 
 function parseScenario(v: unknown, id: string, now?: Date): ScenarioRecord | null {
@@ -329,12 +335,19 @@ export function clearLab(p: Progress, labId: string): Progress {
   return { ...p, labs };
 }
 
+export function completePractice(p: Progress, labId: CommandLab, mode: ManualMode, now: Date): Progress {
+  const current = p.labs[labId] ?? { tasks: [] };
+  if (current.practice?.includes(mode)) return p;
+  const record = { ...current, practice: [...(current.practice ?? []), mode] };
+  return touchDay({ ...p, labs: { ...p.labs, [labId]: record } }, now);
+}
+
 export function completeLabTask(p: Progress, labId: string, taskId: string, allTasks: readonly string[], now: Date): Progress {
   const current = p.labs[labId] ?? { tasks: [] };
   if (current.tasks.includes(taskId)) return p;
   const tasks = [...current.tasks, taskId];
   const done = allTasks.every((t) => tasks.includes(t));
-  const rec: LabRecord = { tasks, ...(current.completedAt ? { completedAt: current.completedAt } : done ? { completedAt: now.toISOString() } : {}) };
+  const rec: LabRecord = { ...current, tasks, ...(current.completedAt ? { completedAt: current.completedAt } : done ? { completedAt: now.toISOString() } : {}) };
   return touchDay({ ...p, labs: { ...p.labs, [labId]: rec } }, now);
 }
 

@@ -185,6 +185,12 @@ test.describe('Offline download', () => {
     expect(saved(await progress(page))).toEqual(['local']);
 
     await context.setOffline(true);
+    await page.goto('/labs/docker#guided');
+    const command = page.getByTestId('practice-terminal-input');
+    await command.fill('docker images');
+    await command.press('Enter');
+    await expect(page.getByTestId('practice-progress')).toHaveText('1 of 5');
+    await expect(page.getByTestId('practice-scene')).toContainText('Image found');
     await page.goto(lessonUrl('kubernetes-node-failure'));
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/node/i);
     await page.reload();

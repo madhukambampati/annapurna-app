@@ -1,4 +1,6 @@
-import type { Lab } from '../../data/labs';
+import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import CommandScene from './CommandScene';
+import { plan } from './commandPlan';
 import { TerminalLab } from '../shared/TerminalLab';
 import { DB_SIM, tables, type DbWorld } from './sql';
 
@@ -37,6 +39,8 @@ function Panel(w: DbWorld) {
   );
 }
 
-export default function DatabaseLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={DB_SIM} panel={Panel} panelTitle="Database shop" />;
+export default function DatabaseLab({ lab, mode }: CommandLabProps) {
+  return <CommandWorkspace id="database" plan={plan} Scene={CommandScene} mode={mode}>
+    <TerminalLab lab={lab} sim={DB_SIM} panel={Panel} panelTitle="Database shop" />
+  </CommandWorkspace>;
 }

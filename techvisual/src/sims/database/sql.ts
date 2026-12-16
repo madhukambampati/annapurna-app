@@ -31,7 +31,7 @@ export interface DbWorld {
   indexes: Index[];
   events: string[];
   /** The plan of the last query, shown in the panel. */
-  last?: { sql: string; kind: 'seq' | 'index'; index?: string; examined: number; returned: number; ms: number };
+  last?: { sql: string; query: Select; mode: 'select' | 'explain' | 'analyze'; kind: 'seq' | 'index'; index?: string; examined: number; returned: number; ms: number };
 }
 
 const STATUSES = ['paid', 'paid', 'paid', 'shipped', 'shipped', 'delivered', 'delivered', 'delivered', 'pending', 'cancelled'];
@@ -457,7 +457,14 @@ export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
     }
     const q = parseSelect(p);
     const pl = plan(w, q);
-    const world: DbWorld = { ...learn(note(w, explain ? 'explain' : 'select'), q, pl), last: { sql: line, kind: pl.kind, ...(pl.index ? { index: pl.index.name } : {}), examined: pl.examined, returned: pl.estimatedRows, ms: pl.ms } };
+    const world: DbWorld = {
+      ...learn(note(w, explain ? 'explain' : 'select'), q, pl),
+      last: {
+        sql: line, query: q, mode: analyze ? 'analyze' : explain ? 'explain' : 'select',
+        kind: pl.kind, ...(pl.index ? { index: pl.index.name } : {}),
+        examined: pl.examined, returned: pl.estimatedRows, ms: pl.ms,
+      },
+    };
     if (explain) return ok(world, explainLines(q, pl, analyze));
     const rows = execute(q);
     if (q.cols === 'count') return ok(world, render(['count'], [{ count: rows.length }]));

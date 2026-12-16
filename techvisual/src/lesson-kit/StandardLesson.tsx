@@ -1,3 +1,4 @@
+import { commandPracticeFor } from '../data/commandLabs';
 import { LessonDraftScope } from '../lib/DraftGroup';
 import { PracticeDraft } from './PracticeDraft';
 import { lazy, useState, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
@@ -159,6 +160,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
   const quizScore = progress.quizzes[`lesson-${lessonId}`];
   const complete = finishedStudy(progress, lessonId);
   const [alreadyComplete] = useState(complete);
+  const commands = commandPracticeFor(lessonId);
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
   const guided = !pilot && hash === '#guided-practice';
@@ -182,6 +184,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
           <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
+          {commands && <Link to={'/labs/' + commands.id + '#guided'}>Type commands · {commands.action}</Link>}
           <Minutes minutes={entry.minutes} />
           <LastReviewed date={content._meta.lastReviewed} />
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />

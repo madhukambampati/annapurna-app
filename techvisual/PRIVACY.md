@@ -10,8 +10,9 @@ is the engineering rule set behind it.
    results live in `localStorage` under the keys in `STORAGE_KEYS`
    (`src/lib/storage.ts`). They are never sent to a server.
 3. **Local inputs.** Terminal commands, interview drafts, workplace
-   deliverables and quiz answers are processed locally. Git keeps a limited
-   command history on this device. Catalogue search text stays in the tab.
+   deliverables and quiz answers are processed locally. The full Git lab keeps a limited
+   command history on this device. New practice modes keep entered commands in memory
+   only while the lab page stays open. Only completed mode names enter progress backups. Catalogue search text stays in the tab.
 4. **No third-party trackers or adverts.** The page CSP allows only
    same-origin scripts and connections. Analytics is disabled.
 5. **Learner control.** `/my-learning` exports progress as JSON, imports it
@@ -36,7 +37,7 @@ choose to share with them, including payments and messages.
 | `techvisual.lesson-drafts.v1` | up to 24 recent lesson drafts, including workshop steps, predictions, example code and its visible output, simulation settings and sample inputs, diagram position and unsubmitted lesson quiz selections | `src/lib/lessonDrafts.ts` |
 | `techvisual.search.v1` (sessionStorage) | most recent query and random entry ID within the tab | `src/lib/searchSession.ts` |
 | `techvisual.progress.damaged.v2` | most recent damaged v2 value before repair, never included in ordinary exports | `src/platform/progress/store.ts` |
-| `techvisual.progress.v2` | lesson sections, programming activity checkpoints, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
+| `techvisual.progress.v2` | lesson sections, programming activity checkpoints, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, finished command exercise modes, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
 | `techvisual.terraform.v1` | simulated resources, configuration, plan and task events | Terraform lab |

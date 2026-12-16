@@ -1,0 +1,41 @@
+.linux-meter {
+  color: var(--text);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.linux-meter__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.125rem 0.5rem;
+}
+
+.linux-meter__bar {
+  display: flex;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--track);
+  margin-block: 0.5rem;
+}
+
+.linux-meter__bar span:first-child { background: var(--accent); }
+
+.linux-meter__bar span:last-child {
+  background: repeating-linear-gradient(-45deg, var(--bad) 0 4px, var(--bad-soft) 4px 6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .linux-meter__bar span { transition: width 380ms ease-out; }
+}
+
+.linux-meter__bad { color: var(--bad); }
+.linux-meter__ok { color: var(--ok); }
+
+.linux-meter__service {
+  border-top: 1px solid var(--border);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}

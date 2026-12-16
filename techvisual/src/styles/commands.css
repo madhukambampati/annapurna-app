@@ -1,0 +1,81 @@
+/* Command rehearsal is part of the lab route. Keep its terminal and state in view together. */
+.cmd-filter { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; font-weight: 600; }
+.cmd-filter input { flex-shrink: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+#command-modes { scroll-margin-top: 1rem; margin: 1.25rem 0 .7rem; }
+#command-modes p { margin: .55rem 0; }
+.cmd-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .32rem; border: 1px solid var(--border); border-radius: 1rem; gap: .3rem; background: var(--surface-2); }
+.cmd-nav a {
+  display: flex; align-items: center; justify-content: center; gap: .35rem; text-align: center;
+  border-radius: .72rem; min-height: 46px; color: var(--text); padding: .4rem .2rem;
+  font-weight: 650; font-size: .92rem; text-decoration: none; line-height: 1.3;
+}
+.cmd-nav a:hover { background: var(--accent-soft); }
+.cmd-nav a[aria-current] { color: var(--accent-text); background: var(--accent); font-weight: 750; }
+.cmd-work { border: 1px solid var(--border); background: var(--surface); padding: clamp(.7rem, 2vw, 1.4rem); border-radius: var(--radius); box-shadow: var(--paper); overflow-wrap: anywhere; }
+.cmd-work :is(h2,h3,p) { margin: 0; }
+.cmd-work :is(h2,h3) { text-wrap: pretty; }
+.cmd-work h3 { line-height: 1.4; }
+.cmd-work > p { margin-top: .55rem; max-width: 80ch; }
+.cmd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.cmd-top h2 { font-size: clamp(1.23rem,3vw,1.6rem); }
+.cmd-meter { display: flex; align-items: center; gap: .55rem; color: var(--accent-strong); font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cmd-meter__track { display: flex; gap: 3px; width: 5rem; }
+.cmd-meter__track > span { background: var(--track); height: 6px; flex: 1; border-radius: 3px; }
+.cmd-meter__track [data-filled=true] { background: var(--accent); }
+.cmd-grid { display: grid; grid-template-columns: minmax(0,1fr); margin-block: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); gap: .8rem; align-items: start; }
+.cmd-operate, .cmd-observe { display: grid; gap: .6rem; grid-template-columns: minmax(0,1fr); }
+.cmd-example {
+  white-space: pre-wrap; border-radius: .6rem; background: var(--accent-soft); color: var(--accent-strong);
+  padding: .65rem .85rem; font: 600 .94rem/1.5 ui-monospace, monospace; user-select: all;
+}
+.cmd-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cmd-controls .btn { min-height: 44px; font-size: .88rem; padding: .3rem .6rem; }
+.cmd-work .terminal { border-radius: .8rem; }
+.cmd-work .terminal__out { height: auto; min-height: 3.8rem; max-height: 9rem; }
+.cmd-work .terminal__out:empty { min-height: 0; padding: 0; }
+.cmd-work .terminal__out:empty:focus-visible { min-height: 1rem; }
+.cmd-work .terminal__line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd-work .terminal__form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem; padding: .7rem; }
+.cmd-work .terminal__caption { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: #e2e8f0; font-weight: 600; font-size: .86rem; }
+.cmd-work .terminal__prompt { grid-column: 1/-1; font-size: .8rem; }
+.cmd-work .terminal__input {
+  width: 100%; min-height: 3.85rem; padding: .45rem; resize: vertical; line-height: 1.4;
+  background: #101f34; font-size: 1rem; color: #f2f7fc; border-color: #8198b5;
+}
+.cmd-work .terminal__input:focus-visible, .cmd-work .terminal__out:focus-visible { outline-color: var(--amber); }
+.cmd-work .terminal__form .btn { min-height: 44px; background: var(--mint); color: var(--navy); border: none; font-weight: 750; }
+.cmd-work .terminal__form .btn:focus-visible { outline-color: var(--amber); }
+.cmd-scene { background: var(--surface-2); border: 1px solid var(--border); border-radius: .85rem; padding: .8rem; }
+.cmd-label { display: block; color: var(--text-muted); letter-spacing: .09em; text-transform: uppercase; font-size: .74rem; font-weight: 750; margin-bottom: .7rem; }
+.cmd-observe [role=status][data-kind] { background: var(--warn-soft); color: var(--warn-strong); border-radius: .75rem; padding: .8rem; font-size: .95rem; }
+.cmd-observe [role=status][data-kind=success] { color: var(--ok-strong); background: var(--ok-soft); }
+.cmd-observe [role=status][data-kind=error] { color: var(--bad-strong); background: var(--bad-soft); }
+.cmd-finish { padding-block: .8rem; display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--border); }
+.cmd-finish p { flex: 1 1 25rem; }
+@media (min-width: 38rem) {
+  .cmd-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 52rem) {
+  .cmd-grid { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 1.25rem; }
+}
+@media (max-width: 51.99rem) {
+  .cmd-observe [role=status]:empty { display: none; }
+  .cmd-controls .btn { flex: 1 1 auto; }
+  .lab__terminal .terminal__form { flex-wrap: wrap; }
+  .lab__terminal .terminal__prompt { flex-basis: 100%; overflow-wrap: anywhere; }
+  .lab__terminal .terminal__input { font-size: 1rem; }
+}
+.cmd-work .terminal__recall {
+  flex: none; min-height: 44px; max-width: 48%; cursor: pointer;
+  background: transparent; color: #9cd1ff; text-decoration: underline; font: inherit; font-size: .84rem; border: 0;
+}
+.cmd-work .terminal__recall:focus-visible { outline-color: var(--amber); }
+.cmd-work .terminal__recall:disabled { visibility: hidden; }
+@media (max-width: 51.99rem) {
+  .cmd-work .cmd-observe { grid-row: 1; }
+  .cmd-work .cmd-observe [role=status] { padding: .6rem .75rem; line-height: 1.4; }
+  .cmd-work[data-mode="watch"] .cmd-operate { display: contents; }
+  .cmd-work[data-mode="watch"] .cmd-controls { grid-row: 1; }
+  .cmd-work[data-mode="watch"] .cmd-observe { grid-row: 2; }
+  .cmd-work .terminal__out { max-height: 6.5rem; }
+}

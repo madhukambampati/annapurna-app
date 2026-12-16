@@ -1,4 +1,6 @@
-import type { Lab } from '../../data/labs';
+import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import CommandScene from './CommandScene';
+import { plan } from './commandPlan';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
 import { ancestors, BAD, GIT_SIM, PRICE_BOTH, type GitWorld } from './git';
@@ -30,6 +32,8 @@ function Panel(w: GitWorld) {
   );
 }
 
-export default function GitLab({ lab }: { lab: Lab }) {
-  return <TerminalLab snapshot={snapshot} lab={lab} sim={GIT_SIM} panel={Panel} panelTitle="Repository ~/shop" />;
+export default function GitLab({ lab, mode }: CommandLabProps) {
+  return <CommandWorkspace id="git" plan={plan} Scene={CommandScene} mode={mode}>
+    <TerminalLab snapshot={snapshot} lab={lab} sim={GIT_SIM} panel={Panel} panelTitle="Repository ~/shop" />
+  </CommandWorkspace>;
 }

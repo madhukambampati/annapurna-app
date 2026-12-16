@@ -1,3 +1,6 @@
+import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import CommandScene from './CommandScene';
+import { plan } from './commandPlan';
 import { LabLaunch } from '../shared/LabLaunch';
 import { useEffect, useReducer, useState } from 'react';
 import { Terminal } from '../../components/Terminal';
@@ -48,7 +51,13 @@ function reducer(s: State, a: Action): State {
 
 const AUTO_MS = 2500;
 
-export default function KubernetesLab({ lab }: { lab: Lab }) {
+export default function KubernetesLab({ lab, mode }: CommandLabProps) {
+  return <CommandWorkspace id="kubernetes-cluster" plan={plan} Scene={CommandScene} mode={mode}>
+    <ClusterLab lab={lab} />
+  </CommandWorkspace>;
+}
+
+function ClusterLab({ lab }: { lab: Lab }) {
   const [state, dispatch] = useReducer(reducer, undefined, initial);
   const [auto, setAuto] = useState(true);
   const progress = useProgress();

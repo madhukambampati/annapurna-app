@@ -1,0 +1,36 @@
+.docker-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22% minmax(0, 1fr);
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.docker-route__side { display: grid; justify-items: center; }
+.docker-route__side span { color: var(--text-muted); }
+
+.docker-route svg {
+  height: 44px;
+  width: 64px;
+  max-width: 100%;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  fill: none;
+  color: var(--text-muted);
+  margin-bottom: .35rem;
+}
+
+.docker-route__link { justify-self: center; }
+.docker-route__state { grid-column: 1 / -1; margin-top: .5rem; }
+.docker-route[data-open="true"] :is(svg, .docker-route__state) { color: var(--ok-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  .docker-route[data-open="true"] .docker-route__link path {
+    stroke-dasharray: 160;
+    animation: docker-route-open .5s ease-out;
+  }
+  @keyframes docker-route-open { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+}

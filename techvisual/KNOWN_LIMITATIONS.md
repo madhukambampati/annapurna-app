@@ -1,5 +1,12 @@
 # TechVisual — Known limitations
 
+## Command practice
+
+- Linux, Git, Docker, Kubernetes and SQL each have a worked example and one transfer challenge. The supported commands and SQL grammar are bounded. A valid command on a real system may be outside the simulation.
+- Guided practice accepts alternative results when the simulator and step support them. A completed exercise demonstrates those checks only. Clipboard use is allowed, so completion does not prove unaided recall.
+- Changing modes preserves submitted work on the page. Reloading or leaving the lab clears unfinished practice and command history. Finished exercises remain in My Learning where local writes are available. The separate full Git lab retains its existing workspace recovery.
+- The Linux exercise assumes an approved backup of a simulated debug log. Its cleanup would destroy file contents on a real server. The Git editor command, Kubernetes clock and SQL times are teaching models.
+
 ## Local recovery limits
 
 - My Learning counts saved assessment attempts. History retains the latest 100 attempts across subjects plus an earlier best per assessment where available. A lifetime count cannot be recovered from these records.

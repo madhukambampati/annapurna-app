@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { clearLab } from '../../platform/progress/model';
-import { useProgressUpdate } from '../../platform/progress/store';
+import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 
 // Keep the current run separate from the learner's saved task credit.
 const ResetContext = createContext<((clear: boolean) => void) | null>(null);
 
 export function LabResetScope({ onReset, children }: { onReset: (clear: boolean) => void; children: ReactNode }) {
-  return <ResetContext.Provider value={onReset}>{children}</ResetContext.Provider>;
+  const parent = useContext(ResetContext);
+  return <ResetContext.Provider value={clear => {
+    onReset(clear);
+    parent?.(clear);
+  }}>{children}</ResetContext.Provider>;
 }
 
 /**
@@ -16,6 +20,7 @@ export function LabResetScope({ onReset, children }: { onReset: (clear: boolean)
  */
 export function LabResetControls({ labId, label, onReset, hasProgress }: { labId: string; label: string; onReset: () => void; hasProgress: boolean }) {
   const update = useProgressUpdate();
+  const hasPractice = !!useProgress().labs[labId]?.practice?.length;
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<{ text: string }>();
   const reportReset = useContext(ResetContext);
@@ -39,14 +44,14 @@ export function LabResetControls({ labId, label, onReset, hasProgress }: { labId
       <button type="button" className="btn btn--small btn--quiet" onClick={() => reset(false)} data-testid="sim-reset">
         {label}
       </button>
-      {hasProgress && !confirming && (
+      {(hasProgress || hasPractice) && !confirming && (
         <button type="button" className="btn btn--small btn--quiet" onClick={() => setConfirming(true)} data-testid="lab-start-over">
           Start the lab over
         </button>
       )}
       {confirming && (
         <span className="lab__confirm" role="group" aria-label="Start the lab over?">
-          <span className="small">Clear your finished tasks for this lab too?</span>{' '}
+          <span className="small">Clear your finished tasks{hasPractice && ' and command practice results'} for this lab too?</span>{' '}
           <button
             type="button"
             className="btn btn--small"

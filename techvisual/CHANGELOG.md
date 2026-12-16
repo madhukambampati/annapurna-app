@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## Unreleased · Manual command practice
+
+- Added Watch, Guided practice and Challenge to Linux, Git, Docker, Kubernetes and SQL. Full labs and previously earned credit stay available.
+- Added state visuals, step-specific feedback, keyboard history, mobile command editing, undo and restart. Ten lessons link to the corresponding exercises.
+- Added a lab filter and saved manual completions in My Learning with backup, restore and reset. Corrected swapped Git branch creation flags in the simulator.
+
 Built from the git history of `techvisual/` (newest first).
 
 ## 2026-12-16 — Search privacy, accessibility and loading

@@ -1,0 +1,39 @@
+.kube-map {
+  margin: 0;
+  display: grid;
+  gap: .32rem;
+  font-size: .85rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.kube-map figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem;
+  color: var(--text);
+}
+.kube-map__row {
+  display: grid;
+  grid-template-columns: 4.1rem minmax(0, 1fr) 4.15rem;
+  align-items: center;
+  gap: .2rem;
+  padding: .15rem .4rem;
+  border-radius: .45rem;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.kube-map__row > :last-child { text-align: right; }
+.kube-map__slots { display: flex; justify-content: space-evenly; }
+.kube-slot { min-width: 0; width: 1.58rem; color: var(--bad); }
+.kube-slot svg { display: block; width: 100%; }
+.kube-slot[data-phase="empty"] { color: var(--text-muted); }
+.kube-slot[data-phase="Running"] { color: var(--ok); }
+.kube-slot:is([data-phase="ContainerCreating"], [data-phase="Terminating"]) { color: var(--warn); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kube-slot:not([data-phase="empty"]) svg { animation: kube-place .28s ease-out; }
+  @keyframes kube-place { from { transform: translateY(-.5rem) scale(.8); opacity: .3; } }
+}

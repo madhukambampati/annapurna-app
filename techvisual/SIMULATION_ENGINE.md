@@ -90,3 +90,19 @@ available / locked / planned from local progress) and `recommendNext`.
 (localStorage-backed store with subscribe), `gamification.ts` (XP derived from
 progress, levels, streaks, achievements). XP is always derived, never stored,
 so it cannot drift from what the learner actually did. No leaderboard.
+
+## From observation to independent command entry
+
+Open one of these labs and choose Watch, Guided practice or Challenge. The Full lab tab returns to its existing simulator and task list.
+
+| Lab | Demonstration and guided goal | Independent goal | Evidence |
+|---|---|---|---|
+| Linux server | Explain why the shop stopped, reclaim space from an archived log and restart the service | Respond to a disk alert and verify the start event | File sizes, free space, service status and journal |
+| Git | Edit a README on a branch, stage, inspect and commit | Save an approved change while leaving newer draft text in the editor | Working copy, staging area and commit contents |
+| Docker | Publish a web service on 8080 and restart it | Serve a different container on 9090 after a maintenance stop | Container state, ports and simulated HTTP response |
+| Kubernetes | Increase web from three copies to five | Reduce a fresh deployment to two and verify readiness | Desired count, placement and ready pods |
+| SQL | Measure customer 42's order lookup and add an index | Measure paid orders for customer 33 with two conditions | Parsed predicates, query mode, index columns and examined rows |
+
+Use the pure functions in `src/sims/commands/engine.ts` to test exercises. Rehearsals send examples through the simulator. Successful user operations receive the previous and next state, arguments and output for evaluation. A valid command can still miss the goal. The scene reflects the actual result and Undo can reverse a detour. Parse failures, command errors, help and clearing the terminal cannot advance a step. Commands have a 300-character limit. One run retains up to 12 undo frames and permits 100 commands before a restart.
+
+Use existing official learning references alongside these labs, including the [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html), [systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html), [Git commit](https://git-scm.com/docs/git-commit), [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/), [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) and [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html).
