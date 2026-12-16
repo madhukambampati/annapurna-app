@@ -4,6 +4,14 @@ Built from the git history of `techvisual/` (newest first). Not released to prod
 
 ## Unreleased (TechVisual platform)
 
+### Navigation and progress
+
+- Lesson and lab transitions replace the previous view during a slow load and keep the tab title current.
+- Roadmaps count work across steps, show remaining evidence and celebrate completed paths. Opening activities and checking steps preserve Follow preferences.
+- Lesson checklists explain each action and show how to finish after passing the quiz.
+- My Learning separates assessment attempts and scores from lesson quizzes. Interview rubric points survive reload and backup.
+- Assessment cards support difficulty filters. Submit buttons describe pending answers and Copy controls announce clipboard results.
+
 ### Reload, recovery and practice controls
 
 - Git restores the simulated repository and recent terminal history on this device.

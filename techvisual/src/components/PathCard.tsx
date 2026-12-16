@@ -23,7 +23,7 @@ export function PathCard({ path, description }: { path: CareerPath; description?
     ? [hours && t('meta.hours', { hours }), remainder && t('meta.minutes', { minutes: remainder })].filter(Boolean).join(' ')
     : duration(minutes);
   const cover = covers.indexOf(path.id);
-  const active = path.id === p.careerPath || percent > 0;
+  const active = path.id === p.careerPath || path.id === p.studyPath || percent > 0;
   return <li className="path-tile" data-course={path.course ? path.id : undefined} data-cover={cover >= 0 ? cover : undefined} data-testid={`path-${path.id}`}>
     {path.course && <ScienceArt id={path.id}/>}
     {cover >= 0 && <div className="path-art" aria-hidden="true"><span>

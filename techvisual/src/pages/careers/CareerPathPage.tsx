@@ -6,14 +6,15 @@ import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '../../data/completion';
 import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
-import { studySequence } from '../../data/journey';
+import { pathCriteria } from '../../data/pathCriteria';
+import { roadmapComplete, studySequence } from '../../data/journey';
 import { nextSkillResource } from '../../data/nextStudy';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
-import { setCareerPath } from '../../platform/progress/model';
+import { setCareerPath, startRoadmap } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { learningOrder, recommendNext, type SkillStatus } from '../../platform/roadmap/roadmap';
 import { pageTitle } from '../../seo/meta';
@@ -70,6 +71,11 @@ function PathView({ path }: { path: CareerPath }) {
   const coverage = skillCoverage(allSkills);
   const doneSkills = allSkills.filter((s) => statuses[s]?.status === 'done').length;
   const chosen = progress.careerPath === path.id;
+  const criteria = pathCriteria(path, progress);
+  const met = criteria.filter(c => c.met).length;
+  const stepsDone = guide && roadmapComplete(path.id, progress);
+  const complete = stepsDone && criteria.length > 0 && met === criteria.length;
+  const begin = () => update(p => startRoadmap(p, path.id));
 
   const stages: [string, string[]][] = [
     ['Foundations', path.foundations],
@@ -84,17 +90,27 @@ function PathView({ path }: { path: CareerPath }) {
         <div className="lesson__meta">
           {courseSummary && <span className="meta-chip">{courseSummary}</span>}
           <span className="meta-chip" data-testid="path-coverage">
-            {coverageText(coverage)}{!path.course && ` · ${doneSkills} resource lists completed`}
+            {coverageText(coverage)}{!path.course && ` · ${doneSkills} resource list${doneSkills === 1 ? '' : 's'} completed`}
           </span>
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
         </div>
-        <p className="small muted">{path.course
-          ? 'Start with Step 1. Try each activity in your browser, then tick the step when you can explain the result. Your progress stays on this device.'
-          : 'Roadmap steps track your checklist. A resource list counts as complete when you finish every linked activity for one skill in the detailed skill map.'}</p>
+        <p className="small muted">
+          Finish all linked activities to complete a step automatically. If you practised independently, you can mark it yourself.
+          {!path.course && ' A resource list covers one skill in the detailed skill map.'}
+        </p>
+        {criteria.length > 0 && <Link to="#completion-heading">{met} of {criteria.length} completion criteria met</Link>}
       </PageHeader>
+
+      {complete && (
+        <section className="path-success" role="status" data-testid="path-complete">
+          <h2>✓ Path complete</h2>
+          <p>You finished every {path.title} step and met all {met} criteria. Your record is saved in this browser.</p>
+          <Link to="#portfolio-heading">Plan your portfolio</Link>
+        </section>
+      )}
 
       {!path.focus && (
         <p className="notice" role="note" data-testid="draft-path-note">
@@ -191,11 +207,32 @@ function PathView({ path }: { path: CareerPath }) {
         <ul className="chip-list">{path.tools.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
-      {path.completion.length > 0 && (
+      {criteria.length > 0 && (
         <section aria-labelledby="completion-heading">
           <h2 id="completion-heading">Completion criteria</h2>
-          <p className="muted">What "finished" means for this path on TechVisual. This checklist records practice. It cannot certify job readiness.</p>
-          <ul>{path.completion.map((c) => <li key={c}>{c}</li>)}</ul>
+          <p>Finish every roadmap step and meet these criteria to complete the path. Project and workplace checklists record your own practice. Checking a step alone won’t pass a quiz, lab or assessment.</p>
+          <ul className="path-criteria" data-testid="path-criteria">
+            {criteria.map(({ text, met, items }) => (
+              <li key={text} data-met={met}>
+                <span className={met ? 'badge badge--status-done' : 'badge'}>{met ? '✓ Met' : 'To do'}</span>
+                <div>
+                  {text}
+                  <details>
+                    <summary>{items.filter(item => item.done).length} of {items.length} activities complete</summary>
+                    <ul className="link-list">
+                      {items.map(({ key, done }) => {
+                        const resource = findStudyLink(key)!;
+                        return <li key={key}>
+                          <span className={done ? 'ok-text' : 'muted'}>{done ? '✓ Met' : 'To do'}</span>
+                          {' · '}<Link to={resource.url} onClick={begin}>{resource.title}</Link>
+                        </li>;
+                      })}
+                    </ul>
+                  </details>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

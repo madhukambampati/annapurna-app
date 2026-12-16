@@ -15,7 +15,7 @@ import { Icon } from '../../components/Icons';
 import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
 import { TicketCounter } from './TicketCounter';
 import { RoadmapTrack } from './RoadmapTrack';
-import { setCareerPath, toggleChecklistItem } from '../../platform/progress/model';
+import { startRoadmap, toggleChecklistItem } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 
 export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Roadmap }) {
@@ -45,7 +45,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
   const intro = introductions[pathId]!;
   const first = current && nextResource(current.resources, progress);
   const path = findPath(pathId)!;
-  const follow = () => update(p => setCareerPath(p, pathId));
+  const begin = () => update(p => startRoadmap(p, pathId));
   const readiness = CAREER_READINESS[pathId];
   const sources = Array.from(new Map(roadmap.steps.flatMap((step) =>
     (step.references ?? []).map((ref) => [ref.href, ref] as const),
@@ -68,9 +68,9 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
             ))}</ul>
           </details>}
           <ProgressBar value={percent / 100} label="Roadmap checklist progress" text={`${percent}%`} />
-          {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={follow}>
+          {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={begin}>
             {percent ? 'Continue' : path.course ? 'Start' : 'Start with'} {path.course && '· '}{first.title} <Icon name="arrow"/>
-          </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>Check your work</a> :
+          </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>{current.confirm ? 'Confirm your practice' : 'Check your work'}</a> :
             <Link className="btn" to="#roadmap-badge">View checklist badge</Link>}
         </div>
         <RoadmapTrack steps={steps} onVisit={visit} />
@@ -108,7 +108,7 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
                               {!roadmap.steps[index]!.resources.includes(key) && ' · Foundation'}
                               {completed ? ' · Complete' : next ? ' · Up next' : ''}
                             </small>
-                            <Link className="study-link" to={resource.url} onClick={follow}
+                            <Link className="study-link" to={resource.url} onClick={begin}
                               aria-describedby={`kind-${step.id}-${i}`}>{resource.title}</Link>
                           </span>
                           <Icon name="arrow"/>
@@ -124,12 +124,17 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
                       {step.download && <li><a href={step.download.href} download>{step.download.label}</a></li>}
                       {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
                     </ul>}
+                    {step.confirm && <p className="notice" role="status">
+                      <strong>All linked activities complete.</strong> Finish the practice above, then confirm this step below.
+                    </p>}
                     {step.inherited ? (
                       <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
+                    ) : step.automatic ? (
+                      <p className="ok-text">✓ Step {index + 1} complete · All linked activities finished.</p>
                     ) : (
-                      <label className="quiz__opt">
+                      <label className="quiz__opt" data-confirm={step.confirm}>
                         <input type="checkbox" checked={step.done} onChange={() => {
-                          update(p => toggleChecklistItem(setCareerPath(p, pathId), listId, step.id, new Date()));
+                          update(p => toggleChecklistItem(p, listId, step.id, new Date()));
                           setSelected(undefined);
                         }} />
                         <span>Mark Step {index + 1} complete</span>
@@ -145,11 +150,11 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
       <div className="badge-preview" id="roadmap-badge">
         <Icon name="medal"/>
         <div><strong>{current ? 'Earn your' : 'Earned'} {path.title} checklist badge</strong>
-          <p>Check off every step when you can demonstrate the task. This is your own record of practice.</p>
+          <p>Finish every step to earn this badge. Check the completion criteria below for the full path.</p>
           <details open={hash === '#roadmap-badge'}>
             <summary>Badge criteria</summary>
             <ol>{steps.map(step => <li key={step.id}><strong>{step.title}</strong> · {step.doneWhen}</li>)}</ol>
-            <p>This checklist is self-reported. Sharing this link shows the criteria only. Progress stays in this browser.</p>
+            <p>The checklist combines saved activity with your own confirmations. Sharing this link shows the criteria only. Progress stays in this browser.</p>
           </details>
         </div>
       </div>

@@ -1,7 +1,9 @@
-import { Card, PageHeader } from '../../components/ui';
+import { useSearchParams } from 'react-router-dom';
+import { Card, LevelBadge, PageHeader } from '../../components/ui';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { assessmentPool } from '../../data/assessmentBank';
 import { ASSESSMENTS_PAGE } from '../../data/pages';
+import { LEVELS } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { bestAssessments } from '../../platform/progress/model';
@@ -11,6 +13,15 @@ import { pageTitle } from '../../seo/meta';
 
 export default function AssessmentsPage() {
   const { t } = useI18n();
+  const [params, setParams] = useSearchParams();
+  const level = LEVELS.find((value) => value === params.get('level'));
+  const assessments = ASSESSMENTS.filter((a) => !level || a.level === level);
+  function changeLevel(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set('level', value);
+    else next.delete('level');
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
   const progress = useProgress();
   const bests = bestAssessments(progress);
   const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.assessments'), path: '/assessments' }];
@@ -18,8 +29,19 @@ export default function AssessmentsPage() {
   return (
     <>
       <PageHeader title={ASSESSMENTS_PAGE.title} intro={<p>{ASSESSMENTS_PAGE.intro}</p>} crumbs={crumbs} />
+      <div className="button-row">
+        <div className="field">
+          <label htmlFor="assessment-level">Difficulty</label>
+          <select id="assessment-level" data-testid="assessment-level" value={level ?? ''} onChange={event => changeLevel(event.target.value)}>
+            <option value="">All levels</option>
+            {LEVELS.map(value => <option key={value} value={value}>{t(`level.${value}`)}</option>)}
+          </select>
+        </div>
+        <p role="status" aria-atomic="true">{assessments.length} of {ASSESSMENTS.length} assessments</p>
+      </div>
+      <p className="small muted">Difficulty describes the whole assessment. Individual questions can be easier or harder.</p>
       <ul className="card-grid" data-testid="assessment-list">
-        {ASSESSMENTS.map((a) => {
+        {assessments.map((a) => {
           const record = bests.get(a.id);
           const best = record ? record.score / record.total : 0;
           const count = Math.min(a.count, assessmentPool(a).length);
@@ -33,6 +55,7 @@ export default function AssessmentsPage() {
               testId={`assessment-card-${a.id}`}
               meta={
                 <>
+                  <LevelBadge level={a.level} />
                   <span className="meta-chip">{count} questions</span>
                   {record && (
                     <span className="meta-chip">

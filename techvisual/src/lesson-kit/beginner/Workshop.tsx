@@ -142,7 +142,7 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
             Continue to {STAGES[index + 1]}
           </button>
         )}
-        {index === 7 && verified.has(index) && !progress.careerPath && !progress.studyTopic && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
+        {index === 7 && verified.has(index) && !progress.careerPath && !progress.studyPath && !progress.studyTopic && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
         {index === 7 && verified.has(index) && <Link className="btn btn--primary" to="#quiz">Take the lesson quiz</Link>}
       </div>
     </section>

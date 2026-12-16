@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { LevelBadge, PageHeader, ProgressBar } from '../../components/ui';
 import { findPath } from '../../data/careers';
 import { findDoc } from '../../data/catalog';
-import { findInterviewSet, interviewListId, interviewPath, KIND_LABEL, type InterviewQuestion, type InterviewSet, type QuestionKind } from '../../data/interviews';
+import { findInterviewSet, interviewListId, interviewPath, interviewRubricId, KIND_LABEL, rubricPointId, type InterviewQuestion, type InterviewSet, type QuestionKind } from '../../data/interviews';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
 import { useDocumentHead } from '../../lib/useDocumentHead';
@@ -46,7 +46,7 @@ function SetView({ set }: { set: InterviewSet }) {
         <ProgressBar value={practised.length / set.questions.length} label="Questions practised" text={`${practised.length} of ${set.questions.length} practised`} />
       </PageHeader>
       <p className="notice" role="note">
-        How to use this: answer each question yourself first (aloud or in the box), then reveal the model answer and tick the rubric points you covered. Your typed answers are not saved or sent anywhere.
+        Answer first, then reveal the model answer and tick the points you covered. This browser saves your rubric ticks and practice marks when local storage is available. Only “Mark as practised” counts toward the total. Your typed answers are not saved or sent anywhere.
       </p>
       <p>
         <label htmlFor={filterId}>Question type </label>
@@ -56,14 +56,19 @@ function SetView({ set }: { set: InterviewSet }) {
         </select>
       </p>
       <ol className="question-list">
-        {shown.map((q) => (
-          <QuestionCard
-            key={q.id}
-            q={q}
-            practised={practised.includes(q.id)}
-            onPractised={() => update((p) => toggleChecklistItem(p, interviewListId(set.pathId), q.id, new Date()))}
-          />
-        ))}
+        {shown.map((q) => {
+          const rubricId = interviewRubricId(set.pathId, q.id);
+          return (
+            <QuestionCard
+              key={q.id}
+              q={q}
+              ticked={progress.checklists[rubricId] ?? []}
+              onTick={(point) => update((p) => toggleChecklistItem(p, rubricId, rubricPointId(point), new Date()))}
+              practised={practised.includes(q.id)}
+              onPractised={() => update((p) => toggleChecklistItem(p, interviewListId(set.pathId), q.id, new Date()))}
+            />
+          );
+        })}
       </ol>
       <p>
         <Link to={`/career-paths/${set.pathId}`}>{path.title} roadmap</Link> · <Link to="/interviews">All interview sets</Link>
@@ -72,9 +77,14 @@ function SetView({ set }: { set: InterviewSet }) {
   );
 }
 
-function QuestionCard({ q, practised, onPractised }: { q: InterviewQuestion; practised: boolean; onPractised: () => void }) {
+function QuestionCard({ q, ticked, onTick, practised, onPractised }: {
+  q: InterviewQuestion;
+  ticked: readonly string[];
+  onTick: (point: number) => void;
+  practised: boolean;
+  onPractised: () => void;
+}) {
   const [revealed, setRevealed] = useState(false);
-  const [ticked, setTicked] = useState<number[]>([]);
   const answerId = useId();
   const practice = q.practice.map((k) => findDoc(k)).filter((d) => d !== undefined);
   return (
@@ -82,13 +92,14 @@ function QuestionCard({ q, practised, onPractised }: { q: InterviewQuestion; pra
       <div className="question__meta">
         <span className="badge badge--kind">{KIND_LABEL[q.kind]}</span> <LevelBadge level={q.level} />
         {practised && <span className="meta-chip">Practised</span>}
+        {!revealed && ticked.length > 0 && <span className="meta-chip">{ticked.length} of {q.rubric.length} rubric points</span>}
       </div>
       <h2 className="question__title">{q.question}</h2>
       <p className="small muted">What they are checking: {q.intent}</p>
       <label htmlFor={answerId} className="small">
         Your answer (optional, not saved)
       </label>
-      <textarea id={answerId} rows={3} className="question__answer" maxLength={4000} />
+      <textarea id={answerId} autoComplete="off" rows={3} className="question__answer" maxLength={4000} />
       {!revealed ? (
         <p>
           <button type="button" className="btn btn--primary" onClick={() => setRevealed(true)} data-testid={`reveal-${q.id}`}>
@@ -103,7 +114,7 @@ function QuestionCard({ q, practised, onPractised }: { q: InterviewQuestion; pra
             <legend>Rubric: tick what your answer covered</legend>
             {q.rubric.map((r, i) => (
               <label key={r} className="quiz__opt">
-                <input type="checkbox" checked={ticked.includes(i)} onChange={() => setTicked((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i]))} />
+                <input type="checkbox" checked={ticked.includes(rubricPointId(i))} onChange={() => onTick(i)} />
                 <span>{r}</span>
               </label>
             ))}

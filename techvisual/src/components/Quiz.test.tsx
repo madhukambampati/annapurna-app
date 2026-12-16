@@ -33,3 +33,18 @@ it('starts an assessment on the first displayed option', () => {
   render(<Quiz questions={questions} focusOnStart />);
   expect(screen.getAllByRole('radio')[0]).toHaveFocus();
 });
+
+it('describes the disabled submit control with the remaining count, including after retry', () => {
+  render(<Quiz questions={[...questions, { ...questions[0]!, id: 'second' }]} testId="assessment" submitLabel="Submit and score" />);
+  const submit = () => screen.getByRole('button', { name: 'Submit and score' });
+  expect(submit()).toBeDisabled();
+  expect(submit()).toHaveAccessibleDescription('2 questions left to answer');
+  fireEvent.click(screen.getByTestId('quiz-q-0-opt-0'));
+  expect(submit()).toHaveAccessibleDescription('1 question left to answer');
+  fireEvent.click(screen.getByTestId('quiz-q-1-opt-0'));
+  expect(submit()).toBeEnabled();
+  expect(submit()).not.toHaveAttribute('aria-describedby');
+  fireEvent.click(submit());
+  fireEvent.click(screen.getByTestId('assessment-retry'));
+  expect(submit()).toHaveAccessibleDescription('2 questions left to answer');
+});

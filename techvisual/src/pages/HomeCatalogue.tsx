@@ -22,7 +22,7 @@ export default function HomeCatalogue() {
   const te = lang === 'te';
   const access = te ? freeAccess : HOME;
   const progress = useProgress();
-  const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyTopic;
+  const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyPath || !!progress.studyTopic;
   return (
     <>
       <ul className="totals">

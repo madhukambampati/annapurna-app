@@ -326,14 +326,32 @@ The catalogue stays the source of resource IDs. `src/data/journey.ts` expands
 the prerequisites of lessons and labs in stable order. It preserves deliberate
 repeat practice. Topic recommendations include the background specified in
 `topicStart.ts`. The path checklist remains the learner's own record.
-Partial credit only applies to the current milestone. One additional unit is
-reserved for the learner's independent demonstration. The path card, study
-banner, roadmap and dashboard consume the same rounded percentage.
+Each milestone has equal weight. Completed resources, partial lessons and
+lab tasks count even when studied out of order. A step finishes automatically
+when all its linked work is complete, except for the AI Python ticket counter
+which requires a highlighted confirmation. Independent manual checks still
+count. Derived completions never write checkmarks, so clearing earned tasks
+or replacing progress recalculates every view. The path card, study banner,
+roadmap and dashboard consume the same rounded percentage. Only a finished
+checklist reaches 100%.
+
+The full path additionally requires the evidence in `src/data/pathCriteria.ts`.
+Its groups correspond in order to the descriptions in `careers.ts`. Each group
+links to the activities the learner still needs. Keep the generated activity
+index current and run the all-path criteria tests whenever these lists change.
+A project or workplace entry uses its own checklist. Lesson quiz thresholds
+and path assessment thresholds apply to saved best scores.
+
+The route boundary is keyed by pathname to retire stale content during lazy
+navigation. Pending and loaded views update the tab title before paint.
+Search parameters and fragments preserve the mounted page and its inputs.
 
 `src/data/nextStudy.ts` resolves the first unfinished resource, followed by
 the milestone check. Choosing a topic takes precedence until the learner
-returns to their career plan. The topic choice and successful workshop
-validation are optional fields in version 2 progress. Old records remain
+returns to their career plan. Only the Follow button changes `careerPath`.
+Opening work from a roadmap updates the independent `studyPath` resume
+target. Interview rubric points are validated by path and question. These
+fields and the topic choice are optional in version 2 progress. Old records remain
 readable. No additional storage key or remote service is needed.
 
 ## Guided skill practice

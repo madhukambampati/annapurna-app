@@ -2,6 +2,9 @@
 
 ## Local recovery limits
 
+- My Learning counts saved assessment attempts. History retains the latest 100 attempts across subjects plus an earlier best per assessment where available. A lifetime count cannot be recovered from these records.
+- Path completion reflects saved learning activities and self-reported project or workplace checks. The site cannot verify a publication, a job qualification or independent work on another device.
+
 - Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
 - A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude preferences, offline downloads, optional AI files and the Git and Terraform simulations.
 - Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.

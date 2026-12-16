@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import type { Lang } from '../i18n/languages';
 import { headTags, type HeadData } from '../seo/meta';
 
@@ -9,10 +9,14 @@ import { headTags, type HeadData } from '../seo/meta';
  */
 export function useDocumentHead(data: HeadData, lang: Lang = 'en') {
   const key = JSON.stringify(data);
+  // Commit the tab title in the same paint as the destination view.
+  useLayoutEffect(() => {
+    document.title = data.title;
+    document.documentElement.lang = lang;
+  }, [data.title, lang]);
+
   useEffect(() => {
     const d = JSON.parse(key) as HeadData;
-    document.title = d.title;
-    document.documentElement.lang = lang;
     document.head.querySelectorAll('[data-managed]').forEach((el) => el.remove());
     const allowIndexing = __PRODUCTION_BUILD__ && window.location.origin === __SITE_URL__;
     for (const tag of headTags(d, __SITE_URL__, allowIndexing)) {
@@ -30,5 +34,5 @@ export function useDocumentHead(data: HeadData, lang: Lang = 'en') {
       el.dataset.managed = '';
       document.head.appendChild(el);
     }
-  }, [key, lang]);
+  }, [key]);
 }

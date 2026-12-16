@@ -1,4 +1,7 @@
-import { Component, type ReactNode } from 'react';
+import { Component, useLayoutEffect, type ReactNode } from 'react';
+import { pageTitle, SITE_NAME } from '../seo/meta';
+
+const ERROR_TITLE = 'This page could not load';
 
 /**
  * Shown when part of a page could not be downloaded, usually because the
@@ -6,10 +9,13 @@ import { Component, type ReactNode } from 'react';
  * visible (QA TV-022).
  */
 export function LoadError({ onRetry }: { onRetry?: () => void }) {
+  useLayoutEffect(() => {
+    document.title = pageTitle(ERROR_TITLE, SITE_NAME);
+  }, []);
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   return (
     <div className="notice load-error" role="alert" data-testid="load-error">
-      <h1>This page could not load</h1>
+      <h1>{ERROR_TITLE}</h1>
       <p>
         {offline
           ? 'You appear to be offline. Check your connection, then try again.'

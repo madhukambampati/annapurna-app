@@ -1,3 +1,4 @@
+import { labTasks } from '../platform/progress/catalogue';
 import { describe, expect, it } from 'vitest';
 import { CAREER_PATHS } from './careers';
 import { TOPICS } from './topics';
@@ -8,7 +9,7 @@ import { currentPath, resumeTarget } from './nextStudy';
 import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
 import { findLab } from './labs';
 import { roadmapListId } from './guidedRoadmaps';
-import { emptyProgress, exportProgress, finishedStudy, importProgress, markSection, passWorkshop, SECTION_IDS, setCareerPath } from '../platform/progress/model';
+import { clearLab, completeLabTask, parseProgress, startRoadmap, emptyProgress, exportProgress, finishedStudy, importProgress, markSection, passWorkshop, SECTION_IDS, setCareerPath } from '../platform/progress/model';
 
 const now = new Date('2026-12-11T12:00:00Z');
 
@@ -75,5 +76,46 @@ describe('guided study from either entry point', () => {
     expect(currentPath(p)?.next?.key).toBe('path:qa-engineer');
     p.checklists[roadmapListId('qa-engineer')] = journey('qa-engineer', p).steps.map(s => s.id);
     expect(currentPath(p)?.index).toBe(1);
+  });
+});
+
+describe('earned milestones and follow preferences', () => {
+  it('retains an explicit follow while exploring another roadmap and importing a backup', () => {
+    const followed = setCareerPath(emptyProgress(), 'devops');
+    const studying = startRoadmap(followed, 'etl-testing');
+    const restored = importProgress(exportProgress(studying, now));
+    if (!restored.ok) throw Error('Restore failed');
+    expect(restored.progress.careerPath).toBe('devops');
+    expect(currentPath(restored.progress)?.path.id).toBe('etl-testing');
+    const unfollowed = setCareerPath(restored.progress, undefined);
+    expect(unfollowed.studyPath).toBe('etl-testing');
+    expect(startRoadmap(unfollowed, 'devops').careerPath).toBeUndefined();
+    expect(setCareerPath(studying, 'cloud').studyPath).toBeUndefined();
+    expect(parseProgress({ ...studying, studyPath: 'unpublished' }).studyPath).toBeUndefined();
+  });
+
+  it('counts out-of-order work immediately and never stores earned milestones as manual confirmations', () => {
+    const p = startRoadmap(emptyProgress(), 'etl-testing');
+    const id = 'etl-reconciliation';
+    const tasks = labTasks(id)!;
+    const afterFirst = completeLabTask(p, id, tasks[0]!, tasks, now);
+    const partial = journey('etl-testing', afterFirst);
+    expect(partial.percent).toBeGreaterThan(0);
+    expect(partial.done).toBe(0);
+    expect(currentPath(afterFirst, 'lab:' + id)?.plan.percent).toBe(partial.percent);
+    const passed = tasks.reduce((state, task) => completeLabTask(state, id, task, tasks, now), afterFirst);
+    for (const key of ['etl-vs-elt', 'data-quality-lineage']) passed.lessons[key] = { sections: [...SECTION_IDS] };
+    const complete = journey('etl-testing', passed);
+    expect(complete.steps[1]).toMatchObject({ done: true, automatic: true });
+    expect(complete.current).toBe(complete.steps[0]);
+    expect(complete.percent).toBe(33);
+    expect(passed.checklists).toEqual({});
+    expect(journey('etl-testing', clearLab(passed, id)).done).toBe(0);
+  });
+
+  it('flags the on-page Python practice for confirmation once both lessons are finished', () => {
+    const p = emptyProgress();
+    for (const key of ['variables-types-memory', 'control-flow-functions']) p.lessons[key] = { sections: [...SECTION_IDS] };
+    expect(journey('ai-engineer', p).current).toMatchObject({ id: 'python', confirm: true, done: false });
   });
 });

@@ -50,21 +50,31 @@ function credit(p: Progress, key: ItemKey): number {
   return isItemDone(p, key) ? 1 : 0;
 }
 
+export function roadmapComplete(pathId: string, p: Progress): boolean {
+  return !journey(pathId, p).current;
+}
+
 export function journey(pathId: string, p: Progress) {
   const checked = p.checklists[roadmapListId(pathId)] ?? [];
   const steps = plan(pathId).map(step => {
-    const prior = step.completedByPath;
-    const inherited = Boolean(prior && guidedRoadmap(prior)?.steps.every(s =>
-      p.checklists[roadmapListId(prior)]?.includes(s.id)));
-    return { ...step, inherited, done: inherited || checked.includes(step.id) };
+    // Derive completion from current evidence. Do not turn earned progress into
+    // a permanent self-check that survives a reset or a different backup.
+    const inherited = Boolean(step.completedByPath && roadmapComplete(step.completedByPath, p));
+    const complete = step.resources.length > 0 && step.resources.every(key =>
+      key === `path:${step.completedByPath}` ? inherited : isItemDone(p, key));
+    const automatic = complete && !step.requiresConfirmation;
+    const done = automatic || checked.includes(step.id);
+    const units = step.resources.length + (step.requiresConfirmation ? 1 : 0);
+    const fraction = done ? 1 : step.resources.reduce((sum, key) => sum + credit(p, key), 0) / Math.max(1, units);
+    return { ...step, inherited, automatic, confirm: complete && !done, done, fraction };
   });
   const done = steps.filter(step => step.done).length;
   const current = steps.find(step => !step.done);
-  // Reserve one unit for the learner's independent demonstration.
-  const partial = current ? current.resources.reduce((sum, key) => sum + credit(p, key), 0) / (current.resources.length + 1) : 0;
+  // Every step has the same weight. Work done out of order counts immediately.
+  const percent = Math.round(100 * steps.reduce((sum, step) => sum + step.fraction, 0) / steps.length);
   return {
     steps, current, done,
-    percent: Math.round(100 * (done + partial) / steps.length),
+    percent: current ? Math.min(99, percent) : 100,
     minutes: steps.reduce((sum, step) => sum + step.minutes, 0),
   };
 }

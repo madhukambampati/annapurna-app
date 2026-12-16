@@ -12,7 +12,7 @@ import { CATALOG } from '../data/catalog';
 import type { LessonContent } from '../content/schema';
 import { CAREER_PATHS, FEATURED_PATH_IDS, pathSkills } from '../data/careers';
 import { COMPARISONS } from '../data/comparisons';
-import { INTERVIEW_SETS, interviewListId } from '../data/interviews';
+import { INTERVIEW_SETS, interviewListId, interviewRubricId, rubricPointId } from '../data/interviews';
 import { LABS, PLANNED_LABS, labPath } from '../data/labs';
 import { PROJECTS, projectListId } from '../data/projects';
 import { SCENARIOS } from '../data/scenarios';
@@ -152,6 +152,9 @@ export function progressIndex() {
       ...PROJECTS.map(p => [projectListId(p.id), ids(p.steps)]),
       ...TICKETS.map(t => [ticketListId(t.id), ids(t.acceptance)]),
       ...INTERVIEW_SETS.map(s => [interviewListId(s.pathId), ids(s.questions)]),
+      ...INTERVIEW_SETS.flatMap(s => s.questions.map(q => [
+        interviewRubricId(s.pathId, q.id), q.rubric.map((_, i) => rubricPointId(i)),
+      ])),
       ...CAREER_PATHS.map(p => [roadmapListId(p.id), ids(guidedRoadmap(p.id)!.steps)]),
       ['lesson-canary-releases-rollout', ['hold', 'promote']],
     ]),

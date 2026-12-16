@@ -1242,6 +1242,835 @@
       "cost-spike",
       "behavioural-influence"
     ],
+    "rubric-etl-testing--case-0": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-etl-testing--case-1": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-etl-testing--case-2": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-etl-testing--case-3": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-etl-testing--case-4": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-etl-testing--explain": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--case-0": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--case-1": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--case-2": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--case-3": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--case-4": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-aws--explain": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--case-0": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--case-1": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--case-2": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--case-3": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--case-4": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-azure--explain": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-structures--insert": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-structures--undo": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-structures--collision": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-structures--tree": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-structures--fairness": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-algorithms--halve": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-algorithms--stable": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-algorithms--window": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-algorithms--fewest": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-algorithms--counterexample": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-quantum-computing--sample": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-quantum-computing--phase": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-quantum-computing--pairs": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-quantum-computing--errors": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-quantum-computing--limits": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-inference-engineering--prefill-decode": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-inference-engineering--weight-kv-budget": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-inference-engineering--latency-regression": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-inference-engineering--compare-batching": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-inference-engineering--communicate-tradeoff": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-qa-automation--test-pyramid": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-qa-automation--flaky-test": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-qa-automation--api-test-design": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-qa-automation--framework-design": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-qa-automation--bug-report": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-qa-automation--behavioural-disagreement": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-devops--ci-cd-pipeline": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-devops--pod-crashloop": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-devops--node-failure": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-devops--disk-full": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-devops--terraform-state": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-devops--behavioural-incident": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-cloud--iam-least-privilege": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-cloud--vpc-design": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-cloud--high-availability": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-cloud--cost": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-cloud--containers-vs-serverless": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-cloud--behavioural-learning": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ai-engineer--how-llm-works": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ai-engineer--rag-design": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-ai-engineer--evaluation": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ai-engineer--structured-output": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ai-engineer--prompt-injection": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-ai-engineer--behavioural-tradeoff": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-agentic-ai--agent-loop": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-agentic-ai--tool-design": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-agentic-ai--agent-loop-stuck": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-agentic-ai--guardrails": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-agentic-ai--agent-evaluation": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rubric-agentic-ai--behavioural-ambiguity": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-qa-engineer--test-a-login": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-qa-engineer--severity-priority": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-qa-engineer--bug-not-reproducible": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-qa-engineer--release-with-open-bugs": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-qa-engineer--behavioural-missed-bug": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ai-quality--test-nondeterministic": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ai-quality--rag-hallucination": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ai-quality--prompt-injection": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ai-quality--agent-loop": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ai-quality--behavioural-quality-bar": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-platform--golden-path": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-platform--multi-tenant-k8s": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-platform--pending-pods": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-platform--drift-gitops": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-platform--behavioural-platform-adoption": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-sre--slo-error-budget": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-sre--latency-spike": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-sre--alert-fatigue": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-sre--disk-full": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-sre--behavioural-postmortem": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ml-engineer--overfitting": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ml-engineer--model-drift": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-ml-engineer--serving-choice": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ml-engineer--training-serving-skew": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-ml-engineer--behavioural-tradeoff": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-frontend--event-loop": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-frontend--cors-error": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-frontend--accessible-modal": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-frontend--slow-page": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-frontend--behavioural-design-feedback": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-backend--design-api": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-backend--pool-exhausted": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-backend--n-plus-one": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-backend--double-charge": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-backend--behavioural-legacy": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fullstack--request-journey": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fullstack--slow-dashboard": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-fullstack--auth-tokens": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fullstack--migration-breaks": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fullstack--behavioural-ownership": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-engineer--star-schema": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-engineer--pipeline-rerun": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-engineer--batch-or-stream": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-engineer--consumer-lag": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-data-engineer--behavioural-data-incident": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-analyst--sql-top-customers": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-analyst--metric-definition": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-analyst--average-misleading": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-analyst--sudden-drop": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-analyst--behavioural-stakeholder": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-security--https-handshake": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-security--leaked-key": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-security--idor": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-security--triage-findings": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-security--behavioural-security-pushback": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-network-engineer--subnetting": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-network-engineer--cannot-reach": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-network-engineer--tcp-vs-udp": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-network-engineer--slow-vpn": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-network-engineer--behavioural-outage": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-database-engineer--index-choice": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-database-engineer--isolation-levels": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-database-engineer--deadlocks": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-database-engineer--replica-lag": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-database-engineer--behavioural-restore": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-mobile--app-lifecycle": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-mobile--offline-sync": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-mobile--token-refresh": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-mobile--app-performance": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-mobile--behavioural-release": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-business-analyst--acceptance-criteria": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-business-analyst--conflicting-stakeholders": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-business-analyst--vague-request": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-business-analyst--requirements-to-api": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-business-analyst--behavioural-wrong-requirement": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fde--integration-design": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-fde--customer-env-debug": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fde--rag-customer": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fde--scope-creep": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-fde--behavioural-difficult-customer": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-solutions-architect--design-approach": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-solutions-architect--monolith-microservices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-solutions-architect--multi-region": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "rubric-solutions-architect--cost-spike": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-solutions-architect--behavioural-influence": [
+      "1",
+      "2",
+      "3"
+    ],
     "roadmap-qa-engineer": [
       "requirements",
       "defects",

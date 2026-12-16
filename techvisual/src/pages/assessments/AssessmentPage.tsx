@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Quiz } from '../../components/Quiz';
-import { PageHeader } from '../../components/ui';
+import { LevelBadge, PageHeader } from '../../components/ui';
 import { findPath } from '../../data/careers';
 import { assessmentPath, findAssessment, type Assessment } from '../../data/assessments';
 import { assessmentPool, drawQuestions, type BankQuestion } from '../../data/assessmentBank';
@@ -60,7 +60,9 @@ function AssessmentView({ a }: { a: Assessment }) {
 
   return (
     <article data-testid="assessment" data-assessment={a.id}>
-      <PageHeader title={`${a.title} assessment`} eyebrow="Assessment" crumbs={crumbs} intro={<p>{a.summary}</p>} />
+      <PageHeader title={`${a.title} assessment`} eyebrow="Assessment" crumbs={crumbs} intro={<p>{a.summary}</p>}>
+        <LevelBadge level={a.level} />
+      </PageHeader>
       {seed === null ? (
         <section aria-labelledby="start-heading" data-testid="assessment-start">
           <h2 id="start-heading">Before you start</h2>

@@ -25,7 +25,7 @@ export function nextSkillResource(skillId: string, p: Progress) {
 }
 
 export function currentPath(p: Progress, key?: string) {
-  const path = findPath(p.careerPath);
+  const path = findPath(p.studyPath ?? p.careerPath);
   if (!path) return;
   const plan = journey(path.id, p);
   const step = key && !plan.current?.resources.some(k => k === key)

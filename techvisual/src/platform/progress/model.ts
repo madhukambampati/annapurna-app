@@ -67,7 +67,9 @@ export interface Progress {
   recent: RecentItem[];
   /** Days (YYYY-MM-DD, learner's local date) with any learning activity. */
   activityDays: string[];
+  /** Explicit Follow preference, independent of the last opened roadmap. */
   careerPath?: string;
+  studyPath?: string;
   studyTopic?: string;
 }
 
@@ -221,6 +223,7 @@ export function parseProgress(data: unknown, now?: Date): Progress {
     activityDays: Array.isArray(data.activityDays)
       ? uniq(data.activityDays.filter((d): d is string => isDay(d) && (!latestDay || d <= latestDay))).sort().slice(-MAX_ACTIVITY_DAYS) : [],
     ...(isId(data.studyTopic) && publishedKey('topic:' + data.studyTopic) ? { studyTopic: data.studyTopic } : {}),
+    ...(isId(data.studyPath) && publishedKey('path:' + data.studyPath) ? { studyPath: data.studyPath } : {}),
     ...(isId(data.careerPath) && publishedKey('path:' + data.careerPath) ? { careerPath: data.careerPath } : {}),
   };
 }
@@ -358,10 +361,24 @@ export function addAssessment(p: Progress, a: AssessmentAttempt, now: Date): Pro
 }
 
 export function setCareerPath(p: Progress, id: string | undefined): Progress {
-  const { careerPath: _ignored, studyTopic, ...rest } = p;
-  void studyTopic;
-  void _ignored;
-  return id ? { ...rest, careerPath: id } : rest;
+  if (!id) {
+    const next = { ...p };
+    if (next.studyPath === next.careerPath) delete next.studyPath;
+    delete next.careerPath;
+    return next;
+  }
+  const next = { ...p, careerPath: id };
+  delete next.studyTopic;
+  delete next.studyPath;
+  return next;
+}
+
+/** Opening an activity changes Continue learning, never the Follow preference. */
+export function startRoadmap(p: Progress, id: string): Progress {
+  if (p.studyPath === id && !p.studyTopic) return p;
+  const next = { ...p, studyPath: id };
+  delete next.studyTopic;
+  return next;
 }
 
 /* ---------- lesson helpers ---------- */

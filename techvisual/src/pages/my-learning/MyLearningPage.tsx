@@ -19,6 +19,7 @@ import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTE
 import { progressStore, useProgress, useProgressRecovery } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
+import { AssessmentResults } from './AssessmentResults';
 
 const IMPORT_ERRORS = {
   tooLarge: `That file is too large to be a TechVisual export (the limit is ${MAX_IMPORT_BYTES / 1024} KB).`,
@@ -53,10 +54,12 @@ export default function MyLearningPage() {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
     return { day: date.toLocaleDateString('en', { weekday: 'short' }), active: p.activityDays.includes(localDay(date)) };
   });
-  const tracked = CAREER_PATHS.filter(candidate => candidate === path || p.checklists[`roadmap-${candidate.id}`]?.length);
-  const earnedPaths = tracked.filter(t => !journey(t.id, p).current);
+  const earnedPaths = CAREER_PATHS.filter(t => !journey(t.id, p).current);
+  const tracked = CAREER_PATHS.filter(candidate => candidate === path || candidate.id === p.studyPath ||
+    p.checklists[`roadmap-${candidate.id}`]?.length || earnedPaths.includes(candidate));
   const eligible = (l: typeof LESSONS[number]) => !finishedStudy(p, l.id) && l.prerequisites.every(id => finishedStudy(p, id));
-  const active = path && journey(path.id, p).current;
+  const activePath = p.studyPath ?? path?.id;
+  const active = activePath ? journey(activePath, p).current : undefined;
   const recommended = p.studyTopic ? studySequence(p.studyTopic) : LESSONS.filter(l => active?.resources.includes(`lesson:${l.id}`));
   const short = recommended.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0]
     ?? LESSONS.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0];
@@ -64,7 +67,9 @@ export default function MyLearningPage() {
   const earned = new Set(ACHIEVEMENTS.filter((a) => a.earned(p)).map((a) => a.id));
   const recent = p.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined);
   const bookmarks = p.bookmarks.map((k) => findDoc(k)).filter((d) => d !== undefined);
-  const empty = xp.total === 0 && p.bookmarks.length === 0 && !p.careerPath && p.recent.length === 0;
+  const quizzes = Object.keys(p.quizzes).length;
+  const savedAttempts = p.assessments.length + (p.assessmentBests?.length ?? 0);
+  const empty = xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && p.recent.length === 0;
 
   return (
     <article className="my-learning" data-testid="my-learning">
@@ -111,7 +116,8 @@ export default function MyLearningPage() {
           <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons complete</li>
           <li><strong>{labsDone}</strong> of {LABS.length} labs complete</li>
           <li><strong data-testid="stat-scenarios">{scenariosDone}</strong> of {SCENARIOS.length} incidents solved</li>
-          <li><strong>{Object.keys(p.quizzes).length}</strong> quizzes taken</li>
+          <li><strong data-testid="stat-quizzes">{quizzes}</strong> lesson {quizzes === 1 ? 'quiz' : 'quizzes'} taken</li>
+          <li><strong data-testid="stat-assessments">{savedAttempts}</strong> saved assessment {savedAttempts === 1 ? 'attempt' : 'attempts'}</li>
         </ul>
         <ProgressBar
           value={lvl.next === null ? 1 : (xp.total - lvl.current) / (lvl.next - lvl.current)}
@@ -127,6 +133,8 @@ export default function MyLearningPage() {
           </p>
         </details>
       </section>
+
+      {savedAttempts > 0 && <AssessmentResults progress={p} />}
 
       <section aria-labelledby="path-heading">
         <h2 id="path-heading">Career path</h2>

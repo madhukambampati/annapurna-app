@@ -214,6 +214,16 @@
 .workshop-terms summary, .lesson-deep-dive summary { cursor: pointer; padding: .5rem 0; min-height: 44px; color: var(--accent); }
 .lesson-deep-dive { border: 1px solid var(--border); border-radius: .6rem; background: var(--surface); padding: .15rem .8rem; margin: .65rem 0; }
 .lesson-deep-dive--contents { margin-top: 1rem; }
+.study-record__parts { list-style: none; margin: .65rem 0; padding: 0; }
+.study-record__parts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: .5rem;
+  border-top: 1px solid var(--border);
+  padding: .2rem 0 .6rem;
+}
+.study-record__parts .small { grid-column: 1 / -1; }
 .lesson-guide__steps a { display: grid; min-height: 44px; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: .4rem; }
 .lesson-guide__steps span { color: var(--text-muted); font-size: .85rem; }
 .code-studio__grid { display: grid; gap: .65rem; }

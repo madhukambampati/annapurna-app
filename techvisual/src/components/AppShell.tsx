@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
@@ -6,10 +6,22 @@ import { useTheme } from '../lib/theme';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
 import { PageErrorBoundary } from './LoadError';
+import { pageTitle } from '../seo/meta';
 
 import { useProgress } from '../platform/progress/store';
 
 const StudyBanner = lazy(() => import('./StudyFlow').then(module => ({ default: module.StudyBanner })));
+
+function RouteLoading() {
+  const { t } = useI18n();
+  const label = t('loading');
+  const title = pageTitle(label, t('site.name'));
+  useLayoutEffect(() => {
+    // A direct visit already has the correct prerendered title and introduction.
+    if (!document.getElementById('first-read')) document.title = title;
+  }, [title]);
+  return <p className="loading" role="status">{label}</p>;
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -105,8 +117,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main" tabIndex={-1} className="container site-main" data-home={pathname === '/' || undefined}>
         <PageErrorBoundary resetKey={pathname}>
-          {(progress.careerPath || progress.studyTopic) && <Suspense fallback={null}><StudyBanner /></Suspense>}
-          <Suspense fallback={<p className="loading">{t('loading')}</p>}>{children}</Suspense>
+          {(progress.studyPath || progress.careerPath || progress.studyTopic) &&
+            <Suspense fallback={null}><StudyBanner /></Suspense>}
+          {/* A new path needs its own boundary. Otherwise the router transition
+              retains the previous page while the new chunk downloads. Hash and
+              filter changes must preserve the current lesson or lab. */}
+          <Suspense key={pathname} fallback={<RouteLoading />}>{children}</Suspense>
         </PageErrorBoundary>
       </main>
       <nav className="mobile-tabs" aria-label={t('nav.quick')}>

@@ -19,6 +19,8 @@ export interface Milestone {
   download?: GuideLink;
   /** The step is also complete when the learner finishes this roadmap. */
   completedByPath?: string;
+  /** A separate on-page exercise needs the learner's confirmation. */
+  requiresConfirmation?: boolean;
 }
 
 export interface GuidedRoadmap {
@@ -38,7 +40,7 @@ const aiGuide: GuidedRoadmap = {
   connections: [{ label: 'Specialise in Inference Engineering', href: '/career-paths/inference-engineering' }],
   steps: [
     {
-      id: 'python', title: 'Learn Python and save your first script',
+      id: 'python', title: 'Learn Python and save your first script', requiresConfirmation: true,
       learn: 'Python is a language for writing instructions a computer can follow. A variable is a name for a value. A loop repeats instructions. Count support requests called tickets in your browser and print the total. The downloadable script groups tickets by priority.',
       practice: 'Run the ticket counter below. Make it print 5, then 0. Save your script using Save script. For a bigger challenge, run the full ticket starter locally and test a missing priority.',
       doneWhen: 'You can save your script, predict the count before running it and explain why an empty queue prints 0.',

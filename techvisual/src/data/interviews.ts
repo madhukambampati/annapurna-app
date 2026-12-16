@@ -1488,3 +1488,7 @@ export const findInterviewSet = (pathId: string | undefined) => INTERVIEW_SETS.f
 export const interviewPath = (pathId: string) => `/interviews/${pathId}`;
 /** Progress checklist id for practised questions in a set. */
 export const interviewListId = (pathId: string) => `interview-${pathId}`;
+/** Separate self-checks from question practice. Question IDs repeat across sets. */
+export const interviewRubricId = (pathId: string, questionId: string) => `rubric-${pathId}--${questionId}`;
+/** As for assignment criteria, persist the position only, never any answer text. */
+export const rubricPointId = (index: number) => String(index + 1);

@@ -386,3 +386,12 @@ history truncation. Validate the graph and restore the terminal as display
 data. Keep v2 task credit portable. Deleting or importing progress clears
 both workspaces. Incident review needs only the first solve and authored
 evidence, so no incident command history is persisted.
+
+## D-036 Derive earned progress and separate Follow from Continue
+
+A manual step check records independent practice. Automatic completion uses
+the current resource records, so clearing a lab also removes credit derived
+from it. A full path requires both the steps and its published criteria.
+The separate optional study path keeps Continue available without changing
+the learner’s explicit Follow choice. No migration or external service is
+required. Only published rubric point IDs are kept for interview self-review.

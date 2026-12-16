@@ -29,7 +29,7 @@ export function StudyBanner() {
   const { path, url, step, plan, index } = ctx;
   return <aside className="study-banner" data-testid="path-banner">
     <div><strong>{path.title}</strong> · Step {index + 1} of {plan.steps.length}
-      <span> · {step.title} · {plan.percent}%</span>
+      <span> · {step.title}</span> · {plan.percent}%
     </div>
     <Link to={url}>View path</Link>
   </aside>;

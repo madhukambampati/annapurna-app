@@ -6,6 +6,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 Prelaunch QA remediation on `techvisual/fresher-roadmaps`. Cloudflare Pages preview only. Production remains on hold.
 
+## Lesson transitions and progress QA on `4f37d0d`
+
+- Reproduced a stale lesson during a delayed lab import. A pathname boundary now replaces the view and updates its title. Fragment navigation preserves local lesson state.
+- All 29 roadmaps derive earned steps and partial credit from saved work. AI Python still prompts for its separate ticket exercise. Checked criteria link to their evidence, a full path requires all criteria and steps, and opening a resource no longer toggles Follow.
+- Lesson guidance now explains seven-part and workshop credit. Long explanations register on small screens. The mobile path banner keeps the same percentage as the roadmap.
+- Assessment difficulty and pending-answer descriptions, saved scores and attempt counts, rubric persistence and polite clipboard feedback are implemented. The v2 recovery flow is retained. No new content items, routes, dependencies, analytics or infrastructure were added.
+- Clean install, catalogue generation, ESLint, TypeScript and 2,949 Vitest tests passed. Unit regression checks caught a change to the review destination for a previously checked step. Restored the existing link and reran the suite.
+- The preview build produced 376 pages plus the error page and 372 sitemap entries. Headers, redirects, sitemap and robots files matched the previous build byte for byte.
+- Local Chromium regression checks covered desktop and 375 px mobile emulation. After the two mobile fixes, 62 passed on the first run, one intentionally skipped and three encountered browser crashes with a temporary storage error. The baseline also crashed. Both affected tests passed on both viewports when rerun using shared memory. A separate 375 px dark-mode sweep with synthetic saved activity verified all 29 completed paths, criterion counts, percentages, Follow state and page width.
+- Next task is to check the branch CI run and verify the Cloudflare Pages preview. Production remains paused. Physical-device checks and human assistive technology review remain outstanding.
+
 ## Reload and interaction QA on `df46b04`
 
 - The preceding preview passed 2,831 unit checks and 2,915 browser checks with 157 intentional skips. Additional QA reproduced Git reverting to main, empty prompts, a silently empty dashboard and search losing criteria.

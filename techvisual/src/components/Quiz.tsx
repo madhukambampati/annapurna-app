@@ -21,6 +21,7 @@ export function Quiz({
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<QuizResult | null>(null);
   const baseId = useId();
+  const remainingId = `${baseId}-remaining`;
   const unanswered = questions.filter((q) => !(answers[q.id]?.length)).length;
 
   const firstChoice = useRef<HTMLInputElement>(null);
@@ -106,10 +107,11 @@ export function Quiz({
         </div>
       ) : (
         <div className="quiz__actions">
-          <button type="button" className="btn btn--primary" onClick={submit} disabled={unanswered > 0} data-testid={`${testId}-submit`}>
+          <button type="button" className="btn btn--primary" onClick={submit} disabled={unanswered > 0}
+            aria-describedby={unanswered > 0 ? remainingId : undefined} data-testid={`${testId}-submit`}>
             {submitLabel}
           </button>
-          {unanswered > 0 && <span className="muted"> {unanswered} question{unanswered === 1 ? '' : 's'} left to answer</span>}
+          {unanswered > 0 && <span id={remainingId} className="muted">{unanswered} question{unanswered === 1 ? '' : 's'} left to answer</span>}
         </div>
       )}
     </div>

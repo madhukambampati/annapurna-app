@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { DiagramViews } from '../engine/react/DiagramViews';
 import type { LessonContent } from '../content/schema';
-import { BookmarkButton, ExternalLink, LevelBadge, Minutes, PageHeader, ProgressBar } from '../components/ui';
+import { BookmarkButton, ExternalLink, LevelBadge, Minutes, PageHeader } from '../components/ui';
 import { CodeBlock } from '../components/CodeBlock';
 import { Checklist } from '../components/Checklist';
 import { Quiz } from '../components/Quiz';
@@ -11,13 +11,14 @@ import { findTopic } from '../data/topics';
 import { itemKey } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
 import { findLesson, lessonPath } from '../lessons/registry';
-import { finishedStudy, isLessonComplete, lessonRatio, recordScore, SECTION_IDS } from '../platform/progress/model';
+import { finishedStudy, recordScore, SECTION_IDS } from '../platform/progress/model';
 import { progressStore, useProgress } from '../platform/progress/store';
 import { afterLesson } from '../data/lessonTarget';
 import { NextPreview } from '../components/NextPreview';
 import { LAB_INDEX } from '../data/labIndex';
 import { InterviewPrep } from './InterviewPrep';
 import { LastReviewed } from './LastReviewed';
+import { LessonChecklist } from './LessonChecklist';
 import { LessonSection } from './LessonSection';
 import { SimulationNote } from './SimulationNote';
 import { makeText, type TextFn } from './text';
@@ -103,7 +104,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
     const disclosure = section instanceof HTMLDetailsElement ? section : section?.querySelector<HTMLDetailsElement>(':scope > details');
     if (disclosure) disclosure.open = true;
     if (id === 'solo-pull-request') section?.focus({ preventScroll: true });
-    if (id === 'setup' || id === 'assignment') {
+    if (id === 'setup' || id === 'assignment' || id === 'lesson-checklist') {
       disclosure?.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
     }
     section?.scrollIntoView();
@@ -125,15 +126,17 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
     if (event === 'interact' || event === 'practise') mark('experiment');
     if (event === 'break' || event === 'fix') mark('breakIt');
   };
-  const ratio = lessonRatio(progress, lessonId);
-  const done = Math.round(ratio * SECTION_IDS.length);
+  const record = progress.lessons[lessonId];
+  const passPercent = 80;
+  const required = Math.ceil(content.quiz.length * passPercent / 100);
+  const quizGoal = `Score at least ${passPercent}% (${required} of ${content.quiz.length} correct).`;
   const quizScore = progress.quizzes[`lesson-${lessonId}`];
   const complete = finishedStudy(progress, lessonId);
   const [alreadyComplete] = useState(complete);
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
 
   const guided = !pilot && hash === '#guided-practice';
-  const remaining = SECTION_IDS.filter(id => !progress.lessons[lessonId]?.sections.includes(id));
+  const remaining = SECTION_IDS.length - (record?.sections.length ?? 0);
 
   return (
     <article className="lesson" data-lesson-id={lessonId}>
@@ -158,19 +161,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
         </div>
         {prerequisites.length > 0 && <p className="small">Learn first: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
-        <details className="lesson-deep-dive study-record">
-          <summary>{complete ? 'Lesson complete · Review all sections' : 'Full lesson checklist'}</summary>
-          <div data-testid="lesson-progress-bar">
-          <ProgressBar
-            value={ratio}
-            label={t('lesson.progress', { done, total: SECTION_IDS.length })}
-            text={isLessonComplete(progress, lessonId) ? t('lesson.sectionsComplete') : t('lesson.progress', { done, total: SECTION_IDS.length })}
-          />
-        </div>
-          {remaining.length > 0 && <div><strong>{complete ? 'Optional sections to review' : 'Parts left to complete'} ({remaining.length})</strong>
-            <ul>{remaining.map(id => <li key={id}><Link to={'#' + id}>{t(TOC.find(([section]) => section === id)![1])}</Link></li>)}</ul>
-          </div>}
-        </details>
+        <LessonChecklist record={record} complete={complete} quizGoal={quizGoal} />
       </PageHeader>
       {complete && alreadyComplete && !guided && hash !== '#quiz' && <Suspense fallback={null}>
         <NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} />
@@ -213,7 +204,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
               {prerequisites.map((p) => (
                 <li key={p.id}>
                   <Link to={lessonPath(p)}>{p.title}</Link>
-                  {isLessonComplete(progress, p.id) && <span className="muted"> — {t('status.completed')}</span>}
+                  {finishedStudy(progress, p.id) && <span className="muted"> — {t('status.completed')}</span>}
                 </li>
               ))}
             </ul>
@@ -336,17 +327,25 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="quiz" heading={t('section.quiz')}>
-        <p>Answer every question, then check. Your best score is saved in this browser. The quiz part counts as done when you score at least 80%.</p>
+        <p>Answer every question, then check. {quizGoal} Your best score is saved in this browser.</p>
+        {!complete && !record?.sections.includes('quiz') && <p>{record?.workshopPassed
+          ? 'You finished the workshop. Passing this quiz completes the lesson.'
+          : <>The quiz is one part of this lesson. Also finish the guided workshop or the other {SECTION_IDS.length - 1} parts on the <Link to="#lesson-checklist">full lesson checklist</Link>.</>}</p>}
         {quizScore && <p className="small" data-testid="lesson-quiz-history">Best score {quizScore.best} out of {quizScore.total} · {quizScore.attempts} {quizScore.attempts === 1 ? 'attempt' : 'attempts'}</p>}
         <Quiz
           questions={content.quiz}
           onGraded={(r) => {
             progressStore.update((p) => recordScore(p, `lesson-${lessonId}`, r.score, r.total, new Date()));
-            if (r.score / r.total >= 0.8) mark('quiz');
+            if (r.score >= required) mark('quiz');
           }}
         />
         {complete && (!alreadyComplete || hash === '#quiz') && <Suspense fallback={null}><NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} /></Suspense>}
-        {!complete && progress.lessons[lessonId]?.sections.includes('quiz') && <p>You passed the quiz. <Link to={pilot ? '#visual-practice' : '#guided-practice'}>Finish the workshop</Link> or use the full lesson checklist to complete this lesson.</p>}
+        {!complete && record?.sections.includes('quiz') && (
+          <p className="notice" data-testid="lesson-quiz-next">
+            <strong>You passed the quiz.</strong> To complete the lesson, <Link to={pilot ? '#visual-practice' : '#guided-practice'}>finish the workshop</Link>
+            {' '}or <Link to="#lesson-checklist">review the checklist</Link> and finish {remaining === 1 ? 'the last part' : `the remaining ${remaining} parts`}.
+          </p>
+        )}
       </LessonSection>
 
       <LessonSection id="assignment" heading={t('section.assignment')}>
@@ -401,7 +400,7 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       {/* Direct visitors can preview the next lesson without loading all career roadmaps. */}
-      {!complete && (progress.careerPath || progress.studyTopic
+      {!complete && (progress.careerPath || progress.studyPath || progress.studyTopic
         ? <Suspense fallback={null}><NextStudy item={itemKey('lesson', lessonId)} /></Suspense>
         : <NextPreview next={afterLesson(entry, progress)} />)}
       </>}

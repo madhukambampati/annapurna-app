@@ -169,3 +169,19 @@
     display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem,3.5vw,3rem);
   }
 }
+
+.milestone-practice .quiz__opt[data-confirm=true] { border: 2px solid var(--amber); font-weight: 700; }
+.path-success {
+  padding: clamp(1rem, 3vw, 1.65rem); margin-block: 1rem;
+  background: var(--ok-soft); border-inline-start: .35rem solid var(--ok); border-radius: 1rem;
+}
+.path-success h2 { margin: 0; color: var(--ok-strong); }
+.path-success p { margin: .5rem 0; }
+.path-criteria { list-style: none; padding: 0; }
+.path-criteria > li {
+  display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .7rem; align-items: start;
+  padding-block: .8rem; border-bottom: 1px solid var(--border);
+}
+.path-criteria .badge { justify-self: start; }
+.path-criteria summary { min-height: 44px; padding-block: .6rem; font-size: .92rem; }
+.path-criteria .link-list { margin-bottom: .5rem; }

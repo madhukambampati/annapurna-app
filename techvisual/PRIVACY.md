@@ -25,7 +25,7 @@ is the engineering rule set behind it.
 
 | Key | Contents | Written by |
 |---|---|---|
-| `techvisual.progress.v2` | lesson sections, successful workshop checks, selected study topic, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
+| `techvisual.progress.v2` | lesson sections, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
 | `techvisual.terraform.v1` | simulated resources, configuration, plan and task events | Terraform lab |
@@ -78,8 +78,10 @@ stops on every page change, and the old narration setting is deleted.
 
 ## Learning Help
 
-The roadmap checklist uses the same local progress and backup format as
-project checklists. The Learning Help question, selected answer language,
+Manual roadmap checks and interview rubric ticks use the same local
+progress and backup format as project checklists. The followed path and
+the last roadmap used to open a resource are separate preferences. Interview
+drafts are excluded. Clearing progress clears rubric ticks too. The Learning Help question, selected answer language,
 and replies stay in tab memory. Closing the page clears the conversation.
 
 Study notes need no external request. An explicitly confirmed optional AI
