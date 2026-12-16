@@ -1,0 +1,47 @@
+.support-strip, .support-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.support-strip {
+  justify-content: space-between;
+  background: var(--navy);
+  color: white;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid #344d6b;
+  border-radius: var(--radius);
+}
+.support-strip > div:first-child { flex: 1 1 21rem; }
+.support-strip h2 { color: white; margin: 0; }
+.support-strip p { color: #c3d4e6; margin: .4rem 0 0; max-width: 50ch; }
+.support-actions { gap: .75rem; }
+.support-actions .btn { flex: 1 1 auto; text-align: center; }
+.support-actions a[href="/sponsors"] { color: white; background: transparent; border-color: #8095b2; }
+.support-actions a[href="/sponsors"]:hover { color: var(--mint); border-color: var(--mint); }
+.support-strip a:focus-visible { outline-color: var(--mint); }
+.btn.support-link { min-height: 46px; max-width: 100%; padding: .65rem 1rem; text-align: center; }
+.support-link span { overflow-wrap: anywhere; }
+.support-link svg { flex: none; }
+.support-link--coffee.btn { background: #ffda52; color: var(--navy); border-color: #ffda52; }
+.support-link--coffee.btn:hover { background: #ffe78c; color: var(--navy); }
+.support-link--sponsor.btn { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.support-link--sponsor.btn:hover { background: var(--accent-strong); color: var(--accent-text); }
+.support-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap: 1rem; }
+.support-option, .support-enquiry {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+}
+.support-option { display: flex; flex-direction: column; align-items: flex-start; }
+.support-symbol { display: inline-flex; padding: .7rem; border-radius: .8rem; color: var(--accent); background: var(--accent-soft); }
+.support-option:first-child .support-symbol { color: var(--warn-strong); background: var(--warn-soft); }
+.support-option h2 { margin: 1rem 0 0; }
+.support-option p { color: var(--text-muted); margin: .6rem 0 1.25rem; }
+.support-option .btn { margin-top: auto; }
+.support-enquiry { margin: 1rem 0; padding-block: .6rem; }
+.support-enquiry summary { font-weight: 650; line-height: 1.5; padding-block: .65rem; cursor: pointer; }
+.support-enquiry blockquote { padding: .75rem 1rem; margin: .75rem 0; border-left: 3px solid var(--accent); background: var(--surface-2); }
+.support-enquiry .btn { min-height: 44px; }
+.support-privacy { font-size: .95rem; color: var(--text-muted); }

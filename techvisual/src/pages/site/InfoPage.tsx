@@ -8,11 +8,12 @@ import { pageTitle } from '../../seo/meta';
 
 /** A plain text page: title, intro and sections, plus optional extra content. */
 export function InfoPage({
-  page, path, navLabel, children,
+  page, path, navLabel, afterIntro, children,
 }: {
   page: { title: string; description: string; intro: string; sections: readonly Section[] };
   path: string;
   navLabel: MessageKey;
+  afterIntro?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useI18n();
@@ -21,6 +22,7 @@ export function InfoPage({
   return (
     <article className="info-page" data-testid="info-page">
       <PageHeader title={page.title} intro={<p>{page.intro}</p>} crumbs={crumbs} />
+      {afterIntro}
       {page.sections.map((s) => (
         <section key={s.heading}>
           <h2>{s.heading}</h2>

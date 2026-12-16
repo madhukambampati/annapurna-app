@@ -21,6 +21,15 @@ is the engineering rule set behind it.
 6. **Honest statements.** The privacy page reads `ANALYTICS.enabled`, so it
    cannot claim analytics is off when it is on, or the reverse.
 
+## Optional support
+
+The homepage and Sponsors page use plain external links to the creator's
+Buy Me a Coffee and X profiles. Links suppress the referrer. No payment
+form, external widget, automatic contact, analytics event or local storage
+key is involved. Copying the public enquiry text writes only to the system
+clipboard on request. The external services handle any information visitors
+choose to share with them, including payments and messages.
+
 ## Data inventory
 
 | Key | Contents | Written by |

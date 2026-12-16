@@ -84,6 +84,18 @@ describe('prerendered pages', () => {
     expect(html).toContain(`href="${ORIGIN}/learn/system-design/load-balancing"`);
   });
 
+  it('provides the same optional creator links without scripts or tracking parameters', () => {
+    const home = pages.find(p => p.path === '/')!.noscriptHtml;
+    const sponsors = pages.find(p => p.path === '/sponsors')!.noscriptHtml;
+    for (const html of [home, sponsors]) {
+      expect(html).toContain('href="https://buymeacoffee.com/madhubabu" rel="noopener noreferrer"');
+      expect(html).not.toMatch(/<(?:iframe|script|form)\b/i);
+    }
+    expect(home).toContain('href="/sponsors"');
+    expect(sponsors).toContain('href="https://x.com/madhubabuKM" rel="noopener noreferrer"');
+    expect(sponsors).toContain('TechVisual has no sponsors at the moment.');
+  });
+
   it('escape text', () => {
     expect(escapeHtml('a < b & "c"')).toBe('a &lt; b &amp; &quot;c&quot;');
     for (const p of pages) expect(p.noscriptHtml).not.toMatch(/<script/i);

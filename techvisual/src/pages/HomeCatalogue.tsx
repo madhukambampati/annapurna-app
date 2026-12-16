@@ -5,6 +5,7 @@ import { LessonCard } from '../components/LessonCard';
 import { CAREER_PATHS } from '../data/careers';
 import { PathCard } from '../components/PathCard';
 import { Icon } from '../components/Icons';
+import { SupportLink } from '../components/SupportLink';
 import { TOPICS } from '../data/topics';
 import { LAB_INDEX } from '../data/labIndex';
 import { findLesson, LESSONS } from '../lessons/registry';
@@ -83,6 +84,16 @@ export default function HomeCatalogue() {
           <p>
             <Link to="/about">{t('home.whyFree')}</Link> · <Link to="/privacy">{t('nav.privacy')}</Link>
           </p>
+        </section>
+        <section className="support-strip" aria-labelledby="support-title" id="support">
+          <div>
+            <h2 id="support-title">{t('support.heading')}</h2>
+            <p>{t('support.optional')}</p>
+          </div>
+          <div className="support-actions">
+            <SupportLink kind="coffee" />
+            <Link to="/sponsors" className="btn">{t('support.sponsor')} <Icon name="arrow" /></Link>
+          </div>
         </section>
       </div>
     </>

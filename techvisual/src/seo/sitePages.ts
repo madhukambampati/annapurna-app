@@ -13,6 +13,7 @@ import { LEARN_PAGE, VISUAL_PAGE, CAREER_PAGE, SEARCH_PAGE, HOME } from '../data
 import { orderedTopicLessons } from '../data/sequence';
 import { findSkill } from '../data/skills';
 import { TOPIC_START } from '../data/topicStart';
+import { SUPPORT } from '../data/support';
 import { DOMAINS, TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
 import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
@@ -48,6 +49,8 @@ export const h = {
     `<ul>${xs.map((x) => `<li><a href="${e(x.href)}">${e(x.text)}</a>${x.note ? ` – ${e(x.note)}` : ''}</li>`).join('')}</ul>`,
   h1: (s: string) => `<h1>${e(s)}</h1>`,
   h2: (s: string) => `<h2>${e(s)}</h2>`,
+  supportLink: ({ href, label }: (typeof SUPPORT)[keyof typeof SUPPORT]) =>
+    `<a href="${e(href)}" rel="noopener noreferrer">${e(label)}</a>`,
 };
 
 const crumbsHtml = (crumbs: readonly Breadcrumb[]) =>
@@ -65,7 +68,9 @@ function homePage(): SitePage {
       [],
       h.h1(HOME.title) + h.p(HOME.intro) + h.h2('Career paths') +
         h.links(CAREER_PATHS.filter((p) => p.focus).map((p) => ({ href: `/career-paths/${p.id}`, text: p.title, note: p.summary }))) +
-        h.h2('Lessons') + h.links(LESSONS.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))),
+        h.h2('Lessons') + h.links(LESSONS.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) +
+        h.h2(ui['support.heading']) + h.p(ui['support.optional']) + h.supportLink(SUPPORT.coffee) +
+        ` · <a href="/sponsors">${e(ui['support.sponsor'])}</a>`,
     ),
   };
 }

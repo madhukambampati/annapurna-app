@@ -8,6 +8,7 @@ import { findPath } from '../data/careers';
 import { COMPARISONS, comparisonPath } from '../data/comparisons';
 import { SCENARIOS, scenarioPath } from '../data/scenarios';
 import { TOPICS } from '../data/topics';
+import { SUPPORT } from '../data/support';
 import { ABOUT, analyticsStatement, PRIVACY, SPONSORS, SPONSORS_PAGE, type Section } from '../data/site';
 import { UI_MESSAGES } from '../i18n/messages';
 import { pageTitle } from './meta';
@@ -126,7 +127,9 @@ const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(
 function sitePages(): SitePage[] {
   const info = (page: typeof ABOUT, path: string, nav: 'nav.about' | 'nav.privacy' | 'nav.sponsors', extra = '') => {
     const c = [HOME, { name: ui[nav], path }];
-    return { head: { title: pageTitle(page.title, SITE), description: page.description, path, breadcrumbs: c }, noscript: wrap(c, h.h1(page.title) + h.p(page.intro) + sectionsHtml(page.sections) + extra) };
+    const support = page === SPONSORS_PAGE ? Object.values(SUPPORT).map(option =>
+      h.h2(option.title) + h.p(option.description) + h.supportLink(option)).join('') : '';
+    return { head: { title: pageTitle(page.title, SITE), description: page.description, path, breadcrumbs: c }, noscript: wrap(c, h.h1(page.title) + h.p(page.intro) + support + sectionsHtml(page.sections) + extra) };
   };
   const myCrumbs = [HOME, { name: ui['nav.myLearning'], path: '/my-learning' }];
   return [

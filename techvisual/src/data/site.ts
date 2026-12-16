@@ -34,7 +34,7 @@ export const ABOUT: { title: string; description: string; intro: string; section
       heading: 'Why it is free',
       paragraphs: [
         'Good technical education should not depend on being able to pay. TechVisual is a static website: there are no servers to run per learner, no database and no paid AI, so it costs very little to host and can stay free.',
-        'There are no accounts, paywalls, credits or premium tiers. If TechVisual ever has sponsors, they are listed openly on the Sponsors page and never change what you can access.',
+        'All learning is free. A tip through Buy Me a Coffee is optional. We list approved sponsors openly on the Sponsors page. Neither tips nor sponsorship change what you can access.',
       ],
     },
     {
@@ -80,8 +80,15 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
     {
       heading: 'What is not collected',
       paragraphs: [
-        'There is no sign-up, so we do not have your name, email address or password. Nothing you type into a lab terminal, quiz or scenario is sent anywhere: it is processed by code running in your browser.',
+        'Learning requires no sign-up. Your browser processes what you type into lab terminals, quizzes and scenarios locally.',
         'TechVisual does not use advertising, tracking cookies or third-party trackers.',
+      ],
+    },
+    {
+      heading: 'Optional support and sponsorship',
+      paragraphs: [
+        'Buy Me a Coffee handles tips and payments. X handles sponsorship enquiries. These services receive a request only when you follow their links, and their own privacy policies apply. TechVisual sends no learning history, project files or answers with either link.',
+        'Copy enquiry copies a sample message to your clipboard. You decide what to send. If you contact the creator, they can see your message and the profile you use.',
       ],
     },
     {
@@ -123,18 +130,16 @@ export const analyticsStatement = () =>
 
 export const SPONSORS_PAGE: { title: string; description: string; intro: string; sections: readonly Section[] } = {
   title: 'Sponsors',
-  description: 'How TechVisual handles sponsorship: clearly labelled, never paywalled, never tracking learners.',
-  intro: 'TechVisual is free for every learner. Sponsorship may help cover hosting and new content in future; these are the rules it will follow.',
+  description: 'Support TechVisual with a voluntary tip or enquire about sponsorship. All lessons, labs and career paths remain free.',
+  intro: 'TechVisual is free for everyone. Individuals can thank the creator and organisations can propose a sponsorship.',
   sections: [
     {
       heading: 'Sponsorship rules',
       paragraphs: [],
       list: [
-        'Sponsors are always labelled as sponsors.',
-        'Sponsors never unlock or lock content: everything stays free for everyone.',
-        'Sponsors do not get learner data. There is none to give: progress stays in your browser.',
-        'Sponsor links do not load third-party scripts or tracking pixels.',
-        'Lessons stay neutral: a sponsor does not change technical recommendations or comparisons.',
+        'We review each proposal and clearly label every approved placement.',
+        'All learning stays free. Sponsors have no influence over lessons, technical recommendations, comparisons or assessment results.',
+        'We never share learner data with sponsors or embed third-party advertising scripts or tracking pixels.',
       ],
     },
   ],

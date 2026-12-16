@@ -24,4 +24,18 @@ premium tiers or locked content.
 
 ## Current state
 
-No sponsors, no product links, no donation link. The sponsors page says so.
+The English and Telugu homepages offer optional support below the learning
+catalogue. The existing Sponsors navigation opens `/sponsors`. Anyone can
+copy the sample enquiry, edit it and contact the owner themselves.
+
+The destinations in `src/data/support.ts` match the owner's published
+[AppDoctor support page](https://appdoctor.pages.dev/support/).
+Buy Me a Coffee handles voluntary tips at `https://buymeacoffee.com/madhubabu`.
+Sponsorship enquiries go to the public profile `https://x.com/madhubabuKM`.
+Neither action activates a sponsorship. The site sends no messages or payment
+requests, embeds no widget and appends no learner or referral parameters.
+Review ownership before changing either destination.
+
+There are no active sponsors. Only after explicit owner approval, add the
+agreed name, verified HTTPS destination and factual description to
+`SPONSORS` in `src/data/site.ts` and adjust the empty-state tests.
