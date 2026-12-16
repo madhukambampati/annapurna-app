@@ -72,6 +72,10 @@ export const CAREER_READINESS: Readonly<Record<string, CareerReadiness>> = {
     instruction: 'Start with tables and joins. Add basic scripting before turning a one-off data load into a job that can run repeatedly.',
     resources: ['lesson:sql-tables-joins', 'lesson:control-flow-functions'],
   },
+  'data-scientist': {
+    instruction: 'No coding or statistics background is required. Start by changing a number in Python. Then learn to count unique orders before comparing groups.',
+    resources: ['lesson:variables-types-memory'],
+  },
   'data-analyst': {
     instruction: 'Start with a small table and a clear question. Learn to filter rows, check missing values, and explain what one row represents.',
     resources: ['lesson:sql-tables-joins', 'lesson:data-quality-lineage'],

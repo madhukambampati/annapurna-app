@@ -11,7 +11,7 @@ test('switch the home and its live web request to Telugu without losing the step
   await expect(page.locator('.network-preview')).toHaveAttribute('data-step', '1');
   await expect(page.locator('.sim-caption')).toContainText('డేటాబేస్');
   await expect(page.locator('.home-language-note')).toContainText('ఇంగ్లీషులో');
-  await expect(page.locator('.totals strong')).toHaveText(['29', '133', '45', '20']);
+  await expect(page.locator('.totals strong')).toHaveText(['30', '137', '46', '21']);
   await expect(page.getByTestId('path-qa-automation')).toContainText('మాన్యువల్');
   await expect(page.getByTestId('lesson-card-open-a-website')).toContainText('వెబ్‌సైట్');
   await expectNoHorizontalOverflow(page);

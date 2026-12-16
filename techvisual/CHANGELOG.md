@@ -2,6 +2,12 @@
 
 Built from the git history of `techvisual/` (newest first).
 
+## 2026-12-16 — Data Scientist
+
+- The 30th learning path covers Python, SQL, sampling, cleaning orders, charting, customer churn, experimentation and a portfolio decision report.
+- Four visual lessons, a four-task checkout lab, an optional Python starter, a project, eight interview questions and a 15-question assessment use the existing learning and local progress system.
+- Added Data Science to topic search and study notes in English, Telugu, Hindi and Tenglish.
+
 ## 2026-12-16 — Resume lesson practice
 
 - Home and My Learning can reopen the current workshop step, diagram, practice panel or unfinished lesson quiz. My Learning also lists other recent unfinished drafts.

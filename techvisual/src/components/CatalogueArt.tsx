@@ -233,7 +233,7 @@ function Glyph({ kind }: { kind: Symbol }) {
 }
 
 export function CatalogueArt({ topic, item }: { topic: string; item?: string }) {
-  if (['data-structures', 'algorithms', 'quantum-computing'].includes(topic)) return <ScienceArt id={topic} />;
+  if (['data-structures', 'algorithms', 'quantum-computing', 'data-science'].includes(topic)) return <ScienceArt id={topic} />;
   const [left, main, right] = (item && scenes[item]) || topics[topic] || topics.programming!;
   return <svg viewBox="0 0 220 76" className="catalogue-art" data-topic={topic} aria-hidden="true" focusable="false">
     <g stroke={face} fill="none">

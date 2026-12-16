@@ -29,7 +29,7 @@ test('take an assessment: score, topic breakdown and saved attempt', async ({ pa
   await expect(page.getByTestId('attempt-history').getByRole('listitem')).toHaveCount(1);
 });
 
-for (const id of ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi', 'data-structures', 'algorithms', 'quantum-computing']) {
+for (const id of ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi', 'data-structures', 'algorithms', 'quantum-computing', 'data-scientist']) {
   test(id + ' assessment requires all 15 answers and saves the result locally', async ({ page }) => {
     await page.goto('/assessments/' + id);
     const samePool = ['aws', 'azure', 'etl-testing', 'cypress', 'selenium', 'spark', 'jenkins', 'power-bi'].includes(id);

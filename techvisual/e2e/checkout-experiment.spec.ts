@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
+
+test('a data scientist repairs biased tracking and catches payment failures before release', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/labs/checkout-experiment');
+  const lab = page.getByTestId('checkout-experiment-lab');
+  const compare = lab.getByTestId('lab-starter-action');
+  const report = lab.getByTestId('checkout-report');
+  const feedback = lab.getByTestId('checkout-feedback');
+  const choose = (name: string) => lab.getByRole('button', { name, exact: true });
+  const earned = lab.locator('[data-done=true]');
+  const tracking = lab.getByLabel('Drop some exits from B');
+  const payments = lab.getByLabel('Payment fault in B');
+
+  await compare.press('Enter');
+  await expect(report).toContainText('-1.50 percentage points');
+  await choose('Release B').click();
+  await expect(feedback).toContainText('Check again');
+  await expect(earned).toHaveCount(0);
+  await choose('Wait for the planned sample').click();
+  await expect(earned).toHaveCount(1);
+  await choose('2,000').press('Space');
+  await expect(report).toContainText('+2.05 percentage points');
+  await choose('10,000').click();
+  await tracking.check();
+  await expect(report).toContainText('1,872 missing exits');
+  await expect(report).toContainText('28.47%');
+  await expect(report).toContainText('Range withheld');
+  await choose('Repair tracking').click();
+  await expect(earned).toHaveCount(2);
+  await tracking.uncheck();
+  await payments.check();
+  await expect(report).toContainText('+3.27 points · Over limit');
+  await choose('Release B').click();
+  await expect(earned).toHaveCount(2);
+  await choose('Fix payments').click();
+  await expect(earned).toHaveCount(3);
+  await payments.uncheck();
+  await expect(report).toContainText('+2.06 to +4.34');
+  await choose('Release B').click();
+  await expect(earned).toHaveCount(4);
+  await expect(feedback).toContainText('Good call');
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+
+  await lab.getByTestId('sim-reset').click();
+  await expect(compare).toBeVisible();
+  await page.reload();
+  await expect(earned).toHaveCount(4);
+  await lab.getByTestId('lab-start-over').click();
+  await lab.getByTestId('lab-start-over-confirm').click();
+  await expect(earned).toHaveCount(0);
+});

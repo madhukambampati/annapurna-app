@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.
 
-Published lessons: **133**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **45** published, **0** planned.
+Published lessons: **137**. Planned lessons (not built, shown as "Planned" on the site): **0**. Labs: **46** published, **0** planned.
 
 ## Foundations
 
@@ -255,6 +255,17 @@ Published:
 - [Power BI slicers and filter context](/learn/data-engineering/power-bi) — intermediate, 25 min
 - [Apache Spark partitions and slow tasks](/learn/data-engineering/spark) — intermediate, 25 min
 
+### Data Science (`/learn/data-science`)
+
+Use data to answer a question, measure uncertainty and decide what to do next. Explore delivery times, predict cancellations and compare two checkouts.
+
+Published:
+
+- [Samples, averages and misleading data](/learn/data-science/sampling-and-averages) — beginner, 25 min
+- [Cleaning order data with pandas and NumPy](/learn/data-science/cleaning-order-data) — beginner, 30 min
+- [Predicting customer churn and choosing a threshold](/learn/data-science/churn-thresholds) — intermediate, 30 min
+- [A/B testing for a checkout change](/learn/data-science/ab-testing) — intermediate, 30 min
+
 ## AI & Agentic AI
 
 ### AI & Agentic AI (`/learn/ai`)
@@ -314,6 +325,7 @@ Published:
 - **Structure workbench · arrays and heaps** (`/labs/structure-workbench`, Data Structures): 4 tasks.
 - **Algorithm race · search and sort** (`/labs/algorithm-race`, Algorithms): 4 tasks.
 - **Quantum circuit lab** (`/labs/quantum-circuits`, Quantum Computing): 4 tasks.
+- **Checkout experiment lab** (`/labs/checkout-experiment`, Data Science): 4 tasks.
 - **Build a checkout with HTML, CSS and JavaScript** (`/labs/responsive-checkout`, Programming foundations): 3 tasks. [MDN web forms](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms)
 - **Build a REST order service** (`/labs/rest-orders`, APIs & microservices): 4 tasks. [MDN HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
 - **Clean sales data and build a chart with SQL** (`/labs/sales-analysis`, Data engineering): 3 tasks. [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)

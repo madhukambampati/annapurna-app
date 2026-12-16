@@ -1,0 +1,292 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-16"
+  },
+  "title": "Predicting customer churn and choosing a threshold",
+  "introduction": {
+    "question": "What is customer churn, and how does a threshold turn a score into a decision?",
+    "meaning": "Churn means customers leaving a service. A prediction gives each customer a score for how likely they are to leave. A threshold is the minimum score that triggers a warning.",
+    "purpose": "Choose how many warnings a team can review. See how a stricter rule can miss people who will leave.",
+    "example": "A customer scores 60 out of 100. A cutoff of 60 flags the account for review. At 70 the same account gets no flag.",
+    "check": "If the cutoff falls from 70 to 50, what happens to an account scoring 55?",
+    "answer": "It gains a flag. The score stayed at 55 and now meets the lower cutoff."
+  },
+  "vocabulary": {
+    "Risk score": "A number used to rank accounts. A higher score means greater predicted risk. A score of 60 need not mean a 60% chance.",
+    "Flag": "A mark that puts an account on a review list. The flag itself does nothing to the account.",
+    "Validation set": "Past examples kept out of model training. We can try several decision rules on them before choosing one.",
+    "Precision": "Of the accounts we flagged, the fraction that actually left.",
+    "Recall": "Of all the accounts that actually left, the fraction we flagged.",
+    "Data leakage": "A prediction uses information it could not have known when the decision was due."
+  },
+  "metaDescription": "Change a churn score cutoff for eight sample customers. Compare precision, recall and the cost of mistakes, then find a leak that makes predictions look perfect.",
+  "objectives": [
+    "Turn a score into a flag using a stated cutoff, including a score exactly on the boundary.",
+    "Explain who gets counted in precision and recall.",
+    "Compare two cutoffs when a missed cancellation costs more than a false warning.",
+    "Spot a prediction that cheats by reading the future and explain how to test a repaired rule."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A subscription team can review four accounts this week. Its model ranks customers by the risk of cancellation within the next 30 days. Is flagging everyone who scores 60 or more a useful rule?",
+      "You have eight fictional historical accounts. The scores were recorded at the start of the month. You also know who left over the next 30 days. Replay the decisions without contacting anyone."
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "A courier marks a parcel for review if it has been waiting at least two days. An unmarked parcel can still arrive late. The courier checks every parcel after delivery to see which delays the rule missed.",
+      "A lower waiting limit brings more parcels to the desk. It can catch extra delays and also send staff to check parcels that would arrive on time."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "First define leaving. Here an active customer counts as a leaver if they cancel during the next 30 days. Keep one row per customer and wait until every row has a full 30 days of follow-up.",
+      "A model can learn from older examples, using facts such as earlier usage and support requests. In this simulation the eight scores are already supplied. We can change the rule that turns those scores into two groups without training another model.",
+      "At 60, accounts A, B, C and D qualify. A, B and D later left. These three correct flags are true positives. C stayed, a false positive or false alarm. G left without a flag, a false negative or miss. The three unflagged customers who stayed are true negatives.",
+      "Precision divides the three correct flags by four flags. Recall divides the same three by all four leavers. Both are 75% here. Raise the cutoff to 80 and only A and B qualify. Precision becomes 2 out of 2, or 100%. Recall falls to 2 out of 4, or 50%.",
+      "For this exercise a false alarm costs two penalty points and a miss costs six. Correct decisions cost zero. The cutoff of 60 costs 2 + 6 = 8 points. At 80 both misses together cost 12. At 30 the cost falls to 6, but seven flags exceed the four available review slots.",
+      "Use validation examples to choose a rule that fits the cost and review limit. Freeze the model and cutoff, then evaluate them on a separate, later test set that nobody used to choose the rule. Repeatedly adjusting the cutoff to improve that final result would spoil the independent check."
+    ],
+    "points": [
+      "Lowering the cutoff for fixed scores keeps all existing flags. New flags can include both leavers and people who stayed.",
+      "With no flags, precision has no denominator. Recall is still measurable here because four customers left.",
+      "A churn prediction cannot tell you whether contacting that customer would change their decision."
+    ]
+  },
+  "experiment": {
+    "intro": "This browser simulation uses eight fictional scores. A flag means the score meets or exceeds the cutoff. Start at 60. Compare 80 and 30. Each false alarm costs 2 points. A miss starts at 6 points. Move the miss penalty to 1 and compare again. Which list fits four review slots?"
+  },
+  "breakIt": {
+    "intro": "Keep the cutoff at 60. Let the score read the cancellation record from 30 days later. The simulation gives every leaver 100 and everyone else 0. Inspect the apparently perfect result, then turn the future data off and find both mistakes."
+  },
+  "config": {
+    "intro": "You can finish the exercise in the browser without installing anything. For an optional local check, save this as churn.py and run python3 churn.py on macOS or Linux, or py churn.py on Windows with Python 3.12. Each pair contains the original score and whether the customer left.",
+    "examples": [
+      {
+        "title": "Count the cost of two kinds of mistake",
+        "language": "python",
+        "code": "rows = [(92, True), (82, True), (74, False), (60, True),\n        (51, False), (43, False), (35, True), (21, False)]\ncutoff = 60\nflags = false_alarms = misses = 0\nfor score, left in rows:\n    if score >= cutoff:\n        flags += 1\n        if not left:\n            false_alarms += 1\n    elif left:\n        misses += 1\nprint('Flagged', flags)\nprint('False alarms', false_alarms)\nprint('Misses', misses)\nprint('Penalty', 2 * false_alarms + 6 * misses)",
+        "explanation": "True means the customer left. The rule compares only the score to the cutoff. Then it uses the observed outcome to count mistakes. The script prints Flagged 4, False alarms 1, Misses 1 and Penalty 8 on separate lines. Try 80 to reproduce a penalty of 12."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Assuming a score of 74 automatically means a 74% chance of cancellation.",
+      "fix": "Use the score for ranking. Before reporting probabilities, check whether groups with similar predictions leave at the predicted rates on fresh data."
+    },
+    {
+      "mistake": "Dividing correct flags by the whole customer list and calling it precision.",
+      "fix": "Count only flagged accounts in the precision denominator. Count all actual leavers for recall."
+    },
+    {
+      "mistake": "Selecting the cutoff that looks best on the final test set.",
+      "fix": "Choose on validation data and reserve a new, untouched set for the final check."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A historical report shows perfect predictions that collapse when the team tries to use them today.",
+      "cause": "The scoring table includes a cancellation status added at the end of the prediction window.",
+      "check": "Compare each input’s availability time with the time the score was needed.",
+      "fix": "Rebuild each row using only facts available at scoring time. Retrain any affected model and validate again."
+    },
+    {
+      "symptom": "The review list is empty and the precision calculation fails.",
+      "cause": "The cutoff exceeds the largest score, leaving zero flags to divide by.",
+      "check": "Count flagged rows and compare the highest score with the cutoff.",
+      "fix": "Show precision as undefined for an empty list. If the team needs alerts, evaluate lower cutoffs against the review limit."
+    },
+    {
+      "symptom": "The team receives seven alerts even though it can examine only four.",
+      "cause": "A cutoff of 30 was chosen using the penalty alone.",
+      "check": "Compare the number of alerts per review period with the available slots.",
+      "fix": "Compare only feasible cutoffs. Here 60 fits the four slots. Plan how to handle ties and future volume changes."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A data scientist agrees on a 30-day cancellation definition with the subscriptions team. They compare mistakes and weekly review volume on historical data, check results across customer groups and propose a trial cutoff.",
+      "The team tests whether an offer actually helps using a separate randomised experiment. A customer may leave despite a call or stay without one. Historical classification scores alone cannot establish the effect of an offer."
+    ]
+  },
+  "interview": [
+    {
+      "question": "A colleague asks why the highest precision did not win. What evidence would you show?",
+      "answer": "At 80 both flags were correct, yet two of the four leavers were missed. At 60 we had one false alarm and one miss. With the agreed penalties the second list costs 8 points instead of 12 and fits four slots."
+    },
+    {
+      "question": "Can you change the number of alerts without retraining the model?",
+      "answer": "Yes. Keep the risk scores fixed and change the cutoff. Compare the resulting alert counts and errors on validation data."
+    },
+    {
+      "question": "Your dashboard says 100% precision on two alerts. Is that enough to launch?",
+      "answer": "Two correct alerts are weak evidence about future performance. I would inspect recall, workload and uncertainty on a larger independent sample with complete outcomes."
+    },
+    {
+      "question": "An analyst joins a customer’s latest status onto every historical row. What could go wrong?",
+      "answer": "A later status can reveal a cancellation before it was known. I would build each historical row as it looked at the decision time and keep later outcomes solely for evaluation."
+    },
+    {
+      "question": "The team asks how many cancellations the review list will prevent. Can you answer from this table?",
+      "answer": "No. We have results under the historical process. To estimate the effect of outreach, compare eligible accounts assigned at random to outreach or usual service and measure subsequent cancellations."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "cutoff",
+      "prompt": "Flag scores of 70 or more. The three scores are 64, 70 and 71. How many flags should appear?",
+      "options": ["One", "Two", "Three", "Zero"],
+      "correct": [1],
+      "explanation": "The rule includes the exact cutoff. Both 70 and 71 qualify."
+    },
+    {
+      "id": "precision",
+      "prompt": "Eight accounts were flagged. Six of those left. Ten accounts left in total. What is precision?",
+      "options": ["60%", "80%", "75%", "100%"],
+      "correct": [2],
+      "explanation": "Six correct flags out of eight flags gives 75%. Six out of ten leavers gives recall."
+    },
+    {
+      "id": "recall",
+      "prompt": "A rule flags five people who later leave. Three more leave without a flag. What is recall?",
+      "options": ["62.5%", "37.5%", "50%", "Cannot tell without the number who stayed"],
+      "correct": [0],
+      "explanation": "There are eight leavers altogether, five flagged and three missed. Recall is five divided by eight."
+    },
+    {
+      "id": "penalty",
+      "prompt": "Each false alarm costs 2 points and each miss costs 6. A rule makes three false alarms and one miss. What is the total penalty?",
+      "options": ["4", "8", "10", "12"],
+      "correct": [3],
+      "explanation": "Three false alarms cost 6 points. One miss adds another 6, giving 12."
+    },
+    {
+      "id": "leakage",
+      "prompt": "A model scores accounts on 1 June to predict cancellation over the next 30 days. Which proposed input leaks the answer?",
+      "options": ["Messages sent in May", "Cancellation during June", "Plan price recorded in May", "Number of April visits"],
+      "correct": [1],
+      "explanation": "A June cancellation is the future outcome we want to predict. It can be used to check the prediction after the window closes."
+    }
+  ],
+  "assignment": {
+    "task": "Recommend a cutoff for a subscription team with four review slots. Use the browser simulation and a short written decision.",
+    "steps": [
+      "With a miss penalty of 6, compare cutoffs 30, 60 and 80. Record flags, false alarms, misses and penalty for each.",
+      "Cross out any rule requiring more than four reviews. Recommend the cheaper remaining rule and explain one mistake it still makes.",
+      "Change the miss penalty to 1. Repeat the comparison for the feasible rules and explain why the recommendation changes.",
+      "Turn future data on and off in Break the system. Write which fields you would keep out of a real prediction."
+    ],
+    "doneWhen": [
+      "You can explain why seven flags fail the workload requirement even with a low penalty.",
+      "At 60 and 80 your original costs are 8 and 12 points. With cheaper misses they become 3 and 2.",
+      "Your note describes how you will check the chosen rule on later, untouched customers."
+    ]
+  },
+  "summary": [
+    "Changing the cutoff changes the review list while the risk scores stay fixed.",
+    "Precision counts correct flags among all flags. Recall counts flagged leavers among all leavers.",
+    "Compare error costs and workload together. Keep future information out of the inputs and reserve fresh data for the final check."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The browser replays eight fictional scores and known outcomes. No model is trained or called here.",
+      "reality": "A real validation study needs representative records, full follow-up and uncertainty estimates. A rule chosen from eight customers can change sharply with one more observation."
+    },
+    {
+      "simplified": "Two fixed penalties stand in for the impact of errors. The exercise does not model outreach.",
+      "reality": "Review time has a cost even on correct alerts, customers may respond differently, and the effects of contacting them require separate evidence."
+    }
+  ],
+  "references": [
+    {
+      "title": "scikit-learn · Tuning the decision threshold for class prediction",
+      "url": "https://scikit-learn.org/stable/modules/classification_threshold.html"
+    },
+    {
+      "title": "scikit-learn · Metrics and scoring, including precision and recall",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    },
+    {
+      "title": "scikit-learn · Common pitfalls and data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    }
+  ],
+  "strings": {
+    "exp.cutoff": "Flag scores at or above",
+    "exp.penalty": "Points per missed cancellation",
+    "break.leak": "Use future cancellations to assign today’s scores",
+    "chart.valid": "Share flagged, precision and recall on eight accounts",
+    "chart.leaked": "Invalid comparison using future information",
+    "share": "Flagged",
+    "alerts": "Review slots used",
+    "precision": "Precision",
+    "recall": "Recall",
+    "noFlags": "Undefined",
+    "false": "False alarms",
+    "missed": "Misses",
+    "cost": "Penalty points",
+    "account": "Account",
+    "score": "Score",
+    "flag": "Flag?",
+    "outcome": "After 30 days",
+    "result": "Decision check",
+    "yes": "Yes",
+    "no": "No",
+    "left": "Left",
+    "stayed": "Stayed",
+    "hit": "Correct flag",
+    "alarm": "False alarm",
+    "miss": "Miss",
+    "clear": "Correct skip",
+    "exp.split": "At {cutoff}, the penalty is {cost} points. False alarms add {falseAlarms} × {falseAlarmCost} and misses add {misses} × {missCost}.",
+    "exp.none": "At {cutoff} nobody qualifies. Precision is undefined. Four misses cost {cost} points.",
+    "exp.all": "At {cutoff} everybody qualifies. Four false alarms cost {cost} points.",
+    "break.leaked": "The perfect result is invalid. These scores already contain the answer from 30 days later.",
+    "b.intro": "Trace a parcel review rule. Parcels waiting at least two days get a warning.",
+    "b.node0": "Courier",
+    "b.node1": "Review rule",
+    "b.node2": "Warning",
+    "b.node3": "Delivery log",
+    "b.step0": "A courier sees that a parcel has been waiting for exactly two days.",
+    "b.why0": "The rule uses information available right now.",
+    "b.packet0": "2 days",
+    "b.step1": "The courier flags the parcel because two days meets the cutoff.",
+    "b.why1": "A warning sends this parcel for review.",
+    "b.packet1": "Alert",
+    "b.step2": "The parcel arrives on time. The courier records a false alarm.",
+    "b.why2": "Checking the later outcome reveals whether the warning was right.",
+    "b.packet2": "On time",
+    "tech.intro": "Replay one month for eight accounts. Classify them first and use their later outcomes only to check the flags.",
+    "tech.scores": "Risk scores",
+    "tech.heldOut": "8 accounts",
+    "tech.rule": "Threshold",
+    "tech.cutoff": "Score ≥ 60",
+    "tech.flag": "Flagged",
+    "tech.skip": "No flag",
+    "tech.review": "30-day check",
+    "tech.step0": "The model’s eight saved scores enter the decision rule. Higher scores indicate greater risk.",
+    "tech.why0": "These customers were kept out of training so we can try different cutoffs.",
+    "tech.sample": "8 scores",
+    "tech.step1": "The rule flags A, B, C and D. Customer D qualifies exactly at 60.",
+    "tech.why1": "An inclusive threshold admits ties at the boundary.",
+    "tech.atLeast": "≥ 60",
+    "tech.included": "A, B, C, D",
+    "tech.step2": "The other four accounts score below 60 and receive no flag.",
+    "tech.why2": "Save their scores too. A missed cancellation can only be found in this group.",
+    "tech.below": "< 60",
+    "tech.excluded": "E, F, G, H",
+    "tech.step3": "After 30 days, A, B and D have left. C stayed. Three of four flags were correct.",
+    "tech.why3": "Precision checks the flagged group. The warning on C was a false alarm.",
+    "tech.stayed": "C stayed",
+    "tech.falseAlarm": "C stayed",
+    "tech.precision": "Precision 75%",
+    "tech.step4": "G also left without a warning. We caught three of the four leavers, giving 75% recall.",
+    "tech.why4": "The missed cancellation on G adds six points to the two for C. The total penalty is eight.",
+    "tech.left": "G left",
+    "tech.missed": "G left",
+    "tech.recall": "Recall 75%"
+  }
+}

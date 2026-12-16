@@ -22,6 +22,7 @@ const GuidedLab = lazy(() => import('../../sims/guided/GuidedLab'));
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab }>>> = {
   'structure-workbench': lazy(() => import('../../sims/dsa/StructuresLab')),
   'algorithm-race': lazy(() => import('../../sims/dsa/AlgorithmsLab')),
+  'checkout-experiment': lazy(() => import('../../sims/checkout/CheckoutLab')),
   'quantum-circuits': lazy(() => import('../../sims/quantum/QuantumLab')),
   'kubernetes-cluster': lazy(() => import('../../sims/kubernetes/KubernetesLab')),
   networking: lazy(() => import('../../sims/networking/NetworkingLab')),

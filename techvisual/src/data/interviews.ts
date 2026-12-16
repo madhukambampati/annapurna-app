@@ -4,6 +4,7 @@
  * their own answer. Questions reflect common interview themes; real
  * interviews vary by company.
  */
+import { dataScientistInterview } from './dataScientistInterview';
 import { scienceInterviews } from './scienceInterviews';
 import { specialistInterviews } from './specialistPractice';
 import type { ItemKey, Level } from './types';
@@ -40,6 +41,7 @@ const STAR = 'Use the STAR structure: Situation, Task, Action, Result. Keep the 
 export const INTERVIEW_SETS: readonly InterviewSet[] = [
   ...specialistInterviews,
   ...scienceInterviews,
+  dataScientistInterview,
   {
     pathId: 'inference-engineering',
     intro: 'Practise diagnosing slow or overloaded model servers. Explain what you would measure, how you would isolate the cause and what would justify a rollout.',

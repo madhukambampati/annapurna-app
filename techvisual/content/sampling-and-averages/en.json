@@ -1,0 +1,287 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-16"
+  },
+  "title": "Samples, averages and misleading data",
+  "introduction": {
+    "question": "How can a sample give a misleading average?",
+    "meaning": "A sample is the part of a group you study to learn about the whole group. An average is a single number that summarises a set of values. Which records you include can change the answer.",
+    "purpose": "You can check whether a report describes the people you care about and choose a useful way to describe a typical result.",
+    "example": "Two deliveries take 10 and 30 minutes. To find the mean, add the times and divide by two. That gives 20 minutes. A report using only the first delivery would say 10 minutes.",
+    "check": "Two customers wait 4 and 12 minutes for help. A report includes only the shorter wait. How far below the true mean is the report?",
+    "answer": "Together the customers waited 16 minutes. Divide by two to get 8 minutes per customer. The report shows 4, so it understates the mean by 4 minutes."
+  },
+  "vocabulary": {
+    "Population": "The entire group you want to describe, such as all completed deliveries in a city this week.",
+    "Sample": "A selection from that group. The selection rule determines who can appear in the report.",
+    "Mean": "The total divided by the number of observations. It gives the value each observation would have if the total were shared equally.",
+    "Median": "The middle value after sorting from smallest to largest. With an even count, take the mean of the two middle values.",
+    "Skew": "A lopsided shape in the data. With right skew, a tail of high values stretches away from the main cluster.",
+    "Selection bias": "A selection rule that systematically favours some kinds of records in a way that distorts the answer."
+  },
+  "metaDescription": "Compare mean and median delivery times, delay one order and filter out a shift. See how a sample can mislead and repair a report in your browser.",
+  "objectives": [
+    "Name the whole group a report should describe and the sample it actually covers.",
+    "Calculate the mean and median for a list with an odd or even number of values.",
+    "Show how one long delay affects the two summaries and explain which you would report.",
+    "Find and repair a filter that leaves a shift out of a delivery report."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A dispatch team wants to know how long customers waited for completed deliveries yesterday. The dashboard says 16 minutes on average. The evening team remembers much longer waits. Both teams might have read their own records correctly. How would you check the dashboard before promising a delivery time?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine sharing the total bill for a work lunch equally. Each person pays the mean cost. A single expensive meal raises everyone’s share.",
+      "Now line up the individual receipts from cheapest to most expensive. The middle receipt gives the median when the group has an odd size. Making the most expensive receipt even larger leaves the middle receipt in place."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "First write the question. For yesterday’s completed deliveries, take one row per order. Measure minutes from order confirmation to delivery. The population includes both shifts. A sample taken only during the day cannot tell us how long the evening orders took.",
+      "Start with five daytime orders. Sorting the times gives 12, 14, 16, 18 and 20 minutes. They add to 80. The mean is 80 divided by 5, or 16. The median is the third value, also 16. With six orders, the middle lies between positions three and four. Add those two times and divide by two.",
+      "Suppose a road closure adds 60 minutes to the 20-minute trip. The total becomes 140, so the mean rises to 28. The third time stays at 16. The values now stretch much farther to the right of the middle. This small list illustrates right skew. Check the full shape before describing a larger group that way.",
+      "The mean helps reconstruct the total customer waiting time. Multiply 28 minutes by five orders to get 140 customer-minutes. The median tells you where the middle customer sits. To judge a promise such as delivery within 30 minutes, count how many orders met that limit. Here four out of five did.",
+      "Now return to the original day without the road closure. Five daytime orders total 80 minutes. Five evening orders total 140 minutes. Across all ten orders the mean is 220 divided by 10, or 22 minutes. Filtering to the day shift produces the 16-minute report. Repeating that filter across more days still excludes evening customers."
+    ],
+    "points": [
+      "The mean of all orders uses the sum of their minutes divided by the total order count. Giving two shifts equal weight can mislead when they have different numbers of orders.",
+      "If a full count is impractical, you can randomly select orders from a complete list so each has an equal chance of being picked. A random sample can still differ from the full group by chance.",
+      "Check an unusually long wait against the source record. A genuine delay is evidence about service quality."
+    ]
+  },
+  "experiment": {
+    "intro": "Each tile shows the minutes for one fictional order. The first row marks the order you can delay. The sorted row marks the middle. Predict which summary changes when you add 60 minutes, then move the slider. Add a sixth order and find the two middle times. Displayed means are rounded to at most two decimal places."
+  },
+  "breakIt": {
+    "intro": "A separate simulation repeats the original ten orders each day. Choose Day only to lose the evening records. Increase the number of days and check whether the gap closes. Try Evening only, then restore Both shifts to repair the all-day report. The table shows the true mean for each shift so you can check the filter."
+  },
+  "config": {
+    "intro": "You can finish in the browser without installing anything. To repeat the calculation locally, save this example as demo.py and run python3 demo.py or, on Windows, py demo.py. It uses the statistics tools included in Python 3.12.",
+    "examples": [
+      {
+        "title": "Check the effect of a 60-minute delay",
+        "language": "python",
+        "code": "from statistics import mean, median\n\nminutes = [18, 12, 20, 16, 14]\nprint(mean(minutes), median(minutes))\nminutes[2] += 60\nprint(mean(minutes), median(minutes))",
+        "explanation": "The first line of output is 16 16. Python numbers positions starting at zero, so minutes[2] selects the third order. Adding 60 changes its duration from 20 to 80. The second output line is 28 16, with the mean first and the median second."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Taking the centre entry in the order log as the median.",
+      "fix": "Sort a copy by duration first. For 18, 12, 20, 16 and 14, the third recorded time is 20 but the middle sorted time is 16."
+    },
+    {
+      "mistake": "Removing every slow order because it raises the mean.",
+      "fix": "Check timestamps and units. Keep real delays and report how the longest waits affect the summary."
+    },
+    {
+      "mistake": "Using the mean as a guarantee for the next delivery.",
+      "fix": "Describe which past orders you measured. Report the share that met a stated time limit and the number that missed it."
+    },
+    {
+      "mistake": "Collecting more records from the same convenient shift.",
+      "fix": "Compare counts by shift against the dispatch log and include the missing group before estimating all-day performance."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The all-day report shows five deliveries. The dispatch log lists ten and all five missing orders were in the evening.",
+      "cause": "The report includes only the day shift.",
+      "check": "Compare report and dispatch counts for each shift.",
+      "fix": "Include both shifts and recalculate from all ten orders."
+    },
+    {
+      "symptom": "One completed order appears as 1,200 minutes even though the timestamps are 20 minutes apart. The device recorded seconds.",
+      "cause": "The import treated a count of seconds as minutes.",
+      "check": "Read the device unit and compare the duration with the timestamps.",
+      "fix": "Divide durations recorded in seconds by 60 before combining them with minutes."
+    },
+    {
+      "symptom": "The reported median changes when the team reverses the arrival order of six unchanged records.",
+      "cause": "The report picks one row by arrival position.",
+      "check": "Inspect the sort field and which middle positions the calculation uses.",
+      "fix": "Sort by duration and take the mean of the third and fourth values."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A data scientist compares the orders in the dashboard with the dispatch log before the weekly service review. They explain that the day shift averaged 16 minutes and the full day averaged 22 across ten orders. The team restores the evening records, adds a count by shift and checks those counts before publishing each update.",
+      "A service manager also wants to know about orders that never arrived. Those have no completed delivery time. The analyst adds a separate count of cancellations and unresolved orders so readers can see the limits of the duration report."
+    ]
+  },
+  "interview": [
+    {
+      "question": "One unusually slow delivery raised the mean. Would you remove it?",
+      "answer": "I would check the original timestamps, unit and order history. If it was a real delay within the time window, I would keep it. I would show the mean, the median and the long wait so the team sees what changed."
+    },
+    {
+      "question": "A team needs the total time customers spent waiting across completed orders. Which summary helps?",
+      "answer": "I would sum the recorded waits. With only the unrounded mean and order count available, I can multiply them to recover the total. The median alone cannot recover that total."
+    },
+    {
+      "question": "A survey asks only customers who gave a five-star rating. Can we estimate satisfaction for everyone?",
+      "answer": "The selection rule leaves less satisfied customers out. More five-star responses still describe that group. I would sample across the full customer list and check who responds."
+    },
+    {
+      "question": "One shift handles 90 orders at a mean of 10 minutes and another handles 10 at a mean of 30. Is the overall mean 20?",
+      "answer": "The shifts have different volumes. The first contributes 900 minutes and the second 300, for a total of 1,200. Dividing by 100 orders gives 12 minutes."
+    },
+    {
+      "question": "A manager says the median is 16 minutes, so every order arrived within 30 minutes. How would you respond?",
+      "answer": "The median locates the middle of the sorted waits. The longest wait could still be 80 minutes. I would count orders over 30 minutes and show that count alongside the total."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "population",
+      "prompt": "You want to describe every completed delivery last week. You inspect 40 daytime records. Which group is the sample?",
+      "options": ["All completed deliveries last week", "The 40 records you inspected", "Everyone who opened the app", "All orders still in progress"],
+      "correct": [1],
+      "explanation": "The sample is what you observed. The target population includes all completed deliveries last week, including evening orders."
+    },
+    {
+      "id": "mean",
+      "prompt": "Three orders took 8, 10 and 18 minutes. What was the mean time?",
+      "options": ["10 minutes", "18 minutes", "36 minutes", "12 minutes"],
+      "correct": [3],
+      "explanation": "The total is 36 minutes. Dividing by three orders gives a mean of 12 minutes."
+    },
+    {
+      "id": "median",
+      "prompt": "Four support waits are logged as 30, 4, 12 and 8 minutes. What is their median?",
+      "options": ["10 minutes", "8 minutes", "12 minutes", "13.5 minutes"],
+      "correct": [0],
+      "explanation": "Sorting gives 4, 8, 12 and 30. The two middle times are 8 and 12. Their mean is 10."
+    },
+    {
+      "id": "long-delay",
+      "prompt": "Three waits were 5, 9 and 10 minutes. The last value is corrected to 40. Which statement is true?",
+      "options": ["Both summaries increase", "The median rises by 30", "Only the mean increases", "Both summaries stay the same"],
+      "correct": [2],
+      "explanation": "The middle value is still 9. The total rises by 30 minutes across three waits, so the mean rises by 10 minutes."
+    },
+    {
+      "id": "missing-shift",
+      "prompt": "A report covers only mornings. Afternoon deliveries tend to be slower. What would best improve an estimate for the whole day?",
+      "options": ["Collect ten more mornings", "Sample orders across both shifts", "Keep only the fastest morning orders", "Use the median of morning times"],
+      "correct": [1],
+      "explanation": "The selection rule leaves slower afternoon orders out. Sampling from the whole day gives both groups a chance to be included."
+    }
+  ],
+  "assignment": {
+    "task": "Write a short correction to a dispatch manager who thinks 16 minutes describes the whole day.",
+    "steps": [
+      "In Break it, use one day. Record the order count, mean and median for Day only and for Evening only.",
+      "Choose Both shifts. Check the overall mean by adding the two shift totals and dividing by the full count.",
+      "Choose Day only again and increase the run to ten days. Record how many orders are still missing. Repair the report.",
+      "In a separate sentence, use the delay experiment to explain how the middle time can stay fixed while the mean rises."
+    ],
+    "doneWhen": [
+      "Your correction identifies the missing shift and shows how 220 minutes across ten orders gives a mean of 22 minutes.",
+      "You can explain why observing 50 daytime orders over ten days still misses 50 evening orders.",
+      "You can name the two summaries and explain what each tells the manager."
+    ]
+  },
+  "summary": [
+    "The mean shares the total across all observations. The median locates the middle after sorting.",
+    "A single long delay can pull the mean upward while leaving the middle value unchanged.",
+    "A larger sample can still leave an entire shift out. Check who is included before interpreting any average."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The simulated shifts always have five completed orders each, and additional days repeat those exact times.",
+      "reality": "Order volumes and durations vary. Calculate the overall mean from the total time and count across the shifts you need."
+    },
+    {
+      "simplified": "The simulator shows the full group even while the report omits a shift.",
+      "reality": "A missing group may be invisible. Compare your sample with a separate order register and state what remains unknown."
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST Engineering Statistics Handbook · Measures of Location",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm"
+    },
+    {
+      "title": "Statistics Canada · Non-probability sampling",
+      "url": "https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch13/nonprob/5214898-eng.htm"
+    },
+    {
+      "title": "Python documentation · Mathematical statistics functions",
+      "url": "https://docs.python.org/3/library/statistics.html"
+    }
+  ],
+  "strings": {
+    "minutes": "Minutes",
+    "minuteUnit": "{value} min",
+    "mean": "Mean (min)",
+    "median": "Median (min)",
+    "total": "Total (min)",
+    "measure": "Measure",
+    "calculation": "How to find it",
+    "exp.delay": "Delay added to the 20-minute delivery",
+    "exp.sixth": "Add a sixth order taking 22 minutes",
+    "exp.recorded": "Recorded times in minutes · third order marked",
+    "exp.sorted": "Sorted times · middle marked",
+    "exp.third": "Third sorted time",
+    "exp.balanced": "With {count} deliveries, both the mean and the median are {mean} minutes.",
+    "exp.delayed": "The longest wait is now {longest} minutes. The mean rises to {mean} minutes. The median stays at {median} minutes for this group of {count}.",
+    "break.shift": "Which orders reach the report?",
+    "break.all": "Both shifts",
+    "break.day": "Day only",
+    "break.evening": "Evening only",
+    "break.days": "Days with the same delivery pattern",
+    "break.keepDay": "Day shift · minutes included each day",
+    "break.dropDay": "Day shift · minutes excluded each day",
+    "break.keepEvening": "Evening shift · minutes included each day",
+    "break.dropEvening": "Evening shift · minutes excluded each day",
+    "break.full": "Full mean (min)",
+    "break.missed": "Orders omitted",
+    "break.period": "Shift",
+    "break.available": "Orders",
+    "break.included": "Counted",
+    "break.low": "The report includes {count} of {population} orders. Excluding evening deliveries gives a mean of {mean} minutes. That is {gap} minutes below the full mean of {full}.",
+    "break.high": "The report includes {count} of {population} orders. Excluding daytime deliveries gives a mean of {mean} minutes. That is {gap} minutes above the full mean of {full}.",
+    "break.covered": "The report covers all {count} orders across both shifts. The mean is {full} minutes.",
+    "b.intro": "Follow five deliveries from the dispatch desk to a report of the middle wait.",
+    "b.node0": "Orders",
+    "b.node1": "Time log",
+    "b.node2": "Sorted times",
+    "b.node3": "Middle wait",
+    "b.step0": "The dispatcher records how many minutes each customer waited. The times arrive in the order 18, 12, 20, 16 and 14.",
+    "b.why0": "One time per delivery gives every order a place in the report.",
+    "b.packet0": "5 times",
+    "b.step1": "The analyst sorts those times from shortest to longest. The list now reads 12, 14, 16, 18 and 20.",
+    "b.why1": "Sorting puts the middle wait between two shorter and two longer waits.",
+    "b.packet1": "Sort",
+    "b.step2": "The analyst selects the third time and reports a median wait of 16 minutes.",
+    "b.why2": "The median for these five orders depends on the middle position. The next task is to check which orders the report includes.",
+    "b.packet2": "16 min",
+    "tech.intro": "Audit the mean for a full day. Trace which order records survive a filter and how to recover the missing shift.",
+    "tech.node0": "Order log",
+    "tech.node1": "Report rows",
+    "tech.node2": "Count check",
+    "tech.node3": "Full report",
+    "tech.step0": "The daily log contains ten completed orders. The dashboard selects only the five daytime orders. Their mean is 80 divided by 5, or 16 minutes.",
+    "tech.why0": "The report applies a shift filter before it adds the minutes. That makes the selection rule part of the calculation.",
+    "tech.packet0": "5 rows",
+    "tech.step1": "The analyst checks counts by shift. The report has zero evening rows even though five evening deliveries took 140 minutes altogether.",
+    "tech.why1": "Checking the counts against the order log reveals exactly which group disappeared.",
+    "tech.packet1": "Audit",
+    "tech.step2": "The analyst includes both shifts and reruns the calculation. All ten orders contribute 220 minutes. The full mean is 22 minutes.",
+    "tech.why2": "The total and the count must cover the same population. Check both shifts again when new orders arrive.",
+    "tech.packet2": "10 rows",
+    "tech.note0": "10 orders",
+    "tech.note1": "5 day orders",
+    "tech.note2": "5 missing",
+    "tech.warning": "Incomplete",
+    "tech.both": "Both shifts",
+    "tech.repaired": "10 of 10",
+    "tech.note3": "22 min mean"
+  }
+}

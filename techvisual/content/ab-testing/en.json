@@ -1,0 +1,290 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-16"
+  },
+  "title": "A/B testing for a checkout change",
+  "introduction": {
+    "question": "What is an A/B test, and how does it help us make a fair comparison?",
+    "meaning": "An A/B test compares two versions of something. Chance decides which version each person sees. We count the same outcome for both groups over the same period.",
+    "purpose": "You can judge whether a change helped, how much it helped and whether the evidence is strong enough to offer it to everyone.",
+    "example": "Two groups of 100 shoppers try different payment forms. With form A, 20 buy. With B, 24 buy. That is four more buyers per hundred in this test. A different group might give a different result.",
+    "check": "Would comparing a new form on a holiday with the old form on an ordinary day be a fair test?",
+    "answer": "Holiday shoppers may be more eager to buy. Run both forms on the same days and use chance to assign each shopper to one form."
+  },
+  "vocabulary": {
+    "Control": "The version already in use. Here it is the current checkout, called A.",
+    "Random assignment": "A chance process puts each eligible shopper into a group before anyone sees the form. Returning shoppers keep their original version.",
+    "Conversion rate": "The share of people who take the action we chose to count. Here it is the number of buyers divided by the number of assigned shoppers, written as a percentage.",
+    "Percentage point": "One unit on the percentage scale. Moving from 20% to 24% is a rise of four percentage points.",
+    "Confidence interval": "A range around an estimate that shows how much uncertainty comes from observing only a sample. Wider ranges mean less precision.",
+    "Selection bias": "A misleading result caused by who gets included or left out. Removing only shoppers who gave up makes a form look more successful."
+  },
+  "metaDescription": "Compare checkout purchase rates in a browser A/B test. Change the sample size, spot missing shoppers and decide whether to release a shorter payment form.",
+  "objectives": [
+    "Plan a fair comparison with one assignment and one outcome per shopper.",
+    "Calculate purchase rates and explain the difference in percentage points.",
+    "Decide whether a range of plausible effects clears a minimum useful improvement.",
+    "Recover missing shoppers and show how a reporting error can reverse a decision."
+  ],
+  "problem": {
+    "paragraphs": [
+      "An online shop shortens its payment form. The team wants to know whether more shoppers will finish buying. Keeping two forms costs money, so the team agrees that the improvement must exceed one extra buyer per hundred shoppers. How would you check before changing the checkout for everyone?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine a desk with a shuffled stack of equal numbers of A and B tickets. Each new visitor draws one ticket and uses the desk printed on it. Someone keeps a list of every ticket handed out, including tickets held by people who later leave.",
+      "Comparing only the people still waiting at the desks would hide those who walked away. Start with the ticket list and check what happened to each visitor."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "Before starting, define who qualifies. Here each shopper enters once, at the first visit to checkout. A computer shuffles an equal number of A and B places. One shopper gets one place before the form appears. Both versions run together. This spreads differences such as willingness to buy across the groups by chance. A particular split can still be uneven in other ways.",
+      "Count a shopper as a buyer if they make at least one successful purchase within 24 hours of assignment. Wait until every shopper has had those 24 hours. Keep people in their original groups even if the form fails to load. A missing purchase record can mean a tracking fault, so reconcile the records with confirmed payments first.",
+      "In our larger example, A has 800 buyers among 4,000 shoppers. Dividing 800 by 4,000 gives 0.20, or 20%. B has 960 buyers among 4,000, or 24%. Subtract A from B to get a gain of 4 percentage points. Relative to the old rate, the gain is 4 divided by 20, or 20%. State which measure you mean.",
+      "How much could a fresh sample change the estimate? The simulator calculates an approximate 95% confidence interval. Imagine repeating the entire experiment many times under the same conditions. About 95% of the intervals made this way would cover the true effect if the assumptions hold. A single interval can miss it.",
+      "With only 100 shoppers per group, the observed four-point gain gives a range of about −7.47 to +15.47 points. Even a loss fits the data. With 4,000 per group and the same observed rates, the range narrows to about +2.19 to +5.81 points. The lower end now clears our one-point requirement.",
+      "The calculation assumes separate groups of independent shoppers and enough buyers and non-buyers in each group for a bell-shaped approximation. The margin is 1.96 times the standard error, a measure of how much the difference typically varies between samples. The Python example shows the arithmetic."
+    ],
+    "points": [
+      "Choose the main outcome, minimum useful benefit, sample size and stopping rule before looking at the results. The slider compares separate hypothetical studies.",
+      "At the planned end, first check the records. Consider a gradual release only if the lower end clears the agreed threshold and checks such as failed payments and refunds are acceptable.",
+      "If the interval includes zero, both improvement and no improvement may fit the data. An inconclusive test cannot establish that the two versions work equally well."
+    ]
+  },
+  "experiment": {
+    "intro": "This simulation uses fictional results. A stays at 20%. Keep B at 24% and change the shoppers per group from 100 to 1,000 to 4,000. Watch the range narrow. Which study clears a gain of one percentage point? Now set B to 16% and decide whether to keep A."
+  },
+  "breakIt": {
+    "intro": "A different test assigned 1,000 shoppers per group. A had 200 buyers and B had 180. Remove 400 non-buyers from B’s report. Then remove 400 records from A in the same mix as its original group. Check whether equal group sizes repair the comparison. Return both sliders to zero to restore the full records."
+  },
+  "config": {
+    "intro": "The browser controls do the calculation without any installation. To check it locally with Python 3.12, save this as demo.py and run python3 demo.py on macOS or Linux, or py demo.py on Windows.",
+    "examples": [
+      {
+        "title": "Estimate the difference in purchase rates",
+        "language": "python",
+        "code": "from math import sqrt\n\nsize_a, size_b = 4000, 4000\na = 800 / size_a\nb = 960 / size_b\ngap = 100 * (b - a)\nerror = 100 * sqrt(a * (1 - a) / size_a + b * (1 - b) / size_b)\nmargin = 1.96 * error\nlow, high = gap - margin, gap + margin\nprint(f'Gain in points {gap:.2f}')\nprint(f'Approximate 95% interval {low:.3f} to {high:.3f}')\nprint('Clears one point', low > 1)",
+        "explanation": "The script prints 4.00 points, a range from 2.187 to 5.813 and True. Each group contributes to the uncertainty. To compare a smaller experiment, change both sizes to 100 and the two buyer counts to 20 and 24. The decision changes to False."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Calling the rise from 20% to 24% a four percent relative increase.",
+      "fix": "Report four percentage points. Divide the gain by the original rate to get a 20% relative increase."
+    },
+    {
+      "mistake": "Counting a shopper three times because they tried to pay three times.",
+      "fix": "Keep one record per assigned shopper. Mark whether any payment succeeded within the agreed window."
+    },
+    {
+      "mistake": "Ending a fixed-length test the first morning B takes the lead.",
+      "fix": "Analyse at the planned stopping point. Repeated chances to stop on a favourable result increase the risk of a false win."
+    },
+    {
+      "mistake": "Releasing B because its estimated gain is positive.",
+      "fix": "Check whether the whole interval clears the minimum worthwhile gain, then review payment failures and other safety measures."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The assignment list has 1,000 people in each group, but the report contains only 600 in B.",
+      "cause": "B’s report keeps only shoppers who reached the payment screen. It drops 400 who left earlier.",
+      "check": "Compare assigned shopper IDs with the report by version and inspect which step the missing shoppers reached.",
+      "fix": "Build the report from the assignment list, attach verified outcomes for both groups and recompute the rates."
+    },
+    {
+      "symptom": "A shopper sees A in the morning and B on a return visit.",
+      "cause": "The shop assigns a new version every time a page opens.",
+      "check": "Group the assignment log by shopper and look for more than one distinct version per shopper.",
+      "fix": "Keep the original assignment across visits and rerun the test if exposure to both forms compromised the comparison."
+    },
+    {
+      "symptom": "The newest group of shoppers has almost no completed purchases.",
+      "cause": "The report treats shoppers still inside their 24-hour window as final non-buyers.",
+      "check": "Compare the latest assignment time with the report cutoff and the promised observation window.",
+      "fix": "Wait for every planned observation window to close and check for delayed payment records before analysing."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A data scientist agrees on a one-point release rule with the checkout team. Before showing rates, they match the assigned groups to the purchase records. The payment team checks failures and duplicate charges. If the gain clears the rule and those checks pass, the team expands the rollout in stages and monitors refunds."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Why assign shoppers before either checkout loads?",
+      "answer": "A form might fail to load. Starting with successful loads would remove people harmed by that failure. Assignment records preserve the intended comparison."
+    },
+    {
+      "question": "B has more buyers than A. Is that enough to recommend it?",
+      "answer": "Check the number assigned to each group, compare rates over equal observation windows, then check uncertainty, data quality and the agreed release criteria."
+    },
+    {
+      "question": "What if the interval is +0.4 to +3.5 points and the shop requires a gain above one point?",
+      "answer": "The interval favours B over zero, but a gain smaller than one point still fits. Keep A under the agreed rule."
+    },
+    {
+      "question": "Can an equal number of rows in each group hide a selection problem?",
+      "answer": "Yes. One group might lose a mix of buyers and non-buyers while the other loses only non-buyers. Compare both sets of IDs with their original assignments."
+    },
+    {
+      "question": "Why could a narrow interval still lead to a bad release?",
+      "answer": "The interval describes sampling uncertainty under the model. A tracking fault can distort a large sample too. Check record completeness and payment safety separately."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "fair-split",
+      "prompt": "Which plan gives the fairest comparison of two payment forms?",
+      "options": ["Let shoppers pick a form", "Randomly assign each shopper once", "Give B only to repeat buyers", "Use A on weekdays and B on weekends"],
+      "correct": [1],
+      "explanation": "Random assignment before the form appears helps separate the effect of the form from shopper preferences and timing."
+    },
+    {
+      "id": "count-once",
+      "prompt": "Of 200 assigned shoppers, 30 buy once and 10 buy twice. What share of assigned shoppers bought at least once?",
+      "options": ["15%", "25%", "40%", "20%"],
+      "correct": [3],
+      "explanation": "There are 40 distinct buyers. Divide 40 by 200 to get 20%. Repeat orders do not add more buyers."
+    },
+    {
+      "id": "absolute-change",
+      "prompt": "A purchase rate rises from 25% to 30%. What is the gain in percentage points?",
+      "options": ["5", "20", "25", "30"],
+      "correct": [0],
+      "explanation": "Subtract 25 from 30 to get five percentage points. Dividing five by 25 gives the separate relative increase of 20%."
+    },
+    {
+      "id": "release-rule",
+      "prompt": "The agreed rule requires the entire interval to be above +1 percentage point. All other checks pass. Which interval qualifies?",
+      "options": ["−1 to +6", "+1 to +4", "+1.5 to +3", "+0.5 to +8"],
+      "correct": [2],
+      "explanation": "Only the third interval has a lower end strictly greater than one. A large upper end alone cannot clear the rule."
+    },
+    {
+      "id": "missing-shoppers",
+      "prompt": "B's report lost some assigned shoppers who left without buying. Payments are intact. What should the analyst do first?",
+      "options": ["Release B if its reported rate is higher", "Check original assignments against payments", "Delete the same number of rows from A", "Count repeat purchases as new buyers"],
+      "correct": [1],
+      "explanation": "Losing non-buyers inflates B's rate. The assignment list restores who belongs in each group. Equalising the row counts alone cannot recover the missing outcomes."
+    }
+  ],
+  "assignment": {
+    "task": "Write a release recommendation for the checkout team using the two browser simulations.",
+    "steps": [
+      "For A at 20% and B at 24%, record the gain and interval at 100, 1,000 and 4,000 shoppers per group.",
+      "Choose which result clears the one-point rule. Name one payment safety measure to check before release.",
+      "In the separate reporting incident, remove 400 non-buyers from B, then remove 400 mixed records from A. Compare the displayed and complete results.",
+      "Restore both lists and write one sentence about why the team should pause decisions when records disappear."
+    ],
+    "doneWhen": [
+      "You can explain why only the 4,000-per-group study clears the rule among those three studies.",
+      "Your report reconciles the misleading 30% rate in B with its complete 18% rate and identifies the missing people."
+    ]
+  },
+  "summary": [
+    "Assign shoppers by chance before they see a version. Count outcomes for everyone assigned, including shoppers who leave.",
+    "Compare rates in percentage points and judge the uncertainty against a benefit chosen in advance.",
+    "Verify the records before acting. Equal group sizes can hide different kinds of missing data."
+  ],
+  "simplifications": [
+    {
+      "simplified": "The controls set fictional, already observed totals. The assignment list starts with exactly equal group sizes.",
+      "reality": "A real test randomises shoppers and then observes outcomes. Independent coin flips can produce slightly unequal sizes by chance. Check for unusually large differences from the planned ratio and investigate missing IDs."
+    },
+    {
+      "simplified": "One planned comparison uses a large-sample interval with independent shoppers and a single predefined outcome.",
+      "reality": "Sparse purchases, shoppers acting in groups, multiple comparisons and repeated checks may require different methods. A release also depends on costs, refunds, accessibility and safety."
+    }
+  ],
+  "references": [
+    {
+      "title": "Penn State STAT 200 · Two independent proportions",
+      "url": "https://online.stat.psu.edu/stat200/Lesson09.html#two-independent-proportions"
+    },
+    {
+      "title": "Microsoft Research · Diagnosing Sample Ratio Mismatch in A/B Testing",
+      "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/"
+    }
+  ],
+  "strings": {
+    "chart.title": "Buyers per hundred shoppers in the report",
+    "chart.a": "A · current",
+    "chart.b": "B · shorter",
+    "group": "Form",
+    "assigned": "Assigned",
+    "retained": "In report",
+    "buyers": "Buyers in report",
+    "rate": "Rate",
+    "pct": "{value}%",
+    "exp.size": "Assigned shoppers per group",
+    "exp.rate": "Observed purchase rate for B",
+    "exp.difference": "B minus A in points",
+    "exp.margin": "Margin in points",
+    "exp.range": "Approximate 95% interval in points",
+    "exp.clears": "The range of {range} points clears the one-point rule. Check payment safety before a gradual release.",
+    "exp.harm": "Keep A. The full range of {range} points suggests fewer buyers with B.",
+    "exp.small": "The range of {range} points favours B but includes gains too small to clear the one-point rule. Keep A.",
+    "exp.uncertain": "The range of {range} points includes zero. There is too much uncertainty to recommend B.",
+    "break.lostA": "A records missing in the original mix of buyers and non-buyers",
+    "break.lostB": "B non-buyers missing from the report",
+    "break.missing": "Total missing shoppers",
+    "break.apparent": "Reported B minus A in points",
+    "break.complete": "Complete B minus A in points",
+    "break.intact": "Every assigned shopper is accounted for. B has 18 buyers per hundred and A has 20. The observed gap is −2 points.",
+    "break.mismatch": "Pause the decision. A is missing {lostA} records and B is missing {lostB}. B now shows {rate}. Restore the assignment lists.",
+    "break.balanced": "The counts match but each group lost {lostB} records. B lost only non-buyers. Its displayed rate of {rate} is inflated.",
+    "b.intro": "Follow 200 shoppers as the shop tries two payment forms side by side.",
+    "b.pool": "Shoppers",
+    "b.start": "200 arrive",
+    "b.a": "Form A",
+    "b.b": "Form B",
+    "b.rates": "Compare",
+    "b.review": "Decision",
+    "b.rule": "Check the gain",
+    "b.plan": "The shop will count how many people buy within one day of joining the test.",
+    "b.whyPlan": "A common deadline gives each shopper the same time to finish.",
+    "b.split": "Each shopper draws one of 200 shuffled tickets. Half are marked A and half B.",
+    "b.whySplit": "Drawing by chance keeps shoppers from choosing a group based on their preferences.",
+    "b.size": "100",
+    "b.tally": "The shop checks the full list. Twenty people bought with A and 24 with B.",
+    "b.whyTally": "Everyone with a ticket counts, including people who left without buying.",
+    "b.buyersA": "20 of 100 buy",
+    "b.buyersB": "24 of 100 buy",
+    "b.valueA": "20%",
+    "b.valueB": "24%",
+    "b.gap": "4 extra per 100",
+    "b.estimate": "+4",
+    "b.action": "Keep A for now",
+    "b.decide": "The team sees four more buyers per hundred with B but keeps A for now.",
+    "b.whyDecide": "With only 100 people in each group, a chance difference could explain the lead.",
+    "tech.intro": "Follow a larger study with the same observed rates. Check the assignment list before deciding whether the gain is large enough.",
+    "tech.pool": "Assignments",
+    "tech.start": "8,000 IDs",
+    "tech.a": "A · current",
+    "tech.b": "B · shorter",
+    "tech.rates": "B minus A",
+    "tech.review": "Release rule",
+    "tech.rule": "Above 1 point",
+    "tech.plan": "Before the test, the team requires the lower end of the 95% interval to exceed one percentage point.",
+    "tech.whyPlan": "Setting a rule in advance prevents changing the goal to fit a result.",
+    "tech.split": "The assignment service shuffles the two groups of places. It records one version per shopper.",
+    "tech.whySplit": "The stored assignment keeps each returning shopper in the same group.",
+    "tech.size": "4,000",
+    "tech.tally": "The analyst checks every ID against the payment records after 24 hours. A reaches 20% and B reaches 24%.",
+    "tech.whyTally": "Each rate divides distinct buyers by all assigned shoppers in that group.",
+    "tech.buyersA": "800 of 4,000",
+    "tech.buyersB": "960 of 4,000",
+    "tech.valueA": "20%",
+    "tech.valueB": "24%",
+    "tech.gap": "+4 points",
+    "tech.estimate": "+2.19",
+    "tech.action": "Check safety",
+    "tech.decide": "The estimated gain spans about +2.19 to +5.81 points. Its lower end clears the rule. The team checks payment failures before expanding B.",
+    "tech.whyDecide": "The interval describes uncertainty about purchases. It cannot establish whether other outcomes are safe."
+  }
+}

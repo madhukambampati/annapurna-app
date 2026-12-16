@@ -2,7 +2,7 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/careers.ts` or `src/data/skills.ts`.
 
-26 career paths and 3 subject courses. **29** have guided roadmaps, interview sets and assessments. Featured on the home page: qa-engineer, qa-automation, devops, cloud, ai-engineer, agentic-ai, network-engineer.
+27 career paths and 3 subject courses. **30** have guided roadmaps, interview sets and assessments. Featured on the home page: data-scientist, ai-engineer, qa-automation, devops, cloud, qa-engineer, agentic-ai, network-engineer, inference-engineering.
 
 | Path | Status | Skills | Interview questions |
 |---|---|---|---|
@@ -21,6 +21,7 @@
 | [Backend Developer](/career-paths/backend) | Guided | 14 | 5 |
 | [Full Stack Developer](/career-paths/fullstack) | Guided | 12 | 5 |
 | [Data Engineer](/career-paths/data-engineer) | Guided | 11 | 5 |
+| [Data Scientist](/career-paths/data-scientist) | Guided | 8 | 8 |
 | [Data Analyst](/career-paths/data-analyst) | Guided | 8 | 5 |
 | [Cybersecurity Engineer](/career-paths/security) | Guided | 11 | 5 |
 | [Network Engineer](/career-paths/network-engineer) | Guided | 7 | 5 |
@@ -185,6 +186,16 @@ Build pipelines that move, clean and model data for analytics and machine learni
 - **Intermediate:** Data pipelines, Apache Spark partitions and slow tasks, Event streaming with Kafka, Cloud fundamentals
 - **Advanced:** Database performance, Observability, Infrastructure as Code
 - **Industry examples (some require external training)** SQL, Python, Apache Spark, Apache Airflow, Kafka, dbt, Parquet / Iceberg
+
+## Data Scientist
+
+Learn data science from scratch. Use Python, SQL and statistics to predict customer churn and test a checkout change.
+
+- **Foundations:** Python counters and loops, Orders and customers in SQL
+- **Beginner:** Samples and typical values, Cleaning with pandas and NumPy
+- **Intermediate:** Regional sales charts, Classification and decision costs
+- **Advanced:** A/B testing and uncertainty, Defending a launch decision
+- **Industry examples (some require external training)** Python, SQL, pandas, NumPy, Statistics, Machine learning, A/B testing
 
 ## Data Analyst
 

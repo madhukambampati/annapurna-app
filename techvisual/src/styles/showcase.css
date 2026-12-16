@@ -188,6 +188,19 @@
   border-color:color-mix(in srgb,var(--tone) 23%,#193458); border-radius:1.12rem; overflow:hidden;
   gap:.72rem; isolation:isolate;
 }
+.path-tile[data-course="data-scientist"] { --tone:#60edc9; }
+.site-main[data-home] .path-tile[data-course="data-scientist"] {
+  grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,30%);
+  align-items:center; column-gap:2rem;
+}
+.site-main[data-home] .path-tile[data-course="data-scientist"] .science-art {
+  grid-column:2; grid-row:1/5; align-self:stretch; height:100%; min-height:7rem;
+  border-radius:.75rem; --d-face:#53e7bf; pointer-events:none;
+}
+@media (max-width:42rem) {
+  .site-main[data-home] .path-tile[data-course="data-scientist"] { display:flex; align-items:stretch; }
+  .site-main[data-home] .path-tile[data-course="data-scientist"] .science-art { height:6rem; min-height:0; }
+}
 .path-tile[data-course="data-structures"] { --tone:#60edc9; }
 .path-tile[data-course="algorithms"] { --tone:#6bddff; }
 .path-tile[data-course="quantum-computing"] { --tone:#c7b0ff; }

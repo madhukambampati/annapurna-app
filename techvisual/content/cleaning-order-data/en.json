@@ -1,0 +1,325 @@
+{
+  "_meta": {
+    "language": "en",
+    "status": "draft",
+    "lastReviewed": "2026-12-16"
+  },
+  "title": "Cleaning order data with pandas and NumPy",
+  "introduction": {
+    "question": "What does it mean to clean order data?",
+    "meaning": "Data cleaning means checking recorded facts before using them. Decide which entries you can count, which repeat something you already counted and which need a person to check them.",
+    "purpose": "You can report the amount a shop has confirmed so far and show exactly which orders still need attention.",
+    "example": "A delivery app sends two copies of the same ₹60 receipt. Another receipt has a blank amount. Count ₹60 once. Set aside the blank until the shop confirms what the customer paid.",
+    "check": "A café has a ₹100 sale, a confirmed free drink and a receipt with no amount. How many purchases have known amounts?",
+    "answer": "Two. The free drink has a known price of zero. Count it alongside the ₹100 sale. Keep the blank receipt for review."
+  },
+  "vocabulary": {
+    "Row and column": "A row runs across a table and records one item. A column runs down the table and records one detail, such as the amount.",
+    "Order ID": "An identifier, or short label, that tells us which purchase a receipt belongs to. In this shop one order has one final receipt.",
+    "Duplicate": "An extra copy of a record. In this exercise identical receipts for the same order are confirmed resends.",
+    "pandas": "A set of Python tools for working with tables. A pandas table is called a DataFrame.",
+    "NumPy": "A set of Python tools for calculating with numbers. An array holds values in order, so you can check many prices at once.",
+    "Mean": "An average. Add up the confirmed amounts and divide by the number of confirmed orders, including free ones."
+  },
+  "metaDescription": "Clean five shop receipts in a browser simulation. Catch duplicate orders, separate missing prices from zero and check your sales report with pandas and NumPy.",
+  "objectives": [
+    "Explain what one row means and when two matching order IDs need review.",
+    "Separate confirmed sales, copies and unresolved amounts without losing the original receipts.",
+    "Recalculate the subtotal and mean after changing an amount and explain why the two measures can move differently.",
+    "Read a short pandas and NumPy example that checks the same five receipts."
+  ],
+  "problem": {
+    "paragraphs": [
+      "A shop receives five receipts at closing time. Order A is ₹120. A voucher made B free. Order C has no amount. Order D appears twice at ₹60 because the printer sent the same receipt again.",
+      "A quick sum of all the numbers gives ₹240. The owner wants to know how much is confirmed and how many orders that amount covers. Which two records should stay out of the calculation, and for what different reasons?"
+    ]
+  },
+  "analogy": {
+    "paragraphs": [
+      "Imagine keeping the originals in a folder and writing a decision beside each receipt. Mark one copy of D as counted and its resend as a copy. Put a question mark beside C. Anyone can check your work later.",
+      "A price of zero still tells you something happened. A blank only tells you that a detail is missing. Counting a blank as a free order can change an average even when the total stays the same."
+    ]
+  },
+  "explanation": {
+    "paragraphs": [
+      "First ask what a row represents. Here each order should have one final amount. Two rows for the same order might instead represent two separate items in another shop. Check that rule before removing anything.",
+      "pandas can identify rows that match in every column. Make a separate table of distinct receipts. If one order ID still appears twice, those receipts disagree. Flag every version for review until the shop identifies the right one.",
+      "Read the amount column as numbers. Keep each original entry next to its result. An empty string is still text. Here we ask pandas to convert it and any unreadable amount to NaN, a marker meaning “not a number”. NumPy can check all positions at once and produce a list of yes or no decisions called a mask.",
+      "One mask selects rows to hold. Another marks repeated copies among the remaining rows. Use the rest for the report. In the closing example, rows 1, 2 and 4 contribute ₹120, ₹0 and ₹60. The confirmed subtotal is ₹180 and the mean is ₹180 divided by 3, or ₹60."
+    ],
+    "points": [
+      "Count each input row once in the audit. Three accepted rows plus one held row plus one copy accounts for all five receipts.",
+      "Only describe ₹180 as a confirmed subtotal. The full sales amount depends on C.",
+      "If the shop later confirms C was free, there are four known orders. The mean becomes ₹45 because ₹180 is now shared across four orders."
+    ]
+  },
+  "experiment": {
+    "intro": "Try five receipts. Order C starts at a confirmed ₹40. Change C to blank, then to zero. Compare the amounts and number of orders counted. Next make the two D receipts disagree and check both rows in the table. A dash means blank and × marks an excluded row."
+  },
+  "breakIt": {
+    "intro": "Start with C blank and two matching D receipts. Try treating a blank as zero. Then count the copy too. Which error changes the subtotal? Which changes only the count and mean? Turn off both mistakes and check that three orders contribute ₹180."
+  },
+  "config": {
+    "intro": "The browser panels let you finish the exercise without installing anything. To reproduce the closing example locally, use Python with pandas and NumPy. The script creates the five receipts in memory and reads no files.",
+    "examples": [
+      {
+        "title": "Check five receipts and report only confirmed sales",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\n# One row per receipt. Keep the original text.\nraw = pd.DataFrame({\n    \"order\": [\"A\", \"B\", \"C\", \"D\", \"D\"],\n    \"text\": [\"120\", \"0\", \"\", \"60\", \"60\"],\n})\n\n# If distinct receipts disagree, hold every version of that order.\nunique = raw.drop_duplicates()\nconflicts = unique.duplicated(\"order\", keep=False)\nreview_ids = unique.loc[conflicts, \"order\"]\n\n# Convert text to numbers. Check each position in the array.\nnumbers = pd.to_numeric(raw[\"text\"], errors=\"coerce\")\nx = numbers.to_numpy(dtype=float, na_value=np.nan)\nvalid = np.isfinite(x) & (x >= 0) & (x == np.floor(x))\n\n# Give each row exactly one outcome.\nhold = ~valid | raw[\"order\"].isin(review_ids).to_numpy()\ncopy = raw.duplicated().to_numpy() & ~hold\nkeep = ~(hold | copy)\nsales = x[keep]\n\nprint(f\"Accepted {keep.sum()} | Held {hold.sum()} | Copies {copy.sum()}\")\nif sales.size:\n    print(f\"Subtotal ₹{sales.sum():.0f} | Mean ₹{sales.mean():.2f}\")\nelse:\n    print(\"No confirmed amounts\")",
+        "explanation": "Read & as “and”, | as “or” and ~ as “reverse each yes or no”. The checks allow finite whole numbers of rupees from zero upwards. np.floor rounds down, so a whole amount stays unchanged. An unreadable value becomes NaN. The final mask selects only accepted amounts. Expect “Accepted 3 | Held 1 | Copies 1” and “Subtotal ₹180 | Mean ₹60.00”. Replace the empty string with “0” and run it again. The mean falls to ₹45.00."
+      }
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "Discarding every zero as if it were missing.",
+      "fix": "Check the voucher for B. Keep its confirmed zero when calculating how many orders contributed to the mean."
+    },
+    {
+      "mistake": "Dropping rows because two customers paid the same amount.",
+      "fix": "Match the order ID and receipt details. Different orders can legitimately have equal prices."
+    },
+    {
+      "mistake": "Keeping the first version of a disputed order without checking.",
+      "fix": "Hold all conflicting versions, ask the shop which record is authoritative and document the correction."
+    },
+    {
+      "mistake": "Overwriting the original amount during conversion.",
+      "fix": "Retain the original text so a blank and an unreadable value can be investigated separately."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "The report still says ₹180, but the average fell from ₹60 to ₹45 after a cleanup.",
+      "cause": "An unknown amount became a fourth order with a zero price.",
+      "check": "Compare the original blank cells with the zeros in the report.",
+      "fix": "Remove the invented zero from the calculation and flag the blank for review."
+    },
+    {
+      "symptom": "The subtotal is ₹60 higher after a receipt file was sent again.",
+      "cause": "A confirmed copy of order D was counted twice.",
+      "check": "Compare the repeated order IDs and amounts with the resend log.",
+      "fix": "Count D once and label the extra identical receipt as a copy."
+    },
+    {
+      "symptom": "Changing the order of the input rows changes which amount the report uses for D.",
+      "cause": "Two receipts disagree and the report accepts whichever arrives first.",
+      "check": "Compare distinct receipt amounts for the same order ID.",
+      "fix": "Set aside both versions of D until the shop confirms its final amount."
+    }
+  ],
+  "workplace": {
+    "paragraphs": [
+      "A finance analyst needs an end-of-day subtotal while support investigates missing amounts. Send the confirmed amount, order count, excluded row numbers and a reason for each exclusion. Keep the source file unchanged.",
+      "When support supplies the missing receipt, repeat the checks. Show the old and new figures and identify the specific row responsible for the difference."
+    ]
+  },
+  "interview": [
+    {
+      "question": "Two receipts both show ₹75. Would you remove one?",
+      "answer": "First check what one row represents and compare the identifiers. Two orders can cost ₹75 each. I would remove a copy from the report only after confirming it represents the same transaction."
+    },
+    {
+      "question": "A colleague proposes replacing every blank amount with zero. What test would expose the risk?",
+      "answer": "I would compare the count and mean before and after the change. Replacing a blank with zero adds an order to the divisor. The subtotal alone can hide the mistake."
+    },
+    {
+      "question": "An order appears once at ₹60 and once at ₹90. Which price goes into today's confirmed sales?",
+      "answer": "Neither is confirmed. I would hold both versions, retain their source rows and reconcile them with the final receipt before publishing a corrected figure."
+    },
+    {
+      "question": "A text conversion produced NaN. How would you explain the failure?",
+      "answer": "I would inspect the original string and check the expected format. Both an empty cell and a word can fail conversion. Keeping the source distinguishes a missing receipt from a typing error."
+    },
+    {
+      "question": "How would you show that your cleaning process did not silently lose receipts?",
+      "answer": "Give each original row exactly one decision. Check that accepted, held and copy counts add up to the input count. Then verify that accepted order IDs are unique and reconcile the subtotal against confirmed receipts."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "mean",
+      "prompt": "Confirmed amounts are ₹90, ₹0 and ₹30. A fourth amount is missing. What is the mean of the confirmed orders?",
+      "options": [
+        "₹30",
+        "₹40",
+        "₹60",
+        "₹120"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "₹120 divided by three known orders gives ₹40. The free order counts. The missing amount stays out."
+    },
+    {
+      "id": "grain",
+      "prompt": "A new export has one row per item in a shopping basket. Several rows share an order ID. What should you do first?",
+      "options": [
+        "Keep only the first row for each order",
+        "Sum every repeated order total",
+        "Check item IDs and what each amount covers",
+        "Delete every row with a repeated order ID"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Several items can belong to one order. Check whether each amount is an item price or a repeated order total before deciding what to sum."
+    },
+    {
+      "id": "clash",
+      "prompt": "One final receipt is expected per purchase. Two copies of order R list different prices. Neither is verified. Which action protects the confirmed subtotal?",
+      "options": [
+        "Hold both for review",
+        "Accept the larger price",
+        "Average the two prices",
+        "Use the most recent arrival"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Choosing or averaging a disputed price invents a result. Keep both originals and check the authoritative receipt."
+    },
+    {
+      "id": "convert",
+      "prompt": "The amount is typed as “oops”. What does pandas.to_numeric do with this value when errors is set to “coerce”?",
+      "options": [
+        "Raises a conversion error",
+        "Replaces the text with zero",
+        "Deletes the entire order row",
+        "Marks the value as missing"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Invalid text becomes a missing numeric value. Keep the source text to find the cause and exclude the amount until it is confirmed."
+    },
+    {
+      "id": "trace",
+      "prompt": "A file contains 12 receipts. The audit lists 8 accepted, 2 held and 1 copy. Every row needs one decision. What can you conclude?",
+      "options": [
+        "Only the eight accepted receipts matter",
+        "The counts leave one row unexplained",
+        "The copy represents two separate purchases",
+        "The total must be short by one rupee"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The decisions account for 11 rows. Reconcile the remaining row before trusting the report. Its amount cannot be inferred from the count."
+    }
+  ],
+  "assignment": {
+    "task": "Write a closing note for the shop using only the two browser panels. Explain how much is confirmed and which receipts need another look.",
+    "steps": [
+      "In the experiment choose Blank for C and leave the two D amounts equal. Write down the three decision counts, subtotal and mean.",
+      "Change C to a confirmed ₹0. Explain why the order count goes up while the subtotal stays the same.",
+      "Make D disagree. Name the rows being held and the evidence you would ask for before accepting either amount.",
+      "In Break it switch on both mistakes, then repair them one at a time. Compare the repaired result with your original closing note."
+    ],
+    "doneWhen": [
+      "You can account for all five rows and distinguish a missing amount from a free purchase.",
+      "Your repaired subtotal is ₹180 across three accepted orders. You explain why that is only a partial figure while C remains blank."
+    ]
+  },
+  "summary": [
+    "Define one row before identifying duplicates. A repeated ID can mean a copy, a conflict or a separate item.",
+    "Keep a real zero. Hold missing or unreadable amounts and record the reason.",
+    "Use pandas to check table rows and NumPy to test the amounts. Report counts alongside totals and means."
+  ],
+  "simplifications": [
+    {
+      "simplified": "Five fictional receipts use small whole amounts in rupees. The browser runs a fixed simulation of the checks.",
+      "reality": "The optional Python script uses pandas and NumPy. Real systems also check currency, precision, refunds and rounding rules. Store exact money using integer minor units or suitable decimal arithmetic."
+    },
+    {
+      "simplified": "One shop issues one receipt per order. Identical rows are known resends and different versions have no reliable ordering.",
+      "reality": "Verify this policy for each source. A purchase can have several items, payments or corrections, each with its own identifier."
+    }
+  ],
+  "references": [
+    {
+      "title": "pandas DataFrame.duplicated — choosing columns and marking repeats",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html"
+    },
+    {
+      "title": "pandas.to_numeric — converting text and handling errors",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html"
+    },
+    {
+      "title": "NumPy isfinite — testing each value in an array",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.isfinite.html"
+    }
+  ],
+  "strings": {
+    "b.intro": "Follow the shop clerk as five printed receipts become a closing note.",
+    "b.node0": "Receipts",
+    "b.node1": "Clerk",
+    "b.node2": "Row checks",
+    "b.node3": "Sales note",
+    "b.packet0": "5 slips",
+    "b.packet1": "A–D",
+    "b.packet2": "₹180",
+    "b.step0": "The shop gives the clerk five receipts. The clerk numbers them and reads each order ID before adding anything.",
+    "b.why0": "A receipt can arrive twice. Numbering the sheets lets the clerk trace each decision back to its source.",
+    "b.step1": "The clerk marks row 3 for review because C is blank. Row 5 is a copy of D. The free order B stays in the count.",
+    "b.why1": "A confirmed free purchase belongs in the average. A blank needs a check and a copy repeats a payment.",
+    "b.step2": "The clerk adds ₹120, ₹0 and ₹60 and gives the owner a confirmed subtotal of ₹180 across three orders.",
+    "b.why2": "The note lists C as outstanding. The owner can now check its receipt before closing the day.",
+    "tech.intro": "Trace the original five rows. The decision for each row determines whether it reaches the subtotal.",
+    "tech.raw": "Receipts",
+    "tech.check": "Row checks",
+    "tech.audit": "Audit log",
+    "tech.kept": "Accepted",
+    "tech.report": "Report",
+    "tech.inputRows": "A B C D D",
+    "tech.rules": "ID and amount",
+    "tech.excludedRows": "Hold #3 · Skip #5",
+    "tech.amounts": "120 + 0 + 60",
+    "tech.totals": "Mean ₹60",
+    "tech.five": "5 rows",
+    "tech.two": "2 rows",
+    "tech.three": "3 rows",
+    "tech.amount": "₹180",
+    "tech.read": "pandas loads all five rows. The shop expects one final amount per order. Check the original text and each order ID.",
+    "tech.readWhy": "Retaining the input lets a reviewer trace a missing amount or a repeated receipt.",
+    "tech.exclude": "The checks send row 3 to the audit log for its missing amount and mark row 5 as a copy of row 4.",
+    "tech.excludeWhy": "Neither row contributes money we can confirm as a new sale. The log keeps the two reasons separate.",
+    "tech.keep": "The checks give each row a yes or no decision. Rows 1, 2 and 4 pass with ₹120, ₹0 and ₹60.",
+    "tech.keepWhy": "The free receipt passes the number check, so three orders count towards the mean.",
+    "tech.publish": "The report totals the three accepted amounts to ₹180 and divides by three to give a mean of ₹60.",
+    "tech.publishWhy": "Report the unresolved receipt with the subtotal. A later correction can change both the sum and the count.",
+    "exp.receipt": "Amount on receipt C",
+    "exp.paid": "₹40",
+    "exp.free": "₹0",
+    "blank": "Blank",
+    "exp.text": "Text “oops”",
+    "exp.different": "Change the second D receipt from ₹60 to ₹90",
+    "exp.clear": "Four orders are confirmed. Their subtotal is ₹{subtotal} and their mean is ₹{average}. The second D receipt is a copy.",
+    "exp.missing": "C has no amount. Hold C and count D once. Three confirmed orders total ₹{subtotal} with a mean of ₹{average}.",
+    "exp.invalid": "C contains unreadable text. Hold it for correction. Three confirmed orders total ₹{subtotal} with a mean of ₹{average}.",
+    "exp.conflict": "The D amounts disagree. Hold both D receipts. Across all five rows, {held} await review and {count} contribute ₹{subtotal}.",
+    "break.fill": "Treat the blank price as zero",
+    "break.repeat": "Count the second copy of D again",
+    "break.filled": "A guessed zero leaves ₹{subtotal} in the report but divides it by four. The mean is now ₹{average}.",
+    "break.twice": "Counting D twice adds ₹60 to the report. Four rows now contribute ₹{subtotal} for a mean of ₹{average}.",
+    "break.both": "The extra copy adds ₹60 and the invented zero adds a fifth row. The report now shows ₹{subtotal} with a mean of ₹{average}.",
+    "receipt": "Order ID",
+    "amount": "Amount (₹)",
+    "counted": "Counted (₹) · × excluded",
+    "row": "Row",
+    "order": "ID",
+    "decision": "Decision",
+    "count": "Rows counted",
+    "subtotal": "Subtotal (₹)",
+    "average": "Mean (₹)",
+    "held": "Rows held",
+    "copies": "Copies skipped",
+    "accepted": "Count",
+    "copy": "Skip copy",
+    "holdConflict": "Hold · conflict",
+    "holdMissing": "Hold · blank",
+    "holdInvalid": "Hold · unreadable",
+    "assumed": "Guessed zero",
+    "recounted": "Repeated payment"
+  }
+}

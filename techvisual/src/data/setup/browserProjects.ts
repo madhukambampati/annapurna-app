@@ -1,5 +1,9 @@
 /** Kept separate from the optional local walkthroughs so browser practice is always available. */
 export const browserProjects: Record<string, { url: string; task: string }> = {
+  'checkout-decision': {
+    url: '/labs/checkout-experiment',
+    task: 'Start with 200 visitors per version, then compare three runs at 10,000. Drop exits from B, test the payment fault separately and finish with both faults off. Record your decision for each run.',
+  },
   'ticket-priority': {
     url: '/labs/structure-workbench',
     task: 'Select Min-heap. Add an earlier deadline and remove the smallest value. Draw the order you would serve two tickets with equally early deadlines.',

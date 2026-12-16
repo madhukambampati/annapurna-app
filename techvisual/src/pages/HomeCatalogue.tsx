@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui';
 import { LessonCard } from '../components/LessonCard';
-import { CAREER_PATHS } from '../data/careers';
+import { CAREER_PATHS, FEATURED_PATH_IDS } from '../data/careers';
 import { PathCard } from '../components/PathCard';
 import { Icon } from '../components/Icons';
 import { SupportLink } from '../components/SupportLink';
@@ -43,7 +43,7 @@ export default function HomeCatalogue() {
           <Link to="/career-paths">{t('home.allPaths', { count: CAREER_PATHS.length })} <Icon name="arrow"/></Link>
         </div>
         <ul className="path-grid">
-          {['ai-engineer','qa-automation','devops','cloud','qa-engineer','agentic-ai','network-engineer','inference-engineering'].map(id =>
+          {FEATURED_PATH_IDS.map(id =>
             <PathCard key={id} description={te ? pathDescriptions[id] : undefined} path={CAREER_PATHS.find(p => p.id === id)!} />)}
         </ul>
       </section>

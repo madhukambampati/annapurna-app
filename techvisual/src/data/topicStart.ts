@@ -76,6 +76,10 @@ export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
     instruction: 'Learn to read and join tables first. Then move and transform a small dataset before studying streaming and lineage.',
     before: ['sql-tables-joins'],
   },
+  'data-science': {
+    instruction: 'Begin with a sample of delivery times. Then work through the Python examples, inspect messy orders, make predictions and compare two checkouts.',
+    before: [],
+  },
   ai: {
     instruction: 'Start with model training and evaluation, then learn language models, retrieval, and tool use. The AI Engineer roadmap starts with Python.',
     before: ['control-flow-functions'],

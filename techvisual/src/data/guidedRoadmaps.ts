@@ -1,4 +1,5 @@
 import type { ItemKey } from './types';
+import { dataScientistGuide } from './dataScientistGuide';
 import { withPractice } from './stepPractice';
 import { scienceGuides } from './scienceGuides';
 import { otherGuides } from './otherGuides';
@@ -241,6 +242,7 @@ const cloudGuide: GuidedRoadmap = {
 const guides: Record<string, GuidedRoadmap> = {
   ...otherGuides,
   ...scienceGuides,
+  'data-scientist': dataScientistGuide,
   'ai-engineer': aiGuide,
   'inference-engineering': inferenceGuide,
   'network-engineer': networkingGuide,

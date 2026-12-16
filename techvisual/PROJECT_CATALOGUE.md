@@ -2,13 +2,14 @@
 
 > Generated from the site data by `npm run docs:catalogue`. Do not edit by hand: change `src/data/projects.ts`.
 
-17 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
+18 portfolio projects. Learners build them with free tools; TechVisual stores only their checklist, locally.
 
 | Project | Level | Effort | Paths |
 |---|---|---|---|
 | [Design a fair support ticket queue](/projects/ticket-priority) | beginner | 1–2 hours | data-structures, backend |
 | [Audit a missing order search](/projects/search-audit) | intermediate | 1–2 hours | algorithms, backend, qa-automation |
 | [Measure the reliability of a simulated qubit pair](/projects/quantum-evidence) | intermediate | 1–2 hours | quantum-computing |
+| [Should we launch the new checkout?](/projects/checkout-decision) | intermediate | 1–2 hours | data-scientist |
 | [Inference serving benchmark and capacity report](/projects/inference-serving-benchmark) | intermediate | 3–5 hours | inference-engineering, ai-engineer, ml-engineer |
 | [API test automation framework](/projects/api-test-framework) | intermediate | 15–25 hours | qa-automation, qa-engineer |
 | [Stable end-to-end UI test suite](/projects/ui-e2e-suite) | intermediate | 15–20 hours | qa-automation |
@@ -53,6 +54,17 @@ Requirements:
 - Keep the preparation and 1,000 shots fixed. Change the independent readout error per digit from 0% to 10%.
 - Record counts for 00, 01, 10 and 11. Identify mismatches as 01 or 10 and verify that the counts add up.
 - Separate predicted rates from observed counts. Include a limit of the model and an alternative explanation for a mismatch.
+
+## Should we launch the new checkout?
+
+Investigate a misleading A/B test. Use purchase rates, missing visits and payment failures to defend a release decision in a one-page experiment report.
+
+Requirements:
+
+- Write a launch rule before opening the results. Require complete records and 10,000 visitors per version. The purchase-rate gain must have a positive lower end to its approximate 95% confidence interval, the range of differences consistent with the data under this model.
+- Set a safety limit. B may have at most one extra payment failure per 100 assigned visitors compared with A. Moving from 1% to 2% is one percentage point.
+- Make a table with a row for each run. Include both versions’ assigned counts, recorded visits, purchases and payment failures. Give a decision and one reason for each row.
+- Use synthetic counts only. Label the report as a simulation, keep any personal records out of it and include enough settings for someone else to repeat the work.
 
 ## Inference serving benchmark and capacity report
 

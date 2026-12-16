@@ -56,6 +56,7 @@ export const ASSESSMENTS: readonly Assessment[] = [
   { id: 'data-structures', level: 'intermediate', title: 'Data Structures', summary: 'Choose storage and retrieval rules for queues, maps, linked records, search trees, graphs and heaps.', pathId: 'data-structures', topics: ['data-structures', 'programming'], lessonIds: ['array-operations', 'stack-and-queue', 'linked-list', 'hashing', 'binary-search-trees', 'graph-representations', 'priority-heaps'], practiceLab: 'structure-workbench', count: 15 },
   { id: 'algorithms', level: 'intermediate', title: 'Algorithms', summary: 'Estimate search effort, compare sorting strategies and solve route and optimisation problems.', pathId: 'algorithms', topics: ['algorithms'], practiceLab: 'algorithm-race', count: 15 },
   { id: 'quantum-computing', level: 'intermediate', title: 'Quantum Computing', summary: 'Interpret circuit measurements, interference, paired outcomes, noise and the limits of quantum algorithms.', pathId: 'quantum-computing', topics: ['quantum-computing'], practiceLab: 'quantum-circuits', count: 15 },
+  { id: 'data-scientist', level: 'intermediate', title: 'Data Scientist', summary: 'Check your reasoning about samples, duplicate orders, model thresholds and fair checkout experiments.', pathId: 'data-scientist', topics: ['data-science'], practiceLab: 'checkout-experiment', count: 15 },
   { id: 'mixed', level: 'intermediate', title: 'Mixed technical check', summary: 'A random mix from every topic. A quick way to find your weak areas.', topics: [], count: 20 },
 ];
 

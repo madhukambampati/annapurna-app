@@ -120,6 +120,7 @@ function PathView({ path }: { path: CareerPath }) {
 
       {guide && <GuidedRoadmap pathId={path.id} roadmap={guide} />}
 
+      {path.id === 'data-scientist' && <p><Link to="/learn/data-science">Browse Data Science lessons and practice</Link></p>}
       {path.course && <p><Link to={`/learn/${path.id}`}>Browse all {path.title} lessons</Link></p>}
       <section aria-labelledby="intro-heading">
         <h2 id="intro-heading">{path.course ? 'What you will learn' : 'What this job is'}</h2>

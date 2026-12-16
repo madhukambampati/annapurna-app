@@ -898,6 +898,29 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Lov Grover · A fast quantum mechanical algorithm for database search](https://arxiv.org/abs/quant-ph/9605043)
 - [Peter Shor · Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer](https://arxiv.org/abs/quant-ph/9508027)
 
+### Samples, averages and misleading data (reviewed 2026-12-16)
+
+- [NIST Engineering Statistics Handbook · Measures of Location](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm)
+- [Statistics Canada · Non-probability sampling](https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch13/nonprob/5214898-eng.htm)
+- [Python documentation · Mathematical statistics functions](https://docs.python.org/3/library/statistics.html)
+
+### Cleaning order data with pandas and NumPy (reviewed 2026-12-16)
+
+- [pandas DataFrame.duplicated — choosing columns and marking repeats](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html)
+- [pandas.to_numeric — converting text and handling errors](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)
+- [NumPy isfinite — testing each value in an array](https://numpy.org/doc/stable/reference/generated/numpy.isfinite.html)
+
+### Predicting customer churn and choosing a threshold (reviewed 2026-12-16)
+
+- [scikit-learn · Tuning the decision threshold for class prediction](https://scikit-learn.org/stable/modules/classification_threshold.html)
+- [scikit-learn · Metrics and scoring, including precision and recall](https://scikit-learn.org/stable/modules/model_evaluation.html)
+- [scikit-learn · Common pitfalls and data leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+
+### A/B testing for a checkout change (reviewed 2026-12-16)
+
+- [Penn State STAT 200 · Two independent proportions](https://online.stat.psu.edu/stat200/Lesson09.html#two-independent-proportions)
+- [Microsoft Research · Diagnosing Sample Ratio Mismatch in A/B Testing](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/)
+
 ## Comparisons
 
 ### Containers vs virtual machines

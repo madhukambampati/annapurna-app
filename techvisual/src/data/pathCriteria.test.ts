@@ -3,6 +3,7 @@ import { assessmentSpec, checklistIds, labTasks, lessonSpec } from '../platform/
 import { clearLab, emptyProgress, parseProgress, SECTION_IDS, type AssessmentAttempt } from '../platform/progress/model';
 import { ASSESSMENTS } from './assessments';
 import { CAREER_PATHS, findPath } from './careers';
+import { journey } from './journey';
 import { pathCriteria } from './pathCriteria';
 import { SCENARIOS } from './scenarios';
 import { STUDY_LINKS, findStudyLink } from './studyLinks';
@@ -61,6 +62,26 @@ describe('published path completion criteria', () => {
     const assessment = ASSESSMENTS.find(a => a.pathId === path.id)!;
     expect(rows.at(-1)?.items).toEqual([{ key: 'assessment:' + assessment.id, done: false }]);
     expect(pathCriteria(path, complete).filter(row => !row.met)).toEqual([]);
+  });
+
+  it('connects all eight Data Scientist milestones to the required evidence and assessment', () => {
+    const path = findPath('data-scientist')!;
+    const fresh = emptyProgress();
+    const steps = journey(path.id, fresh).steps;
+    expect(steps).toHaveLength(8);
+    const rows = pathCriteria(path, fresh);
+    expect(rows.map(row => row.items.length)).toEqual([8, 2, 1, 1]);
+    expect(steps.flatMap(step => step.resources).sort()).toEqual(rows.slice(0, 3).flatMap(r => r.items.map(i => i.key)).sort());
+    expect(assessmentSpec(path.id)).toEqual({ total: 15, topics: { 'data-science': 20 } });
+    expect(ASSESSMENTS.find(a => a.pathId === path.id)?.practiceLab).toBe('checkout-experiment');
+
+    const p = parseProgress(complete);
+    p.quizzes['lesson-ab-testing']!.best = 3;
+    p.assessments = [attempt(path.id, 10)];
+    expect(pathCriteria(path, p).map(row => row.met)).toEqual([false, true, true, false]);
+    p.quizzes['lesson-ab-testing']!.best = 4;
+    p.assessments = [attempt(path.id, 11)];
+    expect(pathCriteria(path, p).every(row => row.met)).toBe(true);
   });
 
   it('counts both ETL labs independently from self-reported steps and a retained best score', () => {

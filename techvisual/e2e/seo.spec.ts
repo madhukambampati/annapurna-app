@@ -33,7 +33,7 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
 
   test('sitemap lists public pages only and robots points to it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap.match(/<url>/g)).toHaveLength(372);
+    expect(sitemap.match(/<url>/g)).toHaveLength(382);
     for (const p of PAGES.filter((x) => x !== '/')) expect(sitemap).toContain(`${p}</loc>`);
     for (const path of ['/engine-preview', '/search', '/help', '/my-learning']) {
       expect(sitemap).not.toContain(`${path}</loc>`);

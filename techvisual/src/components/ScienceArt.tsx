@@ -1,10 +1,25 @@
 import './catalogue-art.css';
 
-/** A binary search tree, the same records before/after sorting, and a Bell circuit. */
+/** A compact subject illustration, using the checkout lesson’s starter rates for data science. */
 export function ScienceArt({ id }: { id: string }) {
   return (
     <svg className="catalogue-art science-art" viewBox="0 0 240 86" data-topic={id} aria-hidden="true" focusable="false" fill="none" strokeLinecap="round">
-      {id === 'data-structures' ? (
+      {id === 'data-science' ? (
+        <g fontWeight="700" fontSize="13" fill="#f2f9ff">
+          {[0, 1, 2, 3, 4, 5].map(tick => (
+            <path key={tick} d={`M${34 + tick * 30} 9v68`} stroke="#c8ecff" strokeOpacity=".2" strokeDasharray="2 3"/>
+          ))}
+          {[20, 24].map((rate, i) => (
+            <g key={rate} transform={`translate(0 ${26 + i * 34})`}>
+              <text x="10" y="4">{i ? 'B' : 'A'}</text>
+              <rect x="34" y="-8" width="150" height="16" rx="4" fill="#263f5f"/>
+              <rect x="34" y="-8" width={rate * 6} height="16" rx="4" fill={i ? '#52e2c5' : '#88bcff'} />
+              <text x="195" y="4">{rate}%</text>
+            </g>
+          ))}
+          <path d="M154 18V69" stroke="#0c2845" strokeWidth="1.75" strokeDasharray="3 3"/>
+        </g>
+      ) : id === 'data-structures' ? (
         <g stroke="#62edc8">
           <path d="M120 14 68 43 40 72M68 43l28 29M120 14l52 29-28 29M172 43l28 29" opacity=".6" strokeWidth="1.6"/>
           <path d="m120 14-52 29 28 29" className="catalogue-art__signal" pathLength="100"/>

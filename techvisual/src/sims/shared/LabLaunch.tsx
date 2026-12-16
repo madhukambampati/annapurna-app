@@ -2,6 +2,7 @@
 const LAB_STARTERS: Readonly<Partial<Record<string, { label: string; command: string; lookFor: string }>>> = {
   'structure-workbench': { label: 'Try an insertion', command: 'insert', lookFor: 'Follow the values that shift one slot to the right to make room for 25.' },
   'algorithm-race': { label: 'Start a search race', command: 'race', lookFor: 'See which search reaches 42 with fewer checks.' },
+  'checkout-experiment': { label: 'Compare 200 visitors per version', command: 'pilot', lookFor: 'Does the first group of shoppers give you enough evidence to choose a checkout?' },
   'quantum-circuits': { label: 'Start with one H gate', command: 'H q0', lookFor: 'H gives 0 and 1 equal chances. Measure 1,000 runs and compare the counts.' },
   'kubernetes-cluster': { label: 'Locate the running pods', command: 'kubectl get pods -o wide', lookFor: 'Match each pod in the output with the machine shown above.' },
   networking: { label: 'Look up the shop’s address', command: 'dig api.shop.example.com', lookFor: 'Find the address in the answer. Compare it with the address in the network panel.' },

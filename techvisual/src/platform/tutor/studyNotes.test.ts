@@ -55,6 +55,8 @@ it.each([
 });
 
 it.each([
+  ['data science', 'data-science'], ['a median', 'sampling-and-averages'], ['pandas', 'cleaning-order-data'],
+  ['customer churn', 'churn-thresholds'], ['an A/B test', 'ab-testing'],
   ['Kubernetes', 'pods-deployments'], ['Docker', 'docker-image-vs-container'],
   ['an API', 'http-methods-status-codes'], ['a pod', 'pods-deployments'],
   ['Selenium', 'selenium'], ['Cypress', 'cypress'], ['Jenkins', 'jenkins'],

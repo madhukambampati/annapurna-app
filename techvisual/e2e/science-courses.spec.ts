@@ -34,7 +34,7 @@ test('the Computer Science catalogue links to each subject in both directories',
   await expectNoA11yViolations(page);
   await section.getByRole('link', { name: 'Browse lessons' }).click();
   await expect(page.locator('#domain-computer-science')).toBeInViewport();
-  await expect(page.getByText(/133 unique lessons.*share 3 lessons/)).toBeVisible();
+  await expect(page.getByText(/137 unique lessons.*share 3 lessons/)).toBeVisible();
   for (const [id] of courses) {
     await expect(page.getByTestId('topic-' + id).getByRole('link')).toHaveAttribute('href', '/learn/' + id);
   }

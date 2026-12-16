@@ -9,6 +9,7 @@ import { localModels } from './models';
 const standalone = new Set([
   'array-operations', 'binary-search-trees', 'graph-representations', 'priority-heaps',
   'search-complexity', 'sorting-algorithms', 'sliding-windows', 'recursion-backtracking', 'graph-traversal', 'dynamic-programming',
+  'sampling-and-averages', 'ab-testing', 'churn-thresholds', 'cleaning-order-data',
   'bits-and-qubits', 'quantum-gates', 'quantum-interference', 'quantum-entanglement', 'quantum-noise', 'quantum-algorithms',
 ]);
 
@@ -21,7 +22,7 @@ export function lessonGuide(id: string, content: Pick<LessonContent, 'config'>):
   if (exampleSetup[id]) return existingGuide(id);
   if (standalone.has(id)) {
     const first = content.config.examples[0]!;
-    return script(first.title, first.code, first.explanation, first.code.includes('from qiskit'));
+    return script(first.title, first.code, first.explanation, id === 'cleaning-order-data' ? 'tables' : first.code.includes('from qiskit') ? 'circuit' : undefined);
   }
   return toolGuides[id] ?? localModels[id]!;
 }

@@ -125,7 +125,7 @@ describe('sitemap and robots', () => {
     const xml = sitemapXml(ORIGIN);
     const pages = prerenderPages(ORIGIN);
     expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
-    expect(xml.match(/<url>/g)).toHaveLength(372);
+    expect(xml.match(/<url>/g)).toHaveLength(382);
     expect(xml).toContain(`<loc>${ORIGIN}/learn/testing/api-testing</loc>`);
     expect(xml).not.toContain(`${ORIGIN}/search<`);
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);

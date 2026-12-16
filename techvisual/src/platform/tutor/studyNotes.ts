@@ -249,6 +249,56 @@ export const STUDY_NOTES: readonly StudyNote[] = [
       'te-Latn': 'Terraform plan configuration ki match avvadaniki em changes kavalo munduga chupistundi. Apply aa changes execute chestundi. Apply mundu replacements, deletions check cheyandi. TechVisual lab lo real resources create cheyakunda practice cheyochu.',
     },
   },
+  {
+    terms: ['data science', 'data scientist', 'డేటా సైన్స్', 'డేటా సైంటిస్ట్', 'डेटा साइंस', 'डेटा साइंटिस्ट'],
+    source: 'topic:data-science',
+    answers: {
+      en: 'Data science uses recorded observations to test ideas and make predictions. If a shop gets more orders, check how many people visited. More traffic alone could explain the increase. A fair test helps you measure the effect of changing the checkout.',
+      te: 'నమోదైన వివరాలతో ఒక అంచనా సరైందో లేదో పరీక్షించడం, ముందేం జరగొచ్చో అంచనా వేయడం డేటా సైన్స్‌లో భాగం. ఆర్డర్లు పెరిగితే ఎంతమంది సైట్‌కు వచ్చారో కూడా చూడండి. ఎక్కువ మంది రావడం వల్లే ఆర్డర్లు పెరిగి ఉండొచ్చు.',
+      hi: 'डेटा साइंस में दर्ज जानकारी से किसी विचार को परखते हैं और अनुमान लगाते हैं। किसी दुकान में ऑर्डर बढ़े तो यह भी देखें कि कितने लोग आए। हो सकता है कि ज़्यादा लोगों के आने से ही ऑर्डर बढ़े हों।',
+      'te-Latn': 'Data science ante record chesina vivaralatho oka idea ni test cheyadam, mundu em jaragavachho anchana veyadam. Orders perigite site ki entha mandi vacharo kuda choodandi. Visitors peragadam valle orders perigi undavachu.',
+    },
+  },
+  {
+    terms: ['sample mean', 'median', 'sampling bias', 'sample average', 'మధ్యగతం', 'మధ్య విలువ', 'माध्यिका', 'औसत'],
+    source: 'lesson:sampling-and-averages',
+    answers: {
+      en: 'The mean shares the total equally. The median is the middle of the sorted data, or the mean of the two middle values for an even count. For waits of 10, 11 and 60 minutes the mean is 27 and the median is 11. Both summaries can mislead if you only measure quiet hours.',
+      te: '10, 11, 60 నిమిషాల నిరీక్షణ సమయాల మొత్తం 81. దాన్ని మూడుతో భాగిస్తే సగటు 27. క్రమంలో మధ్య విలువ 11 కాబట్టి అది మీడియన్. రద్దీ లేని సమయాలను మాత్రమే తీసుకుంటే రెండూ రోజంతటి పరిస్థితిని చూపకపోవచ్చు.',
+      hi: '10, 11 और 60 मिनट का कुल इंतज़ार 81 मिनट है। तीन से भाग देने पर औसत 27 है। क्रम में बीच की संख्या 11 है, इसलिए माध्यिका 11 है। सिर्फ़ कम भीड़ वाले समय को मापने से दोनों आँकड़े भटका सकते हैं।',
+      'te-Latn': '10, 11, 60 nimishala total 81. Moodutho divide chesthe mean 27. Order lo pettaka madhyalo unna 11 median avutundi. Quiet hours maatrame teesukunte rendu values rojantha ela undo cheppalevu.',
+    },
+  },
+  {
+    terms: ['pandas', 'numpy', 'data cleaning', 'డేటా క్లీనింగ్', 'डेटा क्लीनिंग'],
+    source: 'lesson:cleaning-order-data',
+    answers: {
+      en: 'pandas helps Python work with tables. NumPy calculates with arrays of numbers. Before computing a mean, check repeated order IDs and set missing amounts aside. A recorded zero counts as an observation. A missing amount needs investigation.',
+      te: 'పైథాన్‌లో పట్టికల కోసం pandas, సంఖ్యల సమూహాలపై గణనలకు NumPy వాడతాం. సగటు తీసుకునే ముందు ఒకే ఆర్డర్ రెండుసార్లు వచ్చిందేమో చూడండి. నమోదు చేసిన సున్నాను లెక్కలోకి తీసుకోండి. ఖాళీగా ఉన్న విలువను విడిగా పరిశీలించండి.',
+      hi: 'Python में pandas से तालिकाओं पर काम करते हैं और NumPy से संख्याओं के समूह पर गणना करते हैं। औसत निकालने से पहले दोहराए गए ऑर्डर जाँचें। दर्ज शून्य को गिनें और खाली राशि की अलग से जाँच करें।',
+      'te-Latn': 'Python lo tables kosam pandas, numbers meeda calculations kosam NumPy vadatham. Average mundu duplicate orders check cheyandi. Amount zero ayite lekkalo theesukovali. Missing amount ni separate ga investigate cheyandi.',
+    },
+  },
+  {
+    terms: ['churn', 'customer churn', 'classification threshold', 'చర్న్', 'चर्न'],
+    source: 'lesson:churn-thresholds',
+    answers: {
+      en: 'Churn means customers stop using a service. A model gives each customer a risk score. Lowering the cutoff flags more people or the same number. It may catch more cancellations and also create more false alarms. Compare both costs on separate validation data.',
+      te: 'కస్టమర్లు సేవ వాడటం మానేయడాన్ని చర్న్ అంటారు. మోడల్ ఇచ్చే స్కోర్‌కు పరిమితి తగ్గిస్తే ఎక్కువ మందిని గుర్తించవచ్చు. పొరపాటుగా హెచ్చరికలు కూడా పెరగవచ్చు. రెండింటి ఖర్చును వేరే డేటాపై పోల్చండి.',
+      hi: 'ग्राहक का सेवा छोड़ना चर्न कहलाता है। मॉडल के स्कोर की सीमा घटाने पर सेवा छोड़ने वाले ज़्यादा ग्राहक मिल सकते हैं। साथ ही गलत चेतावनियाँ भी बढ़ सकती हैं। अलग रखे डेटा पर दोनों की लागत की तुलना करें।',
+      'te-Latn': 'Churn ante customers service vadatam maneyadam. Model score cutoff taggisthe inka ekkuva cancellations munduga kanipinchavachu. False alarms kuda peragavachu. Rendu mistakes kharchu separate validation data meeda compare cheyandi.',
+    },
+  },
+  {
+    terms: ['A/B test', 'A/B testing', 'AB testing', 'ఏ బీ టెస్ట్', 'ए बी टेस्ट'],
+    source: 'lesson:ab-testing',
+    answers: {
+      en: 'An A/B test randomly assigns each visitor to one version. If 20 of 100 buy in A and 24 of 100 buy in B, the observed gap is four percentage points. Check missing visits and uncertainty before recommending a change.',
+      te: 'A/B పరీక్షలో ప్రతి సందర్శకుడికి యాదృచ్ఛికంగా ఒక వెర్షన్ చూపిస్తాం. వంద మందిలో Aలో 20 మంది, Bలో 24 మంది కొంటే తేడా నాలుగు శాతం పాయింట్లు. నిర్ణయం తీసుకునే ముందు మిస్సయిన వివరాలు, ఫలితంలోని అనిశ్చితి పరిశీలించండి.',
+      hi: 'A/B परीक्षण में हर व्यक्ति को यादृच्छिक रूप से एक संस्करण मिलता है। सौ में से A में 20 और B में 24 लोग खरीदें तो अंतर चार प्रतिशत अंक है। बदलाव से पहले अधूरे रिकॉर्ड और नतीजे की अनिश्चितता जाँचें।',
+      'te-Latn': 'A/B test ante okko visitor ki random ga oka version chupinchadam. 100 mandilo A lo 20, B lo 24 konte difference 4 percentage points. Change chese mundu missing visits, uncertainty check cheyandi.',
+    },
+  },
 ];
 
 export const MAX_QUESTION = 360;

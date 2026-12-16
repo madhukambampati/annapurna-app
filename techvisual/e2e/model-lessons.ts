@@ -1,4 +1,20 @@
 /** Lessons built on the declarative ModelLesson kit; model-lessons.spec.ts tests each one. */
+import * as sampling from '../src/lessons/sampling-and-averages/sim';
+import { beginner as samplingBeginner } from '../src/lessons/sampling-and-averages/beginner';
+import { diagram as samplingDiagram } from '../src/lessons/sampling-and-averages/diagram';
+import samplingEn from '../content/sampling-and-averages/en.json' with { type: 'json' };
+import * as cleaning from '../src/lessons/cleaning-order-data/sim';
+import { beginner as cleaningBeginner } from '../src/lessons/cleaning-order-data/beginner';
+import { diagram as cleaningDiagram } from '../src/lessons/cleaning-order-data/diagram';
+import cleaningEn from '../content/cleaning-order-data/en.json' with { type: 'json' };
+import * as churn from '../src/lessons/churn-thresholds/sim';
+import { beginner as churnBeginner } from '../src/lessons/churn-thresholds/beginner';
+import { diagram as churnDiagram } from '../src/lessons/churn-thresholds/diagram';
+import churnEn from '../content/churn-thresholds/en.json' with { type: 'json' };
+import * as abTesting from '../src/lessons/ab-testing/sim';
+import { beginner as abTestingBeginner } from '../src/lessons/ab-testing/beginner';
+import { diagram as abTestingDiagram } from '../src/lessons/ab-testing/diagram';
+import abTestingEn from '../content/ab-testing/en.json' with { type: 'json' };
 import * as arrayOperations from '../src/lessons/array-operations/sim';
 import { beginner as arrayOperationsBeginner } from '../src/lessons/array-operations/beginner';
 import { diagram as arrayOperationsDiagram } from '../src/lessons/array-operations/diagram';
@@ -495,6 +511,10 @@ export interface ModelLessonCase {
 }
 
 export const MODEL_LESSONS: ModelLessonCase[] = [
+  { id: 'sampling-and-averages', content: samplingEn, diagram: samplingDiagram, beginner: samplingBeginner, panels: [sampling.EXPERIMENT, sampling.BREAK_IT] },
+  { id: 'cleaning-order-data', content: cleaningEn, diagram: cleaningDiagram, beginner: cleaningBeginner, panels: [cleaning.EXPERIMENT, cleaning.BREAK_IT] },
+  { id: 'churn-thresholds', content: churnEn, diagram: churnDiagram, beginner: churnBeginner, panels: [churn.EXPERIMENT, churn.BREAK_IT] },
+  { id: 'ab-testing', content: abTestingEn, diagram: abTestingDiagram, beginner: abTestingBeginner, panels: [abTesting.EXPERIMENT, abTesting.BREAK_IT] },
   { id: 'array-operations', content: arrayOperationsEn, diagram: arrayOperationsDiagram, beginner: arrayOperationsBeginner, panels: [arrayOperations.EXPERIMENT, arrayOperations.BREAK_IT] },
   { id: 'binary-search-trees', content: binarySearchTreesEn, diagram: binarySearchTreesDiagram, beginner: binarySearchTreesBeginner, panels: [binarySearchTrees.EXPERIMENT, binarySearchTrees.BREAK_IT] },
   { id: 'graph-representations', content: graphRepresentationsEn, diagram: graphRepresentationsDiagram, beginner: graphRepresentationsBeginner, panels: [graphRepresentations.EXPERIMENT, graphRepresentations.BREAK_IT] },

@@ -140,6 +140,10 @@ export const LESSON_SEQUENCE: readonly string[] = [
   'llm-inference-serving',
   'testing-llm-rag',
   'llm-evaluation',
+  'sampling-and-averages',
+  'cleaning-order-data',
+  'churn-thresholds',
+  'ab-testing',
 ];
 
 const sequencePosition = new Map(LESSON_SEQUENCE.map((id, index) => [id, index]));

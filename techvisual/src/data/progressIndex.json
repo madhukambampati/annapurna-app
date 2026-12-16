@@ -531,6 +531,22 @@
     "quantum-algorithms": {
       "questions": 5,
       "criteria": 2
+    },
+    "sampling-and-averages": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "cleaning-order-data": {
+      "questions": 5,
+      "criteria": 2
+    },
+    "churn-thresholds": {
+      "questions": 5,
+      "criteria": 3
+    },
+    "ab-testing": {
+      "questions": 5,
+      "criteria": 2
     }
   },
   "labs": {
@@ -654,6 +670,12 @@
       "interfere",
       "entangle",
       "readout"
+    ],
+    "checkout-experiment": [
+      "pilot",
+      "tracking",
+      "payments",
+      "release"
     ],
     "responsive-checkout": [
       "check-1",
@@ -830,6 +852,7 @@
     "databases",
     "kafka",
     "data-engineering",
+    "data-science",
     "ai",
     "security"
   ],
@@ -866,6 +889,14 @@
       "noisy",
       "prediction",
       "limits"
+    ],
+    "project-checkout-decision": [
+      "plan",
+      "pilot",
+      "tracking",
+      "payments",
+      "recheck",
+      "decision"
     ],
     "project-inference-serving-benchmark": [
       "setup",
@@ -1075,6 +1106,16 @@
       "pairs",
       "errors",
       "limits"
+    ],
+    "interview-data-scientist": [
+      "delivery-time",
+      "missing-amount",
+      "unique-buyers",
+      "future-information",
+      "churn-cost",
+      "checkout-denominator",
+      "early-stop",
+      "explain-hold"
     ],
     "interview-inference-engineering": [
       "prefill-decode",
@@ -1403,6 +1444,46 @@
       "3"
     ],
     "rubric-quantum-computing--limits": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--delivery-time": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--missing-amount": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--unique-buyers": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--future-information": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--churn-cost": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--checkout-denominator": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--early-stop": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rubric-data-scientist--explain-hold": [
       "1",
       "2",
       "3"
@@ -2153,6 +2234,16 @@
       "pipeline",
       "operations"
     ],
+    "roadmap-data-scientist": [
+      "python",
+      "sql",
+      "samples",
+      "clean",
+      "chart",
+      "predict",
+      "experiment",
+      "decision"
+    ],
     "roadmap-data-analyst": [
       "question",
       "query",
@@ -2507,6 +2598,12 @@
         "quantum-computing": 30
       }
     },
+    "data-scientist": {
+      "total": 15,
+      "topics": {
+        "data-science": 20
+      }
+    },
     "mixed": {
       "total": 20,
       "topics": {
@@ -2529,7 +2626,8 @@
         "security": 35,
         "data-structures": 20,
         "algorithms": 30,
-        "quantum-computing": 30
+        "quantum-computing": 30,
+        "data-science": 20
       }
     }
   }

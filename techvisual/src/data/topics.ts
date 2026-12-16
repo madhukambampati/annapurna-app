@@ -159,6 +159,13 @@ export const TOPICS: readonly Topic[] = [
     planned: [],
   },
   {
+    id: 'data-science',
+    name: 'Data Science',
+    domain: 'data',
+    summary: 'Use data to answer a question, measure uncertainty and decide what to do next. Explore delivery times, predict cancellations and compare two checkouts.',
+    planned: [],
+  },
+  {
     id: 'ai',
     name: 'AI & Agentic AI',
     domain: 'ai',

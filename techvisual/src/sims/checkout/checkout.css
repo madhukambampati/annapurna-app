@@ -1,0 +1,145 @@
+.checkout-lab {
+  --ab-pad: clamp(.9rem, 2.6vw, 1.6rem);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.ab-bench, .ab-method {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.ab-bench :is(h2, h3, p) { margin: 0; }
+.ab-bench h3 { font-size: 1.07rem; }
+.ab-bench :is(.btn, label), .ab-method summary { min-height: 44px; }
+.ab-controls, .ab-decision {
+  padding: var(--ab-pad);
+  display: grid;
+  gap: .85rem;
+}
+.ab-controls h2 { scroll-margin-top: 6rem; }
+.ab-controls .lab-onramp {
+  margin: 0;
+  padding: .85rem;
+  border-radius: .8rem;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+}
+.ab-controls .lab-onramp p { flex: 1 1 24rem; }
+.ab-controls .lab-onramp strong { color: var(--accent-strong); margin-right: .5rem; }
+.ab-row, .ab-faults, .ab-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.ab-options { gap: .3rem; flex: 1 1 14rem; max-width: 26rem; }
+.ab-options .btn { flex-grow: 1; padding-inline: .5rem; font-variant-numeric: tabular-nums; }
+.ab-bench .btn[aria-pressed=true] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.ab-faults label {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  cursor: pointer;
+  padding: .45rem .85rem;
+  flex: 1 1 18rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+}
+.ab-faults input {
+  flex: none;
+  margin: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--accent);
+}
+.ab-faults label:has(:checked) { background: var(--warn-soft); border-color: var(--warn); }
+.ab-results {
+  padding: var(--ab-pad);
+  background: radial-gradient(ellipse at top right, #08576060, transparent 65%), var(--navy);
+  color: #f3f7ff;
+  font-variant-numeric: tabular-nums;
+}
+.ab-results h3 { color: #fff; }
+.ab-results p, .ab-results .ab-row > span { font-size: .94rem; color: #d0dff6; }
+.ab-results .ab-missing { color: #ffcb70; }
+.ab-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem),1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.ab-version {
+  --ab-tint: #91c8ff;
+  padding: .8rem;
+  background: #07142b94;
+  border-radius: .8rem;
+  border: 1px solid #49618a;
+}
+.ab-version[data-version=B] { --ab-tint: var(--mint); }
+.ab-version b { color: var(--ab-tint); font-weight: 700; font-size: 1.45rem; }
+.ab-version svg { display: block; width: 100%; height: 1rem; margin-top: .5rem; }
+.ab-bar { fill: var(--ab-tint); }
+.ab-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: .2rem 0 .5rem;
+  font-size: .82rem;
+  color: #bfd0ec;
+}
+.ab-interval, .ab-safety {
+  border-top: 1px solid #49618a;
+  padding-top: .85rem;
+  margin-top: .85rem;
+}
+.ab-results .ab-row { margin-bottom: .25rem; }
+.ab-interval svg { display: block; width: 100%; margin: .5rem auto 0; }
+.ab-interval :is(svg, .ab-axis) { max-width: 34rem; margin-inline: auto; }
+.ab-interval b { color: var(--mint); font-weight: 700; }
+.ab-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap: .5rem;
+}
+.ab-choices button { text-align: center; white-space: normal; }
+.ab-decision .btn--quiet { justify-self: start; }
+.ab-right, .ab-again { padding: 1rem; border-radius: .75rem; }
+.ab-right { color: var(--ok-strong); background: var(--ok-soft); }
+.ab-again { color: var(--warn-strong); background: var(--warn-soft); }
+.ab-method { padding: .45rem var(--ab-pad); }
+.ab-method summary { font-weight: 650; padding-block: .55rem; cursor: pointer; }
+.ab-method a { display: inline-block; padding-bottom: .7rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .ab-bar { transition: width .35s ease-out; }
+}
+.ab-designs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: .85rem;
+  padding: var(--ab-pad);
+  background: var(--navy);
+  color: white;
+  border-radius: .8rem;
+  text-align: center;
+}
+.ab-designs > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: .6rem;
+}
+.ab-designs strong { color: #91c8ff; }
+.ab-designs > div + div strong { color: var(--mint); }
+.ab-designs svg { width: 100%; height: clamp(4rem, 14vw, 7rem); }
+.ab-designs span { font-size: .92rem; }

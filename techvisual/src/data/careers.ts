@@ -28,7 +28,9 @@ export interface CareerPath {
 }
 
 /** The owner's priority paths (brief §5), featured on the home page. */
-export const FEATURED_PATH_IDS: readonly string[] = ['qa-engineer', 'qa-automation', 'devops', 'cloud', 'ai-engineer', 'agentic-ai', 'network-engineer'];
+export const FEATURED_PATH_IDS: readonly string[] = [
+  'data-scientist', 'ai-engineer', 'qa-automation', 'devops', 'cloud', 'qa-engineer', 'agentic-ai', 'network-engineer', 'inference-engineering',
+];
 
 export const CAREER_PATHS: readonly CareerPath[] = [
   {
@@ -318,6 +320,36 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     portfolio: ["An ELT pipeline that loads raw data, transforms it with dbt or SQL and has data tests.", "A streaming pipeline from Kafka to a table with event-time windows.", "A short data model diagram and documentation for a small analytics domain."],
   },
   {
+    id: 'data-scientist', title: 'Data Scientist', focus: true,
+    summary: 'Learn data science from scratch. Use Python, SQL and statistics to predict customer churn and test a checkout change.',
+    whoFor: 'First-time coders, analysts and career switchers who want to answer business questions with data.',
+    intro: [
+      'A data scientist uses records to make predictions and test ideas. Imagine a shop that introduces a shorter checkout. More orders come in, but more people visited too. Did the change actually help?',
+      'Follow the same shop from individual orders to a controlled experiment. Along the way, learn why predicting who may cancel and finding out what prevents a cancellation are two different questions.',
+    ],
+    dayToDay: [
+      'Agree with a product manager on what counts as a completed order. Check that the records include customers who left without buying.',
+      'Compare a prediction with real outcomes on separate data. Explain which mistakes are most costly.',
+      'Present an experiment result, its uncertainty and a recommendation to release a change or investigate further.',
+    ],
+    foundations: ['python-for-data', 'querying-orders'],
+    beginner: ['sample-statistics', 'prepare-tables'],
+    intermediate: ['sales-visualisation', 'churn-prediction'],
+    advanced: ['experiment-design', 'decision-report'],
+    tools: ['Python', 'SQL', 'pandas', 'NumPy', 'Statistics', 'Machine learning', 'A/B testing'],
+    related: ['data-analyst', 'data-engineer', 'ml-engineer'],
+    completion: [
+      'Finish the eight lessons in the roadmap with at least 80% on each quiz.',
+      'Complete the sales analysis and checkout experiment labs.',
+      'Complete the checkout decision project with a reproducible comparison.',
+      'Score at least 70% on the Data Scientist assessment.',
+    ],
+    portfolio: [
+      'Show the original and cleaned totals, a labelled chart and the reasoning behind one decision. Label the records as simulated.',
+      'Include a one-page checkout recommendation. Show the rates, uncertainty, payment checks and what would reverse your decision.',
+    ],
+  },
+  {
     id: 'data-analyst', title: 'Data Analyst', summary: 'Turn data into answers with SQL, spreadsheets, statistics and dashboards.', whoFor: 'Beginners from business, finance or science backgrounds.', foundations: ['computer-basics'], beginner: ['sql-basics', 'data-analysis'], intermediate: ['data-modelling', 'programming-basics', 'power-bi'], advanced: ['data-pipelines', 'ml-fundamentals'], tools: ['SQL', 'Spreadsheets', 'Python (pandas)', 'Power BI or similar'], related: ['data-engineer', 'business-analyst'],
     focus: true,
     intro: ["A data analyst turns raw data into answers that help people make decisions. They write SQL, clean and combine data, calculate metrics, build charts and dashboards, and explain what the numbers mean and what they do not.", "Almost every organisation has more data than insight. Analysts who can ask the right question, check data quality and communicate clearly are valued in every industry.", "Start with SQL and spreadsheets, then learn data cleaning, basic statistics and a visualisation tool. Python with pandas, data modelling and an understanding of pipelines help you grow into senior roles."],
@@ -463,7 +495,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
 
 export const pathTags = (path: CareerPath) => path.course
   ? ['computer science', 'course', 'roadmap', ...(path.id === 'quantum-computing' ? ['qubit', 'qiskit'] : ['dsa'])]
-  : ['career path', 'roadmap'];
+  : ['career path', 'roadmap', ...(path.id === 'data-scientist' ? ['data science', 'pandas', 'NumPy', 'A/B testing'] : [])];
 
 export const findPath = (id: string | undefined) => CAREER_PATHS.find((p) => p.id === id);
 

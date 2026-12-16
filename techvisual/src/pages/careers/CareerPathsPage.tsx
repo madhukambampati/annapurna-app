@@ -17,7 +17,7 @@ const interests = [
   { title: 'Build apps', icon: 'code', ids: ['frontend', 'backend', 'fullstack', 'mobile'] },
   { title: 'Keep services running', icon: 'server', ids: ['devops', 'cloud', 'aws', 'azure', 'platform', 'sre', 'network-engineer'] },
   { title: 'Work with AI', icon: 'ai', ids: ['ai-engineer', 'agentic-ai', 'ml-engineer', 'inference-engineering'] },
-  { title: 'Understand data', icon: 'data', ids: ['data-analyst', 'data-engineer', 'database-engineer'] },
+  { title: 'Understand data', icon: 'data', ids: ['data-scientist', 'data-analyst', 'data-engineer', 'database-engineer'] },
   { title: 'Protect information', icon: 'status', ids: ['security'] },
   { title: 'Solve customer problems', icon: 'profile', ids: ['business-analyst', 'fde', 'solutions-architect'] },
 ] as const;

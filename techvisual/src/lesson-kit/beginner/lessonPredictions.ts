@@ -1,6 +1,10 @@
 import { predictions as structures } from '../../lessons/structuresCourse';
 import { predictions as algorithms } from '../../lessons/algorithmsCourse';
 import { predictions as quantum } from '../../lessons/quantumCourse';
+import { preview as sampling } from '../../lessons/sampling-and-averages/preview';
+import { preview as cleaning } from '../../lessons/cleaning-order-data/preview';
+import { preview as churn } from '../../lessons/churn-thresholds/preview';
+import { preview as abTesting } from '../../lessons/ab-testing/preview';
 import type { LessonContent } from '../../content/schema';
 import type { PanelModel } from '../model';
 import { makeText } from '../text';
@@ -14,6 +18,10 @@ export const LESSON_PREVIEWS: Readonly<Record<string, LessonPreview>> = {
   ...structures,
   ...algorithms,
   ...quantum,
+  'sampling-and-averages': sampling,
+  'cleaning-order-data': cleaning,
+  'churn-thresholds': churn,
+  'ab-testing': abTesting,
   'load-balancing': {
     question: {
       question: 'Three computers take turns handling requests in the order A, B, C. A fourth request arrives. Who gets it?',

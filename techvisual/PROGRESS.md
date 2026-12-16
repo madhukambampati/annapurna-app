@@ -6,6 +6,15 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Data Scientist preview candidate · 2026-12-16
+
+- The previous preview still had 29 paths. The new catalogue contains 27 career paths and three computer science courses, 137 lessons, 46 labs and 21 topics. Data Scientist appears on Home, under Understand data, and in search. Its eight milestones reuse Python, SQL, model training and the sales lab.
+- Added guided lessons on sampling and averages, cleaning orders with pandas and NumPy, churn thresholds and A/B testing. The checkout lab lets learners change sample size, recover missing visits and investigate payment failures. The portfolio project includes an optional Python check. Interview practice has eight questions and the assessment draws 15 from 20.
+- Completion requires eight lessons at 80% or higher on each quiz, both labs, the project and a passing assessment. All progress uses the existing browser store. Checkout results use simulated visitors. The assignments work without external accounts or paid services. New study notes support English, Telugu, Hindi and Tenglish. Lesson bodies are in English.
+- The first unit run flagged three quiz answers that stood out by length. Shortened the answers and regenerated the catalogue. The preview build wrote 386 pages, 382 sitemap entries and a 437-file offline bundle.
+- Lint and the TypeScript build passed. A local shared-module Vitest run passed 3,085 of 3,086 tests with a failure in the storage recovery case. With normal file isolation, all 52 focused tests passed across recovery, answer keys and path criteria. Chromium passed eight desktop and 360px checks covering discovery, step persistence, search, the checkout lab, portfolio, interview, assessment retake and score history.
+- Next run the isolated suite and full browser CI, then verify the deployed preview. Keep the production site at its approved release.
+
 ## Resume lesson practice · 2026-12-16
 
 - Addressed the restart gap in both workshop formats across the 133-lesson catalogue. Home and My Learning show the saved section or workshop step. Other recent unfinished lessons remain accessible from My Learning.

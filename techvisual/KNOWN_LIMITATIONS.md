@@ -72,17 +72,22 @@ form. Updated for Round 10.
 - The ticket counter runs a bounded teaching subset of Python. Lesson drafts resume on the same site, device and browser profile. Up to 24 recent drafts fit within a 320 Ki-character budget. Save a separate copy of important code. Private mode, clearing site data, replacing progress or exceeding storage limits can lose drafts. A saved step restores its controls, not arbitrary scroll position, timers, separate lab sessions or timed assessments.
 
 ## Content coverage
-- **133 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
+- The Data Scientist path uses a small synthetic sample and precomputed
+  customer scores. The checkout lab uses simulated outcomes and an approximate
+  interval. Its decision rule applies to the teaching scenario. It cannot
+  establish that a real checkout will improve. The Python examples can be
+  run locally. Browser practice needs no package installation.
+- **137 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
   each have an introductory lesson, a browser simulation and an assessment.
   See CURRICULUM.md. Lessons built on the ModelLesson kit use
   declarative models for their panels: their experiments compute outcomes
   from simple formulas and fixed rates, described in each lesson's
   "Simplified vs real" section.
-- **26 career paths have guidance** alongside **3 subject courses** (what the job is, a typical week,
+- **27 career paths have guidance** alongside **3 subject courses** (what the job is, a typical week,
   completion criteria, portfolio ideas), an interview set and a path
   assessment. Every skill on every roadmap now has at least one TechVisual
   lesson or lab. Link coverage alone cannot establish skill depth.
-- **45 labs published** including the three Computer Science labs, 27 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
+- **46 labs published** including the checkout experiment, the three Computer Science labs, 27 guided exercises and the original 15 (Kubernetes cluster, networking, Kafka, database, API
   testing, AI evaluation, Linux server, Docker, Git, web security, Terraform,
   incident response, UI test automation, machine learning, inference serving). Every career path
   has at least one lab. Their worlds are small, fixed models: for example a
@@ -96,7 +101,7 @@ form. Updated for Round 10.
 
 ## Simulation fidelity
 - AWS and Azure start with one private storage workload apiece. ETL Testing uses one small sales batch. These are introductory routes. Provider certifications, full policy evaluation, vendor tool courses and live infrastructure are outside these exercises.
-- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 133 published lessons. No automated test establishes full curriculum coverage or professional competence.
+- New guided labs combine short teaching sequences with bounded controls and checked outcomes. They supplement the 137 published lessons. No automated test establishes full curriculum coverage or professional competence.
 - The sales exercise accepts the displayed join and grouping with COUNT(*) or SUM(amount). The database terminal retains its own SQL subset. Service storage survives the simulated restart only. The checkout shows illustrative source code and fixed controls. The monitoring panel uses synthetic samples. Fourteen other short cases model a limited set of configuration decisions. External technical review is pending.
 - **Inference engineering** uses a deterministic single-device model. Its fixed
   scheduler rounds and memory estimates teach how to make a comparison.

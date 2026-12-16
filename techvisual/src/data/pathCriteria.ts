@@ -64,6 +64,12 @@ function activities(path: CareerPath): ItemKey[][] {
       return [stageLessons(path), [...api, ...database], ['project:cicd-container-pipeline', 'project:ui-e2e-suite'], ['lab:git', 'lab:docker']];
     case 'data-engineer':
       return [stageLessons(path), ['lab:kafka', 'lab:database'], ['project:event-pipeline', 'project:sql-performance-report'], ['workplace:kafka-lag-capacity'], ['lab:terraform']];
+    case 'data-scientist':
+      return [
+        ['lesson:variables-types-memory', 'lesson:control-flow-functions', 'lesson:sql-tables-joins', 'lesson:sampling-and-averages',
+          'lesson:cleaning-order-data', 'lesson:ml-training-overfitting', 'lesson:churn-thresholds', 'lesson:ab-testing'],
+        ['lab:sales-analysis', 'lab:checkout-experiment'], ['project:checkout-decision'],
+      ];
     case 'data-analyst':
       return [stageLessons(path), ['lab:database'], ['project:sql-performance-report'], ['lab:ml-training']];
     case 'security':

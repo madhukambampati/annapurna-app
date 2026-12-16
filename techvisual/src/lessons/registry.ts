@@ -1,6 +1,7 @@
 import { lessons as structures } from './structuresCourse';
 import { lessons as algorithms } from './algorithmsCourse';
 import { lessons as quantum } from './quantumCourse';
+import { dataScienceLessons } from './dataScienceCourse';
 import type { Level } from '../data/types';
 
 /**
@@ -1291,6 +1292,7 @@ export const LESSONS: readonly LessonEntry[] = [
   ...structures,
   ...algorithms,
   ...quantum,
+  ...dataScienceLessons,
 ];
 
 export function findLesson(id: string | undefined): LessonEntry | undefined {

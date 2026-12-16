@@ -29,6 +29,14 @@ export const hasMaterial = (skill: Pick<Skill, 'resources'>, published: Readonly
   skill.resources.some((r) => published.has(r) && (r.startsWith('lesson:') || r.startsWith('lab:')));
 
 export const SKILLS: readonly Skill[] = [
+  s('python-for-data', 'Python counters and loops', 'programming', 'beginner', 'Use variables, repeat calculations and check a result.', [], ['lesson:variables-types-memory', 'lesson:control-flow-functions']),
+  s('querying-orders', 'Orders and customers in SQL', 'databases', 'beginner', 'Identify what one row represents and join it to the right customer.', [], ['lesson:sql-tables-joins']),
+  s('sample-statistics', 'Samples and typical values', 'data-science', 'beginner', 'Compare the mean and median and explain selection bias.', [], ['lesson:sampling-and-averages']),
+  s('prepare-tables', 'Cleaning with pandas and NumPy', 'data-science', 'beginner', 'Reconcile input records with duplicate and missing values.', ['python-for-data', 'sample-statistics'], ['lesson:cleaning-order-data']),
+  s('sales-visualisation', 'Regional sales charts', 'data-science', 'intermediate', 'Calculate regional shares and verify a chart against source records.', ['querying-orders', 'prepare-tables'], ['lab:sales-analysis']),
+  s('churn-prediction', 'Classification and decision costs', 'data-science', 'intermediate', 'Evaluate a classifier on separate examples and choose a threshold.', ['prepare-tables'], ['lesson:ml-training-overfitting', 'lesson:churn-thresholds']),
+  s('experiment-design', 'A/B testing and uncertainty', 'data-science', 'intermediate', 'Compare randomized groups, check the measurement and quantify the effect.', ['sample-statistics', 'sales-visualisation'], ['lesson:ab-testing', 'lab:checkout-experiment']),
+  s('decision-report', 'Defending a launch decision', 'data-science', 'advanced', 'Explain an effect and its uncertainty, alternatives and payment safeguards.', ['experiment-design'], ['project:checkout-decision', 'lab:checkout-experiment']),
   s('power-bi', "Power BI slicers and filter context", 'data-engineering', 'intermediate', "Build a regional sales calculation. Change a slicer, follow a relationship to the sales table and explain why a disconnected chart shows the wrong amount.", ['data-analysis'], ['lesson:power-bi', 'lab:power-bi']),
   s('spark', "Apache Spark partitions and slow tasks", 'data-engineering', 'intermediate', "Split a small dataset into tasks, measure the slowest partition and follow partial totals through a Spark aggregation.", ['data-pipelines'], ['lesson:spark', 'lab:spark']),
   s('jenkins', "Jenkins pipelines and build evidence", 'cicd', 'intermediate', "Run a simulated Jenkins build, see why work queues, stop a failed package and keep its test report for diagnosis.", ['ci-cd'], ['lesson:jenkins', 'lab:jenkins']),

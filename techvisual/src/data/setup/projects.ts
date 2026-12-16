@@ -16,6 +16,7 @@ function starter(title: string, name: string, expected: string): Recipe {
 }
 
 export const projectGuides: Record<string, Recipe> = {
+  'checkout-decision': starter('Check four checkout decisions', 'checkout-decision', 'The checks pass. The report waits at 200 visitors, flags missing exits and payment failures separately, then recommends releasing B for the clean sample with a gain of +3.20 percentage points.'),
   'ticket-priority': starter('Compare arrival order and priority order', 'ticket-priority', 'Arrival order is A, Z, B. The priority queue serves Z, B, A. Check what happens if two urgent tickets arrive in the opposite order.'),
   'search-audit': starter('Trace an order lookup', 'search-audit', 'The first unsorted lookup misses 42. For the sorted list, the linear search needs seven checks and the binary search needs three.'),
   'quantum-evidence': starter('Compare paired measurement counts', 'quantum-evidence', 'The sample prints a predicted mismatch rate of 18% for 10% readout error per wire. Replace the sample counts with your own circuit lab results.'),
