@@ -18,7 +18,7 @@ test('optional support is available in both home languages and does not contact 
   };
   await checkCoffee();
   await page.getByTestId('home-language').click();
-  await expect(page.locator('#support-title')).toHaveText('TechVisualకి మద్దతు ఇవ్వండి');
+  await expect(page.locator('#support-title')).toHaveText('TechVisual కి మద్దతు ఇవ్వండి');
   await checkCoffee();
   await page.getByRole('link', { name: 'స్పాన్సర్ వివరాలు' }).click();
   await expect(page).toHaveURL(/\/sponsors$/);
