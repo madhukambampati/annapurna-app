@@ -21,6 +21,8 @@ export interface Node {
   /** CPU capacity in millicores. */
   cpu: number;
   notReadyTicks: number;
+  /** Targets for deployments moved off this node during its current drain. */
+  draining?: { name: string; replicas: number }[];
 }
 
 export interface Deployment {
@@ -305,14 +307,32 @@ export function rollbackDeployment(c: Cluster, name: string): Cluster | null {
 }
 
 export function setSchedulable(c: Cluster, node: string, schedulable: boolean): Cluster {
-  const s = { ...c, nodes: c.nodes.map((n) => (n.name === node ? { ...n, schedulable } : n)) };
+  // Take evidence *before* reopening this worker. A pending pod placed back on
+  // this node after uncordoning cannot prove the other nodes could cover it.
+  const worker = findNode(c, node);
+  let s = c;
+  if (schedulable && worker?.draining) {
+    for (const { name, replicas } of worker.draining) {
+      const moved = worker.ready && (findDeployment(c, name)?.replicas ?? 0) >= replicas &&
+        isHealthy(c, name) && podsOf(c, name).every(p => p.node !== node);
+      s = act(s, moved ? `drain-verified:${name}` : `drain-incomplete:${name}`);
+    }
+  }
+  s = { ...s, nodes: s.nodes.map(n => n.name === node ? { ...n, schedulable, draining: schedulable ? undefined : n.draining } : n) };
   return act(event(s, 'Normal', schedulable ? 'NodeSchedulable' : 'NodeNotSchedulable', `node/${node}`, `Node ${node} status is now: ${schedulable ? 'NodeSchedulable' : 'NodeNotSchedulable'}`), schedulable ? `uncordon:${node}` : `cordon:${node}`);
 }
 
 /** Cordon, then evict every pod on the node so controllers recreate them elsewhere. */
 export function drainNode(c: Cluster, node: string): Cluster {
   let s = setSchedulable(c, node, false);
-  for (const p of s.pods.filter((x) => x.node === node && live(x))) s = terminate(s, p, `Evicted: draining node ${node}`);
+  const evicted = s.pods.filter(x => x.node === node && live(x));
+  const draining = c.deployments
+    .filter(d => d.replicas > 0 && evicted.some(p => p.owner === d.name))
+    .map(({ name, replicas }) => ({ name, replicas }));
+  if (draining.length) {
+    s = { ...s, nodes: s.nodes.map(n => n.name === node && n.ready ? { ...n, draining } : n) };
+  }
+  for (const p of evicted) s = terminate(s, p, `Evicted: draining node ${node}`);
   return act(s, `drain:${node}`);
 }
 

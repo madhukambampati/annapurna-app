@@ -70,6 +70,18 @@ it('ignores unknown filters while preserving real choices and unrelated campaign
   expect(screen.getByTestId('search-results')).toBeInTheDocument();
 });
 
+it('uses the singular for one match and plural otherwise', async () => {
+  open('/search?type=compare&tech=iac');
+  expect(await screen.findByRole('heading', { name: '1 result' })).toBeInTheDocument();
+  fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'qqqqqqqqqqqq' } });
+  expect(await screen.findByRole('heading', { name: '0 results' })).toBeInTheDocument();
+  fireEvent.change(screen.getByTestId('search-input'), { target: { value: '' } });
+  fireEvent.change(screen.getByTestId('search-topic'), { target: { value: '' } });
+  await waitFor(() => expect(screen.getByTestId('search-results').children.length).toBeGreaterThan(1));
+  const count = screen.getByTestId('search-results').children.length;
+  expect(screen.getByRole('heading', { name: count + ' results' })).toBeInTheDocument();
+});
+
 it('bounds and normalizes direct links before using them', async () => {
   open('/search?type=lesson&type=path&level=wrong&tech=git&q=%0A' + 'x'.repeat(140));
   await waitFor(() => expect(location.search).toBe('?type=lesson&tech=git'));

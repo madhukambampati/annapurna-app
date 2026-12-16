@@ -11,7 +11,8 @@ import { LabResetControls } from '../shared/LabResetControls';
 import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
 import { advance, EVICTION_TICKS, failNode, findDeployment, podsOf, recoverNode, SIMPLIFICATIONS, TICK_SECONDS, usedCpu, type Cluster, type Pod } from './cluster';
 import { kubectl, type ListedResource } from './kubectl';
-import { startCluster, TASK_CHECKS } from './lab';
+import { drainAdvice, startCluster, TASK_CHECKS } from './lab';
+import { LabTasks } from '../shared/TerminalLab';
 
 interface State {
   cluster: Cluster;
@@ -87,6 +88,7 @@ function ClusterLab({ lab }: { lab: Lab }) {
   const webPods = podsOf(c, 'web').filter((p) => p.phase !== 'Terminating');
   const running = webPods.filter((p) => p.phase === 'Running').length;
   const updated = webPods.filter((p) => p.phase === 'Running' && p.image === web.image).length;
+  const advice = drainAdvice(c);
   const pending = c.pods.filter((p) => p.node === null);
 
   return (
@@ -102,6 +104,7 @@ function ClusterLab({ lab }: { lab: Lab }) {
           <p className="deploy-line" data-testid="deploy-status">
             <strong>Deployment web</strong>: {running} of {web.replicas} pods ready · {updated} running the current image <code>{web.image}</code>
           </p>
+          <div role="status">{advice && <p className="notice" data-testid="drain-advice">{advice}</p>}</div>
           <ul className="k8s-nodes">
             {c.nodes.map((n) => {
               const pods = c.pods.filter((p) => p.node === n.name);
@@ -164,25 +167,7 @@ function ClusterLab({ lab }: { lab: Lab }) {
         </section>
       </div>
 
-      <section className="panel" aria-labelledby="tasks-heading">
-        <h2 id="tasks-heading">
-          Tasks <span className="muted">({done.length} of {lab.tasks.length} done)</span>
-        </h2>
-        <ol className="lab-tasks" data-testid="lab-tasks">
-          {lab.tasks.map((t) => {
-            const ok = done.includes(t.id);
-            return (
-              <li key={t.id} className={ok ? 'lab-task lab-task--done' : 'lab-task'} data-task={t.id} data-done={ok}>
-                <p className="lab-task__title">
-                  <span className={`badge ${ok ? 'badge--ok' : 'badge--muted'}`}>{ok ? 'Done' : 'To do'}</span> <strong>{t.title}</strong>
-                </p>
-                <p>{t.detail}</p>
-                <Hints hints={t.hints} />
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      <LabTasks lab={lab} done={done} independent />
 
       <section aria-labelledby="simplified-heading">
         <h2 id="simplified-heading">What this simulation simplifies</h2>
@@ -199,23 +184,5 @@ function PodChip({ pod }: { pod: Pod }) {
       <span className="pod-chip__name">{pod.name}</span>
       <span className="pod-chip__phase">{pod.phase}</span>
     </li>
-  );
-}
-
-function Hints({ hints }: { hints: readonly string[] }) {
-  const [shown, setShown] = useState(0);
-  return (
-    <div className="hints">
-      {hints.slice(0, shown).map((h, i) => (
-        <p key={i} className="hint">
-          <strong>Hint {i + 1}:</strong> {h}
-        </p>
-      ))}
-      {shown < hints.length && (
-        <button type="button" className="btn btn--small btn--quiet" onClick={() => setShown(shown + 1)}>
-          {shown === 0 ? 'Show a hint' : 'Show another hint'}
-        </button>
-      )}
-    </div>
   );
 }

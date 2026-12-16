@@ -128,7 +128,7 @@ function tokenize(sql: string): Tok[] {
     } else if ('=<>'.includes(c)) {
       out.push({ t: 'op', v: c });
       i++;
-    } else if ('(),*;'.includes(c)) {
+    } else if ('(),*;-'.includes(c)) {
       out.push({ t: 'punct', v: c });
       i++;
     } else throw new SqlError(`syntax error at or near "${c}"`);
@@ -191,6 +191,16 @@ class P {
 
 const tokText = (t: Tok) => String(t.v);
 
+// PostgreSQL resolves an untyped string literal against the other operand
+// (https://www.postgresql.org/docs/current/typeconv-oper.html). This lab
+// supports signed decimal integers. Keep text and date literals as strings.
+function integerLiteral(value: string): number {
+  if (!/^[+-]?\d+$/.test(value.trim())) throw new SqlError(`invalid input syntax for type integer: "${value}"`);
+  const n = Number(value);
+  if (n < -2147483648 || n > 2147483647) throw new SqlError(`value "${value}" is out of range for type integer`);
+  return n;
+}
+
 function parseSelect(p: P): Select {
   p.expectKw('SELECT');
   let cols: Select['cols'];
@@ -204,6 +214,8 @@ function parseSelect(p: P): Select {
   }
   p.expectKw('FROM');
   const table = p.ident();
+  if (!Object.hasOwn(tables(), table)) throw new SqlError(`relation "${table}" does not exist`);
+  const columns = tables()[table]!.columns;
   const where: Cond[] = [];
   if (p.kw('WHERE')) {
     do {
@@ -211,10 +223,14 @@ function parseSelect(p: P): Select {
       const op = p.peek();
       if (op?.t !== 'op') throw new SqlError(`syntax error: expected a comparison after ${col}`);
       p.i++;
+      const negative = p.punct('-');
       const v = p.peek();
       if (v?.t !== 'num' && v?.t !== 'str') throw new SqlError(`syntax error: expected a number or a 'quoted string' after ${col} ${op.v}`);
       p.i++;
-      where.push({ col, op: op.v as Cond['op'], val: v.v });
+      if (negative && v.t !== 'num') throw new SqlError('expected a number after "-"');
+      const type = columns.find(c => c.name === col)?.type;
+      const val = v.t === 'num' ? (negative ? -v.v : v.v) : type === 'integer' ? integerLiteral(v.v) : v.v;
+      where.push({ col, op: op.v as Cond['op'], val });
     } while (p.kw('AND'));
     if (p.kw('OR')) throw new SqlError('OR is not supported in this lab; use AND');
   }
@@ -228,8 +244,10 @@ function parseSelect(p: P): Select {
   }
   let limit: number | undefined;
   if (p.kw('LIMIT')) {
+    const negative = p.punct('-');
     const n = p.peek();
     if (n?.t !== 'num') throw new SqlError('LIMIT needs a number');
+    if (negative && n.v !== 0) throw new SqlError('LIMIT must not be negative');
     p.i++;
     limit = n.v;
   }
@@ -422,6 +440,7 @@ const HELP = [
   '  DROP INDEX name;',
   '  \\dt   list tables     \\d orders   describe a table     \\di   list indexes',
   "Text values go in single quotes: WHERE status = 'paid'. Tables: orders (20,000 rows), customers (2,000 rows).",
+  "For integer columns, both customer_id = 42 and customer_id = '42' work. LIMIT takes a non-negative whole number.",
 ];
 
 export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {

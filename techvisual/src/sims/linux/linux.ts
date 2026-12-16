@@ -187,6 +187,8 @@ function lsof(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
 
 const HELP = [
   'Supported commands (simulated):',
+  '  pwd                        show the current directory (/home/ops)',
+  '  ls                         list the files in your current directory',
   '  df -h                      disk usage per filesystem',
   '  du -sh <dir>/*             size of each entry (/, /var, /var/log, /var/log/shop)',
   '  ls -l <path>               /opt, /opt/backup.sh, /var/log/shop',
@@ -223,6 +225,8 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
       return ok(w, []);
     case 'help':
       return ok(w, HELP);
+    case 'pwd':
+      return argv.length === 1 ? ok(w, ['/home/ops']) : fail(w, ['usage: pwd (no arguments in this lab)']);
     case 'df': {
       let world = note(w, 'df');
       if (diskPct(w) >= 98) world = note(world, 'saw-full');

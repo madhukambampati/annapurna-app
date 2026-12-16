@@ -4,7 +4,7 @@
  * are whole-file snapshots; merges compare each file with the common ancestor.
  */
 import { parseArgs } from '../../platform/terminal/terminal';
-import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 type Files = Record<string, string>;
@@ -293,9 +293,9 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case 'help':
       return ok(w, HELP);
     case 'status':
-      return ok(note(w, 'status'), status(w));
+      return flagsOnlyError(w, 'git status', argv.slice(2)) ?? ok(note(w, 'status'), status(w));
     case 'log':
-      return log(w, argv);
+      return flagsOnlyError(w, 'git log', argv.slice(2), ['all', 'graph', 'oneline']) ?? log(w, argv);
     case 'branch': {
       const name = argv.slice(2).find((a) => !a.startsWith('-'));
       if (name && !argv.includes('-d') && !argv.includes('-D')) {
@@ -339,6 +339,8 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case 'merge':
       return merge(w, argv);
     case 'diff': {
+      const error = flagsOnlyError(w, 'git diff', argv.slice(2), ['staged', 'cached']);
+      if (error) return error;
       const staged = argv.includes('--staged') || argv.includes('--cached');
       const [a, b] = staged ? [tip(w).files, w.index] : [w.index, w.work];
       const files = Object.keys({ ...a, ...b }).filter((f) => a[f] !== b[f]);

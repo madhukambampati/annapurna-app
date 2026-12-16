@@ -69,6 +69,31 @@ test.describe('Kubernetes cluster lab', () => {
     await expect(page.locator('[data-task="node-failure"]')).toHaveAttribute('data-done', 'true');
   });
 
+  test('drain credit requires recovery on other workers before reopening the node', async ({ page }) => {
+    const task = page.locator('[data-task="drain"]');
+    const advice = page.getByTestId('drain-advice');
+    await run(page, 'kubectl scale deployment web --replicas=5');
+    await run(page, 'sleep 20');
+    await page.getByTestId('fail-worker-2').click();
+    await run(page, 'sleep 60');
+    await run(page, 'kubectl drain worker-1 --ignore-daemonsets');
+    await run(page, 'sleep 30');
+    await expect(advice).toContainText('4 of 5');
+    await expect(advice).toContainText('Recover worker-2');
+    await run(page, 'kubectl uncordon worker-1');
+    await run(page, 'sleep 30');
+    await expect(page.locator('[data-phase="Running"]')).toHaveCount(5);
+    await expect(task).toHaveAttribute('data-done', 'false');
+    await page.getByTestId('recover-worker-2').click();
+    await run(page, 'kubectl drain worker-1 --ignore-daemonsets');
+    await run(page, 'sleep 30');
+    await expect(advice).toContainText('running elsewhere');
+    await run(page, 'kubectl uncordon worker-1');
+    await expect(task).toHaveAttribute('data-done', 'true');
+    await page.reload();
+    await expect(task).toHaveAttribute('data-done', 'true');
+  });
+
   test('a bad image stalls the rollout and undo recovers', async ({ page }) => {
     await run(page, 'kubectl set image deployment/web web=shop/web:1.6.0');
     await run(page, 'sleep 30');

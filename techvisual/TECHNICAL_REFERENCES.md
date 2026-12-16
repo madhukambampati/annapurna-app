@@ -125,7 +125,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes docs: Pod topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 - [Kubernetes docs: Safely drain a node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
 
-### How an LLM writes a reply (reviewed 2026-12-06)
+### How an LLM writes a reply (reviewed 2026-12-16)
 
 - [Attention Is All You Need (Vaswani et al., 2017)](https://arxiv.org/abs/1706.03762)
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
@@ -380,7 +380,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Oracle Java tutorial: The try-with-resources statement](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)
 - [OWASP: Error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
 
-### Asynchronous programming (reviewed 2026-12-08)
+### Asynchronous programming (reviewed 2026-12-16)
 
 - [Python documentation: Coroutines and tasks (asyncio)](https://docs.python.org/3/library/asyncio-task.html)
 - [Python documentation: Developing with asyncio (debug mode, blocking code)](https://docs.python.org/3/library/asyncio-dev.html)

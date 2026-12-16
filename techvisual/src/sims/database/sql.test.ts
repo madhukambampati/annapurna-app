@@ -22,6 +22,36 @@ describe('sql engine', () => {
     expect(text(['SELECT COUNT(*) FROM customers'])).toContain(' 2000');
   });
 
+  it('resolves quoted decimal integers before filtering, explaining and grading', () => {
+    const query = 'SELECT id FROM orders WHERE customer_id = ';
+    expect(text([query + "'42'"])).toBe(text([query + '42']));
+    const { out, world } = run(['CREATE INDEX cust ON orders (customer_id)', "EXPLAIN ANALYZE " + query + "' +042 '"]);
+    expect(out).toContain('  Index Cond: (customer_id = 42)');
+    expect(world.last?.query.where[0]?.val).toBe(42);
+    expect(DB_SIM.checks.index!(world, [])).toBe(true);
+    expect(text(["EXPLAIN SELECT * FROM orders WHERE status = '42'"])).toContain("'42'::text");
+    expect(text([query + "'-1'"])).toBe(text([query + '-1']));
+  });
+
+  it.each(["''", "'4.2'", "'4e2'", "'bad'", "'2147483648'", "'-2147483649'"])('rejects %s as an integer without credit', value => {
+    const start = initialDb();
+    const result = DB_SIM.run(start, ['SELECT id FROM orders WHERE customer_id = ' + value]);
+    expect(result.error).toBe(true);
+    expect(result.lines[0]).toContain('type integer');
+    expect(result.world).toEqual(start);
+  });
+
+  it('reports negative limits without running the query, but accepts zero', () => {
+    for (const limit of ['-1', '- 2']) {
+      const start = initialDb();
+      const result = DB_SIM.run(start, ['SELECT * FROM orders WHERE customer_id = 42 LIMIT ' + limit]);
+      expect(result.error).toBe(true);
+      expect(result.lines).toEqual(['ERROR:  LIMIT must not be negative']);
+      expect(result.world).toEqual(start);
+    }
+    expect(text(['SELECT * FROM orders LIMIT 0'])).toContain('(0 rows)');
+  });
+
   it('reports errors like a database would', () => {
     expect(text(['SELECT * FROM order'])).toContain('relation "order" does not exist');
     expect(text(['SELECT nope FROM orders'])).toContain('column "nope" does not exist');

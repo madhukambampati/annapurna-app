@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-16"
   },
   "title": "How an LLM writes a reply",
   "introduction": {
@@ -30,7 +30,7 @@
     "paragraphs": [
       "An LLM does not read letters or whole words. A tokenizer first splits the text into tokens: common words are one token, rarer words are split into pieces, and each token becomes a number. In English, one token is roughly three quarters of a word.",
       "The model is a neural network (a transformer) that takes the whole sequence of tokens and produces a score, called a logit, for every token in its vocabulary, often more than 100,000 of them. Softmax turns those scores into probabilities that add up to 100%.",
-      "A sampler then picks one token. With temperature 0 it always takes the most likely token (greedy decoding), so the same prompt gives the same answer. Higher temperatures flatten the probabilities so less likely tokens get picked more often: more variety, but also more nonsense. Settings such as top-p and top-k cut off the long tail of unlikely tokens.",
+      "A sampler picks the next token. In this simulation, temperature 0 means picking the most likely token every time. This is called greedy decoding. Real systems can give different replies even at zero. For example, tiny differences in calculations can change which of two nearly tied tokens wins. Higher temperatures give less likely tokens more of a chance. Settings such as top-p and top-k limit which tokens the sampler considers.",
       "The chosen token is appended to the text and the whole sequence goes through the model again to choose the next token. This loop repeats until the model produces a special end token or hits a length limit. That is why answers appear word by word: they really are produced one token at a time.",
       "The model can only see a fixed number of tokens at once: its context window. Everything in a conversation, including your messages, its replies and any documents, must fit. When a chat grows past the window, the application has to drop or summarise the oldest messages, and the model genuinely no longer knows what was in them.",
       "The model has no memory between requests and no live access to facts. It predicts likely text from patterns it learned in training, which is why it can sound confident while being wrong."
@@ -53,7 +53,7 @@
     },
     {
       "question": "What does temperature do? When would you use 0 and when something higher?",
-      "answer": "Temperature divides the logits before softmax. Below 1 it sharpens the distribution towards the most likely tokens; above 1 it flattens it so unlikely tokens are picked more often. Temperature 0 means greedy decoding: the most deterministic output, good for extraction, classification, code and tests that compare outputs. Higher values such as 0.7 to 1.0 give more varied wording for brainstorming or creative writing, at the cost of more mistakes. Even at 0, some providers do not guarantee identical output across runs."
+      "answer": "For positive temperatures, the sampler divides the scores by the temperature before converting them to probabilities. Values below 1 favour the most likely tokens. Values above 1 give other tokens more chance. Some systems treat zero as a special setting for greedy decoding. Low settings can help extract data consistently, but even zero cannot guarantee identical replies. For brainstorming, try a higher setting and compare the ideas."
     },
     {
       "question": "What is a context window, and what happens when a conversation exceeds it?",
@@ -107,7 +107,7 @@
     "exp.again": "Ask again",
     "exp.oddsHeading": "Probability of the next word after \"{prompt}\"",
     "exp.repliesHeading": "{count} answers from the model",
-    "exp.status.greedy": "Temperature 0 is greedy: the model always takes the top word, so all ten answers are the same.",
+    "exp.status.greedy": "Here, temperature 0 selects the top word on all ten tries. Real models can still vary.",
     "exp.status.focused": "Focused: the top word has {top} and the answers repeat a lot ({distinct} different words). Good for facts and code.",
     "exp.status.creative": "Creative: the top word has only {top}, so you get {distinct} different words. Good for ideas and wording.",
     "exp.status.chaotic": "Chaotic: probabilities are almost flat ({top} for the top word), so odd words like \"pizza\" appear. Mostly noise.",
@@ -189,10 +189,10 @@
     "intro": "Generation settings are passed with each request. Exact names vary by provider; these are the common ones. The examples are illustrative request bodies, not tied to one vendor.",
     "examples": [
       {
-        "title": "Deterministic extraction request",
+        "title": "Low-variation extraction request",
         "language": "json",
         "code": "{\n  \"model\": \"<model-name>\",\n  \"temperature\": 0,\n  \"max_tokens\": 300,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Extract the order number and return JSON only.\"},\n    {\"role\": \"user\", \"content\": \"Hi, my order 48213 has not arrived.\"}\n  ]\n}",
-        "explanation": "Temperature 0 makes the model pick the most likely token at each step, which suits extraction and classification. max_tokens caps the reply length, and with it cost and latency."
+        "explanation": "Where supported, a temperature of 0 can reduce variation. Check the order number against the original message on every run. The max_tokens setting limits the reply length."
       },
       {
         "title": "Counting tokens locally with an open-source tokenizer",
@@ -235,9 +235,9 @@
     },
     {
       "symptom": "Same prompt, different answers each time.",
-      "cause": "Sampling with temperature above 0.",
-      "check": "Inspect the request settings.",
-      "fix": "Lower temperature; for tests, compare meaning with evaluation criteria instead of exact text."
+      "cause": "Random sampling, a change in the model version or a close tie between tokens.",
+      "check": "Compare the model version, full prompt and request settings across runs.",
+      "fix": "Try a lower temperature where supported. Test the facts you need in each reply, such as the order number."
     }
   ],
   "workplace": {
@@ -263,7 +263,7 @@
     },
     {
       "id": "llm-temp",
-      "prompt": "What does temperature 0 do?",
+      "prompt": "What does temperature 0 do in this simulation?",
       "options": [
         "Makes replies as random as possible",
         "Always picks the most likely next token",
@@ -273,7 +273,7 @@
       "correct": [
         1
       ],
-      "explanation": "Greedy decoding picks the highest-probability token each step, so the same prompt gives the same answer in most setups."
+      "explanation": "Greedy decoding picks the highest-probability token at each step. This example uses fixed scores. In real systems, temperature 0 does not guarantee identical replies."
     },
     {
       "id": "llm-loop",

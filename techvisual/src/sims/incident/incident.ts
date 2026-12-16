@@ -5,7 +5,7 @@
  * names the root cause. Time is in minutes and moves only with `sleep`.
  */
 import { parseArgs } from '../../platform/terminal/terminal';
-import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 /** Minutes after 14:00. */
@@ -119,6 +119,10 @@ const HELP = [
 
 export function runIncident(w: IncidentWorld, argv: string[]): LabStep<IncidentWorld> {
   const cmd = argv[0];
+  if (cmd === 'alerts' || cmd === 'deploys') {
+    const error = flagsOnlyError(w, cmd, argv.slice(1));
+    if (error) return error;
+  }
   switch (cmd) {
     case undefined:
       return ok(w, []);

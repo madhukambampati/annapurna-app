@@ -6,7 +6,7 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Command practice · local candidate · 2026-12-16
+## Command practice · release candidate · 2026-12-16
 
 - Extended five existing labs with five demonstrations and ten hands-on exercises covering 45 command goals. Watch replays commands without awarding credit. Guided practice explains the command and its result. Challenge changes the task and hides the worked example. Full lab still runs the existing exercises.
 - Linux restores a stopped service, Git separates staged changes from a draft, Docker publishes a port, Kubernetes reconciles a replica count and SQL compares rows examined before and after indexing. The visual and the feedback use the same simulation result. Fixed the simulator accepting swapped Git branch creation flags.
@@ -14,7 +14,8 @@ Updated at the end of every task. Test results here are real outputs only.
 - The catalogue still has 30 paths, 137 lessons, 46 labs and 36 assessments. Lint, typecheck, catalogue generation and the local build passed. The build emitted 392 prerendered pages, 388 sitemap entries and a 463-file offline package. All 3,238 Vitest tests in 388 files passed in both the default pool and the final VM thread run.
 - The targeted Playwright suite passed 120 tests including all 20 new desktop and mobile cases. Two desktop-only tests were skipped on mobile (backup round trip and offline download). The 12 desktop CSP tests also passed. A separate 375px Chromium navigation check rendered all 137 lessons and 46 labs, followed all ten command links and found no document overflow, unexpected requests or page errors.
 - All five challenges passed with alternative commands in Chromium, Firefox and WebKit with the generated page CSP. The checks verified reload, dashboard credit, same-origin GETs and no cookies. One WebKit input timeout did not recur in two fresh checks with sequential typing and the Run button. Firefox required a test-process-only content sandbox override in the restricted runner. No application security settings changed.
-- Next task is the complete 3,284-case Playwright run and a real phone keyboard check before release. The local checks used emulated phone viewports. This change has not been pushed or deployed.
+- The preview report for `92d53ad1` described an older 286-route build. Reproduced the outstanding issues against the 388-route candidate. Corrected the reported flag handling, SQL literals and limits, Linux commands, disk evidence, search grammar, comparison links and two lesson explanations. Full lab tasks explicitly allow independent completion. The maintenance task verifies healthy replicas on other workers before uncordoning and explains missing capacity.
+- Added a browser regression for the failed-worker and early-uncordon sequence, alongside command, scenario and lesson tests. Next release checks are the full CI run, the production-mode build against that commit, then the approved Cloudflare release and live verification. Physical phone keyboard behaviour remains unverified.
 
 ## Production release · Search, learning guidance and performance · 2026-12-16
 

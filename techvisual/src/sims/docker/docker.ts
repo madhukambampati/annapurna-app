@@ -3,7 +3,7 @@
  * port, fixes a container that exits on start, keeps database data in a
  * named volume and shrinks an image with a multi-stage build. Deterministic.
  */
-import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export interface Image {
@@ -260,11 +260,21 @@ export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> 
   }
   if (cmd !== 'docker') return fail(w, unknownCommand(cmd));
   switch (sub) {
-    case 'ps':
-      return ok(note(w, argv.includes('-a') || argv.includes('--all') ? 'ps-a' : 'ps'), ps(w, argv.includes('-a') || argv.includes('--all')));
+    case 'ps': {
+      const error = flagsOnlyError(w, 'docker ps', argv.slice(2), ['a', 'all']);
+      if (error) return error;
+      const all = argv.includes('-a') || argv.includes('--all');
+      return ok(note(w, all ? 'ps-a' : 'ps'), ps(w, all));
+    }
     case 'images':
-    case 'image':
+    case 'image': {
+      if (sub === 'image' && argv[2] !== 'ls') return fail(w, ['usage: docker image ls [-a]']);
+      const error = sub === 'image'
+        ? flagsOnlyError(w, 'docker image ls', argv.slice(3), ['a', 'all'])
+        : flagsOnlyError(w, 'docker images', argv.slice(2), ['a', 'all']);
+      if (error) return error;
       return ok(note(w, 'images'), ['REPOSITORY   TAG      IMAGE ID       SIZE', ...w.images.map((i) => `${i.repo.padEnd(12)} ${i.tag.padEnd(8)} ${i.id}   ${fmtSize(i.sizeMb)}`)]);
+    }
     case 'run':
       return run(w, argv);
     case 'logs':

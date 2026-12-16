@@ -5,7 +5,7 @@
  * learner plans and applies fixes. Plans are computed by comparing the
  * configuration with the simulated cloud.
  */
-import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export interface Infra {
@@ -109,6 +109,10 @@ function mainTf(c: Infra): string[] {
 
 function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
   const sub = argv[1];
+  if (sub === 'init' || sub === 'fmt' || sub === 'validate') {
+    const error = flagsOnlyError(w, 'terraform ' + sub, argv.slice(2));
+    if (error) return error;
+  }
   if (sub === 'init') return ok(note({ ...w, initialized: true }, 'init'), ['Initializing the backend... (s3 bucket shop-tfstate, lock table shop-tflock)', 'Initializing provider plugins...', '- Installing hashicorp/aws v5.80.0...', '', 'Terraform has been successfully initialized!']);
   if (sub === 'fmt' || sub === 'validate') return ok(w, sub === 'validate' ? ['Success! The configuration is valid.'] : []);
   if (!w.initialized) return fail(w, ['Error: Backend initialization required, please run "terraform init"']);

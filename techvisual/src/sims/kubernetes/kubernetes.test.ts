@@ -158,7 +158,7 @@ describe('kubectl output and errors', () => {
 });
 
 import { LABS } from '../../data/labs';
-import { startCluster, TASK_CHECKS } from './lab';
+import { drainAdvice, startCluster, TASK_CHECKS } from './lab';
 
 describe('Kubernetes lab tasks', () => {
   const lab = LABS.find((l) => l.id === 'kubernetes-cluster')!;
@@ -185,6 +185,48 @@ describe('Kubernetes lab tasks', () => {
       expect(TASK_CHECKS[t.id], t.id).toBeTypeOf('function');
       expect(TASK_CHECKS[t.id]!(startCluster(), new Set()), t.id).toBe(false);
     }
+  });
+
+  it('requires all five pods to fit elsewhere before the worker reopens', () => {
+    const s = { c: startCluster(), listed: new Set<ListedResource>() };
+    const credited = () => TASK_CHECKS.drain!(s.c, s.listed);
+    cmd(s, 'kubectl scale deployment web --replicas=5');
+    cmd(s, 'sleep 20');
+    s.c = failNode(s.c, 'worker-2');
+    cmd(s, 'sleep 60');
+    cmd(s, 'kubectl drain worker-1 --ignore-daemonsets');
+    cmd(s, 'sleep 30');
+    expect(drainAdvice(s.c)).toMatch(/4 of 5.*Recover worker-2/);
+    expect(credited()).toBe(false);
+    const early = { ...s };
+    cmd(early, 'kubectl uncordon worker-1');
+    cmd(early, 'sleep 20');
+    expect(isHealthy(early.c, 'web')).toBe(true);
+    expect(drainAdvice(early.c)).toMatch(/reopened before web was ready/);
+    expect(TASK_CHECKS.drain!(early.c, early.listed)).toBe(false);
+    cmd(early, 'kubectl cordon worker-1');
+    cmd(early, 'kubectl uncordon worker-1');
+    expect(TASK_CHECKS.drain!(early.c, early.listed)).toBe(false);
+
+    s.c = recoverNode(s.c, 'worker-2');
+    cmd(s, 'sleep 20');
+    expect(drainAdvice(s.c)).toMatch(/now uncordon worker-1/);
+    expect(credited()).toBe(false);
+    cmd(s, 'kubectl uncordon worker-1');
+    expect(credited()).toBe(true);
+    expect(drainAdvice(s.c)).toBeUndefined();
+  });
+
+  it('does not count fewer replicas or an empty drain as a successful move', () => {
+    const s = { c: startCluster(), listed: new Set<ListedResource>() };
+    cmd(s, 'kubectl drain worker-1 --ignore-daemonsets');
+    cmd(s, 'kubectl scale deployment web --replicas=2');
+    cmd(s, 'sleep 30');
+    expect(drainAdvice(s.c)).toContain('original target of 3');
+    cmd(s, 'kubectl uncordon worker-1');
+    cmd(s, 'kubectl drain worker-1 --ignore-daemonsets');
+    cmd(s, 'kubectl uncordon worker-1');
+    expect(TASK_CHECKS.drain!(s.c, s.listed)).toBe(false);
   });
 
   it('each task can be completed with the commands its hints describe', () => {

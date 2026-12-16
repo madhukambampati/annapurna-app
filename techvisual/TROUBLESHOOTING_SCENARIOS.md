@@ -14,7 +14,7 @@
 | [Pods Running but never Ready after a health endpoint change](/troubleshooting/readiness-probe-failing) | Kubernetes | intermediate | 5 |
 | [Container exits immediately after docker run](/troubleshooting/container-exits-immediately) | Docker & containers | beginner | 5 |
 | [App works inside the container but not from the browser](/troubleshooting/port-not-published) | Docker & containers | beginner | 5 |
-| [Writes fail with "No space left on device"](/troubleshooting/disk-full) | Linux | beginner | 5 |
+| [Writes fail with "No space left on device"](/troubleshooting/disk-full) | Linux | beginner | 6 |
 | [Nightly backup job fails with "Permission denied"](/troubleshooting/permission-denied-script) | Linux | beginner | 5 |
 | [Server slow: one process uses all CPU](/troubleshooting/high-cpu-runaway-process) | Linux | intermediate | 5 |
 | [New subdomain does not resolve](/troubleshooting/dns-nxdomain) | Networking | beginner | 5 |

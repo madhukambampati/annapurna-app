@@ -108,7 +108,7 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
           />
         </section>
       </div>
-      <LabTasks lab={lab} done={done} />
+      <LabTasks lab={lab} done={done} independent />
       <section aria-labelledby="simplified-heading">
         <h2 id="simplified-heading">What this simulation simplifies</h2>
         <ul>{sim.simplifications.map((s) => <li key={s}>{s}</li>)}</ul>
@@ -117,12 +117,13 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
   );
 }
 
-export function LabTasks({ lab, done }: { lab: Lab; done: readonly string[] }) {
+export function LabTasks({ lab, done, independent }: { lab: Lab; done: readonly string[]; independent?: boolean }) {
   return (
     <section className="panel" aria-labelledby="tasks-heading">
       <h2 id="tasks-heading">
         Tasks <span className="muted">({done.length} of {lab.tasks.length} done)</span>
       </h2>
+      {independent && <p>The order below is a guide. Each task is checked separately, so you can earn credit for independent tasks in any order. Some tasks need changes from an earlier one.</p>}
       <ol className="lab-tasks" data-testid="lab-tasks">
         {lab.tasks.map((t) => {
           const ok = done.includes(t.id);

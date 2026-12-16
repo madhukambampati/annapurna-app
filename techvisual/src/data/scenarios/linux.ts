@@ -14,7 +14,8 @@ export const LINUX_SCENARIOS: Scenario[] = [
     evidence: [
       { cmd: ['df -h'], key: true, out: ['Filesystem      Size  Used Avail Use% Mounted on', '/dev/nvme0n1p1   40G   40G     0 100% /', 'tmpfs           2.0G     0  2.0G   0% /dev/shm'] },
       { cmd: ['sudo du -sh /var/*'], key: true, out: ['12K     /var/mail', '480M    /var/cache', '1.1G    /var/lib', '36G     /var/log'] },
-      { cmd: ['sudo du -sh /var/log/*', 'ls -lh /var/log/orders'], key: true, out: ['-rw-r--r-- 1 orders orders  35G Dec  6 09:41 /var/log/orders/debug.log', '-rw-r--r-- 1 orders orders 120M Dec  6 09:41 /var/log/orders/app.log'] },
+      { cmd: 'sudo du -sh /var/log/*', key: true, out: ['128M\t/var/log/journal', '36G\t/var/log/orders', '24M\t/var/log/syslog'] },
+      { cmd: 'ls -lh /var/log/orders', key: true, out: ['total 36G', '-rw-r--r-- 1 orders orders 120M Dec  6 09:41 app.log', '-rw-r--r-- 1 orders orders  35G Dec  6 09:41 debug.log'] },
       { cmd: ['cat /etc/logrotate.d/orders'], out: ['/var/log/orders/app.log {', '    daily', '    rotate 7', '    compress', '}'] },
       { cmd: ['grep -i log_level /etc/orders/orders.env'], out: ['LOG_LEVEL=debug   # temporary, investigating INC-2291 (set 3 weeks ago)'] },
     ],

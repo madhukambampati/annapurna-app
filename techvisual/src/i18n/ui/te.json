@@ -108,6 +108,8 @@
   "setup.return": "అసైన్‌మెంట్‌కు తిరిగి వెళ్లండి",
   "help.related": "మీ పాఠానికి సంబంధించినవి",
   "help.starters": "మొదలుపెట్టడానికి సూచించిన పాఠాలు",
+  "search.result": "{count} ఫలితం",
+  "search.results": "{count} ఫలితాలు",
   "search.previous": "మునుపటి పేజీ",
   "search.next": "తదుపరి పేజీ",
   "search.page": "{pages} పేజీల్లో {page}వ పేజీ",

@@ -23,5 +23,31 @@ export const TASK_CHECKS: Record<string, (c: Cluster, listed: ReadonlySet<Listed
   'node-failure': (c) => c.nodes.some((n) => !n.ready) && c.actions.some((a) => a.startsWith('fail:')) && isHealthy(c, 'web'),
   'bad-rollout': (c) => c.actions.includes('set-image:shop/web:1.6.0') && c.actions.includes('undo') && isHealthy(c, 'web'),
   drain: (c) =>
-    c.actions.some((a) => a.startsWith('drain:') && c.actions.includes(`uncordon:${a.slice(6)}`)) && c.nodes.every((n) => n.schedulable) && isHealthy(c, 'web'),
+    c.actions.includes('drain-verified:web') && c.nodes.every(n => n.schedulable) && isHealthy(c, 'web'),
 };
+
+/** This lab only runs web. Each available worker must fit whole pods. */
+export function drainAdvice(c: Cluster): string | undefined {
+  const worker = c.nodes.find(n => n.draining?.some(d => d.name === 'web'));
+  if (!worker) {
+    if (c.actions.includes('drain-incomplete:web') && !c.actions.includes('drain-verified:web')) {
+      return 'A worker reopened before web was ready elsewhere. Recover any failed workers, then drain a ready worker with a web pod and wait for all copies before uncordoning.';
+    }
+    return;
+  }
+  const target = worker.draining!.find(d => d.name === 'web')!.replicas;
+  const web = findDeployment(c, 'web')!;
+  const available = c.nodes.filter(n => n.ready && n.schedulable);
+  const capacity = available.reduce((sum, n) => sum + Math.floor(n.cpu / web.cpu), 0);
+  const needed = Math.max(target, web.replicas);
+  const failed = c.nodes.find(n => !n.ready && n.schedulable);
+  if (!worker.ready) return `Select Recover ${worker.name} before finishing maintenance.`;
+  if (capacity < needed) {
+    const next = failed ? `Select Recover ${failed.name}.` : 'Check for other cordoned workers or retry with fewer replicas.';
+    return `The other available workers can fit only ${capacity} of ${needed} web pods. ${next} Keep ${worker.name} drained while the pods move.`;
+  }
+  if (web.replicas < target) return `Restore the original target of ${target} web replicas before uncordoning ${worker.name}.`;
+  return isHealthy(c, 'web')
+    ? `All ${web.replicas} web pods are running elsewhere. You can now uncordon ${worker.name}.`
+    : `Wait for all ${web.replicas} web pods to run elsewhere before uncordoning ${worker.name}. Advance time or check events if a pod stays Pending.`;
+}

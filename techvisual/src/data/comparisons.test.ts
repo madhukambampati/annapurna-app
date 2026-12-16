@@ -13,6 +13,7 @@ describe('comparisons', () => {
     expect(c.chooseA.length && c.chooseB.length && c.myths.length).toBeTruthy();
     expect(c.references.length).toBeGreaterThan(0);
     for (const r of c.references) expect(r.url).toMatch(/^https:\/\//);
+    expect(c.lessons.length).toBeGreaterThan(0);
     for (const l of c.lessons) expect(lessons.has(l)).toBe(true);
     for (const r of c.rows) expect(r.a && r.b && r.criterion).toBeTruthy();
   });

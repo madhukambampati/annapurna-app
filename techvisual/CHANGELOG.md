@@ -5,6 +5,9 @@
 - Added Watch, Guided practice and Challenge to Linux, Git, Docker, Kubernetes and SQL. Full labs and previously earned credit stay available.
 - Added state visuals, step-specific feedback, keyboard history, mobile command editing, undo and restart. Ten lessons link to the corresponding exercises.
 - Added a lab filter and saved manual completions in My Learning with backup, restore and reset. Corrected swapped Git branch creation flags in the simulator.
+- The Linux lab now supports `pwd`. The disk incident distinguishes directory sizes from individual log files. The SQL simulator accepts quoted integer literals and explains negative limits.
+- Docker, Git, Terraform, incident response and ML reject unsupported options on the reported commands. Independent full-lab tasks explain their order. Kubernetes maintenance credit requires the other workers to handle the load before reopening the drained worker.
+- Clarified Python and JavaScript async behaviour and temperature-zero decoding. Added learning links to the Terraform and Ansible comparison and fixed the singular search result label.
 
 Built from the git history of `techvisual/` (newest first).
 

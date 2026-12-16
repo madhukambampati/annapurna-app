@@ -9,6 +9,12 @@ const doneAfter = (lines: string[]) => {
 };
 
 describe('docker simulation', () => {
+  it('supports both spellings for listing stopped containers and all images', () => {
+    expect(run(['docker ps --all'])).toEqual(run(['docker ps -a']));
+    expect(run(['docker image ls --all'])).toEqual(run(['docker images -a']));
+    expect(run(['docker ps -a --bad', 'docker images']).world.events).toEqual(['images']);
+  });
+
   it('a container without a published port is not reachable from the laptop', () => {
     expect(run(['docker run -d --name web shop-web:1.0', 'curl localhost:8080']).out.join('\n')).toContain('Connection refused');
     expect(run(['docker run -d --name web -p 8080:80 shop-web:1.0', 'curl localhost:8080']).out.join('\n')).toContain('Welcome');

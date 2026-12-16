@@ -5,7 +5,7 @@
  * the input data. Scores come from fixed formulas so the lab is reproducible.
  */
 import { parseArgs } from '../../platform/terminal/terminal';
-import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export const COLUMNS = ['customer_id', 'tenure_months', 'monthly_spend', 'support_tickets', 'plan', 'cancellation_date', 'churned'] as const;
@@ -45,6 +45,10 @@ export function scores(kind: Model['kind'], depth: number | null, leak: boolean)
 
 function data(w: MlWorld, argv: string[]): LabStep<MlWorld> {
   const sub = argv[1];
+  if (sub === 'head' || sub === 'describe' || sub === 'nulls' || sub === 'corr') {
+    const error = flagsOnlyError(w, 'data ' + sub, argv.slice(2));
+    if (error) return error;
+  }
   const cols = COLUMNS.filter((c) => !w.dropped.includes(c));
   switch (sub) {
     case 'head':

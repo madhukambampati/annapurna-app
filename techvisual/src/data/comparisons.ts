@@ -147,7 +147,7 @@ export const COMPARISONS: readonly Comparison[] = [
     chooseA: ['Creating and changing cloud infrastructure.', 'You want a reviewed plan of changes before applying.'],
     chooseB: ['Installing packages, editing config files and restarting services on hosts.', 'Running operational procedures across many servers.'],
     myths: ['"Pick one." Many teams provision with Terraform and configure with Ansible or container images.', '"Terraform state is optional." Losing or corrupting state is a serious incident.'],
-    lessons: [],
+    lessons: ['terraform-plan-apply', 'ansible-config-management'],
     references: [{ title: 'Terraform documentation', url: 'https://developer.hashicorp.com/terraform/docs' }, { title: 'Ansible documentation', url: 'https://docs.ansible.com/' }],
   },
   {

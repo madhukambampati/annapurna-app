@@ -9,6 +9,14 @@ const passed = (lines: string[]) => {
 };
 
 describe('linux server simulation', () => {
+  it('shows the simulated working directory and lists its contents without earning task credit', () => {
+    const { out, done } = passed(['pwd', 'ls', 'ls /home/ops']);
+    expect(out).toEqual(['/home/ops', 'notes.txt', 'notes.txt']);
+    expect(done).toEqual([]);
+    expect(run(['help']).out.join('\n')).toContain('pwd');
+    expect(LINUX_SIM.run(LINUX_SIM.initial(), ['pwd', 'extra']).error).toBe(true);
+  });
+
   it('starts with a nearly full disk and a failed service', () => {
     const w = LINUX_SIM.initial();
     expect(diskPct(w)).toBeGreaterThanOrEqual(98);

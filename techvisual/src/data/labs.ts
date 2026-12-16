@@ -94,8 +94,12 @@ export const LABS: readonly Lab[] = [
       {
         id: 'drain',
         title: 'Prepare a node for maintenance',
-        detail: 'Drain a healthy node so its pods move elsewhere, wait until web is healthy, then uncordon the node.',
-        hints: ['kubectl drain marks the node unschedulable and evicts its pods.', 'Run kubectl drain worker-1 --ignore-daemonsets, sleep 30, then kubectl uncordon worker-1.'],
+        detail: 'Drain a ready worker with a web pod. Wait for all web copies to run on other workers before you uncordon it to accept new pods again.',
+        hints: [
+          'Draining moves pods off a worker and prevents new ones from landing there. Each worker fits four web pods, so five copies need two other ready workers.',
+          'If you failed worker-2 earlier, select Recover worker-2. Use kubectl get pods -o wide to find a ready worker running a web pod.',
+          'If worker-1 has a web pod, run kubectl drain worker-1 --ignore-daemonsets and sleep 30. Check that all copies are ready elsewhere, then run kubectl uncordon worker-1.',
+        ],
       },
     ],
   },

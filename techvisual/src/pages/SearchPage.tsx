@@ -133,7 +133,7 @@ function Catalogue({ searchId }: { searchId: string }) {
       </div>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading" aria-live="polite" tabIndex={-1} ref={heading}>
-          {t('search.results', { count: hits.length })}
+          {t(hits.length === 1 ? 'search.result' : 'search.results', { count: hits.length })}
           {pages > 1 && ' · ' + (start + 1) + '–' + (start + results.length)}
         </h2>
         {suggestion && (

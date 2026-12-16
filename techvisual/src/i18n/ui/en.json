@@ -149,6 +149,7 @@
   "search.headerLabel": "Search lessons and resources across TechVisual",
   "search.submit": "Search TechVisual",
   "search.title": "Search",
+  "search.result": "{count} result",
   "search.results": "{count} results",
   "search.noResults": "Nothing matches \"{query}\". Try an English technology name or change the filters.",
   "search.filterKind": "Type",

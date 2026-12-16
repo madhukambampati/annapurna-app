@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-16"
   },
   "title": "Asynchronous programming",
   "introduction": {
@@ -18,9 +18,9 @@
     "Await": "Pause this task until its result is ready.",
     "In flight": "Started and still waiting for a result."
   },
-  "metaDescription": "How async and await let one thread overlap many network waits on an event loop, why awaiting calls one by one is slow, and how a blocking call or a missing await breaks everything.",
+  "metaDescription": "See how an event loop overlaps network waits, why blocking calls cause delays and what happens when you skip await in Python and JavaScript.",
   "objectives": [
-    "Explain how an event loop runs many tasks on one thread by switching at each await.",
+    "Explain how an event loop runs other tasks on the same thread while one task waits.",
     "Speed up independent I/O calls by running them concurrently, with a limit on how many are in flight.",
     "Recognise blocking calls inside async code and move them out of the event loop.",
     "Spot a missing await and the bugs it causes."
@@ -28,7 +28,7 @@
   "problem": {
     "paragraphs": [
       "A dashboard fetches data from 10 services, one after another, 200 ms each. The page takes 2 seconds even though the server is idle most of that time: it is only waiting for responses.",
-      "Someone converts the code to async, but one handler still calls time.sleep() and a synchronous HTTP library. Under load, every request on the server stalls behind that one call. Another function \"saves\" data but nothing is ever written, because its coroutine was never awaited."
+      "A developer switches to async Python. One request still calls time.sleep(), delaying other requests on that thread. Another request reports a successful save even though it discarded the work before it started."
     ]
   },
   "analogy": {
@@ -39,17 +39,18 @@
   },
   "explanation": {
     "paragraphs": [
-      "Most backend work is waiting: for the network, a database or a disk. Asynchronous code uses that waiting time. An async function (a coroutine in Python, a function returning a Promise in JavaScript) runs until it reaches await on something that is not ready. It then gives control back to the event loop, which runs another task that is ready. When the awaited result arrives, the loop resumes the first task where it left off.",
+      "A server often waits for a reply from a network or database. An event loop coordinates the tasks that are ready to run. When a running function uses await to wait for a pending result, it pauses. The loop can run a different task, then resume the first one once its result is ready.",
       "This is concurrency, not parallelism: one thread interleaves many tasks, but only one runs at any instant. It is ideal for many slow I/O operations, and does not make CPU-heavy work faster.",
       "Awaiting calls one by one is still sequential: 10 calls of 200 ms take 2 s. To overlap them, start them all and wait for all together with asyncio.gather or Promise.all, and the total becomes about the slowest call. Limit how many run at once (asyncio.Semaphore, p-limit) so you do not overload the service you call.",
-      "Two mistakes break async code. A blocking call such as time.sleep, requests.get or heavy CPU work freezes the whole event loop, so every other task waits; use async libraries (asyncio.sleep, httpx, aiohttp) or run blocking work in a thread or process pool. Calling an async function without await returns a coroutine or Promise that never runs or whose errors are lost; linters and runtime warnings catch many of these."
+      "A blocking call such as time.sleep freezes the event loop. Other tasks wait too. Use an async alternative such as asyncio.sleep, or move blocking work to a thread or process pool.",
+      "In Python, calling an async function returns a coroutine, a description of work to run. Its body starts when you await it or the event loop runs it as a scheduled task. In JavaScript, calling an async function starts its body immediately and returns a Promise representing the result. If you ignore the Promise, you can miss a failed save."
     ]
   },
   "experiment": {
     "intro": "A page needs data from several services. Choose how many calls, how long each takes, and whether they are awaited one by one or run concurrently with a limit on how many are in flight."
   },
   "breakIt": {
-    "intro": "Several requests arrive at once on an async web server with one event loop. Each handler waits 500 ms for a database. Choose how the handler waits."
+    "intro": "Several requests arrive at once on a Python web server with one event loop. Each handler waits 500 ms for a database. Choose how the handler waits."
   },
   "config": {
     "intro": "Sequential vs concurrent awaits, limiting concurrency, and moving blocking work off the loop.",
@@ -69,8 +70,8 @@
       {
         "title": "Promises in JavaScript",
         "language": "javascript",
-        "explanation": "Promise.all overlaps the requests; forgetting await returns a pending Promise and its errors are not caught by the surrounding try.",
-        "code": "// concurrent\nconst [user, orders] = await Promise.all([\n  fetch('/api/user').then(r => r.json()),\n  fetch('/api/orders').then(r => r.json()),\n]);\n\n// bug: missing await, save may not finish and errors escape the try\ntry {\n  saveOrder(order);          // should be: await saveOrder(order);\n} catch (e) {\n  showError(e);\n}"
+        "explanation": "Both fetch calls start before Promise.all waits for their results. The saveOrder call below also starts immediately. Add await inside try so that catch handles a rejected Promise.",
+        "code": "// concurrent\nconst [user, orders] = await Promise.all([\n  fetch('/api/user').then(r => r.json()),\n  fetch('/api/orders').then(r => r.json()),\n]);\n\n// bug: missing await, caller continues before the save is confirmed\ntry {\n  saveOrder(order);          // should be: await saveOrder(order);\n} catch (e) {\n  showError(e);\n}"
       }
     ]
   },
@@ -81,7 +82,7 @@
     },
     {
       "mistake": "Forgetting await on an async call.",
-      "fix": "Await every coroutine or Promise, or keep and await the task later; enable lint rules such as no-floating-promises."
+      "fix": "Await the result or explicitly track the work and handle its errors. A JavaScript lint rule such as no-floating-promises can flag forgotten Promises."
     },
     {
       "mistake": "Awaiting independent calls one by one in a loop.",
@@ -101,9 +102,9 @@
     },
     {
       "symptom": "\"RuntimeWarning: coroutine ... was never awaited\" or \"Unhandled promise rejection\".",
-      "cause": "An async function was called without await.",
+      "cause": "A Python coroutine was discarded before it ran, or a JavaScript Promise was rejected without an error handler.",
       "check": "Find the call named in the warning and check whether its result is awaited.",
-      "fix": "Add await, or store the task and await or cancel it later."
+      "fix": "In Python, await the coroutine or schedule it as a task and check its result. In JavaScript, await the Promise inside try/catch or attach a rejection handler."
     },
     {
       "symptom": "A page that calls several services is as slow as all of them added together.",
@@ -185,9 +186,9 @@
     },
     {
       "id": "async-missing",
-      "prompt": "save_order(order) is async but called without await. What usually happens?",
+      "prompt": "In Python, save_order is an async function. You call save_order(order) and discard the returned coroutine without awaiting or scheduling it. What happens?",
       "options": [
-        "The save may never run",
+        "The save does not start",
         "It runs twice as fast",
         "Python adds await itself",
         "It raises a SyntaxError"
@@ -195,7 +196,7 @@
       "correct": [
         0
       ],
-      "explanation": "Python creates a coroutine that is never run (with a warning); in JavaScript the Promise runs but errors are not caught where you expect."
+      "explanation": "Python creates a coroutine. Discarding it without awaiting or scheduling it leaves the save unstarted and can trigger a warning. A JavaScript async function starts when called."
     },
     {
       "id": "async-cpu",
@@ -227,10 +228,10 @@
     ]
   },
   "summary": [
-    "An event loop runs many tasks on one thread, switching at each await.",
+    "An event loop can run another task while the current task waits for a result.",
     "Awaiting one by one adds the waits; gather / Promise.all overlaps them.",
     "Blocking calls freeze every task on the loop; use async libraries or a thread pool.",
-    "Always await async calls, and limit how many run at once."
+    "Track each task or Promise so you can handle failures. Limit how many operations run at once."
   ],
   "simplifications": [
     {
@@ -238,8 +239,8 @@
       "reality": "Latency varies, and many concurrent calls can overload the other service, so totals depend on the slowest call and on rate limits."
     },
     {
-      "simplified": "A missing await means the work never runs at all.",
-      "reality": "In Python the coroutine never runs; in JavaScript the Promise starts but nobody waits for it or catches its errors, so it may finish late or fail silently."
+      "simplified": "In this Python exercise, the handler drops the coroutine without awaiting it.",
+      "reality": "Python can also schedule a coroutine as a task. JavaScript starts the async function when you call it. Ignoring its returned Promise can leave a rejection unhandled."
     }
   ],
   "references": [
@@ -287,11 +288,11 @@
     "break.wait": "The handler waits with",
     "break.wait.await": "await asyncio.sleep / async driver",
     "break.wait.blocking": "time.sleep / blocking driver",
-    "break.wait.missing": "async call without await",
+    "break.wait.missing": "Python coroutine discarded without await",
     "break.status.overlap": "The loop switches at each await: all requests finish in about 500 ms.",
     "break.status.blocked": "The event loop is blocked: requests run one after another.",
     "break.status.blockedAlone": "With one request a blocking call is not noticed yet.",
-    "break.status.neverRan": "The responses come back at once, but the database work never ran.",
+    "break.status.neverRan": "The Python handlers returned without awaiting or scheduling the database calls, so the work never ran.",
     "break.m.last": "Last request done (ms)",
     "break.m.extra": "Worst extra wait (ms)",
     "break.m.done": "Work completed",
