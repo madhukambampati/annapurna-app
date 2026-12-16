@@ -14,7 +14,32 @@ Updated at the end of every task. Test results here are real outputs only.
 - Deferred assessment questions and weak-area links. Loaded individual workshop guides instead of every pilot simulator, deferred closed assignment rehearsals and limited Telugu font fallback to the correct characters.
 - Local lint, type check, catalogue generation and static build passed. Vitest passed 3,170 cases in 382 files across two runs (3,159 plus 11 isolated data-control tests). The assessment bank build excludes the developer-only diagram preview because it contains no quiz.
 - Desktop Chromium traversed all 30 starts and checked each suggestion. All 137 lesson diagrams passed a browser sweep at 1366px and 375px across both views and 1,415 frames per width. The slider tests cover 144 model and 18 custom controls with changing values, plus programming, timeline and quantum controls.
-- Next run the full regression workflow, check production-mode indexing locally and compare cold page loads with the previous release. No public release in this task.
+
+### Verification of the working branch
+
+- Pushed [139dc4a](https://github.com/madhukambampati/annapurna-app/commit/139dc4a622ed912ba54218a07255dd9e239c896f) on `techvisual/fresher-roadmaps`. Production at `03188b7` was unchanged. No analytics activation, settings change or paid service.
+- All seven jobs in [GitHub Actions run 49874979665](https://github.com/madhukambampati/annapurna-app/actions/runs/49874979665) succeeded on a fresh install. All 3,170 unit and component tests passed. Browser groups passed 816, 816, 812 and 651 cases for 3,095 passes, 169 skips and zero failures.
+- A separate local production-mode build emitted 388 indexable sitemap URLs, four utility routes and a 404. All public files retained index,follow. The headers restrict page scripts and connections to self. A temporary disk-space problem during the separate prerender was resolved by clearing a local test cache and rerunning the check.
+- Chromium traversed every lesson at both 1366px and 375px. All 2,830 frames across the two diagram modes cleared the text, icon and clipping checks. Development sweeps at 1280px and 360px also passed. A 375px sweep checked all 162 lesson sliders against changed values, spoken text and endpoints, plus all 137 timelines, with zero horizontal overflow, outside requests or cookies.
+- Targeted Playwright checks passed search stripping, refresh, Back/Forward, recovery file content, blocked storage, Telugu, dark mode, both 30-path traversals, loading budgets, keyboard setup links and quantum controls. The first batch passed 57 cases with one mobile skip for a desktop-only control. The second passed 154 cases with 12 skips, including checks of the shared workshops, programming courses, CSP and saved progress. These cases overlap the CI run.
+- Local 360px Chromium, Firefox and WebKit smoke tests passed private search with refresh, the disclosure, Variables workshop, assignment rehearsal and the 15-question QA assessment. No cross-origin page requests, uploads or cookies were observed. Chromium also downloaded the offline cache, used the Python and RAG workshops and started the assessment disconnected, then removed the download. Firefox needed a test-process content sandbox workaround in the isolated workspace and WebKit needed local shared libraries. No production setting changed. No physical phone or native Safari claim.
+- The CI reference check found 440 accessible and 14 unverified addresses. A separate HTTP check reached 11 more. Penn State’s A/B testing reference and two GNU manual links returned 503 in the local environment. No confirmed 404 or 410. No reference edits in this change.
+
+### Cold load comparison
+
+Local gzip server, Chromium, 390 × 844 mobile viewport, 4× CPU slowdown, 150 ms latency, 1.6 Mbps down, fresh contexts with cache disabled. Each value is a median of five trials per build in alternating order. LCP measures the largest visible paint. App view measures when the React heading was present and the static opening had been removed. Requests include the document. KiB uses encoded body sizes. These are synthetic lab results. The audit’s 4.3 s baseline did not reproduce here.
+
+| Route | LCP, ms | App view, ms | Requests | KiB |
+|---|---:|---:|---:|---:|
+| Variables | 1,132 → 1,056 | 2,890 → 2,989 | 50 → 42 | 381 → 292 |
+| Kubernetes self-healing | 1,112 → 1,000 | 2,906 → 2,852 | 48 → 41 | 381 → 295 |
+| Home | 1,480 → 1,460 | 2,068 → 2,083 | 30 → 30 | 465 → 466 |
+| QA assessment | 1,084 → 972 | 8,973 → 2,201 | 166 → 16 | 1,257 → 243 |
+| Assessments index | 1,112 → 980 | 8,250 → 2,104 | 157 → 13 | 1,171 → 207 |
+
+The Variables opening appeared earlier and delivered fewer bytes. React took 99 ms longer on that page in this sample. The separate `node scripts/phone-budget.mjs` pass at 360 × 640 with 6× slowdown measured 1,040–2,400 ms LCP across eight routes, including 1,504 ms on Home.
+
+Next check the three unverified external lesson references with their publishers and repeat the measurements on physical phones before making device-specific performance claims. Public release remains an owner decision.
 
 ## Production release · Programming feedback · 2026-12-16
 
