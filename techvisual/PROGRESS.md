@@ -6,11 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Voluntary support and sponsor contact
+## Voluntary support and sponsor contact on `d55a219`
 
-- Added the same public Buy Me a Coffee and X destinations as AppDoctor. The English and Telugu homepages link to optional support. The Sponsors page includes a sample enquiry, copy feedback and a selectable fallback. No sponsor was activated.
-- The first build passed 2,950 unit tests, 20 desktop and mobile Chromium checks, three Firefox checks and the 423-file offline download and progress recovery test.
-- A WebKit check caught a brief loss of contrast when switching from dark to light with reduced motion. Setting the transition duration to zero kept the text and background in sync in the frame check. Recheck the final build and verify the deployment before reporting the links as live.
+- Cloudflare Pages confirmed [production](https://techvisual.pages.dev/sponsors) at 06:36 UTC on 2026-12-16. [Deployment 91cc566f](https://91cc566f.techvisual.pages.dev/) serves commit `d55a219add480ea376cbbe5c09e46f7b9118720d` from `techvisual/fresher-roadmaps`. The entry file is `index-ChPWWYxZ.js`. No hosting settings, analytics or production branch changes.
+- Added the same public Buy Me a Coffee and X links as AppDoctor. The English and Telugu homepages link to optional support. The Telugu heading reads “TechVisual కి మద్దతు ఇవ్వండి”. The Sponsors page includes a sample enquiry, copy feedback and a selectable fallback. No sponsor was activated.
+- Fixed a brief loss of contrast when switching themes with reduced motion in WebKit. Replaced a retired Terraform link in two lessons and regenerated the reference catalogue with no pending diff.
+- [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/49733709721) passed all seven jobs. Browser totals were 2,967 passed and 157 skipped. Local lint, types, 2,950 unit tests, 20 Chromium checks and six Firefox and WebKit checks passed. Firefox needed the correct user namespace capability setting in the test environment. The 423-file local offline check covered support, navigation, progress and restore.
+- All 458 live HTTP checks passed, including 372 public URLs. Live Chromium verified both homepage languages, the sponsor links and sample copy with a simulated clipboard, plus lessons, search, a lab, troubleshooting and progress recovery. No external requests or cookies appeared during those checks. Axe found no violations on Home, Sponsors and My Learning. One initial Privacy page load failed. The HTML and JavaScript matched the deployed files, and the entire navigation rerun passed.
+- The Buy Me a Coffee profile loaded. X blocked automated access, so the contact URL was checked against AppDoctor. No payments, messages or X inbox tests were performed. Next follow-up is to confirm the public X profile accepts sponsor enquiries from the intended audience.
 
 ## Production release of `3fe3083`
 

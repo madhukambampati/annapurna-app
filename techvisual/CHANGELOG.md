@@ -4,6 +4,10 @@ Built from the git history of `techvisual/` (newest first).
 
 ## 2026-12-16 — Optional support
 
+Released [`d55a219`](https://github.com/madhukambampati/annapurna-app/commit/d55a219add480ea376cbbe5c09e46f7b9118720d) on Cloudflare Pages.
+The Telugu support heading separates the product name from కి. Two Terraform
+lessons now link directly to the HashiCorp moved block reference.
+
 The homepage and [Sponsors](https://techvisual.pages.dev/sponsors) now offer
 a voluntary Buy Me a Coffee link and an X contact for sponsor enquiries.
 The example enquiry can be copied or selected manually. Learning stays free.
