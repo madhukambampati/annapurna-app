@@ -47,3 +47,19 @@ test('Data Science search leads to the career path, portfolio and assessment', a
   await expect(page.getByTestId('assessment-quiz').getByRole('group')).toHaveCount(15);
   await expectNoHorizontalOverflow(page);
 });
+
+test('keyboard users can scroll enlarged results and skip the extra tab stop when they fit', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/learn/data-science/churn-thresholds');
+  const box = page.getByTestId('churn-thresholds-exp').locator('.table-scroll');
+  const table = box.getByRole('table');
+  await table.evaluate(element => { element.style.fontSize = '1.6rem'; });
+  await expect(box).toHaveAttribute('tabindex', '0');
+  await expect(box).toHaveAccessibleName(/.+/);
+  await box.press('ArrowRight');
+  await expect.poll(() => box.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expectNoHorizontalOverflow(page);
+  await table.evaluate(element => { element.style.removeProperty('font-size'); });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(box).not.toHaveAttribute('tabindex', '0');
+});

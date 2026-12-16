@@ -546,6 +546,9 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .table-scroll { overflow-x: auto; }
 .model-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .model-table th, .model-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); }
+@media (max-width: 30rem) {
+  .model-table th, .model-table td { padding-inline: 0.2rem; }
+}
 .model-table tr.is-bad { background: var(--bad-soft); }
 .model-table tr.is-warn { background: var(--warn-soft); }
 .model-table tr.is-ok { background: var(--ok-soft); }

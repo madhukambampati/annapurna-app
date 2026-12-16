@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDraftState } from '../lib/useLessonDraft';
 import { ModelPicture } from './ModelPicture';
 import { RadioGroup, Slider, Toggle } from './controls';
@@ -27,6 +28,33 @@ function restoreInputs(model: PanelModel, raw: unknown): Inputs | undefined {
     inputs[c.id] = v;
   }
   return inputs;
+}
+
+// A wide results table needs a keyboard scroll target, but a table that fits
+// should not add an extra tab stop. Observe both user zoom and changing values.
+function TableViewport({ label, children }: { label: string; children: ReactNode }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box) return;
+    const measure = () => setWide(box.scrollWidth > box.clientWidth);
+    measure();
+    if (typeof ResizeObserver !== 'function') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className="table-scroll" ref={viewport} tabIndex={wide ? 0 : undefined}
+      role={wide ? 'region' : undefined} aria-label={wide ? label : undefined}>
+      {children}
+    </div>
+  );
 }
 
 /** Renders any PanelModel: controls, metrics, optional table, status line and events. */
@@ -98,7 +126,7 @@ export function ModelPanel({ model, text, onInteract, start, checkResult, visual
           ))}
         </dl>
         {o.table && (
-          <div className="table-scroll">
+          <TableViewport label={o.table.headKeys.map(k => text(k)).join(', ')}>
             <table className="model-table" data-testid={`${t}-table`}>
               <thead>
                 <tr>
@@ -117,7 +145,7 @@ export function ModelPanel({ model, text, onInteract, start, checkResult, visual
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableViewport>
         )}
         <p className={`status-line status-line--${o.status}`} role="status" data-testid={`${t}-status`} data-status={o.statusKey}>
           {text(o.statusKey, o.vars)}
