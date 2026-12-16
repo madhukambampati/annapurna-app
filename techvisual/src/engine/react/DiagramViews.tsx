@@ -1,6 +1,7 @@
-import { useState } from 'react';
 import type { DiagramConfig } from '../types';
 import { useI18n } from '../../i18n/useI18n';
+import { DraftGroup } from '../../lib/DraftGroup';
+import { useDraftState } from '../../lib/useLessonDraft';
 import { AnimatedDiagram } from './AnimatedDiagram';
 
 type View = 'beginner' | 'technical';
@@ -20,7 +21,8 @@ export function DiagramViews({
   onFinished?: () => void;
 }) {
   const { t } = useI18n();
-  const [view, setView] = useState<View>(beginner ? 'beginner' : 'technical');
+  const [view, setView] = useDraftState<View>('view', beginner ? 'beginner' : 'technical', raw =>
+    raw === 'technical' || (raw === 'beginner' && beginner) ? raw : undefined);
   const config = view === 'beginner' && beginner ? beginner : technical;
   const intro = config.introKey ? strings[config.introKey] : undefined;
 
@@ -44,7 +46,9 @@ export function DiagramViews({
       )}
       {beginner && <p className="view-note" data-testid="view-note">{t(view === 'beginner' ? 'view.beginnerNote' : 'view.technicalNote')}</p>}
       {intro && <p className="view-intro" data-testid="view-intro">{intro}</p>}
-      <AnimatedDiagram key={view} config={config} strings={strings} title={title} onFinished={onFinished} />
+      <DraftGroup key={view} name={view}>
+        <AnimatedDiagram config={config} strings={strings} title={title} onFinished={onFinished} />
+      </DraftGroup>
     </div>
   );
 }

@@ -4,6 +4,7 @@
  */
 
 export const CAPACITY = 6;
+export const MAX_REMOVED = 128;
 export const MAX_SQ_EVENTS = 8;
 
 export type SqEventType = 'added' | 'removed' | 'empty' | 'full';
@@ -47,8 +48,8 @@ export function removeBoth(s: SqState): SqState {
     ...s,
     stack: s.stack.slice(0, -1),
     queue: s.queue.slice(1),
-    stackOut: [...s.stackOut, fromStack],
-    queueOut: [...s.queueOut, fromQueue],
+    stackOut: [...s.stackOut, fromStack].slice(-MAX_REMOVED),
+    queueOut: [...s.queueOut, fromQueue].slice(-MAX_REMOVED),
     events: log(s, { type: 'removed', fromStack, fromQueue }),
   };
 }

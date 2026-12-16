@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { QUESTIONS, retrieve } from './sim';
@@ -6,8 +6,8 @@ import { QUESTIONS, retrieve } from './sim';
 const MAX_K = 5;
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [qid, setQid] = useState(QUESTIONS[0]!.id);
-  const [k, setK] = useState(3);
+  const [qid, setQid] = useSimState('qid', QUESTIONS[0]!.id, choice(...QUESTIONS.map((q) => q.id)));
+  const [k, setK] = useSimState('k', 3, integer(1, MAX_K));
   const q = QUESTIONS.find((x) => x.id === qid)!;
   const r = retrieve(q, k);
   const retrievedIds = new Set(r.retrieved.map((x) => x.chunk.id));

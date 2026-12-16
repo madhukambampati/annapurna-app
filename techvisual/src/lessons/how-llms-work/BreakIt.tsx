@@ -1,16 +1,27 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, integer, maybe, shape, str, useSimState, where } from '../../lesson-kit/simDraft';
 import { ActionButton, RadioGroup, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  askName, contextView, countTokens, createContextState, FILLERS, sendMessage, setSummarise, setWindow, WINDOWS,
+  askName, contextView, countTokens, createContextState, FILLERS, MAX_CONTEXT_EVENTS, sendMessage, setSummarise, setWindow, WINDOWS,
   type ContextEventType, type ContextState, type WindowSize,
 } from './sim';
 
 const TONES: Record<ContextEventType, Tone> = { sent: 'info', dropped: 'warn', summarised: 'ok', remembered: 'ok', forgot: 'bad', full: 'info' };
 
+const validContext = where(shape<ContextState>({
+  window: choice('small', 'large'), summarise: bool, fillersUsed: integer(0, FILLERS.length), n: count,
+  messages: arrayOf(shape({
+    id: str(8, /^[ua]\d+$/), role: choice('user', 'assistant'), text: str(500),
+  }), 2 + 2 * FILLERS.length, 2),
+  events: arrayOf(shape({
+    n: count, type: choice('sent', 'dropped', 'summarised', 'remembered', 'forgot', 'full'),
+    count: maybe(count), tokens: maybe(count),
+  }), MAX_CONTEXT_EVENTS),
+}), (s) => s.messages.length === 2 + 2 * s.fillersUsed);
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [s, setS] = useState<ContextState>(() => createContextState());
+  const [s, setS] = useSimState<ContextState>('s', () => createContextState(), validContext);
   const v = contextView(s);
   const last = [...s.events].reverse().find((e) => e.type === 'remembered' || e.type === 'forgot');
   const status = !last ? 'ready' : last.type;

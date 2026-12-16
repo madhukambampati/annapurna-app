@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { bool, integer, useSimState } from '../../lesson-kit/simDraft';
 import { Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { costs, winner } from './sim';
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [n, setN] = useState(100);
-  const [tail, setTail] = useState(false);
+  const [n, setN] = useSimState('n', 100, integer(10, 1000, 10));
+  const [tail, setTail] = useSimState('tail', false, bool);
   const rows = costs(n, tail).map((c) => ({ ...c, win: winner(c) }));
   const listWins = rows.filter((r) => r.win === 'list').length;
   const arrayWins = rows.filter((r) => r.win === 'array').length;

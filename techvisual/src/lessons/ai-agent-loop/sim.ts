@@ -96,11 +96,12 @@ export function createAgentState(stepLimit = false, approval = false): AgentStat
   return { stepLimit, approval, weatherDown: false, totalCalls: 0, events: [], n: 0 };
 }
 
+export const MAX_AGENT_EVENTS = 64;
 const push = (s: AgentState, type: AgentEventType, calls?: number): AgentState => ({
   ...s,
   n: s.n + 1,
   totalCalls: s.totalCalls + (calls ?? 0),
-  events: [...s.events, { n: s.n + 1, type, calls }],
+  events: [...s.events, { n: s.n + 1, type, calls }].slice(-MAX_AGENT_EVENTS),
 });
 
 /**

@@ -162,7 +162,8 @@ export function contextView(s: ContextState): ContextView {
   return { visible, dropped, summary, used, limit };
 }
 
-const push = (s: ContextState, e: Omit<ContextEvent, 'n'>): ContextState => ({ ...s, n: s.n + 1, events: [...s.events, { ...e, n: s.n + 1 }] });
+export const MAX_CONTEXT_EVENTS = 64;
+const push = (s: ContextState, e: Omit<ContextEvent, 'n'>): ContextState => ({ ...s, n: s.n + 1, events: [...s.events, { ...e, n: s.n + 1 }].slice(-MAX_CONTEXT_EVENTS) });
 
 export function sendMessage(s: ContextState): ContextState {
   if (s.fillersUsed >= FILLERS.length) return push(s, { type: 'full' });

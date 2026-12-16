@@ -2,6 +2,12 @@
 
 Built from the git history of `techvisual/` (newest first).
 
+## 2026-12-16 — Resume lesson practice
+
+- Home and My Learning can reopen the current workshop step, diagram, practice panel or unfinished lesson quiz. My Learning also lists other recent unfinished drafts.
+- Restored Python editors show the saved code and last visible frame without running it. Diagrams reopen paused. Restarting a lesson draft preserves completed sections and XP.
+- Updated privacy and backup notices. Lesson drafts stay in this browser and are excluded from exports.
+
 ## 2026-12-16 — Optional support
 
 Released [`d55a219`](https://github.com/madhukambampati/annapurna-app/commit/d55a219add480ea376cbbe5c09e46f7b9118720d) on Cloudflare Pages.

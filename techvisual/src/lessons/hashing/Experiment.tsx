@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { buildTable, linearSearchComparisons, MAX_LOAD, NAMES, type HashFn } from './sim';
@@ -8,9 +8,9 @@ const CLUSTERED = 4;
 const fmt = (n: number) => n.toFixed(2);
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [size, setSize] = useState(16);
-  const [count, setCount] = useState(12);
-  const [fn, setFn] = useState<HashFn>('good');
+  const [size, setSize] = useSimState('size', 16, integer(4, 32));
+  const [count, setCount] = useSimState('count', 12, integer(1, NAMES.length));
+  const [fn, setFn] = useSimState<HashFn>('fn', 'good', choice(...FNS));
   const t = buildTable(NAMES.slice(0, count), size, fn);
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);

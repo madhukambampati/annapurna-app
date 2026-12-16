@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useDraftState } from '../../lib/useLessonDraft';
 import { findLesson, lessonPath } from '../../lessons/registry';
 import { ACTIVITIES, CODE_GUIDES } from './activities';
 import { AnswerCheck } from './AnswerCheck';
@@ -13,8 +14,22 @@ import { WorkshopSpeech } from './WorkshopSpeech';
 
 const INITIAL: WorkshopState = { input: 0, position: 0, fault: false, fixed: false };
 
+function indexWithin(value: unknown, limit: number): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= limit ? value : undefined;
+}
+
+function readScene(raw: unknown, activity: Activity): WorkshopState | undefined {
+  if (!raw || typeof raw !== 'object') return;
+  const scene = raw as Partial<WorkshopState>;
+  const input = indexWithin(scene.input, activity.choices.length - 1);
+  const position = indexWithin(scene.position, activity.positions - 1);
+  const { fault, fixed } = scene;
+  if (input === undefined || position === undefined || typeof fault !== 'boolean' || typeof fixed !== 'boolean' || (fixed && fault)) return;
+  return { input, position, fault, fixed };
+}
+
 function TechnologyWorkspace({ activity, stage, onEvidence, onChange }: { activity: Activity; stage: Stage; onEvidence: (event: Evidence) => void; onChange: () => void }) {
-  const [state, setState] = useState(INITIAL);
+  const [state, setState] = useDraftState('scene', INITIAL, raw => readScene(raw, activity));
   const [previousStage, setPreviousStage] = useState(stage);
   if (stage !== previousStage) {
     setPreviousStage(stage);
@@ -82,29 +97,33 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
   const activity = ACTIVITIES[lessonId];
   const code = CODE_GUIDES[lessonId];
   const guide = activity ?? code;
-  const [index, setIndex] = useState(0);
-  const [highest, setHighest] = useState(0);
-  const [verified, setVerified] = useState<ReadonlySet<number>>(new Set());
+  // Stages are earned in order. Revising an earlier answer re-locks every later step.
+  const [verified, setVerified] = useDraftState<number>('verified', 0, raw => indexWithin(raw, STAGES.length));
+  const [highest, setHighest] = useDraftState<number>('highest', 0, raw => indexWithin(raw, Math.min(verified, STAGES.length - 1)));
+  const [index, setIndex] = useDraftState<number>('stage', 0, raw => indexWithin(raw, highest));
+  // An explicit Resume link can arrive before this lazy workshop mounts. Other
+  // deep links (especially #quiz) must keep their own scroll and focus target.
+  const location = useLocation();
+  const [reveal, setReveal] = useState(location.state === 'resume' && location.hash === '#visual-practice');
   const ref = useRef<HTMLHeadingElement>(null);
-  const shouldFocus = useRef(false);
   const stage = STAGES[index]!;
   useEffect(() => {
-    if (shouldFocus.current) ref.current?.focus({ preventScroll: true });
-  }, [index]);
+    if (reveal) ref.current?.focus({ preventScroll: true });
+  }, [index, reveal]);
   if (!guide) return null;
 
   const mark = (event?: Evidence) => {
-    setVerified((old) => new Set(old).add(index));
+    setVerified(count => Math.max(count, index + 1));
     if (event) onProgress(event);
   };
   // Revising a response or input invalidates that attempt, never stored progress.
   const retry = () => {
-    if (!verified.has(index)) return;
-    setVerified(new Set([...verified].filter(i => i < index)));
+    if (verified <= index) return;
+    setVerified(index);
     setHighest(index);
   };
   const go = (to: number) => {
-    shouldFocus.current = true;
+    setReveal(true);
     setHighest((current) => Math.max(current, to));
     setIndex(to);
   };
@@ -120,14 +139,14 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
         <h2 id="workshop-heading">{guide.heading}</h2>
         <p className="small muted">Guided practice · runs in this browser</p>
       </div>
-      <StageStrip reveal={highest > 0} current={index} highest={highest} passed={i => verified.has(i)} go={go} />
+      <StageStrip reveal={reveal} current={index} highest={highest} passed={i => i < verified} go={go} />
       <div className="workshop__instruction">
         <h3 tabIndex={-1} ref={ref}>{stage} <span>· {index + 1} of {STAGES.length}</span></h3>
         {index !== 1 && index !== 7 && <p>{instruction}</p>}
         <WorkshopSpeech caption={index === 0 ? meaning + ' ' + instruction : instruction} />
       </div>
-      {index === 1 && <AnswerCheck question={guide.predict} onSolved={() => mark()} onRetry={retry} />}
-      {index === 7 && <AnswerCheck question={guide.validate} onRetry={retry} onSolved={() => {
+      {index === 1 && <AnswerCheck draftKey="prediction" restoreCorrect={verified > index} question={guide.predict} onSolved={() => mark()} onRetry={retry} />}
+      {index === 7 && <AnswerCheck draftKey="validation" restoreCorrect={verified > index} question={guide.validate} onRetry={retry} onSolved={() => {
         mark();
         progressStore.update(p => passWorkshop(p, lessonId, new Date()));
       }} />}
@@ -138,12 +157,12 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
       <div className="workshop-actions">
         {index > 0 && <button className="btn" type="button" onClick={() => go(index - 1)}>Previous</button>}
         {index < STAGES.length - 1 && (
-          <button className="btn btn--primary" type="button" onClick={() => { if (stage === 'Understand') mark('understand'); go(index + 1); }} disabled={index !== 3 && !verified.has(index)}>
+          <button className="btn btn--primary" type="button" onClick={() => { if (stage === 'Understand') mark('understand'); go(index + 1); }} disabled={index !== 3 && verified <= index}>
             Continue to {STAGES[index + 1]}
           </button>
         )}
-        {index === 7 && verified.has(index) && !progress.careerPath && !progress.studyPath && !progress.studyTopic && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
-        {index === 7 && verified.has(index) && <Link className="btn btn--primary" to="#quiz">Take the lesson quiz</Link>}
+        {index === 7 && verified > index && !progress.careerPath && !progress.studyPath && !progress.studyTopic && lessonId === 'control-flow-functions' && <Link to={lessonPath(findLesson('classes-and-objects')!)}>Keep coding: classes and objects</Link>}
+        {index === 7 && verified > index && <Link className="btn btn--primary" to="#quiz">Take the lesson quiz</Link>}
       </div>
     </section>
   );

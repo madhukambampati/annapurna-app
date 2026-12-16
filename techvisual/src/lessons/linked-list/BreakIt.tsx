@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, nullable, shape, str, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { createList, insertAfter, lostNodes, makeCycle, NEW_VALUE, reachable, traverse, type LinkedList, type Traversal } from './sim';
+import { createList, insertAfter, lostNodes, makeCycle, NEW_VALUE, reachable, traverse } from './sim';
 
 type EventType = 'insertRight' | 'insertWrong' | 'cycle' | 'done' | 'stuck' | 'detected';
 interface LlEvent {
@@ -14,11 +14,21 @@ interface LlEvent {
 const TONES: Record<EventType, Tone> = { insertRight: 'ok', insertWrong: 'bad', cycle: 'warn', done: 'ok', stuck: 'bad', detected: 'ok' };
 const MAX_EVENTS = 6;
 
+const changeType = choice('insertRight', 'insertWrong', 'cycle');
+type Change = 'insertRight' | 'insertWrong' | 'cycle';
+const validEvent = shape<LlEvent>({
+  n: count, type: choice('insertRight', 'insertWrong', 'cycle', 'done', 'stuck', 'detected'),
+  values: str(100), start: count,
+});
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [list, setList] = useState<LinkedList>(() => createList());
-  const [detect, setDetect] = useState(false);
-  const [events, setEvents] = useState<LlEvent[]>([]);
-  const [last, setLast] = useState<Traversal | null>(null);
+  // Only replay the two possible edits. Never follow pointers supplied by storage.
+  const [changes, setChanges] = useSimState<Change[]>('changes', [], arrayOf(changeType, 2));
+  const list = changes.reduce((l, action) => action === 'cycle' ? makeCycle(l) : insertAfter(l, action === 'insertRight'), createList());
+  const [detect, setDetect] = useSimState('detect', false, bool);
+  const [events, setEvents] = useSimState<LlEvent[]>('events', [], arrayOf(validEvent, MAX_EVENTS));
+  const [lastDetect, setLast] = useSimState<boolean | null>('lastDetect', null, nullable(bool));
+  const last = lastDetect === null ? null : traverse(list, lastDetect);
   const { order, cycle } = reachable(list);
   const lost = lostNodes(list);
   const inserted = list.nodes[NEW_VALUE] !== undefined;
@@ -27,8 +37,8 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
 
   const record = (type: EventType, values = '', start = 0) =>
     setEvents((e) => [...e, { n: (e.at(-1)?.n ?? 0) + 1, type, values, start }].slice(-MAX_EVENTS));
-  const change = (next: LinkedList, type: EventType) => {
-    setList(next);
+  const change = (type: Change) => {
+    setChanges((edits) => [...edits, type]);
     setLast(null);
     record(type);
     onInteract();
@@ -38,20 +48,20 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
     <div className="break-it">
       <Toggle label={text('break.detect')} checked={detect} onChange={setDetect} testId="ll-detect" />
       <div className="break-it__buttons code-buttons">
-        <ActionButton tone="danger" label={text('break.insertWrong')} onClick={() => change(insertAfter(list, false), 'insertWrong')} disabled={inserted} testId="ll-insert-wrong" />
-        <ActionButton tone="success" label={text('break.insertRight')} onClick={() => change(insertAfter(list, true), 'insertRight')} disabled={inserted} testId="ll-insert-right" />
-        <ActionButton tone="danger" label={text('break.cycle')} onClick={() => change(makeCycle(list), 'cycle')} disabled={cycle} testId="ll-cycle" />
+        <ActionButton tone="danger" label={text('break.insertWrong')} onClick={() => change('insertWrong')} disabled={inserted} testId="ll-insert-wrong" />
+        <ActionButton tone="success" label={text('break.insertRight')} onClick={() => change('insertRight')} disabled={inserted} testId="ll-insert-right" />
+        <ActionButton tone="danger" label={text('break.cycle')} onClick={() => change('cycle')} disabled={cycle} testId="ll-cycle" />
         <ActionButton
           label={text('break.traverse')}
           onClick={() => {
             const t = traverse(list, detect);
-            setLast(t);
+            setLast(detect);
             record(t.outcome, t.printed.join(' ') + (t.outcome === 'stuck' ? ' …' : ''), t.cycleStart ?? 0);
             onInteract();
           }}
           testId="ll-traverse"
         />
-        <ActionButton label={text('break.reset')} onClick={() => { setList(createList()); setLast(null); }} testId="ll-reset" />
+        <ActionButton label={text('break.reset')} onClick={() => { setChanges([]); setLast(null); setEvents([]); }} testId="ll-reset" />
       </div>
       <h3>{text('break.listHeading')}</h3>
       <ol className="chain" data-testid="ll-chain" data-order={order.join(',')} data-cycle={cycle} aria-label={text('break.listHeading')}>

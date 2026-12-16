@@ -1,9 +1,10 @@
+import { arrayOf, bool, choice, count, integer, maybe, shape, useSimState, where } from '../../lesson-kit/simDraft';
 import { useEffect, useState } from 'react';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  crashServer, createBreakState, FAIL_THRESHOLD, PASS_THRESHOLD, restartServer, setHealthChecks, tick, type BreakEvent,
+  crashServer, createBreakState, FAIL_THRESHOLD, MAX_EVENTS, PASS_THRESHOLD, restartServer, setHealthChecks, tick, type BreakEvent,
 } from './sim';
 
 const SERVER_IDS = ['s1', 's2', 's3'];
@@ -12,15 +13,28 @@ const TONES: Record<BreakEvent['type'], Tone> = {
 };
 const RUN_INTERVAL_MS = 1200;
 
+const traffic = shape({ ok: count, failed: count });
+const validServers = where(shape<ReturnType<typeof createBreakState>>({
+  second: count, healthChecks: bool, rrPointer: integer(0, SERVER_IDS.length - 1), last: traffic, totals: traffic,
+  servers: arrayOf(shape({
+    id: choice(...SERVER_IDS), up: bool, inRotation: bool, failStreak: count, passStreak: count,
+    sent: count, served: count,
+  }), SERVER_IDS.length, SERVER_IDS.length),
+  events: arrayOf(shape({
+    second: count, type: choice('crashed', 'restarted', 'checkFailed', 'checkPassed', 'removed', 'added', 'noServers'),
+    server: maybe(choice(...SERVER_IDS)), count: maybe(count),
+  }), MAX_EVENTS),
+}), (s) => s.servers.every((server, i) => server.id === SERVER_IDS[i]));
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [state, setState] = useState(() => createBreakState(SERVER_IDS));
+  const [state, setState] = useSimState('state', () => createBreakState(SERVER_IDS), validServers);
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => setState(tick), RUN_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [running]);
+  }, [running, setState]);
 
   const name = (id?: string) => (id ? text(`node.${id}`) : '');
   const describe = (e: BreakEvent) =>

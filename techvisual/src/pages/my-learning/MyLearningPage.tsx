@@ -92,7 +92,7 @@ export default function MyLearningPage() {
         </p>
       )}
 
-      <ContinueLearning/>
+      <ContinueLearning showDrafts />
       <div className="dashboard-pair">
         <section className="journey-box">
           <h2>Last seven days</h2>
@@ -235,7 +235,7 @@ function DataControls({ p }: { p: Progress }) {
   return (
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
-      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out preferences and the simulated Git and Terraform workspaces.</p>
+      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson drafts, preferences and the simulated Git and Terraform workspaces. Save a separate copy of any code you want to keep.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
           Export progress
@@ -248,7 +248,7 @@ function DataControls({ p }: { p: Progress }) {
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser and reset the simulated Git and Terraform workspaces?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser, clear lesson drafts and reset the simulated Git and Terraform workspaces?
           </p>
           <button
             type="button"
@@ -260,7 +260,7 @@ function DataControls({ p }: { p: Progress }) {
               if (result === 'failed') {
                 setMessage({ ok: false, text: 'Could not save the backup. Your current progress and Git and Terraform workspaces are unchanged. Check storage permissions or free up space, then try again.' });
               } else if (result === 'cleanupFailed') {
-                setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of the old Git or Terraform workspace or legacy progress. Check site storage permissions before continuing.' });
+                setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of lesson drafts, old workspaces or legacy progress. Check site storage permissions before continuing.' });
               } else {
                 setMessage({ ok: true, text: 'Progress imported.' });
               }
@@ -284,7 +284,7 @@ function DataControls({ p }: { p: Progress }) {
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           <button
             type="button"
             className="btn btn--danger"

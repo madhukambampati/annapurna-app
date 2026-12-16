@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, maybe, nullable, shape, str, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  ask, createRagState, daysFor, LEAVE_QUESTION, reindex, removeFromIndex, setRag, setStrict, updatePolicy,
+  ask, createRagState, daysFor, LEAVE_QUESTION, MAX_RAG_EVENTS, reindex, removeFromIndex, setRag, setStrict, updatePolicy,
   type Outcome, type RagEventType, type RagState,
 } from './sim';
 
 const TONES: Record<RagEventType, Tone> = { correct: 'ok', stale: 'bad', hallucinated: 'bad', refused: 'warn', updated: 'info', reindexed: 'ok', removed: 'warn' };
 const STATUS_TONE: Record<Outcome | 'ready', string> = { ready: 'busy', correct: 'ok', refused: 'busy', stale: 'overloaded', hallucinated: 'overloaded' };
 
+const validRag = shape<RagState>({
+  rag: bool, strict: bool, docVersion: choice(1, 2), indexVersion: nullable(choice(1, 2)), n: count,
+  events: arrayOf(shape({
+    n: count, type: choice('correct', 'stale', 'hallucinated', 'refused', 'updated', 'reindexed', 'removed'),
+    days: maybe(nullable(count)), source: maybe(nullable(str(64))),
+  }), MAX_RAG_EVENTS),
+});
+
 export function BreakIt({ text, onInteract }: PanelProps) {
-  const [s, setS] = useState<RagState>(() => createRagState());
+  const [s, setS] = useSimState<RagState>('s', () => createRagState(), validRag);
   const lastAnswer = s.events.filter((e) => ['correct', 'stale', 'hallucinated', 'refused'].includes(e.type)).at(-1);
   const lastOutcome = lastAnswer?.type as Outcome | undefined;
   const act = (f: (x: RagState) => RagState) => () => {

@@ -53,6 +53,7 @@ export const STORAGE_KEYS = {
   language: 'techvisual.lang',
   /** All learning progress (src/platform/progress/model.ts). */
   progress: 'techvisual.progress.v2',
+  lessonDrafts: 'techvisual.lesson-drafts.v1',
   /** Old format, migrated to v2 on first read and then removed. */
   progressV1: 'techvisual.progress.v1',
   /** Old narration setting; deleted on start-up (src/lib/legacyAudio.ts). */

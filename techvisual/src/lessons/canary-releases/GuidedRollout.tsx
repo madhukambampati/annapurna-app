@@ -1,13 +1,25 @@
+import { arrayOf, choice, nullable, shape, useSimState, where } from '../../lesson-kit/simDraft';
 import { useState } from 'react';
 import { markChecklistItem } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import {
   advanceRollout, canAdvance, CANDIDATE_VERSION, freshObservation, initialRollout, isPromoted, MAX_ERRORS_PERCENT,
-  openWindow, rollbackRollout, STABLE_VERSION, WINDOW_REQUESTS, type Candidate, type RolloutState,
+  observeWindow, openWindow, rollbackRollout, STABLE_VERSION, TRAFFIC_STAGES, WINDOW_REQUESTS, type Candidate, type RolloutState,
 } from './rollout';
 
 export const ROLLOUT_LIST_ID = 'lesson-canary-releases-rollout';
 const pct = (n: number) => n.toFixed(2);
+
+// Accept only observations that this fixed demonstration can produce.
+const windows = (['healthy', 'regressed'] as const).flatMap((c) =>
+  TRAFFIC_STAGES.filter((w) => w > 0).map((w) => JSON.stringify(observeWindow(c, w))));
+const validWindow = (v: unknown): v is ReturnType<typeof observeWindow> => windows.includes(JSON.stringify(v));
+const validRollout = where(shape<RolloutState>({
+  candidate: choice('healthy', 'regressed'), weight: choice(...TRAFFIC_STAGES),
+  observation: nullable(validWindow), history: arrayOf(validWindow, 6),
+}), (s) => (s.candidate === 'healthy' || s.weight <= 5)
+  && (!s.observation || freshObservation(s) !== null)
+  && s.history.every((w) => w.version === CANDIDATE_VERSION[s.candidate]));
 
 /**
  * Guided rollout: shift traffic in stages, collect a fresh version-labelled
@@ -19,7 +31,7 @@ export function GuidedRollout() {
   const progress = useProgress();
   const update = useProgressUpdate();
   const done = progress.checklists[ROLLOUT_LIST_ID] ?? [];
-  const [state, setState] = useState<RolloutState>(() => initialRollout('regressed'));
+  const [state, setState] = useSimState<RolloutState>('state', () => initialRollout('regressed'), validRollout);
   const [notice, setNotice] = useState<string | null>(null);
   const obs = freshObservation(state);
   const version = CANDIDATE_VERSION[state.candidate];

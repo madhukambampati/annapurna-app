@@ -58,8 +58,9 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
       const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
       const terraformCleared = store.remove(STORAGE_KEYS.terraform);
       const gitCleared = store.remove(STORAGE_KEYS.git);
+      const draftsCleared = store.remove(STORAGE_KEYS.lessonDrafts);
       publish({ progress: p, saved: true, recovery: null });
-      return legacyCleared && terraformCleared && gitCleared ? 'restored' : 'cleanupFailed';
+      return legacyCleared && terraformCleared && gitCleared && draftsCleared ? 'restored' : 'cleanupFailed';
     },
     clearAll() {
       const remaining = Object.values(STORAGE_KEYS).filter(key => !store.remove(key));

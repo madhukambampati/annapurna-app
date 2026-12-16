@@ -1,17 +1,26 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, integer, maybe, shape, str, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  breakLoadFactor, chainLengths, createBreakState, hasLostEntry, insertBatch, mutateKey, NAMES, runLookup, setImmutable, setResize,
+  breakLoadFactor, chainLengths, createBreakState, hasLostEntry, insertBatch, MAX_HASH_EVENTS, MUTATED_KEY, mutateKey, NAMES, runLookup, setImmutable, setResize,
   type BreakState, type HashEventType,
 } from './sim';
 
 const TONES: Record<HashEventType, Tone> = { inserted: 'info', resized: 'ok', found: 'ok', lost: 'bad', mutated: 'warn', blocked: 'ok', full: 'info' };
 const SLOW_CHAIN = 4;
 
+const validTable = shape<BreakState>({
+  size: choice(4, 8, 16, 32, 64, 128), resize: bool, immutable: bool,
+  entries: arrayOf(shape({ key: choice(...NAMES, MUTATED_KEY), value: integer(1, NAMES.length), hash: count }), NAMES.length),
+  events: arrayOf(shape({
+    n: count, type: choice('inserted', 'resized', 'found', 'lost', 'mutated', 'blocked', 'full'),
+    count: maybe(count), size: maybe(count), comparisons: maybe(count), key: maybe(str(64)),
+  }), MAX_HASH_EVENTS),
+});
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [s, setS] = useState<BreakState>(() => createBreakState());
+  const [s, setS] = useSimState<BreakState>('s', () => createBreakState(), validTable);
   const lengths = chainLengths(s);
   const longest = Math.max(0, ...lengths);
   const lost = hasLostEntry(s);

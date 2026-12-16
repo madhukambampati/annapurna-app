@@ -34,6 +34,7 @@ choose to share with them, including payments and messages.
 
 | Key | Contents | Written by |
 |---|---|---|
+| `techvisual.lesson-drafts.v1` | up to 24 recent lesson drafts, including workshop steps, predictions, example code and its visible output, simulation settings and sample inputs, diagram position and unsubmitted lesson quiz selections | `src/lib/lessonDrafts.ts` |
 | `techvisual.progress.v2` | lesson sections, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
@@ -70,7 +71,15 @@ rebuilds the candidate with the defensive parser and compares it to the
 original. Invalid activity keys, impossible scores, inconsistent topic
 totals and invalid dates cause rejection before any replacement. This
 checks consistency. A local file cannot certify who earned a valid score.
-A failed restore preserves existing progress and both lab snapshots.
+A failed restore preserves existing progress, lesson drafts and both lab snapshots.
+
+Drafts are restricted to this site and browser profile. Treat a shared profile
+as shared access. Use fictional data only. Start practice over removes one
+lesson draft after confirmation and leaves earned progress in place. The
+backup contains no draft fields. Successful replacement or deletion of
+progress also clears drafts. Recently edited drafts take priority if the
+count or storage budget is reached. Restoring a draft never starts code,
+audio, playback or a quiz submission. Timed assessments remain session-only.
 
 ## Narration
 

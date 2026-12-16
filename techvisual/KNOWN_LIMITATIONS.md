@@ -6,7 +6,7 @@
 - Path completion reflects saved learning activities and self-reported project or workplace checks. The site cannot verify a publication, a job qualification or independent work on another device.
 
 - Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
-- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude preferences, offline downloads, optional AI files and the Git and Terraform simulations.
+- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude lesson drafts, preferences, offline downloads, optional AI files and the Git and Terraform simulations.
 - Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.
 - A solved incident shows its original result and published evidence. Reloading a retry returns to review. Unfinished attempts and private terminal input are not saved for incidents.
 - Import checks published activity keys and attainable score totals. It cannot authenticate the person who earned a result. A future catalogue change may require a migration.
@@ -69,7 +69,7 @@ form. Updated for Round 10.
   compatible local voice.
 - Reading and lab times are estimates. Guided projects use a 90-minute allowance, other untimed activities 30 minutes. They exclude independent portfolio work.
 - A shared badge URL shows public criteria. Each browser calculates its own checklist status.
-- The ticket counter runs a bounded teaching subset of Python. Use Save script to keep edits. In-progress simulation state and workshop screens can reset on reload. Passed checks, quiz results and section credit are retained.
+- The ticket counter runs a bounded teaching subset of Python. Lesson drafts resume on the same site, device and browser profile. Up to 24 recent drafts fit within a 320 Ki-character budget. Save a separate copy of important code. Private mode, clearing site data, replacing progress or exceeding storage limits can lose drafts. A saved step restores its controls, not arbitrary scroll position, timers, separate lab sessions or timed assessments.
 
 ## Content coverage
 - **133 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI

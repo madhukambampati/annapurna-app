@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { choice, integer, shape, str, useSimState, where } from '../../lesson-kit/simDraft';
 import { Link } from 'react-router-dom';
 import type { TextFn } from '../../lesson-kit/text';
 
@@ -38,8 +38,13 @@ function update(p: Proposal, action: Action): Proposal {
   return p;
 }
 
+const validProposal = where(shape<Proposal>({
+  draft: str(24), pushed: str(24), commits: integer(1), stage: choice('open', 'approved', 'merged'),
+}), (p) => p.stage === 'open' || (p.pushed === 'ready' && (p.stage !== 'merged' || p.draft === p.pushed)));
+
 export function SoloPullRequest({ text }: { text: TextFn }) {
-  const [pr, dispatch] = useReducer(update, initial);
+  const [pr, setPr] = useSimState('pr', initial, validProposal);
+  const dispatch = (action: Action) => setPr((previous) => update(previous, action));
   const gate = checks(pr);
   const merged = pr.stage === 'merged';
   const status = merged ? 'merged' : gate.changed ? (gate.canPush ? 'edited' : 'empty')

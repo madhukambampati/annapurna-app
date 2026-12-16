@@ -71,6 +71,8 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       paragraphs: ['TechVisual uses your browser\'s local storage, on your device only, for:'],
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, solved scenarios, checklists and assessment results.',
+        'This browser can keep up to 24 recent lesson drafts, including practice code, simulation inputs, diagram positions and unfinished lesson quiz answers. Use fictional data only. Anyone using the same browser profile can see these drafts. Older drafts may be removed to save space.',
+        'Choose Start practice over in a lesson to clear its draft and keep earned progress. Drafts are excluded from backups and cleared when you replace or delete progress.',
         'The Git lab saves your simulated repository and recent commands and output on this device. Use sample text only. Reset the simulation to clear this history.',
         'The Terraform lab saves its simulated configuration, resources and saved plan. Other terminal histories and rehearsal notes last only for the current session. Progress exports include task credit. Both workspaces are separate and reset on import or deletion.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
@@ -108,7 +110,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
     {
       heading: 'Your control',
       paragraphs: [
-        'My Learning lets you export and restore progress or delete progress, saved preferences and the simulated Git and Terraform workspaces. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
+        'My Learning lets you export and restore progress or delete progress, lesson drafts, saved preferences and the simulated Git and Terraform workspaces. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
         'Deleting progress leaves offline lessons and optional model files in place. Remove these downloads separately or clear this site’s data in your browser to remove all of them. Exported backup files stay wherever you saved them until you delete them yourself.',
       ],
     },

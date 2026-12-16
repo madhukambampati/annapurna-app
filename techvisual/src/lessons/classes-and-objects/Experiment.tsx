@@ -1,16 +1,24 @@
-import { useState } from 'react';
+import { arrayOf, choice, count, integer, nullable, shape, str, useSimState, where } from '../../lesson-kit/simDraft';
 import { ActionButton, RadioGroup } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  canAddVariable, copyObject, copyReference, createObject, deposit, emptyMemory, sharedWith, variablesFor, type Memory,
+  canAddVariable, copyObject, copyReference, createObject, deposit, emptyMemory, sharedWith, variablesFor, VARIABLE_NAMES, type Memory,
 } from './sim';
 
 const start = () => createObject(emptyMemory());
 
+const slot = integer(1, VARIABLE_NAMES.length);
+const validMemory = where(shape<Memory>({
+  objects: arrayOf(shape({ id: slot, balance: count }), VARIABLE_NAMES.length, 1),
+  variables: arrayOf(shape({ name: choice(...VARIABLE_NAMES), ref: slot }), VARIABLE_NAMES.length, 1),
+  nextId: integer(2, VARIABLE_NAMES.length + 1),
+}), (m) => m.nextId === m.objects.length + 1 && m.objects.every((o, i) => o.id === i + 1)
+  && m.variables.every((v, i) => v.ref < m.nextId && v.name === VARIABLE_NAMES[i]));
+
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [m, setM] = useState<Memory>(start);
-  const [selected, setSelected] = useState('a');
-  const [last, setLast] = useState<string | null>(null);
+  const [m, setM] = useSimState<Memory>('m', start, validMemory);
+  const [selected, setSelected] = useSimState<string>('selected', 'a', choice(...VARIABLE_NAMES));
+  const [last, setLast] = useSimState<string | null>('last', null, nullable(str(64)));
   const sel = m.variables.some((v) => v.name === selected) ? selected : (m.variables[0]?.name ?? 'a');
   const full = !canAddVariable(m);
   const next = m.variables.length < 4 ? ['a', 'b', 'c', 'd'][m.variables.length]! : '';

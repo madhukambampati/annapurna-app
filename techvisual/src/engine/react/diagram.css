@@ -139,6 +139,7 @@ figure.animated-diagram {
   .animated-diagram__canvas[data-frozen=true] .diagram :is(.transfer .packet, .transfer .transfer__trail, .node__halo, .node__note) {
     animation-play-state: paused;
   }
+  .animated-diagram__canvas[data-restored=true] .diagram :is(.node__halo, .node__note) { animation: none; }
 }
 @keyframes tv-draw-track { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes tv-activate { from { stroke-width: 1; opacity: .72; } }

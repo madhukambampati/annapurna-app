@@ -134,10 +134,11 @@ export function createRagState(rag = true, strict = false): RagState {
   return { rag, strict, docVersion: 1, indexVersion: 1, events: [], n: 0 };
 }
 
+export const MAX_RAG_EVENTS = 64;
 const push = (s: RagState, type: RagEventType, extra: Partial<RagEvent> = {}): RagState => ({
   ...s,
   n: s.n + 1,
-  events: [...s.events, { ...extra, n: s.n + 1, type }],
+  events: [...s.events, { ...extra, n: s.n + 1, type }].slice(-MAX_RAG_EVENTS),
 });
 
 /** The index the retriever searches: the handbook as it was last indexed. */

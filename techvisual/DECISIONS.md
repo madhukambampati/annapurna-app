@@ -395,3 +395,15 @@ from it. A full path requires both the steps and its published criteria.
 The separate optional study path keeps Continue available without changing
 the learner’s explicit Follow choice. No migration or external service is
 required. Only published rubric point IDs are kept for interview self-review.
+
+## D-037 Resume lesson practice separately from earned progress
+
+A partially completed lesson retained its checklist but lost the active step,
+editor and simulation on browser restart. Keep a bounded set of local
+drafts, validated independently of the progress format. This preserves
+earned credit on restart and avoids exporting source code, sample data or
+unchecked answers. A resume link contains a catalogue URL and a section
+anchor only. Restored diagrams and timers start paused. A learner can
+discard a single draft or clear them all in My Learning. Timed assessments
+keep their original attempt rules. The same browser profile and origin are
+required, and a backup cannot recover a discarded draft.

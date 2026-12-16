@@ -1,8 +1,20 @@
-import { useState } from 'react';
+import { useDraftState } from '../../lib/useLessonDraft';
 import type { Check } from './types';
 
-export function AnswerCheck({ question, onSolved, onRetry, reveal = false }: { question: Check; onSolved?: () => void; onRetry?: () => void; reveal?: boolean }) {
-  const [selected, setSelected] = useState<number>();
+export function AnswerCheck({ question, onSolved, onRetry, reveal = false, draftKey = '', restoreCorrect = true }: {
+  question: Check;
+  onSolved?: () => void;
+  onRetry?: () => void;
+  reveal?: boolean;
+  draftKey?: string;
+  restoreCorrect?: boolean;
+}) {
+  const [selected, setSelected] = useDraftState<number | undefined>(draftKey, undefined, raw => {
+    if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 0 || raw >= question.options.length) return;
+    // Feedback may be restored, but selecting an answer is the only way to earn credit.
+    if (raw === question.correct && !restoreCorrect) return;
+    return raw;
+  });
   const correct = selected === question.correct;
   const showAnswer = selected !== undefined && (reveal || correct);
 

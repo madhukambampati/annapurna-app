@@ -1,10 +1,11 @@
+import { arrayOf, bool, choice, count, integer, maybe, nullable, shape, str, useSimState, where } from '../../lesson-kit/simDraft';
 import { useEffect, useId, useState } from 'react';
 import { ActionButton, RadioGroup } from '../../lesson-kit/controls';
 import { EventLog, Pill, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
   crashContainer, createCluster, DEFAULT_EVICTION_SECONDS, deletePod, failNode, FAST_EVICTION_SECONDS, freeSlots, GRACE_SECONDS,
-  MAX_REPLICAS, MIN_REPLICAS, readyPods, restartNode, setEvictionSeconds, setReplicas, tick, TICK_SECONDS, workingPods, type ClusterEvent,
+  MAX_CLUSTER_EVENTS, MAX_REPLICAS, MIN_REPLICAS, readyPods, restartNode, setEvictionSeconds, setReplicas, tick, TICK_SECONDS, workingPods, type ClusterEvent,
 } from './sim';
 
 const TONES: Record<ClusterEvent['type'], Tone> = {
@@ -13,17 +14,36 @@ const TONES: Record<ClusterEvent['type'], Tone> = {
 };
 const RUN_MS = 500;
 
+const webId = str(16, /^web-[1-9]\d{0,9}$/);
+const nodeId = choice('n1', 'n2', 'n3');
+const validCluster = where(shape<ReturnType<typeof createCluster>>({
+  time: count, evictionSeconds: choice(DEFAULT_EVICTION_SECONDS, FAST_EVICTION_SECONDS),
+  nodes: arrayOf(shape({
+    id: nodeId, up: bool, ready: bool, lastHeartbeat: count, notReadySince: maybe(count),
+  }), 3, 3),
+  pods: arrayOf(shape({
+    id: webId, node: nullable(nodeId), phase: choice('running', 'unknown', 'pending'), restarts: maybe(count),
+  }), MAX_REPLICAS),
+  replicas: integer(MIN_REPLICAS, MAX_REPLICAS), nextPod: integer(1),
+  events: arrayOf(shape({
+    time: count, type: choice('nodeFailed', 'nodeNotReady', 'podsEvicted', 'podPending', 'podCreated', 'podScheduled',
+      'nodeRestarted', 'nodeReady', 'podDeleted', 'containerRestarted', 'scaled'),
+    node: maybe(nodeId), pod: maybe(webId), count: maybe(count),
+  }), MAX_CLUSTER_EVENTS),
+}), (s) => new Set(s.nodes.map((n) => n.id)).size === 3 && new Set(s.pods.map((p) => p.id)).size === s.pods.length
+  && s.pods.every((p) => Number(p.id.slice(4)) < s.nextPod && (p.node === null) === (p.phase === 'pending')));
+
 export function BreakIt({ text, onInteract }: PanelProps) {
-  const [s, setS] = useState(() => createCluster());
+  const [s, setS] = useSimState('s', () => createCluster(), validCluster);
   const [running, setRunning] = useState(false);
-  const [podChoice, setPodChoice] = useState('web-1');
+  const [podChoice, setPodChoice] = useSimState('podChoice', 'web-1', webId);
   const selectId = useId();
 
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => setS(tick), RUN_MS);
     return () => window.clearInterval(id);
-  }, [running]);
+  }, [running, setS]);
 
   const nodeName = (id?: string) => (id ? text(`node.${id}`) : '');
   const working = workingPods(s);
@@ -56,6 +76,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
             onClick={() => {
               setRunning(false);
               setS(createCluster());
+              setPodChoice('web-1');
             }}
             testId="break-reset"
           />

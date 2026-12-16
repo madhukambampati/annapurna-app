@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useDraftState } from '../lib/useLessonDraft';
 import { ModelPicture } from './ModelPicture';
 import { RadioGroup, Slider, Toggle } from './controls';
 import { EventLog } from './EventLog';
@@ -8,14 +8,38 @@ import { sliderValue, type TextFn } from './text';
 
 const cell = (text: TextFn, c: string | number) => (typeof c === 'string' && c.startsWith('@') ? text(c.slice(1)) : String(c));
 
+type Run = { inputs: Inputs; previous?: Inputs };
+
+/** Never pass saved outputs or unchecked control values to a lesson model. */
+function restoreInputs(model: PanelModel, raw: unknown): Inputs | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).length !== model.controls.length) return;
+  const inputs: Inputs = {};
+  for (const c of model.controls) {
+    const v = (raw as Record<string, unknown>)[c.id];
+    if (c.kind === 'slider') {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < c.min || v > c.max) return;
+      const steps = (v - c.min) / (c.step ?? 1);
+      // Decimal increments (e.g. 0.1) can incur floating-point rounding.
+      if (Math.abs(steps - Math.round(steps)) > 1e-8) return;
+    } else if (c.kind === 'choice') {
+      if (typeof v !== 'string' || !c.options.some(option => option.value === v)) return;
+    } else if (typeof v !== 'boolean') return;
+    inputs[c.id] = v;
+  }
+  return inputs;
+}
+
 /** Renders any PanelModel: controls, metrics, optional table, status line and events. */
 export function ModelPanel({ model, text, onInteract, start, checkResult, visualComparison }: PanelProps & { model: PanelModel; start?: Inputs; visualComparison?: boolean; checkResult?: (outcome: Outcome) => React.ReactNode }) {
-  const [inputs, setInputs] = useState<Inputs>(() => start ?? initialInputs(model));
-  const [previous, setPrevious] = useState<Inputs>();
+  const [{ inputs, previous }, setRun] = useDraftState<Run>('modelRun', () => ({ inputs: start ?? initialInputs(model) }), raw => {
+    if (!raw || typeof raw !== 'object' || !('inputs' in raw)) return;
+    const current = restoreInputs(model, raw.inputs);
+    if (!current) return;
+    return { inputs: current, previous: 'previous' in raw ? restoreInputs(model, raw.previous) : undefined };
+  });
   const set = (id: string, v: Inputs[string]) => {
     if (inputs[id] === v) return;
-    setPrevious(inputs);
-    setInputs({ ...inputs, [id]: v });
+    setRun({ previous: inputs, inputs: { ...inputs, [id]: v } });
     onInteract();
   };
   const o = model.evaluate(inputs);

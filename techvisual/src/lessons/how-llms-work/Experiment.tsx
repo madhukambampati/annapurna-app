@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { integer, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { CANDIDATES, MAX_TEMPERATURE, PROMPT, probabilities, sampleReplies, temperatureStatus } from './sim';
@@ -8,8 +8,8 @@ const TONE = { greedy: 'ok', focused: 'ok', creative: 'busy', chaotic: 'overload
 
 export function Experiment({ text, onInteract }: PanelProps) {
   // Slider works in tenths so the range input stays an integer.
-  const [tenths, setTenths] = useState(7);
-  const [seed, setSeed] = useState(1);
+  const [tenths, setTenths] = useSimState('tenths', 7, integer(0, MAX_TEMPERATURE * 10));
+  const [seed, setSeed] = useSimState('seed', 1, integer(1));
   const temperature = tenths / 10;
   const probs = probabilities(temperature);
   const replies = sampleReplies(temperature, seed);

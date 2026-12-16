@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DiagramViews } from '../../engine/react/DiagramViews';
+import { DraftGroup } from '../../lib/DraftGroup';
+import { useDraftState } from '../../lib/useLessonDraft';
 import { ModelPanel } from '../ModelPanel';
 import type { StandardLessonProps } from '../StandardLesson';
 import { makeText, type TextFn } from '../text';
@@ -39,15 +41,23 @@ function TargetRun({ model, text, repair, onPass }: { model: PanelModel; text: T
 }
 
 export default function GuidedLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, models, onProgress, focusOnStart }: StandardLessonProps & { onProgress: (e: Evidence) => void; focusOnStart: boolean }) {
-  const [stage, setStage] = useState(0);
-  const [passed, setPassed] = useState(false);
-  const [seen, setSeen] = useState(false);
-  const [operated, setOperated] = useState(false);
+  const [stage, setStage] = useDraftState<number>('stage', 0, raw =>
+    typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < STAGES.length ? raw : undefined);
+  // A direct link still opens on the introduction, even with a saved stage.
+  const [initialStage] = useState(stage);
+  const reveal = focusOnStart || stage !== initialStage;
+  // A verified Break must never unlock Fix. Only a graded Validate may show completion.
+  const [verifiedStage, setVerifiedStage] = useDraftState<number>('verifiedStage', -1, raw => {
+    if (raw !== stage || (stage === 7 && !progressStore.get().lessons[lessonId]?.workshopPassed)) return;
+    return stage;
+  });
+  const passed = verifiedStage === stage;
+  const verify = useCallback(() => setVerifiedStage(stage), [setVerifiedStage, stage]);
+  const invalidate = () => { if (passed) setVerifiedStage(-1); };
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (stage > 0 || focusOnStart) heading.current?.focus({ preventScroll: true });
-  }, [stage, focusOnStart]);
-  const finishDiagram = useCallback(() => setSeen(true), []);
+    if (reveal) heading.current?.focus({ preventScroll: true });
+  }, [stage, reveal]);
   const text = makeText(content.strings);
   const experiment = models?.experiment;
   const predict = useMemo(() => lessonPrediction(lessonId, content, experiment), [lessonId, content, experiment]);
@@ -71,33 +81,43 @@ export default function GuidedLesson({ lessonId, content, diagram, beginner, Exp
     (review ? 'Remove a piece of test evidence and inspect the release decision.' : custom?.[0]) ?? content.breakIt.intro, custom?.[1] ?? 'Use the same simulation to recover the starting outcome. Compare the measurements before and after your change.',
     validate.question,
   ];
-  const ready = stage === 0 ? seen : stage === 2 ? operated : stage === 3 || passed;
+  const ready = stage === 3 || passed;
   function advance() {
     const evidence = (['see', null, 'interact', 'understand', 'practise', 'break', 'fix', null] as const)[stage];
     if (evidence) onProgress(evidence);
-    setPassed(false);
     setStage(stage + 1);
   }
   return <section className="workshop" id="guided-practice" aria-label="Guided workshop">
     <div className="workshop__intro"><h2>Guided workshop</h2><Link to="#objectives">Return to the full lesson</Link></div>
-    <StageStrip reveal={focusOnStart || stage > 0} current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
+    <StageStrip reveal={reveal} current={stage} highest={stage} passed={i => i < stage || (stage === 7 && passed && i === 7)} />
     <div className="workshop__instruction">
       <h3 ref={heading} tabIndex={-1}>{STAGES[stage]} · {stage + 1} of 8</h3>
       <p>{captions[stage]}</p>
       <WorkshopSpeech caption={stage === 0 ? content.introduction.meaning + ' ' + captions[0] : captions[stage]!} />
     </div>
-    {stage === 0 && <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={finishDiagram} />}
-    <div onChangeCapture={() => setPassed(false)} onClickCapture={e => { if (e.target instanceof Element && e.target.closest('button')) setPassed(false); }}>
-    {(stage === 1 || stage === 7) && <AnswerCheck key={stage} question={stage === 1 ? predict : validate} onSolved={() => {
-      setPassed(true);
-      if (stage === 7) progressStore.update(p => passWorkshop(p, lessonId, new Date()));
-    }} />}
-    {stage === 2 && (models ? <ModelPanel model={models.experiment} text={text} onInteract={() => setOperated(true)} /> : <Experiment text={text} onInteract={() => setOperated(true)} />)}
+    {stage === 0 && <DraftGroup name="diagram">
+      <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={verify} />
+    </DraftGroup>}
+    {(stage === 1 || stage === 7) && <AnswerCheck key={stage} draftKey={stage === 1 ? 'prediction' : 'validation'}
+      question={stage === 1 ? predict : validate} restoreCorrect={passed} onRetry={invalidate} onSolved={() => {
+        if (stage === 7) progressStore.update(p => passWorkshop(p, lessonId, new Date()));
+        verify();
+      }} />}
+    {stage === 2 && <DraftGroup name="experiment">
+      {models ? <ModelPanel model={models.experiment} text={text} onInteract={verify} /> : <Experiment text={text} onInteract={verify} />}
+    </DraftGroup>}
     {stage === 3 && <><p>{content.analogy.paragraphs.at(-1)}</p><p>{content.summary[0]}</p></>}
-    {stage === 4 && (models ? <TargetRun key="practice" model={models.experiment} text={text} repair={false} onPass={() => setPassed(true)} /> : <AnswerCheck question={diagnose} onSolved={() => setPassed(true)} />)}
-    {(stage === 5 || stage === 6) && (models ? <TargetRun key="repair" model={models.breakIt} text={text} repair={stage === 6} onPass={() => setPassed(true)} /> :
-      <BreakIt text={text} onInteract={() => {}} checkpoint={(broken, repaired) =>
-        <button className="btn" type="button" disabled={stage === 5 ? !broken : !repaired} onClick={() => setPassed(true)}>Verify this outcome</button>} />)}
+    <div onChangeCapture={invalidate} onClickCapture={e => { if (e.target instanceof Element && e.target.closest('button')) invalidate(); }}>
+      {stage === 4 && <DraftGroup name="practice">
+        {models ? <TargetRun model={models.experiment} text={text} repair={false} onPass={verify} />
+          : <AnswerCheck draftKey="diagnosis" question={diagnose} restoreCorrect={passed} onSolved={verify} />}
+      </DraftGroup>}
+      {/* Fix must resume the very same run that the learner broke. */}
+      {(stage === 5 || stage === 6) && <DraftGroup name="repair">
+        {models ? <TargetRun model={models.breakIt} text={text} repair={stage === 6} onPass={verify} /> :
+          <BreakIt text={text} onInteract={() => {}} checkpoint={(broken, repaired) =>
+            <button className="btn" type="button" disabled={stage === 5 ? !broken : !repaired} onClick={verify}>Verify this outcome</button>} />}
+      </DraftGroup>}
     </div>
     <div className="workshop-actions">
       {stage < 7 && <button className="btn btn--primary" type="button" disabled={!ready} onClick={advance}>Continue to {STAGES[stage + 1]}</button>}

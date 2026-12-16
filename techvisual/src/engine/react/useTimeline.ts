@@ -25,8 +25,12 @@ export function readingTimeMs(text: string, speed = 1): number {
  * while the optional Read aloud voice is still speaking), a step that is due
  * to advance waits; it advances as soon as the hold is released.
  */
-export function useTimeline(total: number, stepMs = DEFAULT_STEP_MS, hold = false): [TimelineState, (a: TimelineAction) => void] {
-  const [state, dispatch] = useReducer(timelineReducer, total, createTimeline);
+export function useTimeline(
+  total: number, duration: number | ((index: number) => number) = DEFAULT_STEP_MS, hold = false, initialIndex = 0,
+): [TimelineState, (a: TimelineAction) => void] {
+  // Restore the frame, never a running timer or a prior speaking session.
+  const [state, dispatch] = useReducer(timelineReducer, total, n => ({ ...createTimeline(n), index: initialIndex }));
+  const stepMs = typeof duration === 'number' ? duration : duration(state.index);
   const holdRef = useRef(hold);
   const elapsed = useRef({ index: 0, fraction: 0 });
   // The step whose timer ran out while held; it advances when the hold is released.

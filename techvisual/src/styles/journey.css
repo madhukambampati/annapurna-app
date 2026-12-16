@@ -203,3 +203,15 @@ summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
   .lesson .breadcrumbs li:nth-last-child(2)::after { content: none; }
   .lesson .page-header { padding-top: 0; }
 }
+
+.draft-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: .8rem;
+  font-size: .92rem;
+  color: var(--text-muted);
+}
+.draft-tools a { display: inline-flex; align-items: center; min-height: 44px; }
+.draft-tools button { min-height: 44px; }

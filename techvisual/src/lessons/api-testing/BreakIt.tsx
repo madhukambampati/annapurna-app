@@ -1,17 +1,21 @@
-import { useMemo, useState } from 'react';
+import { arrayOf, bool, count, shape, useSimState } from '../../lesson-kit/simDraft';
+import { useMemo } from 'react';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, Pill } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { FAULTS, NO_FAULTS, runSuite, type Fault, type Faults, type SuiteRun } from './sim';
+import { FAULTS, NO_FAULTS, runSuite, type Fault, type Faults } from './sim';
 
 interface Run {
   n: number;
-  run: SuiteRun;
+  faults: Faults;
 }
 
+const validFaults = shape<Faults>({ dbDown: bool, totalBug: bool, slow: bool, tokenExpired: bool });
+
 export function BreakIt({ text, onInteract }: PanelProps) {
-  const [faults, setFaults] = useState<Faults>(NO_FAULTS);
-  const [runs, setRuns] = useState<Run[]>([]);
+  const [faults, setFaults] = useSimState<Faults>('faults', NO_FAULTS, validFaults);
+  const [history, setRuns] = useSimState<Run[]>('history', [], arrayOf(shape<Run>({ n: count, faults: validFaults }), 8));
+  const runs = useMemo(() => history.map(({ n, faults }) => ({ n, run: runSuite(faults) })), [history]);
   const last = runs.at(-1);
   const stale = useMemo(() => last !== undefined && JSON.stringify(runSuite(faults)) !== JSON.stringify(last.run), [faults, last]);
 
@@ -19,7 +23,7 @@ export function BreakIt({ text, onInteract }: PanelProps) {
     setFaults((x) => ({ ...x, [f]: on }));
     if (on) onInteract();
   };
-  const run = () => setRuns((r) => [...r, { n: r.length + 1, run: runSuite(faults) }].slice(-8));
+  const run = () => setRuns((r) => [...r, { n: (r.at(-1)?.n ?? 0) + 1, faults }].slice(-8));
 
   return (
     <div className="break-it">

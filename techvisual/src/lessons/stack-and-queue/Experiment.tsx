@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { arrayOf, choice, count, integer, maybe, shape, useSimState, where } from '../../lesson-kit/simDraft';
 import { ActionButton } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { addBoth, createSq, peekQueue, peekStack, removeBoth, type SqState } from './sim';
+import { addBoth, CAPACITY, createSq, MAX_REMOVED, MAX_SQ_EVENTS, peekQueue, peekStack, removeBoth, type SqState } from './sim';
+
+const validQueue = where(shape<SqState>({
+  stack: arrayOf(count, CAPACITY), queue: arrayOf(count, CAPACITY), next: integer(1),
+  stackOut: arrayOf(count, MAX_REMOVED), queueOut: arrayOf(count, MAX_REMOVED),
+  events: arrayOf(shape({
+    n: count, type: choice('added', 'removed', 'empty', 'full'),
+    value: maybe(count), fromStack: maybe(count), fromQueue: maybe(count),
+  }), MAX_SQ_EVENTS),
+}), (s) => s.stack.length === s.queue.length && s.stackOut.length === s.queueOut.length);
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [s, setS] = useState<SqState>(createSq);
+  const [s, setS] = useSimState<SqState>('s', createSq, validQueue);
   const run = (f: (x: SqState) => SqState) => () => {
     setS(f);
     onInteract();

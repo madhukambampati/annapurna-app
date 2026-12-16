@@ -1,17 +1,24 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, integer, maybe, shape, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Slider, Toggle } from '../../lesson-kit/controls';
 import { EventLog } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { logCall, MAX_N, runFactorial, STACK_LIMIT, type CallEvent } from './sim';
+import { factorialIterative, logCall, MAX_CALL_EVENTS, MAX_N, runFactorial, STACK_LIMIT, type CallEvent } from './sim';
+
+const validCall = shape<CallEvent>({
+  n: count, arg: integer(1, MAX_N), outcome: choice('returned', 'overflow'),
+  frames: arrayOf(integer(-STACK_LIMIT, MAX_N), STACK_LIMIT), depth: integer(1, STACK_LIMIT + 1),
+  result: maybe(integer(1, factorialIterative(MAX_N))),
+});
 
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [n, setN] = useState(5);
-  const [baseCase, setBaseCase] = useState(true);
-  const [iterative, setIterative] = useState(false);
-  const [events, setEvents] = useState<CallEvent[]>([]);
+  const [n, setN] = useSimState('n', 5, integer(1, MAX_N));
+  const [baseCase, setBaseCase] = useSimState('baseCase', true, bool);
+  const [iterative, setIterative] = useSimState('iterative', false, bool);
+  const [events, setEvents] = useSimState<CallEvent[]>('events', [], arrayOf(validCall, MAX_CALL_EVENTS));
   const opts = { n, baseCase, iterative };
-  const [ran, setRan] = useState<ReturnType<typeof runFactorial> | null>(null);
-  const reset = () => setRan(null);
+  const [didRun, setRan] = useSimState('didRun', false, bool);
+  const ran = didRun ? runFactorial(opts) : null;
+  const reset = () => setRan(false);
   const code = iterative ? 'break.code.loop' : baseCase ? 'break.code.recursive' : 'break.code.noBase';
 
   return (
@@ -27,7 +34,7 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
           tone="danger"
           label={text('break.call', { n })}
           onClick={() => {
-            setRan(runFactorial(opts));
+            setRan(true);
             setEvents((e) => logCall(e, opts));
             onInteract();
           }}

@@ -1,3 +1,5 @@
+import { LessonDraftScope } from '../lib/DraftGroup';
+import { PracticeDraft } from './PracticeDraft';
 import { lazy, useState, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
@@ -87,12 +89,17 @@ const TOC = [
  * The fixed lesson structure (see LESSON_SCHEMA.md). A lesson supplies
  * content, a diagram configuration and two panels; everything else is shared.
  */
-export function StandardLesson({ lessonId, content, diagram, beginner, Experiment, BreakIt, practice, models }: StandardLessonProps) {
-  const { hash, key } = useLocation();
+export function StandardLesson(props: StandardLessonProps) {
+  const [generation, restart] = useState(0);
+  return <LessonBody key={props.lessonId + '/' + generation} {...props} onRestart={() => restart(n => n + 1)} />;
+}
+
+function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experiment, BreakIt, practice, models }: StandardLessonProps & { onRestart: () => void }) {
+  const { hash, key, state } = useLocation();
   const [entryKey] = useState(key);
   // A shared workshop link needs the same context as the lesson. In-page
   // navigation from "Start guided workshop" can jump straight to the controls.
-  const directWorkshop = key === entryKey && (hash === '#guided-practice' || hash === '#visual-practice');
+  const directWorkshop = state !== 'resume' && key === entryKey && (hash === '#guided-practice' || hash === '#visual-practice');
   useEffect(() => {
     if (directWorkshop) {
       document.getElementById('lesson-intro')?.scrollIntoView();
@@ -161,20 +168,29 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
         </div>
         {prerequisites.length > 0 && <p className="small">Learn first: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
+        <PracticeDraft lessonId={lessonId} onRestart={onRestart} />
         <LessonChecklist record={record} complete={complete} quizGoal={quizGoal} />
       </PageHeader>
       {complete && alreadyComplete && !guided && hash !== '#quiz' && <Suspense fallback={null}>
         <NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} />
       </Suspense>}
       {guided ? <Suspense fallback={<p role="status">Loading guided practice…</p>}>
-        <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} focusOnStart={!directWorkshop} onProgress={recordWorkshopProgress} />
+        <LessonDraftScope lessonId={lessonId} area="guided-practice">
+          <GuidedLesson key={lessonId} {...{ lessonId, content, diagram, beginner, Experiment, BreakIt, models }} focusOnStart={!directWorkshop} onProgress={recordWorkshopProgress} />
+        </LessonDraftScope>
       </Suspense> : <>
 
       {pilot ? (
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
-          <Workshop lessonId={lessonId} meaning={content.introduction.meaning} onProgress={recordWorkshopProgress} />
+          <LessonDraftScope lessonId={lessonId} area="visual-practice">
+            <Workshop lessonId={lessonId} meaning={content.introduction.meaning} onProgress={recordWorkshopProgress} />
+          </LessonDraftScope>
         </Suspense>
-      ) : <LessonGuide lessonId={lessonId} content={content} experiment={models?.experiment} />}
+      ) : (
+        <LessonDraftScope lessonId={lessonId} area="lesson-prediction">
+          <LessonGuide lessonId={lessonId} content={content} experiment={models?.experiment} />
+        </LessonDraftScope>
+      )}
 
       <div className="lesson-reference">
         <h2>Go deeper at your own pace</h2>
@@ -227,7 +243,9 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       </LessonSection>
 
       <LessonSection id="diagram" heading={t('section.diagram')}>
-        <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
+        <LessonDraftScope lessonId={lessonId} area="diagram">
+          <DiagramViews technical={diagram} beginner={beginner} strings={content.strings} title={content.title} onFinished={onDiagramDone} />
+        </LessonDraftScope>
         <SimulationNote />
       </LessonSection>
 
@@ -250,10 +268,12 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       <LessonSection id="experiment" heading={t('section.experiment')}>
         <p>{content.experiment.intro}</p>
         <div className="panel" data-testid="experiment">
-          <Experiment text={text} onInteract={() => mark('experiment')} />
+          <LessonDraftScope lessonId={lessonId} area="experiment">
+            <Experiment text={text} onInteract={() => mark('experiment')} />
+          </LessonDraftScope>
         </div>
         <SimulationNote />
-        {practice}
+        {practice && <LessonDraftScope lessonId={lessonId} area="practice"><div id="practice">{practice}</div></LessonDraftScope>}
       </LessonSection>
 
       <LessonSection id="config" heading={t('section.config')}>
@@ -284,7 +304,9 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
       <LessonSection id="breakIt" heading={t('section.breakIt')}>
         <p>{content.breakIt.intro}</p>
         <div className="panel" data-testid="break-it">
-          <BreakIt text={text} onInteract={() => mark('breakIt')} />
+          <LessonDraftScope lessonId={lessonId} area="breakIt">
+            <BreakIt text={text} onInteract={() => mark('breakIt')} />
+          </LessonDraftScope>
         </div>
         <SimulationNote />
       </LessonSection>
@@ -332,13 +354,15 @@ export function StandardLesson({ lessonId, content, diagram, beginner, Experimen
           ? 'You finished the workshop. Passing this quiz completes the lesson.'
           : <>The quiz is one part of this lesson. Also finish the guided workshop or the other {SECTION_IDS.length - 1} parts on the <Link to="#lesson-checklist">full lesson checklist</Link>.</>}</p>}
         {quizScore && <p className="small" data-testid="lesson-quiz-history">Best score {quizScore.best} out of {quizScore.total} · {quizScore.attempts} {quizScore.attempts === 1 ? 'attempt' : 'attempts'}</p>}
-        <Quiz
-          questions={content.quiz}
-          onGraded={(r) => {
-            progressStore.update((p) => recordScore(p, `lesson-${lessonId}`, r.score, r.total, new Date()));
-            if (r.score >= required) mark('quiz');
-          }}
-        />
+        <LessonDraftScope lessonId={lessonId} area="quiz">
+          <Quiz
+            questions={content.quiz}
+            onGraded={(r) => {
+              progressStore.update((p) => recordScore(p, `lesson-${lessonId}`, r.score, r.total, new Date()));
+              if (r.score >= required) mark('quiz');
+            }}
+          />
+        </LessonDraftScope>
         {complete && (!alreadyComplete || hash === '#quiz') && <Suspense fallback={null}><NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} /></Suspense>}
         {!complete && record?.sections.includes('quiz') && (
           <p className="notice" data-testid="lesson-quiz-next">

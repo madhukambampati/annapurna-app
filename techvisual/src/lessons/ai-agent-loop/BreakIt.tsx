@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, maybe, shape, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  createAgentState, OUTCOMES, readInjectedPage, RUNAWAY_CAP, runReminder, setApproval, setStepLimit, setWeatherDown, STEP_LIMIT,
+  createAgentState, MAX_AGENT_EVENTS, OUTCOMES, readInjectedPage, RUNAWAY_CAP, runReminder, setApproval, setStepLimit, setWeatherDown, STEP_LIMIT,
   type AgentEventType, type AgentState,
 } from './sim';
 
@@ -12,8 +12,15 @@ const STATUS_TONE: Record<AgentEventType | 'ready', string> = {
   ready: 'busy', done: 'ok', stopped: 'busy', blocked: 'ok', runaway: 'overloaded', injected: 'overloaded', down: 'busy', up: 'busy',
 };
 
+const validAgent = shape<AgentState>({
+  stepLimit: bool, approval: bool, weatherDown: bool, totalCalls: count, n: count,
+  events: arrayOf(shape({
+    n: count, type: choice('done', 'stopped', 'runaway', 'injected', 'blocked', 'down', 'up'), calls: maybe(count),
+  }), MAX_AGENT_EVENTS),
+});
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [s, setS] = useState<AgentState>(() => createAgentState());
+  const [s, setS] = useSimState<AgentState>('s', () => createAgentState(), validAgent);
   const last = s.events.filter((e) => OUTCOMES.includes(e.type)).at(-1);
   const status = last?.type ?? 'ready';
   const act = (f: (x: AgentState) => AgentState) => () => {

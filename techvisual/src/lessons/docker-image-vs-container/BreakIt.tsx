@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, integer, maybe, shape, str, useSimState, where } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, Pill, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import {
-  crash, createLifecycle, MAX_CONTAINERS, remove, run, setMountVolume, setRestartPolicy, start, tick, writeFile,
+  crash, createLifecycle, MAX_CONTAINERS, MAX_LIFECYCLE_EVENTS, remove, run, setMountVolume, setRestartPolicy, start, tick, writeFile,
   type LifecycleEvent, type LifecycleState,
 } from './sim';
 
@@ -11,8 +11,21 @@ const TONES: Record<LifecycleEvent['type'], Tone> = {
   created: 'info', wroteLayer: 'info', wroteVolume: 'info', crashed: 'bad', started: 'ok', autoRestarted: 'ok', removed: 'warn',
 };
 
+const webId = str(16, /^web-[1-9]\d{0,9}$/);
+const validLifecycle = where(shape<LifecycleState>({
+  containers: arrayOf(shape({
+    id: webId, status: choice('running', 'exited'), files: count, usesVolume: bool, restarts: count,
+  }), MAX_CONTAINERS),
+  volumeFiles: count, mountVolume: bool, restartPolicy: bool, nextNumber: integer(1),
+  events: arrayOf(shape({
+    type: choice('created', 'wroteLayer', 'wroteVolume', 'crashed', 'started', 'autoRestarted', 'removed'),
+    container: webId, count: maybe(count),
+  }), MAX_LIFECYCLE_EVENTS),
+}), (s) => new Set(s.containers.map((c) => c.id)).size === s.containers.length
+  && s.containers.every((c) => Number(c.id.slice(4)) < s.nextNumber));
+
 export function BreakIt({ text, onInteract }: PanelProps) {
-  const [s, setS] = useState(createLifecycle);
+  const [s, setS] = useSimState('s', createLifecycle, validLifecycle);
   const act = (fn: (x: LifecycleState) => LifecycleState) => {
     setS(fn);
     onInteract();

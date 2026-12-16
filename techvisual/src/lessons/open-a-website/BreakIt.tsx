@@ -1,24 +1,30 @@
-import { useState } from 'react';
+import { arrayOf, bool, count, shape, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, Pill, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { loadPage, NO_FAULTS, type Faults, type LoadResult, type StageStatus } from './sim';
+import { loadPage, NO_FAULTS, type Faults, type StageStatus } from './sim';
 
 const FAULT_KEYS: (keyof Faults)[] = ['primaryResolverDown', 'backupResolver', 'dnsRecordMissing', 'cachedAddress', 'serverDown', 'certificateExpired'];
 const STATUS_TONE: Record<StageStatus, Tone | 'muted'> = { ok: 'ok', recovered: 'warn', failed: 'bad', skipped: 'muted' };
 
 interface Attempt {
   n: number;
-  result: LoadResult;
+  faults: Faults;
 }
 
+const validFaults = shape<Faults>({
+  primaryResolverDown: bool, backupResolver: bool, dnsRecordMissing: bool,
+  cachedAddress: bool, serverDown: bool, certificateExpired: bool,
+});
+
 export function BreakIt({ text, onInteract }: PanelProps) {
-  const [faults, setFaults] = useState<Faults>(NO_FAULTS);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [faults, setFaults] = useSimState<Faults>('faults', NO_FAULTS, validFaults);
+  const [history, setAttempts] = useSimState<Attempt[]>('history', [], arrayOf(shape<Attempt>({ n: count, faults: validFaults }), 6));
+  const attempts = history.map(({ n, faults }) => ({ n, result: loadPage(faults) }));
   const latest = attempts.at(-1)?.result;
 
   const load = () => {
-    setAttempts((a) => [...a, { n: (a.at(-1)?.n ?? 0) + 1, result: loadPage(faults) }].slice(-6));
+    setAttempts((a) => [...a, { n: (a.at(-1)?.n ?? 0) + 1, faults }].slice(-6));
     onInteract();
   };
 

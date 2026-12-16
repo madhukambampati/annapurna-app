@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { arrayOf, choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { runAgent, TASKS, TOOLS, type ToolId } from './sim';
@@ -7,9 +7,10 @@ const MAX_STEPS = 6;
 const TONE = { done: 'ok', missingTool: 'busy', stepLimit: 'overloaded' } as const;
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [taskId, setTaskId] = useState('reminder');
-  const [tools, setTools] = useState<ReadonlySet<ToolId>>(() => new Set(TOOLS));
-  const [maxSteps, setMaxSteps] = useState(MAX_STEPS);
+  const [taskId, setTaskId] = useSimState('taskId', 'reminder', choice(...TASKS.map((t) => t.id)));
+  const [enabled, setTools] = useSimState<ToolId[]>('enabled', [...TOOLS], arrayOf(choice(...TOOLS), TOOLS.length));
+  const tools = new Set(enabled);
+  const [maxSteps, setMaxSteps] = useSimState('maxSteps', MAX_STEPS, integer(1, MAX_STEPS));
   const task = TASKS.find((t) => t.id === taskId)!;
   const run = runAgent(task, tools, maxSteps);
   const toggleTool = (tool: ToolId, on: boolean) => {
@@ -17,7 +18,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
       const next = new Set(prev);
       if (on) next.add(tool);
       else next.delete(tool);
-      return next;
+      return [...next];
     });
     onInteract();
   };

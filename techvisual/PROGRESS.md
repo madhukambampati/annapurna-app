@@ -6,6 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Resume lesson practice · 2026-12-16
+
+- Addressed the restart gap in both workshop formats across the 133-lesson catalogue. Home and My Learning show the saved section or workshop step. Other recent unfinished lessons remain accessible from My Learning.
+- Drafts include Python source and visible trace, predictions, diagram frame and speed, model controls, 27 custom practice panels, and unfinished lesson quiz choices. Playback resumes paused and opening a draft cannot execute code or submit answers. Restarting one draft preserves XP and checklist credit.
+- Storage is local to this site and browser profile. Private drafts are bounded, excluded from exports and cleared on confirmed replacement or deletion. Timed assessments and standalone lab sessions retain their existing rules. Previous versions did not save these drafts, so old partial records cannot reconstruct lost inputs.
+- The preview build generated 376 pages and 372 sitemap entries. A two-process Chromium restart restored Variables at Practise (step 5), the exact unrun code, four completed steps and 40 XP. Desktop and 360px Chromium resume checks passed (9 passed, one mobile file-download case covered on desktop). A separate offline test cached 426 files and verified resume, progress reset and restore, Git state and cache removal with no external requests or cookies.
+- Next check the complete regression suite and the Cloudflare preview. Production remains at `d55a219` until a separate release.
+
 ## Voluntary support and sponsor contact on `d55a219`
 
 - Cloudflare Pages confirmed [production](https://techvisual.pages.dev/sponsors) at 06:36 UTC on 2026-12-16. [Deployment 91cc566f](https://91cc566f.techvisual.pages.dev/) serves commit `d55a219add480ea376cbbe5c09e46f7b9118720d` from `techvisual/fresher-roadmaps`. The entry file is `index-ChPWWYxZ.js`. No hosting settings, analytics or production branch changes.

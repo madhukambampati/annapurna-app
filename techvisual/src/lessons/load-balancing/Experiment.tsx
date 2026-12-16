@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { bool, choice, range, useSimState } from '../../lesson-kit/simDraft';
+import { useMemo } from 'react';
 import { RadioGroup, Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { LIMITS, runExperiment, statusFor, type Algorithm } from './sim';
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [servers, setServers] = useState(3);
-  const [rps, setRps] = useState(100);
-  const [algorithm, setAlgorithm] = useState<Algorithm>('round-robin');
-  const [slow, setSlow] = useState(false);
+  const [servers, setServers] = useSimState('servers', 3, range(LIMITS.servers));
+  const [rps, setRps] = useSimState('rps', 100, range(LIMITS.requestsPerSecond));
+  const [algorithm, setAlgorithm] = useSimState<Algorithm>('algorithm', 'round-robin', choice('round-robin', 'least-connections'));
+  const [slow, setSlow] = useSimState('slow', false, bool);
 
   const result = useMemo(
     () => runExperiment({ servers, requestsPerSecond: rps, algorithm, slowRequests: slow }),

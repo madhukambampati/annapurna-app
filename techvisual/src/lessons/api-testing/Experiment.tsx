@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { arrayOf, choice, range, useSimState, where } from "../../lesson-kit/simDraft";
+import { useMemo } from "react";
 import { Pill } from "../../lesson-kit/EventLog";
 import { Slider, Toggle } from "../../lesson-kit/controls";
 import type { PanelProps } from "../../lesson-kit/StandardLesson";
@@ -12,8 +13,11 @@ import {
 } from "./sim";
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [selected, setSelected] = useState<AssertionId[]>(["status"]);
-  const [limit, setLimit] = useState(TIME_LIMITS.initial);
+  const [selected, setSelected] = useSimState<AssertionId[]>(
+    "selected", ["status"],
+    where(arrayOf(choice(...ASSERTIONS), ASSERTIONS.length), (xs) => new Set(xs).size === xs.length),
+  );
+  const [limit, setLimit] = useSimState("limit", TIME_LIMITS.initial, range(TIME_LIMITS));
   const m = useMemo(() => assertionMatrix(selected, limit), [selected, limit]);
   const toggle = (a: AssertionId) => (on: boolean) => {
     setSelected((s) =>

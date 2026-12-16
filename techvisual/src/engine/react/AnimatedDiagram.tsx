@@ -3,6 +3,7 @@ import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
 import { useI18n } from '../../i18n/useI18n';
+import { useDraftState } from '../../lib/useLessonDraft';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { DiagramCanvas } from './DiagramCanvas';
@@ -12,7 +13,7 @@ import { readingTimeMs, useTimeline } from './useTimeline';
 import { ReadAloudToggle } from './ReadAloud';
 import { useSpeakStep, useStepReadAloud } from './useReadAloud';
 import { ViewControls } from './ViewControls';
-import { ZOOM_LEVELS } from './viewZoom';
+import { SPEEDS, ZOOM_LEVELS } from './viewZoom';
 import type { TimelineAction } from '../timeline';
 import './diagram.css';
 
@@ -40,8 +41,19 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const illustration = useMemo(() => !!config.scene.tallNodes &&
     config.scene.nodes.every(n => n.quiet && !n.noteKey && (!n.state || n.state === 'healthy')) &&
     config.steps.every(s => !s.nodeNotes && !s.nodeStates), [config]);
-  const [speed, setSpeed] = useState(1);
-  const [frozen, setFrozen] = useState(false);
+  const [speed, setSpeed] = useDraftState<number>('speed', 1, raw => SPEEDS.find(value => value === raw));
+  const total = config.steps.length;
+  const isIndex = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < total;
+  const [savedIndex, saveIndex] = useDraftState<number>('frame', 0, raw => isIndex(raw) ? raw : undefined);
+  // Keep partial visits across sessions. Earned completion lives in progress,
+  // and a complete visit list must not prevent replay if that record is missing.
+  const [visited, setVisited] = useDraftState<number[]>('visited', [0], raw =>
+    Array.isArray(raw) && raw.length < total && raw.every(isIndex) &&
+    raw.includes(0) && raw.includes(savedIndex) && new Set(raw).size === raw.length ? raw : undefined);
+  // On a return visit show a still packet and readable node notes until the
+  // learner presses a timeline control. No playback or speech is resumed.
+  const [frozen, setFrozen] = useState<false | 'paused' | 'restored'>(savedIndex ? 'restored' : false);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
   const [dragging, setDragging] = useState(false);
   const figureRef = useRef<HTMLElement>(null);
@@ -49,12 +61,9 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const drag = useRef<{ pointerId: number; x: number; y: number; left: number; top: number } | null>(null);
   const text = (key: string) => strings[key] ?? key;
   // Reading time comes from the step's own caption so Play never moves on before it can be read.
-  const [index, setIndexForTiming] = useState(0);
-  const timingFrame = useMemo(() => resolveFrame(config, index), [config, index]);
-  const captionFor = (f: typeof timingFrame) => text(f.step.descriptionKey);
   const readAloud = useStepReadAloud();
-  const [state, dispatch] = useTimeline(config.steps.length, readingTimeMs(captionFor(timingFrame), speed), readAloud.holding);
-  if (index !== state.index) setIndexForTiming(state.index);
+  const [state, dispatch] = useTimeline(total,
+    i => readingTimeMs(text(config.steps[i]!.descriptionKey), speed), readAloud.holding, savedIndex);
   const frame = useMemo(() => resolveFrame(config, state.index), [config, state.index]);
   const descriptionId = useId();
   const panHintId = useId();
@@ -68,16 +77,18 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
     removed: t('step.removed'),
   });
 
-  const caption = captionFor(frame);
+  const caption = text(frame.step.descriptionKey);
   useSpeakStep(readAloud, state.index, facts.why ? `${caption} ${facts.why}` : caption);
 
-  // A seek to the last frame alone must not award a diagram completion.
-  const visited = useRef(new Set<number>());
+  // Save only a real frame change. Neither restoring nor jumping to the end
+  // supplies credit for frames that the learner has not seen.
   useEffect(() => {
-    if (visited.current.has(state.index)) return;
-    visited.current.add(state.index);
-    if (visited.current.size === state.total) onFinished?.();
-  }, [state.index, state.total, onFinished]);
+    if (state.index === savedIndex) return;
+    saveIndex(state.index);
+    if (visited.includes(state.index)) return;
+    setVisited([...visited, state.index]);
+    if (visited.length + 1 === total) onFinished?.();
+  }, [state.index, savedIndex, saveIndex, visited, setVisited, total, onFinished]);
 
   // Pointer events can arrive before React commits a new button label.
   // Keep the latest intent synchronously. Pause always wins immediately,
@@ -100,11 +111,11 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
     }
     intent.playing = action.type === 'play';
     const pause = action.type === 'pause';
-    setFrozen(pause);
+    setFrozen(pause ? 'paused' : false);
     if (pause) readAloud.pause();
     else {
       readAloud.start();
-      if (frozen) readAloud.resume();
+      if (frozen === 'paused') readAloud.resume();
     }
     dispatch(action);
   };
@@ -146,7 +157,8 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}${dragging ? ' animated-diagram__canvas--dragging' : ''}`}
         data-testid="diagram-viewport"
         data-zoom={zoom}
-        data-frozen={frozen}
+        data-frozen={!!frozen}
+        data-restored={frozen === 'restored'}
         style={{ '--d-flight': `${1400/speed}ms` } as CSSProperties}
         role={zoom > 1 ? 'region' : undefined}
         aria-label={zoom > 1 ? t('diagram.label', { title }) : undefined}
@@ -163,7 +175,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           text={text}
           stateLabel={(s) => t(`nodeState.${s}`)}
           title={t('diagram.label', { title })}
-          reducedMotion={reducedMotion}
+          reducedMotion={reducedMotion || frozen === 'restored'}
           illustration={illustration}
         />
         </div>

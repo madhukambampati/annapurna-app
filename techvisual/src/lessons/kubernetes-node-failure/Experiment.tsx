@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { bool, range, useSimState } from '../../lesson-kit/simDraft';
+import { useMemo } from 'react';
 import { Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { PLACEMENT_LIMITS, placePods } from './sim';
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [nodes, setNodes] = useState(3);
-  const [replicas, setReplicas] = useState(6);
-  const [podsPerNode, setCapacity] = useState(4);
-  const [spread, setSpread] = useState(false);
+  const [nodes, setNodes] = useSimState('nodes', 3, range(PLACEMENT_LIMITS.nodes));
+  const [replicas, setReplicas] = useSimState('replicas', 6, range(PLACEMENT_LIMITS.replicas));
+  const [podsPerNode, setCapacity] = useSimState('podsPerNode', 4, range(PLACEMENT_LIMITS.podsPerNode));
+  const [spread, setSpread] = useSimState('spread', false, bool);
   const r = useMemo(() => placePods({ nodes, replicas, podsPerNode, spread }), [nodes, replicas, podsPerNode, spread]);
   const on = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);

@@ -1,15 +1,24 @@
-import { useState } from 'react';
+import { arrayOf, bool, choice, count, integer, maybe, shape, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Toggle } from '../../lesson-kit/controls';
 import { EventLog, type Tone } from '../../lesson-kit/EventLog';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
-import { act, ACTION_AMOUNTS, createAccount, invariantHolds, setEncapsulated, type AccountAction, type Outcome } from './sim';
+import { act, ACTION_AMOUNTS, createAccount, invariantHolds, MAX_ACCOUNT_EVENTS, setEncapsulated, type AccountAction, type Outcome } from './sim';
 
 const ACTIONS = Object.keys(ACTION_AMOUNTS) as AccountAction[];
 const invalidAmount = (action: AccountAction) => action !== 'setDirectly' && ACTION_AMOUNTS[action] <= 0;
 const TONES: Record<Outcome, Tone> = { applied: 'info', rejected: 'ok', compileError: 'ok' };
 
+const balance = integer(-2_000_000_000);
+const validAccount = shape<ReturnType<typeof createAccount>>({
+  encapsulated: bool, balance,
+  events: arrayOf(shape({
+    n: count, action: choice(...ACTIONS), outcome: choice('applied', 'rejected', 'compileError'),
+    reason: maybe(choice('notPositive', 'insufficientFunds', 'privateField')), balance,
+  }), MAX_ACCOUNT_EVENTS),
+});
+
 export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
-  const [s, setS] = useState(() => createAccount(false));
+  const [s, setS] = useSimState('s', () => createAccount(false), validAccount);
   const last = s.events.at(-1);
   const acceptedInvalid = last?.outcome === 'applied' && invalidAmount(last.action);
   const valid = invariantHolds(s) && !acceptedInvalid;

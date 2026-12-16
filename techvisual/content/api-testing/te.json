@@ -117,7 +117,7 @@
     "break.event.blocked": "Run {n}: {total} లో {passed} pass. Deploy ఆపబడింది.",
     "exp.part2": "Which bugs do your assertions catch?",
     "exp.rb.heading": "Send real requests",
-    "exp.rb.synthetic": "This mock users API runs inside your browser. Nothing is sent over the internet and the data resets when you leave the page.",
+    "exp.rb.synthetic": "కల్పిత వివరాలనే వాడండి. ఈ సిమ్యులేషన్ మీ బ్రౌజర్‌లో నడుస్తుంది. మీరు ప్రాక్టీస్ చేసిన రిక్వెస్ట్‌లు, నమూనా యూజర్ల వివరాలు ఈ పరికరంలో సేవ్ కావచ్చు. సర్వర్‌కు ఏమీ పంపదు. ప్రతి ఈమెయిల్ చిరునామా వేరుగా ఉండాలి. పెద్ద, చిన్న అక్షరాల తేడాను, చిరునామాకు ముందు, వెనుక ఉన్న ఖాళీలను ఇది పట్టించుకోదు.",
     "exp.rb.method": "Method",
     "exp.rb.path": "Path",
     "exp.rb.send": "Send",

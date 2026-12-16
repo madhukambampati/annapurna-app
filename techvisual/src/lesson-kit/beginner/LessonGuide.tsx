@@ -34,7 +34,7 @@ export function LessonGuide({ lessonId, content, experiment }: { lessonId: strin
       <details id="lesson-prediction" className="lesson-deep-dive">
         <summary>Make a prediction before the experiment</summary>
         <p className="small muted">Pick an option to think this through. The practice prompt is separate from your quiz score.</p>
-        <AnswerCheck key={lessonId} question={question} reveal />
+        <AnswerCheck draftKey="prediction" key={lessonId} question={question} reveal />
       </details>
     </section>
   );

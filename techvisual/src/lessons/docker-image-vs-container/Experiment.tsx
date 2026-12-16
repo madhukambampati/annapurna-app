@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react';
+import { choice, range, useSimState } from '../../lesson-kit/simDraft';
+import { useMemo } from 'react';
 import { Pill } from '../../lesson-kit/EventLog';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { DISK_LIMITS, diskUsage, rebuild, type Change } from './sim';
 
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [containers, setContainers] = useState(3);
-  const [imageMb, setImageMb] = useState(300);
-  const [writeMb, setWriteMb] = useState(20);
-  const [change, setChange] = useState<Change>('code');
+  const [containers, setContainers] = useSimState('containers', 3, range(DISK_LIMITS.containers));
+  const [imageMb, setImageMb] = useSimState('imageMb', 300, range(DISK_LIMITS.imageMb));
+  const [writeMb, setWriteMb] = useSimState('writeMb', 20, range(DISK_LIMITS.writeMb));
+  const [change, setChange] = useSimState<Change>('change', 'code', choice('none', 'code', 'deps', 'base'));
   const disk = useMemo(() => diskUsage({ containers, imageMb, writeMb }), [containers, imageMb, writeMb]);
   const layers = useMemo(() => rebuild(change), [change]);
   const on = <T,>(set: (v: T) => void) => (v: T) => {

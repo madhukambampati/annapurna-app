@@ -233,9 +233,26 @@ canary lesson adds a guided rollout through the optional `practice` slot of
 ## Storage & privacy
 
 All browser storage goes through `SafeStorage` (`src/lib/storage.ts`), which
-never throws. Keys are listed in `STORAGE_KEYS` and in PRIVACY.md:
-`techvisual.progress.v2` (all progress; v1 is migrated and removed),
-`techvisual.theme`, `techvisual.narration` and `techvisual.lang`. No cookies.
+never throws. Keys are listed in `STORAGE_KEYS` and in PRIVACY.md. No cookies.
+
+Earned progress (`techvisual.progress.v2`) and local practice drafts
+(`techvisual.lesson-drafts.v1`) have different lifetimes. `LessonDraftScope`
+and `DraftGroup` separate each lesson, section and nested panel. On mount,
+`useDraftState` validates the stored field using that control's decoder. It
+saves subsequent edits synchronously after React commits the change, so
+closing a tab needs no unload handler. A quiz checks the question set and
+option order before restoring choices. Submission clears the choices.
+A stored Python frame is a display snapshot. Code only runs on learner action.
+
+The last edited section maps to a trusted hash in `draftPosition`. Home
+and My Learning resolve the public lesson URL from the catalogue. The
+resume action uses route state to target the saved stage. Ordinary shared
+workshop links retain the introduction. Opening a draft never awards XP.
+Drafts are limited to 24 lessons, 320 Ki characters overall, 96 Ki per
+lesson, and 24 Ki per field (64 Ki for an editor). The least recently
+edited lessons expire first. An unsaved change raises a local warning.
+Backups omit drafts. Confirmed replacement, deletion or a per-lesson
+restart clears the corresponding drafts.
 
 ## Testing
 

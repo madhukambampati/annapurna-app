@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { choice, range, useSimState } from '../../lesson-kit/simDraft';
+import { useMemo } from 'react';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
 import { pageTiming, TIMING_LIMITS, type DnsCache, type TlsVersion } from './sim';
@@ -7,10 +8,10 @@ import { pageTiming, TIMING_LIMITS, type DnsCache, type TlsVersion } from './sim
 /** "1 round trip", "3 round trips" (QA TV-017). */
 const roundTrips = (n: number) => `${n} round trip${n === 1 ? '' : 's'}`;
 export function Experiment({ text, onInteract }: PanelProps) {
-  const [rttMs, setRtt] = useState(50);
-  const [serverMs, setServer] = useState(100);
-  const [dns, setDns] = useState<DnsCache>('none');
-  const [tls, setTls] = useState<TlsVersion>('tls13');
+  const [rttMs, setRtt] = useSimState('rttMs', 50, range(TIMING_LIMITS.rttMs));
+  const [serverMs, setServer] = useSimState('serverMs', 100, range(TIMING_LIMITS.serverMs));
+  const [dns, setDns] = useSimState<DnsCache>('dns', 'none', choice('browser', 'resolver', 'none'));
+  const [tls, setTls] = useSimState<TlsVersion>('tls', 'tls13', choice('none', 'tls12', 'tls13'));
   const result = useMemo(() => pageTiming({ rttMs, serverMs, dns, tls }), [rttMs, serverMs, dns, tls]);
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
