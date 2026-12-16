@@ -262,6 +262,7 @@
     "exp.strategy.rebuild": "Rebuild from source for each environment",
     "exp.strategy.promote": "Build once, promote the same artifact",
     "exp.releases": "Releases per year",
+    "exp.releases.unit": "releases per year",
     "exp.status.identical": "Identical: production runs exactly the bytes that passed testing.",
     "exp.status.occasional": "Occasionally production runs something slightly different from what was tested.",
     "exp.status.untested": "Untested releases: several production builds differed from the tested ones.",

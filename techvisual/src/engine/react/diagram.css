@@ -154,10 +154,10 @@ figure.animated-diagram {
   position: relative;
   flex: 1 1 7rem;
   margin-inline: .55rem;
-  height: 44px;
+  min-width: 4rem;
 }
 .timeline-seek__ticks {
-  position: absolute; inset: 0 9px;
+  position: absolute; inset: 0 9px auto; height: 44px;
   display: flex; align-items: center; justify-content: space-between;
   background: linear-gradient(var(--border),var(--border)) center / 100% 3px no-repeat;
 }

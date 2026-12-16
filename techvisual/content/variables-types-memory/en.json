@@ -320,6 +320,7 @@
     "exp.type.int32": "32-bit int (Java int)",
     "exp.type.python": "Python int",
     "exp.add": "Add to 100",
+    "exp.add.unit": "Increment {value}",
     "exp.m.exact": "Exact result",
     "exp.m.stored": "Value stored",
     "exp.m.range": "Range of the type",

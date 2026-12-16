@@ -67,12 +67,12 @@ test('header and catalogue searches have distinct landmark names and accessible 
   await page.goto('/search');
   const site = page.getByRole('search', { name: 'Site search' });
   const catalogue = page.getByRole('search', { name: 'Catalogue search and filters' });
-  await expect(site.getByRole('button', { name: 'Search' })).toBeVisible();
+  await expect(site.getByRole('button', { name: 'Search TechVisual', exact: true })).toBeVisible();
   await expect(catalogue.getByRole('searchbox')).toHaveAccessibleName('Search lessons, labs and career paths');
   if (await page.getByTestId('header-search').isVisible()) {
     await page.keyboard.press('Control+k');
     await expect(site.getByRole('searchbox')).toBeFocused();
-    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Site search');
+    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Search lessons and resources across TechVisual');
   }
   await expectNoA11yViolations(page);
 });

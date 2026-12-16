@@ -3,7 +3,7 @@ import { useDraftState } from '../lib/useLessonDraft';
 import { ModelPicture } from './ModelPicture';
 import { RadioGroup, Slider, Toggle } from './controls';
 import { EventLog } from './EventLog';
-import { initialInputs, type Inputs, type Outcome, type PanelModel } from './model';
+import { initialInputs, sliderUnitKey, type Inputs, type Outcome, type PanelModel } from './model';
 import type { PanelProps } from './StandardLesson';
 import { sliderValue, type TextFn } from './text';
 
@@ -94,7 +94,7 @@ export function ModelPanel({ model, text, onInteract, start, checkResult, visual
                 min={c.min}
                 max={c.max}
                 step={c.step ?? 1}
-                valueText={sliderValue(text, inputs[c.id] as number, c.unitKey)}
+                valueText={sliderValue(text, inputs[c.id] as number, sliderUnitKey(c))}
                 onChange={(v) => set(c.id, v)}
                 testId={`${t}-${c.id}`}
               />

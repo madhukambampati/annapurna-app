@@ -1,3 +1,4 @@
+import { count } from './input';
 import type { Exercise, LanguageCourse, TraceFrame } from './types';
 
 // Small, complete Main.java files. These traces describe just the displayed
@@ -26,7 +27,7 @@ const tickets = exercise({
   concept: 'A variable gives a value a name. In Java, int tells the computer to expect a whole number. The = sign assigns a value to the variable. Start inside main and watch how the number changes. System.out.println shows the result.',
   syntaxHelp: 'A class groups code under a name, here Main. A method is a named set of instructions. Java starts this example in the main method. The word public allows access, static means Java can call main without making an object first, and void means it sends no value back. String[] args holds any text supplied when starting the program. Braces group the instructions.',
   analogy: 'A support ticket is a request for help. When another arrives, read the current count on the team board, add one and write back the result.',
-  input: { label: 'Open tickets before one more arrives', min: 0, max: 9, initial: 2 },
+  input: { label: 'Open tickets before one more arrives', valueText: count('open ticket'), min: 0, max: 9, initial: 2 },
   prediction: {
     question: 'Two tickets are open. One more arrives. What will the program print?',
     choices: ['1', '2', '3'],
@@ -73,7 +74,7 @@ const review = exercise({
   title: 'Decide when a build is ready for review',
   concept: 'A condition is a question with a true or false answer. Java runs the instructions inside the if braces when the answer is true and the else braces when it is false. The comparison >= means greater than or equal to.',
   analogy: 'A build is a version of an application prepared for testing. Your team requires at least four passing checks before someone reviews this build. A review is a separate decision from releasing it.',
-  input: { label: 'Checks passed out of five', min: 0, max: 5, initial: 4 },
+  input: { label: 'Checks passed out of five', valueText: count('passing check'), min: 0, max: 5, initial: 4 },
   prediction: {
     question: 'Exactly four checks pass. Which message appears?',
     choices: ['Review', 'Hold', 'Both messages'],
@@ -127,7 +128,7 @@ const cases = exercise({
   title: 'Print a line for every test case',
   concept: 'A loop repeats a group of instructions. A while loop checks its condition before each turn. The symbol <= means less than or equal to. When the condition becomes false, the loop stops. Adding a number to text with + joins them into one message.',
   analogy: 'A test case is one behaviour to check. Imagine calling out the numbers on a checklist, starting at 1 and moving to the next number until you pass the end.',
-  input: { label: 'Test cases in the checklist', min: 1, max: 5, initial: 3 },
+  input: { label: 'Test cases in the checklist', valueText: count('test case'), min: 1, max: 5, initial: 3 },
   prediction: {
     question: 'With three cases, which numbers appear in the printed lines?',
     choices: ['Case 0\nCase 1\nCase 2', 'Case 1\nCase 2\nCase 3', 'Case 1\nCase 2'],
@@ -199,7 +200,7 @@ const batches = exercise({
   title: 'Calculate test batches with a method',
   concept: 'A method groups instructions under a name so you can reuse them. A parameter is a local name for an input. The return instruction sends a result back to the caller. Here int before batchesFor means the result is a whole number. Math.ceilDiv divides and rounds up, so a partly filled group counts.',
   analogy: 'A test machine can check three cases at a time. Each group is a batch. Seven cases need two full batches and a third for the remaining case.',
-  input: { label: 'Test cases to schedule', min: 1, max: 12, initial: 7 },
+  input: { label: 'Test cases to schedule', valueText: count('test case'), min: 1, max: 12, initial: 7 },
   prediction: {
     question: 'How many batches will batchesFor return for seven cases?',
     choices: ['2', '1', '3'],
@@ -252,7 +253,7 @@ const runs = exercise({
   title: 'Keep two test runs separate',
   concept: 'A class describes the information and actions an object can have. Each use of new TestRun() creates a separate object. A field is a variable on the object. Here each failed field starts at zero. A dot lets you read a field or call a method on a particular object.',
   analogy: 'The checkout and search teams each have their own test report. Both reports have a box for failures. A new search failure belongs in the search report.',
-  input: { label: 'Checkout failures already recorded', min: 0, max: 5, initial: 3 },
+  input: { label: 'Checkout failures already recorded', valueText: count('checkout failure'), min: 0, max: 5, initial: 3 },
   prediction: {
     question: 'Checkout starts with three failures and search starts with zero. One search check fails. What will the two reports show?',
     choices: ['Checkout 3\nSearch 1', 'Checkout 4\nSearch 0', 'Checkout 4\nSearch 4'],

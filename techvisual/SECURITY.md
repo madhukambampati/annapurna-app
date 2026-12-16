@@ -7,7 +7,7 @@ removes most attack surface. The remaining risks are in the browser.
 
 - **Content-Security-Policy** (generated into `dist/_headers` by
   `scripts/prerender.mjs` from `contentSecurityPolicy` in `src/seo/pages.ts`):
-  `default-src 'self'`; scripts only from self and Cloudflare Web Analytics;
+  `default-src 'self'`, scripts and connections restricted to this origin while analytics is off,
   styles only from self, with no inline stylesheet,
   `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`,
   `frame-ancestors 'none'`. An e2e suite (`e2e/security-headers.spec.ts`)

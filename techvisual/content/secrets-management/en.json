@@ -272,6 +272,7 @@
     "break.cred.oidc": "Workload identity via OIDC (1 h token)",
     "break.rotate": "Rotation period for static keys",
     "break.rotate.unit": "days",
+    "break.rotate.unit.one": "day",
     "break.status.longLived": "Long-lived: a stolen key works for months.",
     "break.status.rotated": "Rotated: the window is limited, but still days or weeks.",
     "break.status.shortLived": "Short-lived: a stolen credential expires within hours, and there is no key to store.",

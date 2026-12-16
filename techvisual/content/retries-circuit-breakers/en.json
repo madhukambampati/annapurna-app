@@ -311,6 +311,8 @@
     "exp.failure.lostResponse": "10% are charged, but the response is lost",
     "exp.failure.outage": "Full outage: every call fails",
     "exp.retries": "Retries per checkout",
+    "exp.retries.unit": "retries",
+    "exp.retries.unit.one": "retry",
     "exp.backoff": "Exponential backoff with jitter",
     "exp.idempotencyKey": "Send an idempotency key",
     "exp.m.succeeded": "Checkouts the shop sees succeed",

@@ -105,6 +105,8 @@
     "step.fresh": "A new container from the image starts clean, without the file. Data that must survive belongs in a volume or an external service.",
     "exp.diskHeading": "Disk space: shared image layers",
     "exp.containers": "Containers from this image",
+    "exp.containers.unit": "containers",
+    "exp.containers.unit.one": "container",
     "exp.imageSize": "Image size",
     "exp.writeSize": "Data each container writes",
     "exp.mb": "{mb} MB",

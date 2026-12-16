@@ -261,6 +261,8 @@
   ],
   "strings": {
     "exp.zones": "Availability zones running the service",
+    "exp.zones.unit": "zones",
+    "exp.zones.unit.one": "zone",
     "exp.status.meetsSlo": "Meets a 99.99% target: a zone can fail and users barely notice.",
     "exp.status.close": "Close, but short of 99.99%.",
     "exp.status.missesSlo": "Misses the target: one zone outage takes the whole service down.",

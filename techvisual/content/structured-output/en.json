@@ -309,6 +309,7 @@
     "exp.output.jsonPrompt": "Ask for JSON in the prompt",
     "exp.output.schema": "Enforce a JSON schema",
     "exp.temperature": "Temperature",
+    "exp.temperature.unit": "Temperature {value}",
     "exp.m.parse": "Responses code can parse",
     "exp.m.correct": "Fields in the right format",
     "exp.m.repeat": "Same answer on a repeat run",

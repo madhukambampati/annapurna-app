@@ -262,6 +262,8 @@
     "exp.style.copy": "Copy the folder per environment",
     "exp.style.module": "One module, a .tfvars file per environment",
     "exp.envs": "Environments",
+    "exp.envs.unit": "environments",
+    "exp.envs.unit.one": "environment",
     "exp.status.reusable": "Reusable: one definition, small per-environment inputs.",
     "exp.status.manageable": "Manageable for now, but each fix is made more than once.",
     "exp.status.duplicated": "Duplicated: every fix must be copied, and environments drift apart.",

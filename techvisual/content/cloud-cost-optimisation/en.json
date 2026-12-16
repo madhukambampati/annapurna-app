@@ -272,6 +272,7 @@
     "exp.m.cost": "Monthly compute cost (USD)",
     "break.months": "Time since the test project ended",
     "break.months.unit": "months",
+    "break.months.unit.one": "month",
     "break.cleanup": "Tagged resources with an owner and an automated clean-up job",
     "break.status.clean": "Clean: unowned and expired resources are found and removed.",
     "break.status.leaking": "Leaking: forgotten resources are adding up quietly.",

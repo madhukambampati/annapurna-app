@@ -25,7 +25,8 @@ import { LessonSection } from './LessonSection';
 import { SimulationNote } from './SimulationNote';
 import { makeText, type TextFn } from './text';
 import { useLessonProgress, useSeenOnce } from './useLessonProgress';
-import { hasWorkshop } from './beginner/pilots';
+import { PILOT_LESSONS } from './beginner/pilots';
+import type { Activity, CodeGuide } from './beginner/types';
 import { LessonGuide } from './beginner/LessonGuide';
 import { SetupPanel } from '../components/SetupPanel';
 import { LessonTerms } from './beginner/LessonStart';
@@ -34,11 +35,28 @@ import type { PanelModel } from './model';
 import type { Evidence } from './beginner/CodeWorkspace';
 
 const NextStudy = lazy(() => import('../components/StudyFlow').then(module => ({ default: module.NextStudy })));
-const Workshop = lazy(() => import('./beginner/Workshop').then((module) => ({ default: module.Workshop })));
+// Resolve the workshop and its own simulation together. A Python lesson
+// should never have to fetch the database, network or cluster simulators.
+const guides = import.meta.glob<{ default: Activity | CodeGuide }>('./beginner/guides/*.ts');
+const workshops = Object.fromEntries(PILOT_LESSONS.map(id => [id, lazy(async () => {
+  const [{ Workshop }, { default: guide }] = await Promise.all([
+    import('./beginner/Workshop'), guides[`./beginner/guides/${id}.ts`]!(),
+  ]);
+  return { default: (props: Omit<Parameters<typeof Workshop>[0], 'guide'>) => <Workshop {...props} guide={guide} /> };
+})] as const));
 
 const GuidedLesson = lazy(() => import('./beginner/GuidedLesson'));
 
 const AssignmentBench = lazy(() => import('./AssignmentBench').then(m => ({ default: m.AssignmentBench })));
+
+function AssignmentPractice(props: Omit<React.ComponentProps<typeof AssignmentBench>, 'open'>) {
+  // Undefined until first use. Keep the scratch note when closing the panel.
+  const [open, setOpen] = useState<boolean>();
+  return <details className="lesson-deep-dive" onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary>Try a browser rehearsal first</summary>
+    {open !== undefined && <Suspense fallback={<p role="status">Loading rehearsal…</p>}><AssignmentBench {...props} open={open} /></Suspense>}
+  </details>;
+}
 
 function DeepDive({ children, label }: { children: ReactNode; label: string }) {
   return <details className="lesson-deep-dive"><summary>{label}</summary>{children}</details>;
@@ -125,7 +143,8 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
   const analogyRef = useSeenOnce(useCallback(() => mark('analogy'), [mark]));
   const explanationRef = useSeenOnce<HTMLDivElement>(useCallback(() => mark('explanation'), [mark]));
   const onDiagramDone = useCallback(() => mark('diagram'), [mark]);
-  const pilot = hasWorkshop(lessonId);
+  const Workshop = workshops[lessonId];
+  const pilot = !!Workshop;
   const recordWorkshopProgress = (event: Evidence) => {
     if (event === 'see') mark('analogy');
     if (event === 'understand') mark('explanation');
@@ -180,7 +199,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         </LessonDraftScope>
       </Suspense> : <>
 
-      {pilot ? (
+      {Workshop ? (
         <Suspense fallback={<p role="status">Loading guided practice…</p>}>
           <LessonDraftScope lessonId={lessonId} area="visual-practice">
             <Workshop lessonId={lessonId} meaning={content.introduction.meaning} onProgress={recordWorkshopProgress} />
@@ -377,7 +396,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
           <p key={lab.id}>Guided practice · <Link to={lab.url}>{lab.title}</Link></p>)}
         <p>{content.assignment.task}</p>
         {lessonId === 'git-pull-requests' && <p><Link to="#solo-pull-request">{text('solo.title')}</Link></p>}
-        <Suspense fallback={null}><AssignmentBench Experiment={Experiment} text={text} intro={content.experiment.intro} /></Suspense>
+        <AssignmentPractice Experiment={Experiment} text={text} intro={content.experiment.intro} />
         <ol>
           {content.assignment.steps.map((s, i) => <li key={i}>{s}</li>)}
         </ol>

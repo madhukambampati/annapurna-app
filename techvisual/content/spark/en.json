@@ -244,6 +244,8 @@
     "tech.step2": "A shuffle routes partial sums for the same shop to the same output partition for final aggregation.",
     "tech.why2": "Without combining contributions from different partitions, a shop can be undercounted.",
     "exp.first": "Concurrent task slots",
+    "exp.first.unit": "task slots",
+    "exp.first.unit.one": "task slot",
     "exp.second": "Double each partition",
     "exp.value": "Scan time (ms)",
     "exp.secondValue": "Task waves",

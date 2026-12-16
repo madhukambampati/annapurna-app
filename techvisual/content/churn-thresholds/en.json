@@ -216,7 +216,10 @@
   ],
   "strings": {
     "exp.cutoff": "Flag scores at or above",
+    "exp.cutoff.unit": "score points",
     "exp.penalty": "Points per missed cancellation",
+    "exp.penalty.unit": "points per miss",
+    "exp.penalty.unit.one": "point per miss",
     "break.leak": "Use future cancellations to assign today’s scores",
     "chart.valid": "Share flagged, precision and recall on eight accounts",
     "chart.leaked": "Invalid comparison using future information",

@@ -1,3 +1,4 @@
+import { count } from './input';
 import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
 
 // The examples accept whole numbers from their own controls. Keep the trace
@@ -17,7 +18,7 @@ const stock = example({
   title: 'Update stock with a variable',
   concept: 'Python is a language for giving a computer instructions. A variable is a name for a value. Each value has a type, such as a whole number or text. Python works out the right side of = first, then makes the name on the left refer to that result. The minus sign subtracts. Use print to show the result as output on screen.',
   analogy: 'A warehouse clerk keeps one figure labelled “in stock”. When three units leave, the clerk updates that figure and sends the new count to the sales team.',
-  input: { label: 'Units in stock before pickup', min: 3, max: 12, initial: 8 },
+  input: { label: 'Units in stock before pickup', valueText: count('unit'), min: 3, max: 12, initial: 8 },
   prediction: {
     question: 'A courier takes 3 units from a stock of 8. What number will Python print?',
     choices: ['8', '5', '11'], correct: 1,
@@ -64,7 +65,7 @@ const delivery = example({
   title: 'Choose a delivery fee with if and else',
   concept: 'A condition is a question with a yes or no answer. Python uses if to ask it. A yes runs the lines under if. A no runs the lines under else. Spaces at the start of each line show which group it belongs to. This spacing is called indentation. The sign >= means “greater than or equal to”.',
   analogy: 'A shop offers free delivery from ₹500 upwards. The cashier checks the order amount and chooses one of two fees.',
-  input: { label: 'Order amount in rupees', min: 495, max: 505, initial: 500 },
+  input: { label: 'Order amount in rupees', valueText: count('rupee'), min: 495, max: 505, initial: 500 },
   prediction: {
     question: 'Delivery costs ₹40 below ₹500. At exactly ₹500, which number does print show for the fee?',
     choices: ['0', '40', '500'], correct: 0,
@@ -113,7 +114,7 @@ const packing = example({
   title: 'Repeat a packing task with a loop',
   concept: 'A loop repeats a group of instructions. In a for loop, one name refers to each item in turn. range(start, stop) supplies whole numbers beginning at start and ending just before stop. The indented lines run once per number.',
   analogy: 'A packer puts two labels on every parcel. After each parcel the packer records the running total of labels used.',
-  input: { label: 'Parcels to pack', min: 2, max: 6, initial: 3 },
+  input: { label: 'Parcels to pack', valueText: count('parcel'), min: 2, max: 6, initial: 3 },
   prediction: {
     question: 'For 3 parcels, what numbers appear in order if the packer starts at zero and prints the total after each pair of labels?',
     choices: ['2\n2\n2', '2\n4', '2\n4\n6'], correct: 2,
@@ -169,7 +170,7 @@ const rental = example({
   title: 'Return a price from a function',
   concept: 'A function is a reusable set of instructions. Use def to define it. Calling the function runs it. A parameter is a local name for an input, available inside the function. Use return to hand a result back to the line that called it.',
   analogy: 'A meeting room costs ₹400 per hour. A booking clerk gives the number of hours to a colleague, who calculates the charge and sends it back for the invoice.',
-  input: { label: 'Hours booked', min: 1, max: 8, initial: 3 },
+  input: { label: 'Hours booked', valueText: count('hour'), min: 1, max: 8, initial: 3 },
   prediction: {
     question: 'A room costs ₹400 per hour. For a 3-hour booking, what number will the invoice print?',
     choices: ['400', '1200', '3'], correct: 1,
@@ -222,7 +223,7 @@ const analysis = example({
   title: 'Group support time with a list and a dictionary',
   concept: 'A list keeps items in order and allows repeats. A dictionary pairs each unique label, called a key, with a value. Square brackets after the dictionary name look up a key. Updating that entry lets you keep a separate total for each team.',
   analogy: 'Three calls go to Web, Ops and Web again. Picture a call log alongside a timesheet with one total per team. Read each call in order and add its minutes to the right team.',
-  input: { label: 'Minutes per call', min: 1, max: 15, initial: 5 },
+  input: { label: 'Minutes per call', valueText: count('minute per call', 'minutes per call'), min: 1, max: 15, initial: 5 },
   prediction: {
     question: 'Each call lasts 5 minutes. Web takes the first and third calls, and Ops takes the second. How many minutes will the report print for Web?',
     choices: ['10', '15', '5'], correct: 0,

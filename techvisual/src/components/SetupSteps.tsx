@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CodeBlock } from './CodeBlock';
 import { ExternalLink } from './ui';
 import type { SetupTarget } from './SetupPanel';
+import { ciSteps } from '../data/setup/ci';
 import { lessonGuide } from '../data/setup/lessons';
 import { chooseSystem, containerIntro, containerSystems, desktopTerms, installationSteps } from '../data/setup/containerInstall';
 import { projectGuides } from '../data/setup/projects';
@@ -14,6 +15,7 @@ export default function SetupSteps(target: SetupTarget) {
   const [windows, setWindows] = useState(false);
   const [system, setSystem] = useState<typeof containerSystems[number]>();
   const guide = target.kind === 'lesson' ? lessonGuide(target.id, target.content) : projectGuides[target.id]!;
+  const ci = ciSteps[target.id];
   const Heading = target.kind === 'project' ? 'h2' : 'h3';
   const Section = target.kind === 'project' ? 'h3' : 'h4';
   return (
@@ -83,6 +85,19 @@ export default function SetupSteps(target: SetupTarget) {
       <p>{guide.expected}</p>
       <Section>{t('setup.recovery')}</Section>
       <p>{guide.recovery}</p>
+      {ci && (
+        <details>
+          <summary>{t('setup.ci')}</summary>
+          <p>{t('setup.ciPractice')} <Link to="/labs/jenkins">{t('setup.ciLab')}</Link></p>
+          <p>{t('setup.ciHosted')}</p>
+          <ol>
+            {ci.map(step => (
+              <li key={step}><label><input type="checkbox" /><span>{step}</span></label></li>
+            ))}
+          </ol>
+          <ExternalLink href="https://docs.github.com/en/actions/get-started/quickstart">{t('setup.ciSource')}</ExternalLink>
+        </details>
+      )}
       {target.kind === 'project' ? <Link to="#steps-heading">{t('setup.projectNext')}</Link> : <Link to="#config">{t('setup.next')}</Link>}
     </>
   );

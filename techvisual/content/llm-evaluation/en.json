@@ -298,6 +298,7 @@
     "step.aggregate": "Scores are combined per case and per category and compared with version 1 on the same cases, with a margin of error.",
     "step.gate": "Version 2 is 6 points worse, more than the margin. The CI gate blocks the release, and the failing cases go to the team for review.",
     "exp.cases": "Eval cases",
+    "exp.cases.unit": "cases",
     "exp.change": "How good version 2 really is",
     "exp.change.better": "Six points better",
     "exp.change.same": "Exactly the same",

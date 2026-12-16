@@ -4,6 +4,7 @@ import { optionOrder, questionProblems, type QuizQuestion } from '../platform/qu
 import { ASSESSMENTS } from './assessments';
 import { CAREER_PATHS } from './careers';
 import { assessmentPool, drawQuestions, QUESTION_BANK, shuffleOptions } from './assessmentBank';
+import { assessmentSpec } from '../platform/progress/catalogue';
 import { TOPICS } from './topics';
 
 const lessons = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
@@ -44,7 +45,11 @@ describe('assessment question bank', () => {
     }
   });
   it.each(ASSESSMENTS.map((a) => [a.id, a] as const))('%s has enough questions for an attempt', (_id, a) => {
-    expect(assessmentPool(a).length).toBeGreaterThanOrEqual(a.count);
+    const pool = assessmentPool(a);
+    expect(pool.length).toBeGreaterThanOrEqual(a.count);
+    const topics: Record<string, number> = {};
+    for (const q of pool) topics[q.topic] = (topics[q.topic] ?? 0) + 1;
+    expect(assessmentSpec(a.id)).toEqual({ total: a.count, topics });
   });
   it('lesson display order and wording avoid a strong position or length cue', () => {
     const questions = Object.values(lessons).flatMap((lesson) => lesson.quiz ?? []);

@@ -3,6 +3,7 @@ import type { LessonContent } from '../../content/schema';
 import { LESSONS, lessonPath } from '../../lessons/registry';
 import { LAB_INDEX } from '../labIndex';
 import { PROJECTS } from '../projects';
+import { ciSteps } from './ci';
 import { browserProjects } from './browserProjects';
 import { lessonGuide } from './lessons';
 import { projectGuides } from './projects';
@@ -38,6 +39,15 @@ describe('optional local walkthroughs', () => {
       else expect(destinations.has(practice.url), project.id).toBe(true);
       checkGuide(projectGuides[project.id]!);
     }
+  });
+
+  it('pairs project CI tasks with setup and verification instructions and a working simulation link', () => {
+    for (const project of PROJECTS.filter(p => p.steps.some(step => step.id === 'ci'))) {
+      expect(ciSteps[project.id], project.id).toHaveLength(2);
+    }
+    const targets = [...LESSONS, ...PROJECTS].map(target => target.id);
+    for (const id of Object.keys(ciSteps)) expect(targets).toContain(id);
+    expect(LAB_INDEX.map(l => l.url)).toContain('/labs/jenkins');
   });
 
   it('keeps PRs local and targets the isolated practice cluster for every kubectl action', () => {

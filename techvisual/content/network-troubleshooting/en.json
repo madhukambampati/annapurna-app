@@ -299,6 +299,7 @@
     "break.ttl.3600": "1 hour",
     "break.ttl.86400": "1 day",
     "break.minutes": "Minutes since the change",
+    "break.minutes.unit": "minutes",
     "break.status.done": "Every cached answer has expired: all clients use the new server.",
     "break.status.mostly": "Most clients have switched; some still use the old server.",
     "break.status.mostlyOld": "Most clients still reach the old server from their cache.",

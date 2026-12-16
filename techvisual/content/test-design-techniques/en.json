@@ -295,6 +295,7 @@
     "exp.technique.boundaries": "Boundary values only",
     "exp.technique.both": "Partitions and boundaries",
     "exp.randomCount": "Random values to try",
+    "exp.randomCount.unit": "values",
     "exp.m.tests": "Test cases",
     "exp.m.failures": "Failing cases",
     "exp.col.age": "Age",

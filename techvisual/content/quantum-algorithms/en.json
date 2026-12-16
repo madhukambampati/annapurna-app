@@ -261,7 +261,10 @@
   ],
   "strings": {
     "exp.bits": "Qubits (2, 3, 4 or 5 give 4, 8, 16 or 32 choices)",
+    "exp.bits.unit": "qubits",
     "exp.rounds": "Grover rounds",
+    "exp.rounds.unit": "rounds",
+    "exp.rounds.unit.one": "round",
     "chance": "Find the target (%)",
     "calls": "Oracle calls",
     "guess": "One random guess (%)",

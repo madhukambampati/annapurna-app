@@ -254,6 +254,7 @@
   "strings": {
     "exp.months": "Time since the model was deployed",
     "exp.months.unit": "months since deployment",
+    "exp.months.unit.one": "month since deployment",
     "exp.monitor": "What happens after deployment",
     "exp.monitor.none": "No production monitoring",
     "exp.monitor.alert": "Drift and accuracy alerts",

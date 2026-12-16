@@ -53,7 +53,9 @@
 .coding-choices, .coding-controls, .coding-input > div { display: flex; align-items: stretch; gap: .65rem; flex-wrap: wrap; margin: 1rem 0; }
 .coding-choices button { flex: 1 1 10rem; white-space: pre-line; }
 .coding-choices button code { white-space: pre-wrap; color: inherit; background: transparent; }
-.coding-input input { accent-color: var(--accent); flex: 1; min-width: 4rem; }
+.coding-input > div { align-items: flex-start; }
+.coding-range { flex: 1; min-width: 4rem; }
+.coding-input input { display: block; margin: 0; width: 100%; min-height: 44px; accent-color: var(--accent); }
 .coding-input strong { margin-left: .5rem; color: var(--accent); }
 .coding-feedback { padding: .85rem; background: var(--ok-soft); color: var(--ok-strong); border-radius: .65rem; }
 .coding-feedback.try-again { background: var(--warn-soft); color: var(--warn-strong); }

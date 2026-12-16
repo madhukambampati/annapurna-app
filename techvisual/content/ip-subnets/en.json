@@ -262,7 +262,10 @@
   ],
   "strings": {
     "exp.prefix": "Prefix length (/n)",
+    "exp.prefix.unit": "prefix bits",
     "exp.hosts": "Hosts it must hold",
+    "exp.hosts.unit": "hosts",
+    "exp.hosts.unit.one": "host",
     "exp.status.fits": "The subnet has room for all hosts.",
     "exp.status.tooSmall": "Too small: some hosts will not get an address.",
     "exp.m.mask": "Subnet mask",

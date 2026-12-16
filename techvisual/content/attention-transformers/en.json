@@ -256,6 +256,7 @@
     "exp.end.small": "...because it was too small",
     "exp.heads": "Attention heads",
     "exp.heads.unit": "heads",
+    "exp.heads.unit.one": "head",
     "exp.status.clear": "Clear: several heads combine grammar and meaning, so \"it\" strongly attends to the right noun.",
     "exp.status.unsure": "Unsure: one head captures only part of the pattern, so attention is split.",
     "exp.m.target": "Word \"it\" attends to most",

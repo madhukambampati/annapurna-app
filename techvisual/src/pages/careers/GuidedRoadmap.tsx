@@ -6,10 +6,9 @@ import { isItemDone } from '../../data/completion';
 import { useI18n } from '../../i18n/useI18n';
 import { CAREER_READINESS } from '../../data/careerReadiness';
 import { roadmapListId, type GuidedRoadmap as Roadmap } from '../../data/guidedRoadmaps';
-import { duration, journey } from '../../data/journey';
+import { duration } from '../../data/journey';
 import { introductions } from '../../data/firstSteps';
-import { nextResource } from '../../data/nextStudy';
-import { findPath } from '../../data/careers';
+import type { pathStudy } from '../../data/nextStudy';
 import { findProject } from '../../data/projects';
 import { Icon } from '../../components/Icons';
 import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
@@ -18,12 +17,14 @@ import { RoadmapTrack } from './RoadmapTrack';
 import { startRoadmap, toggleChecklistItem } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 
-export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Roadmap }) {
+export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnType<typeof pathStudy>>; roadmap: Roadmap }) {
+  const { path, plan, next: first } = study;
+  const pathId = path.id;
   const { t } = useI18n();
   const progress = useProgress();
   const update = useProgressUpdate();
   const listId = roadmapListId(pathId);
-  const { steps, done, current, percent, minutes } = journey(pathId, progress);
+  const { steps, done, current, percent, minutes } = plan;
   const { hash } = useLocation();
   const [selected, setSelected] = useState<string>();
   useEffect(() => {
@@ -43,8 +44,6 @@ export function GuidedRoadmap({ pathId, roadmap }: { pathId: string; roadmap: Ro
     requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
   const intro = introductions[pathId]!;
-  const first = current && nextResource(current.resources, progress);
-  const path = findPath(pathId)!;
   const begin = () => update(p => startRoadmap(p, pathId));
   const readiness = CAREER_READINESS[pathId];
   const sources = Array.from(new Map(roadmap.steps.flatMap((step) =>

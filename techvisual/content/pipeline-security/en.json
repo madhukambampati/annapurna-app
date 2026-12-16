@@ -263,6 +263,7 @@
     "exp.cred.oidc": "OIDC federation: short-lived token per job",
     "exp.rotate": "Key rotation interval",
     "exp.rotate.unit": "days",
+    "exp.rotate.unit.one": "day",
     "exp.status.shortLived": "Short-lived: a leaked token expires within the hour.",
     "exp.status.exposedDays": "A leaked key stays usable for days.",
     "exp.status.exposedMonths": "A leaked key stays usable for months, with full deploy rights.",

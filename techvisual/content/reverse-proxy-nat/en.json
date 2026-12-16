@@ -262,7 +262,9 @@
   ],
   "strings": {
     "exp.hosts": "Private servers",
+    "exp.hosts.unit": "servers",
     "exp.conns": "Open connections per server",
+    "exp.conns.unit": "connections per server",
     "exp.ips": "Public IPs on the NAT gateway",
     "exp.ips.1": "1",
     "exp.ips.2": "2",

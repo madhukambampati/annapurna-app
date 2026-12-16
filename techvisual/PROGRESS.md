@@ -6,6 +6,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Minor fixes · 2026-12-16 · working branch
+
+- Kept catalogue text in tab memory and session storage, removed legacy q parameters before the app starts, distinguished both search landmarks and restricted the page CSP to same-origin scripts and connections while analytics is disabled. An old query link can still reach the host in the initial request.
+- Aligned recommendations with all 30 roadmap starts and kept optional post-checklist practice separate. Added CI guidance to relevant setup panels and a private raw download for damaged v2 progress. The original is retained when the recovery copy cannot be saved.
+- Updated diagram text and packet placement, range units and endpoints. The 79 changed lesson JSON files differed from production only in unit keys. Inventory remains 30 paths, 137 lessons, 46 labs and 36 assessments.
+- Deferred assessment questions and weak-area links. Loaded individual workshop guides instead of every pilot simulator, deferred closed assignment rehearsals and limited Telugu font fallback to the correct characters.
+- Local lint, type check, catalogue generation and static build passed. Vitest passed 3,170 cases in 382 files across two runs (3,159 plus 11 isolated data-control tests). The assessment bank build excludes the developer-only diagram preview because it contains no quiz.
+- Desktop Chromium traversed all 30 starts and checked each suggestion. All 137 lesson diagrams passed a browser sweep at 1366px and 375px across both views and 1,415 frames per width. The slider tests cover 144 model and 18 custom controls with changing values, plus programming, timeline and quantum controls.
+- Next run the full regression workflow, check production-mode indexing locally and compare cold page loads with the previous release. No public release in this task.
+
 ## Production release · Programming feedback · 2026-12-16
 
 - Cloudflare confirmed the owner-approved [production deployment](https://15456814.techvisual.pages.dev/) at 16:55 UTC. [Programming](https://techvisual.pages.dev/programming) serves commit `03188b782c9ec6da1b10b536c21eee1750d709c9` from the existing working branch with entry `index-BGJjge5e.js`. The previous production deployment was `cb1ef90f`. No project settings, analytics, pricing or Git branches changed.

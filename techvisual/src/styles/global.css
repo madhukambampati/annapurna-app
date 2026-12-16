@@ -237,9 +237,10 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 
 /* Experiment controls */
 .control { margin: 0.75rem 0; }
-.control--slider label { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.control--slider label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; font-weight: 600; }
 .control__value { font-variant-numeric: tabular-nums; color: var(--accent); }
-.control--slider input[type='range'] { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
+.range-endpoints { display: flex; justify-content: space-between; gap: .5rem; color: var(--text-muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
+.control--slider input[type='range'] { display: block; margin: 0; width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
 .control--toggle { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 .control--toggle input { width: 1.35rem; height: 1.35rem; accent-color: var(--accent); }
 

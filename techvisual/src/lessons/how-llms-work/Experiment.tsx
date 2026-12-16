@@ -24,7 +24,9 @@ export function Experiment({ text, onInteract }: PanelProps) {
           value={tenths}
           min={0}
           max={MAX_TEMPERATURE * 10}
-          valueText={temperature.toFixed(1)}
+          valueText={text('exp.temperature.unit', { value: temperature.toFixed(1) })}
+          minLabel="0.0"
+          maxLabel={MAX_TEMPERATURE.toFixed(1)}
           onChange={(v) => {
             setTenths(v);
             onInteract();

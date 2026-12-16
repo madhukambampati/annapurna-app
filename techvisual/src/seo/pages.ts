@@ -1,3 +1,4 @@
+import { ANALYTICS } from '../data/site';
 import { UI_MESSAGES } from '../i18n/messages';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import { LANGUAGE_COURSES } from '../programming/catalogue';
@@ -146,11 +147,11 @@ export const CF_ANALYTICS = { script: 'https://static.cloudflareinsights.com', b
 export function contentSecurityPolicy(styleHashes: readonly string[] = []): string {
   return [
     "default-src 'self'",
-    `script-src 'self' ${CF_ANALYTICS.script}`,
+    `script-src 'self'${ANALYTICS.enabled ? ' ' + CF_ANALYTICS.script : ''}`,
     `style-src 'self'${styleHashes.map((h) => ` '${h}'`).join('')}`,
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self' ${CF_ANALYTICS.beacon}`,
+    `connect-src 'self'${ANALYTICS.enabled ? ' ' + CF_ANALYTICS.beacon : ''}`,
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

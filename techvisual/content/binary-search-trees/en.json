@@ -260,6 +260,7 @@
     "left": "Go left",
     "right": "Go right",
     "target": "Ticket to find",
+    "target.unit": "Ticket {value}",
     "ordered": "Insert in increasing order",
     "swapped": "Swap 3 and 5",
     "five": "Ticket 5",

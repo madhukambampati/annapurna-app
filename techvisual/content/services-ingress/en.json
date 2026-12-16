@@ -327,6 +327,8 @@
     "exp.hop.rule": "Rule: shop.example.com/api → orders:80",
     "exp.hop.blocked": "No route from outside the cluster",
     "break.readyPods": "Ready pods (of 3)",
+    "break.readyPods.unit": "ready pods",
+    "break.readyPods.unit.one": "ready pod",
     "break.selectorTypo": "Service selector says app: order (typo)",
     "break.wrongTargetPort": "targetPort 80, but the app listens on 8080",
     "break.wrongPath": "Ingress path /apis instead of /api",

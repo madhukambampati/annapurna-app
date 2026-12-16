@@ -286,6 +286,7 @@
     "exp.user.accepted": "Order placed (wrong)",
     "exp.user.rejected": "Enter a whole number",
     "break.requests": "Requests",
+    "break.requests.unit": "requests",
     "break.fail": "Requests that fail half-way",
     "break.percent": "%",
     "break.cleanup": "Return the connection in finally / with",

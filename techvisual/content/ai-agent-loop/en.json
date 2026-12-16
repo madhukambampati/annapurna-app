@@ -107,6 +107,8 @@
     "exp.tool.calendar": "Calendar",
     "exp.tool.email": "Email",
     "exp.maxSteps": "Step budget (model calls)",
+    "exp.maxSteps.unit": "model calls",
+    "exp.maxSteps.unit.one": "model call",
     "exp.traceHeading": "Trace (one line per model call)",
     "exp.kind.call": "Tool call",
     "exp.kind.missing": "Stuck",

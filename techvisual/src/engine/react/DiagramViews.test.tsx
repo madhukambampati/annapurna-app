@@ -58,8 +58,12 @@ describe('diagram resume', () => {
   it('credits all visited frames across visits without counting a seek or re-awarding on mount', () => {
     const finished = vi.fn();
     const first = setup(finished);
+    const slider = screen.getByTestId('ctrl-seek');
+    expect(Array.from(slider.parentElement!.querySelectorAll('.range-endpoints > span'), el => el.textContent)).toEqual(['1', String(total)]);
+    expect(slider).toHaveAttribute('aria-valuetext', screen.getByTestId('step-progress').textContent!);
     click('ctrl-next');
     seek(total);
+    expect(slider).toHaveAttribute('aria-valuetext', screen.getByTestId('step-progress').textContent!);
     first.unmount();
     const second = setup(finished);
     expect(screen.getByTestId('ctrl-seek')).toHaveValue(String(total));

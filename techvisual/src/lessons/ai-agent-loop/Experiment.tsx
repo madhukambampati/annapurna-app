@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { arrayOf, choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
@@ -45,6 +46,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
         <Slider
           label={text('exp.maxSteps')}
           value={maxSteps}
+          valueText={sliderValue(text, maxSteps, 'exp.maxSteps.unit')}
           min={1}
           max={MAX_STEPS}
           onChange={(v) => {

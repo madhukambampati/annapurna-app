@@ -318,6 +318,7 @@
     "tech.note.finishD": "Found at index 5",
     "tech.move.finish0": "5",
     "exp.target": "Number to find",
+    "exp.target.unit": "Ticket {value}",
     "exp.binary": "Trace binary search instead of linear search",
     "exp.linearCount": "Linear checks",
     "exp.binaryCount": "Binary checks",

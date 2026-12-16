@@ -68,7 +68,7 @@ export const projectGuides: Record<string, Recipe> = {
     source: 'https://playwright.dev/docs/intro',
     steps: [
       'Install Node.js LTS. In a new empty folder run each command separately. Browser installation requires a download.\nnpm init -y\nnpm install --save-dev @playwright/test\nnpx playwright install chromium',
-      'Download the two .spec.js files below into this folder. No workflow or account is needed.',
+      'Download the two .spec.js files below into this folder. The local run needs no workflow or account.',
       'Open each file and replace http://localhost:4173 with the origin of this TechVisual site, including https:// and the host only. Leave TECHVISUAL_ORIGIN unset. The tests use the synthetic checkout on TechVisual.',
       'Run the tests.\nnpx playwright test checkout-browser.spec.js checkout-readiness.spec.js',
     ],

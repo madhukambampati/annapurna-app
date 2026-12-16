@@ -103,6 +103,7 @@
     "step.loop": "The whole text, now four tokens, goes round the loop again so the model can score the next token.",
     "step.stop": "After \".\" the most likely next token is a special end token, so the loop stops. The reply is \"The sky is blue.\"",
     "exp.temperature": "Temperature",
+    "exp.temperature.unit": "Temperature {value}",
     "exp.again": "Ask again",
     "exp.oddsHeading": "Probability of the next word after \"{prompt}\"",
     "exp.repliesHeading": "{count} answers from the model",

@@ -1,4 +1,3 @@
-import '@fontsource/noto-sans-telugu/telugu-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

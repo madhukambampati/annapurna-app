@@ -264,6 +264,8 @@
     "exp.hold": "Lock held per transaction",
     "exp.ms": "ms",
     "exp.n": "Concurrent writers on the row",
+    "exp.n.unit": "writers",
+    "exp.n.unit.one": "writer",
     "exp.status.fine": "Short queue: waits stay small.",
     "exp.status.queueing": "Queueing: the last writer waits a noticeable time.",
     "exp.status.pileUp": "Pile-up: requests time out waiting for the lock.",

@@ -319,6 +319,8 @@
     "step.detect": "The next plan refreshes, notices the difference and proposes 1 to change, to set the type back to what the code says.",
     "step.fix": "Applying the plan reverts the manual change. If the manual change was right, the fix is to update the code instead.",
     "exp.count": "Number of web servers (count)",
+    "exp.count.unit": "servers",
+    "exp.count.unit.one": "server",
     "exp.type": "Instance type",
     "exp.type.small": "t3.small (current)",
     "exp.type.medium": "t3.medium",

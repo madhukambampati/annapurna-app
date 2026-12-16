@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
+import { cleanQuery, newSearchId, rememberSearch } from '../lib/searchSession';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
 import { PageErrorBoundary } from './LoadError';
@@ -173,23 +174,23 @@ function HeaderSearch() {
   }, [navigate, pathname]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const text = q.trim();
+    const text = cleanQuery(q.trim());
     setQ('');
     if (pathname === '/search' && !text) {
       document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
       return;
     }
     const params = new URLSearchParams(pathname === '/search' ? search : '');
-    if (text) params.set('q', text);
-    navigate({ pathname: '/search', search: params.toString() });
+    params.delete('q');
+    const searchId = newSearchId();
+    rememberSearch(searchId, text);
+    navigate({ pathname: '/search', search: params.toString() }, { state: { searchId } });
   };
   return (
     <form role="search" aria-label={t('search.site')} className="header-search" onSubmit={submit}>
-      <label htmlFor="header-search-input" className="visually-hidden">
-        {t('search.site')}
-      </label>
       <input
         id="header-search-input"
+        aria-label={t('search.headerLabel')}
         ref={input}
         aria-keyshortcuts="Control+k Meta+k"
         type="search"

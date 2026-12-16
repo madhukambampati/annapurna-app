@@ -13,6 +13,11 @@ export type ControlSpec =
   | { kind: 'choice'; id: string; labelKey: string; options: { value: string; labelKey: string }[]; initial: string }
   | { kind: 'toggle'; id: string; labelKey: string; initial: boolean };
 
+/** Unless a model shares a unit across controls, keep it with its label in the lesson strings. */
+export function sliderUnitKey(control: Extract<ControlSpec, { kind: 'slider' }>): string {
+  return control.unitKey ?? control.labelKey + '.unit';
+}
+
 export type Tone = 'ok' | 'warn' | 'bad' | 'info';
 export type StatusLevel = 'ok' | 'busy' | 'overloaded';
 
@@ -77,7 +82,7 @@ export function modelKeys(m: PanelModel): string[] {
   const keys = new Set<string>();
   for (const c of m.controls) {
     keys.add(c.labelKey);
-    if (c.kind === 'slider' && c.unitKey) keys.add(c.unitKey);
+    if (c.kind === 'slider') keys.add(sliderUnitKey(c));
     if (c.kind === 'choice') c.options.forEach((o) => keys.add(o.labelKey));
   }
   for (const inputs of sampleInputs(m)) {

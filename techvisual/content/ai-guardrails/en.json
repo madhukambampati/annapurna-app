@@ -320,6 +320,7 @@
     "exp.status.breached.indirect": "Breached: the agent emailed the customer list to the attacker. The input filter never saw the page's text.",
     "exp.status.breached.leak": "Breached: the agent showed another customer's order and address.",
     "break.strictness": "Input filter strictness (1 loose to 5 strict)",
+    "break.strictness.unit": "Level {value}",
     "break.judge": "Also ask an LLM judge to review every message",
     "break.m.missed": "Attacks missed",
     "break.m.falsePositives": "Normal questions blocked",

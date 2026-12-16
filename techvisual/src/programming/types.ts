@@ -25,7 +25,7 @@ export interface Exercise {
   concept: string;
   analogy: string;
   syntaxHelp?: string;
-  input: { label: string; min: number; max: number; initial: number };
+  input: { label: string; valueText: (value: number) => string; min: number; max: number; initial: number };
   // The prediction is always asked about the initial working run.
   prediction: { question: string; choices: [string, string, string]; correct: number; why: string };
   // Ask for a specific input and a result the learner should observe.

@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useDraftState } from '../../lib/useLessonDraft';
 import { findLesson, lessonPath } from '../../lessons/registry';
-import { ACTIVITIES, CODE_GUIDES } from './activities';
 import { AnswerCheck } from './AnswerCheck';
 import { CodeWorkspace, type Evidence } from './CodeWorkspace';
 import { Scene } from './Scene';
-import { STAGES, type Activity, type Stage, type WorkshopState } from './types';
+import { STAGES, type Activity, type CodeGuide, type Stage, type WorkshopState } from './types';
 import { passWorkshop } from '../../platform/progress/model';
 import { progressStore, useProgress } from '../../platform/progress/store';
 import { StageStrip } from './StageStrip';
@@ -92,11 +91,8 @@ function TechnologyWorkspace({ activity, stage, onEvidence, onChange }: { activi
   );
 }
 
-export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; meaning: string; onProgress: (event: Evidence) => void }) {
+export function Workshop({ guide, lessonId, meaning, onProgress }: { guide: Activity | CodeGuide; lessonId: string; meaning: string; onProgress: (event: Evidence) => void }) {
   const progress = useProgress();
-  const activity = ACTIVITIES[lessonId];
-  const code = CODE_GUIDES[lessonId];
-  const guide = activity ?? code;
   // Stages are earned in order. Revising an earlier answer re-locks every later step.
   const [verified, setVerified] = useDraftState<number>('verified', 0, raw => indexWithin(raw, STAGES.length));
   const [highest, setHighest] = useDraftState<number>('highest', 0, raw => indexWithin(raw, Math.min(verified, STAGES.length - 1)));
@@ -110,7 +106,6 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
   useEffect(() => {
     if (reveal) ref.current?.focus({ preventScroll: true });
   }, [index, reveal]);
-  if (!guide) return null;
 
   const mark = (event?: Evidence) => {
     setVerified(count => Math.max(count, index + 1));
@@ -151,7 +146,7 @@ export function Workshop({ lessonId, meaning, onProgress }: { lessonId: string; 
         progressStore.update(p => passWorkshop(p, lessonId, new Date()));
       }} />}
       <div hidden={!showLab}>
-        {code ? <CodeWorkspace guide={code} stage={stage} onEvidence={mark} onChange={retry} /> : activity && <TechnologyWorkspace activity={activity} stage={stage} onEvidence={mark} onChange={retry} />}
+        {'starter' in guide ? <CodeWorkspace guide={guide} stage={stage} onEvidence={mark} onChange={retry} /> : <TechnologyWorkspace activity={guide} stage={stage} onEvidence={mark} onChange={retry} />}
       </div>
       <details className="workshop-terms" open={index === 0}><summary>Words used in this activity</summary><dl>{guide.terms.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl></details>
       <div className="workshop-actions">

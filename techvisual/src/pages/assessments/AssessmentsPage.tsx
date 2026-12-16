@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { Card, LevelBadge, PageHeader } from '../../components/ui';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
-import { assessmentPool } from '../../data/assessmentBank';
+import { assessmentSpec } from '../../platform/progress/catalogue';
 import { ASSESSMENTS_PAGE } from '../../data/pages';
 import { LEVELS } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
@@ -44,7 +44,7 @@ export default function AssessmentsPage() {
         {assessments.map((a) => {
           const record = bests.get(a.id);
           const best = record ? record.score / record.total : 0;
-          const count = Math.min(a.count, assessmentPool(a).length);
+          const count = assessmentSpec(a.id)!.total;
           return (
             <Card
               headingLevel={2}

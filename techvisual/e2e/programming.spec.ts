@@ -62,12 +62,15 @@ for (const course of [python, javascript, typescript, java, rust]) {
         await expectNoA11yViolations(page);
       }
       await expect(activity).toContainText(step.practice.task);
-      const slider = activity.getByRole('slider');
+      const slider = activity.getByRole('slider', { name: step.input.label, exact: true });
+      await expect(slider).toHaveAttribute('aria-valuetext', step.input.valueText(step.input.initial));
+      await expect(activity.locator('.range-endpoints > span')).toHaveText([String(step.input.min), String(step.input.max)]);
       await slider.evaluate((input, value) => {
         const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
         set.call(input, value);
         input.dispatchEvent(new Event('input', { bubbles: true }));
       }, step.practice.value);
+      await expect(slider).toHaveAttribute('aria-valuetext', step.input.valueText(step.practice.value));
       await button('Run to end').click();
       await button('Continue to Fix →').click();
       await button('Run to end').click();

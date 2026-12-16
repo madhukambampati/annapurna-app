@@ -259,6 +259,8 @@
   ],
   "strings": {
     "exp.parts": "Partitions in the orders topic",
+    "exp.parts.unit": "partitions",
+    "exp.parts.unit.one": "partition",
     "exp.keyed": "Use customer ID as the message key",
     "exp.status.tooFew": "Too few partitions: consumers cannot keep up with 12,000 events a second.",
     "exp.status.unordered": "Fast enough, but one customer's events land on different partitions and can be processed out of order.",
@@ -267,6 +269,7 @@
     "exp.m.order": "Per-customer order kept",
     "break.ret": "Topic retention",
     "break.ret.unit": "days",
+    "break.ret.unit.one": "day",
     "break.status.replayable": "Replayable: reset the consumer offset three days back and reprocess.",
     "break.status.partial": "Partial: the oldest days have already been deleted.",
     "break.status.gone": "Gone: the events were deleted; the data must be rebuilt another way.",

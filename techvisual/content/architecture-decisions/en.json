@@ -257,6 +257,7 @@
     "exp.style.microservices": "Microservices",
     "exp.teams": "Number of teams working on the product",
     "exp.teams.unit": "teams",
+    "exp.teams.unit.one": "team",
     "exp.status.fits": "Good fit: the style matches the team size and delivery needs.",
     "exp.status.overbuilt": "Overbuilt: one small team is running many services, pipelines and dashboards it does not need yet.",
     "exp.status.bottleneck": "Bottleneck: many teams share one deployable, so releases queue behind each other.",

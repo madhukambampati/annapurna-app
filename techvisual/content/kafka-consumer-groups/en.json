@@ -260,6 +260,8 @@
   ],
   "strings": {
     "exp.consumers": "Consumers in the billing group",
+    "exp.consumers.unit": "consumers",
+    "exp.consumers.unit.one": "consumer",
     "exp.status.behind": "Falling behind: the group processes less than arrives.",
     "exp.status.keepingUp": "Keeping up: every consumer owns some partitions.",
     "exp.status.idleMembers": "Keeping up, but some consumers own no partition and sit idle.",

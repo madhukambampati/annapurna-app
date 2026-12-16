@@ -331,6 +331,7 @@
     "tech.note.finishR": "Found 3 and 5",
     "tech.intro": "Each recursive call remembers the next number to consider and the amount still needed. Follow the search for 8 using 2, 3 and 5 once each.",
     "exp.target": "Exact total needed",
+    "exp.target.unit": "Target sum {value}",
     "exp.answer": "First solution",
     "exp.calls": "Calls including the start",
     "exp.undos": "Choices undone",

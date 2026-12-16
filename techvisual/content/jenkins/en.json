@@ -245,6 +245,8 @@
     "tech.step2": "A successful run archives the package. An always post action also collects available reports.",
     "tech.why2": "Keep build evidence separate from the decision to publish a package.",
     "exp.first": "Queued builds",
+    "exp.first.unit": "queued builds",
+    "exp.first.unit.one": "queued build",
     "exp.second": "Use two executors",
     "exp.value": "Elapsed minutes",
     "exp.secondValue": "Waves",

@@ -7,8 +7,8 @@ import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '.
 import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
 import { pathCriteria } from '../../data/pathCriteria';
-import { roadmapComplete, studySequence } from '../../data/journey';
-import { nextSkillResource } from '../../data/nextStudy';
+import { studySequence } from '../../data/journey';
+import { nextSkillResource, pathStudy } from '../../data/nextStudy';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
 import { itemKey } from '../../data/types';
@@ -41,8 +41,6 @@ function PathView({ path }: { path: CareerPath }) {
   const progress = useProgress();
   const update = useProgressUpdate();
   const statuses = learnerSkillStatuses(progress);
-  const order = learningOrder(SKILLS, pathSkills(path));
-  const nextSkill = recommendNext(order, statuses);
   const published = new Set(STUDY_LINKS.map((d) => d.key as string));
   const crumbs = [
     { name: t('nav.home'), path: '/' },
@@ -73,7 +71,12 @@ function PathView({ path }: { path: CareerPath }) {
   const chosen = progress.careerPath === path.id;
   const criteria = pathCriteria(path, progress);
   const met = criteria.filter(c => c.met).length;
-  const stepsDone = guide && roadmapComplete(path.id, progress);
+  const study = guide && pathStudy(path, progress);
+  const stepsDone = study && !study.plan.current;
+  // Only suggest independent skill practice once the guided checklist is finished.
+  const extraId = study?.plan.current ? undefined : recommendNext(learningOrder(SKILLS, allSkills), statuses);
+  const extraSkill = extraId && findSkill(extraId);
+  const suggestion = study?.next ?? (extraSkill && nextSkillResource(extraSkill.id, progress));
   const complete = stepsDone && criteria.length > 0 && met === criteria.length;
   const begin = () => update(p => startRoadmap(p, path.id));
 
@@ -118,7 +121,7 @@ function PathView({ path }: { path: CareerPath }) {
         </p>
       )}
 
-      {guide && <GuidedRoadmap pathId={path.id} roadmap={guide} />}
+      {guide && study && <GuidedRoadmap study={study} roadmap={guide} />}
 
       {path.id === 'data-scientist' && <p><Link to="/learn/data-science">Browse Data Science lessons and practice</Link></p>}
       {path.course && <p><Link to={`/learn/${path.id}`}>Browse all {path.title} lessons</Link></p>}
@@ -137,13 +140,16 @@ function PathView({ path }: { path: CareerPath }) {
 
       <details className="career-skill-map">
         <summary>Detailed skill map</summary>
-        {nextSkill && (
+        {suggestion && (
           <section className="next-step" aria-labelledby="next-skill-heading" data-testid="next-skill">
-            <h3 id="next-skill-heading">Suggested resource from the skill map</h3>
+            <h3 id="next-skill-heading">{extraSkill ? 'Optional practice from the skill map' : 'Suggested resource for your current step'}</h3>
+            {extraSkill ? <p><strong>{extraSkill.name}</strong> — {extraSkill.summary}</p>
+              : study && <p>Step {study.index + 1} · {study.step.title}</p>}
             <p>
-              <strong>{findSkill(nextSkill)!.name}</strong> — {findSkill(nextSkill)!.summary}
+              <Link to={suggestion.url} onClick={extraSkill ? undefined : begin} className="btn btn--primary" data-testid="next-resource">
+                {extraSkill ? 'Practise' : study?.plan.percent ? 'Continue' : 'Start'}: {suggestion.title} →
+              </Link>
             </p>
-            <NextResource skillId={nextSkill} />
           </section>
         )}
 
@@ -268,18 +274,5 @@ function PathView({ path }: { path: CareerPath }) {
         </section>
       )}
     </article>
-  );
-}
-
-function NextResource({ skillId }: { skillId: string }) {
-  const progress = useProgress();
-  const d = nextSkillResource(skillId, progress);
-  if (!d) return null;
-  return (
-    <p>
-      <Link to={d.url} className="btn btn--primary" data-testid="next-resource">
-        Start: {d.title} →
-      </Link>
-    </p>
   );
 }

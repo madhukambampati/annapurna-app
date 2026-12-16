@@ -1,3 +1,4 @@
+import { RangeEndpoints } from '../../components/RangeEndpoints';
 import { useEffect, useRef, useState } from 'react';
 import type { Lab } from '../../data/labs';
 import { completeLabTask } from '../../platform/progress/model';
@@ -189,6 +190,7 @@ function Builder({ lab, done }: { lab: Lab; done: readonly string[] }) {
           <span>Readout error per digit <b>{error}%</b></span>
           <input type="range" min="0" max={MAX_ERROR} step="5" value={error} aria-label="Readout error per digit" aria-valuetext={error + '%'}
             onChange={e => { setError(e.currentTarget.valueAsNumber); setSample(null); }}/>
+          <RangeEndpoints min="0%" max={MAX_ERROR + '%'} />
         </label>
         <button ref={measureControl} type="button" className="btn btn--primary" disabled={!atEnd || playing} onClick={run}>Measure 1,000 shots</button>
       </div>

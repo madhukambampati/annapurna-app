@@ -421,3 +421,11 @@ The displayed examples are original, fixed programs with bounded inputs.
 Their pure TypeScript simulations show line numbers, variable values and output.
 Validate representative source examples against real language tools during QA.
 Learners never need a compiler download or access to a remote execution service.
+
+## D-039 Keep search text local and match the CSP to analytics consent
+
+Supersedes D-035 for query text. Only approved filters are shareable.
+A random history ID restores searches from bounded tab memory or the
+current session entry. Old q links are scrubbed on arrival. The host may
+already have received the first request. Analytics remains disabled and
+the same flag gates disclosure and the optional CSP origins.

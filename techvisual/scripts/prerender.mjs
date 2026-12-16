@@ -18,8 +18,8 @@ const styles = [...built.matchAll(/<link rel="stylesheet"(?: crossorigin)? href=
 if (!styles.length) throw new Error('Missing Vite stylesheet');
 const css = await Promise.all(styles.map(([, href]) => readFile(join(dist, href), 'utf8')));
 const fontLinks = [...css.join('').matchAll(/url\((\/assets\/(?:dm-sans|space-grotesk)-latin-[\w-]+\.woff2)\)/g)]
-  .map(([, href]) => '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + href + '">');
-const early = [...styles.map(([link]) => link), ...fontLinks].join('\n    ');
+  .map(([, href]) => '<link rel="preload" as="font" fetchpriority="low" type="font/woff2" crossorigin href="' + href + '">');
+const early = [...styles.map(([link]) => link.replace('<link ', '<link fetchpriority="high" ')), ...fontLinks].join('\n    ');
 const template = styles.reduce((html, [link]) => html.replace(link, ''), built)
   .replace('<script type="module"', early + '\n    <script type="module"')
   .replace('</head>', '<!--route-preload-->\n  </head>');
@@ -39,7 +39,7 @@ function preload(path) {
   }
   seo.entriesForPath(path).forEach(visit);
   return [...files].filter(f => f.endsWith('.js') && !built.includes('/' + f))
-    .map(f => '<link rel="modulepreload" crossorigin href="/' + f + '">').join('\n    ');
+    .map(f => '<link rel="modulepreload" fetchpriority="low" crossorigin href="/' + f + '">').join('\n    ');
 }
 // Reuse the same lazy responsive source as NetworkPreview, including Vite's
 // content hash. A visible diagram can start loading before React is ready.

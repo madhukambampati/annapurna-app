@@ -254,6 +254,7 @@
   "strings": {
     "exp.depth": "Model complexity (decision tree depth)",
     "exp.depth.unit": "levels",
+    "exp.depth.unit.one": "level",
     "exp.rows": "Training data",
     "exp.rows.2000": "2,000 labelled customers",
     "exp.rows.20000": "20,000 labelled customers",

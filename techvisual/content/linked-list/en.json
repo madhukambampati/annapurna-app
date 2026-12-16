@@ -92,6 +92,7 @@
     "step.gone": "The unreachable node is gone. With garbage collection it is freed automatically; in C you must free it yourself or the memory leaks.",
     "step.cost": "We already knew that 15 came before 20. Changing the link on 15 took constant time. Finding 15 from the head could have taken a walk through the list.",
     "exp.n": "Items in the list",
+    "exp.n.unit": "items",
     "exp.tail": "Keep a tail pointer",
     "exp.unit": "Steps = elements shifted or nodes visited for one operation. The middle is position n / 2.",
     "exp.col.op": "Operation",

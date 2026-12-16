@@ -1,5 +1,5 @@
 import { labelOffset, NODE_HALF_WIDTH, pointAlong, type Point, type Segment } from '../geometry';
-import type { Packet, Scene } from '../types';
+import type { ResolvedFrame, Scene } from '../types';
 
 // SVG cannot wrap a text element. Estimate line lengths in ems without
 // forcing browser layout, then fit only the longer lines to the available space.
@@ -19,8 +19,39 @@ export function nodeLines(value: string, size: number, width: number) {
   // Keep separators in textContent for selection, voice tools and tests.
   const breaks = [...value.matchAll(/\s+/g)].map(m => m.index! + m[0].length);
   if (!breaks.length) return [value];
-  const best = breaks.reduce((a, b) => Math.abs(a - value.length / 2) < Math.abs(b - value.length / 2) ? a : b);
+  const widest = (at: number) => Math.max(ems(value.slice(0, at)), ems(value.slice(at)));
+  const best = breaks.reduce((a, b) => widest(a) < widest(b) ? a : b);
   return [value.slice(0, best), value.slice(best)];
+}
+
+/** Center the entire stack, reserving full line boxes for the text and its descenders.
+ * Five rows cannot fit an 80-unit card. In that case use the full width for the
+ * heading and move the icon alongside the status, leaving two rows for notes. */
+export function nodeTextLayout(label: string, state: string, note: string | undefined, height: number, large: boolean) {
+  const fullWidth = NODE_HALF_WIDTH * 2 - 16;
+  const besideIcon = fullWidth - 40;
+  const notes = note ? nodeLines(note, 11.5, fullWidth) : [];
+  const title = nodeLines(label, 13.5, large ? fullWidth : besideIcon);
+  const stacked = !!state && notes.length === 2 && title.length === 2;
+  const lines = stacked ? [label] : title;
+  const titleHeight = 20;
+  const detailHeight = 18;
+  const size = large ? (lines.length > 1 ? 32 : 46) : stacked ? 18 : 33;
+  const headingHeight = lines.length * titleHeight + (state ? detailHeight : 0);
+  const headingCenter = (height - notes.length * detailHeight) / 2;
+  const top = headingCenter - headingHeight / 2;
+  const labelY = large ? height - 11 - (lines.length - 1) * titleHeight : top + 15;
+  const stateY = top + lines.length * titleHeight + 13;
+  const iconCenter = stacked ? stateY - 4 : headingCenter;
+  // A single heading without a status is shorter than its icon.
+  const noteY = headingCenter + Math.max(headingHeight, size) / 2 + 13;
+  return {
+    lines, notes, titleHeight, detailHeight, labelY, stateY, noteY, iconCenter,
+    centered: large || stacked,
+    width: large || stacked ? fullWidth : besideIcon,
+    stateWidth: besideIcon - 11,
+    size,
+  };
 }
 
 interface LabelSpace extends Point { halfWidth: number }
@@ -57,11 +88,27 @@ export function messagePosition(
 
 /** Lay out the whole frame together, including the stationary reduced-motion view. */
 export function packetLayout(
-  scene: Scene, halfHeight: number, packets: readonly Packet[],
+  scene: Scene, halfHeight: number, frame: Pick<ResolvedFrame, 'packets' | 'hiddenConnectors'>,
   segments: ReadonlyMap<string, Segment | null>, text: (key: string) => string,
 ) {
+  const packets = frame.packets.filter(p => !frame.hiddenConnectors.has(p.connectorId));
   const reserved: LabelSpace[] = [];
-  let height = scene.height;
+  let height = Math.max(scene.height, ...scene.nodes.map(n => n.y + halfHeight + 2));
+  const bottomRow = () => {
+    const row = { x: scene.width / 2, y: height + 12, halfWidth: scene.width / 2 };
+    height += 24;
+    return row;
+  };
+  // Fixed edge labels and moving packets share the same space. Reserve the
+  // fixed labels first so they do not jump when a packet arrives.
+  const edgeLabels = new Map<string, LabelSpace>();
+  for (const c of scene.connectors) {
+    const segment = segments.get(c.id);
+    if (!segment || !c.labelKey || frame.hiddenConnectors.has(c.id)) continue;
+    const position = messagePosition(scene, halfHeight, segment, text(c.labelKey), reserved) ?? bottomRow();
+    reserved.push(position);
+    edgeLabels.set(c.id, position);
+  }
   const transfers = packets.flatMap(p => {
     const segment = segments.get(p.connectorId);
     if (!segment) return [];
@@ -76,12 +123,9 @@ export function packetLayout(
     let position = name ? messagePosition(scene, halfHeight, segment, name, reserved, Math.abs(lane)) : undefined;
     // In a dense phone layout there may be no room beside the link. Keep
     // simultaneous labels readable in separate rows below the nodes.
-    if (!position && name && packets.length > 1) {
-      position = { x: scene.width / 2, y: height + 12, halfWidth: scene.width / 2 };
-      height += 24;
-    }
+    if (!position && name && (packets.length > 1 || edgeLabels.size)) position = bottomRow();
     if (position) reserved.push(position);
     return [{ p, seg, name, position }];
   });
-  return { transfers, height };
+  return { transfers, height, edgeLabels };
 }

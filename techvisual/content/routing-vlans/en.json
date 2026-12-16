@@ -256,6 +256,7 @@
   "strings": {
     "exp.vlans": "Number of VLANs (staff, servers, phones, guests...)",
     "exp.vlans.unit": "VLANs",
+    "exp.vlans.unit.one": "VLAN",
     "exp.firewall": "Filter traffic between VLANs at the router",
     "exp.status.segmented": "Segmented: smaller broadcast domains, and guests reach only the internet and a few allowed services.",
     "exp.status.routed-open": "Split but open: VLANs reduce broadcasts, but the router lets every VLAN reach every other.",

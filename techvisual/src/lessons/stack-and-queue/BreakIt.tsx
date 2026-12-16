@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { arrayOf, bool, choice, count, integer, maybe, shape, useSimState } from '../../lesson-kit/simDraft';
 import { ActionButton, Slider, Toggle } from '../../lesson-kit/controls';
 import { EventLog } from '../../lesson-kit/EventLog';
@@ -23,7 +24,7 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
 
   return (
     <div className="break-it">
-      <Slider label={text('break.n')} value={n} min={1} max={MAX_N} onChange={(v) => { setN(v); reset(); }} testId="cs-n" />
+      <Slider label={text('break.n')} value={n} valueText={sliderValue(text, n, 'break.n.unit')} min={1} max={MAX_N} onChange={(v) => { setN(v); reset(); }} testId="cs-n" />
       <Toggle label={text('break.baseCase')} checked={baseCase} onChange={(on) => { setBaseCase(on); reset(); }} testId="cs-base" />
       <Toggle label={text('break.loop')} checked={iterative} onChange={(on) => { setIterative(on); reset(); }} testId="cs-loop" />
       <pre className="code-block" aria-label={text('break.codeLabel')}>

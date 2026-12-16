@@ -8,8 +8,8 @@ test('take an assessment: score, topic breakdown and saved attempt', async ({ pa
   await page.getByTestId('assessment-card-ai-engineering').getByRole('link').click();
   await page.getByTestId('assessment-begin').click();
   const questions = page.locator('[data-testid^="quiz-q-"][data-testid$="-opt-0"]');
+  await expect(questions).toHaveCount(15);
   const n = await questions.count();
-  expect(n).toBe(15);
   for (let i = 0; i < n; i++) await page.getByTestId(`quiz-q-${i}-opt-0`).check();
   await page.getByTestId('assessment-quiz-submit').click();
   await expect(page.getByTestId('assessment-result')).toBeVisible();

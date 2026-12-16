@@ -258,6 +258,7 @@
     "exp.save": "Save screen state when the app goes to the background",
     "exp.away": "Time spent in another app",
     "exp.away.unit": "minutes in another app",
+    "exp.away.unit.one": "minute in another app",
     "exp.status.resumed": "Resumed: the app was only paused, so the form is still there.",
     "exp.status.restored": "Restored: the OS killed the app, but saved state put the user back where they were.",
     "exp.status.lost": "Lost: the OS killed the app and the half-filled form is gone.",

@@ -305,6 +305,8 @@
     "tech.note.restoreF": "Payment 3 + 3",
     "tech.intro": "Dynamic programming saves the fewest coins needed for each smaller amount. For 6, compare the three possible last coins using the saved counts for 2, 3 and 5.",
     "exp.amount": "Amount",
+    "exp.amount.unit": "currency units",
+    "exp.amount.unit.one": "currency unit",
     "exp.split": "Coin + remaining amount",
     "exp.count": "Saved coin count",
     "exp.missing": "Impossible",

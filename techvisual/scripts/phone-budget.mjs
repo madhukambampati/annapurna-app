@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 
 const dir = resolve(process.argv[2] || 'dist');
-const routes = ['/', '/learn/programming/variables-types-and-memory', '/learn/ai/rag', '/labs/docker', '/troubleshooting/crashloopbackoff', '/career-paths/devops'];
+const routes = ['/', '/learn/programming/variables-types-and-memory', '/learn/ai/rag', '/assessments', '/assessments/qa-engineer', '/labs/docker', '/troubleshooting/crashloopbackoff', '/career-paths/devops'];
 const mime = { '.webp': 'image/webp', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
@@ -39,8 +39,11 @@ try {
     if (!response.ok()) throw new Error('Cannot load ' + route);
     await page.locator('main h1').first().waitFor();
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-    const [lcp, bytes] = await page.evaluate(() => [window.lastPaint, performance.getEntriesByType('resource').reduce((n,e) => n + e.encodedBodySize, 0)]);
-    console.log(route, lcp, 'ms LCP,', bytes, 'compressed resource bytes');
+    const [lcp, bytes, requests] = await page.evaluate(() => {
+      const resources = performance.getEntriesByType('resource');
+      return [window.lastPaint, resources.reduce((n, e) => n + e.encodedBodySize, 0), resources.length + 1];
+    });
+    console.log(route, lcp, 'ms LCP,', bytes, 'compressed resource bytes,', requests, 'requests including document');
     if (!lcp || lcp > 2500) process.exitCode = 1;
     await page.close();
   }

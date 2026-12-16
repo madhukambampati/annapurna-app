@@ -30,6 +30,17 @@ it('publishes a standalone course and stable resume checkpoints for every langua
   }
 });
 
+it('describes every available practice slider value with its unit or meaning', () => {
+  for (const course of courses) {
+    for (const { input } of course.steps) {
+      for (let value = input.min; value <= input.max; value++) {
+        expect(input.valueText(value), input.label).toContain(String(value));
+        expect(input.valueText(value), input.label).toMatch(/[a-z]/i);
+      }
+    }
+  }
+});
+
 it('names the slider target and gives every replacement its own explanation, separate from the hint', () => {
   for (const { steps } of courses) {
     for (const { practice, bug, title } of steps) {

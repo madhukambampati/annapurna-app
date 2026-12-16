@@ -135,6 +135,7 @@ test('interest filters cover every career once and each starting action leads to
     await expectNoHorizontalOverflow(page);
     const first = guide.getByTestId('start-journey');
     const url = await first.getAttribute('href');
+    await expect(page.getByTestId('next-resource')).toHaveAttribute('href', url!);
     await first.click();
     await expect(page).toHaveURL(url!);
     if (path === '/career-paths/qa-automation') {

@@ -20,11 +20,15 @@ export interface BankQuestion extends QuizQuestion {
   source: { title: string; url: string; lessonId?: string; labId?: string };
 }
 
-const content = import.meta.glob<LessonContent>('../../content/*/en.json', { eager: true, import: 'default' });
+// Give the bundler a separate module identity so it can tree-shake every
+// non-quiz field and group the quizzes without loading 137 lesson chunks.
+const quizzes = import.meta.glob<LessonContent['quiz']>(['../../content/*/en.json', '!../../content/engine-preview/en.json'], {
+  query: '?assessment', eager: true, import: 'quiz',
+});
 
 const lessonQuestions: BankQuestion[] = LESSONS.flatMap((l) => {
-  const c = content[`../../content/${l.id}/en.json`];
-  return (c?.quiz ?? []).map((q) => ({ ...q, id: `lesson-${l.id}-${q.id}`, topic: l.topic, source: { title: l.title, url: lessonPath(l), lessonId: l.id } }));
+  const quiz = quizzes[`../../content/${l.id}/en.json`];
+  return (quiz ?? []).map((q) => ({ ...q, id: `lesson-${l.id}-${q.id}`, topic: l.topic, source: { title: l.title, url: lessonPath(l), lessonId: l.id } }));
 });
 
 const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {

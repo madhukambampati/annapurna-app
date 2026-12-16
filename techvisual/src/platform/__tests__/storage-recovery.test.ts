@@ -40,7 +40,11 @@ describe('automatic progress recovery', () => {
       }
       expect(snapshot).toEqual(emptyProgress());
       expect(saved()).toEqual(snapshot);
-      expect(write).toHaveBeenCalledOnce();
+      expect(write.mock.calls).toEqual([
+        [keys.damagedProgress, raw],
+        [keys.progress, JSON.stringify(snapshot)],
+      ]);
+      expect(store.rawBackup()).toBe(raw);
       expect(listener).not.toHaveBeenCalled();
       expect(storage.get(keys.terraform)).toBe('plan');
       expect(storage.get(keys.git)).toBe('branch');
@@ -50,6 +54,7 @@ describe('automatic progress recovery', () => {
       const reload = createProgressStore(storage);
       expect(reload.get().bookmarks).toEqual(['lesson:rag']);
       expect(reload.recovery()).toBeNull();
+      expect(reload.rawBackup()).toBe(raw);
     },
   );
 
@@ -85,6 +90,7 @@ describe('automatic progress recovery', () => {
     });
     const store = createProgressStore(storage);
     expect(store.writable()).toBe(false);
+    expect(store.rawBackup()).toBe('{truncated');
     expect(store.recovery()).toBe('repaired');
     expect(store.get().lessons.rag?.sections).toEqual(['analogy']);
     expect(storage.get(keys.progress)).toBe('{truncated');
@@ -94,6 +100,41 @@ describe('automatic progress recovery', () => {
     expect(store.writable()).toBe(true);
     expect(saved().lessons.rag.sections).toEqual(['analogy', 'diagram']);
     expect(storage.get(keys.progressV1)).toBeNull();
+    expect(storage.get(keys.damagedProgress)).toBe('{truncated');
+  });
+
+  it('never overwrites a damaged record when the raw backup silently fails', () => {
+    storage.set(keys.progress, '{unfinished');
+    const set = Storage.prototype.setItem;
+    const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key !== keys.damagedProgress) set.call(this, key, value);
+    });
+    const store = createProgressStore(storage);
+    store.update(p => toggleBookmark(p, 'lesson:rag'));
+    expect(store.writable()).toBe(false);
+    expect(store.rawBackup()).toBe('{unfinished');
+    expect(store.replace(emptyProgress())).toBe('failed');
+    expect(storage.get(keys.progress)).toBe('{unfinished');
+    blocked.mockRestore();
+    store.update(p => markSection(p, 'rag', 'diagram', new Date()));
+    expect(store.writable()).toBe(true);
+    expect(storage.get(keys.damagedProgress)).toBe('{unfinished');
+    expect(saved().bookmarks).toEqual(['lesson:rag']);
+  });
+
+  it('does not replace a newer save made by another tab while the original is being copied', () => {
+    storage.set(keys.progress, '{unfinished');
+    const newer = JSON.stringify(toggleBookmark(emptyProgress(), 'lesson:rag'));
+    const set = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      set.call(this, key, value);
+      if (key === keys.damagedProgress) set.call(this, keys.progress, newer);
+    });
+    const store = createProgressStore(storage);
+    expect(store.writable()).toBe(false);
+    expect(storage.get(keys.progress)).toBe(newer);
+    store.update(p => markSection(p, 'rag', 'diagram', new Date()));
+    expect(storage.get(keys.progress)).toBe(newer);
   });
 
   it('repairs a corrupted change from another tab independently of React and respects deletion', () => {
@@ -106,8 +147,11 @@ describe('automatic progress recovery', () => {
     expect(listener).toHaveBeenCalledOnce();
     expect(saved()).toEqual(emptyProgress());
     expect(store.recovery()).toBe('reset');
+    expect(store.rawBackup()).toBe('{broken');
     expect(store.clearAll()).toBe(true);
     expect(storage.get(keys.progress)).toBeNull();
+    expect(storage.get(keys.damagedProgress)).toBeNull();
+    expect(store.rawBackup()).toBeNull();
     expect(store.recovery()).toBeNull();
   });
 });

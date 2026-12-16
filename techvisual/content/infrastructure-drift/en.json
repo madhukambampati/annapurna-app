@@ -259,8 +259,11 @@
   ],
   "strings": {
     "exp.cpw": "Manual console changes",
-    "exp.cpw.unit": "/week",
+    "exp.cpw.unit": "changes per week",
+    "exp.cpw.unit.one": "change per week",
     "exp.weeks": "Weeks since the last apply",
+    "exp.weeks.unit": "weeks",
+    "exp.weeks.unit.one": "week",
     "exp.detect": "Nightly drift detection (terraform plan) with alerts",
     "exp.status.inSync": "In sync: the code describes what is really running.",
     "exp.status.smallDrift": "Small drift: found within a day and easy to reconcile.",

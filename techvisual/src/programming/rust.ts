@@ -1,10 +1,11 @@
+import { count } from './input';
 import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
 
-const waiting = { label: 'Requests already waiting', min: 0, max: 12, initial: 3 };
-const queue = { label: 'Requests in the queue', min: 0, max: 10, initial: 5 };
-const batches = { label: 'Batches of two requests', min: 1, max: 5, initial: 3 };
-const assigned = { label: 'Requests assigned', min: 2, max: 15, initial: 8 };
-const ticket = { label: 'Ticket number', min: 1, max: 99, initial: 42 };
+const waiting = { label: 'Requests already waiting', valueText: count('request'), min: 0, max: 12, initial: 3 };
+const queue = { label: 'Requests in the queue', valueText: count('request'), min: 0, max: 10, initial: 5 };
+const batches = { label: 'Batches of two requests', valueText: count('batch', 'batches'), min: 1, max: 5, initial: 3 };
+const assigned = { label: 'Requests assigned', valueText: count('assigned request'), min: 2, max: 15, initial: 8 };
+const ticket = { label: 'Ticket number', valueText: (value: number) => 'Ticket ' + value, min: 1, max: 99, initial: 42 };
 
 // The displayed number is a Rust integer literal. Never accept source text or
 // allow an unbounded loop, even if a caller bypasses the input control.

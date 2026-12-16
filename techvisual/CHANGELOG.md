@@ -2,6 +2,14 @@
 
 Built from the git history of `techvisual/` (newest first).
 
+## 2026-12-16 — Search privacy, accessibility and loading
+
+- Search remembers the words in the current tab. The search link shares filters. Header and catalogue search controls have distinct accessible names.
+- Roadmap suggestions follow the learner’s current step. Optional skill practice is labelled after the checklist.
+- Diagram labels wrap around captions and status details. Sliders expose their units and display the two limits.
+- Assessments load question text on Start. Guided lessons load their own workshop and delay the assignment rehearsal until opened.
+- My Learning offers a private text download of damaged progress before deletion. Setup walkthroughs include optional CI checks. The page security policy and privacy disclosure now use the same analytics switch.
+
 ## 2026-12-16 — Programming exercise feedback
 
 - Released [`03188b7`](https://github.com/madhukambampati/annapurna-app/commit/03188b782c9ec6da1b10b536c21eee1750d709c9) to [TechVisual Programming](https://techvisual.pages.dev/programming) at 16:55 UTC.

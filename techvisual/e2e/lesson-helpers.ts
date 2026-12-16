@@ -13,6 +13,26 @@ interface Content {
 
 const SECTIONS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview'];
 
+// Check actual glyph bounds, including the separate lines of a wrapped label.
+// A parent <text> and its own <tspan>s would always overlap.
+async function expectSeparateLabels(page: Page) {
+  const overlap = await page.locator('#diagram svg.diagram').evaluate(async svg => {
+    await document.fonts.ready;
+    const lines = Array.from(svg.querySelectorAll('text:not(:has(tspan)), tspan'), el => ({
+      text: el.textContent, rect: el.getBoundingClientRect(),
+    }));
+    for (const [i, a] of lines.entries()) {
+      for (const b of lines.slice(i + 1)) {
+        const x = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+        const y = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+        if (x > 0 && y > 0) return [a.text, b.text];
+      }
+    }
+    return null;
+  });
+  expect(overlap, 'Diagram labels must not overlap').toBeNull();
+}
+
 /**
  * Checks every lesson must pass in one language: structure, SEO tags, the
  * full animation timeline, interview prep, layout and accessibility.
@@ -54,6 +74,7 @@ export function standardLessonTests(opts: {
         for (let i = 0; i < b.steps.length; i++) {
           if (i > 0) await page.getByTestId('ctrl-next').click();
           await expect(desc).toHaveText(c.strings[b.steps[i]!.descriptionKey]!);
+          await expectSeparateLabels(page);
           if (b.steps[i]!.whyKey) await expect(page.getByTestId('step-why')).toHaveText(c.strings[b.steps[i]!.whyKey!]!);
         }
         await expect(page.getByTestId('ctrl-next')).toBeDisabled();
@@ -68,10 +89,10 @@ export function standardLessonTests(opts: {
       await expect(page.getByTestId('step-facts')).toBeVisible();
       const desc = page.getByTestId('step-description');
       const steps = diagram.steps;
-      await expect(desc).toHaveText(c.strings[steps[0]!.descriptionKey]!);
-      for (let i = 1; i < steps.length; i++) {
-        await page.getByTestId('ctrl-next').click();
+      for (let i = 0; i < steps.length; i++) {
+        if (i > 0) await page.getByTestId('ctrl-next').click();
         await expect(desc).toHaveText(c.strings[steps[i]!.descriptionKey]!);
+        await expectSeparateLabels(page);
       }
       await expect(page.getByTestId('ctrl-next')).toBeDisabled();
       await page.getByTestId('ctrl-prev').click();

@@ -246,6 +246,7 @@
   "strings": {
     "exp.chance": "Chance of reading 1 per preparation",
     "exp.shots": "Number of reads",
+    "exp.shots.unit": "reads",
     "pct": "{value}%",
     "shots": "Reads",
     "ones": "Ones recorded",

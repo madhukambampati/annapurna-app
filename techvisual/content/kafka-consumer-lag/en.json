@@ -268,9 +268,9 @@
   ],
   "strings": {
     "exp.in": "Produce rate",
-    "exp.in.unit": "/s",
+    "exp.in.unit": "records per second",
     "exp.out": "Consume rate",
-    "exp.out.unit": "/s",
+    "exp.out.unit": "records per second",
     "exp.status.caughtUp": "Caught up: consumers keep pace and lag stays near zero.",
     "exp.status.growing": "Lag is growing, but new events are still processed within five minutes.",
     "exp.status.critical": "Critical: new events wait a long time before processing.",

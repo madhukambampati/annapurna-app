@@ -1,7 +1,7 @@
 import { findLesson, lessonPath } from '../lessons/registry';
 import { finishedStudy, type Progress } from '../platform/progress/model';
 import { findStudyLink } from './studyLinks';
-import { findPath } from './careers';
+import { findPath, type CareerPath } from './careers';
 import { isItemDone } from './completion';
 import { journey, studySequence } from './journey';
 import { afterLesson } from './lessonTarget';
@@ -26,7 +26,11 @@ export function nextSkillResource(skillId: string, p: Progress) {
 
 export function currentPath(p: Progress, key?: string) {
   const path = findPath(p.studyPath ?? p.careerPath);
-  if (!path) return;
+  return path && pathStudy(path, p, key);
+}
+
+// An opened roadmap may differ from the learner's saved follow or resume choice.
+export function pathStudy(path: CareerPath, p: Progress, key?: string) {
   const plan = journey(path.id, p);
   const step = key && !plan.current?.resources.some(k => k === key)
     ? plan.steps.find(s => s.resources.some(k => k === key)) : plan.current;

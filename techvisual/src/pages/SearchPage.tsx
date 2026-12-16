@@ -1,11 +1,12 @@
-import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { startTransition, useId, useLayoutEffect, useMemo, useOptimistic, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PageHeader, LevelBadge } from '../components/ui';
 import { SEARCH_CATALOG } from '../data/searchCatalog';
 import { TOPICS } from '../data/topics';
 import { LEVELS } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
 import { useDocumentHead } from '../lib/useDocumentHead';
+import { cleanQuery, newSearchId, readSearch, rememberSearch } from '../lib/searchSession';
 import { searchWithSuggestion, MAX_QUERY_LENGTH, type SearchKind } from '../platform/search/search';
 import { pageTitle } from '../seo/meta';
 import { SEARCH_PAGE } from '../data/pages';
@@ -13,14 +14,32 @@ import { SEARCH_PAGE } from '../data/pages';
 const PAGE_SIZE = 30;
 const KINDS: readonly SearchKind[] = ['lesson', 'topic', 'programming', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
 
+declare global {
+  interface Window {
+    /** A one-time handoff from the pre-paint script for old bookmarked links. */
+    __techvisualSearch?: string;
+  }
+}
+
 export default function SearchPage() {
+  const { state } = useLocation();
+  const [freshId] = useState(newSearchId);
+  const searchId = typeof state?.searchId === 'string' ? state.searchId : freshId;
+  // A new header submission or Back can change the query without changing the URL.
+  return <Catalogue key={searchId} searchId={searchId} />;
+}
+
+function Catalogue({ searchId }: { searchId: string }) {
   const { t } = useI18n();
   const kindLabel = (kind: SearchKind) => kind === 'programming' ? t('nav.programming') : t(`kind.${kind}`);
   const [address, setParams] = useSearchParams();
-  // The router transitions asynchronously. Reflect every keystroke immediately
-  // so a controlled input never rolls back to an older URL mid-word.
   const [params, showParams] = useOptimistic(address);
-  const q = (params.get('q') ?? '').replace(/[\r\n]/g, '').slice(0, MAX_QUERY_LENGTH);
+  const { state } = useLocation();
+  const [q, setQ] = useState(() => cleanQuery(address.get('q') ?? window.__techvisualSearch ?? readSearch(searchId)));
+  useLayoutEffect(() => {
+    delete window.__techvisualSearch;
+    rememberSearch(searchId, q);
+  }, [searchId, q]);
   const heading = useRef<HTMLHeadingElement>(null);
   const [page, setPage] = useState(0);
   const kind = KINDS.find((k) => k === params.get('type'));
@@ -35,24 +54,27 @@ export default function SearchPage() {
   // Keep other parameters (e.g. campaign links) intact and collapse duplicates.
   const clean = useMemo(() => {
     const next = new URLSearchParams(params);
+    next.delete('q');
     next.delete('topic');
-    for (const [key, value] of Object.entries({ q, type: kind, level, tech: topic })) {
+    for (const [key, value] of Object.entries({ type: kind, level, tech: topic })) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
     return next;
-  }, [params, q, kind, level, topic]);
-  useEffect(() => {
-    if (clean.toString() !== params.toString()) setParams(clean, { replace: true });
-  }, [clean, params, setParams]);
+  }, [params, kind, level, topic]);
+  useLayoutEffect(() => {
+    if (clean.toString() !== params.toString() || state?.searchId !== searchId) {
+      setParams(clean, { replace: true, preventScrollReset: true, state: { searchId } });
+    }
+  }, [clean, params, setParams, searchId, state]);
 
-  function change(key: 'q' | 'type' | 'level' | 'tech', value: string) {
+  function change(key: 'type' | 'level' | 'tech', value: string) {
     const next = new URLSearchParams(clean);
     if (value) next.set(key, value);
     else next.delete(key);
     startTransition(() => {
       showParams(next);
-      setParams(next, { replace: true, preventScrollReset: true });
+      setParams(next, { replace: true, preventScrollReset: true, state: { searchId } });
     });
   }
   const { hits, suggestion } = useMemo(() => searchWithSuggestion(SEARCH_CATALOG, q, {
@@ -83,7 +105,7 @@ export default function SearchPage() {
       <div className="search-form" role="search" aria-label={t('search.catalogue')}>
         <div className="field">
           <label htmlFor="catalogue-query">{t('search.label')}</label>
-          <input id="catalogue-query" type="search" autoComplete="off" spellCheck={false} value={q} maxLength={MAX_QUERY_LENGTH} onChange={(e) => change('q', e.target.value)} placeholder={t('search.placeholder')} data-testid="search-input" />
+          <input id="catalogue-query" type="search" autoComplete="off" spellCheck={false} value={q} maxLength={MAX_QUERY_LENGTH} onChange={(e) => setQ(cleanQuery(e.target.value))} placeholder={t('search.placeholder')} data-testid="search-input" />
         </div>
         <div className="field-row">
           <div className="field">
@@ -115,7 +137,7 @@ export default function SearchPage() {
           {pages > 1 && ' · ' + (start + 1) + '–' + (start + results.length)}
         </h2>
         {suggestion && (
-          <p><button type="button" className="btn" data-testid="search-suggestion" onClick={() => change('q', suggestion)}>
+          <p><button type="button" className="btn" data-testid="search-suggestion" onClick={() => setQ(cleanQuery(suggestion))}>
             {t('search.didYouMean', { query: suggestion })}
           </button></p>
         )}

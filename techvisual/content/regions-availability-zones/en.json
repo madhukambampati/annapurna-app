@@ -288,6 +288,8 @@
     "step.reduced": "Four instances now carry the load of six. They run hot and latency rises.",
     "step.scale": "Autoscaling launches replacements in zones b and c. Full capacity returns after a few minutes.",
     "exp.zones": "Availability zones used",
+    "exp.zones.unit": "zones",
+    "exp.zones.unit.one": "zone",
     "exp.regions": "Regions",
     "exp.regions.one": "One region",
     "exp.regions.two": "Two regions (full copy)",

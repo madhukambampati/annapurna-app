@@ -263,6 +263,7 @@
   ],
   "strings": {
     "exp.temp": "Model temperature",
+    "exp.temp.unit": "Temperature {value}",
     "exp.runs": "Runs per test case",
     "exp.runs.1": "1",
     "exp.runs.3": "3",

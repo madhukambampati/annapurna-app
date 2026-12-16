@@ -408,9 +408,14 @@ A reset clears this snapshot. Confirmed start-over also clears lab credit.
 Solved incidents reconstruct the debrief from the first result and published
 evidence. A retry starts with an empty terminal and fresh evidence checks.
 
-Search reads validated criteria from the URL. Typing replaces that entry
-and reflects changes optimistically so rapid edits survive router transitions.
-The header clears submitted drafts. Legacy topic links map to tech (D-035).
+Search reads validated filters from the URL. The header clears submitted
+drafts. Search text stays in tab memory and sessionStorage with an opaque
+history ID. The early theme script strips old q parameters before React
+loads. Legacy topic links map to tech (D-039).
+
+Assessment introductions use the generated progress catalogue for counts
+and topic coverage. Starting an attempt loads the pooled quiz fields in a
+separate chunk. Review links load only when a learner needs them.
 
 ## Programming foundations
 

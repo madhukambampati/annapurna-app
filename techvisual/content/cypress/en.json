@@ -245,6 +245,8 @@
     "tech.step2": "The text assertion retries the linked query until it sees order 17 or times out.",
     "tech.why2": "Only the expected order proves this purchase is being displayed.",
     "exp.first": "Receipt delay (ticks)",
+    "exp.first.unit": "ticks",
+    "exp.first.unit.one": "tick",
     "exp.second": "Read just once",
     "exp.value": "Checks made",
     "exp.secondValue": "Clicks",

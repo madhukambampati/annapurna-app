@@ -262,6 +262,7 @@
   ],
   "strings": {
     "exp.n": "Items in the list",
+    "exp.n.unit": "items",
     "exp.nested": "Loop inside the loop",
     "exp.status.quick": "Quick: well under a hundredth of a second.",
     "exp.status.slow": "Noticeable: up to about a second of work.",

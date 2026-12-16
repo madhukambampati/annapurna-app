@@ -1,3 +1,4 @@
+import { RangeEndpoints } from '../../components/RangeEndpoints';
 import { isAtEnd, isAtStart, type TimelineAction, type TimelineState } from '../timeline';
 
 export interface TimelineControlLabels {
@@ -57,6 +58,7 @@ export function TimelineControls({
           <input type="range" aria-label={labels.seek} aria-valuetext={labels.progress}
             min="1" max={state.total} step="1" value={state.index + 1} data-testid="ctrl-seek"
             onChange={e => dispatch({ type: 'goto', index: e.currentTarget.valueAsNumber - 1 })}/>
+          <RangeEndpoints min={1} max={state.total} />
         </div>
       )}
       <span className="timeline-controls__progress" data-testid="step-progress">{labels.progress}</span>

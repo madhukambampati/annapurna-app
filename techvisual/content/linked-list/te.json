@@ -79,6 +79,7 @@
     "step.gone": "చేరలేని node పోయింది. Garbage collection ఉంటే అది ఆటోమేటిక్ గా free అవుతుంది; C లో మీరే free చేయాలి, లేకపోతే memory leak అవుతుంది.",
     "step.cost": "20 ముందు 15 ఉందని తెలుసు కాబట్టి link మార్చడానికి స్థిర సమయం పట్టింది. 15 ని head నుంచి వెతకాలంటే list అంతా నడవాల్సి రావచ్చు.",
     "exp.n": "List లో items",
+    "exp.n.unit": "items",
     "exp.tail": "ఒక tail pointer ఉంచు",
     "exp.unit": "Steps = ఒక operation కి జరిపిన elements లేదా సందర్శించిన nodes. మధ్య అంటే n / 2 స్థానం.",
     "exp.col.op": "Operation",

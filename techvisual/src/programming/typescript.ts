@@ -1,3 +1,4 @@
+import { count } from './input';
 import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
 
 // These examples model tsc --strict --noEmitOnError before running JavaScript.
@@ -34,7 +35,7 @@ const course: LanguageCourse = {
       title: 'How TypeScript infers a type',
       concept: 'A type describes the kind of value a program expects. TypeScript checks JavaScript before it runs. It can infer a type, meaning it works out the expected kind from the first value. Numbers support arithmetic. Strings hold text, even when that text looks like a digit. The console is the output area. console.log writes a value there.',
       analogy: 'A service desk has a counter for people in line. When someone joins, the desk adds one to the count. Attaching the digit 1 to the end of the display would give a very different answer.',
-      input: { label: 'People already waiting', min: 0, max: 12, initial: 4 },
+      input: { label: 'People already waiting', valueText: count('person', 'people'), min: 0, max: 12, initial: 4 },
       prediction: {
         question: 'Four people are waiting. One more joins. What will console.log display?',
         choices: ['41', '5', '4'],
@@ -76,7 +77,7 @@ const course: LanguageCourse = {
       title: 'Describe a function’s inputs and result',
       concept: 'A function is a reusable set of instructions. Its input names are parameters. A type annotation is a label after a colon. Inside the parentheses it describes one input. After the closing parenthesis it describes the value sent back by return.',
       analogy: 'A cashier takes a payment amount and a refund amount, then tells you how much money the shop kept. All three amounts use the same currency.',
-      input: { label: 'Refund from a payment of 50', min: 0, max: 50, initial: 10 },
+      input: { label: 'Refund from a payment of 50', valueText: count('currency unit'), min: 0, max: 50, initial: 10 },
       prediction: {
         question: 'The shop received 50 and gave back 10. Which amount does afterRefund return?',
         choices: ['40', '60', '10'],
@@ -120,7 +121,7 @@ const course: LanguageCourse = {
       title: 'Read an object by its field names',
       concept: 'An object groups related values under names called properties. A type alias gives a name to the expected set of properties and their types. Use a dot to read a property. The > sign asks whether one value is greater than another. The answer is a boolean, either true or false.',
       analogy: 'A waiting-room display has two labelled fields. One shows the people waiting, the other shows the room limit. A warning appears only when the first number exceeds the second.',
-      input: { label: 'People waiting', min: 0, max: 10, initial: 6 },
+      input: { label: 'People waiting', valueText: count('person', 'people'), min: 0, max: 10, initial: 6 },
       prediction: {
         question: 'There are 6 people and the limit is 5. What will the program print?',
         choices: ['6', 'false', 'true'],
@@ -165,7 +166,7 @@ const course: LanguageCourse = {
       title: 'Add up a typed array',
       concept: 'An array is an ordered list of values. The notation number[] describes an array of numbers. A for...of loop visits each value in order. A running total keeps the sum from earlier visits so the next value can be added to it.',
       analogy: 'A warehouse receives three deliveries. The clerk writes the new stock total after each delivery. The final total includes all three deliveries.',
-      input: { label: 'Boxes in the second delivery', min: 0, max: 10, initial: 4 },
+      input: { label: 'Boxes in the second delivery', valueText: count('box', 'boxes'), min: 0, max: 10, initial: 4 },
       prediction: {
         question: 'The deliveries contain 2, 4 and 1 boxes. What is the last number printed?',
         choices: ['1', '7', '6'],
@@ -224,7 +225,7 @@ const course: LanguageCourse = {
       title: 'Narrow a union to one type',
       concept: 'A union lists the types a value can have. The vertical bar in number | string means a number or text. JavaScript’s typeof checks the current kind. The === sign checks for an exact match. TypeScript narrows the possible types inside each branch so you can choose a safe operation.',
       analogy: 'A shipping desk receives either a travel time or a message saying the date is pending. It adds a packing day to a known time and displays the message for an unknown time.',
-      input: { label: 'Travel days, with 0 meaning unknown', min: 0, max: 7, initial: 3 },
+      input: { label: 'Travel days, with 0 meaning unknown', valueText: days => days === 0 ? '0 (unknown)' : count('travel day')(days), min: 0, max: 7, initial: 3 },
       prediction: {
         question: 'A trip takes 3 days and packing takes one more. What appears in the console?',
         choices: ['4', '31', 'PENDING'],

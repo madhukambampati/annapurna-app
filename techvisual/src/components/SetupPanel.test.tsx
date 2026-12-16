@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
+import ciPipelines from '../../content/ci-pipelines/en.json';
 import variables from '../../content/variables-types-memory/en.json';
 import type { LessonContent } from '../content/schema';
 import { I18nProvider } from '../i18n/I18nProvider';
@@ -30,6 +31,7 @@ describe('optional local practice', () => {
     expect(await screen.findByText('python3 demo.py')).toBeVisible();
     fireEvent.change(screen.getByLabelText('Show commands for'), { target: { value: 'windows' } });
     expect(screen.getByText('py demo.py')).toBeVisible();
+    expect(screen.queryByText('CI setup · optional')).not.toBeInTheDocument();
   });
 
   it('links to the project activity without requiring any terminal commands', async () => {
@@ -37,6 +39,26 @@ describe('optional local practice', () => {
     expect(browser).toHaveAttribute('href', '/labs/structure-workbench');
     expect(await screen.findByText('python3 ticket-priority.py')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Review project steps' })).toHaveAttribute('href', '/practice#steps-heading');
+  });
+
+  it('keeps hosted CI optional and offers a simulation before the workflow instructions', async () => {
+    const browser = show({ kind: 'lesson', id: 'ci-pipelines', content: ciPipelines as LessonContent });
+    expect(browser).toHaveAttribute('href', '/practice#experiment');
+    const summary = await screen.findByText('CI setup · optional');
+    expect(screen.getByText(/save that workflow/)).not.toBeVisible();
+    fireEvent.click(summary);
+    expect(screen.getByRole('link', { name: /Practise CI/ })).toHaveAttribute('href', '/labs/jenkins');
+    expect(screen.getByText(/save that workflow/)).toBeVisible();
+    expect(screen.getByText(/Skip this step if it would cost money/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'GitHub Actions quickstart' })).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('explains where the checkout starter belongs and how to check both specs', async () => {
+    show({ kind: 'project', id: 'checkout-browser-automation' });
+    fireEvent.click(await screen.findByText('CI setup · optional'));
+    expect(screen.getByRole('checkbox', { name: /Save checkout-ci.yml/ })).not.toBeChecked();
+    expect(screen.getByText(/Save checkout-ci.yml/)).toHaveTextContent('.github/workflows/checkout-ci.yml');
+    expect(screen.getByText(/Change the final command/)).toHaveTextContent('checkout-browser.spec.js checkout-readiness.spec.js --trace retain-on-failure');
   });
 
   it('offers the correct Docker installation guide without adding cluster tools', async () => {

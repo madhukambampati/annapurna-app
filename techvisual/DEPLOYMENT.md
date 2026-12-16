@@ -78,7 +78,7 @@ the static `dist` directory. There are no application servers.
 
 Serve the generated `_headers` with its corresponding assets. Hashed assets
 are cached for a year. The offline worker is revalidated. The main CSP
-includes the Cloudflare analytics allowlist. The optional local tutor
+allows only same-origin scripts and connections while analytics is off. The optional local tutor
 worker has its own restricted download policy. Neither policy activates
 analytics or triggers a model download. See [Security](SECURITY.md) and
 [Analytics setup](ANALYTICS_SETUP.md).

@@ -12,11 +12,12 @@ import { LABS } from '../../data/labs';
 import { SCENARIOS } from '../../data/scenarios';
 import { useI18n } from '../../i18n/useI18n';
 import { LESSONS, lessonPath } from '../../lessons/registry';
-import { downloadProgress } from '../../lib/downloadProgress';
+import { downloadProgress, downloadRawProgress } from '../../lib/downloadProgress';
+import { clearSearchSession } from '../../lib/searchSession';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
 import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
-import { progressStore, useProgress, useProgressRecovery } from '../../platform/progress/store';
+import { progressStore, useProgress, useProgressRecovery, useRawBackup } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
 import { courseStatus, LANGUAGE_COURSES, listFor, MODULE_COUNT, STAGES } from '../../programming/catalogue';
@@ -35,6 +36,7 @@ export default function MyLearningPage() {
   const { t } = useI18n();
   const p = useProgress();
   const recovery = useProgressRecovery();
+  const rawBackup = useRawBackup();
   const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.myLearning'), path: '/my-learning' }];
   useDocumentHead({
     title: pageTitle('My Learning', t('site.name')),
@@ -81,12 +83,13 @@ export default function MyLearningPage() {
         intro={<p>Your progress stays in this browser. Export it to keep a copy or move it to another device.</p>}
       />
       {recovery && (
-        <p className="notice" role="status" data-testid="progress-recovery">
+        <div className="notice" role="status" data-testid="progress-recovery">
           {recovery === 'repaired'
             ? 'Some saved progress was damaged. We recovered the records we could verify.'
             : 'We couldn’t read your saved progress. We started with an empty progress record in this tab.'}
           {' '}You can continue learning or <a href="#data-heading">import a backup under Your data</a>.
-        </p>
+          {rawBackup !== null && <RawBackup raw={rawBackup} />}
+        </div>
       )}
       {empty && (
         <p className="notice" data-testid="empty-state">
@@ -197,12 +200,31 @@ export default function MyLearningPage() {
 
       <OfflinePanel />
 
-      <DataControls p={p} />
+      <DataControls p={p} rawBackup={rawBackup} inNotice={!!recovery} />
     </article>
   );
 }
 
-function DataControls({ p }: { p: Progress }) {
+function RawBackup({ raw }: { raw: string }) {
+  const [feedback, setFeedback] = useState('');
+  function download() {
+    try {
+      downloadRawProgress(raw);
+      setFeedback('Check your downloads for techvisual-damaged-progress.txt before deleting any data.');
+    } catch {
+      setFeedback('The download could not start. Check your browser permissions and try again before deleting any data.');
+    }
+  }
+  return (
+    <div>
+      <p>You can download the original save from before recovery as plain text. It may contain private data. To restore progress, use a valid JSON export.</p>
+      <button type="button" id="raw-backup" className="btn" data-testid="download-raw-progress" onClick={download}>Download raw backup (.txt)</button>
+      <p aria-live="polite">{feedback}</p>
+    </div>
+  );
+}
+
+function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: string | null; inNotice: boolean }) {
   const fileId = useId();
   const fileRead = useRef(0);
   const [pending, setPending] = useState<Progress | null>(null);
@@ -247,6 +269,7 @@ function DataControls({ p }: { p: Progress }) {
   return (
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
+      {rawBackup !== null && !inNotice && <RawBackup raw={rawBackup} />}
       <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson drafts, preferences and the simulated Git and Terraform workspaces. Save a separate copy of any code you want to keep.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
@@ -296,13 +319,15 @@ function DataControls({ p }: { p: Progress }) {
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          {rawBackup !== null && <p>This also deletes the original damaged save. You can <a href="#raw-backup">download the raw backup</a> first.</p>}
           <button
             type="button"
             className="btn btn--danger"
             data-testid="reset-confirm-yes"
             onClick={() => {
-              const deleted = progressStore.clearAll();
+              const clearedSearch = clearSearchSession();
+              const deleted = progressStore.clearAll() && clearedSearch;
               setConfirmReset(false);
               setMessage(deleted
                 ? { ok: true, text: 'Progress, the Git and Terraform workspaces and saved preferences were deleted. Reload to apply the default theme.' }

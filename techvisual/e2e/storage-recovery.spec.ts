@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { STORAGE_KEYS } from '../src/lib/storage';
 import { emptyProgress } from '../src/platform/progress/model';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
@@ -45,6 +46,31 @@ test('a damaged section is repaired without losing valid records or showing repe
   await page.reload();
   await expect(page.getByTestId('my-path')).toContainText('DevOps');
   await expect(page.getByTestId('progress-recovery')).toHaveCount(0);
+});
+
+test('the pre-repair record downloads verbatim as private text until confirmed deletion', async ({ page }) => {
+  const raw = '  { "version": 2, "private": "<b>raw-marker</b> తెలుగు"\r\n';
+  const leaks: string[] = [];
+  page.on('request', request => {
+    if (JSON.stringify([request.url(), request.headers(), request.postData()]).includes('raw-marker')) leaks.push(request.method());
+  });
+  await seed(page, raw);
+  const download = page.getByTestId('download-raw-progress');
+  await expect(download).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('raw-marker');
+  await page.reload();
+  await expect(page.getByTestId('progress-recovery')).toHaveCount(0);
+  await expect(download).toBeVisible();
+  await page.getByTestId('reset-progress').click();
+  await page.getByTestId('reset-confirm').getByRole('link', { name: 'download the raw backup' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
+  expect(file.suggestedFilename()).toBe('techvisual-damaged-progress.txt');
+  expect(await readFile(await file.path(), 'utf8')).toBe(raw);
+  expect(JSON.parse((await read(page))!)).toEqual(emptyProgress());
+  await page.getByTestId('reset-confirm-yes').click();
+  await expect(download).toHaveCount(0);
+  expect(await page.evaluate(k => localStorage.getItem(k), STORAGE_KEYS.damagedProgress)).toBeNull();
+  expect(leaks).toEqual([]);
 });
 
 test('an incompatible version falls back to earlier lesson progress', async ({ page }) => {

@@ -7,8 +7,9 @@ owner's Cloudflare account, so it needs the owner's approval (AGENTS.md).
 ## What is already done in code
 
 - The Content-Security-Policy (`src/seo/pages.ts`, `contentSecurityPolicy`)
-  allows exactly `https://static.cloudflareinsights.com` (script) and
-  `https://cloudflareinsights.com` (beacon). Nothing else third-party.
+  allows only same-origin scripts and connections while analytics is off.
+  The same flag as the privacy page controls the two optional allowances
+  for `static.cloudflareinsights.com` and `cloudflareinsights.com`.
 - `src/data/site.ts` has `ANALYTICS.enabled = false`. The privacy page
   (`/privacy`) reads this flag and says "TechVisual does not currently run any
   analytics" until it is true. An e2e test checks the statement.
@@ -17,13 +18,13 @@ owner's Cloudflare account, so it needs the owner's approval (AGENTS.md).
 
 ## Owner steps to enable (Cloudflare dashboard)
 
-1. Workers & Pages → the TechVisual Pages project → **Metrics** → Web Analytics
-   → **Enable**. Cloudflare then injects its beacon into pages it serves.
-2. Deploy once, open the site and confirm in the browser's network tab that
-   `static.cloudflareinsights.com/beacon.min.js` loads with no CSP error.
-3. In the repository set `ANALYTICS.enabled` to `true` in `src/data/site.ts`,
-   update the privacy e2e expectation, and deploy, so the privacy page tells
-   learners the truth.
+1. After approval set `ANALYTICS.enabled` to `true` in `src/data/site.ts`,
+   update the CSP and privacy test expectations and deploy the matching
+   headers and disclosure together.
+2. In Workers & Pages open TechVisual → Metrics → Web Analytics → **Enable**.
+3. Verify one `static.cloudflareinsights.com/beacon.min.js` request, no CSP
+   violations, and aggregate page views in the dashboard. If verification
+   fails, disable injection and restore the flag and matching headers.
 
 Alternative (manual snippet): if automatic injection is not used, the owner
 can add the snippet from the dashboard. Its token is public by design, but it

@@ -265,6 +265,7 @@
     "break.basis.event": "Event time (when it happened)",
     "break.wm": "Watermark delay",
     "break.wm.unit": "minutes of allowed lateness",
+    "break.wm.unit.one": "minute of allowed lateness",
     "break.status.correct": "Correct: the window waits long enough for late events and counts all 1,000.",
     "break.status.dropped": "Some late events arrive after the watermark closed the window and are dropped.",
     "break.status.misplaced": "Wrong windows: late events are counted in the minute they arrived, not when they happened.",

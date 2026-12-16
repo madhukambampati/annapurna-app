@@ -271,6 +271,8 @@
     "break.model.push": "Push: CI runs kubectl apply",
     "break.model.pull": "Pull: Argo CD in each cluster reads Git",
     "break.clusters": "Clusters",
+    "break.clusters.unit": "clusters",
+    "break.clusters.unit.one": "cluster",
     "break.status.pull": "Pull: CI holds no cluster credentials; each cluster pulls its own config.",
     "break.status.someKeys": "CI holds admin credentials for a few clusters.",
     "break.status.manyKeys": "A leaked CI secret would give admin access to many clusters.",

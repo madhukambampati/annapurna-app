@@ -24,7 +24,7 @@ function reopen(id: string, hash = '', state?: string) {
   const evidence = vi.fn();
   render(<MemoryRouter initialEntries={[{ pathname: '/', hash, state }]}><I18nProvider lang="en">
     <LessonDraftScope lessonId={id} area="visual-practice">
-      <Workshop lessonId={id} meaning={(ACTIVITIES[id] ?? CODE_GUIDES[id])!.see} onProgress={evidence} />
+      <Workshop lessonId={id} guide={(ACTIVITIES[id] ?? CODE_GUIDES[id])!} meaning={(ACTIVITIES[id] ?? CODE_GUIDES[id])!.see} onProgress={evidence} />
     </LessonDraftScope>
   </I18nProvider></MemoryRouter>);
   expect(evidence).not.toHaveBeenCalled();

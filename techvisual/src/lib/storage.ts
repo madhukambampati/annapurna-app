@@ -48,11 +48,17 @@ export const storage: SafeStorage = createSafeStorage(() =>
   typeof window === 'undefined' ? undefined : window.localStorage,
 );
 
+export const tabStorage: SafeStorage = createSafeStorage(() =>
+  typeof window === 'undefined' ? undefined : window.sessionStorage,
+);
+
 /** All keys this site writes. Keep in one place so privacy docs stay accurate. */
 export const STORAGE_KEYS = {
   language: 'techvisual.lang',
   /** All learning progress (src/platform/progress/model.ts). */
   progress: 'techvisual.progress.v2',
+  /** Most recent damaged progress, saved verbatim before repair. Never imported as progress. */
+  damagedProgress: 'techvisual.progress.damaged.v2',
   lessonDrafts: 'techvisual.lesson-drafts.v1',
   /** Old format, migrated to v2 on first read and then removed. */
   progressV1: 'techvisual.progress.v1',
@@ -63,4 +69,6 @@ export const STORAGE_KEYS = {
   theme: 'techvisual.theme',
   git: 'techvisual.git.v1',
   terraform: 'techvisual.terraform.v1',
+  /** Last catalogue query for this tab, sessionStorage only. */
+  search: 'techvisual.search.v1',
 } as const;

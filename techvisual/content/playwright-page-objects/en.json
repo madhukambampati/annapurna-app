@@ -326,6 +326,7 @@
     "exp.match.broken": "Finds nothing",
     "break.pageObjects": "Tests use a LoginPage object",
     "break.tests": "Tests that log in",
+    "break.tests.unit": "tests",
     "break.sleeps": "Tests contain waitForTimeout(3000), three times each",
     "break.event.renamed": "Release: the Email label becomes 'Email address'.",
     "break.event.oneFile": "One locator in LoginPage is updated; every test passes again.",

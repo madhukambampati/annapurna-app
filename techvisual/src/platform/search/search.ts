@@ -1,6 +1,6 @@
 /**
  * Local search engine (pure). The whole catalogue is small enough to search in
- * memory on every keystroke. The UI puts shareable queries in the URL.
+ * memory on every keystroke. Only the public filters are shareable.
  */
 import { closestWord } from './spelling';
 import type { ItemKind, Level } from '../../data/types';

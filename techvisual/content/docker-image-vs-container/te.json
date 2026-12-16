@@ -87,6 +87,8 @@
     "step.fresh": "Image నుండి వచ్చిన కొత్త container file లేకుండా శుభ్రంగా మొదలవుతుంది. నిలవాల్సిన data ని volume లో లేదా బయటి సర్వీస్‌లో ఉంచాలి.",
     "exp.diskHeading": "Disk space: పంచుకునే image layers",
     "exp.containers": "ఈ image నుండి containers",
+    "exp.containers.unit": "containers",
+    "exp.containers.unit.one": "container",
     "exp.imageSize": "Image పరిమాణం",
     "exp.writeSize": "ప్రతి container రాసే data",
     "exp.mb": "{mb} MB",

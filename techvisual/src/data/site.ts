@@ -4,10 +4,9 @@
  */
 
 /**
- * Cloudflare Web Analytics (cookieless, aggregate page views). It is switched
- * on in the Cloudflare dashboard by the site owner, not in this code; set
- * `enabled` to true only once it is actually active, so the privacy page stays
- * accurate. See ANALYTICS_SETUP.md.
+ * Controls both the privacy disclosure and the two optional CSP origins.
+ * Only change during an approved activation alongside the owner's Cloudflare
+ * dashboard setting. See ANALYTICS_SETUP.md.
  */
 export const ANALYTICS = { enabled: false, provider: 'Cloudflare Web Analytics', policyUrl: 'https://www.cloudflare.com/web-analytics/' } as const;
 
@@ -111,13 +110,14 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
       heading: 'Your control',
       paragraphs: [
         'My Learning lets you export and restore progress or delete progress, lesson drafts, saved preferences and the simulated Git and Terraform workspaces. Progress does not sync across devices. If your browser blocks saving, export a copy before reloading or closing the tab.',
+        'If a progress record is damaged, My Learning lets you download the most recent damaged record as a private text file. Deleting progress removes this local recovery copy and clears searches in this tab.',
         'Deleting progress leaves offline lessons and optional model files in place. Remove these downloads separately or clear this site’s data in your browser to remove all of them. Exported backup files stay wherever you saved them until you delete them yourself.',
       ],
     },
     {
       heading: 'Hosting',
       paragraphs: [
-        'Catalogue searches run in your browser. Search words and filters appear in the URL and browser history. Opening, reloading or sharing a search link can reveal those words to the host or the recipient. Keep private information out of search.',
+        'Catalogue searches run in your browser. Your search words stay in this tab. Filters appear in the address and can be shared. If you open an old link containing search words, the host can receive that first request before the browser removes the words from the address.',
         'The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data (such as IP addresses) to deliver pages and protect the service, under Cloudflare\'s own privacy policy.',
       ],
     },

@@ -39,9 +39,10 @@
 
 Build first. With Playwright Chromium installed, run `node scripts/phone-budget.mjs`
 on an idle machine. The script serves gzip-compressed dist files on loopback,
+reports requests (including the document) and encoded resource bytes (excluding the document),
 uses a fresh 360 × 640 context per route, 6× CPU slowdown, 150 ms latency and
 1.6 Mbps download. It fails for a missing largest contentful paint or a reading
-above 4,500 ms. Compare repeated runs on the same host. This profile cannot
+above 2,500 ms. Compare repeated runs on the same host. This profile cannot
 establish field performance or replace testing on a low-memory phone.
 
 Run the interview, learning-help, assessments and skill-practice Playwright

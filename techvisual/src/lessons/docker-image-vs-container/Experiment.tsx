@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { choice, range, useSimState } from '../../lesson-kit/simDraft';
 import { useMemo } from 'react';
 import { Pill } from '../../lesson-kit/EventLog';
@@ -22,7 +23,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
     <div className="experiment">
       <div className="experiment__controls">
         <h3>{text('exp.diskHeading')}</h3>
-        <Slider label={text('exp.containers')} value={containers} {...DISK_LIMITS.containers} valueText={String(containers)} onChange={on(setContainers)} testId="exp-containers" />
+        <Slider label={text('exp.containers')} value={containers} {...DISK_LIMITS.containers} valueText={sliderValue(text, containers, 'exp.containers.unit')} onChange={on(setContainers)} testId="exp-containers" />
         <Slider label={text('exp.imageSize')} value={imageMb} {...DISK_LIMITS.imageMb} valueText={mb(imageMb)} onChange={on(setImageMb)} testId="exp-image" />
         <Slider label={text('exp.writeSize')} value={writeMb} {...DISK_LIMITS.writeMb} valueText={mb(writeMb)} onChange={on(setWriteMb)} testId="exp-write" />
         <dl className="figures" data-testid="exp-disk" data-total={disk.totalMb} data-saved={disk.savedMb}>

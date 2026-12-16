@@ -244,6 +244,8 @@
     "tech.step2": "The Revenue measure adds only amounts visible under the current filters.",
     "tech.why2": "The visual asks for a result in context. The underlying rows remain unchanged.",
     "exp.first": "West sale (dollars)",
+    "exp.first.unit": "dollars",
+    "exp.first.unit.one": "dollar",
     "exp.second": "Disconnect Region",
     "exp.value": "Revenue card ($)",
     "exp.secondValue": "Rows included",

@@ -1,3 +1,4 @@
+import { count } from './input';
 import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
 
 // Only the bounded number can vary in each example. The browser traces the
@@ -37,7 +38,7 @@ const course: LanguageCourse = {
       title: 'Variables and types · update a shopping cart',
       concept: 'JavaScript is a language for giving instructions to a computer. A variable is a name for a value. The type tells you what kind of value it is. The number 1 can be added. The text "1" can be joined to other text. The word const creates a name that cannot be reassigned. The = sign gives it its first value. console.log prints a value in the console, the output area for this program.',
       analogy: 'A shop shows a count beside its cart icon. When a shopper adds one item, the page needs a new count based on the old one.',
-      input: { label: 'Items already in the cart', min: 0, max: 8, initial: 2 },
+      input: { label: 'Items already in the cart', valueText: count('item'), min: 0, max: 8, initial: 2 },
       prediction: {
         question: 'The cart contains 2 items. What will the console print after adding the number 1?',
         choices: ['21', '3', '2'], correct: 1,
@@ -76,7 +77,7 @@ const course: LanguageCourse = {
       title: 'Conditions · apply free shipping',
       concept: 'A condition is a question with a true or false answer. An if statement runs the instructions between its braces only when the answer is true. The sign >= means greater than or equal to. A name created with let can receive a new value later.',
       analogy: 'A checkout clerk starts with a $5 delivery fee and removes it for orders worth $50 or more. An order worth exactly $50 qualifies.',
-      input: { label: 'Order subtotal in dollars', min: 40, max: 60, initial: 50 },
+      input: { label: 'Order subtotal in dollars', valueText: count('dollar'), min: 40, max: 60, initial: 50 },
       prediction: {
         question: 'The order subtotal is exactly $50. Which shipping fee in dollars does the rule print?',
         choices: ['5', '50', '0'], correct: 2,
@@ -118,7 +119,7 @@ const course: LanguageCourse = {
       title: 'Loops · award loyalty points',
       concept: 'A loop repeats instructions. A while loop checks a condition before each pass. The sign < means less than. A counter records how many passes are complete. Each pass must make progress towards a stopping point.',
       analogy: 'A loyalty desk adds two points for each completed order. The customer can see a running balance after each addition.',
-      input: { label: 'Completed orders', min: 1, max: 5, initial: 3 },
+      input: { label: 'Completed orders', valueText: count('order'), min: 1, max: 5, initial: 3 },
       prediction: {
         question: 'Three orders earn two points each. What will the last printed balance be?',
         choices: ['6', '3', '2'], correct: 0,
@@ -174,7 +175,7 @@ const course: LanguageCourse = {
       title: 'Functions · price an order line',
       concept: 'A function is a named set of instructions you can use again. A call runs it with a value called an argument. A parameter is the local name for that value. The return instruction sends a result back to the caller. The symbol * means multiplication.',
       analogy: 'A shop charges $4 per refill. The checkout asks a pricing desk for the cost of a given quantity. The desk sends back an amount for the checkout to print.',
-      input: { label: 'Refills ordered', min: 1, max: 8, initial: 3 },
+      input: { label: 'Refills ordered', valueText: count('refill'), min: 1, max: 8, initial: 3 },
       prediction: {
         question: 'The checkout calls priceFor with 3 refills. What amount in dollars comes back?',
         choices: ['7', '12', '4'], correct: 1,
@@ -219,7 +220,7 @@ const course: LanguageCourse = {
       title: 'Arrays and objects · pack a mixed order',
       concept: 'An array is an ordered list in square brackets. Positions start at zero. An object groups named values called properties inside braces. A dot reads a property. A for...of loop takes one list entry at a time. Here each entry has a product name and a quantity called qty.',
       analogy: 'A packing slip has one row per product. Add the quantities across rows to find the number of individual items going into the parcel.',
-      input: { label: 'Caps in the middle row', min: 1, max: 6, initial: 4 },
+      input: { label: 'Caps in the middle row', valueText: count('cap'), min: 1, max: 6, initial: 4 },
       prediction: {
         question: 'The slip lists 2 bags, 4 caps and 3 mugs. What total should the packing desk print?',
         choices: ['3', '12', '9'], correct: 2,

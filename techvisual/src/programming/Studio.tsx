@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RangeEndpoints } from '../components/RangeEndpoints';
 import { markChecklistItem } from '../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { checkpoint, courseStatus, listFor, STAGES } from './catalogue';
@@ -109,11 +110,14 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
     <h3 id="stage-heading" tabIndex={-1}>{prompt}</h3>
     <p>{instruction}</p>
     {stage === 2 && <div className="coding-input">
-      <label htmlFor="code-input">{input.label} <strong>{value}</strong></label>
+      <label htmlFor="code-input">{input.label} <strong aria-hidden="true">{value}</strong></label>
       <div>
         <button type="button" className="btn" aria-label="Decrease input" disabled={value === input.min} onClick={() => setInput(value - 1)}>−</button>
-        <input type="range" id="code-input" value={value} min={input.min} max={input.max}
-          onChange={event => setInput(event.currentTarget.valueAsNumber)} />
+        <div className="coding-range">
+          <input type="range" id="code-input" value={value} min={input.min} max={input.max}
+            aria-valuetext={input.valueText(value)} onChange={event => setInput(event.currentTarget.valueAsNumber)} />
+          <RangeEndpoints min={input.min} max={input.max} />
+        </div>
         <button type="button" className="btn" aria-label="Increase input" disabled={value === input.max} onClick={() => setInput(value + 1)}>+</button>
       </div>
     </div>}

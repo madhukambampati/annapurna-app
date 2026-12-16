@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { bool, integer, useSimState } from '../../lesson-kit/simDraft';
 import { Slider, Toggle } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
@@ -13,7 +14,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
   return (
     <div className="experiment">
       <div className="experiment__controls">
-        <Slider label={text('exp.n')} value={n} min={10} max={1000} step={10} onChange={(v) => { setN(v); onInteract(); }} testId="ll-n" />
+        <Slider label={text('exp.n')} value={n} valueText={sliderValue(text, n, 'exp.n.unit')} min={10} max={1000} step={10} onChange={(v) => { setN(v); onInteract(); }} testId="ll-n" />
         <Toggle label={text('exp.tail')} checked={tail} onChange={(on) => { setTail(on); onInteract(); }} testId="ll-tail" />
         <p className="experiment__note">{text('exp.unit')}</p>
       </div>

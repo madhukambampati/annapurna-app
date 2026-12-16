@@ -297,6 +297,7 @@
     "exp.target": "Target CPU utilisation",
     "exp.pct": "{value}%",
     "exp.max": "maxReplicas",
+    "exp.max.unit": "replicas",
     "exp.m.ideal": "Replicas the formula wants",
     "exp.m.replicas": "Replicas running",
     "exp.m.util": "Average CPU utilisation",

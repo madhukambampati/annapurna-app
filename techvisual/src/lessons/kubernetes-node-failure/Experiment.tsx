@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { bool, range, useSimState } from '../../lesson-kit/simDraft';
 import { useMemo } from 'react';
 import { Slider, Toggle } from '../../lesson-kit/controls';
@@ -20,9 +21,9 @@ export function Experiment({ text, onInteract }: PanelProps) {
   return (
     <div className="experiment">
       <div className="experiment__controls">
-        <Slider label={text('exp.nodes')} value={nodes} {...PLACEMENT_LIMITS.nodes} valueText={String(nodes)} onChange={on(setNodes)} testId="exp-nodes" />
-        <Slider label={text('exp.replicas')} value={replicas} {...PLACEMENT_LIMITS.replicas} valueText={String(replicas)} onChange={on(setReplicas)} testId="exp-replicas" />
-        <Slider label={text('exp.capacity')} value={podsPerNode} {...PLACEMENT_LIMITS.podsPerNode} valueText={String(podsPerNode)} onChange={on(setCapacity)} testId="exp-capacity" />
+        <Slider label={text('exp.nodes')} value={nodes} {...PLACEMENT_LIMITS.nodes} valueText={sliderValue(text, nodes, 'exp.nodes.unit')} onChange={on(setNodes)} testId="exp-nodes" />
+        <Slider label={text('exp.replicas')} value={replicas} {...PLACEMENT_LIMITS.replicas} valueText={sliderValue(text, replicas, 'exp.replicas.unit')} onChange={on(setReplicas)} testId="exp-replicas" />
+        <Slider label={text('exp.capacity')} value={podsPerNode} {...PLACEMENT_LIMITS.podsPerNode} valueText={sliderValue(text, podsPerNode, 'exp.capacity.unit')} onChange={on(setCapacity)} testId="exp-capacity" />
         <Toggle label={text('exp.spread')} checked={spread} onChange={on(setSpread)} testId="exp-spread" />
       </div>
       <div className="experiment__results">

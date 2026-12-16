@@ -115,6 +115,7 @@ it('warns on denied deletion, shows remaining progress and still attempts other 
 it('cancels pending imports on reset and explains what happens to downloads', async () => {
   storage.set(STORAGE_KEYS.language, 'te');
   storage.set(STORAGE_KEYS.git, 'saved-branch');
+  window.sessionStorage.setItem(STORAGE_KEYS.search, 'private query');
   dashboard();
   choose();
   await screen.findByTestId('import-confirm');
@@ -125,6 +126,47 @@ it('cancels pending imports on reset and explains what happens to downloads', as
   expect(screen.getByTestId('data-message')).toHaveTextContent('were deleted');
   expect(storage.get(STORAGE_KEYS.language)).toBeNull();
   expect(storage.get(STORAGE_KEYS.git)).toBeNull();
+  expect(window.sessionStorage.getItem(STORAGE_KEYS.search)).toBeNull();
+});
+
+it('offers the damaged original before deletion, even after a failed download', () => {
+  const raw = '  {"version":2,"private":"<b>private-marker</b>"\r\n';
+  storage.set(STORAGE_KEYS.progress, raw);
+  window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.progress }));
+  const saveCopy = vi.spyOn(download, 'downloadRawProgress')
+    .mockImplementationOnce(() => { throw new Error('Download blocked'); })
+    .mockImplementation(() => {});
+  dashboard();
+  expect(document.body.innerHTML).not.toContain('private-marker');
+  click('download-raw-progress');
+  expect(screen.getByText(/download could not start/)).toBeVisible();
+  expect(storage.get(STORAGE_KEYS.damagedProgress)).toBe(raw);
+  click('reset-progress');
+  expect(screen.getByTestId('reset-confirm')).toHaveTextContent('download the raw backup');
+  click('download-raw-progress');
+  expect(saveCopy).toHaveBeenLastCalledWith(raw);
+  expect(screen.getByText(/Check your downloads/)).toBeVisible();
+  expect(storage.get(STORAGE_KEYS.damagedProgress)).toBe(raw);
+  click('reset-confirm-yes');
+  expect(screen.queryByTestId('download-raw-progress')).toBeNull();
+  expect(storage.get(STORAGE_KEYS.damagedProgress)).toBeNull();
+});
+
+it('reports a partial deletion if the browser blocks removal of the tab’s search', () => {
+  window.sessionStorage.setItem(STORAGE_KEYS.search, 'private query');
+  progressStore.replace(toggleBookmark(emptyProgress(), 'lesson:rag'));
+  const remove = Storage.prototype.removeItem;
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+    if (this === window.sessionStorage && key === STORAGE_KEYS.search) throw new DOMException('Blocked', 'SecurityError');
+    remove.call(this, key);
+  });
+  dashboard();
+  click('reset-progress');
+  click('reset-confirm-yes');
+  expect(screen.getByTestId('data-message')).toHaveTextContent('Could not confirm complete deletion');
+  expect(storage.get(STORAGE_KEYS.progress)).toBeNull();
+  expect(window.sessionStorage.getItem(STORAGE_KEYS.search)).toBe('private query');
+  window.sessionStorage.clear();
 });
 
 it('announces a repaired save without a dialog and clears the notice on an explicit restore', async () => {
@@ -140,6 +182,7 @@ it('announces a repaired save without a dialog and clears the notice on an expli
   await screen.findByTestId('import-confirm');
   click('import-replace');
   expect(screen.queryByTestId('progress-recovery')).toBeNull();
+  expect(screen.getByTestId('download-raw-progress')).toBeVisible();
 });
 
 it('ignores a file read that finishes after the learner confirms deletion', async () => {

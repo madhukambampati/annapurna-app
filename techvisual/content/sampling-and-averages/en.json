@@ -236,6 +236,8 @@
     "break.day": "Day only",
     "break.evening": "Evening only",
     "break.days": "Days with the same delivery pattern",
+    "break.days.unit": "days",
+    "break.days.unit.one": "day",
     "break.keepDay": "Day shift · minutes included each day",
     "break.dropDay": "Day shift · minutes excluded each day",
     "break.keepEvening": "Evening shift · minutes included each day",

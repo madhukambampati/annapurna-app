@@ -1,7 +1,7 @@
 import { useId, useMemo, type CSSProperties } from 'react';
 import { connectorSegment, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT } from '../geometry';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
-import { ems, nodeLines, packetLayout } from './diagramText';
+import { ems, nodeTextLayout, packetLayout } from './diagramText';
 import { NodeIcon } from './NodeIcon';
 
 export interface DiagramCanvasProps {
@@ -33,7 +33,10 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
       return [c.id, seg] as const;
     }));
   }, [scene, hh, illustration]);
-  const { transfers, height } = packetLayout(scene, hh, frame.packets.filter(p => !frame.hiddenConnectors.has(p.connectorId)), segments, text);
+  const { transfers, height, edgeLabels } = packetLayout(scene, hh, frame, segments, text);
+  // Legacy scenes may place a card slightly outside the authored viewport.
+  const left = Math.min(0, ...scene.nodes.map(n => n.x - NODE_HALF_WIDTH - 2));
+  const right = Math.max(scene.width, ...scene.nodes.map(n => n.x + NODE_HALF_WIDTH + 2));
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
     if (n.quiet && state === 'healthy') return '';
     const key = n.stateLabelKeys?.[state];
@@ -43,7 +46,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   return (
     <svg
       className="diagram"
-      viewBox={`0 0 ${scene.width} ${height}`}
+      viewBox={`${left} 0 ${right-left} ${height}`}
       role="img"
       aria-label={title}
       data-step={frame.step.id}
@@ -63,7 +66,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
           const seg = segments.get(c.id);
           if (!seg || frame.hiddenConnectors.has(c.id)) return null;
           const active = frame.activeConnectors.has(c.id);
-          const mid = pointAlong(seg, 0.5);
+          const label = edgeLabels.get(c.id);
           // A reverse reply can travel against the graph's usual direction.
           // Its travelling chevron replaces the fixed pointer during this step.
           const sending = frame.packets.some(p => p.connectorId === c.id);
@@ -71,7 +74,8 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
             <g key={c.id} className={`connector${active ? ' is-active' : ''}${c.directed ? ' is-directed' : ''}`} data-connector={c.id}>
               <line x1={seg.start.x} y1={seg.start.y} x2={seg.end.x} y2={seg.end.y}
                 markerEnd={c.directed && !sending ? `url(#${uid}-arrow)` : undefined} />
-              {c.labelKey && <text x={mid.x} y={mid.y - 8} textAnchor="middle" className="connector__label">{text(c.labelKey)}</text>}
+              {c.labelKey && label && <text x={label.x} y={label.y + 4} textAnchor="middle" className="connector__label"
+                {...fit(text(c.labelKey), 12, scene.width - 16)}>{text(c.labelKey)}</text>}
             </g>
           );
         })}
@@ -140,12 +144,9 @@ function DiagramNodeView({
 }) {
   const w = NODE_HALF_WIDTH * 2;
   const h = halfHeight * 2;
-  const width = large ? w - 16 : w - 56;
-  const lines = nodeLines(label, 13.5, width);
-  const notes = note ? nodeLines(note, 11.5, w - 16) : [];
-  const centre = (h - notes.length * 12) / 2;
-  const labelY = large ? 69 - (lines.length - 1) * 9 : centre + 5 - (stateText ? 8 : 0) - (lines.length - 1) * 7;
-  const size = large ? (lines.length > 1 ? 40 : 46) : 33;
+  const {
+    lines, notes, width, stateWidth, centered, iconCenter, size, labelY, stateY, noteY, titleHeight, detailHeight,
+  } = nodeTextLayout(label, stateText, note, h, large);
   return (
     <g
       className={`node node--${state} node--kind-${node.kind}${active ? ' is-active' : ''}`}
@@ -167,24 +168,24 @@ function DiagramNodeView({
           <rect width={w} height={h} rx="13" fill={glass}/>
         </>
       )}
-      <svg x={large ? (w-size)/2 : 7} y={large ? 0 : centre-size/2} width={size} height={size}
+      <svg x={large ? (w-size)/2 : 40-size} y={large ? 0 : iconCenter-size/2} width={size} height={size}
         viewBox="0 0 24 24" className="node__icon" aria-hidden="true">
         <NodeIcon kind={node.kind}/>
       </svg>
-      <text className="node__label" textAnchor={large ? 'middle' : 'start'}>
-        {lines.map((part, i) => <tspan key={i} x={large ? w/2 : 46} y={labelY + i*15} {...fit(part, 13.5, width)}>{part}</tspan>)}
+      <text className="node__label" textAnchor={centered ? 'middle' : 'start'}>
+        {lines.map((part, i) => <tspan key={i} x={centered ? w/2 : 46} y={labelY + i*titleHeight} {...fit(part, 13.5, width)}>{part}</tspan>)}
       </text>
       {stateText && (
-        <g transform={`translate(46 ${labelY + lines.length * 15 + 1})`}>
+        <g transform={`translate(46 ${stateY})`}>
           {state === 'healthy' ? <circle cx="3" cy="-4" r="3" className="node__state"/>
             : state === 'down' ? <path className="node__cross" d="M0 -7 6 -1 M0 -1 6 -7"/>
             : <path className="node__state" d="M-1 0 3 -8 7 0Z"/>}
-          <text x="11" className="node__state" {...fit(stateText, 11.5, width - 11)}>{stateText}</text>
+          <text x="11" className="node__state" {...fit(stateText, 11.5, stateWidth)}>{stateText}</text>
         </g>
       )}
       {note && (
         <text className="node__note" data-note textAnchor="middle" key={note}>
-          {notes.map((part, i) => <tspan key={i} x={w/2} y={h - 8 - (notes.length-1-i)*12} {...fit(part, 11.5, w - 16)}>{part}</tspan>)}
+          {notes.map((part, i) => <tspan key={i} x={w/2} y={noteY + i*detailHeight} {...fit(part, 11.5, w - 16)}>{part}</tspan>)}
         </text>
       )}
     </g>

@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
@@ -23,8 +24,8 @@ export function Experiment({ text, onInteract }: PanelProps) {
   return (
     <div className="experiment">
       <div className="experiment__controls">
-        <Slider label={text('exp.size')} value={size} min={4} max={32} onChange={change(setSize)} testId="hash-size" />
-        <Slider label={text('exp.keys')} value={count} min={1} max={NAMES.length} onChange={change(setCount)} testId="hash-keys" />
+        <Slider label={text('exp.size')} value={size} valueText={sliderValue(text, size, 'exp.size.unit')} min={4} max={32} onChange={change(setSize)} testId="hash-size" />
+        <Slider label={text('exp.keys')} value={count} valueText={sliderValue(text, count, 'exp.keys.unit')} min={1} max={NAMES.length} onChange={change(setCount)} testId="hash-keys" />
         <RadioGroup<HashFn>
           legend={text('exp.fn')}
           name="hash-fn"

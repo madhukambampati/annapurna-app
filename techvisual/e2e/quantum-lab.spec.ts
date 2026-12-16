@@ -36,7 +36,10 @@ test('a learner measures interference, prepares a Bell pair and diagnoses readou
   await measure.click();
   await expect(evidence).toContainText('No mismatches');
   await expect(task('entangle')).toHaveAttribute('data-done', 'true');
-  await lab.getByRole('slider', { name: 'Readout error per digit' }).fill('10');
+  const readout = lab.getByRole('slider', { name: 'Readout error per digit' });
+  await expect(lab.locator('.range-endpoints > span')).toHaveText(['0%', (await readout.getAttribute('max')) + '%']);
+  await readout.fill('10');
+  await expect(readout).toHaveAttribute('aria-valuetext', '10%');
   await expect(lab.locator('[data-count]')).toHaveCount(0);
   await measure.click();
   await expect(evidence).toContainText('mismatches');

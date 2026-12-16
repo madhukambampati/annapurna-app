@@ -246,6 +246,8 @@
     "tech.step2": "A single click starts checkout. The test waits for order 17 in the receipt.",
     "tech.why2": "The click could succeed while the application fails to save the purchase.",
     "exp.first": "Ready after (ticks)",
+    "exp.first.unit": "ticks",
+    "exp.first.unit.one": "tick",
     "exp.second": "Extend limit to 1200 ms",
     "exp.value": "Elapsed ms",
     "exp.secondValue": "Clicks",

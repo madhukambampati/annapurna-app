@@ -6,7 +6,7 @@ test('queries and filters survive refresh and back, with no query in subrequests
   const marker = 'cataloguequeryxyz';
   const requests: string[] = [];
   page.on('request', req => {
-    if (!req.isNavigationRequest()) requests.push(JSON.stringify([req.url(), req.headers(), req.postData()]));
+    requests.push(JSON.stringify([req.url(), req.headers(), req.postData()]));
   });
   const query = page.getByTestId('search-input');
   if (isMobile) {
@@ -17,17 +17,17 @@ test('queries and filters survive refresh and back, with no query in subrequests
     const header = page.getByTestId('header-search');
     await header.fill(marker);
     await header.press('Enter');
-    await expect(page).toHaveURL(/\/search\?q=cataloguequeryxyz$/);
+    await expect(page).toHaveURL('/search');
     await expect(query).toHaveValue(marker);
     await expect(header).toHaveValue('');
   }
   await query.press('End');
   await query.pressSequentially('now');
   await page.getByTestId('search-kind').selectOption('lesson');
-  await expect(page).toHaveURL(/\/search\?q=cataloguequeryxyznow&type=lesson$/);
+  await expect(page).toHaveURL('/search?type=lesson');
   await expect(query).toHaveValue(marker + 'now');
   await expect(page.getByTestId('search-empty')).toBeVisible();
-  const visible = await page.evaluate(() => JSON.stringify([history.state, document.title, localStorage, sessionStorage]));
+  const visible = await page.evaluate(() => JSON.stringify([location.href, history.state, document.title, localStorage]));
   expect(visible).not.toContain(marker);
   await page.reload();
   await expect(query).toHaveValue(marker + 'now');
@@ -42,6 +42,8 @@ test('queries and filters survive refresh and back, with no query in subrequests
   await expect(page.getByTestId('search-topic')).toHaveValue('docker');
   await expect(page.getByTestId('search-kind')).toHaveValue('lesson');
   await query.clear();
+  expect(await page.evaluate(() => sessionStorage.getItem('techvisual.search.v1'))).toBeNull();
+  expect(requests.join(' ')).not.toContain(marker);
   await expect(page).toHaveURL(/\/search\?type=lesson&tech=docker$/);
 });
 
@@ -96,4 +98,53 @@ test('filter-only search reaches every page and resets on text or category chang
   }
   await page.getByTestId('search-input').clear();
   await expect(previous).toBeDisabled();
+});
+
+test('old search links drop all q values before the app loads, then restore the first query locally', async ({ page }) => {
+  const marker = 'cataloguelegacyxyz';
+  const requests: string[] = [];
+  page.on('request', req => {
+    if (!req.isNavigationRequest()) requests.push(JSON.stringify([req.url(), req.headers()]));
+  });
+  let resume!: () => void;
+  const gate = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/assets/*.js', async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/search?q=' + marker + '&type=lesson&q=another', { waitUntil: 'commit' });
+    await expect(page).toHaveURL('/search?type=lesson');
+  } finally {
+    resume();
+  }
+  const query = page.getByTestId('search-input');
+  await expect(query).toHaveValue(marker);
+  await expect(page.getByTestId('search-kind')).toHaveValue('lesson');
+  await expect(page).toHaveURL('/search?type=lesson');
+  expect(await page.evaluate(() => JSON.stringify([location.href, history.state, document.title, localStorage]))).not.toContain(marker);
+  expect(requests.join(' ')).not.toContain(marker);
+  const shared = await page.context().newPage();
+  await shared.goto(page.url());
+  await expect(shared.getByTestId('search-input')).toHaveValue('');
+  await expect(shared.getByTestId('search-kind')).toHaveValue('lesson');
+  await shared.close();
+});
+
+test('submitting the header twice uses opaque Back and Forward entries even with the same filters', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The inline header field only appears on desktop');
+  await page.goto('/search?tech=git');
+  const query = page.getByTestId('search-input');
+  const header = page.getByTestId('header-search');
+  for (const term of ['branch', 'merge']) {
+    await header.fill(term);
+    await header.press('Enter');
+    await expect(query).toHaveValue(term);
+    await expect(header).toHaveValue('');
+    await expect(page).toHaveURL('/search?tech=git');
+  }
+  await page.goBack();
+  await expect(query).toHaveValue('branch');
+  await page.goForward();
+  await expect(query).toHaveValue('merge');
 });

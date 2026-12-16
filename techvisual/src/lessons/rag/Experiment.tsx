@@ -1,3 +1,4 @@
+import { sliderValue } from '../../lesson-kit/text';
 import { choice, integer, useSimState } from '../../lesson-kit/simDraft';
 import { RadioGroup, Slider } from '../../lesson-kit/controls';
 import type { PanelProps } from '../../lesson-kit/StandardLesson';
@@ -26,7 +27,7 @@ export function Experiment({ text, onInteract }: PanelProps) {
           options={QUESTIONS.map((x) => ({ value: x.id, label: x.text }))}
           onChange={change(setQid)}
         />
-        <Slider label={text('exp.k')} value={k} min={1} max={MAX_K} onChange={change(setK)} testId="rag-k" />
+        <Slider label={text('exp.k')} value={k} valueText={sliderValue(text, k, 'exp.k.unit')} min={1} max={MAX_K} onChange={change(setK)} testId="rag-k" />
       </div>
       <div className="experiment__results">
         <p className="synthetic-note" data-testid="rag-synthetic">{text('exp.synthetic')}</p>

@@ -10,7 +10,7 @@
 - Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.
 - A solved incident shows its original result and published evidence. Reloading a retry returns to review. Unfinished attempts and private terminal input are not saved for incidents.
 - Import checks published activity keys and attainable score totals. It cannot authenticate the person who earned a result. A future catalogue change may require a migration.
-- Search words and filters persist in the URL for sharing and refresh. Opening a link can expose it to the host and browser history. Keep private details out of search.
+- Sharing a search link shares filters only. The first request for a legacy link with q can still reach the host. With tab storage disabled, reloading clears search text.
 
 
 Honest list of what TechVisual does not do yet, or does only in simplified

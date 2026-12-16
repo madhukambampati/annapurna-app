@@ -11,10 +11,9 @@ is the engineering rule set behind it.
    (`src/lib/storage.ts`). They are never sent to a server.
 3. **Local inputs.** Terminal commands, interview drafts, workplace
    deliverables and quiz answers are processed locally. Git keeps a limited
-   command history on this device. Catalogue queries appear in the address.
-4. **No third-party trackers or adverts.** The CSP blocks every third-party
-   script except Cloudflare Web Analytics (see ANALYTICS_SETUP.md), which is
-   off until the owner enables it.
+   command history on this device. Catalogue search text stays in the tab.
+4. **No third-party trackers or adverts.** The page CSP allows only
+   same-origin scripts and connections. Analytics is disabled.
 5. **Learner control.** `/my-learning` exports progress as JSON, imports it
    (validated, size-limited, confirmed before replacing) and deletes all
    TechVisual localStorage keys. Offline lessons and optional model files have separate removal controls.
@@ -35,6 +34,8 @@ choose to share with them, including payments and messages.
 | Key | Contents | Written by |
 |---|---|---|
 | `techvisual.lesson-drafts.v1` | up to 24 recent lesson drafts, including workshop steps, predictions, example code and its visible output, simulation settings and sample inputs, diagram position and unsubmitted lesson quiz selections | `src/lib/lessonDrafts.ts` |
+| `techvisual.search.v1` (sessionStorage) | most recent query and random entry ID within the tab | `src/lib/searchSession.ts` |
+| `techvisual.progress.damaged.v2` | most recent damaged v2 value before repair, never included in ordinary exports | `src/platform/progress/store.ts` |
 | `techvisual.progress.v2` | lesson sections, programming activity checkpoints, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
@@ -47,20 +48,23 @@ choose to share with them, including payments and messages.
 
 ## Search privacy
 
-Catalogue searches run locally. The URL and browser history include up to
-100 characters of query text in `q` and validated `type`, `level` and `tech`
-filters. Sharing, opening or reloading that link can reveal it to recipients
-or the web host. Use public search terms only. The referrer policy limits
-subsequent referrers to the origin. Queries are excluded from titles, saves
-and exports. Help questions stay separate from search.
+Catalogue searches run locally. Only validated type, level and technology
+filters are shareable. History state holds an opaque ID. The active text
+(up to 100 characters) can survive a refresh in sessionStorage, with up to
+eight recent entries in tab memory for navigation. Deleting learning data
+clears these in the current tab. An old link with `q` may still disclose
+its text in the original HTTP request before the browser replaces the URL.
+Search text stays out of titles, progress exports and app-generated URLs.
 
 ## Local recovery
 
-A damaged progress record is replaced with a validated copy, preserving
-usable activities and recovering older lessons when possible. Completely
-unreadable records with no fallback start empty. My Learning explains the
-recovery and offers backup import. If storage rejects the repair, export
-the usable copy before reloading.
+Before automatic repair the browser keeps the latest damaged v2 value
+verbatim. My Learning can download it locally as a private text file. A
+new damaged record can replace that copy. When storage cannot preserve
+it, the original remains in place. Usable entries or legacy progress
+are recovered where possible. Otherwise a fresh record starts empty.
+Download the raw file before confirming deletion if you need it. Import
+only validated JSON progress backups.
 
 ## Import safety
 

@@ -255,6 +255,7 @@
     "insert": "Insert ticket 99",
     "remove": "Remove one ticket",
     "index": "Index",
+    "index.unit": "Index {value}",
     "before": "Before",
     "after": "After",
     "empty": "Empty",

@@ -18,7 +18,7 @@ function start(id: string) {
   const code = CODE_GUIDES[id];
   const guide = (code ?? ACTIVITIES[id])!;
   render(<MemoryRouter><I18nProvider lang="en">
-    <Workshop lessonId={id} meaning={guide.see} onProgress={() => {}} />
+    <Workshop lessonId={id} guide={guide} meaning={guide.see} onProgress={() => {}} />
   </I18nProvider></MemoryRouter>);
   click(code ? 'Run next line' : 'I’ve looked at the starting setup');
   click('Continue to Predict');

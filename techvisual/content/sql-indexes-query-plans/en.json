@@ -329,6 +329,8 @@
     "break.where.func": "customer_id + 0 = 42",
     "break.where.or": "customer_id = 42 OR note LIKE '%refund%'",
     "break.indexes": "Indexes on orders",
+    "break.indexes.unit": "indexes",
+    "break.indexes.unit.one": "index",
     "break.m.plan": "Plan chosen",
     "break.m.read": "Rows read",
     "break.m.ms": "Estimated time (ms)",

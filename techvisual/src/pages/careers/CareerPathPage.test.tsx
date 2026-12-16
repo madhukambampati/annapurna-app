@@ -1,23 +1,41 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CAREER_PATHS } from '../../data/careers';
 import { duration, journey } from '../../data/journey';
 import { findProject } from '../../data/projects';
 import { I18nProvider } from '../../i18n/I18nProvider';
-import { findLesson, lessonPath } from '../../lessons/registry';
-import { emptyProgress } from '../../platform/progress/model';
+import { findStudyLink } from '../../data/studyLinks';
+import { roadmapListId } from '../../data/guidedRoadmaps';
+import { emptyProgress, SECTION_IDS } from '../../platform/progress/model';
+import { progressStore } from '../../platform/progress/store';
 import CareerPathPage from './CareerPathPage';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  progressStore.clearAll();
+});
+
+function renderPath(id: string) {
+  render(<MemoryRouter initialEntries={['/career-paths/' + id]}>
+    <I18nProvider lang="en">
+      <Routes>
+        <Route path="/career-paths/:pathId" element={<CareerPathPage />} />
+        <Route path="/learn/*" element={<p>Lesson</p>} />
+      </Routes>
+    </I18nProvider>
+  </MemoryRouter>);
+}
+
+function expectSuggestion(url: string) {
+  expect(screen.getByTestId('start-journey')).toHaveAttribute('href', url);
+  expect(screen.getByTestId('next-resource')).toHaveAttribute('href', url);
+  expect(screen.getByTestId('guided-roadmap').querySelector('[data-next="true"] a')).toHaveAttribute('href', url);
+}
 
 describe('career roadmap guidance', () => {
-  it.each(CAREER_PATHS)('labels guided time and gives each independent build estimate once on $id', ({ id }) => {
-    render(<MemoryRouter initialEntries={['/career-paths/' + id]}>
-      <I18nProvider lang="en">
-        <Routes><Route path="/career-paths/:pathId" element={<CareerPathPage />} /></Routes>
-      </I18nProvider>
-    </MemoryRouter>);
+  it.each(CAREER_PATHS)('aligns both starts with the first activity and lists project estimates once on $id', ({ id }) => {
+    renderPath(id);
 
     const { minutes, steps } = journey(id, emptyProgress());
     const overview = screen.getByTestId('guided-roadmap').querySelector('.roadmap-overview')!;
@@ -31,8 +49,39 @@ describe('career roadmap guidance', () => {
       expect(overview).toHaveTextContent(project.title + ' · ' + project.hours);
     }
 
-    if (['mobile', 'inference-engineering', 'ml-engineer', 'data-engineer', 'database-engineer', 'fde'].includes(id)) {
-      expect(screen.getByTestId('next-resource')).toHaveAttribute('href', lessonPath(findLesson('variables-types-memory')!));
-    }
+    expectSuggestion(findStudyLink(steps[0]!.resources[0]!)!.url);
+  });
+
+  it('resumes the first gap on the open roadmap without changing the followed path', () => {
+    const p = emptyProgress();
+    p.careerPath = 'devops';
+    p.lessons['variables-types-memory'] = { sections: [...SECTION_IDS] };
+    progressStore.replace(p);
+    renderPath('ai-engineer');
+
+    expectSuggestion(findStudyLink('lesson:control-flow-functions')!.url);
+    fireEvent.click(screen.getByTestId('next-resource'));
+    expect(progressStore.get()).toMatchObject({ studyPath: 'ai-engineer', careerPath: 'devops' });
+  });
+
+  it('waits for required practice confirmation and then advances both suggestions together', () => {
+    const p = emptyProgress();
+    for (const id of ['variables-types-memory', 'control-flow-functions']) p.lessons[id] = { sections: [...SECTION_IDS] };
+    progressStore.replace(p);
+    renderPath('ai-engineer');
+
+    expect(screen.queryByTestId('next-resource')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Mark Step 1 complete'));
+    expectSuggestion(findStudyLink('lesson:ml-training-overfitting')!.url);
+  });
+
+  it('labels extra skill practice as optional after completing the checklist', () => {
+    const p = emptyProgress();
+    p.checklists[roadmapListId('qa-engineer')] = journey('qa-engineer', p).steps.map(step => step.id);
+    progressStore.replace(p);
+    renderPath('qa-engineer');
+
+    expect(screen.queryByTestId('start-journey')).toBeNull();
+    expect(screen.getByTestId('next-skill')).toHaveTextContent('Optional practice');
   });
 });

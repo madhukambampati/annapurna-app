@@ -118,6 +118,7 @@
     "exp.event.empty": "Both are empty, so this is an underflow. Real code checks isEmpty() first or gets an exception.",
     "exp.event.full": "Both are full (6 items in this demo). Adding more to a fixed-size stack or queue is an overflow.",
     "break.n": "n",
+    "break.n.unit": "Factorial input {value}",
     "break.baseCase": "Base case: if (n <= 1) return 1",
     "break.loop": "Use a loop instead of recursion",
     "break.codeLabel": "Code of the factorial function",

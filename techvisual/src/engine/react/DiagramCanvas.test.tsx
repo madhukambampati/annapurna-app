@@ -40,14 +40,13 @@ describe('simultaneous messages', () => {
     expect(labels[0]!.getAttribute('y')).not.toEqual(labels[1]!.getAttribute('y'));
   });
 
-  it('keeps the full label rectangles separate in both layouts of every published multi-packet step', async () => {
+  it('separates connector and packet labels in both layouts of every published diagram', async () => {
     const technical = import.meta.glob<{ diagram: DiagramConfig }>('../../lessons/*/diagram.ts');
     const beginner = import.meta.glob<{ beginner: DiagramConfig }>('../../lessons/*/beginner.ts');
     const content = import.meta.glob<{ default: { strings: Record<string, string> } }>('../../../content/*/en.json');
     let checked = 0;
     for (const { id } of LESSONS) {
       const configs = [(await technical[`../../lessons/${id}/diagram.ts`]!()).diagram, (await beginner[`../../lessons/${id}/beginner.ts`]!()).beginner];
-      if (!configs.some(c => c.steps.some(step => (step.packets?.length ?? 0) > 1))) continue;
       const text = makeText((await content[`../../../content/${id}/en.json`]!()).default.strings);
       for (const config of configs) for (const compact of [false, true]) {
         const scene = sceneForLayout(config.scene, compact);
@@ -55,14 +54,14 @@ describe('simultaneous messages', () => {
         const nodes = new Map(scene.nodes.map(n => [n.id, n]));
         const segments = new Map(scene.connectors.map(c => [c.id, connectorSegment(c, nodes, hh)]));
         for (const [i, step] of config.steps.entries()) {
-          if ((step.packets?.length ?? 0) < 2) continue;
           const frame = resolveFrame(config, i);
           const packets = frame.packets.filter(p => !frame.hiddenConnectors.has(p.connectorId));
-          if (packets.length < 2) continue;
-          const { transfers, height } = packetLayout(scene, hh, packets, segments, text);
-          const labels = transfers.flatMap(t => t.position ? [t.position] : []);
+          const edges = scene.connectors.filter(c => c.labelKey && !frame.hiddenConnectors.has(c.id));
+          if (packets.length < 2 && !edges.length) continue;
+          const { transfers, height, edgeLabels } = packetLayout(scene, hh, frame, segments, text);
+          const labels = [...edgeLabels.values(), ...transfers.flatMap(t => t.position ? [t.position] : [])];
           const ref = `${id}/${step.id} at ${scene.width}px`;
-          expect(labels, ref).toHaveLength(packets.filter(p => p.labelKey).length);
+          expect(labels, ref).toHaveLength(edges.length + packets.filter(p => p.labelKey).length);
           for (const [index, a] of labels.entries()) {
             expect(a.x - a.halfWidth, ref).toBeGreaterThanOrEqual(0);
             expect(a.x + a.halfWidth, ref).toBeLessThanOrEqual(scene.width);

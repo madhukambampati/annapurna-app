@@ -105,6 +105,7 @@
     "exp.event.empty": "రెండూ ఖాళీ, కాబట్టి ఇది underflow. నిజమైన code ముందుగా isEmpty() తనిఖీ చేస్తుంది, లేదా exception వస్తుంది.",
     "exp.event.full": "రెండూ నిండాయి (ఈ demo లో 6 items). Fixed-size stack లేదా queue కి ఇంకా జోడిస్తే overflow.",
     "break.n": "n",
+    "break.n.unit": "ఫ్యాక్టోరియల్ ఇన్‌పుట్ {value}",
     "break.baseCase": "Base case: if (n <= 1) return 1",
     "break.loop": "Recursion బదులు loop వాడు",
     "break.codeLabel": "factorial function యొక్క code",

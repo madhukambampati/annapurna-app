@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { RangeEndpoints } from '../components/RangeEndpoints';
 
 export interface SliderProps {
   label: string;
@@ -7,19 +8,22 @@ export interface SliderProps {
   max: number;
   step?: number;
   /** Human-readable value, e.g. "3 servers". Also used as aria-valuetext. */
-  valueText?: string;
+  valueText: string;
+  /** Override only when the displayed scale differs from the raw input. */
+  minLabel?: string;
+  maxLabel?: string;
   onChange: (value: number) => void;
   testId?: string;
 }
 
-export function Slider({ label, value, min, max, step = 1, valueText, onChange, testId }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, valueText, minLabel, maxLabel, onChange, testId }: SliderProps) {
   const id = useId();
   return (
     <div className="control control--slider">
       <label htmlFor={id}>
         {label}
         <output htmlFor={id} className="control__value">
-          {valueText ?? value}
+          {valueText}
         </output>
       </label>
       <input
@@ -29,10 +33,12 @@ export function Slider({ label, value, min, max, step = 1, valueText, onChange, 
         max={max}
         step={step}
         value={value}
+        aria-label={label}
         aria-valuetext={valueText}
         onChange={(e) => onChange(Number(e.currentTarget.value))}
         data-testid={testId}
       />
+      <RangeEndpoints min={minLabel ?? min} max={maxLabel ?? max} />
     </div>
   );
 }
