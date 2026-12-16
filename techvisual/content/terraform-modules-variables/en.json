@@ -254,7 +254,7 @@
     },
     {
       "title": "Terraform: Refactoring with moved blocks",
-      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+      "url": "https://developer.hashicorp.com/terraform/language/block/moved"
     }
   ],
   "strings": {

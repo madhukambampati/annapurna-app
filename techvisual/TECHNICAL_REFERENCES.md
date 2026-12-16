@@ -149,7 +149,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 - [Terraform documentation: the core workflow](https://developer.hashicorp.com/terraform/intro/core-workflow)
 - [Terraform documentation: state](https://developer.hashicorp.com/terraform/language/state)
-- [Terraform documentation: refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+- [Terraform documentation: refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/block/moved)
 - [OpenTofu documentation](https://opentofu.org/docs/)
 
 ### Kubernetes probes, requests and limits (reviewed 2026-12-13)
@@ -540,7 +540,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 
 - [Terraform: Modules overview](https://developer.hashicorp.com/terraform/language/modules)
 - [Terraform: Input variables](https://developer.hashicorp.com/terraform/language/values/variables)
-- [Terraform: Refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+- [Terraform: Refactoring with moved blocks](https://developer.hashicorp.com/terraform/language/block/moved)
 
 ### Infrastructure drift (reviewed 2026-12-08)
 
