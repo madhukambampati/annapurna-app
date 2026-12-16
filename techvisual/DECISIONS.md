@@ -407,3 +407,17 @@ anchor only. Restored diagrams and timers start paused. A learner can
 discard a single draft or clear them all in My Learning. Timed assessments
 keep their original attempt rules. The same browser profile and origin are
 required, and a backup cannot recover a discarded draft.
+
+## D-038 Separate language foundations from career paths
+
+Learners can start a single language at /programming without selecting a job.
+The five courses have independent checkpoints and direct links into related
+career paths. Programming checkpoints use the existing local checklist schema.
+They do not change lesson counts, career completion criteria or XP rules.
+A checkpoint records a correct prediction, completed trace, successful input
+challenge or verified repair. Temporary runs stay in memory.
+
+The displayed examples are original, fixed programs with bounded inputs.
+Their pure TypeScript simulations show line numbers, variable values and output.
+Validate representative source examples against real language tools during QA.
+Learners never need a compiler download or access to a remote execution service.

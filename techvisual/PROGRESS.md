@@ -6,13 +6,23 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Programming foundations and Data Scientist release candidate · 2026-12-16
+## Production release · Programming foundations and Data Scientist · 2026-12-16
+
+- [TechVisual](https://techvisual.pages.dev/) is serving [deployment cb1ef90f](https://cb1ef90f.techvisual.pages.dev/) from commit `7f558c5e6f9c2c6016f3752e1c48eb1717a4800d` on `techvisual/fresher-roadmaps`. Cloudflare confirmed the owner-approved production release at 08:45 UTC. The entry script is `index-Dwidofyl.js`. The existing Pages project, production branch setting, analytics and pricing were unchanged.
+- [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/49753162874) passed 7 of 7 jobs. A fresh installation passed lint, types, lesson references, 3,152 unit and component tests across 382 files, and 3,086 browser cases with 168 skipped. The earlier candidate failed one mobile churn accessibility check. The new run includes the keyboard and table fixes.
+- Local targeted regression passed 204 tests. The production build passed 16,524 static checks on 388 public pages, four utility pages and the 404 response. A text scan matched the words “work in progress” in an explanation of computer memory. The phrase describes the data in memory.
+- Production-build Chromium passed 28 checks across desktop and 360px mobile emulation. They include all 25 modules, predictions, recovery after a wrong choice, input changes, code repairs, the course completion labels, search and the checkout lab. The language directory and full Python course also passed four additional Firefox and WebKit checks. These are engine tests, with no claim of physical phone testing.
+- Offline Chromium cached 445 files. The five programming courses opened with networking disabled. Python resumed at Practise and survived export, deletion and restore. Data Scientist activities and Git, troubleshooting and project regression checks passed in that run. No external requests, marker leaks or cookies were observed.
+- [Live site](https://techvisual.pages.dev/programming) verification passed 476 of 476 HTTP checks across 388 public routes, 55 assets, 28 redirects, four utilities and one unknown route. Two assets needed a retry and matched the build again on an independent request. The live Chromium runs passed 23 desktop and six 360px dark-mode checks, including the Home totals and resuming Python from My Learning. No cookies were observed.
+- No known release blocker. The five courses cover foundations. Later concepts remain planned. Next gather beginner feedback on the first exercises and test on physical mobile devices before expanding the intermediate modules.
+
+### What changed
 
 - Added /programming and five individually loaded foundation courses. Each has five interactive modules and 20 checkpoints with a concept, workplace example, prediction, variable and output trace, input challenge and repair. The directory explains when to use each language and recommends JavaScript before TypeScript. Further study topics are marked planned. The separate directory keeps the 30-path count accurate.
 - Checkpoints use the existing v2 progress store and validated backups. My Learning and Home link to unfinished courses. Resuming returns to the first unfinished activity. Course source is fixed except for bounded inputs and line choices. Examples do not run arbitrary code in the browser.
-- Local checks compared the generated examples with Python 3.12 (98 runs), Node 24 (98 runs), Java 21 (15 runs) and the TypeScript 5.9 checker (188 cases). Rust had 284 simulated trace checks. No Rust compiler was available for native verification.
+- Local checks compared the generated examples with Python 3.12 (98 runs), Node 24 (98 runs), Java 21 (15 runs) and the TypeScript 5.9 checker (188 cases). Rust had 284 simulated trace checks. A temporary Rust 1.85.1 compiler from signed Debian packages then verified 16 outputs and four expected errors across all five Rust modules.
 - The first integration build caught ambiguous TypeScript inference for Python trace variables. Explicit trace return types fixed it. The preview build produced 392 pages, 388 public sitemap URLs and 445 offline files. The targeted regression suite passed 204/204. Playwright exercised Python and Rust end to end after correcting the Next module button selector. Also corrected the dashboard empty state and restored keyboard focus after repairs.
-- Owner authorized production after QA. Next verify the final commit in the full CI suite and production build, then deploy to the existing TechVisual Pages project only if the release gates pass.
+- The owner authorized direct production deployment after QA. The release and post-deployment results above supersede earlier preview plans.
 
 ## Data Scientist preview candidate · 2026-12-16
 
