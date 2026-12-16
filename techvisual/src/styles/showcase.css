@@ -349,3 +349,13 @@ html[lang="te"] .welcome__copy > p { line-height:1.75; }
   .welcome .free-note { padding:.44rem .56rem; font-size:.75rem; gap:.35rem; }
   .home-language { padding:.35rem .65rem; font-size:.85rem; }
 }
+
+.home-languages {
+  margin: 1.25rem 0; padding: .75rem 1.15rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: .25rem 1rem;
+  background: #112b47; color: #dfecfc; border: 1px solid #416082; border-radius: .9rem;
+}
+.home-languages a { display: inline-flex; min-height: 44px; gap: .6rem; align-items: center; color: #89f3df; font-weight: 700; }
+.home-languages a span { font: bold 1.05rem monospace; }
+.home-languages > span { font-size: .94rem; line-height: 1.75; }

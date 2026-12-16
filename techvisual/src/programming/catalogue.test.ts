@@ -1,0 +1,45 @@
+import { expect, it } from 'vitest';
+import { emptyProgress, exportProgress, importProgress, markChecklistItem } from '../platform/progress/model';
+import { checklistIds } from '../platform/progress/catalogue';
+import { CHECKPOINTS, courseStatus, LANGUAGE_COURSES, listFor, MODULE_COUNT } from './catalogue';
+import python from './python';
+import javascript from './javascript';
+import typescript from './typescript';
+import java from './java';
+import rust from './rust';
+
+const courses = [python, javascript, typescript, java, rust];
+
+it('publishes a standalone course and stable resume checkpoints for every language', () => {
+  expect(courses.map(c => c.id)).toEqual(LANGUAGE_COURSES.map(c => c.id));
+  expect(new Set(CHECKPOINTS).size).toBe(20);
+  for (const { id, steps, references } of courses) {
+    expect(checklistIds(listFor(id))).toEqual(CHECKPOINTS);
+    expect(steps).toHaveLength(MODULE_COUNT);
+    expect(references.length).toBeGreaterThan(1);
+    for (const source of references) expect(new URL(source.url).protocol).toBe('https:');
+    for (const step of steps) {
+      expect(step.practice.value).not.toBe(step.input.initial);
+      const trace = step.run(step.input.initial, false);
+      expect(trace.frames.length).toBeGreaterThan(1);
+      expect(trace.lines.map(s => s.trim())).toContain(step.bug.fixes[step.bug.correct]);
+      expect(trace.frames.at(-1)?.output).toBeTruthy();
+      expect(new Set(step.bug.fixes).size).toBe(3);
+      expect(new Set(step.prediction.choices).size).toBe(3);
+    }
+  }
+});
+
+it('resumes the first gap across non-sequential modules and backup restores', () => {
+  const now = new Date();
+  const id = listFor('python');
+  let p = emptyProgress();
+  for (const key of CHECKPOINTS.filter((_, i) => i !== 2)) p = markChecklistItem(p, id, key, now);
+  const restored = importProgress(exportProgress(p, now), now);
+  if (!restored.ok) throw new Error(restored.error);
+  expect(courseStatus(restored.progress.checklists[id])).toMatchObject({ count: 4, step: 0, stage: 2, finished: false });
+  const complete = markChecklistItem(restored.progress, id, CHECKPOINTS[2]!, now);
+  expect(courseStatus(complete.checklists[id])).toMatchObject({ count: 5, finished: true });
+  expect(courseStatus(complete.checklists[listFor('java')])).toMatchObject({ count: 0, finished: false });
+  expect(markChecklistItem(complete, id, CHECKPOINTS[2]!, now)).toBe(complete);
+});

@@ -13,6 +13,12 @@ Lessons and labs are in English. Learning Help provides study notes in
 English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
 
+[Programming foundations](/programming) offers Python, JavaScript,
+TypeScript, Java and Rust. Each has five modules with a prediction,
+a line trace, an input challenge and a repair. Only completed checkpoints
+are saved. Choose JavaScript before TypeScript if you are new to code.
+These 25 short modules sit alongside the 30 paths and the lesson catalogue.
+
 The Data Scientist roadmap (`/career-paths/data-scientist`)
 starts with Python and SQL. Learners compare samples, clean orders, choose a
 churn cutoff and check a checkout experiment before recommending a release.

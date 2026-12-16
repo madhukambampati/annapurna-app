@@ -19,6 +19,7 @@ import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTE
 import { progressStore, useProgress, useProgressRecovery } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
+import { courseStatus, LANGUAGE_COURSES, listFor, MODULE_COUNT, STAGES } from '../../programming/catalogue';
 import { AssessmentResults } from './AssessmentResults';
 
 const IMPORT_ERRORS = {
@@ -55,6 +56,7 @@ export default function MyLearningPage() {
     return { day: date.toLocaleDateString('en', { weekday: 'short' }), active: p.activityDays.includes(localDay(date)) };
   });
   const earnedPaths = CAREER_PATHS.filter(t => !journey(t.id, p).current);
+  const languages = LANGUAGE_COURSES.filter(c => p.checklists[listFor(c.id)]?.length);
   const tracked = CAREER_PATHS.filter(candidate => candidate === path || candidate.id === p.studyPath ||
     p.checklists[`roadmap-${candidate.id}`]?.length || earnedPaths.includes(candidate));
   const eligible = (l: typeof LESSONS[number]) => !finishedStudy(p, l.id) && l.prerequisites.every(id => finishedStudy(p, id));
@@ -69,7 +71,7 @@ export default function MyLearningPage() {
   const bookmarks = p.bookmarks.map((k) => findDoc(k)).filter((d) => d !== undefined);
   const quizzes = Object.keys(p.quizzes).length;
   const savedAttempts = p.assessments.length + (p.assessmentBests?.length ?? 0);
-  const empty = xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && p.recent.length === 0;
+  const empty = xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
 
   return (
     <article className="my-learning" data-testid="my-learning">
@@ -105,6 +107,16 @@ export default function MyLearningPage() {
           <Link className="study-link" to={lessonPath(short)}>{short.title} →</Link>
         </section>}
       </div>
+      {languages.length > 0 && <section aria-labelledby="coding-heading">
+        <h2 id="coding-heading">Programming foundations</h2>
+        <ul className="link-list">{languages.map(c => {
+          const status = courseStatus(p.checklists[listFor(c.id)]);
+          return <li key={c.id}>
+            <Link to={'/programming/' + c.id} className="study-link">{c.name}</Link>
+            {' · '}{status.count} of {MODULE_COUNT} modules · {status.finished ? 'Foundations complete' : 'Continue at module ' + (status.step + 1) + ' · ' + STAGES[status.stage]}
+          </li>;
+        })}</ul>
+      </section>}
       {tracked.length > 0 && <section><h2>Your paths</h2>
         <ul className="path-grid">{tracked.map(p => <PathCard key={p.id} path={p}/>)}</ul>
       </section>}

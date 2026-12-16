@@ -1,20 +1,21 @@
 import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader, LevelBadge } from '../components/ui';
-import { CATALOG } from '../data/catalog';
+import { SEARCH_CATALOG } from '../data/searchCatalog';
 import { TOPICS } from '../data/topics';
-import { LEVELS, type ItemKind } from '../data/types';
+import { LEVELS } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
 import { useDocumentHead } from '../lib/useDocumentHead';
-import { searchWithSuggestion, MAX_QUERY_LENGTH } from '../platform/search/search';
+import { searchWithSuggestion, MAX_QUERY_LENGTH, type SearchKind } from '../platform/search/search';
 import { pageTitle } from '../seo/meta';
 import { SEARCH_PAGE } from '../data/pages';
 
 const PAGE_SIZE = 30;
-const KINDS: readonly ItemKind[] = ['lesson', 'topic', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
+const KINDS: readonly SearchKind[] = ['lesson', 'topic', 'programming', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
 
 export default function SearchPage() {
   const { t } = useI18n();
+  const kindLabel = (kind: SearchKind) => kind === 'programming' ? t('nav.programming') : t(`kind.${kind}`);
   const [address, setParams] = useSearchParams();
   // The router transitions asynchronously. Reflect every keystroke immediately
   // so a controlled input never rolls back to an older URL mid-word.
@@ -54,7 +55,7 @@ export default function SearchPage() {
       setParams(next, { replace: true, preventScrollReset: true });
     });
   }
-  const { hits, suggestion } = useMemo(() => searchWithSuggestion(CATALOG, q, {
+  const { hits, suggestion } = useMemo(() => searchWithSuggestion(SEARCH_CATALOG, q, {
     kinds: kind ? [kind] : undefined, levels: level ? [level] : undefined, topic,
   }), [q, kind, level, topic]);
 
@@ -89,7 +90,7 @@ export default function SearchPage() {
             <label htmlFor={ids.kind}>{t('search.filterKind')}</label>
             <select id={ids.kind} value={kind ?? ''} onChange={(e) => change('type', e.target.value)} data-testid="search-kind">
               <option value="">{t('search.any')}</option>
-              {KINDS.map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}
+              {KINDS.map((k) => <option key={k} value={k}>{kindLabel(k)}</option>)}
             </select>
           </div>
           <div className="field">
@@ -124,7 +125,7 @@ export default function SearchPage() {
           <ul className="search-results" data-testid="search-results">
             {results.map(({ doc }) => (
               <li key={doc.key}>
-                <span className="badge badge--kind">{t(`kind.${doc.kind}`)}</span>{' '}
+                <span className="badge badge--kind">{kindLabel(doc.kind)}</span>{' '}
                 <Link to={doc.url}>{doc.title}</Link> {doc.level && <LevelBadge level={doc.level} />}
                 <p className="muted">{doc.summary}</p>
               </li>

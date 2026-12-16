@@ -1,5 +1,6 @@
 import { UI_MESSAGES } from '../i18n/messages';
 import { LESSONS, lessonPath } from '../lessons/registry';
+import { LANGUAGE_COURSES } from '../programming/catalogue';
 import { headTags, type HeadTag } from './meta';
 import { escapeHtml, lessonContent, sitePages } from './sitePages';
 
@@ -37,6 +38,10 @@ export function prerenderPages(origin: string, allowIndexing = false): Prerender
 
 // Build-only mapping from a public route to its own lazy entry points.
 export function entriesForPath(path: string): string[] {
+  const programming = 'src/programming/ProgrammingPage.tsx';
+  if (path === '/programming') return [programming];
+  const course = LANGUAGE_COURSES.find(c => path === '/programming/' + c.id);
+  if (course) return [programming, 'src/programming/' + course.id + '.ts'];
   const lesson = LESSONS.find(l => lessonPath(l) === path);
   if (lesson) return ['src/pages/LessonPage.tsx', 'src/lessons/' + lesson.id + '/Lesson.tsx', 'content/' + lesson.id + '/en.json'];
   if (path.startsWith('/career-paths/')) return ['src/pages/careers/CareerPathPage.tsx'];

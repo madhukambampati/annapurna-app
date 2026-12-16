@@ -1,0 +1,266 @@
+import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
+
+// These examples model tsc --strict --noEmitOnError before running JavaScript.
+// A failed check has no run-time memory, even when the error is on a later line.
+function checkFailed(line: number, error: string): TraceFrame[] {
+  return [{ line, vars: {}, error, note: 'The type check failed. This course stops before running any line.' }];
+}
+
+// The displayed source only accepts whole numbers in the exercise range.
+// Reject damaged drafts, including strings that look like source code.
+function bounded(exercise: Exercise): Exercise {
+  const { min, max, initial } = exercise.input;
+  return {
+    ...exercise,
+    run(value, broken): Trace {
+      const valid = Number.isInteger(value) && value >= min && value <= max;
+      return exercise.run(valid ? value : initial, broken);
+    },
+  };
+}
+
+const course: LanguageCourse = {
+  id: 'typescript',
+  version: 'TypeScript 5.9 · strict checks',
+  local: 'The browser simulates these examples. To try one locally, use Node.js 22 and the TypeScript 5.9 compiler. In an empty folder, save one example as demo.ts. Run tsc demo.ts --strict --target ES2022 --noEmitOnError. Only after a successful check, run node demo.js. If a check fails, an older demo.js can still be on disk.',
+  references: [
+    { title: 'TypeScript Handbook · How the type checker works', url: 'https://www.typescriptlang.org/docs/handbook/2/basic-types.html' },
+    { title: 'TypeScript Handbook · Everyday types', url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html' },
+    { title: 'TypeScript Handbook · Narrowing', url: 'https://www.typescriptlang.org/docs/handbook/2/narrowing.html' },
+    { title: 'TypeScript compiler · Stop output on errors', url: 'https://www.typescriptlang.org/tsconfig/noEmitOnError.html' },
+  ],
+  steps: [
+    bounded({
+      title: 'How TypeScript infers a type',
+      concept: 'A type describes the kind of value a program expects. TypeScript checks JavaScript before it runs. It can infer a type, meaning it works out the expected kind from the first value. Numbers support arithmetic. Strings hold text, even when that text looks like a digit. The console is the output area. console.log writes a value there.',
+      analogy: 'A service desk has a counter for people in line. When someone joins, the desk adds one to the count. Attaching the digit 1 to the end of the display would give a very different answer.',
+      input: { label: 'People already waiting', min: 0, max: 12, initial: 4 },
+      prediction: {
+        question: 'Four people are waiting. One more joins. What will console.log display?',
+        choices: ['41', '5', '4'],
+        correct: 1,
+        why: 'Both values are numbers. The plus sign adds them, and the assignment updates waiting before the program prints it.',
+      },
+      practice: {
+        value: 9,
+        task: 'Start with 9 people. Step through the update and check that the counter prints 10.',
+        why: 'The value changed from a single digit to two digits. Its type is still number.',
+      },
+      bug: {
+        task: 'Someone put quotes around 1. Which line increases the counter by exactly one and keeps it numeric?',
+        hint: 'Adding text to a number joins their text forms. The result is a string.',
+        fixes: ['waiting = waiting + "1";', 'waiting = waiting + 10;', 'waiting = waiting + 1;'],
+        correct: 2,
+        why: 'The unquoted 1 is a number. The update adds exactly one and the result matches the inferred type.',
+      },
+      run(value, broken): Trace {
+        const lines = [
+          `let waiting = ${value};`,
+          broken ? 'waiting = waiting + "1";' : 'waiting = waiting + 1;',
+          'console.log(waiting);',
+        ];
+        if (broken) return { lines, frames: checkFailed(2, 'TS2322 · The result would be text. TypeScript expects a number for waiting.') };
+        const waiting = value + 1;
+        return { lines, frames: [
+          { line: 1, vars: { waiting: value }, note: 'let creates a variable that can change. TypeScript inferred number from its starting value.' },
+          { line: 2, vars: { waiting }, note: `Read ${value}, add 1 and assign the result, ${waiting}, back to waiting.` },
+          { line: 3, vars: { waiting }, note: 'console.log shows the current value in the output area.', output: String(waiting) },
+        ] };
+      },
+      takeaway: 'TypeScript can check a variable even when you never write its type. Quotes change a digit into text.',
+    }),
+    bounded({
+      title: 'Describe a function’s inputs and result',
+      concept: 'A function is a reusable set of instructions. Its input names are parameters. A type annotation is a label after a colon. Inside the parentheses it describes one input. After the closing parenthesis it describes the value sent back by return.',
+      analogy: 'A cashier takes a payment amount and a refund amount, then tells you how much money the shop kept. All three amounts use the same currency.',
+      input: { label: 'Refund from a payment of 50', min: 0, max: 50, initial: 10 },
+      prediction: {
+        question: 'The shop received 50 and gave back 10. Which amount does afterRefund return?',
+        choices: ['40', '60', '10'],
+        correct: 0,
+        why: 'The payment goes into paid and the refund goes into refund. The function returns 50 minus 10.',
+      },
+      practice: {
+        value: 50,
+        task: 'Refund the full 50. Follow the value back to the caller and verify that the balance is 0.',
+        why: 'A full refund is a useful test case. The result has to be zero when both inputs are equal.',
+      },
+      bug: {
+        task: 'The code passes its type check but adds the refund. Which line returns the amount kept for every allowed refund?',
+        hint: 'Start with the payment and take away the amount returned to the customer.',
+        fixes: ['return paid + refund;', 'return paid - refund;', 'return refund - paid;'],
+        correct: 1,
+        why: 'All three lines return a number. Only paid minus refund follows the rule for both partial and full refunds.',
+      },
+      run(value, broken): Trace {
+        const lines = [
+          'function afterRefund(paid: number, refund: number): number {',
+          broken ? '  return paid + refund;' : '  return paid - refund;',
+          '}',
+          `const balance = afterRefund(50, ${value});`,
+          'console.log(balance);',
+        ];
+        const balance = broken ? 50 + value : 50 - value;
+        return { lines, frames: [
+          { line: 1, vars: { paid: 50, refund: value }, note: 'Line 4 calls afterRefund, asking it to run. The first amount becomes paid and the second becomes refund.' },
+          { line: 2, vars: { paid: 50, refund: value }, note: `The function calculates 50 ${broken ? '+' : '−'} ${value} and returns ${balance}.` },
+          { line: 4, vars: { balance }, note: 'The function has finished. Its parameters are out of scope. The caller names the result balance using const, which prevents reassignment.' },
+          { line: 5, vars: { balance }, output: String(balance), note: 'Compare this amount with what the shop should keep. The type checker only checked the kind of value.' },
+        ] };
+      },
+      takeaway: 'Type annotations check the inputs and result. Use a known example to check the calculation itself.',
+    }),
+    bounded({
+      title: 'Read an object by its field names',
+      concept: 'An object groups related values under names called properties. A type alias gives a name to the expected set of properties and their types. Use a dot to read a property. The > sign asks whether one value is greater than another. The answer is a boolean, either true or false.',
+      analogy: 'A waiting-room display has two labelled fields. One shows the people waiting, the other shows the room limit. A warning appears only when the first number exceeds the second.',
+      input: { label: 'People waiting', min: 0, max: 10, initial: 6 },
+      prediction: {
+        question: 'There are 6 people and the limit is 5. What will the program print?',
+        choices: ['6', 'false', 'true'],
+        correct: 2,
+        why: 'The greater-than sign asks whether 6 exceeds 5. The answer is true.',
+      },
+      practice: {
+        value: 5,
+        task: 'Set the number waiting to 5. Check the two properties and explain why the output is false.',
+        why: 'The room is exactly full. A strict greater-than comparison excludes equality.',
+      },
+      bug: {
+        task: 'An edit introduced a property called max. Which line uses the declared properties and warns only when the limit is exceeded?',
+        hint: 'Read the two names in the type alias and decide what should happen at exactly 5.',
+        fixes: ['const busy = room.waiting > room.limit;', 'const busy = room.waiting >= room.limit;', 'const busy = room.waiting > room.max;'],
+        correct: 0,
+        why: 'Room declares waiting and limit. The strict greater-than sign keeps the warning off at equality.',
+      },
+      run(value, broken): Trace {
+        const lines = [
+          'type Room = { waiting: number; limit: number };',
+          `const room: Room = { waiting: ${value}, limit: 5 };`,
+          broken ? 'const busy = room.waiting > room.max;' : 'const busy = room.waiting > room.limit;',
+          'console.log(busy);',
+        ];
+        if (broken) return { lines, frames: checkFailed(3, 'TS2339 · Room has no property called max. Read the field names on line 1.') };
+        const fields = { 'room.waiting': value, 'room.limit': 5 };
+        const busy = value > 5;
+        return { lines, frames: [
+          { line: 1, vars: {}, note: 'Type check only. Room describes two required numbers. This type alias creates no JavaScript value.' },
+          { line: 2, vars: fields, note: 'The object named room has both required properties. The display shows each property separately.' },
+          { line: 3, vars: { ...fields, busy }, note: `Compare ${value} with 5. The result of ${value} > 5 is ${busy}.` },
+          { line: 4, vars: { ...fields, busy }, output: String(busy), note: 'The console displays the boolean answer.' },
+        ] };
+      },
+      takeaway: 'A named object type makes missing or misspelled properties easier to catch before running the code.',
+    }),
+    bounded({
+      title: 'Add up a typed array',
+      concept: 'An array is an ordered list of values. The notation number[] describes an array of numbers. A for...of loop visits each value in order. A running total keeps the sum from earlier visits so the next value can be added to it.',
+      analogy: 'A warehouse receives three deliveries. The clerk writes the new stock total after each delivery. The final total includes all three deliveries.',
+      input: { label: 'Boxes in the second delivery', min: 0, max: 10, initial: 4 },
+      prediction: {
+        question: 'The deliveries contain 2, 4 and 1 boxes. What is the last number printed?',
+        choices: ['1', '7', '6'],
+        correct: 1,
+        why: 'The total starts at 0. It becomes 2, then 6, then 7. The last delivery adds one more box.',
+      },
+      practice: {
+        value: 0,
+        task: 'Set the second delivery to 0. Check that the console prints 2, then 2 again, then 3.',
+        why: 'Zero is a real number in the array. The loop visits it, adds zero and prints the unchanged total.',
+      },
+      bug: {
+        task: 'The display forgets earlier deliveries. Which line keeps every box in the running total?',
+        hint: 'The next total needs both the previous total and the current delivery.',
+        fixes: ['total = boxes;', 'total = total + 1;', 'total = total + boxes;'],
+        correct: 2,
+        why: 'Each visit adds that delivery to the previous total. Adding one would count deliveries instead of boxes.',
+      },
+      run(value, broken): Trace {
+        const list = [2, value, 1];
+        const deliveries = '[' + list.join(', ') + ']';
+        const lines = [
+          `const deliveries: number[] = ${deliveries};`,
+          'let total = 0;',
+          'for (const boxes of deliveries) {',
+          broken ? '  total = boxes;' : '  total = total + boxes;',
+          '  console.log(total);',
+          '}',
+        ];
+        let total = 0;
+        const frames: TraceFrame[] = [
+          { line: 1, vars: { deliveries }, note: 'The list has three numbers. The square brackets in number[] say which kind of list the checker expects.' },
+          { line: 2, vars: { deliveries, total }, note: 'Set the total to zero once, before entering the loop.' },
+        ];
+        const printed: number[] = [];
+        for (const boxes of list) {
+          const output = printed.join('\n');
+          frames.push({ line: 3, vars: { deliveries, total, boxes }, output, note: `Delivery ${printed.length + 1} supplies ${boxes} boxes. Read the total carried forward.` });
+          const previous = total;
+          total = broken ? boxes : total + boxes;
+          frames.push({ line: 4, vars: { deliveries, total, boxes }, output, note: broken
+            ? `Replacing the total with ${boxes} discards the previous count of ${previous}.`
+            : `The new total is ${previous} + ${boxes} = ${total}.` });
+          printed.push(total);
+          frames.push({ line: 5, vars: { deliveries, total, boxes }, output: printed.join('\n'), note: 'Print the current total on a new line. Earlier output stays visible.' });
+        }
+        frames.push({ line: 6, vars: { deliveries, total }, output: printed.join('\n'), note: 'All deliveries have been visited. The loop ends and boxes is no longer available.' });
+        return { lines, frames };
+      },
+      takeaway: 'number[] checks the kind of each item. A running total needs to carry the last sum into the next loop visit.',
+    }),
+    bounded({
+      title: 'Narrow a union to one type',
+      concept: 'A union lists the types a value can have. The vertical bar in number | string means a number or text. JavaScript’s typeof checks the current kind. The === sign checks for an exact match. TypeScript narrows the possible types inside each branch so you can choose a safe operation.',
+      analogy: 'A shipping desk receives either a travel time or a message saying the date is pending. It adds a packing day to a known time and displays the message for an unknown time.',
+      input: { label: 'Travel days, with 0 meaning unknown', min: 0, max: 7, initial: 3 },
+      prediction: {
+        question: 'A trip takes 3 days and packing takes one more. What appears in the console?',
+        choices: ['4', '31', 'PENDING'],
+        correct: 0,
+        why: 'The value is a number, so the number branch runs and adds one packing day.',
+      },
+      practice: {
+        value: 0,
+        task: 'Enter 0 for an unknown travel time. Find where the value changes to text and check that the output is PENDING.',
+        why: 'This shop uses zero as a special code. The program replaces it with text, then uses the text branch to print capital letters.',
+      },
+      bug: {
+        task: 'The check sends numbers to a text operation. Which line sends numbers to addition and leaves text for the other branch?',
+        hint: 'The method toUpperCase turns text into capital letters. It belongs on the side where days is a string.',
+        fixes: ['if (typeof days === "string") {', 'if (typeof days === "number") {', 'if (days > 0) {'],
+        correct: 1,
+        why: 'A number check makes addition safe in the first branch. The only remaining type in the else branch is string.',
+      },
+      run(value, broken): Trace {
+        const lines = [
+          `let days: number | string = ${value};`,
+          'if (days === 0) {',
+          '  days = "pending";',
+          '}',
+          broken ? 'if (typeof days === "string") {' : 'if (typeof days === "number") {',
+          '  console.log(days + 1);',
+          '} else {',
+          '  console.log(days.toUpperCase());',
+          '}',
+        ];
+        if (broken) return { lines, frames: checkFailed(8, 'TS2339 · Line 5 sends numbers here. A number has no toUpperCase method. Fix the check on line 5.') };
+        const days = value === 0 ? 'pending' : value;
+        const frames: TraceFrame[] = [
+          { line: 1, vars: { days: value }, note: 'days begins as a number. Its declared type also allows a text message.' },
+          { line: 2, vars: { days: value }, note: value === 0 ? 'The value equals zero, the code for an unknown time.' : 'The value is nonzero. Skip the assignment on line 3.' },
+        ];
+        if (value === 0) frames.push({ line: 3, vars: { days }, note: 'Replace the special code with the text pending.' });
+        frames.push({ line: 5, vars: { days }, note: `typeof reports ${typeof days}. The number check is ${typeof days === 'number'}.` });
+        if (typeof days === 'number') {
+          frames.push({ line: 6, vars: { days }, output: String(days + 1), note: 'Print the travel time plus one packing day. The travel time itself stays unchanged.' });
+        } else {
+          frames.push({ line: 8, vars: { days }, output: days.toUpperCase(), note: 'The else branch prints an uppercase copy of the message. The original text stays lowercase.' });
+        }
+        return { lines, frames };
+      },
+      takeaway: 'Use a type check to choose which operations are safe. The check runs in JavaScript even after TypeScript removes the type annotations.',
+    }),
+  ],
+};
+
+export default course;

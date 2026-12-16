@@ -53,6 +53,7 @@ function TopicView({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={topic.name} intro={<p>{topic.summary}</p>} crumbs={crumbs} />
+      {id === 'programming' && <p><Link className="study-link" to="/programming">Choose a language and practise line by line</Link> · Python, JavaScript, TypeScript, Java and Rust</p>}
       {start && first && (
         <section aria-labelledby="topic-start-heading" className="next-step" data-testid="topic-start">
           <h2 id="topic-start-heading">{target ? 'Start here' : 'Topic lessons complete'}</h2>

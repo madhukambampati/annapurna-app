@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SITE_URL } from '../../scripts/site-url.mjs';
 import redirects from '../../public/_redirects?raw';
 import { LESSONS, lessonPath } from '../lessons/registry';
+import { LANGUAGE_COURSES, MODULE_COUNT } from '../programming/catalogue';
 import { lessonContent } from './sitePages';
 import { headTags } from './meta';
-import { escapeHtml, fileForPath, headersFile, ogCards, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
+import { entriesForPath, escapeHtml, fileForPath, headersFile, ogCards, prerenderPages, renderNotFound, renderPage, renderTag, robotsTxt, sitemapXml } from './pages';
 
 const ORIGIN = 'https://example.test';
 const TEMPLATE = `<!doctype html><html lang="en"><head><title>Old</title>
@@ -43,6 +44,25 @@ describe('prerendered pages', () => {
     expect(files).toContain('learn/kubernetes/self-healing.html');
     for (const l of LESSONS) expect(files).toContain(fileForPath(lessonPath(l)));
     expect(files.some((f) => f.startsWith('en/') || f.startsWith('te/'))).toBe(false);
+  });
+
+  it('renders the programming hub and each language with its own examples and preloads', () => {
+    const hub = pages.find(p => p.path === '/programming')!;
+    const entry = 'src/programming/ProgrammingPage.tsx';
+    expect(entriesForPath(hub.path)).toEqual([entry]);
+    expect(entriesForPath('/programming/unknown')).toEqual([]);
+    for (const { id, name, summary } of LANGUAGE_COURSES) {
+      const path = hub.path + '/' + id;
+      expect(hub.noscriptHtml).toContain(`href="${path}"`);
+      const course = pages.find(p => p.path === path)!;
+      expect(course.title).toContain(name);
+      expect(course.noindex).toBe(false);
+      expect(course.openingHtml).toContain(escapeHtml(summary));
+      expect(course.noscriptHtml).toContain('href="/programming"');
+      expect(course.noscriptHtml.match(/<code>/g)).toHaveLength(MODULE_COUNT);
+      expect(course.noscriptHtml.match(/<details>/g)).toHaveLength(MODULE_COUNT);
+      expect(entriesForPath(path)).toEqual([entry, 'src/programming/' + id + '.ts']);
+    }
   });
 
   it('gives each lesson its own definition, purpose, example and unscored question, even without JavaScript', () => {
@@ -125,7 +145,7 @@ describe('sitemap and robots', () => {
     const xml = sitemapXml(ORIGIN);
     const pages = prerenderPages(ORIGIN);
     expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
-    expect(xml.match(/<url>/g)).toHaveLength(382);
+    expect(xml.match(/<url>/g)).toHaveLength(388);
     expect(xml).toContain(`<loc>${ORIGIN}/learn/testing/api-testing</loc>`);
     expect(xml).not.toContain(`${ORIGIN}/search<`);
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
@@ -181,8 +201,7 @@ describe('Cloudflare _headers', () => {
   });
 });
 
-it('preloads just the requested lesson and its body, keeping other lessons lazy', async () => {
-  const { entriesForPath } = await import('./pages');
+it('preloads just the requested lesson and its body, keeping other lessons lazy', () => {
   expect(entriesForPath('/')).toEqual([]);
   for (const lesson of LESSONS) {
     expect(entriesForPath(lessonPath(lesson))).toEqual([

@@ -1,0 +1,73 @@
+.coding { max-width: 68rem; margin: 0 auto; overflow-wrap: anywhere; }
+.coding :is(h2, h3)[tabindex] { scroll-margin-block-start: 6rem; }
+.coding :is(button, select, summary) { min-height: 44px; cursor: pointer; }
+.coding button:disabled { cursor: default; }
+.coding summary { padding-block: .6rem; font-weight: 650; color: var(--accent); }
+.coding-cards, .coding-roadmap { display: grid; padding: 0; list-style: none; margin-block: 1.5rem; }
+.coding-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.coding-cards li { position: relative; display: flex; flex-direction: column; padding: 1.35rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); }
+.coding-cards li:is(:focus-within, :hover) { border-color: var(--accent); }
+.coding-cards h3 { font-size: 1.45rem; margin: 1rem 0 .2rem; }
+.coding-cards p { margin: .25rem 0 1rem; }
+.coding-cards a::after { content: ''; position: absolute; inset: 0; }
+.coding-goal { display: flex; gap: .8rem; align-items: center; font-size: .9rem; font-weight: 640; color: var(--text-muted); }
+.coding-goal span { font: bold 1.3rem/1 ui-monospace, monospace; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: .75rem; color: #9ecaff; background: #0f2341; }
+.coding [data-language="javascript"] .coding-goal span { color: #ffdf7c; }
+.coding [data-language="typescript"] .coding-goal span { color: #8eebeb; }
+.coding [data-language="rust"] .coding-goal span { color: #ffb39f; }
+.coding [data-language="java"] .coding-goal span { color: #d9baff; }
+.coding-action { margin-top: auto; font-weight: 650; color: var(--accent); }
+.coding-roadmap { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.coding-roadmap button, .coding-choices button, .coding-tabs button, .coding select {
+  color: var(--text); background: var(--surface); font: inherit;
+  padding: .7rem .8rem; border: 1px solid var(--border); border-radius: .7rem;
+}
+.coding-roadmap button { display: flex; flex-direction: column; width: 100%; height: 100%; text-align: left; gap: .35rem; font-size: .95rem; line-height: 1.45; }
+.coding-roadmap button span { color: var(--accent); font-weight: 700; font-size: .85rem; }
+.coding [aria-current="step"]:is(button), .coding-choices button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+.coding button:not(.btn):enabled:hover { border-color: var(--accent); }
+.coding-concept, .coding-analogy { max-width: 76ch; font-size: 1.08rem; }
+.coding-analogy { border-left: 3px solid var(--teal); padding-left: 1rem; color: var(--text-muted); }
+.coding-tabs { margin: 1.5rem 0 .6rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.coding-tabs button { font-weight: 650; padding: .55rem .3rem; }
+.coding-tabs button:disabled { background: var(--surface-2); color: var(--text-muted); }
+.coding-activity { background: var(--surface); border: 1px solid var(--border); padding: clamp(.875rem, 3vw, 1.75rem); border-radius: 1rem; }
+.coding-activity h3 { margin-top: 0; font-size: 1.25rem; }
+.coding-trace { border-radius: .85rem; overflow: hidden; background: #0c1d36; color: #eef5ff; display: grid; grid-template-columns: minmax(0, 3fr) minmax(14rem, 2fr); }
+.coding-listing:only-child { grid-column: 1 / -1; }
+.coding-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem; color: #afd5ff; background: #152e4c; padding: .7rem 1rem; font-size: .86rem; font-weight: 660; }
+.coding-listing ol { padding: .75rem 0; margin: 0; list-style: none; }
+.coding-listing li { padding: .16rem .75rem; margin: 0; display: flex; font: .94rem/1.6 ui-monospace, Consolas, monospace; }
+.coding-listing li > span { flex: 0 0 2.25rem; color: #acc2db; user-select: none; }
+.coding-listing li[aria-current] { background: #164948; box-shadow: inset 3px 0 #5ce5d2; color: #fff; }
+.coding-listing code, .coding-state pre { white-space: pre-wrap; overflow-wrap: anywhere; color: inherit; background: transparent; padding: 0; font: inherit; }
+.coding-state { min-width: 0; background: #102640; }
+.coding-state :is(dl, pre, p) { margin: 0; padding: 1rem; }
+.coding-state dl { display: grid; gap: .5rem; font: .94rem/1.6 ui-monospace, Consolas, monospace; }
+.coding-state dl div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.coding-state dd { margin: 0; padding: .12rem .5rem; border: 1px solid #426481; border-radius: .4rem; }
+.coding-state [data-changed="true"] dd { color: #082832; background: #89f3df; }
+.coding-state pre { font: 1rem/1.5 ui-monospace, Consolas, monospace; color: #ffdf99; }
+.coding-caption { grid-column: 1 / -1; background: #173753; line-height: 1.65; margin: 0; padding: .9rem 1rem; }
+.coding-caption strong { color: #8cf2dc; margin-right: .5rem; }
+.coding-choices, .coding-controls, .coding-input > div { display: flex; align-items: stretch; gap: .65rem; flex-wrap: wrap; margin: 1rem 0; }
+.coding-choices button { flex: 1 1 10rem; white-space: pre-line; }
+.coding-choices button code { white-space: pre-wrap; color: inherit; background: transparent; }
+.coding-input input { accent-color: var(--accent); flex: 1; min-width: 4rem; }
+.coding-input strong { margin-left: .5rem; color: var(--accent); }
+.coding-feedback { padding: .85rem; background: var(--ok-soft); color: var(--ok-strong); border-radius: .65rem; }
+.coding-feedback.try-again { background: var(--warn-soft); color: var(--warn-strong); }
+.coding-next { margin-top: 2rem; border-top: 1px solid var(--border); }
+@media (max-width: 52rem) {
+  .coding-roadmap { grid-template-columns: 1fr; gap: .25rem; }
+  .coding-roadmap button { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; padding: .55rem .75rem; }
+  .coding-trace { grid-template-columns: minmax(0, 1fr); }
+  .coding-listing li { font-size: .86rem; padding-inline: .6rem; }
+  .coding-listing li > span { flex-basis: 1.6rem; }
+}
+@media (max-width: 33rem) {
+  .coding-tabs { grid-template-columns: 1fr 1fr; }
+  .coding-controls > * { flex: 1 0 42%; }
+  .coding-choices { flex-direction: column; }
+  .coding-choices button { flex: auto; }
+}

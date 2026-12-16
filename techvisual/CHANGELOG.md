@@ -2,6 +2,12 @@
 
 Built from the git history of `techvisual/` (newest first).
 
+## 2026-12-16 — Programming foundations
+
+- Added a separate language directory and five courses with 25 interactive modules. Explore the current instruction and memory, vary inputs and validate repairs. Courses use local checkpoints and support My Learning, backup and restore.
+- Named and enabled keyboard scrolling on wide model tables and reduced cell padding on phones.
+- Added Programming to site search, the learning menu, the static catalogue and the offline bundle.
+
 ## 2026-12-16 — Data Scientist
 
 - The 30th learning path covers Python, SQL, sampling, cleaning orders, charting, customer churn, experimentation and a portfolio decision report.

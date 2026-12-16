@@ -17,6 +17,9 @@ import { SUPPORT } from '../data/support';
 import { DOMAINS, TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
 import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
+import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
+import type { LanguageCourse } from '../programming/types';
+import { programmingHead } from './programming';
 import { EXTRA_PAGES } from './extraPages';
 import { homeTitle, lessonOgImage, pageTitle, type Breadcrumb, type HeadData } from './meta';
 
@@ -68,6 +71,7 @@ function homePage(): SitePage {
       [],
       h.h1(HOME.title) + h.p(HOME.intro) + h.h2('Career paths') +
         h.links(CAREER_PATHS.filter((p) => p.focus).map((p) => ({ href: `/career-paths/${p.id}`, text: p.title, note: p.summary }))) +
+        h.links([{ href: '/programming', text: PROGRAMMING.title, note: PROGRAMMING.description }]) +
         h.h2('Lessons') + h.links(LESSONS.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) +
         h.h2(ui['support.heading']) + h.p(ui['support.optional']) + h.supportLink(SUPPORT.coffee) +
         ` · <a href="/sponsors">${e(ui['support.sponsor'])}</a>`,
@@ -85,6 +89,33 @@ function learnPage(): SitePage {
         DOMAINS.map((d) => h.h2(d.name) + h.links(TOPICS.filter((t) => t.domain === d.id).map((t) => ({ href: `/learn/${t.id}`, text: t.name, note: t.summary })))).join(''),
     ),
   };
+}
+
+// Build only. Use the same exercises as the interactive pages without adding
+// the five language simulations to the client-side catalogue or home bundle.
+const courses = import.meta.glob<LanguageCourse>('../programming/{python,javascript,typescript,java,rust}.ts', { eager: true, import: 'default' });
+
+function programmingPages(): SitePage[] {
+  const head = programmingHead();
+  const opening = h.h1(PROGRAMMING.title) + h.p(PROGRAMMING.intro);
+  const links = LANGUAGE_COURSES.map(course => ({ href: programmingHead(course).path, text: course.name, note: course.summary }));
+  return [
+    { head, opening, noscript: wrap(head.breadcrumbs, opening + h.links(links)) },
+    ...LANGUAGE_COURSES.map(course => {
+      const content = courses['../programming/' + course.id + '.ts'];
+      if (!content || content.id !== course.id) throw new Error('Missing programming course ' + course.id);
+      const head = programmingHead(course);
+      const opening = h.h1(course.name + ' foundations') + h.p(course.summary);
+      const examples = content.steps.map(step => {
+        const trace = step.run(step.input.initial, false);
+        const code = '<div class="code-sample"><pre tabindex="0"><code>' + e(trace.lines.join('\n')) + '</code></pre></div>';
+        return h.h2(step.title) + h.p(step.concept) + code + h.p(step.prediction.question)
+          + '<details><summary>Check your prediction</summary>' + h.p(step.prediction.choices[step.prediction.correct]!)
+          + h.p(step.prediction.why) + '</details>' + h.p(step.takeaway);
+      }).join('');
+      return { head, opening, noscript: wrap(head.breadcrumbs, opening + h.p(content.version) + examples) };
+    }),
+  ];
 }
 
 function topicPages(): SitePage[] {
@@ -187,6 +218,7 @@ export function sitePages(): SitePage[] {
   return [
     homePage(),
     learnPage(),
+    ...programmingPages(),
     ...topicPages(),
     ...lessonPages(),
     ...careerPages(),

@@ -12,6 +12,7 @@ import { findLesson, LESSONS } from '../lessons/registry';
 import { useProgress } from '../platform/progress/store';
 import { useI18n } from '../i18n/useI18n';
 import { freeAccess, howItWorks, lessonPreviews, pathDescriptions } from '../data/homeTelugu';
+import { courseStatus, LANGUAGE_COURSES, listFor } from '../programming/catalogue';
 import { HOME } from '../data/pages';
 
 const ContinueLearning = lazy(() => import('../components/ContinueLearning'));
@@ -23,6 +24,10 @@ export default function HomeCatalogue() {
   const te = lang === 'te';
   const access = te ? freeAccess : HOME;
   const progress = useProgress();
+  const inProgress = LANGUAGE_COURSES.filter(c => {
+    const saved = progress.checklists[listFor(c.id)];
+    return saved?.length && !courseStatus(saved).finished;
+  });
   const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyPath || !!progress.studyTopic;
   return (
     <>
@@ -37,6 +42,11 @@ export default function HomeCatalogue() {
         </Link></li>)}
       </ul>
       {hasHistory && <Suspense fallback={null}><ContinueLearning /></Suspense>}
+      <div className="home-languages">
+        <Link to="/programming"><span aria-hidden="true">&lt;/&gt;</span> {te ? 'ప్రోగ్రామింగ్ నేర్చుకోండి' : 'Learn programming'} <Icon name="arrow"/></Link>
+        {inProgress.length === 0 ? <span>Python · JavaScript · TypeScript · Java · Rust</span> :
+          inProgress.map(c => <Link key={c.id} to={'/programming/' + c.id}>{te ? 'కొనసాగించండి' : 'Resume'} {c.name}</Link>)}
+      </div>
       <section aria-labelledby="paths-heading" className="path-section">
         <div className="section-bar">
           <h2 id="paths-heading">{t('home.careers')}</h2>

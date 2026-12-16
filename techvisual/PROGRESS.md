@@ -6,6 +6,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Programming foundations and Data Scientist release candidate · 2026-12-16
+
+- Added /programming and five individually loaded foundation courses. Each has five interactive modules and 20 checkpoints with a concept, workplace example, prediction, variable and output trace, input challenge and repair. The directory explains when to use each language and recommends JavaScript before TypeScript. Further study topics are marked planned. The separate directory keeps the 30-path count accurate.
+- Checkpoints use the existing v2 progress store and validated backups. My Learning and Home link to unfinished courses. Resuming returns to the first unfinished activity. Course source is fixed except for bounded inputs and line choices. Examples do not run arbitrary code in the browser.
+- Local checks compared the generated examples with Python 3.12 (98 runs), Node 24 (98 runs), Java 21 (15 runs) and the TypeScript 5.9 checker (188 cases). Rust had 284 simulated trace checks. No Rust compiler was available for native verification.
+- The first integration build caught ambiguous TypeScript inference for Python trace variables. Explicit trace return types fixed it. The preview build produced 392 pages, 388 public sitemap URLs and 445 offline files. The targeted regression suite passed 204/204. Playwright exercised Python and Rust end to end after correcting the Next module button selector. Also corrected the dashboard empty state and restored keyboard focus after repairs.
+- Owner authorized production after QA. Next verify the final commit in the full CI suite and production build, then deploy to the existing TechVisual Pages project only if the release gates pass.
+
 ## Data Scientist preview candidate · 2026-12-16
 
 - The previous preview still had 29 paths. The new catalogue contains 27 career paths and three computer science courses, 137 lessons, 46 labs and 21 topics. Data Scientist appears on Home, under Understand data, and in search. Its eight milestones reuse Python, SQL, model training and the sales lab.

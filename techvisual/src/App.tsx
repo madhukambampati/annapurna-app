@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Every section is its own chunk: the home page loads none of them.
+const ProgrammingPage = lazy(() => import('./programming/ProgrammingPage'));
 const LearnPage = lazy(() => import('./pages/learn/LearnPage'));
 const TopicPage = lazy(() => import('./pages/learn/TopicPage'));
 const LessonPage = lazy(() => import('./pages/LessonPage'));
@@ -39,6 +40,8 @@ export default function App() {
       <Routes>
         <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="programming" element={<ProgrammingPage />} />
+          <Route path="programming/:languageId" element={<ProgrammingPage />} />
           <Route path="learn" element={<LearnPage />} />
           <Route path="learn/:topicId" element={<TopicPage />} />
           <Route path="learn/:topicId/:lessonSlug" element={<LessonPage />} />

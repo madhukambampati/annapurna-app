@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CATALOG } from '../src/data/catalog';
+import { SEARCH_CATALOG as CATALOG } from '../src/data/searchCatalog';
 import { expectNoHorizontalOverflow } from './helpers';
 
 test('queries and filters survive refresh and back, with no query in subrequests, titles or saved work', async ({ page, isMobile }) => {

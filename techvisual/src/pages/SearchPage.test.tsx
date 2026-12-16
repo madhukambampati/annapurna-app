@@ -71,3 +71,18 @@ it('bounds and normalizes direct links before using them', async () => {
   expect(screen.getByTestId('search-kind')).toHaveValue('lesson');
   expect(screen.getByTestId('search-topic')).toHaveValue('git');
 });
+
+it('keeps language courses searchable separately from lessons and career paths', async () => {
+  open('/search?type=programming&tech=programming&level=beginner');
+  const results = await screen.findByTestId('search-results');
+  expect(screen.getByTestId('search-kind')).toHaveValue('programming');
+  expect([...results.querySelectorAll('a')].map(a => a.pathname)).toEqual([
+    '/programming', '/programming/python', '/programming/javascript', '/programming/typescript', '/programming/java', '/programming/rust',
+  ]);
+  fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'pythn' } });
+  expect(await screen.findByTestId('search-suggestion')).toHaveTextContent('python');
+  expect(results.querySelector('a')).toHaveAttribute('href', '/programming/python');
+  fireEvent.change(screen.getByTestId('search-kind'), { target: { value: 'lesson' } });
+  await waitFor(() => expect(results.querySelector('a')).toHaveAttribute('href', '/learn/programming/variables-types-and-memory'));
+  expect(results.querySelector('a[href^="/programming"]')).toBeNull();
+});

@@ -5,6 +5,7 @@
  * what is actually published. Run `npm run docs:catalogue`; a unit test fails
  * when the committed files are out of date.
  */
+import { CHECKPOINTS, LANGUAGE_COURSES, listFor } from '../programming/catalogue';
 import { ASSESSMENTS } from '../data/assessments';
 import { assessmentPool } from '../data/assessmentBank';
 import { guidedRoadmap, roadmapListId } from '../data/guidedRoadmaps';
@@ -149,6 +150,7 @@ export function progressIndex() {
     topics: ids(TOPICS),
     comparisons: ids(COMPARISONS),
     checklists: Object.fromEntries([
+      ...LANGUAGE_COURSES.map(c => [listFor(c.id), CHECKPOINTS]),
       ...PROJECTS.map(p => [projectListId(p.id), ids(p.steps)]),
       ...TICKETS.map(t => [ticketListId(t.id), ids(t.acceptance)]),
       ...INTERVIEW_SETS.map(s => [interviewListId(s.pathId), ids(s.questions)]),

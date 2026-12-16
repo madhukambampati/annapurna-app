@@ -77,6 +77,7 @@ form. Updated for Round 10.
   interval. Its decision rule applies to the teaching scenario. It cannot
   establish that a real checkout will improve. The Python examples can be
   run locally. Browser practice needs no package installation.
+- **Programming foundations** models the displayed examples with bounded integer inputs and curated line changes. It does not execute arbitrary source. The first five modules in each language cover foundations. Planned topics do not earn credit. Resume returns to the first unfinished activity, without saving temporary variables or the exact line of a run.
 - **137 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
   each have an introductory lesson, a browser simulation and an assessment.
   See CURRICULUM.md. Lessons built on the ModelLesson kit use

@@ -3,11 +3,15 @@
  * memory on every keystroke. The UI puts shareable queries in the URL.
  */
 import { closestWord } from './spelling';
-import type { ItemKey, ItemKind, Level } from '../../data/types';
+import type { ItemKind, Level } from '../../data/types';
 
-export interface SearchDoc {
-  key: ItemKey;
-  kind: ItemKind;
+// A programming course is searchable but is not a lesson or career path.
+// Preserve the narrower ItemKind for callers using only the activity catalogue.
+export type SearchKind = ItemKind | 'programming';
+
+export interface SearchDoc<K extends SearchKind = ItemKind> {
+  key: `${K}:${string}`;
+  kind: K;
   title: string;
   summary: string;
   tags: readonly string[];
@@ -18,13 +22,13 @@ export interface SearchDoc {
 }
 
 export interface SearchFilters {
-  kinds?: readonly ItemKind[];
+  kinds?: readonly SearchKind[];
   levels?: readonly Level[];
   topic?: string;
 }
 
-export interface SearchHit {
-  doc: SearchDoc;
+export interface SearchHit<K extends SearchKind = ItemKind> {
+  doc: SearchDoc<K>;
   score: number;
 }
 
@@ -42,9 +46,9 @@ export function tokenize(text: string): string[] {
 }
 
 // Catalogue entries are immutable. Cache only public search terms, never a query.
-const index = new WeakMap<SearchDoc, { title: Set<string>; tags: Set<string>; summary: Set<string> }>();
+const index = new WeakMap<SearchDoc<SearchKind>, { title: Set<string>; tags: Set<string>; summary: Set<string> }>();
 
-function fields(doc: SearchDoc) {
+function fields(doc: SearchDoc<SearchKind>) {
   const cached = index.get(doc);
   if (cached) return cached;
   const terms = {
@@ -56,7 +60,7 @@ function fields(doc: SearchDoc) {
   return terms;
 }
 
-function eligible(doc: SearchDoc, filters: SearchFilters) {
+function eligible(doc: SearchDoc<SearchKind>, filters: SearchFilters) {
   return (!filters.kinds?.length || filters.kinds.includes(doc.kind))
     && (!filters.levels?.length || (!!doc.level && filters.levels.includes(doc.level)))
     && (!filters.topic || doc.topic === filters.topic);
@@ -92,13 +96,13 @@ function tokenScore(token: string, title: Set<string>, tags: Set<string>, summar
 }
 
 /** Every query word must match the title, tags or summary (as a word or word prefix). */
-export function search(docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = docs.length): SearchHit[] {
+export function search<K extends SearchKind>(docs: readonly SearchDoc<K>[], query: string, filters: SearchFilters = {}, limit = docs.length): SearchHit<K>[] {
   const q = tokenize(query.slice(0, MAX_QUERY_LENGTH));
   // A blank box can list a whole category. Punctuation or text outside
   // the indexed alphabet is an actual query and must not list everything.
   if (!q.length && query.trim()) return [];
   const phrase = q.join(' ');
-  const hits: SearchHit[] = [];
+  const hits: SearchHit<K>[] = [];
   for (const doc of docs) {
     if (!eligible(doc, filters)) continue;
     if (q.length === 0) {
@@ -128,12 +132,12 @@ export function search(docs: readonly SearchDoc[], query: string, filters: Searc
     hits.push({ doc, score });
   }
   // For equally strong hits, surface a beginner lesson in catalogue order.
-  const starter = (h: SearchHit) => Number(h.doc.kind === 'lesson' && h.doc.level === 'beginner');
+  const starter = (h: SearchHit<K>) => Number(h.doc.kind === 'lesson' && h.doc.level === 'beginner');
   return hits.sort((a, b) => b.score - a.score || starter(b) - starter(a)).slice(0, limit);
 }
 
-interface SearchResults {
-  hits: SearchHit[];
+interface SearchResults<K extends SearchKind> {
+  hits: SearchHit<K>[];
   suggestion?: string;
 }
 
@@ -142,9 +146,9 @@ interface SearchResults {
  * spelling must actually produce results under the selected filters.
  * Help calls search() directly for answers and uses corrections only for links.
  */
-export function searchWithSuggestion(
-  docs: readonly SearchDoc[], query: string, filters: SearchFilters = {}, limit = docs.length,
-): SearchResults {
+export function searchWithSuggestion<K extends SearchKind>(
+  docs: readonly SearchDoc<K>[], query: string, filters: SearchFilters = {}, limit = docs.length,
+): SearchResults<K> {
   const hits = search(docs, query, filters, limit);
   if (hits.length) return { hits };
   const terms = tokenize(query.slice(0, MAX_QUERY_LENGTH));

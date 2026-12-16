@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { isProductionBuild } from '../scripts/site-url.mjs';
 import { LESSONS } from '../src/lessons/registry';
+import { LANGUAGE_COURSES, MODULE_COUNT } from '../src/programming/catalogue';
 import { lessonUrl } from './urls';
 
 const LESSON_PAGES = LESSONS.map((l) => lessonUrl(l.id));
-const PAGES = ['/', '/learn', '/career-paths', '/career-paths/devops', '/learn/kubernetes', ...LESSON_PAGES];
+const PROGRAMMING_PAGES = ['/programming', ...LANGUAGE_COURSES.map(course => '/programming/' + course.id)];
+const PAGES = ['/', '/learn', ...PROGRAMMING_PAGES, '/career-paths', '/career-paths/devops', '/learn/kubernetes', ...LESSON_PAGES];
 const publicDirective = isProductionBuild() ? 'index,follow' : 'noindex';
 
 test.describe('prerendered HTML (what crawlers and link previews see without JavaScript)', () => {
@@ -33,7 +35,7 @@ test.describe('prerendered HTML (what crawlers and link previews see without Jav
 
   test('sitemap lists public pages only and robots points to it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap.match(/<url>/g)).toHaveLength(382);
+    expect(sitemap.match(/<url>/g)).toHaveLength(388);
     for (const p of PAGES.filter((x) => x !== '/')) expect(sitemap).toContain(`${p}</loc>`);
     for (const path of ['/engine-preview', '/search', '/help', '/my-learning']) {
       expect(sitemap).not.toContain(`${path}</loc>`);
@@ -61,6 +63,17 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What happens when a Kubernetes node fails?');
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
     await expect(page.locator('main.noscript p').last()).toContainText('JavaScript');
+  });
+
+  test('a learner can read a course and check a prediction without scripts', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('main.noscript a[href="/programming"]').click();
+    await page.locator('main.noscript a[href="/programming/rust"]').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rust foundations');
+    await expect(page.locator('main.noscript pre code')).toHaveCount(MODULE_COUNT);
+    const check = page.locator('main.noscript details').first();
+    await check.locator('summary').click();
+    await expect(check.locator('p').first()).toBeVisible();
   });
 
   test('the home page links to every lesson', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CatalogueArt } from '../../components/CatalogueArt';
 import { DOMAINS, TOPICS } from '../../data/topics';
 import { Card, PageHeader } from '../../components/ui';
@@ -23,6 +23,7 @@ export default function LearnPage() {
         title={LEARN_PAGE.title}
         intro={<>
           <p>{LEARN_PAGE.intro}</p>
+          <p><Link className="study-link" to="/programming">Learn programming from the beginning</Link> · Python, JavaScript, TypeScript, Java and Rust</p>
           <p className="small muted">{t('learn.sharedLessons', { total: LESSONS.length, shared: sharedStructures.length })}</p>
         </>}
         crumbs={[{ name: t('nav.home'), path: '/' }, { name: t('nav.learn'), path: '/learn' }]}

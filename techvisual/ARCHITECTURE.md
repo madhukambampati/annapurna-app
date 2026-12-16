@@ -411,3 +411,9 @@ evidence. A retry starts with an empty terminal and fresh evidence checks.
 Search reads validated criteria from the URL. Typing replaces that entry
 and reflects changes optimistically so rapid edits survive router transitions.
 The header clears submitted drafts. Legacy topic links map to tech (D-035).
+
+## Programming foundations
+
+`src/programming/catalogue.ts` keeps language metadata small. The directory, search and progress UI do not need the five exercise payloads. Each language loads on demand in `ProgrammingPage.tsx`. The static renderer imports all five at build time for accessible HTML.
+
+`Studio.tsx` steps through pure, bounded trace functions. One-based line numbers map to the displayed program. A frame contains named values, an explanation and any cumulative output or simplified diagnostic. Never run displayed strings or imported code. A correct prediction, trace, changed-input run and verified repair each save one idempotent checkpoint. The keys are stable per course and module position, so preserve order or migrate the keys when editing. Catalogue generation registers them with the existing v2 backup validator. No new storage keys, account, telemetry or server required.
