@@ -61,7 +61,7 @@ export function BreakIt({ text, onInteract, checkpoint }: PanelProps) {
           }}
           testId="ll-traverse"
         />
-        <ActionButton label={text('break.reset')} onClick={() => { setChanges([]); setLast(null); setEvents([]); }} testId="ll-reset" />
+        <ActionButton label={text('break.reset')} onClick={() => { setChanges([]); setLast(null); }} testId="ll-reset" />
       </div>
       <h3>{text('break.listHeading')}</h3>
       <ol className="chain" data-testid="ll-chain" data-order={order.join(',')} data-cycle={cycle} aria-label={text('break.listHeading')}>

@@ -12,7 +12,9 @@ Updated at the end of every task. Test results here are real outputs only.
 - Drafts include Python source and visible trace, predictions, diagram frame and speed, model controls, 27 custom practice panels, and unfinished lesson quiz choices. Playback resumes paused and opening a draft cannot execute code or submit answers. Restarting one draft preserves XP and checklist credit.
 - Storage is local to this site and browser profile. Private drafts are bounded, excluded from exports and cleared on confirmed replacement or deletion. Timed assessments and standalone lab sessions retain their existing rules. Previous versions did not save these drafts, so old partial records cannot reconstruct lost inputs.
 - The preview build generated 376 pages and 372 sitemap entries. A two-process Chromium restart restored Variables at Practise (step 5), the exact unrun code, four completed steps and 40 XP. Desktop and 360px Chromium resume checks passed (9 passed, one mobile file-download case covered on desktop). A separate offline test cached 426 files and verified resume, progress reset and restore, Git state and cache removal with no external requests or cookies.
-- Next check the complete regression suite and the Cloudflare preview. Production remains at `d55a219` until a separate release.
+- Local lint, types and 3,004 unit tests passed. Firefox and WebKit passed all 10 resume tests. Another 47 Chromium regressions passed with one skip. A separate 360px dark-mode run restored both an AI Engineer Python exercise and an unfinished Kubernetes quiz with no axe findings on the two tested views.
+- [First full CI run](https://github.com/madhukambampati/annapurna-app/actions/runs/49740402311) caught two failures on both viewport sizes. The diagram now writes the frame before paint to handle an immediate reload. Linked list Reset once again retains the comparison log across attempts. The tests still check both behaviours without added waits.
+- Next verify the complete suite on the corrected commit and check the Cloudflare preview. Production remains at `d55a219` until a separate release.
 
 ## Voluntary support and sponsor contact on `d55a219`
 

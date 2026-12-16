@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
 import { resolveFrame } from '../frame';
 import { sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
@@ -80,9 +80,10 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   const caption = text(frame.step.descriptionKey);
   useSpeakStep(readAloud, state.index, facts.why ? `${caption} ${facts.why}` : caption);
 
+  // Commit the new frame before paint, even if the learner immediately reloads.
   // Save only a real frame change. Neither restoring nor jumping to the end
   // supplies credit for frames that the learner has not seen.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (state.index === savedIndex) return;
     saveIndex(state.index);
     if (visited.includes(state.index)) return;
