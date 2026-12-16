@@ -6,7 +6,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Command practice · release candidate · 2026-12-16
+## Production release · Manual command practice · 2026-12-16
+
+- At 23:13 UTC Cloudflare confirmed [production](https://techvisual.pages.dev/) at [1ead6ce](https://github.com/madhukambampati/annapurna-app/commit/1ead6ce54432f7e1cfa76a4da3fda084c7ac184b), replacing 139dc4a. [Deployment 2ce30f87](https://2ce30f87.techvisual.pages.dev/) and the public hostname served `index-BUxbM3c3.js`. The source is on `techvisual/fresher-roadmaps`. GitHub main, Cloudflare settings, analytics and subscription were unchanged.
+- All seven [GitHub checks](https://github.com/madhukambampati/annapurna-app/actions/runs/49925746726) passed. Vitest passed 3,271 tests in 391 files. Playwright passed 3,117 with 169 planned mobile skips, zero failures and zero flaky results. The skips cover 150 SEO cases, 12 header cases and seven desktop-only or browser-level checks. The separate local selection passed 157 and skipped 13.
+- Built a clean Git export and checked all 1,000 file hashes before upload. The catalogue retained 30 paths, 137 lessons, 46 labs and 36 assessments. All 388 public routes rendered at 375 and 1,366 px with no horizontal overflow. All ten practice links opened their editors. Before deployment, all five challenges passed in Chromium, Firefox and WebKit. Firefox required the runner-only workaround recorded below.
+- On the public hostname, all 884 HTTP checks passed without retries. They covered 388 public pages, four utility pages, 464 assets, 27 redirects and one expected 404. Checked public indexing, canonicals, security headers, asset hashes and absence of response cookies. The preview and deployment-specific URLs retain Cloudflare’s noindex header.
+- Live Chromium at 375 and 1,366 px passed all five challenges, Watch and Guided practice checks, invalid commands, Kubernetes recovery, disk evidence, search privacy, Help and corrupt-progress recovery. Desktop also passed export, confirmed reset, rejection of a malformed backup, restore, dark mode and reload. The two browser runs observed only same-origin GET requests, no cookies and no script errors. Keyboard activation, error feedback, automated WCAG 2.1 A/AA and heading checks passed in 40 live combinations of lab, mode and viewport.
+- A synthetic profile kept its Git branch, commit, terminal history, completed task, project step and 30 XP across deployment. Two early checks inspected the cache before the service worker finished installing. Waiting for all 462 files and reopening the tab confirmed the old cache was removed. The earlier Git work and new exercises opened offline. A fresh offline download, Docker practice, lesson reload and cache removal also passed. No physical phone, human screen reader or device narration testing was performed.
+
+### Implementation and earlier candidate results
 
 - Extended five existing labs with five demonstrations and ten hands-on exercises covering 45 command goals. Watch replays commands without awarding credit. Guided practice explains the command and its result. Challenge changes the task and hides the worked example. Full lab still runs the existing exercises.
 - Linux restores a stopped service, Git separates staged changes from a draft, Docker publishes a port, Kubernetes reconciles a replica count and SQL compares rows examined before and after indexing. The visual and the feedback use the same simulation result. Fixed the simulator accepting swapped Git branch creation flags.
@@ -15,7 +24,7 @@ Updated at the end of every task. Test results here are real outputs only.
 - The targeted Playwright suite passed 120 tests including all 20 new desktop and mobile cases. Two desktop-only tests were skipped on mobile (backup round trip and offline download). The 12 desktop CSP tests also passed. A separate 375px Chromium navigation check rendered all 137 lessons and 46 labs, followed all ten command links and found no document overflow, unexpected requests or page errors.
 - All five challenges passed with alternative commands in Chromium, Firefox and WebKit with the generated page CSP. The checks verified reload, dashboard credit, same-origin GETs and no cookies. One WebKit input timeout did not recur in two fresh checks with sequential typing and the Run button. Firefox required a test-process-only content sandbox override in the restricted runner. No application security settings changed.
 - The preview report for `92d53ad1` described an older 286-route build. Reproduced the outstanding issues against the 388-route candidate. Corrected the reported flag handling, SQL literals and limits, Linux commands, disk evidence, search grammar, comparison links and two lesson explanations. Full lab tasks explicitly allow independent completion. The maintenance task verifies healthy replicas on other workers before uncordoning and explains missing capacity.
-- Added a browser regression for the failed-worker and early-uncordon sequence, alongside command, scenario and lesson tests. Next release checks are the full CI run, the production-mode build against that commit, then the approved Cloudflare release and live verification. Physical phone keyboard behaviour remains unverified.
+- Added a browser regression for the failed-worker and early-uncordon sequence, alongside command, scenario and lesson tests. Final release checks are recorded above.
 
 ## Production release · Search, learning guidance and performance · 2026-12-16
 
@@ -559,10 +568,9 @@ None open. See KNOWN_LIMITATIONS.md for scope limits.
 
 ## Current blockers (owner decisions)
 - Enable Cloudflare Web Analytics (external account change; ANALYTICS_SETUP.md).
-- Production deployment (the preview is live; production needs approval).
 - Confirm AppDoctor and CareerKit URLs before they are linked.
 
 ## Next implementation task
 
-Observe first-time learners attempting the coding sequence and a later guided workshop independently. Record where they get stuck, whether they can explain their repair, and which technical illustrations need more detail.
+Test typing, editing and submitting multi-part commands on physical Android and iOS keyboards. Observe first-time learners attempting the coding sequence and a later guided workshop independently. Record where they get stuck, whether they can explain their repair, and which technical illustrations need more detail.
 Independent technical review and real-device checks remain open.

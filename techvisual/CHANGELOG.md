@@ -1,6 +1,8 @@
 # TechVisual — Changelog
 
-## Unreleased · Manual command practice
+## 2026-12-16 — Manual command practice
+
+Released [1ead6ce](https://github.com/madhukambampati/annapurna-app/commit/1ead6ce54432f7e1cfa76a4da3fda084c7ac184b) to [production](https://techvisual.pages.dev/labs) at 23:13 UTC.
 
 - Added Watch, Guided practice and Challenge to Linux, Git, Docker, Kubernetes and SQL. Full labs and previously earned credit stay available.
 - Added state visuals, step-specific feedback, keyboard history, mobile command editing, undo and restart. Ten lessons link to the corresponding exercises.
