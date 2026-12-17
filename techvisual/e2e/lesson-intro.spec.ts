@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow, lessonUrl } from './helpers';
 
+test('the workshop comes before the reference material and closed sections can be linked', async ({ page }) => {
+  await page.goto(lessonUrl('requirements-acceptance-criteria'));
+  await expect(page.locator('#lesson-intro')).toContainText('Quick concept check');
+  await expect(page.locator('#lesson-intro + .lesson-start a')).toHaveText('Start guided workshop');
+  await expect(page.locator('#lesson-words')).toContainText('Three amigos');
+  await expect(page.locator('#lesson-words')).toContainText('Refinement');
+  await expect(page.getByTestId('objectives')).toBeHidden();
+  await page.getByText('All lesson sections', { exact: true }).click();
+  await page.locator('.lesson__toc a[href="#objectives"]').click();
+  await expect(page.getByTestId('objectives')).toBeInViewport();
+});
+
 test('a new learner sees a definition before touching the ticket count or the Python editor', async ({ page }) => {
   await page.goto(lessonUrl('variables-types-memory'));
   const intro = page.locator('#lesson-intro');

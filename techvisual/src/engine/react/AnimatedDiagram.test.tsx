@@ -31,6 +31,27 @@ describe('AnimatedDiagram', () => {
     expect(screen.getByRole('img', { name: `Diagram: ${en.title}` })).toBeInTheDocument();
   });
 
+  it('selects a readable layout by column width and enables keyboard pan on narrow phones', () => {
+    setup();
+    const viewport = screen.getByTestId('diagram-viewport');
+    const svg = screen.getByRole('img', { name: `Diagram: ${en.title}` });
+    const resize = (width: number) => {
+      Object.defineProperty(viewport, 'clientWidth', { value: width, configurable: true });
+      fireEvent(window, new Event('resize'));
+    };
+    resize(600);
+    expect(svg).toHaveAttribute('viewBox', '0 0 300 400');
+    expect(viewport).not.toHaveAttribute('tabindex');
+    resize(260);
+    expect(viewport).toHaveAttribute('tabindex', '0');
+    expect(viewport).toHaveAccessibleDescription(/arrow keys/);
+    expect(parseFloat(svg.style.minHeight) * 11.5 / 400).toBeGreaterThanOrEqual(12);
+    expect(parseFloat(svg.parentElement!.style.minWidth) * 11.5 / 300).toBeGreaterThanOrEqual(12);
+    resize(800);
+    expect(svg).toHaveAttribute('viewBox', '0 0 720 220');
+    expect(viewport).not.toHaveAttribute('tabindex');
+  });
+
   it('steps forward, back and restarts', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));

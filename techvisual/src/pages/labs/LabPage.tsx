@@ -7,7 +7,9 @@ import { findLab, labPath, type Lab } from '../../data/labs';
 import { findTopic } from '../../data/topics';
 import { itemKey } from '../../data/types';
 import { useI18n } from '../../i18n/useI18n';
+import { getHomeLanguage } from '../../i18n/preference';
 import { findLesson, lessonPath } from '../../lessons/registry';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { isLabComplete, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
@@ -20,6 +22,7 @@ import '../../styles/commands.css';
 const NextStudy = lazy(() => import('../../components/StudyFlow').then(module => ({ default: module.NextStudy })));
 
 const GuidedLab = lazy(() => import('../../sims/guided/GuidedLab'));
+const LinuxWalkthrough = lazy(() => import('../../sims/linux/LinuxLab').then(module => ({ default: module.LinuxWalkthrough })));
 
 const LAB_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<{ lab: Lab; mode?: PracticeMode }>>> = {
   'structure-workbench': lazy(() => import('../../sims/dsa/StructuresLab')),
@@ -59,6 +62,12 @@ function LabView({ lab }: { lab: Lab }) {
   const enabled = hasCommandPractice(lab.id);
   const mode = enabled ? practiceMode(hash) : undefined;
   const saved = progress.labs[lab.id]?.practice;
+  // Start with Watch but keep the original terminal reachable below it on a bare link.
+  // Resume a saved workspace even if the learner has not earned the first task yet.
+  const [newToLinux] = useState(() => lab.id === 'linux-server' &&
+    !progress.labs[lab.id] && storage.get(STORAGE_KEYS.linux) === null);
+  const walkthrough = newToLinux && !hash;
+  const activeMode = walkthrough ? 'watch' : mode ?? 'full';
   useEffect(() => {
     if (enabled && (mode || hash === '#full')) {
       const nav = document.getElementById('command-modes');
@@ -95,15 +104,19 @@ function LabView({ lab }: { lab: Lab }) {
         <div className="cmd-nav">
           {Object.entries(MODES).map(([key, title]) => {
             const earned = (key === 'guided' || key === 'challenge') && saved?.includes(key);
-            return <Link key={key} to={'#' + key} aria-current={(mode ?? 'full') === key ? 'page' : undefined}>
+            return <Link key={key} to={'#' + key} aria-current={activeMode === key ? 'page' : undefined}>
               {title}{earned && <span> ✓<span className="visually-hidden"> complete</span></span>}
             </Link>;
           })}
         </div>
-        <p className="small muted">{mode ? 'Browser simulation · Your practice is separate from the full lab.' :
+        <p className="small muted">{walkthrough
+          ? 'Start with Watch. Then choose Guided practice to type each command. The full lab below is a separate simulation.'
+          : mode ? 'Browser simulation · Your practice is separate from the full lab.' :
           'New to the terminal? Watch an example, type it in Guided practice, then try a fresh Challenge from memory.'}</p>
       </nav>}
+      {walkthrough && <Suspense fallback={<p>Loading the walkthrough…</p>}><LinuxWalkthrough /></Suspense>}
       {!mode && <div className="lab-notes">
+        {walkthrough && <h2>Full lab</h2>}
         {enabled && <details>
           <summary>About the full lab</summary>
           {lab.intro.slice(1).map(p => <p key={p}>{p}</p>)}
@@ -114,13 +127,13 @@ function LabView({ lab }: { lab: Lab }) {
         </p>
         {lab.prerequisites.length > 0 && (
           <p>
-            Read first:{' '}
+            {lab.id === 'linux-server' ? 'Optional reading: ' : 'Read first: '}
             {lab.prerequisites.map((id, i) => {
               const l = findLesson(id)!;
               return (
                 <span key={id}>
                   {i > 0 && ', '}
-                  <Link to={lessonPath(l)}>{l.title}</Link>
+                  <Link to={lessonPath(l)}>{l.title}{getHomeLanguage() === 'te' && ' (English)'}</Link>
                 </span>
               );
             })}

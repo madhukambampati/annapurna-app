@@ -5,7 +5,7 @@ import { BookmarkButton } from '../../components/ui';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import * as download from '../../lib/downloadProgress';
 import { LAB_STORAGE_KEYS, storage, STORAGE_KEYS } from '../../lib/storage';
-import { emptyProgress, exportProgress, setCareerPath, toggleBookmark } from '../../platform/progress/model';
+import { emptyProgress, exportProgress, localDay, setCareerPath, startRoadmap, toggleBookmark } from '../../platform/progress/model';
 import { createProgressStore, progressStore } from '../../platform/progress/store';
 import RootLayout from '../RootLayout';
 import MyLearningPage from './MyLearningPage';
@@ -23,6 +23,27 @@ const choose = (text = async () => backup) =>
 const dashboard = () => render(<MemoryRouter><I18nProvider lang="en"><MyLearningPage /></I18nProvider></MemoryRouter>);
 const denyWrites = () => vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
   throw new DOMException('Full', 'QuotaExceededError');
+});
+
+it('shows an active path without asking its learner to choose a path or implying a follow', () => {
+  const p = startRoadmap(emptyProgress(), 'qa-engineer');
+  p.activityDays = [localDay(new Date())];
+  progressStore.replace(p);
+  dashboard();
+  expect(screen.getByTestId('studying-path')).toHaveTextContent('Software QA Engineer');
+  expect(screen.getByText(/Following is optional/)).toHaveTextContent('Bookmark saves a link');
+  expect(screen.queryByText(/You are not following a path/)).toBeNull();
+  expect(screen.queryByTestId('my-path')).toBeNull();
+  expect(screen.getByText(/1 active day ·/)).toBeVisible();
+  expect(progressStore.get().careerPath).toBeUndefined();
+});
+
+it('distinguishes the path being studied from the one followed', () => {
+  progressStore.replace(startRoadmap(setCareerPath(emptyProgress(), 'devops'), 'qa-engineer'));
+  dashboard();
+  expect(screen.getByTestId('studying-path')).toHaveTextContent('Software QA Engineer');
+  expect(screen.getByTestId('my-path')).toHaveTextContent('Following DevOps Engineer as your main path');
+  expect(screen.getByText(/0 active days ·/)).toBeVisible();
 });
 
 it('keeps the prior record, workspace and current tab intact when a restore exceeds quota', async () => {

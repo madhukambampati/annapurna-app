@@ -34,6 +34,12 @@ figure.animated-diagram {
   box-shadow: inset 0 0 0 1px #a8c5ff26;
 }
 .animated-diagram__canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* On narrow phones, pan sideways to read a wide scene at its minimum
+   size. Vertical scrolling at 100% still belongs to the page. */
+.animated-diagram .animated-diagram__canvas[data-zoom="1"] {
+  max-height: none;
+  overscroll-behavior-y: auto;
+}
 .animated-diagram__canvas--zoomed .diagram { max-height: none; }
 .animated-diagram .diagram { color: #fff; }
 .diagram .connector line {

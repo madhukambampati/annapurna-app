@@ -2,6 +2,11 @@ import { expect, it } from 'vitest';
 import { canDiagnose, scenarioHandler } from '../../platform/scenario/scenario';
 import { LINUX_SCENARIOS } from './linux';
 
+it('explains the scheduler before the beginner sees the cron alert', () => {
+  const incident = LINUX_SCENARIOS.find(s => s.id === 'permission-denied-script')!;
+  expect(incident.summary).toMatch(/cron.*scheduler.*automatically/i);
+});
+
 it('separates directory totals from file details when investigating a full disk', () => {
   const incident = LINUX_SCENARIOS.find(s => s.id === 'disk-full')!;
   const seen: number[] = [];

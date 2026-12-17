@@ -1,5 +1,6 @@
 import { useId, useMemo, type CSSProperties } from 'react';
 import { connectorSegment, NODE_HALF_HEIGHT, NODE_HALF_WIDTH, PACKET_START, pointAlong, TALL_NODE_HALF_HEIGHT } from '../geometry';
+import { readableSize, sceneBounds } from '../layout';
 import type { DiagramNode, NodeState, ResolvedFrame, Scene } from '../types';
 import { ems, nodeTextLayout, packetLayout } from './diagramText';
 import { NodeIcon } from './NodeIcon';
@@ -34,9 +35,7 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
     }));
   }, [scene, hh, illustration]);
   const { transfers, height, edgeLabels } = packetLayout(scene, hh, frame, segments, text);
-  // Legacy scenes may place a card slightly outside the authored viewport.
-  const left = Math.min(0, ...scene.nodes.map(n => n.x - NODE_HALF_WIDTH - 2));
-  const right = Math.max(scene.width, ...scene.nodes.map(n => n.x + NODE_HALF_WIDTH + 2));
+  const { left, width } = sceneBounds(scene);
   const nodeStateText = (n: DiagramNode, state: NodeState) => {
     if (n.quiet && state === 'healthy') return '';
     const key = n.stateLabelKeys?.[state];
@@ -46,7 +45,8 @@ export function DiagramCanvas({ scene, frame, text, stateLabel, title, reducedMo
   return (
     <svg
       className="diagram"
-      viewBox={`${left} 0 ${right-left} ${height}`}
+      viewBox={`${left} 0 ${width} ${height}`}
+      style={{ minHeight: readableSize(height) }}
       role="img"
       aria-label={title}
       data-step={frame.step.id}

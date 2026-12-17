@@ -6,6 +6,12 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## First-visit QA report · 2026-12-17 · release candidate
+
+Implemented C1–C5, B1–B8 and P1–P5 from the fresher test. Kept following opt-in, existing lesson and lab identifiers, local scores, workshop checkpoints, direct links and the full terminal. The 30 paths, 137 lessons, 46 labs and 36 assessments remain in place. The lesson glossary and wrong-choice explanations are specific to the requirements lesson. Other quizzes can show the learner's choice and the expected answer with their explanation.
+
+Focused tests passed for search, career progress, Help, quizzes, assessments, diagrams, labs, shell and SEO. Changed TypeScript files passed ESLint. A test learner on the previous production version has 60 XP and saved Python, Git, Docker, Terraform and project work for upgrade testing. Next task is to check the production build, run the full CI suite and verify the deployment, including cached offline progress. A first-time learner should still review the new route through the material.
+
 ## First-time programming learners · 2026-12-17 · production
 
 - With owner approval, pushed [866f908](https://github.com/madhukambampati/annapurna-app/commit/866f908113d07d684c5f3633746d6df1406b67d2) to `techvisual/fresher-roadmaps`. Published the tested production build to [TechVisual](https://techvisual.pages.dev/programming) at 15:53 UTC. Cloudflare confirmed [deployment f73d5d58](https://f73d5d58.techvisual.pages.dev) with entry `index-Dagwm6oa.js`. GitHub main, project settings and analytics were unchanged.

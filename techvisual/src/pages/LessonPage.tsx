@@ -53,6 +53,14 @@ function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
 
   // Browsers remember a failed module download, so "Try again" reloads the page.
   if (!content && failed) return <LoadError />;
-  if (!loaded) return <p className="loading">{t('loading')}</p>;
+  if (!loaded) return (
+    <div className="page-header loading" role="status">
+      {!document.documentElement.hasAttribute('data-opening') && <>
+        <h1>{lesson.title}</h1>
+        <p>{lesson.summary}</p>
+      </>}
+      <p>{t('loading')}</p>
+    </div>
+  );
   return <loaded.Module content={loaded.content} />;
 }

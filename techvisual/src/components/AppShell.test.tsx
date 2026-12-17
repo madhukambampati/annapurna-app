@@ -50,6 +50,7 @@ function setup(entry = lesson) {
 afterEach(() => {
   cleanup();
   document.getElementById('first-read')?.remove();
+  delete document.documentElement.dataset.opening;
   document.head.querySelectorAll('[data-managed]').forEach(tag => tag.remove());
   document.title = '';
 });
@@ -66,6 +67,8 @@ it('retains lesson state on hash and query changes but removes the lesson as a l
   fireEvent.click(screen.getByRole('link', { name: 'Continue' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Loading');
   expect(field).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Interactive labs');
+  expect(document.title).toContain('Interactive labs');
   expect(document.title).toContain('Loading');
   await finish();
   expect(screen.getByRole('heading', { name: 'Map refunds' })).toBeVisible();
@@ -77,9 +80,11 @@ it('a pending initial route leaves its prerendered title intact', async () => {
   const opening = document.createElement('div');
   opening.id = 'first-read';
   document.body.append(opening);
+  document.documentElement.dataset.opening = '';
   const finish = setup(lab);
   expect(screen.getByRole('status')).toHaveTextContent('Loading');
   expect(document.title).toBe('Server title');
+  expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   await finish();
   expect(document.title).toBe('Map refunds');
 });

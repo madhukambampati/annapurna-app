@@ -132,8 +132,18 @@ describe('prerendered pages', () => {
     for (const p of pages) expect(p.noscriptHtml).not.toMatch(/<script/i);
   });
 
-  it('the 404 page is not indexed', () => {
-    expect(renderNotFound(TEMPLATE)).toContain('name="robots" content="noindex"');
+  it('keeps a readable 404 with a working home link while the router loads', () => {
+    const html = renderNotFound(TEMPLATE);
+    expect(html).toContain('name="robots" content="noindex"');
+    expect(html).toContain('<html lang="en" data-opening>');
+    expect(html).toMatch(/<main id="first-read"[^>]*>[^]*<h1>Page not found<\/h1>[^]*<a href="\/">[^]*<\/main><div id="root">/);
+  });
+
+  it('starts every published lazy page in parallel with the shell', () => {
+    for (const { path } of pages) {
+      if (path === '/') continue;
+      expect(entriesForPath(path)[0], path).toMatch(/^src\/.+Page\.tsx$/);
+    }
   });
 });
 

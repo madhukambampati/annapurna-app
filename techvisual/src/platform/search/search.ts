@@ -3,6 +3,7 @@
  * memory on every keystroke. Only the public filters are shareable.
  */
 import { closestWord } from './spelling';
+import { discovery, searchAliases } from './discovery';
 import type { ItemKind, Level } from '../../data/types';
 
 // A programming course is searchable but is not a lesson or career path.
@@ -53,7 +54,7 @@ function fields(doc: SearchDoc<SearchKind>) {
   if (cached) return cached;
   const terms = {
     title: new Set(tokenize(doc.title)),
-    tags: new Set(tokenize(doc.tags.join(' '))),
+    tags: new Set(tokenize(doc.tags.join(' ') + ' ' + searchAliases(doc.key))),
     summary: new Set(tokenize(doc.summary)),
   };
   index.set(doc, terms);
@@ -95,18 +96,20 @@ function tokenScore(token: string, title: Set<string>, tags: Set<string>, summar
   return match(title) * 6 + match(tags) * 4 + match(summary) * 1;
 }
 
-/** Every query word must match the title, tags or summary (as a word or word prefix). */
+/** Every subject word must match the title, tags or summary (as a word or word prefix). */
 export function search<K extends SearchKind>(docs: readonly SearchDoc<K>[], query: string, filters: SearchFilters = {}, limit = docs.length): SearchHit<K>[] {
-  const q = tokenize(query.slice(0, MAX_QUERY_LENGTH));
+  const terms = tokenize(query.slice(0, MAX_QUERY_LENGTH));
   // A blank box can list a whole category. Punctuation or text outside
   // the indexed alphabet is an actual query and must not list everything.
-  if (!q.length && query.trim()) return [];
+  if (!terms.length && query.trim()) return [];
+  const { words: q, broad, boost } = discovery(terms);
   const phrase = q.join(' ');
   const hits: SearchHit<K>[] = [];
   for (const doc of docs) {
     if (!eligible(doc, filters)) continue;
     if (q.length === 0) {
-      hits.push({ doc, score: 0 });
+      const score = boost(doc.key, doc.level);
+      if (!broad || score) hits.push({ doc, score });
       continue;
     }
     const { title, tags, summary } = fields(doc);
@@ -129,7 +132,7 @@ export function search<K extends SearchKind>(docs: readonly SearchDoc<K>[], quer
     // Lead with teaching material for the subject itself. An interview or
     // assessment can contain that entire subject name in its own title.
     if (heading.includes(phrase) && (doc.kind === 'topic' || doc.kind === 'lesson')) score += 12;
-    hits.push({ doc, score });
+    hits.push({ doc, score: score + boost(doc.key, doc.level) });
   }
   // For equally strong hits, surface a beginner lesson in catalogue order.
   const starter = (h: SearchHit<K>) => Number(h.doc.kind === 'lesson' && h.doc.level === 'beginner');
@@ -151,7 +154,7 @@ export function searchWithSuggestion<K extends SearchKind>(
   docs: readonly SearchDoc<K>[], query: string, filters: SearchFilters = {}, limit = docs.length,
 ): SearchResults<K> {
   const hits = search(docs, query, filters, limit);
-  const terms = tokenize(query.slice(0, MAX_QUERY_LENGTH));
+  const { words: terms } = discovery(tokenize(query.slice(0, MAX_QUERY_LENGTH)));
   if (!terms.length || terms.length > 8) return { hits };
 
   // Only revisit a stem-only match when the catalogue actually contains the

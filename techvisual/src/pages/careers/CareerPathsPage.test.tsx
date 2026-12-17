@@ -11,6 +11,16 @@ function openDirectory() {
 }
 
 describe('career discovery', () => {
+  it('leads with manual QA when searching for a testing role from scratch', () => {
+    const input = openDirectory();
+    for (const value of ['tester', 'testing', 'fresher', 'how to become a software tester']) {
+      fireEvent.change(input, { target: { value } });
+      expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Software QA Engineer');
+    }
+    fireEvent.change(input, { target: { value: 'ETL tester' } });
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('ETL Testing');
+  });
+
   it('combines interest with a private search, announces counts and lets learners start over', () => {
     const input = openDirectory();
     const marker = 'private-query-418';

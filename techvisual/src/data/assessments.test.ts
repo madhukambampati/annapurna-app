@@ -86,6 +86,17 @@ describe('assessment question bank', () => {
       expect([...s.options].sort()).toEqual([...q.options].sort());
     }
   });
+  it('keeps explanations with the selected option after an assessment reshuffles choices', () => {
+    const authored = QUESTION_BANK.filter(q => q.optionFeedback);
+    expect(authored.length).toBeGreaterThanOrEqual(37);
+    for (const q of authored) {
+      const shuffled = shuffleOptions(q, 123);
+      expect(questionProblems(shuffled)).toEqual([]);
+      shuffled.options.forEach((option, i) => {
+        expect(shuffled.optionFeedback?.[i]).toBe(q.optionFeedback?.[q.options.indexOf(option)]);
+      });
+    }
+  });
 });
 
 describe('assessments per career path', () => {

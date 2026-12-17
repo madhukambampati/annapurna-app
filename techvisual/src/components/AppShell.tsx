@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
+import {
+  ASSESSMENTS_PAGE, CAREER_PAGE, COMPARE_PAGE, INTERVIEWS_PAGE, LABS_PAGE, LEARN_PAGE, PROJECTS_PAGE,
+  SEARCH_PAGE, TROUBLESHOOTING_PAGE, VISUAL_PAGE, WORKPLACE_PAGE,
+} from '../data/pages';
+import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
 import { HeaderSearch } from './HeaderSearch';
@@ -13,15 +18,42 @@ import { useProgress } from '../platform/progress/store';
 
 const StudyBanner = lazy(() => import('./StudyFlow').then(module => ({ default: module.StudyBanner })));
 
+// Use public section copy while navigating inside the app. Keep full lesson
+// content, simulations and the searchable catalogue out of the initial bundle.
+const openings = new Map([
+  ['learn', LEARN_PAGE], ['career-paths', CAREER_PAGE], ['programming', PROGRAMMING],
+  ['visual-learning', VISUAL_PAGE], ['labs', LABS_PAGE], ['troubleshooting', TROUBLESHOOTING_PAGE],
+  ['compare', COMPARE_PAGE], ['interviews', INTERVIEWS_PAGE], ['assessments', ASSESSMENTS_PAGE],
+  ['projects', PROJECTS_PAGE], ['workplace', WORKPLACE_PAGE], ['search', SEARCH_PAGE],
+]);
+
 function RouteLoading() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
+  const [, section = '', id] = pathname.split('/');
+  const course = section === 'programming' && id ? LANGUAGE_COURSES.find(item => item.id === id) : undefined;
+  const page = openings.get(section);
+  const nav = NAV_ITEMS.find(item => item.path === '/' + section);
+  const heading = course?.name ?? page?.title ?? (nav && t(nav.label));
   const label = t('loading');
-  const title = pageTitle(label, t('site.name'));
+  const title = pageTitle(heading ? heading + ' · ' + label : label, t('site.name'));
   useLayoutEffect(() => {
     // A direct visit already has the correct prerendered title and introduction.
     if (!document.getElementById('first-read')) document.title = title;
   }, [title]);
-  return <p className="loading" role="status">{label}</p>;
+  // A placeholder heading on the initial visit would dismiss the more
+  // detailed static opening before the real page has finished loading.
+  if (document.documentElement.hasAttribute('data-opening') || !heading) {
+    return <p className="loading" role="status">{label}</p>;
+  }
+  const intro = course?.summary ?? page?.intro;
+  return (
+    <div className="page-header loading" role="status">
+      <h1>{heading}</h1>
+      {intro && <p>{intro}</p>}
+      <p>{label}</p>
+    </div>
+  );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {

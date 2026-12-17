@@ -7,7 +7,7 @@ import { coverageText, isItemDone, learnerSkillStatuses, skillCoverage } from '.
 import { introductions } from '../../data/firstSteps';
 import { guidedRoadmap } from '../../data/guidedRoadmaps';
 import { pathCriteria } from '../../data/pathCriteria';
-import { studySequence } from '../../data/journey';
+import { duration, studySequence } from '../../data/journey';
 import { nextSkillResource, pathStudy } from '../../data/nextStudy';
 import { LESSON_SEQUENCE } from '../../data/sequence';
 import { findSkill, SKILLS } from '../../data/skills';
@@ -92,19 +92,22 @@ function PathView({ path }: { path: CareerPath }) {
       <PageHeader title={path.title} eyebrow={path.course ? 'Computer Science course' : path.focus ? 'Career path' : 'Career path · early draft'} crumbs={crumbs} intro={<p>{introductions[path.id]!.work}</p>}>
         <div className="lesson__meta">
           {courseSummary && <span className="meta-chip">{courseSummary}</span>}
-          <span className="meta-chip" data-testid="path-coverage">
-            {coverageText(coverage)}{!path.course && ` · ${doneSkills} resource list${doneSkills === 1 ? '' : 's'} completed`}
-          </span>
+          {study && <span className="meta-chip" data-testid="path-overview">
+            {study.plan.steps.length} steps · about {duration(study.plan.minutes)} of guided practice · {study.plan.percent}% of roadmap complete
+          </span>}
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
+          <span className="small muted">
+            {progress.studyPath === path.id && !chosen && <strong>You’re studying this path. </strong>}
+            Progress saves as you learn. <strong>Follow</strong> sets your main path in My Learning. <strong>Bookmark</strong> saves a link for later.
+          </span>
         </div>
-        <p className="small muted">
-          Finish all linked activities to complete a step automatically. If you practised independently, you can mark it yourself.
-          {!path.course && ' A resource list covers one skill in the detailed skill map.'}
+        <p className="small">
+          Steps update as you finish activities. Tick the box yourself for independent practice.
+          {criteria.length > 0 && <> <Link to="#completion-heading">What counts toward finishing this path? ({met} of {criteria.length} checks passed)</Link></>}
         </p>
-        {criteria.length > 0 && <Link to="#completion-heading">{met} of {criteria.length} completion criteria met</Link>}
       </PageHeader>
 
       {complete && (
@@ -138,6 +141,12 @@ function PathView({ path }: { path: CareerPath }) {
         )}
       </section>
 
+      <p className="small muted">
+        <span className="meta-chip" data-testid="path-coverage">
+          {coverageText(coverage)}{!path.course && ` · ${doneSkills} resource list${doneSkills === 1 ? '' : 's'} completed`}
+        </span>
+        {!path.course && ' Each resource list groups activities for one skill. The roadmap above tracks your steps separately.'}
+      </p>
       <details className="career-skill-map">
         <summary>Detailed skill map</summary>
         {suggestion && (

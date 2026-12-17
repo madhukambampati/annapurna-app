@@ -1,5 +1,5 @@
 import { serverSession } from './session';
-import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
+import { CommandWorkspace, Playback, type CommandLabProps } from '../commands/CommandWorkspace';
 import CommandScene from './CommandScene';
 import { plan } from './commandPlan';
 import { StatusRows } from '../shared/StatusRows';
@@ -26,6 +26,10 @@ function Panel(w: LinuxWorld) {
       />
     </>
   );
+}
+
+export function LinuxWalkthrough() {
+  return <Playback plan={plan} Scene={CommandScene} />;
 }
 
 export default function LinuxLab({ lab, mode }: CommandLabProps) {

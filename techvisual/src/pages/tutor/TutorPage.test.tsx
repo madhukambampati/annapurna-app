@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../i18n/I18nProvider';
+import { CAREER_QUESTIONS } from '../../platform/tutor/studyNotes';
 import type { TutorResponse } from '../../platform/tutor/protocol';
 import TutorPage from './TutorPage';
 
@@ -38,6 +39,30 @@ function startThenCancel() {
   click('Cancel loading');
   expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'cancel' });
 }
+
+it.each(Object.entries(CAREER_QUESTIONS))('offers a first lesson and two paths in %s without a model', (lang, question) => {
+  fireEvent.change(screen.getByLabelText('Answer language'), { target: { value: lang } });
+  click(question);
+  expect(screen.getByLabelText('Your question')).toHaveValue(question);
+  click('Ask');
+  const log = screen.getByRole('log');
+  expect(log.querySelector('p[lang]')).toHaveAttribute('lang', lang);
+  expect(log).toHaveTextContent('Software QA Engineer');
+  expect(log.querySelectorAll('a')).toHaveLength(3);
+  expect([...log.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([
+    '/learn/testing/requirements-acceptance-criteria', '/career-paths/qa-engineer', '/career-paths/business-analyst',
+  ]);
+});
+
+it('answers an English fresher question in Tenglish with local advice', () => {
+  fireEvent.change(screen.getByLabelText('Answer language'), { target: { value: 'te-Latn' } });
+  fireEvent.change(screen.getByLabelText('Your question'), {
+    target: { value: 'I am a fresher with no coding. Which career should I start with?' },
+  });
+  click('Ask');
+  expect(screen.getByRole('log')).toHaveTextContent('Coding raakapoina');
+  expect(screen.queryByTestId('closest-matches')).toBeNull();
+});
 
 it('distinguishes an empty cache from a successfully removed model', () => {
   click('Remove downloaded model');

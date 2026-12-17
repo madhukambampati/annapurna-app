@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
 import { resolveFrame } from '../frame';
-import { sceneForLayout } from '../layout';
+import { readableSize, sceneBounds, sceneForLayout } from '../layout';
 import type { DiagramConfig } from '../types';
 import { useI18n } from '../../i18n/useI18n';
 import { useDraftState } from '../../lib/useLessonDraft';
@@ -35,7 +35,25 @@ export interface AnimatedDiagramProps {
 export function AnimatedDiagram({ config, strings, title, onFinished }: AnimatedDiagramProps) {
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const compact = useMediaQuery(COMPACT_QUERY);
+  // A lesson column can be much narrower than the screen. Recalculate when
+  // its container changes, including after opening a disclosure or fullscreen.
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const measure = () => setWidth(viewport.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+  const smallScreen = useMediaQuery(COMPACT_QUERY);
+  const compact = width ? width < readableSize(sceneBounds(config.scene).width) : smallScreen;
   const scene = useMemo(() => sceneForLayout(config.scene, compact), [config.scene, compact]);
   // Keep labels and icons anchored when a later step adds notes or states.
   const illustration = useMemo(() => !!config.scene.tallNodes &&
@@ -55,9 +73,10 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   // learner presses a timeline control. No playback or speech is resumed.
   const [frozen, setFrozen] = useState<false | 'paused' | 'restored'>(savedIndex ? 'restored' : false);
   const [zoom, setZoom] = useState<number>(ZOOM_LEVELS[0]);
+  const minWidth = readableSize(sceneBounds(scene).width);
+  const canPan = zoom > 1 || (width > 0 && width < minWidth);
   const [dragging, setDragging] = useState(false);
   const figureRef = useRef<HTMLElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; x: number; y: number; left: number; top: number } | null>(null);
   const text = (key: string) => strings[key] ?? key;
   // Reading time comes from the step's own caption so Play never moves on before it can be read.
@@ -122,7 +141,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
   };
 
   const startPan = (event: PointerEvent<HTMLDivElement>) => {
-    if (zoom <= 1 || event.pointerType === 'touch' || event.button !== 0) return;
+    if (!canPan || event.pointerType === 'touch' || event.button !== 0) return;
     const el = event.currentTarget;
     el.focus({ preventScroll: true });
     el.setPointerCapture(event.pointerId);
@@ -155,21 +174,21 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
       {/* The focusable region scrolls by keyboard and supports dragging with a mouse or pen. */}
       <div
         ref={viewportRef}
-        className={`animated-diagram__canvas${zoom > 1 ? ' animated-diagram__canvas--zoomed' : ''}${dragging ? ' animated-diagram__canvas--dragging' : ''}`}
+        className={`animated-diagram__canvas${canPan ? ' animated-diagram__canvas--zoomed' : ''}${dragging ? ' animated-diagram__canvas--dragging' : ''}`}
         data-testid="diagram-viewport"
         data-zoom={zoom}
         data-frozen={!!frozen}
         data-restored={frozen === 'restored'}
         style={{ '--d-flight': `${1400/speed}ms` } as CSSProperties}
-        role={zoom > 1 ? 'region' : undefined}
-        aria-label={zoom > 1 ? t('diagram.label', { title }) : undefined}
-        aria-describedby={zoom > 1 ? panHintId : undefined}
-        tabIndex={zoom > 1 ? 0 : undefined}
+        role={canPan ? 'region' : undefined}
+        aria-label={canPan ? t('diagram.label', { title }) : undefined}
+        aria-describedby={canPan ? panHintId : undefined}
+        tabIndex={canPan ? 0 : undefined}
         onPointerDown={startPan}
         onPointerMove={movePan}
         onLostPointerCapture={endPan}
       >
-        <div className="animated-diagram__zoom" style={zoom > 1 ? { width: `${zoom * 100}%` } : undefined}>
+        <div className="animated-diagram__zoom" style={{ width: `${zoom * 100}%`, minWidth: minWidth * zoom }}>
         <DiagramCanvas
           scene={scene}
           frame={frame}
@@ -201,7 +220,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
         zoom={zoom}
         onZoom={changeZoom}
         target={figureRef}
-        panHintId={panHintId}
+        panHintId={canPan ? panHintId : undefined}
         labels={{
           group: t('controls.view'),
           speed: t('controls.speed'),

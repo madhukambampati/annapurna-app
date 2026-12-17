@@ -50,6 +50,7 @@ export interface QuizItem {
   options: string[];
   correct: number[];
   explanation: string;
+  optionFeedback?: Record<number, string>;
 }
 
 /** The first explanation, shared by lesson pages and their guided workshops. */

@@ -13,6 +13,7 @@ import { Quiz } from '../components/Quiz';
 import { findTopic } from '../data/topics';
 import { itemKey } from '../data/types';
 import { useI18n } from '../i18n/useI18n';
+import { getHomeLanguage } from '../i18n/preference';
 import { findLesson, lessonPath } from '../lessons/registry';
 import { finishedStudy, recordScore, SECTION_IDS } from '../platform/progress/model';
 import { progressStore, useProgress } from '../platform/progress/store';
@@ -162,6 +163,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
   const [alreadyComplete] = useState(complete);
   const commands = commandPracticeFor(lessonId);
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
+  const languageNote = getHomeLanguage() === 'te' ? ' (English)' : '';
 
   const guided = !pilot && hash === '#guided-practice';
   const remaining = SECTION_IDS.length - (record?.sections.length ?? 0);
@@ -179,6 +181,10 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         ]}
       >
         <LessonIntro key={lessonId} intro={content.introduction} lessonId={lessonId} />
+        {!guided && <div className="lesson-start">
+          <Link className="btn btn--primary" to={pilot ? '#visual-practice' : '#guided-practice'}>Start guided workshop</Link>
+          <span>8 short steps. Watch what happens, change one thing and fix a mistake.</span>
+        </div>}
         <LessonTerms words={content.vocabulary} />
         <SetupPanel key={lessonId} kind="lesson" id={lessonId} content={content} />
         <div className="lesson__meta">
@@ -189,7 +195,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
           <LastReviewed date={content._meta.lastReviewed} />
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
         </div>
-        {prerequisites.length > 0 && <p className="small">Learn first: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
+        {prerequisites.length > 0 && <p className="small">Learn first{languageNote}: {prerequisites.map((pre, i) => <span key={pre.id}>{i > 0 && ', '}<Link to={lessonPath(pre)}>{pre.title}</Link></span>)}</p>}
         <PracticeDraft lessonId={lessonId} onRestart={onRestart} />
         <LessonChecklist record={record} complete={complete} quizGoal={quizGoal} />
       </PageHeader>
@@ -224,19 +230,19 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
           <ol>
             {TOC.map(([id, key]) => (
               <li key={id}>
-                <a href={`#${id}`}>{t(key)}</a>
+                <Link to={`#${id}`}>{t(key)}</Link>
               </li>
             ))}
           </ol>
         </nav>
       </details>
 
-      <LessonSection id="objectives" heading={t('section.objectives')}>
+      <LessonSection fold id="objectives" heading={t('section.objectives')}>
         <ul className="lesson__points" data-testid="objectives">
           {content.objectives.map((o, i) => <li key={i}>{o}</li>)}
         </ul>
         <div className="prereqs" data-testid="prerequisites">
-          <h3>{t('meta.prerequisites')}</h3>
+          <h3>{t('meta.prerequisites')}{languageNote}</h3>
           {prerequisites.length ? (
             <ul>
               {prerequisites.map((p) => (
@@ -252,7 +258,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         </div>
       </LessonSection>
 
-      <LessonSection id="problem" heading={t('section.problem')}>
+      <LessonSection fold id="problem" heading={t('section.problem')}>
         {content.problem.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
       </LessonSection>
 
@@ -312,7 +318,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         </DeepDive>
       </LessonSection>
 
-      <LessonSection id="mistakes" heading={t('section.mistakes')}>
+      <LessonSection fold id="mistakes" heading={t('section.mistakes')}>
         <ul className="mistakes" data-testid="mistakes">
           {content.mistakes.map((m, i) => (
             <li key={i}>
@@ -360,7 +366,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         </DeepDive>
       </LessonSection>
 
-      <LessonSection id="workplace" heading={t('section.workplace')}>
+      <LessonSection fold id="workplace" heading={t('section.workplace')}>
         {content.workplace.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
       </LessonSection>
 
@@ -379,6 +385,8 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         <LessonDraftScope lessonId={lessonId} area="quiz">
           <Quiz
             questions={content.quiz}
+            requiredScore={required}
+            previouslyPassed={record?.sections.includes('quiz') ?? false}
             onGraded={(r) => {
               progressStore.update((p) => recordScore(p, `lesson-${lessonId}`, r.score, r.total, new Date()));
               if (r.score >= required) mark('quiz');
@@ -407,7 +415,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         <Checklist listId={`lesson-${lessonId}-assignment`} items={content.assignment.doneWhen.map((text, i) => ({ id: `criterion-${i + 1}`, text }))} label="Assignment checks completed" testId="lesson-assignment-checklist" />
       </LessonSection>
 
-      <LessonSection id="summary" heading={t('section.summary')}>
+      <LessonSection fold id="summary" heading={t('section.summary')}>
         <ul className="lesson__points">
           {content.summary.map((s, i) => <li key={i}>{s}</li>)}
         </ul>
@@ -432,7 +440,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         </div>
       </LessonSection>
 
-      <LessonSection id="references" heading={t('section.references')}>
+      <LessonSection fold id="references" heading={t('section.references')}>
         <ul data-testid="references">
           {content.references.map((r) => (
             <li key={r.url}>

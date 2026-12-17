@@ -38,17 +38,33 @@ export function prerenderPages(origin: string, allowIndexing = false): Prerender
 }
 
 // Build-only mapping from a route to its own lazy entry points.
+const sections = new Map([
+  ['/learn', 'learn/LearnPage'], ['/career-paths', 'careers/CareerPathsPage'],
+  ['/labs', 'labs/LabsPage'], ['/troubleshooting', 'troubleshooting/TroubleshootingPage'],
+  ['/assessments', 'assessments/AssessmentsPage'], ['/interviews', 'interviews/InterviewsPage'],
+  ['/projects', 'projects/ProjectsPage'], ['/compare', 'compare/ComparePage'],
+  ['/workplace', 'workplace/WorkplacePage'], ['/visual-learning', 'VisualLearningPage'],
+  ['/my-learning', 'my-learning/MyLearningPage'], ['/help', 'tutor/TutorPage'], ['/search', 'SearchPage'],
+  ['/privacy', 'site/PrivacyPage'], ['/sponsors', 'site/SponsorsPage'], ['/about', 'site/AboutPage'],
+  ['/engine-preview', 'enginePreview/EnginePreviewPage'],
+]);
+const details = new Map([
+  ['learn', 'learn/TopicPage'], ['career-paths', 'careers/CareerPathPage'], ['labs', 'labs/LabPage'],
+  ['troubleshooting', 'troubleshooting/ScenarioPage'], ['assessments', 'assessments/AssessmentPage'],
+  ['interviews', 'interviews/InterviewSetPage'], ['projects', 'projects/ProjectPage'],
+  ['compare', 'compare/ComparisonPage'], ['workplace', 'workplace/TicketPage'],
+]);
+
 export function entriesForPath(path: string): string[] {
-  if (path === '/my-learning') return ['src/pages/my-learning/MyLearningPage.tsx'];
+  const detail = /^\/([^/]+)\/[^/]+$/.exec(path);
+  const entry = detail ? details.get(detail[1]!) : sections.get(path);
+  if (entry) return ['src/pages/' + entry + '.tsx'];
   const programming = 'src/programming/ProgrammingPage.tsx';
   if (path === '/programming') return [programming];
   const course = LANGUAGE_COURSES.find(c => path === '/programming/' + c.id);
   if (course) return [programming, 'src/programming/' + course.id + '.ts', 'src/programming/courses/' + course.id + '.ts'];
   const lesson = LESSONS.find(l => lessonPath(l) === path);
   if (lesson) return ['src/pages/LessonPage.tsx', 'src/lessons/' + lesson.id + '/Lesson.tsx', 'content/' + lesson.id + '/en.json'];
-  if (path.startsWith('/career-paths/')) return ['src/pages/careers/CareerPathPage.tsx'];
-  if (path.startsWith('/labs/')) return ['src/pages/labs/LabPage.tsx'];
-  if (path.startsWith('/troubleshooting/')) return ['src/pages/troubleshooting/ScenarioPage.tsx'];
   return [];
 }
 
@@ -113,7 +129,13 @@ export function renderNotFound(template: string): string {
   return template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(UI_MESSAGES.en['notFound.title'])} – TechVisual</title>`)
     .replace('</head>', '  <meta data-managed name="robots" content="noindex" />\n  </head>')
-    .replace('<!--noscript-->', `<noscript><main class="noscript"><h1>${escapeHtml(UI_MESSAGES.en['notFound.title'])}</h1><p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a></p></main></noscript>`);
+    // Cloudflare serves this file with status 404. Show a working route home
+    // even before React starts and when JavaScript is blocked.
+    .replace('<html lang="en">', '<html lang="en" data-opening>')
+    .replace('<div id="root">', `<main id="first-read" class="container site-main not-found">
+      <h1>${escapeHtml(UI_MESSAGES.en['notFound.title'])}</h1>
+      <p>${escapeHtml(UI_MESSAGES.en['notFound.body'])}</p>
+      <p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a></p></main><div id="root">`);
 }
 
 /** Text for each social preview image (scripts/og-images.mjs). */

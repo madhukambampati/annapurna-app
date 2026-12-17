@@ -21,6 +21,31 @@
 }
 .welcome__copy { position:relative; z-index:2; pointer-events:none; }
 .welcome__copy > * { pointer-events:auto; }
+/* Keep the illuminated request trace on navy. Give the reading area the
+   visitor's colour scheme, including during the static first paint. */
+@supports (color: light-dark(white, black)) {
+  .welcome .welcome__copy {
+    background: light-dark(#f0f9fa, transparent);
+    padding: 2rem 1rem;
+    margin: -2.25rem -1rem 0;
+    border-radius: 0 0 1.6rem 1.6rem;
+  }
+  .welcome .welcome__copy h1 { color: light-dark(var(--navy), #f8fbff); }
+  .welcome .welcome__copy em { background: none; color: light-dark(#066b6b, #5ce5d2); }
+  .welcome .welcome__copy > p, .welcome .home-language-note { color: light-dark(#364e65, #c4d4e6); }
+  .welcome :is(.home-language, .home-language svg, .home-language-note a, .free-note, .btn:not(.btn--primary)) {
+    color: light-dark(#075c5b, #e4fffa);
+    border-color: light-dark(#628e93, #7992ad);
+  }
+  .welcome .free-note svg { fill: currentColor; stroke: currentColor; }
+  .welcome .welcome__copy :focus-visible { outline-color: light-dark(#914700, var(--mint)); }
+  @media (min-width:900px) {
+    .welcome .welcome__copy {
+      margin: 1.3rem 0; border-radius: 1.6rem;
+      padding: 2.5rem clamp(1rem, 2vw, 2rem);
+    }
+  }
+}
 .free-note {
   display:inline-flex; gap:.52rem; padding:.36rem .8rem;
   align-items:center; border:1px solid #5ce5d24d; background:linear-gradient(100deg,#0ea5a42b,#0ea5a410);

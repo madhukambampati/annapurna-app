@@ -8,6 +8,7 @@ test('switch the home and its live web request to Telugu without losing the step
   await language.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
   await expect(page.locator('#home-title')).toContainText('నేర్చుకోండి');
+  await expect(page).toHaveTitle(/నేర్చుకోండి/);
   await expect(page.locator('.network-preview')).toHaveAttribute('data-step', '1');
   await expect(page.locator('.sim-caption')).toContainText('డేటాబేస్');
   await expect(page.locator('.home-language-note')).toContainText('ఇంగ్లీషులో');
@@ -25,6 +26,7 @@ test('switch the home and its live web request to Telugu without losing the step
   await page.goBack();
   await page.getByTestId('lesson-card-open-a-website').getByRole('link').first().click();
   await expect(page).toHaveURL(/\/learn\//);
+  await expect(page).toHaveTitle(/\(English\)$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goBack();
   await expect(language).toHaveText('English');

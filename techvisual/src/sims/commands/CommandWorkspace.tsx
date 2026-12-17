@@ -73,7 +73,7 @@ function ScenePanel<W>({ Scene, frame }: Pick<Presentation<W>, 'Scene'> & { fram
   </div>;
 }
 
-function Playback<W>({ plan, Scene }: Presentation<W>) {
+export function Playback<W>({ plan, Scene }: Presentation<W>) {
   const frames = useMemo(() => demonstration(plan), [plan]);
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(false);

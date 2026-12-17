@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-17"
   },
   "title": "Requirements and acceptance criteria",
   "introduction": {
@@ -16,7 +16,9 @@
   "vocabulary": {
     "Requirement": "What the product needs to do for someone.",
     "Acceptance criterion": "An observable condition the product must meet to be accepted.",
-    "Test case": "Specific inputs, actions and the result you expect."
+    "Test case": "Specific inputs, actions and the result you expect.",
+    "Refinement": "A team discussion before work starts. The team clears up questions about what to build and how to check it.",
+    "Three amigos": "An analyst, a developer and a tester compare examples together. Each brings a different view of what the product should do."
   },
   "metaDescription": "Write user stories with clear, testable acceptance criteria in given-when-then form, agree examples with the team, and catch misunderstandings before they become defects.",
   "objectives": [
@@ -149,7 +151,12 @@
       "correct": [
         0
       ],
-      "explanation": "It describes an exact input and expected result that anyone can check."
+      "optionFeedback": {
+        "1": "Two shoppers can disagree about what feels user friendly. What could both of them see and check?",
+        "2": "“Correctly” leaves the discount amount open. For a $50 basket with 10% off, you could check that the total falls to $45.",
+        "3": "“Fast” gives no time limit. If the page takes three seconds to load, how would you decide whether it passed?"
+      },
+      "explanation": "The expired code gives you a specific input to try and the exact message to look for."
     },
     {
       "id": "req-gwt",
@@ -163,7 +170,12 @@
       "correct": [
         0
       ],
-      "explanation": "Given sets the context, When is the action, Then is the expected outcome."
+      "optionFeedback": {
+        "1": "The starting state belongs under Given. For example, the shopper already has a $50 basket.",
+        "2": "The expected result belongs under Then. A new total of $45 is what you check after the action.",
+        "3": "A title names the whole story. It leaves out the specific action that triggers a result."
+      },
+      "explanation": "When names the action, such as clicking Apply. Given sets up the basket and Then tells you which total to expect."
     },
     {
       "id": "req-amigos",
@@ -177,7 +189,12 @@
       "correct": [
         0
       ],
-      "explanation": "The three perspectives are business, building and testing the feature."
+      "optionFeedback": {
+        "1": "Seniority alone gives no assurance that anyone in the room can explain how to build and test the feature.",
+        "2": "Customers can explain what they need. The team still needs someone to discuss how to build it and someone to plan the checks.",
+        "3": "Testers from different teams still represent the testing perspective. Who can clarify the business rule or explain how the code will work?"
+      },
+      "explanation": "An analyst clarifies the rule, a developer explains how to build it and a tester asks how to check it."
     },
     {
       "id": "req-nfr",
@@ -191,7 +208,12 @@
       "correct": [
         0
       ],
-      "explanation": "It describes how well the system performs, not what it does."
+      "optionFeedback": {
+        "1": "Applying a code is an action the shopper can take. That makes it a functional requirement.",
+        "2": "Creating and expiring codes are features the administrator needs. Both describe functions of the system.",
+        "3": "Showing the items specifies what appears in the basket. That describes a feature."
+      },
+      "explanation": "A non-functional requirement describes a quality of the system. A two-second limit tells you how quickly a page must load."
     },
     {
       "id": "req-cost",
@@ -205,7 +227,12 @@
       "correct": [
         0
       ],
-      "explanation": "Before code exists, a fix is only a change to the words of the story."
+      "optionFeedback": {
+        "1": "By the time you test a working checkout, the team may have to rewrite code and repeat the tests.",
+        "2": "After release, a wrong discount may already have affected orders. The team may need to correct payments too.",
+        "3": "During an incident, people must restore service under time pressure and deal with affected customers."
+      },
+      "explanation": "During refinement the team can agree on the rule and change the story before anyone builds the feature."
     }
   ],
   "assignment": {

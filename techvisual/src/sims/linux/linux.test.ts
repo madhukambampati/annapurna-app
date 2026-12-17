@@ -66,6 +66,21 @@ describe('linux server simulation', () => {
     expect(run(['kill -9 1']).out.join(' ')).toContain('refusing');
   });
 
+  it.each(['rm -rf /', 'sudo rm -fr /', 'rm --recursive /', 'rm -R -f /*'])('teaches why %s is dangerous without changing the server', line => {
+    const { world, out, done } = passed([line]);
+    expect(out.join(' ')).toMatch(/erase the server.*Nothing was deleted/);
+    expect(world).toEqual(LINUX_SIM.initial());
+    expect(done).toEqual([]);
+  });
+
+  it('explains the fixed folder and shows how to inspect another folder without cd', () => {
+    const { out, done } = passed(['cd /opt', 'pwd', 'ls -l /opt']);
+    expect(out[0]).toContain('A full path starts at /');
+    expect(out[1]).toBe('/home/ops');
+    expect(out.join(' ')).toContain('backup.sh');
+    expect(done).toEqual([]);
+  });
+
   it('a full walkthrough completes every task', () => {
     const { done } = passed([
       'df -h', 'du -sh /var/log/*', 'du -sh /var/log/shop/*', 'truncate -s 0 /var/log/shop/debug.log',

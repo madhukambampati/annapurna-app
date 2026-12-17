@@ -12,6 +12,8 @@ export type TutorLanguage = keyof typeof LANGUAGES;
 interface StudyNote {
   terms: readonly string[];
   source: ItemKey;
+  related?: readonly ItemKey[];
+  general?: boolean;
   answers: Record<TutorLanguage, string>;
 }
 
@@ -20,7 +22,37 @@ const pythonVariableTerms = [
   'python lo variable', 'python lo variables', 'variable python', 'variables python',
 ];
 
+export const CAREER_QUESTIONS: Record<TutorLanguage, string> = {
+  en: 'Which path is right for me if I have never coded?',
+  te: 'నాకు కోడింగ్ రాదు. ఏ కెరీర్‌తో మొదలుపెట్టాలి?',
+  hi: 'मुझे कोडिंग नहीं आती। कौन सा करियर चुनूँ?',
+  'te-Latn': 'Naaku coding raadhu. Ye career tho start cheyali?',
+};
+
 export const STUDY_NOTES: readonly StudyNote[] = [
+  {
+    terms: [
+      ...Object.values(CAREER_QUESTIONS),
+      'no coding experience', 'no coding background', 'i have never coded', 'no coding skills',
+      'కోడింగ్ రాదు', 'कोडिंग नहीं आती', 'coding raadhu', 'coding raadu', 'coding radu',
+      'which career', 'what career', 'choose a career', 'which career path', 'which learning path',
+      'which path should I', 'what path should I', 'which path is right for me', 'first career path',
+      'where should I start', 'where do I start', 'which course should I start', 'career without coding',
+      'ఏ కెరీర్', 'ఏ కెరీర్‌తో', 'ఏ కోర్సు', 'ఎక్కడ మొదలుపెట్టాలి', 'ఎలా మొదలుపెట్టాలి',
+      'कौन सा करियर', 'कौन सा करियर पथ', 'कौन सा कोर्स', 'कहाँ से शुरू', 'कहां से शुरू',
+      'ye career', 'e career', 'ye path', 'e path', 'ekkada start cheyali', 'ekkada start cheyyali',
+      'ye course tho start', 'e course tho start', 'career ela start',
+    ],
+    general: true,
+    source: 'lesson:requirements-acceptance-criteria',
+    related: ['path:qa-engineer', 'path:business-analyst'],
+    answers: {
+      en: 'You can start without coding. Try the first lesson shared by these two paths. A library wants a reminder one day before a book is due. If you enjoy asking who should get it and how, explore Business Analyst. If you enjoy checking that a Friday deadline triggers a Thursday reminder, try Software QA Engineer.',
+      te: 'కోడింగ్ రాకపోయినా మొదలుపెట్టవచ్చు. ఈ రెండు మార్గాల్లో మొదటి పాఠం ఒకటే. పుస్తకం తిరిగి ఇవ్వాల్సిన రోజుకు ఒక రోజు ముందే లైబ్రరీ గుర్తు చేయాలనుకుంటోంది. ఎవరికి, ఎలా గుర్తు చేయాలని అడగడం ఇష్టమైతే Business Analyst ఎంచుకోండి. గడువు శుక్రవారమైతే గురువారం సందేశం వచ్చిందో లేదో పరీక్షించడం ఇష్టమైతే Software QA Engineer ప్రయత్నించండి.',
+      hi: 'कोडिंग जाने बिना भी शुरुआत कर सकते हैं। दोनों रास्तों का पहला पाठ एक ही है। लाइब्रेरी किताब लौटाने से एक दिन पहले याद दिलाना चाहती है। किसे और कैसे याद दिलाना है, यह जानना पसंद है तो Business Analyst को आज़माएँ। अगर किताब शुक्रवार को लौटानी है तो क्या गुरुवार को संदेश आया? ऐसी जाँच पसंद है तो Software QA Engineer को आज़माएँ।',
+      'te-Latn': 'Coding raakapoina start cheyavachu. Ee rendu paths lo first lesson okate. Book return chese rojuki oka roju mundu library reminder pampali. Evariki, ela pampali ani adagadam ishtam ayithe Business Analyst try cheyandi. Friday book return cheyali ante Thursday reminder vachindo ledo check cheyadam ishtam ayithe Software QA Engineer try cheyandi.',
+    },
+  },
   {
     terms: ["kubernetes", "k8s", "కుబెర్నెటీస్", "कुबेरनेट्स"], source: "lesson:pods-deployments",
     answers: {
@@ -351,7 +383,8 @@ export function findStudyNote(question: string, lesson?: string): StudyNote | un
         .map(term => term.length)),
     }))
     .filter((hit) => hit.score > 0)
-    .sort((a, b) => b.score - a.score)[0]?.note
+    // A named topic takes priority over a general question like “Where do I start?”.
+    .sort((a, b) => Number(!!a.note.general) - Number(!!b.note.general) || b.score - a.score)[0]?.note
     ?? (lesson && asksForRecap(question) ? STUDY_NOTES.find((note) => note.source === `lesson:${lesson}`) : undefined);
 }
 

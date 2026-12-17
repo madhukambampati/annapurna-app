@@ -38,6 +38,8 @@ describe('career roadmap guidance', () => {
     renderPath(id);
 
     const { minutes, steps } = journey(id, emptyProgress());
+    expect(screen.getByTestId('path-overview')).toHaveTextContent(`${steps.length} steps · about ${duration(minutes)} of guided practice · 0% of roadmap complete`);
+    expect(screen.getByTestId('path-coverage')).toHaveTextContent('skills with material here');
     const overview = screen.getByTestId('guided-roadmap').querySelector('.roadmap-overview')!;
     expect(overview).toHaveTextContent(duration(minutes) + ' guided time');
     const projects = new Set(steps.flatMap(s => s.resources).filter(key => key.startsWith('project:')));
@@ -50,6 +52,19 @@ describe('career roadmap guidance', () => {
     }
 
     expectSuggestion(findStudyLink(steps[0]!.resources[0]!)!.url);
+  });
+
+  it('explains the independent follow and bookmark actions on a path already being studied', () => {
+    progressStore.replace({ ...emptyProgress(), studyPath: 'qa-engineer' });
+    renderPath('qa-engineer');
+    expect(screen.getByText('You’re studying this path.').parentElement).toHaveTextContent('Follow sets your main path in My Learning. Bookmark saves a link for later.');
+    fireEvent.click(screen.getByTestId('bookmark'));
+    expect(screen.getByTestId('follow-path')).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByTestId('follow-path'));
+    expect(progressStore.get().careerPath).toBe('qa-engineer');
+    fireEvent.click(screen.getByTestId('follow-path'));
+    expect(progressStore.get().careerPath).toBeUndefined();
+    expect(progressStore.get().bookmarks).toContain('path:qa-engineer');
   });
 
   it('resumes the first gap on the open roadmap without changing the followed path', () => {

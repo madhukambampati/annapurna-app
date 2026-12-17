@@ -37,6 +37,24 @@ describe('local TechVisual study notes', () => {
     expect(findStudyNote('Which environment variabel does Terraform use in Python?')?.source).toBe('lesson:terraform-plan-apply');
   });
 
+  it.each([
+    'I am a fresher with no coding. Which career should I start with?',
+    'I am new to IT. Where do I start?',
+    'నాకు కోడింగ్ రాదు. ఏ కోర్సు ఎంచుకోవాలి?',
+    'मुझे कोडिंग नहीं आती। कहाँ से शुरू करूँ?',
+    'Naku coding raadhu, IT job kavali, ekkada start cheyyali?',
+  ])('starts %s with the shared lesson and links both career paths', question => {
+    const note = findStudyNote(question);
+    expect(note?.source).toBe('lesson:requirements-acceptance-criteria');
+    expect(note?.related).toEqual(['path:qa-engineer', 'path:business-analyst']);
+    expect(note?.answers.en).toContain('without coding');
+  });
+
+  it('prefers a specific study topic over general career guidance', () => {
+    expect(findStudyNote('Where do I start with Python?')?.source).toBe('path:ai-engineer');
+    expect(findStudyNote('Coding raadu. DNS ante enti?')?.source).toBe('lesson:open-a-website');
+  });
+
   it('requires a complete term and preserves known lesson context', () => {
     expect(findStudyNote('Why is the photograph blue?')).toBeUndefined();
     expect(findStudyNote('Can you explain it again?', 'rag')?.source).toBe('lesson:rag');
@@ -69,6 +87,7 @@ describe('local TechVisual study notes', () => {
   it('has a cited answer for each supported language', () => {
     for (const note of STUDY_NOTES) {
       expect(findDoc(note.source)).toBeDefined();
+      for (const link of note.related ?? []) expect(findDoc(link)).toBeDefined();
       expect(Object.keys(note.answers)).toEqual(Object.keys(LANGUAGES));
       expect(note.answers.te).toMatch(/\p{Script=Telugu}/u);
       expect(note.answers.hi).toMatch(/\p{Script=Devanagari}/u);

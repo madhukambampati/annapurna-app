@@ -40,7 +40,8 @@ const scenarioQuestions: BankQuestion[] = SCENARIOS.map((s) => {
     context: [`$ ${cmd}`, ...key.out.slice(0, 8)],
     options: s.rootCause.map((c) => c.text),
     correct: [s.rootCause.findIndex((c) => c.correct)],
-    explanation: s.rootCause.find((c) => c.correct)!.feedback,
+    explanation: s.rootCause.find((c) => c.correct)!.feedback.replace(/^Correct\.\s*/, ''),
+    optionFeedback: Object.fromEntries(s.rootCause.flatMap((c, i) => c.correct ? [] : [[i, c.feedback]])),
     topic: s.topic,
     source: { title: s.title, url: scenarioPath(s) },
   };
@@ -61,8 +62,15 @@ export function drawQuestions(a: Assessment, seed: number): BankQuestion[] {
     .map((q, n) => shuffleOptions(q, seed + n + 1));
 }
 
-/** Shuffle a question's options and remap its correct indexes. */
+/** Keep answer keys and explanations attached to their original choices. */
 export function shuffleOptions(q: BankQuestion, seed: number): BankQuestion {
   const order = seededShuffle(q.options.map((_, i) => i), seed);
-  return { ...q, options: order.map((i) => q.options[i]!), correct: order.flatMap((orig, pos) => (q.correct.includes(orig) ? [pos] : [])) };
+  const shuffled = { ...q, options: order.map((i) => q.options[i]!), correct: order.flatMap((orig, pos) => (q.correct.includes(orig) ? [pos] : [])) };
+  if (q.optionFeedback) {
+    shuffled.optionFeedback = {};
+    for (const [index, reason] of Object.entries(q.optionFeedback)) {
+      shuffled.optionFeedback[order.indexOf(Number(index))] = reason;
+    }
+  }
+  return shuffled;
 }

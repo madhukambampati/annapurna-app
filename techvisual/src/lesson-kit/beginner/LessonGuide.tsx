@@ -10,7 +10,7 @@ const STEPS = [
   ['Predict', 'lesson-prediction', 'Make a prediction'],
   ['Interact', 'experiment', 'Change one input'],
   ['Understand', 'explanation', 'Explain the result'],
-  ['Practise', 'assignment', 'Try it yourself'],
+  ['Practise', 'assignment', 'Do the assignment'],
   ['Break', 'breakIt', 'Introduce a failure'],
   ['Fix', 'troubleshooting', 'Check the cause and repair'],
   ['Validate', 'quiz', 'Check what you learned'],
@@ -21,13 +21,11 @@ export function LessonGuide({ lessonId, content, experiment }: { lessonId: strin
   const question = useMemo(() => lessonPrediction(lessonId, content, experiment), [lessonId, content, experiment]);
   return (
     <section className="lesson-guide" aria-labelledby="lesson-guide-heading">
-      <h2 id="lesson-guide-heading">Learn by doing</h2>
-      <p>{content.problem.paragraphs[0]}</p>
-      <p><Link className="btn btn--primary" to="#guided-practice">Start guided workshop</Link></p>
+      <h2 id="lesson-guide-heading">Explore individual steps</h2>
       <nav aria-label="Guided lesson sequence">
         <ol className="lesson-guide__steps">
           {STEPS.map(([stage, section, caption]) => (
-            <li key={stage}><a href={`#${section}`}><strong>{stage}</strong><span>{caption}</span></a></li>
+            <li key={stage}><Link to={`#${section}`}><strong>{stage}</strong><span>{caption}</span></Link></li>
           ))}
         </ol>
       </nav>

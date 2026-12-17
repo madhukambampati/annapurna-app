@@ -1,5 +1,13 @@
 # TechVisual — Changelog
 
+## 2026-12-17 — First visit, from choosing a career to the first lab
+
+- Find Software QA with everyday phrases like “how to become a software tester”. Help offers a first exercise and career links in English, Telugu, Hindi and Tenglish.
+- See the difference between following, studying and bookmarking a path. Read time estimates and progress in the roadmap header.
+- Start guided practice immediately after the introduction. Open the reference sections as needed. The requirements lesson now defines refinement and three amigos, and explains each incorrect quiz choice. Passing a quiz no longer asks for a retry.
+- Filter the labs by difficulty. Watch the first Linux walkthrough before typing, and learn what the scheduled backup and unsafe deletion commands mean.
+- Read larger diagram labels on narrow screens. See the theme change in the home introduction and language cues when opening English lessons from Telugu. Route summaries and the missing-page link are available sooner.
+
 ## 2026-12-17 — Writing code from the first module
 
 Released [866f908](https://github.com/madhukambampati/annapurna-app/commit/866f908113d07d684c5f3633746d6df1406b67d2) to [production](https://techvisual.pages.dev/programming) at 15:53 UTC. The five courses preserve existing progress.

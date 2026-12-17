@@ -24,7 +24,7 @@ export function ViewControls({
   speed: number;
   onSpeed: (s: number) => void;
   zoom: number;
-  panHintId: string;
+  panHintId: string | undefined;
   onZoom: (z: number) => void;
   target: RefObject<HTMLElement | null>;
   labels: ViewControlLabels;
@@ -94,7 +94,7 @@ export function ViewControls({
         </button>
       )}
       {children}
-      {zoom > 1 && <span id={panHintId} className="muted small view-controls__hint">{labels.panHint}</span>}
+      {panHintId && <span id={panHintId} className="muted small view-controls__hint">{labels.panHint}</span>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { LABS, labPath, PLANNED_LABS } from '../data/labs';
+import { LABS, LABS_BY_LEVEL, labPath, PLANNED_LABS } from '../data/labs';
 import { ASSESSMENTS_PAGE, COMPARE_PAGE, INTERVIEWS_PAGE, PROJECTS_PAGE, WORKPLACE_PAGE, LABS_PAGE, TROUBLESHOOTING_PAGE } from '../data/pages';
 import { INTERVIEW_SETS, interviewPath } from '../data/interviews';
 import { ASSESSMENTS, assessmentPath } from '../data/assessments';
@@ -26,7 +26,7 @@ function labPages(): SitePage[] {
       head: { title: pageTitle(LABS_PAGE.title, SITE), description: LABS_PAGE.description, path: '/labs', breadcrumbs: crumbs },
       noscript: wrap(
         crumbs,
-        h.h1(LABS_PAGE.title) + h.p(LABS_PAGE.intro) + h.links(LABS.map((l) => ({ href: labPath(l.id), text: l.title, note: l.summary }))) +
+        h.h1(LABS_PAGE.title) + h.p(LABS_PAGE.intro) + h.links(LABS_BY_LEVEL.map((l) => ({ href: labPath(l.id), text: l.title, note: l.summary }))) +
           (PLANNED_LABS.length ? h.h2('Planned labs') + h.ul(PLANNED_LABS.map((l) => `${l.title}: ${l.summary}`)) : ''),
       ),
     },

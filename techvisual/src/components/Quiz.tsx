@@ -1,5 +1,6 @@
 import { useDraftState } from '../lib/useLessonDraft';
 import { useEffect, useId, useRef, useState } from 'react';
+import { PASS_RATIO } from '../platform/progress/gamification';
 import { hashString, gradeQuiz, isMulti, optionOrder, selectOption, type Answers, type QuizQuestion, type QuizResult } from '../platform/quiz/quiz';
 
 const MULTI_HINT = /(?:\s+\(select all that apply\.?\)|\s+select all that apply\.?)\s*$/i;
@@ -24,8 +25,12 @@ function decodeAnswers(raw: unknown, questions: readonly QuizQuestion[]): Answer
  */
 export function Quiz({
   questions, onGraded, onRetry, focusOnStart = false, testId = 'quiz', submitLabel = 'Check answers',
+  requiredScore = Math.ceil(questions.length * PASS_RATIO), previouslyPassed = false,
 }: {
   questions: readonly QuizQuestion[];
+  /** Lessons supply their own cutoff. Assessments use the standard pass ratio. */
+  requiredScore?: number;
+  previouslyPassed?: boolean;
   onGraded?: (r: QuizResult) => void;
   onRetry?: () => void;
   focusOnStart?: boolean;
@@ -36,6 +41,7 @@ export function Quiz({
   const [draft, setDraft] = useDraftState<Answers | undefined>('choices-' + version, undefined, raw => decodeAnswers(raw, questions));
   const answers = draft ?? {};
   const [result, setResult] = useState<QuizResult | null>(null);
+  const passed = result && result.score >= requiredScore;
   const baseId = useId();
   const remainingId = `${baseId}-remaining`;
   const unanswered = questions.filter((q) => !(answers[q.id]?.length)).length;
@@ -106,6 +112,12 @@ export function Quiz({
               {res && (
                 <p className="quiz__explanation" role="note">
                   <strong>{res.correct ? 'Correct. ' : 'Not quite. '}</strong>
+                  {res.selected.filter(i => !q.correct.includes(i)).map(i => (
+                    <span key={i}>{q.optionFeedback?.[i] ?? `You chose “${q.options[i]}”.`}{' '}</span>
+                  ))}
+                  {!res.correct && !q.optionFeedback && q.correct.filter(i => !res.selected.includes(i)).map(i => (
+                    <span key={i}>The answer needs “{q.options[i]}”.{' '}</span>
+                  ))}
                   {q.explanation}
                 </p>
               )}
@@ -119,10 +131,13 @@ export function Quiz({
             <strong>
               You scored {result.score} out of {result.total}.
             </strong>{' '}
-            {result.score === result.total ? 'Excellent: every answer is right.' : 'Read the explanations, then try again.'}
+            {result.score === result.total ? 'Every answer is right.'
+              : passed ? 'You passed. Review the feedback above for the questions you missed.'
+              : previouslyPassed ? 'This practice score is below the pass mark. Your earlier pass still counts.'
+              : `You need ${requiredScore} correct to pass. Review the feedback above, then try again.`}
           </p>
           <button type="button" className="btn" onClick={retry} data-testid={`${testId}-retry`}>
-            Try again
+            {passed || previouslyPassed ? 'Practise again' : 'Try again'}
           </button>
         </div>
       ) : (

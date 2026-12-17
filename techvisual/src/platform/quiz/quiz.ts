@@ -13,6 +13,8 @@ export interface QuizQuestion {
   correct: number[];
   /** Why the correct answer is correct (and, ideally, why the others are not). */
   explanation: string;
+  /** Why each distractor fails, keyed by its original index before display shuffling. */
+  optionFeedback?: Record<number, string>;
   /** Topic id for weak-area analysis. */
   topic?: string;
   /** Evidence shown with the question (for example command output), as preformatted lines. */
@@ -70,6 +72,15 @@ export function questionProblems(q: QuizQuestion): string[] {
   if (q.correct.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) problems.push('correct index out of range');
   if (new Set(q.correct).size !== q.correct.length) problems.push('duplicate correct index');
   if (q.explanation.trim().length < 20) problems.push('explanation too short');
+  if (q.optionFeedback !== undefined) {
+    const wrong = q.options.map((_, i) => i).filter(i => !q.correct.includes(i));
+    const reasons = wrong.map(i => q.optionFeedback?.[i]);
+    if (Object.keys(q.optionFeedback ?? {}).length !== wrong.length ||
+        reasons.some(reason => typeof reason !== 'string' || !reason.trim()) ||
+        new Set(reasons).size !== wrong.length) {
+      problems.push('supply a distinct reason for each incorrect option');
+    }
+  }
   return problems;
 }
 

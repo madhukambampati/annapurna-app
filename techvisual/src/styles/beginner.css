@@ -214,6 +214,12 @@
 .workshop-terms summary, .lesson-deep-dive summary { cursor: pointer; padding: .5rem 0; min-height: 44px; color: var(--accent); }
 .lesson-deep-dive { border: 1px solid var(--border); border-radius: .6rem; background: var(--surface); padding: .15rem .8rem; margin: .65rem 0; }
 .lesson-deep-dive--contents { margin-top: 1rem; }
+.lesson-deep-dive > summary > h2 { display: inline; font-size: 1.05rem; color: inherit; }
+.lesson-start {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem;
+  margin: 1rem 0; padding: 1rem; background: var(--accent-soft); border-radius: .7rem;
+}
+.lesson-start span { flex: 1 1 16rem; color: var(--text); font-size: .98rem; }
 .study-record__parts { list-style: none; margin: .65rem 0; padding: 0; }
 .study-record__parts li {
   display: grid;

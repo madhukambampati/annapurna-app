@@ -11,7 +11,7 @@ import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
 import { definitionSource } from '../../platform/tutor/definitions';
-import { LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
+import { CAREER_QUESTIONS, LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
 import { MODEL_NAME, MAX_CONTEXT, type TutorRequest, type TutorResponse } from '../../platform/tutor/protocol';
 import type { ItemKey } from '../../data/types';
 
@@ -42,6 +42,7 @@ interface Entry {
   answer: string;
   language: TutorLanguage;
   source?: ItemKey;
+  related?: readonly ItemKey[];
   kind: 'note' | 'no-match' | 'generated';
   studyNote?: string;
   matches?: ReturnType<typeof closestMaterials>;
@@ -243,7 +244,7 @@ export default function TutorPage() {
     const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
     const matched = definition ?? note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? messages.at(-1)?.source;
-    const start = { id: ++entryCount.current, question: text, language, source };
+    const start = { id: ++entryCount.current, question: text, language, source, related: note?.related };
     const topicDefinition = definition?.startsWith('topic:') ? findDoc(definition)?.summary : undefined;
     if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition) {
       let answer = topicDefinition ?? note?.answers[language];
@@ -306,7 +307,7 @@ export default function TutorPage() {
         <ul className="chip-list" aria-label="Example questions">
           {lesson && language === 'en' && <li><button className="btn" type="button"
             onClick={() => setQuestion(tutorIntroPrompt)}>{tutorIntroPrompt}</button></li>}
-          {SUGGESTIONS[language].map((suggestion) => (
+          {[CAREER_QUESTIONS[language], ...SUGGESTIONS[language]].map((suggestion) => (
             <li key={suggestion}><button type="button" className="btn" lang={LANGUAGES[language].tag} onClick={() => setQuestion(suggestion)}>{suggestion}</button></li>
           ))}
         </ul>
@@ -334,7 +335,15 @@ export default function TutorPage() {
                     ))}
                   </ul>
                 </>}
-                {source && <Link to={source.url}>{source.title}</Link>}
+                {source && (entry.related ? (
+                  <ul className="link-list">
+                    <li><Link className="btn" to={source.url}>{source.title}</Link></li>
+                    {entry.related.map(key => {
+                      const doc = findDoc(key);
+                      return doc && <li key={key}><Link className="btn" to={doc.url}>{doc.title}</Link></li>;
+                    })}
+                  </ul>
+                ) : <Link to={source.url}>{source.title}</Link>)}
               </section>
             );
           })}

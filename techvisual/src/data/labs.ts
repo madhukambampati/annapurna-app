@@ -6,7 +6,7 @@ import { dsaLabs } from './dsaLabs';
 import { checkoutLab } from './checkoutLab';
 import { quantumLab } from './quantumLab';
 import { skillLabs } from './skillLabs';
-import type { Level } from './types';
+import { LEVELS, type Level } from './types';
 
 export interface LabTask {
   id: string;
@@ -804,6 +804,9 @@ export const LABS: readonly Lab[] = [
   checkoutLab,
   ...skillLabs,
 ];
+
+/** Keep both versions of the directory in the same order without reordering search results. */
+export const LABS_BY_LEVEL = LEVELS.flatMap(level => LABS.filter(lab => lab.level === level));
 
 /** Labs that are designed but not built yet. Shown as planned, never as pages. */
 export const PLANNED_LABS: readonly PlannedLab[] = [];

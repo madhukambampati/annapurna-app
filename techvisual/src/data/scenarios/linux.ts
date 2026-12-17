@@ -39,7 +39,7 @@ export const LINUX_SCENARIOS: Scenario[] = [
   {
     id: 'permission-denied-script',
     title: 'Nightly backup job fails with "Permission denied"',
-    summary: 'A new backup script works when the author runs it, but the scheduled job fails every night. Find out what is different when cron runs it.',
+    summary: 'On this Linux server, cron is a scheduler that runs commands automatically at set times. A new backup script works when its author runs it. Why does it fail when cron runs it at night?',
     topic: 'linux', level: 'beginner', minutes: 8,
     tags: ['permissions', 'chmod', 'cron', 'file ownership'],
     alert: ['Email from cron: "/opt/backup/run-backup.sh: Permission denied" (job owner: backup).', 'The script was added yesterday by Priya, who tested it with "bash run-backup.sh".'],

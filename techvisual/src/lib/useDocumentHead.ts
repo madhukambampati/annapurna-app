@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import type { Lang } from '../i18n/languages';
+import { getHomeLanguage } from '../i18n/preference';
 import { headTags, type HeadData } from '../seo/meta';
 
 /**
@@ -11,7 +12,7 @@ export function useDocumentHead(data: HeadData, lang: Lang = 'en') {
   const key = JSON.stringify(data);
   // Commit the tab title in the same paint as the destination view.
   useLayoutEffect(() => {
-    document.title = data.title;
+    document.title = lang === 'en' && getHomeLanguage() === 'te' ? data.title + ' (English)' : data.title;
     document.documentElement.lang = lang;
   }, [data.title, lang]);
 

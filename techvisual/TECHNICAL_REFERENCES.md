@@ -668,7 +668,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [CISA: Software Bill of Materials](https://www.cisa.gov/sbom)
 - [OWASP CycloneDX](https://cyclonedx.org/)
 
-### Requirements and acceptance criteria (reviewed 2026-12-12)
+### Requirements and acceptance criteria (reviewed 2026-12-17)
 
 - [Agile Alliance: User stories](https://agilealliance.org/glossary/user-stories/)
 - [Cucumber: Gherkin reference](https://cucumber.io/docs/gherkin/reference/)

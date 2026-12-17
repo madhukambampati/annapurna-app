@@ -49,10 +49,12 @@ export default function MyLearningPage() {
   const labsDone = LAB_INDEX.filter((l) => isLabComplete(p, l.id)).length;
   const scenariosDone = scenarioIds.filter(id => p.scenarios[id]).length;
   const path = findPath(p.careerPath);
+  const studying = findPath(p.studyPath);
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
     return { day: date.toLocaleDateString('en', { weekday: 'short' }), active: p.activityDays.includes(localDay(date)) };
   });
+  const activeDays = week.filter(d => d.active).length;
   const earnedPaths = CAREER_PATHS.filter(t => !journey(t.id, p).current);
   const languages = LANGUAGE_COURSES.filter(c => languageStatus(c.id, p).started);
   const tracked = CAREER_PATHS.filter(candidate => candidate === path || candidate.id === p.studyPath ||
@@ -98,7 +100,7 @@ export default function MyLearningPage() {
         <section className="journey-box">
           <h2>Last seven days</h2>
           <ul className="weekly">{week.map(({day, active}) => <li key={day}>{day}<strong data-active={active}>{active ? '✓' : '–'}<span className="visually-hidden">{active ? ' Studied' : ' No activity'}</span></strong></li>)}</ul>
-          <p>{week.filter(d => d.active).length} active days · {currentStreak(p.activityDays, now)} day streak</p>
+          <p>{activeDays} active {activeDays === 1 ? 'day' : 'days'} · {currentStreak(p.activityDays, now)} day streak</p>
         </section>
         {short && <section className="journey-box">
           <h2>Have {short.minutes} minutes?</h2>
@@ -133,9 +135,24 @@ export default function MyLearningPage() {
           </li>;
         })}</ul>
       </section>}
-      {tracked.length > 0 && <section><h2>Your paths</h2>
-        <ul className="path-grid">{tracked.map(p => <PathCard key={p.id} path={p}/>)}</ul>
-      </section>}
+      <section aria-labelledby="path-heading">
+        <h2 id="path-heading">Your paths</h2>
+        {studying && studying !== path && (
+          <p data-testid="studying-path">Currently studying <strong>{studying.title}</strong>. Your progress saves as you learn.</p>
+        )}
+        {path && (
+          <p data-testid="my-path">
+            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link> as your main path.
+            {' '}You’ve finished all activities for {pathSkills(path).filter((s) => statuses?.[s]?.status === 'done').length} of {pathSkills(path).length} skills.
+          </p>
+        )}
+        {!tracked.length && <p><Link to="/career-paths">Explore career paths</Link> and start with the first step.</p>}
+        <p className="small muted">
+          {path ? 'You can follow one main path and study others.' : 'Following is optional. Select Follow this path on a roadmap to make it your main path.'}
+          {' '}Bookmark saves a link in <a href="#bookmarks-heading">Bookmarks</a> without changing your main path.
+        </p>
+        {tracked.length > 0 && <ul className="path-grid">{tracked.map(p => <PathCard key={p.id} path={p}/>)}</ul>}
+      </section>
       <section aria-labelledby="stats-heading">
         <h2 id="stats-heading">Progress</h2>
         <ul className="stat-grid" data-testid="stats">
@@ -163,19 +180,6 @@ export default function MyLearningPage() {
       </section>
 
       {savedAttempts > 0 && <AssessmentResults progress={p} />}
-
-      <section aria-labelledby="path-heading">
-        <h2 id="path-heading">Career path</h2>
-        {path ? (
-          <p data-testid="my-path">
-            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link>: {pathSkills(path).filter((s) => statuses?.[s]?.status === 'done').length} of {pathSkills(path).length} skill resource lists completed.
-          </p>
-        ) : (
-          <p>
-            You are not following a path. <Link to="/career-paths">Choose one</Link> to get a recommended next step.
-          </p>
-        )}
-      </section>
 
       {recent.length > 0 && (
         <section aria-labelledby="recent-heading">

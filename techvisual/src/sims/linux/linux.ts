@@ -238,6 +238,12 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
   const w = w0;
   const cmd = argv[0];
   if (argv.some(arg => !arg.trim())) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
+  if (cmd === 'rm' && argv.some(arg => arg === '--recursive' || /^-f*[rR][frR]*$/.test(arg))) {
+    const root = argv.some(arg => /^\/+\*?$/.test(arg));
+    return fail(w, [root
+      ? 'rm: refusing to delete from /, the top of the file system. This asks to erase the server’s files and folders. Some systems block it, but never try it on a real machine. Nothing was deleted.'
+      : 'rm: refusing recursive deletion. This would remove a folder and everything inside it. Inspect the files with ls -l first. Nothing was deleted.']);
+  }
   const unsupported = argv.slice(1).find(arg => arg.startsWith('-') && !supportedFlags.get(cmd ?? '')?.includes(arg));
   if (unsupported) return fail(w, [cmd + ': refusing unsupported flag ' + unsupported + '. Type help for the supported syntax.']);
   const operands = argv.slice(1).filter(a => !a.startsWith('-'));
@@ -312,7 +318,7 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
     case 'sh': {
       if (cmd === 'bash' || cmd === 'sh') {
         if (argv[1] !== BACKUP) return fail(w, [`${cmd}: this lab runs only ${BACKUP}`]);
-        return ok(note(w, 'ran-with-bash'), ['Running the script through bash works without the execute bit, but cron calls /opt/backup.sh directly. Make the file executable so the nightly job works.']);
+        return ok(note(w, 'ran-with-bash'), ['Running the script through bash works without the execute bit, but cron, the Linux scheduler, calls /opt/backup.sh directly. Make the file executable so the nightly job works.']);
       }
       if (cmd === './backup.sh') return fail(w, ['bash: ./backup.sh: No such file or directory (you are in /home/ops; the script is /opt/backup.sh)']);
       if (!w.backupExec) return fail(note(w, 'denied'), [`bash: ${BACKUP}: Permission denied`]);
@@ -334,7 +340,7 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
       }
       return fail(w, [`${cmd}: this lab can show ${BACKUP} and ${DEBUG_LOG}`]);
     case 'cd':
-      return fail(w, ['cd: this lab keeps you in /home/ops. Use full paths, e.g. ls -l /opt']);
+      return fail(w, ['cd changes your current folder. This lab keeps you in /home/ops so the examples always start in the same place. A full path starts at / and works from any folder. Try ls -l /opt to see what is inside /opt.']);
     default:
       return fail(w, unknownCommand(cmd));
   }
