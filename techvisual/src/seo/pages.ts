@@ -37,8 +37,9 @@ export function prerenderPages(origin: string, allowIndexing = false): Prerender
   }));
 }
 
-// Build-only mapping from a public route to its own lazy entry points.
+// Build-only mapping from a route to its own lazy entry points.
 export function entriesForPath(path: string): string[] {
+  if (path === '/my-learning') return ['src/pages/my-learning/MyLearningPage.tsx'];
   const programming = 'src/programming/ProgrammingPage.tsx';
   if (path === '/programming') return [programming];
   const course = LANGUAGE_COURSES.find(c => path === '/programming/' + c.id);

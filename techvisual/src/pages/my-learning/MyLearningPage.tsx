@@ -6,10 +6,9 @@ import { PathCard } from '../../components/PathCard';
 import { journey, studySequence } from '../../data/journey';
 import { topicQuestions } from '../../data/firstSteps';
 import { CAREER_PATHS, findPath, pathSkills } from '../../data/careers';
-import { findDoc } from '../../data/catalog';
+import { findStudyLink, STUDY_LINKS } from '../../data/studyLinks';
 import { learnerSkillStatuses } from '../../data/completion';
-import { LABS, labPath } from '../../data/labs';
-import { SCENARIOS } from '../../data/scenarios';
+import { LAB_INDEX } from '../../data/labIndex';
 import { useI18n } from '../../i18n/useI18n';
 import { LESSONS, lessonPath } from '../../lessons/registry';
 import { downloadProgress, downloadRawProgress } from '../../lib/downloadProgress';
@@ -18,10 +17,12 @@ import { useDocumentHead } from '../../lib/useDocumentHead';
 import { ACHIEVEMENTS, checklistItemsTicked, currentStreak, levelFor, longestStreak, xpBreakdown } from '../../platform/progress/gamification';
 import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTES, type Progress } from '../../platform/progress/model';
 import { progressStore, useProgress, useProgressRecovery, useRawBackup } from '../../platform/progress/store';
-import { pageTitle } from '../../seo/meta';
+import { learningHead, learningIntro } from '../../seo/myLearning';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
 import { courseStatus, LANGUAGE_COURSES, listFor, MODULE_COUNT, STAGES } from '../../programming/catalogue';
 import { AssessmentResults } from './AssessmentResults';
+
+const scenarioIds = STUDY_LINKS.filter(s => s.kind === 'scenario').map(s => s.key.slice('scenario:'.length));
 
 const IMPORT_ERRORS = {
   tooLarge: `That file is too large to be a TechVisual export (the limit is ${MAX_IMPORT_BYTES / 1024} KB).`,
@@ -37,22 +38,15 @@ export default function MyLearningPage() {
   const p = useProgress();
   const recovery = useProgressRecovery();
   const rawBackup = useRawBackup();
-  const crumbs = [{ name: t('nav.home'), path: '/' }, { name: t('nav.myLearning'), path: '/my-learning' }];
-  useDocumentHead({
-    title: pageTitle('My Learning', t('site.name')),
-    description: 'Your TechVisual progress, stored only in this browser: XP, streaks, badges, bookmarks, and export, import or delete your data.',
-    path: '/my-learning',
-    breadcrumbs: crumbs,
-    noindex: true,
-  });
+  useDocumentHead(learningHead);
 
   const xp = xpBreakdown(p);
   const lvl = levelFor(xp.total);
   const now = new Date();
   const lessonsDone = LESSONS.filter((l) => finishedStudy(p, l.id)).length;
-  const practised = LABS.filter(l => p.labs[l.id]?.practice?.length);
-  const labsDone = LABS.filter((l) => isLabComplete(p, l.id)).length;
-  const scenariosDone = SCENARIOS.filter((s) => p.scenarios[s.id]).length;
+  const practised = LAB_INDEX.filter(l => p.labs[l.id]?.practice?.length);
+  const labsDone = LAB_INDEX.filter((l) => isLabComplete(p, l.id)).length;
+  const scenariosDone = scenarioIds.filter(id => p.scenarios[id]).length;
   const path = findPath(p.careerPath);
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
@@ -68,10 +62,10 @@ export default function MyLearningPage() {
   const recommended = p.studyTopic ? studySequence(p.studyTopic) : LESSONS.filter(l => active?.resources.includes(`lesson:${l.id}`));
   const short = recommended.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0]
     ?? LESSONS.filter(eligible).sort((a, b) => a.minutes - b.minutes)[0];
-  const statuses = learnerSkillStatuses(p);
+  const statuses = path && learnerSkillStatuses(p);
   const earned = new Set(ACHIEVEMENTS.filter((a) => a.earned(p)).map((a) => a.id));
-  const recent = p.recent.map((r) => findDoc(r.key)).filter((d) => d !== undefined);
-  const bookmarks = p.bookmarks.map((k) => findDoc(k)).filter((d) => d !== undefined);
+  const recent = p.recent.map((r) => findStudyLink(r.key)).filter((d) => d !== undefined);
+  const bookmarks = p.bookmarks.map((k) => findStudyLink(k)).filter((d) => d !== undefined);
   const quizzes = Object.keys(p.quizzes).length;
   const savedAttempts = p.assessments.length + (p.assessmentBests?.length ?? 0);
   const empty = xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
@@ -80,8 +74,8 @@ export default function MyLearningPage() {
     <article className="my-learning" data-testid="my-learning">
       <PageHeader
         title="My Learning"
-        crumbs={crumbs}
-        intro={<p>Your progress stays in this browser. Export it to keep a copy or move it to another device.</p>}
+        crumbs={learningHead.breadcrumbs}
+        intro={<p>{learningIntro}</p>}
       />
       {recovery && (
         <div className="notice" role="status" data-testid="progress-recovery">
@@ -129,7 +123,7 @@ export default function MyLearningPage() {
           return <li key={lab.id}>
             <strong>{lab.title}</strong>
             <p>{modes.includes('guided') && 'Guided practice complete. '}{modes.includes('challenge') && 'Challenge complete.'}</p>
-            <Link className="study-link" to={labPath(lab.id) + '#' + next}>
+            <Link className="study-link" to={lab.url + '#' + next}>
               {next === 'guided' ? 'Review the guided practice' : next === 'challenge' ? 'Try the challenge' : 'Open the full lab'}
             </Link>
           </li>;
@@ -144,8 +138,8 @@ export default function MyLearningPage() {
           <li><strong data-testid="stat-xp">{xp.total}</strong> XP · level {lvl.level}</li>
           <li><strong>{currentStreak(p.activityDays, now)}</strong> day streak (best {longestStreak(p.activityDays)})</li>
           <li><strong data-testid="stat-lessons">{lessonsDone}</strong> of {LESSONS.length} lessons complete</li>
-          <li><strong>{labsDone}</strong> of {LABS.length} labs complete</li>
-          <li><strong data-testid="stat-scenarios">{scenariosDone}</strong> of {SCENARIOS.length} incidents solved</li>
+          <li><strong>{labsDone}</strong> of {LAB_INDEX.length} labs complete</li>
+          <li><strong data-testid="stat-scenarios">{scenariosDone}</strong> of {scenarioIds.length} incidents solved</li>
           <li><strong data-testid="stat-quizzes">{quizzes}</strong> lesson {quizzes === 1 ? 'quiz' : 'quizzes'} taken</li>
           <li><strong data-testid="stat-assessments">{savedAttempts}</strong> saved assessment {savedAttempts === 1 ? 'attempt' : 'attempts'}</li>
         </ul>
@@ -170,7 +164,7 @@ export default function MyLearningPage() {
         <h2 id="path-heading">Career path</h2>
         {path ? (
           <p data-testid="my-path">
-            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link>: {pathSkills(path).filter((s) => statuses[s]?.status === 'done').length} of {pathSkills(path).length} skill resource lists completed.
+            Following <Link to={`/career-paths/${path.id}`}>{path.title}</Link>: {pathSkills(path).filter((s) => statuses?.[s]?.status === 'done').length} of {pathSkills(path).length} skill resource lists completed.
           </p>
         ) : (
           <p>
@@ -285,7 +279,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
       {rawBackup !== null && !inNotice && <RawBackup raw={rawBackup} />}
-      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson drafts, preferences and the simulated Git and Terraform workspaces. Save a separate copy of any code you want to keep.</p>
+      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson drafts, preferences and saved lab workspaces and terminal histories. Save a separate copy of any code you want to keep.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
           Export progress
@@ -298,7 +292,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser, clear lesson drafts and reset the simulated Git and Terraform workspaces?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser, clear lesson drafts and reset saved lab workspaces and terminal histories?
           </p>
           <button
             type="button"
@@ -308,7 +302,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
               const result = progressStore.replace(pending);
               setPending(null);
               if (result === 'failed') {
-                setMessage({ ok: false, text: 'Could not save the backup. Your current progress and Git and Terraform workspaces are unchanged. Check storage permissions or free up space, then try again.' });
+                setMessage({ ok: false, text: 'Could not save the backup. Your current progress and lab workspaces are unchanged. Check storage permissions or free up space, then try again.' });
               } else if (result === 'cleanupFailed') {
                 setMessage({ ok: false, text: 'Progress imported, but the browser could not confirm removal of lesson drafts, old workspaces or legacy progress. Check site storage permissions before continuing.' });
               } else {
@@ -334,7 +328,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the Git and Terraform workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the lab workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           {rawBackup !== null && <p>This also deletes the original damaged save. You can <a href="#raw-backup">download the raw backup</a> first.</p>}
           <button
             type="button"
@@ -345,7 +339,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
               const deleted = progressStore.clearAll() && clearedSearch;
               setConfirmReset(false);
               setMessage(deleted
-                ? { ok: true, text: 'Progress, the Git and Terraform workspaces and saved preferences were deleted. Reload to apply the default theme.' }
+                ? { ok: true, text: 'Progress, the lab workspaces and saved preferences were deleted. Reload to apply the default theme.' }
                 : { ok: false, text: 'Could not confirm complete deletion. Some data may remain. Close other TechVisual tabs and clear this site’s data in your browser settings. This also removes offline lessons and model files.' });
             }}
           >

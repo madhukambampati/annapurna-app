@@ -120,6 +120,7 @@ test('general Help gives the same definitions as the introductory lessons', asyn
   await page.goto('/help');
   for (const [question, expected] of [
     ['What is a variable?', 'A variable is a name for a value'],
+    ['What is a variable in Python?', 'tickets = 2'],
     ['What is a loop?', 'A loop repeats instructions'],
     ['What is a database?', 'A database is an organised collection'],
     ['What does a test case mean?', 'A test case describes a situation'],

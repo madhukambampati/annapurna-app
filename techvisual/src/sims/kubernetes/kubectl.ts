@@ -3,6 +3,7 @@
  * state. Output follows real kubectl formats closely, but only the commands
  * and flags listed in KUBECTL_HELP are supported.
  */
+import { correction } from '../../platform/terminal/guidance';
 import { parseArgs, unknownFlagLines, table, type CommandOutput } from '../../platform/terminal/terminal';
 import {
   advance, age, deletePod, hashOf, drainNode, findDeployment, findNode, findPod, podsOf, readyCount, rollbackDeployment, scaleDeployment, setImage,
@@ -14,12 +15,13 @@ export const KUBECTL_HELP = [
   '  kubectl get pods|nodes|deployments [NAME] [-o wide]',
   '  kubectl get events',
   '  kubectl describe pod|node|deployment NAME',
-  '  kubectl logs POD',
+  '  kubectl logs POD [--previous]',
   '  kubectl delete pod POD',
   '  kubectl scale deployment NAME --replicas=N',
   '  kubectl set image deployment/NAME NAME=IMAGE',
   '  kubectl rollout status|history|undo deployment/NAME',
-  '  kubectl cordon|uncordon|drain NODE',
+  '  kubectl cordon|uncordon NODE',
+  '  kubectl drain NODE [--ignore-daemonsets] [--delete-emptydir-data]',
   '  sleep SECONDS      let simulated time pass (10 s steps)',
   '  clear              clear the screen',
 ];
@@ -32,10 +34,18 @@ export interface KubectlResult extends CommandOutput {
 }
 
 const ok = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines });
-/** Boolean flags this simulator accepts (and ignores where they change nothing here). */
+const verbs = ['get', 'describe', 'logs', 'delete', 'scale', 'set', 'rollout', 'cordon', 'uncordon', 'drain'];
+const allowedFlags = new Map<string, string[]>([
+  ['get', ['o']], ['logs', ['previous']], ['scale', ['replicas']], ['drain', ['ignore-daemonsets', 'delete-emptydir-data']],
+]);
 const KUBECTL_FLAGS = ['ignore-daemonsets', 'delete-emptydir-data', 'previous'] as const;
 
 const fail = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines, error: true });
+
+function spellingError(c: Cluster, message: string, word: string, options: string[], prefix = '') {
+  const suggestion = correction(word, options, prefix);
+  return fail(c, [suggestion ? message + ' ' + suggestion : message]);
+}
 
 const RESOURCE: Record<string, string> = {
   po: 'pods', pod: 'pods', pods: 'pods',
@@ -165,18 +175,37 @@ const LOGS: Record<string, (p: Pod) => string[]> = {
 
 export function kubectl(c: Cluster, argv: string[]): KubectlResult {
   const [cmd, ...rest] = argv;
-  if (cmd === 'help') return ok(c, KUBECTL_HELP);
+  if (!cmd || argv.some(arg => !arg.trim())) return fail(c, ['Empty argument. Enter a value between the quotes or remove them.']);
+  if (cmd === 'help') return rest.length ? fail(c, ['Type help by itself to list commands.']) : ok(c, KUBECTL_HELP);
   if (cmd === 'sleep') {
     const secs = Number(rest[0]);
-    if (!Number.isInteger(secs) || secs < 1 || secs > 600) return fail(c, ['usage: sleep SECONDS (1 to 600)']);
+    if (rest.length !== 1 || !/^\d+$/.test(rest[0]!) || !Number.isInteger(secs) || secs < 1 || secs > 600) return fail(c, ['usage: sleep SECONDS (1 to 600)']);
     const ticks = Math.max(1, Math.round(secs / TICK_SECONDS));
     return ok(advance(c, ticks), [`(${ticks * TICK_SECONDS} simulated seconds pass)`]);
   }
-  if (cmd !== 'kubectl' && cmd !== 'k') return fail(c, [`${cmd}: command not found in this simulated terminal. Type "help".`]);
+  if (cmd !== 'kubectl' && cmd !== 'k') return spellingError(c, `${cmd}: command not found in this simulated terminal. Type "help".`, cmd, ['kubectl', 'help', 'sleep', 'clear']);
+  if (rest.at(-1) === '--help' && (rest.length === 1 || (rest.length === 2 && verbs.includes(rest[0]!)))) return ok(c, KUBECTL_HELP);
 
   const { positional, flags, unknown } = parseArgs(rest, ['o', 'n', 'namespace', 'replicas'], KUBECTL_FLAGS);
   if (unknown.length) return fail(c, unknownFlagLines('kubectl', unknown, ['o', 'n', 'namespace', 'replicas', ...KUBECTL_FLAGS]));
-  const [verb] = positional;
+  const [verb = 'help'] = positional;
+  if (verb === 'help' && rest.length > 1) return fail(c, ['Use kubectl help by itself or kubectl VERB --help.']);
+  if (!verbs.includes(verb) && verb !== 'help') {
+    return spellingError(c, `error: unknown command "${verb}" for "kubectl". Type "help" for the simulated commands.`, verb, verbs, 'kubectl ');
+  }
+  const supported = ['n', 'namespace', ...(allowedFlags.get(verb) ?? [])];
+  const invalid = Object.keys(flags).filter(flag => !supported.includes(flag));
+  if (invalid.length) return fail(c, unknownFlagLines('kubectl ' + verb, invalid.map(flag => flag.length === 1 ? '-' + flag : '--' + flag), supported));
+  const seen = new Set<string>();
+  for (const arg of rest.filter(arg => arg.startsWith('-'))) {
+    const flag = arg.split('=')[0]!;
+    if (!supported.some(name => flag === (name.length === 1 ? '-' : '--') + name)) {
+      return fail(c, [`Unexpected option "${flag}". Type kubectl --help to check the syntax.`]);
+    }
+    const key = flag === '-n' ? '--namespace' : flag;
+    if (seen.has(key)) return fail(c, [`Specify ${flag} only once.`]);
+    seen.add(key);
+  }
   const ns = flags.n ?? flags.namespace;
   if (ns !== undefined && (typeof ns !== 'string' || !ns || ns.startsWith('-'))) return fail(c, ['error: expected a namespace name']);
   // Nodes are cluster-scoped even when the user selects a namespace.
@@ -186,14 +215,27 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
   if (otherNamespace && verb !== 'get' && !nodeCommand) return fail(c, [`No resources found in ${ns} namespace.`]);
   const wide = flags.o === 'wide';
 
+  // Accept TYPE/NAME or TYPE NAME and reject stray operands before any mutation.
+  const index = verb === 'set' || verb === 'rollout' ? 2 : 1;
+  if (['describe', 'delete', 'scale', 'set', 'rollout'].includes(verb)) {
+    const ref = positional[index] ?? '';
+    const combined = ref.includes('/');
+    const required = index + (combined ? 1 : 2) + Number(verb === 'set');
+    if ((combined && !/^[^/]+\/[^/]+$/.test(ref)) || positional.length !== required) {
+      return fail(c, [`Give one resource type and name for kubectl ${verb}. Check kubectl ${verb} --help for the syntax.`]);
+    }
+  }
+  if (['logs', 'cordon', 'uncordon', 'drain'].includes(verb) && positional.length !== 2) {
+    return fail(c, [`Specify exactly one ${verb === 'logs' ? 'pod' : 'node'} name for kubectl ${verb}.`]);
+  }
+
   switch (verb) {
-    case undefined:
     case 'help':
       return ok(c, KUBECTL_HELP);
     case 'get': {
       const [kind, name] = target(positional, 1);
       const resource = positional[1] ?? '';
-      if (Object.keys(flags).some(flag => !['o', 'n', 'namespace'].includes(flag)) || (flags.o !== undefined && !wide)) {
+      if (flags.o !== undefined && !wide) {
         return fail(c, ['error: get supports only -o wide and -n NAME or --namespace NAME here']);
       }
       if (positional.length > 3 || (resource.includes('/') && (positional.length > 2 || !/^[^/]+\/[^/]+$/.test(resource))) ||
@@ -201,7 +243,7 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
         return fail(c, ['error: get accepts one resource type and, for pods, nodes and deployments, one optional name']);
       }
       if (!['pods', 'nodes', 'deployments', 'events'].includes(kind ?? '') && resource !== 'all') {
-        return fail(c, [`error: the server doesn't have a resource type "${resource}"`]);
+        return spellingError(c, `error: the server doesn't have a resource type "${resource}"`, resource, ['pods', 'nodes', 'deployments', 'events', 'all'], 'kubectl get ');
       }
       if (otherNamespace && kind !== 'nodes' && !name) return ok(c, [`No resources found in ${ns} namespace.`]);
       if (name) {
@@ -240,6 +282,9 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
       if (p.phase === 'Pending' || p.phase === 'ContainerCreating' || behaviour === 'missing') {
         return fail(c, [`Error from server (BadRequest): container "${p.owner}" in pod "${p.name}" is waiting to start: ${behaviour === 'missing' ? 'trying and failing to pull image' : 'ContainerCreating'}`]);
       }
+      if (flags.previous && (behaviour !== 'crash' || !p.restarts)) {
+        return fail(c, [`No previous container logs for ${p.name}. Run kubectl logs ${p.name} for the current container.`]);
+      }
       return ok(c, LOGS[behaviour]!(p));
     }
     case 'delete': {
@@ -253,14 +298,14 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
       const n = Number(flags.replicas);
       if (kind !== 'deployments' || !name) return fail(c, ['error: usage: kubectl scale deployment NAME --replicas=N']);
       if (!findDeployment(c, name)) return fail(c, [`Error from server (NotFound): deployments.apps "${name}" not found`]);
-      if (!Number.isInteger(n) || n < 0 || n > 20) return fail(c, ['error: --replicas must be a whole number from 0 to 20 in this lab']);
+      if (typeof flags.replicas !== 'string' || !/^\d+$/.test(flags.replicas) || n > 20) return fail(c, ['error: --replicas must be a whole number from 0 to 20 in this lab']);
       return ok(scaleDeployment(c, name, n), [`deployment.apps/${name} scaled`]);
     }
     case 'set': {
       if (positional[1] !== 'image') return fail(c, ['error: only "kubectl set image" is simulated here']);
       const [kind, name] = target(positional, 2);
-      const spec = positional.find((x) => x.includes('='));
-      if (kind !== 'deployments' || !name || !spec) return fail(c, ['error: usage: kubectl set image deployment/NAME NAME=IMAGE']);
+      const spec = positional.at(-1);
+      if (kind !== 'deployments' || !name || !spec || spec.split('=').length !== 2) return fail(c, ['error: usage: kubectl set image deployment/NAME NAME=IMAGE']);
       const d = findDeployment(c, name);
       if (!d) return fail(c, [`Error from server (NotFound): deployments.apps "${name}" not found`]);
       const [container, image] = spec.split('=', 2);
@@ -290,7 +335,7 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
           ...(stuck ? [`(simulator note: pod ${stuck.name} is in ${stuck.phase}; this rollout will not finish on its own. ${updated} updated pod(s) exist.)`] : []),
         ]);
       }
-      return fail(c, ['error: supported: rollout status, rollout history, rollout undo']);
+      return spellingError(c, 'error: supported: rollout status, rollout history, rollout undo', sub ?? '', ['status', 'history', 'undo'], 'kubectl rollout ');
     }
     case 'cordon':
     case 'uncordon':
@@ -303,6 +348,6 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
       return ok(drainNode(c, name), [`node/${name} cordoned`, ...evicted.map((p) => `evicting pod default/${p.name}`), ...evicted.map((p) => `pod/${p.name} evicted`), `node/${name} drained`]);
     }
     default:
-      return fail(c, [`error: unknown command "${verb}" for "kubectl". Type "help" for the simulated commands.`]);
+      return fail(c, ['Type kubectl --help for the simulated commands.']);
   }
 }

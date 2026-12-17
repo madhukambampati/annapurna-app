@@ -19,6 +19,11 @@ test('a typo suggests the beginner lesson and keeps the filter when accepted', a
   await expect(page.getByTestId('search-input')).toHaveValue('variables');
   await expect(page.getByTestId('search-kind')).toHaveValue('lesson');
   await expect(suggestion).toHaveCount(0);
+  await page.getByTestId('search-kind').selectOption('programming');
+  await page.getByTestId('search-input').fill('programing');
+  await expect(suggestion).toHaveText('Did you mean: programming?');
+  await expect(page.getByTestId('search-results').locator('a[href="/programming"]')).toBeVisible();
+  await page.getByTestId('search-kind').selectOption('lesson');
   await page.getByTestId('search-input').fill('pythn');
   await expect(suggestion).toHaveText('Did you mean: python?');
   await expectNoHorizontalOverflow(page);

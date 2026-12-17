@@ -12,7 +12,8 @@ import { SUPPORT } from '../data/support';
 import { ABOUT, analyticsStatement, PRIVACY, SPONSORS, SPONSORS_PAGE, type Section } from '../data/site';
 import { UI_MESSAGES } from '../i18n/messages';
 import { pageTitle } from './meta';
-import { h, wrap, type SitePage } from './sitePages';
+import { learningHead, learningIntro, learningStatus } from './myLearning';
+import { escapeHtml, h, wrap, type SitePage } from './sitePages';
 
 const ui = UI_MESSAGES.en;
 const SITE = ui['site.name'];
@@ -131,14 +132,14 @@ function sitePages(): SitePage[] {
       h.h2(option.title) + h.p(option.description) + h.supportLink(option)).join('') : '';
     return { head: { title: pageTitle(page.title, SITE), description: page.description, path, breadcrumbs: c }, noscript: wrap(c, h.h1(page.title) + h.p(page.intro) + support + sectionsHtml(page.sections) + extra) };
   };
-  const myCrumbs = [HOME, { name: ui['nav.myLearning'], path: '/my-learning' }];
   return [
     info(ABOUT, '/about', 'nav.about'),
     info(PRIVACY, '/privacy', 'nav.privacy', h.h2('Analytics') + h.p(analyticsStatement())),
     info(SPONSORS_PAGE, '/sponsors', 'nav.sponsors', h.h2('Current sponsors') + (SPONSORS.length ? h.ul(SPONSORS.map((s) => `${s.name}: ${s.description}`)) : h.p('TechVisual has no sponsors at the moment.'))),
     {
-      head: { title: pageTitle('My Learning', SITE), description: 'Your TechVisual progress, stored only in this browser.', path: '/my-learning', breadcrumbs: myCrumbs, noindex: true },
-      noscript: wrap(myCrumbs, h.h1('My Learning') + h.p('Your progress is stored only in this browser. This page needs JavaScript to read it.')),
+      head: learningHead,
+      opening: h.h1('My Learning') + h.p(learningIntro) + `<p role="status">${escapeHtml(learningStatus)}</p>`,
+      noscript: wrap(learningHead.breadcrumbs, h.h1('My Learning') + h.p('Your progress is stored only in this browser. This page needs JavaScript to read it.')),
     },
     {
       // Developer page for the diagram engine. Prerendered so it is not a 404, but kept out of search (QA TV-020).

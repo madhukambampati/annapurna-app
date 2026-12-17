@@ -14,12 +14,15 @@ const inspectLogs: LinuxGoal = {
   effect: 'The failed write was to app.log, but debug.log is taking up 11.1 GB. The file that reports trouble can be different from the file filling the disk.',
   check: ({ after, argv, lines }) => {
     if (after.debugDeleted || !after.debugGb) return 'The file changed before you measured it. Undo the change so you can compare the original sizes.';
+    const [tool, ...args] = command(argv);
+    if (tool === 'du' && args.some(arg => /^\/var\/log\/shop\/?$/.test(arg))) {
+      return 'Measuring the folder itself can hide individual file sizes. Select all the files inside it.';
+    }
+    if (tool === 'ls' && args.some(arg => arg.startsWith('/var/log/shop')) && !args.some(arg => arg.startsWith('-') && arg.includes('l'))) {
+      return 'Request a long listing to see sizes alongside names.';
+    }
     if (lines.some(line => line.endsWith('app.log')) && lines.some(line => line.endsWith('debug.log'))) {
-      const [tool, ...args] = command(argv);
-      if (tool === 'du') return args.includes('/var/log/shop/*') || 'On Linux, measuring the folder itself can hide file sizes. Select all the files inside it.';
-      const folder = args.find(arg => !arg.startsWith('-'));
-      if (!folder || !/^\/var\/log\/shop(?:\/\*?)?$/.test(folder)) return 'Compare both files in the shop log folder.';
-      return args.some(arg => arg.startsWith('-') && arg.includes('l')) || 'The simulation shows extra detail. In Linux, request a long listing to see sizes alongside names.';
+      return true;
     }
     return lines.some(line => line.endsWith('/var/log/shop'))
       ? 'That gives the total for the shop folder. Look one level deeper to compare the files.'

@@ -10,7 +10,7 @@ const basics: [RegExp, ItemKey][] = [
   [/^what (?:is (?:a data structure|an array)|are (?:data structures|arrays))$/, 'lesson:array-operations'],
   [/^what are algorithms$/, 'lesson:search-complexity'],
   [/^what (?:is (?:quantum computing|a qubit)|are qubits)$/, 'lesson:bits-and-qubits'],
-  [/^(?:what (?:is a variable|are variables)|what does (?:a )?variable mean|explain variables?)$/, 'lesson:variables-types-memory'],
+  [/^(?:what (?:is (?:a )?variable|are variables)|what does (?:a )?variable mean|explain variables?)$/, 'lesson:variables-types-memory'],
   [/^(?:what (?:is a loop|are loops)|what does (?:a )?loop mean|explain loops?)$/, 'lesson:control-flow-functions'],
   [/^(?:what (?:is a test case|are test cases)|what does (?:a )?test case mean|explain test cases?)$/, 'lesson:test-design-techniques'],
   [/^(?:what (?:is a database|are databases)|what does (?:a )?database mean|explain databases?)$/, 'topic:databases'],

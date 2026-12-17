@@ -21,13 +21,24 @@ const LAB_STARTERS: Readonly<Partial<Record<string, { label: string; command: st
   'ml-training': { label: 'Inspect the training data', command: 'data describe', lookFor: 'Notice which columns are available before a prediction and which could reveal the answer.' },
 };
 
-export function LabLaunch({ labId, onRun }: { labId: string; onRun: (line: string) => void }) {
+type Starter = { labId: string } & (
+  { onInsert: (line: string) => void; onRun?: never } | { onRun: (line: string) => void; onInsert?: never }
+);
+
+export function LabLaunch({ labId, onRun, onInsert }: Starter) {
   const starter = LAB_STARTERS[labId];
   if (!starter) return null;
   return (
     <div className="lab-onramp">
       <p><strong>Try one action</strong> {starter.lookFor}</p>
-      <button className="btn btn--primary" type="button" data-testid="lab-starter-action" onClick={() => onRun(starter.command)}>{starter.label}</button>
+      {onInsert ? (
+        <>
+          <button className="btn btn--primary" type="button" data-testid="lab-starter-action" onClick={() => onInsert(starter.command)}>
+            Insert <code>{starter.command}</code>
+          </button>
+          <p className="muted small">Review the command, then press Enter or Run to try it. Inserting alone does not earn credit.</p>
+        </>
+      ) : <button className="btn btn--primary" type="button" data-testid="lab-starter-action" onClick={() => onRun(starter.command)}>{starter.label}</button>}
     </div>
   );
 }

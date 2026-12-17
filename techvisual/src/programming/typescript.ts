@@ -1,6 +1,8 @@
 import { count } from './input';
 import type { Exercise, LanguageCourse, Trace, TraceFrame } from './types';
 
+const boxCount = count('box', 'boxes');
+
 // These examples model tsc --strict --noEmitOnError before running JavaScript.
 // A failed check has no run-time memory, even when the error is on a later line.
 function checkFailed(line: number, error: string): TraceFrame[] {
@@ -166,9 +168,9 @@ const course: LanguageCourse = {
       title: 'Add up a typed array',
       concept: 'An array is an ordered list of values. The notation number[] describes an array of numbers. A for...of loop visits each value in order. A running total keeps the sum from earlier visits so the next value can be added to it.',
       analogy: 'A warehouse receives three deliveries. The clerk writes the new stock total after each delivery. The final total includes all three deliveries.',
-      input: { label: 'Boxes in the second delivery', valueText: count('box', 'boxes'), min: 0, max: 10, initial: 4 },
+      input: { label: 'Boxes in the second delivery', valueText: boxCount, min: 0, max: 10, initial: 4 },
       prediction: {
-        question: 'The deliveries contain 2, 4 and 1 boxes. What is the last number printed?',
+        question: 'Three deliveries bring 2 boxes, then 4 boxes, then 1 box. What is the last number printed?',
         choices: ['1', '7', '6'],
         correct: 1,
         why: 'The total starts at 0. It becomes 2, then 6, then 7. The last delivery adds one more box.',
@@ -207,7 +209,7 @@ const course: LanguageCourse = {
         const printed: number[] = [];
         for (const boxes of list) {
           const output = printed.join('\n');
-          frames.push({ line: 3, vars: { deliveries, total, boxes }, output, note: `Delivery ${printed.length + 1} supplies ${boxes} boxes. Read the total carried forward.` });
+          frames.push({ line: 3, vars: { deliveries, total, boxes }, output, note: `Delivery ${printed.length + 1} supplies ${boxCount(boxes)}. Read the total carried forward.` });
           const previous = total;
           total = broken ? boxes : total + boxes;
           frames.push({ line: 4, vars: { deliveries, total, boxes }, output, note: broken

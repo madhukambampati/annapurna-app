@@ -142,7 +142,8 @@ interface SearchResults<K extends SearchKind> {
 }
 
 /**
- * Prefer the user's own query, including prefix/stem matches. A suggested
+ * Prefer the user's own query, including prefixes. A weak stem match can
+ * hide a missed double consonant (programing → program). A suggested
  * spelling must actually produce results under the selected filters.
  * Help calls search() directly for answers and uses corrections only for links.
  */
@@ -150,9 +151,13 @@ export function searchWithSuggestion<K extends SearchKind>(
   docs: readonly SearchDoc<K>[], query: string, filters: SearchFilters = {}, limit = docs.length,
 ): SearchResults<K> {
   const hits = search(docs, query, filters, limit);
-  if (hits.length) return { hits };
   const terms = tokenize(query.slice(0, MAX_QUERY_LENGTH));
   if (!terms.length || terms.length > 8) return { hits };
+
+  // Only revisit a stem-only match when the catalogue actually contains the
+  // doubled spelling. Keep genuine words and partial searches unchanged.
+  const doubled = /([bcdfghjklmnpqrstvwxyz])(ing|ed)$/;
+  if (hits.length && !terms.some(term => doubled.test(term))) return { hits };
 
   const vocabulary = new Set<string>();
   for (const doc of docs) {
@@ -161,7 +166,15 @@ export function searchWithSuggestion<K extends SearchKind>(
     for (const word of title) vocabulary.add(word);
     for (const word of tags) vocabulary.add(word);
   }
-  const suggestion = terms.map(term => vocabulary.has(term) ? term : closestWord(term, vocabulary) ?? term).join(' ');
+  const suggestion = terms.map(term => {
+    if (vocabulary.has(term)) return term;
+    if (!hits.length) return closestWord(term, vocabulary) ?? term;
+    const candidate = term.replace(doubled, '$1$1$2');
+    if (!vocabulary.has(candidate)) return term;
+    const literal = hits.some(({ doc }) => Object.values(fields(doc)).some(words =>
+      [...words].some(word => word.startsWith(term))));
+    return literal ? term : candidate;
+  }).join(' ');
   if (suggestion === terms.join(' ')) return { hits };
   const corrected = search(docs, suggestion, filters, limit);
   return corrected.length ? { hits: corrected, suggestion } : { hits };

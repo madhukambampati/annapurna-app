@@ -215,6 +215,7 @@ export function runEval(w: EvalWorld, argv: string[]): LabStep<EvalWorld> {
     case 'help':
       return ok(w, HELP);
     case 'eval':
+      if (argv.length > (sub === 'run' ? 4 : sub === 'show' ? 3 : 2)) return fail(w, ['eval: unexpected argument. Type help for examples.']);
       if (sub === 'list') return ok(w, CASES.map((c) => `${String(c.id).padStart(2)}. ${c.question}`));
       if (sub === 'show') {
         const c = findCase(arg);
@@ -245,12 +246,12 @@ export function runEval(w: EvalWorld, argv: string[]): LabStep<EvalWorld> {
     }
     case 'grade': {
       const c = findCase(sub);
-      if (!c || (arg !== 'faithful' && arg !== 'unfaithful')) return fail(w, ['usage: grade <1-8> faithful|unfaithful']);
+      if (argv.length !== 3 || !c || (arg !== 'faithful' && arg !== 'unfaithful')) return fail(w, ['usage: grade <1-8> faithful|unfaithful']);
       return ok({ ...w, faithful: { ...w.faithful, [`${w.topK}:${c.id}`]: arg === 'faithful' } }, [`Case ${c.id} graded ${arg} (top-k ${w.topK}).`]);
     }
     case 'diagnose': {
       const c = findCase(sub);
-      if (!c || !['ok', 'retrieval', 'generation', 'missing'].includes(arg ?? '')) return fail(w, ['usage: diagnose <1-8> ok|retrieval|generation|missing']);
+      if (argv.length !== 3 || !c || !['ok', 'retrieval', 'generation', 'missing'].includes(arg ?? '')) return fail(w, ['usage: diagnose <1-8> ok|retrieval|generation|missing']);
       return ok({ ...w, diagnosis: { ...w.diagnosis, [`${w.topK}:${c.id}`]: arg as Diagnosis } }, [`Case ${c.id} diagnosed as ${arg} (top-k ${w.topK}).`]);
     }
     default:

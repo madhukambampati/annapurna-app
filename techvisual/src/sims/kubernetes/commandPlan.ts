@@ -1,4 +1,3 @@
-import { parseArgs } from '../../platform/terminal/terminal';
 import type { CommandPlan, Goal, Observation } from '../commands/plan';
 import { findDeployment, isHealthy, podsOf, type Cluster } from './cluster';
 import { kubectl } from './kubectl';
@@ -6,24 +5,8 @@ import { startCluster } from './lab';
 
 const target = (c: Cluster) => findDeployment(c, 'web')!.replicas;
 
-// The full lab accepts extra positional arguments on some commands. Do not
-// let a malformed practice attempt change the target or advance the clock.
+// Practice and Full lab use the same checks for flags, operands and aliases.
 function run(world: Cluster, argv: string[]) {
-  if (argv[0] === 'sleep' && argv.length !== 2) {
-    return { world, error: true, lines: ['Give one time in seconds. Run the next command separately.'] };
-  }
-  if (argv[0] === 'kubectl' || argv[0] === 'k') {
-    const { positional, flags } = parseArgs(argv.slice(1), ['o', 'n', 'namespace', 'replicas']);
-    if (positional[0] === 'scale') {
-      const expected = positional[1]?.includes('/') ? 2 : 3;
-      if (positional.length !== expected || (positional[1]?.split('/').length ?? 0) > 2) {
-        return { world, error: true, lines: ['Scale one Deployment by name. Supply the copy count as a flag.'] };
-      }
-      if (typeof flags.replicas !== 'string' || !/^\d+$/.test(flags.replicas)) {
-        return { world, error: true, lines: ['Give --replicas a whole number from 0 to 20.'] };
-      }
-    }
-  }
   const { cluster, lines, error } = kubectl(world, argv);
   return { world: cluster, lines, error };
 }

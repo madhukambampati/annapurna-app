@@ -151,9 +151,12 @@ for (const [id, activity] of Object.entries(ACTIVITIES)) {
   });
 }
 
-test('the lab starter runs a simulation and the roadmap opens a milestone', async ({ page }) => {
+test('the learner reviews the starter and runs a simulation and the roadmap opens a milestone', async ({ page }) => {
   await page.goto('/labs/inference-serving');
   await page.getByTestId('lab-starter-action').click();
+  await expect(page.getByTestId('terminal-input')).toHaveValue('benchmark steady');
+  await expect(page.locator('[data-task][data-done=true]')).toHaveCount(0);
+  await page.getByTestId('terminal-run').click();
   await expect(page.getByTestId('inference-results')).toContainText('12 of 12');
   await page.goto('/career-paths/inference-engineering');
   const milestones = page.getByTestId('milestone-map');

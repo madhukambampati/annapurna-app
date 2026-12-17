@@ -8,6 +8,7 @@
  * Data is generated from a fixed seed, so every learner sees the same rows.
  */
 import { createRng } from '../../engine/random';
+import { withCommandHelp } from '../shared/commandHelp';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export type Value = number | string;
@@ -31,7 +32,7 @@ export interface DbWorld {
   indexes: Index[];
   events: string[];
   /** The plan of the last query, shown in the panel. */
-  last?: { sql: string; query: Select; mode: 'select' | 'explain' | 'analyze'; kind: 'seq' | 'index'; index?: string; examined: number; returned: number; ms: number };
+  last?: { sql: string; query: Select; mode: 'select' | 'explain' | 'analyze'; kind: 'seq' | 'index'; index?: string; examined: number; matched: number; returned: number; ms: number };
 }
 
 const STATUSES = ['paid', 'paid', 'paid', 'shipped', 'shipped', 'delivered', 'delivered', 'delivered', 'pending', 'cancelled'];
@@ -249,6 +250,7 @@ function parseSelect(p: P): Select {
     if (n?.t !== 'num') throw new SqlError('LIMIT needs a number');
     if (negative && n.v !== 0) throw new SqlError('LIMIT must not be negative');
     p.i++;
+    if (!Number.isSafeInteger(n.v)) throw new SqlError('LIMIT exceeds the supported whole number range');
     limit = n.v;
   }
   if (!p.done()) {
@@ -337,7 +339,26 @@ export function plan(world: DbWorld, q: Select): Plan {
     const ms = 0.03 + examined * 0.012;
     if (ms < best.ms) best = { kind: 'index', index: ix, indexConds: used, filter: q.where.filter((c) => !used.includes(c)), estimatedRows, examined, ms };
   }
+  // LIMIT can end an unordered scan as soon as enough rows pass the filter.
+  // ORDER BY requires a sort here. COUNT(*) consumes all matches before the limit.
+  if (q.limit === 0) return { ...best, examined: 0, ms: 0 };
+  if (q.limit !== undefined && !q.order && q.cols !== 'count' && q.limit <= estimatedRows) {
+    let examined = 0;
+    let found = 0;
+    for (const row of t.rows) {
+      if (!best.indexConds.every(c => test(row, c))) continue;
+      examined++;
+      if (best.filter.every(c => test(row, c))) found++;
+      if (found === q.limit) break;
+    }
+    return { ...best, examined, ms: best.kind === 'seq' ? examined * 0.0021 : 0.03 + examined * 0.012 };
+  }
   return best;
+}
+
+function returnedRows(q: Select, p: Plan): number {
+  const rows = q.cols === 'count' ? 1 : p.estimatedRows;
+  return Math.min(rows, q.limit ?? rows);
 }
 
 function execute(q: Select): Row[] {
@@ -347,6 +368,7 @@ function execute(q: Select): Row[] {
     const { col, desc } = q.order;
     rows = [...rows].sort((a, b) => (a[col]! < b[col]! ? -1 : a[col]! > b[col]! ? 1 : 0) * (desc ? -1 : 1));
   }
+  if (q.cols === 'count') rows = [{ count: rows.length }];
   if (q.limit !== undefined) rows = rows.slice(0, q.limit);
   return rows;
 }
@@ -365,7 +387,7 @@ function render(cols: string[], rows: Row[], max = 15): string[] {
 const fmtCond = (c: Cond) => `(${c.col} ${c.op} ${typeof c.val === 'string' ? `'${c.val}'::text` : c.val})`;
 
 function explainLines(q: Select, p: Plan, analyze: boolean): string[] {
-  const rows = p.estimatedRows;
+  const rows = q.limit === 0 ? 0 : q.order || q.cols === 'count' ? p.estimatedRows : returnedRows(q, p);
   const actual = analyze ? ` (actual rows=${rows} loops=1)` : '';
   const out: string[] = [];
   if (p.kind === 'seq') {
@@ -382,7 +404,10 @@ function explainLines(q: Select, p: Plan, analyze: boolean): string[] {
     out.push(`Rows examined: ${p.examined}`);
     out.push(`Execution Time: ${p.ms.toFixed(3)} ms (simulated)`);
   }
-  return q.cols === 'count' ? ['Aggregate  (rows=1)', ...out.map((l, i) => (i === 0 ? `  ->  ${l}` : `      ${l}`))] : out;
+  if (q.cols === 'count') out.unshift('Aggregate  (rows=1)');
+  if (q.order) out.unshift('Sort by ' + q.order.col);
+  if (q.limit !== undefined) out.unshift(`Limit  (rows=${returnedRows(q, p)})`);
+  return out;
 }
 
 // ---------- commands ----------
@@ -392,25 +417,28 @@ const fail = (world: DbWorld, lines: string[]): LabStep<DbWorld> => ({ world, li
 const note = (w: DbWorld, e: string): DbWorld => (w.events.includes(e) ? w : { ...w, events: [...w.events, e] });
 
 /** Record what the learner has learned from a plan, for the task checks. */
-function learn(w: DbWorld, q: Select, p: Plan): DbWorld {
-  let world = w;
-  if (q.table !== 'orders') return world;
-  const onCustomer = q.where.some((c) => c.col === 'customer_id' && c.op === '=');
-  const onStatus = q.where.some((c) => c.col === 'status' && c.op === '=');
-  if (onCustomer && p.kind === 'seq') world = note(world, 'seq-customer');
-  if (onCustomer && p.kind === 'index') world = note(world, 'index-customer');
-  const statusIndexed = w.indexes.some((i) => i.table === 'orders' && i.columns[0] === 'status');
-  const lowSelectivity = q.where.some((c) => c.col === 'status' && c.op === '=' && ['paid', 'delivered', 'shipped'].includes(String(c.val)));
-  if (!onCustomer && lowSelectivity && statusIndexed && p.kind === 'seq') world = note(world, 'index-ignored');
-  if (onCustomer && onStatus && p.kind === 'index' && p.filter.length === 0 && p.indexConds.length === 2) world = note(world, 'composite-exact');
-  return world;
+function learn(w: DbWorld, q: Select, p: Plan, analyze: boolean): DbWorld {
+  if (q.table !== 'orders' || q.cols === 'count' || returnedRows(q, p) < p.estimatedRows) return w;
+  const customer = q.where.some(c => c.col === 'customer_id' && c.op === '=' && c.val === 42);
+  if (customer && q.where.length === 1) {
+    if (p.kind === 'index') return note(w, 'index-customer');
+    // Only EXPLAIN ANALYZE reports the simulated rows examined.
+    if (analyze) return note(w, 'seq-customer');
+  }
+  const statusIndexed = w.indexes.some(i => i.table === 'orders' && i.columns[0] === 'status');
+  const statusIs = (value: string) => q.where.some(c => c.col === 'status' && c.op === '=' && c.val === value);
+  if (q.where.length === 1 && statusIs('paid') && statusIndexed && p.kind === 'seq') return note(w, 'index-ignored');
+  if (customer && statusIs('pending') && p.kind === 'index' && p.filter.length === 0 && p.indexConds.length === 2) {
+    return note(w, 'composite-exact');
+  }
+  return w;
 }
 
 function createIndex(w: DbWorld, sql: string): LabStep<DbWorld> {
   const m = /^create\s+index\s+(?:if\s+not\s+exists\s+)?(?:concurrently\s+)?([a-z_][\w]*)\s+on\s+([a-z_]\w*)\s*\(\s*([a-z_]\w*(?:\s*,\s*[a-z_]\w*)*)\s*\)\s*;?$/i.exec(sql);
   if (!m) return fail(w, ['syntax: CREATE INDEX name ON table (column[, column]);']);
   const [, name, table, colList] = m;
-  const t = tables()[table!.toLowerCase()];
+  const t = Object.hasOwn(tables(), table!.toLowerCase()) ? tables()[table!.toLowerCase()] : undefined;
   if (!t) return fail(w, [`ERROR:  relation "${table}" does not exist`]);
   const cols = colList!.split(',').map((c) => c.trim().toLowerCase());
   const bad = cols.find((c) => !t.columns.some((x) => x.name === c));
@@ -445,13 +473,15 @@ const HELP = [
 
 export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
   const line = (argv[0] ?? '').trim();
+  if (argv.length > 1) return fail(w, ['Enter one SQL statement at a time.']);
   if (!line) return ok(w, []);
   const lower = line.toLowerCase().replace(/;$/, '').trim();
   if (lower === 'help' || lower === '\\?' || lower === '\\h') return ok(w, HELP);
   if (lower === '\\dt') return ok(note(w, 'dt'), render(['schema', 'name', 'type', 'rows'], Object.values(tables()).map((t) => ({ schema: 'public', name: t.name, type: 'table', rows: t.rows.length }))));
   if (lower === '\\di') return ok(note(w, 'di'), render(['name', 'table', 'columns'], w.indexes.map((i) => ({ name: i.name, table: i.table, columns: i.columns.join(', ') }))));
   if (lower.startsWith('\\d ')) {
-    const t = tables()[lower.slice(3).trim()];
+    const table = lower.slice(3).trim();
+    const t = Object.hasOwn(tables(), table) ? tables()[table] : undefined;
     if (!t) return fail(w, [`Did not find any relation named "${lower.slice(3).trim()}".`]);
     const ix = w.indexes.filter((i) => i.table === t.name);
     return ok(note(w, `d:${t.name}`), [
@@ -477,16 +507,16 @@ export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
     const q = parseSelect(p);
     const pl = plan(w, q);
     const world: DbWorld = {
-      ...learn(note(w, explain ? 'explain' : 'select'), q, pl),
+      ...(explain ? learn(note(w, 'explain'), q, pl, analyze) : note(w, 'select')),
       last: {
         sql: line, query: q, mode: analyze ? 'analyze' : explain ? 'explain' : 'select',
         kind: pl.kind, ...(pl.index ? { index: pl.index.name } : {}),
-        examined: pl.examined, returned: pl.estimatedRows, ms: pl.ms,
+        examined: pl.examined, matched: pl.estimatedRows, returned: returnedRows(q, pl), ms: pl.ms,
       },
     };
     if (explain) return ok(world, explainLines(q, pl, analyze));
     const rows = execute(q);
-    if (q.cols === 'count') return ok(world, render(['count'], [{ count: rows.length }]));
+    if (q.cols === 'count') return ok(world, render(['count'], rows));
     const cols = q.cols === '*' ? tables()[q.table]!.columns.map((c) => c.name) : q.cols;
     return ok(world, [...render(cols, rows), `Time: ${pl.ms.toFixed(3)} ms (simulated)`]);
   } catch (e) {
@@ -497,7 +527,7 @@ export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
 
 export const DB_SIM: LabSim<DbWorld> = {
   initial: initialDb,
-  run: runSql,
+  run: withCommandHelp('sql', runSql),
   raw: true,
   prompt: () => 'shop=>',
   suggestions: () => ['\\d orders', 'EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;', 'help'],

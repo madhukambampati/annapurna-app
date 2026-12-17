@@ -34,9 +34,9 @@ describe('Docker command practice', () => {
     const page = observe('curl -s http://127.0.0.1:8080/', result.after);
     expect(fetchPage!.check(page)).toBe(true);
     expect(fetchPage!.check(observe('curl localhost:8080 -s', page.after))).toBe(true);
-    expect(fetchPage!.check(observe('curl --bad localhost:8080', page.after))).not.toBe(true);
+    expect(plan.sim.run(page.after, ['curl', '--bad', 'localhost:8080']).error).toBe(true);
     expect(fetchPage!.check(observe('docker logs web', page.after))).not.toBe(true);
-    expect(fetchPage!.check(observe('curl https://localhost:8080', page.after))).not.toBe(true);
+    expect(plan.sim.run(page.after, ['curl', 'https://localhost:8080']).error).toBe(true);
     const other = observe('docker run -d -p 8081:80 shop-web:1.0', page.after);
     expect(fetchPage!.check(observe('curl localhost:8081', other.after))).not.toBe(true);
   });
@@ -46,9 +46,16 @@ describe('Docker command practice', () => {
     ['docker run -d --name web -p 80:8080 shop-web:1.0', 'inside the container'],
     ['docker run -d --name web -p 8081:80 shop-web:1.0', 'laptop port 8081'],
     ['docker run --name web -p 8080:80 shop-web:1.0', 'foreground'],
-    ['docker run --rm -d --name web -p 8080:80 shop-web:1.0', 'keep the container'],
   ])('explains the specific mistake in %s', (command, feedback) => {
     expect(publish!.check(observe(command))).toContain(feedback);
+  });
+
+  it('explains why --rm would prevent restarting the same container', () => {
+    const before = plan.sim.initial();
+    const result = plan.sim.run(before, ['docker', 'run', '--rm', '-d', '--name', 'web', '-p', '8080:80', 'shop-web:1.0']);
+    expect(result.error).toBe(true);
+    expect(result.lines.join(' ')).toContain('keep the container');
+    expect(result.world).toEqual(before);
   });
 
   it('requires a new name and port in the independent challenge', () => {

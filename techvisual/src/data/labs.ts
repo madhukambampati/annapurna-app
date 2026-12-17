@@ -233,13 +233,13 @@ export const LABS: readonly Lab[] = [
       {
         id: 'slow',
         title: 'Find out why the query is slow',
-        detail: 'Get the plan for the "My orders" query for customer 42 and read how many rows the database examines.',
+        detail: 'Run EXPLAIN ANALYZE on the "My orders" query for customer 42. Read how many rows the database examines.',
         hints: ['EXPLAIN ANALYZE runs the query and reports the plan with real counts.', 'Run EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;'],
       },
       {
         id: 'index',
         title: 'Add the right index',
-        detail: 'Create an index that lets the database jump to one customer\'s orders, then confirm the new plan uses it.',
+        detail: 'Create an index on customer_id. Use EXPLAIN or EXPLAIN ANALYZE for customer 42 to confirm the plan uses it.',
         hints: ['The WHERE clause filters on customer_id.', 'Run CREATE INDEX orders_customer_idx ON orders (customer_id); then EXPLAIN ANALYZE the query again.'],
       },
       {
@@ -506,7 +506,7 @@ export const LABS: readonly Lab[] = [
       {
         id: 'size',
         title: 'Shrink the web image',
-        detail: 'Build the web app with the multi-stage Dockerfile and compare the image sizes.',
+        detail: 'Build the web app with the multi-stage Dockerfile, then run docker images to compare the image sizes.',
         hints: ['cat Dockerfile.multistage: the first stage builds, the second copies only the built files.', 'Run docker build -t shop-web:1.1 -f Dockerfile.multistage . then docker images.'],
       },
     ],

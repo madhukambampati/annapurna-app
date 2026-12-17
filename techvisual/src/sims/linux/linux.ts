@@ -6,6 +6,7 @@
  */
 import { parseArgs } from '../../platform/terminal/terminal';
 import { fail, has, note, ok, unknownCommand } from '../shared/kit';
+import { withCommandHelp } from '../shared/commandHelp';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export const DISK_GB = 20;
@@ -72,7 +73,7 @@ const DU: Record<string, [string, number | 'debug'][]> = {
 function du(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
   const target = argv.slice(1).filter((a) => !a.startsWith('-')).at(0) ?? '.';
   const dir = target.replace(/\/\*$/, '').replace(/\/$/, '') || '/';
-  const rows = DU[dir];
+  const rows = Object.hasOwn(DU, dir) ? DU[dir] : undefined;
   const debugInDu = w.debugDeleted ? 0 : w.debugGb;
   const size = (v: number | 'debug', path: string) => {
     if (v !== 'debug') return v;
@@ -84,8 +85,14 @@ function du(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
     return fail(w, [`du: this lab only sizes /, /var, /var/log and /var/log/shop. Try du -sh /var/log/*`]);
   }
   let world = note(w, 'du');
-  if (dir === '/var/log/shop' || dir === '/var/log') world = note(world, 'du-log');
-  return ok(world, rows.map(([p, v]) => `${gb(size(v, p))}\t${p}`));
+  if (!target.endsWith('/*')) {
+    const total = rows.reduce((sum, [path, amount]) => sum + size(amount, path), 0);
+    return ok(world, [`${gb(total)}\t${dir}`]);
+  }
+  if (dir === '/var/log/shop' && !w.debugDeleted) world = note(world, 'compared-log-files');
+  const lines = rows.filter(([path]) => path !== DEBUG_LOG || !w.debugDeleted)
+    .map(([path, amount]) => `${gb(size(amount, path))}\t${path}`);
+  return ok(world, lines);
 }
 
 function ls(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
@@ -94,10 +101,11 @@ function ls(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
     return ok(w, [`total 12`, `${w.backupExec ? '-rwxr-xr-x' : '-rw-r--r--'} 1 root root  412 Dec  1 09:12 backup.sh`, `-rwxr-xr-x 1 root root 1880 Nov 20 16:40 report-gen.py`]);
   }
   if (target === BACKUP) return ok(note(w, 'ls-backup'), [`${w.backupExec ? '-rwxr-xr-x' : '-rw-r--r--'} 1 root root 412 Dec  1 09:12 ${BACKUP}`]);
-  if (target.startsWith('/var/log/shop')) {
+  if (['/var/log/shop', '/var/log/shop/', '/var/log/shop/*'].includes(target)) {
+    if (!argv.some(a => ['-lh', '-hl', '-l'].includes(a))) return ok(w, [w.debugDeleted ? 'app.log' : 'app.log  debug.log']);
     const lines = ['-rw-r--r-- 1 shop shop  98M Dec  8 10:02 app.log'];
     if (!w.debugDeleted) lines.push(`-rw-r--r-- 1 shop shop ${w.debugGb === 0 ? '   0' : gb(w.debugGb)} Dec  8 10:02 debug.log`);
-    return ok(w, lines);
+    return ok(w.debugDeleted ? w : note(w, 'compared-log-files'), lines);
   }
   if (target === '/home/ops' || target === '.' || target === '~') return ok(w, ['notes.txt']);
   return fail(w, [`ls: this lab shows /opt, /var/log/shop and your home directory.`]);
@@ -150,7 +158,7 @@ function systemctl(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
     }
   }
   if (unit === 'log-shipper' && (action === 'restart' || action === 'start')) {
-    const procs = w.procs.some((p) => p.pid === 1290) ? w.procs.map((p) => (p.pid === 1290 ? { ...p, pid: 3301 } : p)) : [...w.procs, { pid: 3301, user: 'shop', cpu: 0.6, mem: 1.2, cmd: '/usr/bin/log-shipper --follow /var/log/shop' }];
+    const procs = [...w.procs.filter(p => !p.cmd.startsWith('/usr/bin/log-shipper')), { pid: 3301, user: 'shop', cpu: 0.6, mem: 1.2, cmd: '/usr/bin/log-shipper --follow /var/log/shop' }];
     // Restarting the process closes the deleted file, so the kernel frees its blocks.
     return ok(note({ ...w, procs, debugGb: w.debugDeleted ? 0 : w.debugGb }, 'shipper-restarted'), []);
   }
@@ -159,7 +167,10 @@ function systemctl(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
 }
 
 function journal(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
-  const { flags } = parseArgs(argv.slice(1), ['u', 'n', 'unit']);
+  const { flags, positional } = parseArgs(argv.slice(1), ['u', 'n', 'unit']);
+  if (positional.length || argv.length !== 1 + Object.keys(flags).length * 2 || (flags.u && flags.unit)) {
+    return fail(w, ['usage in this lab: journalctl -u shop-api [-n 20]']);
+  }
   const unit = String(flags.u ?? flags.unit ?? '').replace(/\.service$/, '');
   if (unit !== 'shop-api') return fail(w, ['usage in this lab: journalctl -u shop-api [-n 20]']);
   if (flags.n !== undefined && !/^\d+$/.test(String(flags.n))) return fail(w, ['journalctl: -n needs a non-negative line count']);
@@ -218,8 +229,16 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
   const argv = argv0[0] === 'sudo' ? argv0.slice(1) : argv0;
   const w = w0;
   const cmd = argv[0];
+  if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
   const unsupported = argv.slice(1).find(arg => arg.startsWith('-') && !supportedFlags.get(cmd ?? '')?.includes(arg));
   if (unsupported) return fail(w, [cmd + ': refusing unsupported flag ' + unsupported + '. Type help for the supported syntax.']);
+  const operands = argv.slice(1).filter(a => !a.startsWith('-'));
+  if (cmd && ['help', 'free', 'uptime', 'top', 'htop', BACKUP, './backup.sh'].includes(cmd) && operands.length) {
+    return fail(w, [cmd + ': unexpected argument. Type help for the supported syntax.']);
+  }
+  if (cmd && ['du', 'ls', 'rm', 'cat', 'less', 'tail', 'bash', 'sh'].includes(cmd) && operands.length > 1) {
+    return fail(w, [cmd + ': this lab supports a single path at a time.']);
+  }
   switch (cmd) {
     case undefined:
       return ok(w, []);
@@ -228,6 +247,8 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
     case 'pwd':
       return argv.length === 1 ? ok(w, ['/home/ops']) : fail(w, ['usage: pwd (no arguments in this lab)']);
     case 'df': {
+      if (operands.length === 1 && operands[0] === '/dev/shm') return ok(w, df(w).filter((_, i) => i !== 1));
+      if (operands.length && (operands.length !== 1 || operands[0] !== '/')) return fail(w, ['usage in this lab: df -h [/]']);
       let world = note(w, 'df');
       if (diskPct(w) >= 98) world = note(world, 'saw-full');
       return ok(world, df(w));
@@ -239,18 +260,19 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
     case 'top':
     case 'htop':
     case 'ps':
+      if (cmd === 'ps' && argv.length > 1 && (argv.length !== 2 || argv[1] !== 'aux')) return fail(w, ['usage in this lab: ps aux']);
       return ok(note(w, 'top'), top(w));
     case 'kill':
     case 'pkill':
       if (cmd === 'pkill') return fail(w, ['pkill matches by name and can hit the wrong process. In this lab, find the PID with top and use kill <pid>.']);
       return kill(w, argv);
     case 'systemctl':
-      return systemctl(w, argv);
+      return argv.length === 3 ? systemctl(w, argv) : fail(w, ['usage: systemctl status|restart <service>']);
     case 'journalctl':
       return journal(w, argv);
     case 'truncate': {
       const file = argv.at(-1);
-      if (!argv.includes('-s') || argv[argv.indexOf('-s') + 1] !== '0') return fail(w, ['usage: truncate -s 0 <file>']);
+      if (argv.length !== 4 || argv[1] !== '-s' || argv[2] !== '0') return fail(w, ['usage: truncate -s 0 <file>']);
       if (file !== DEBUG_LOG || w.debugDeleted) return fail(w, [`truncate: cannot open '${file}': No such file in this lab`]);
       return ok(note({ ...w, debugGb: 0 }, 'truncated'), []);
     }
@@ -264,10 +286,12 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
       return fail(w, [`rm: cannot remove '${file ?? ''}': only ${DEBUG_LOG} can be removed in this lab`]);
     }
     case 'lsof':
+      if (argv.length > 2 || (argv[1] && argv[1] !== '+L1')) return fail(w, ['usage: lsof +L1']);
       return lsof(w, argv);
     case 'chmod': {
       const file = argv.at(-1);
       const mode = argv[1];
+      if (argv.length !== 3) return fail(w, ['usage: chmod +x /opt/backup.sh']);
       if (file !== BACKUP) return fail(w, [`chmod: this lab only changes ${BACKUP}`]);
       if (mode === '777' || mode === 'a+rwx' || mode === 'o+w') return fail(w, ['chmod: refusing 777 or world-writable in this lab: anyone could change what the backup runs as root. Use chmod +x or chmod 755.']);
       if (mode === '+x' || mode === 'u+x' || mode === '755' || mode === '750' || mode === '700' || mode === 'a+x') return ok(note({ ...w, backupExec: true }, 'chmod'), []);
@@ -305,7 +329,7 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
 
 export const LINUX_SIM: LabSim<LinuxWorld> = {
   initial: initialLinux,
-  run: runLinux,
+  run: withCommandHelp('linux', runLinux),
   prompt: () => 'ops@web-1:~$',
   suggestions: () => ['df -h', 'du -sh /var/log/*', 'journalctl -u shop-api', 'top'],
   terminalLabel: 'Simulated Linux server terminal',
@@ -317,7 +341,7 @@ export const LINUX_SIM: LabSim<LinuxWorld> = {
     'sudo never asks for a password, and you cannot break the server: dangerous commands are refused with an explanation.',
   ],
   checks: {
-    disk: (w) => has(w, 'df') && has(w, 'du-log'),
+    disk: (w) => has(w, 'df') && has(w, 'compared-log-files'),
     'free-space': (w) => diskPct(w) < 80,
     service: (w) => w.shopApi === 'active',
     cpu: (w) => !w.procs.some((p) => p.pid === 2417),

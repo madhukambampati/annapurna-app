@@ -2,31 +2,45 @@ import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorks
 import CommandScene from './CommandScene';
 import { plan } from './commandPlan';
 import { LabLaunch } from '../shared/LabLaunch';
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Terminal } from '../../components/Terminal';
 import type { Lab } from '../../data/labs';
 import { completeLabTask } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { LabResetControls } from '../shared/LabResetControls';
-import { emptyTerminal, runLine, type TerminalState } from '../../platform/terminal/terminal';
-import { advance, EVICTION_TICKS, failNode, findDeployment, podsOf, recoverNode, SIMPLIFICATIONS, TICK_SECONDS, usedCpu, type Cluster, type Pod } from './cluster';
-import { kubectl, type ListedResource } from './kubectl';
+import { emptyTerminal, runLine } from '../../platform/terminal/terminal';
+import { advance, EVICTION_TICKS, failNode, findDeployment, podsOf, recoverNode, SIMPLIFICATIONS, TICK_SECONDS, usedCpu, type Pod } from './cluster';
+import { kubectl } from './kubectl';
 import { drainAdvice, startCluster, TASK_CHECKS } from './lab';
 import { LabTasks } from '../shared/TerminalLab';
+import { clearCluster, hasSavedCluster, loadCluster, saveCluster, type ClusterFrame } from './snapshot';
 
-interface State {
-  cluster: Cluster;
-  term: TerminalState;
-  listed: ReadonlySet<ListedResource>;
+interface Session {
+  frame: ClusterFrame;
+  auto: boolean;
+  previous: ClusterFrame[];
+  generation: number;
+  warning?: string;
+  saved: boolean;
+  undone?: boolean;
 }
 
-type Action = { type: 'run'; line: string } | { type: 'tick' } | { type: 'fail' | 'recover'; node: string } | { type: 'reset' };
+type Action = { type: 'run'; line: string } | { type: 'tick' } | { type: 'fail' | 'recover'; node: string };
 
 const BANNER = ['Simulated cluster "techvisual-lab" (3 worker nodes). Type "help" for the supported commands.'];
 
-const initial = (): State => ({ cluster: startCluster(), term: emptyTerminal(BANNER), listed: new Set() });
+const initial = (): ClusterFrame => ({ cluster: startCluster(), term: emptyTerminal(BANNER), listed: new Set() });
 
-function reducer(s: State, a: Action): State {
+function openSession(): Session {
+  const restored = loadCluster();
+  const saved = restored && restored !== 'invalid' ? restored : undefined;
+  return {
+    frame: saved ?? initial(), auto: saved?.auto ?? true, previous: [], generation: 0, saved: !!saved,
+    warning: restored === 'invalid' ? 'The saved cluster could not be read. You have a fresh simulation. Your next action will replace the unreadable copy.' : undefined,
+  };
+}
+
+function reducer(s: ClusterFrame, a: Action): ClusterFrame {
   switch (a.type) {
     case 'run': {
       let cluster = s.cluster;
@@ -45,8 +59,6 @@ function reducer(s: State, a: Action): State {
       return { ...s, cluster: failNode(s.cluster, a.node) };
     case 'recover':
       return { ...s, cluster: recoverNode(s.cluster, a.node) };
-    case 'reset':
-      return initial();
   }
 }
 
@@ -59,29 +71,87 @@ export default function KubernetesLab({ lab, mode }: CommandLabProps) {
 }
 
 function ClusterLab({ lab }: { lab: Lab }) {
-  const [state, dispatch] = useReducer(reducer, undefined, initial);
-  const [auto, setAuto] = useState(true);
+  const [session, setSession] = useState(openSession);
+  const { frame: state, auto, previous } = session;
+  const [prefill, setPrefill] = useState<{ line: string }>();
   const progress = useProgress();
   const update = useProgressUpdate();
   const done = progress.labs[lab.id]?.tasks ?? [];
+  const pendingClock = useRef<ClusterFrame | null>(null);
 
-  // Simulated clock.
+  function persist(next: Session) {
+    pendingClock.current = null;
+    const saved = saveCluster(next.frame, next.auto);
+    setSession({ ...next, saved, warning: saved ? undefined : 'The latest cluster changes could not be saved. Your simulation will still work in this tab.' });
+  }
+
+  function dispatch(action: Action, automatic = false) {
+    if (action.type === 'run') {
+      if (!action.line.trim()) return;
+      setPrefill(undefined);
+    }
+    const frame = reducer(state, action);
+    const achieved = lab.tasks.filter(t => !done.includes(t.id) && TASK_CHECKS[t.id]?.(frame.cluster, frame.listed) &&
+      (!automatic || !TASK_CHECKS[t.id]?.(state.cluster, state.listed)));
+    if (achieved.length) {
+      const ids = lab.tasks.map(t => t.id);
+      for (const task of achieved) update(p => completeLabTask(p, lab.id, task.id, ids, new Date()));
+    }
+    if (!automatic) {
+      persist({ ...session, frame, undone: false, previous: [...previous, state].slice(-20) });
+      return;
+    }
+    // Save meaningful automatic transitions immediately. A ticking clock alone
+    // should neither fill the undo stack nor write to storage every 2.5 s.
+    if (session.saved && (frame.cluster.events !== state.cluster.events || achieved.length)) persist({ ...session, frame });
+    else {
+      if (session.saved) pendingClock.current = frame;
+      setSession({ ...session, frame });
+    }
+  }
+
+  function undo() {
+    const frame = previous.at(-1);
+    if (!frame) return;
+    setPrefill(undefined);
+    persist({ ...session, frame, undone: true, previous: previous.slice(0, -1), generation: session.generation + 1 });
+  }
+
+  function reset() {
+    pendingClock.current = null;
+    setPrefill(undefined);
+    setSession({
+      frame: initial(), auto, previous: [], generation: session.generation + 1, saved: false,
+      warning: clearCluster() ? undefined : 'The cluster was reset here, but the browser could not remove its saved copy. It may return on reload.',
+    });
+  }
+
+  const tick = useEffectEvent(() => {
+    // A timer must never recreate a workspace cleared by a reset or restore.
+    if (session.saved && !hasSavedCluster()) {
+      pendingClock.current = null;
+      setPrefill(undefined);
+      setSession({ ...openSession(), generation: session.generation + 1 });
+      return;
+    }
+    dispatch({ type: 'tick' }, true);
+  });
   useEffect(() => {
     if (!auto) return;
     const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') dispatch({ type: 'tick' });
+      if (document.visibilityState === 'visible') tick();
     }, AUTO_MS);
-    return () => window.clearInterval(id);
-  }, [auto]);
-
-  // Check tasks whenever the simulation changes.
-  useEffect(() => {
-    const taskIds = lab.tasks.map((t) => t.id);
-    for (const t of lab.tasks) {
-      // completeLabTask ignores tasks that are already done.
-      if (TASK_CHECKS[t.id]?.(state.cluster, state.listed)) update((p) => completeLabTask(p, lab.id, t.id, taskIds, new Date()));
+    function flushClock() {
+      if (pendingClock.current && hasSavedCluster()) saveCluster(pendingClock.current, true);
+      pendingClock.current = null;
     }
-  }, [state.cluster, state.listed, lab, update]);
+    window.addEventListener('pagehide', flushClock);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('pagehide', flushClock);
+      flushClock();
+    };
+  }, [auto]);
 
   const c = state.cluster;
   const web = findDeployment(c, 'web')!;
@@ -104,6 +174,11 @@ function ClusterLab({ lab }: { lab: Lab }) {
           <p className="deploy-line" data-testid="deploy-status">
             <strong>Deployment web</strong>: {running} of {web.replicas} pods ready · {updated} running the current image <code>{web.image}</code>
           </p>
+          <p className="small muted">This browser saves the simulation and recent terminal history. Use sample data only. Reset clears this workspace.</p>
+          {session.warning && <p className="notice" role="alert">{session.warning}</p>}
+          {done.some(id => !TASK_CHECKS[id]?.(c, state.listed)) && (
+            <p className="small" data-testid="prior-task-credit">Some Done tasks reflect an earlier attempt or cluster state. Your credit stays saved even when the cluster changes.</p>
+          )}
           <div role="status">{advice && <p className="notice" data-testid="drain-advice">{advice}</p>}</div>
           <ul className="k8s-nodes">
             {c.nodes.map((n) => {
@@ -142,28 +217,35 @@ function ClusterLab({ lab }: { lab: Lab }) {
             </div>
           )}
           <div className="lab__controls">
-            <button type="button" className="btn btn--small" aria-pressed={auto} onClick={() => setAuto(!auto)} data-testid="sim-auto">
+            <button type="button" className="btn btn--small" aria-pressed={auto} onClick={() => persist({ ...session, auto: !auto })} data-testid="sim-auto">
               {auto ? 'Pause time' : 'Resume time'}
             </button>
             <button type="button" className="btn btn--small" onClick={() => dispatch({ type: 'tick' })} data-testid="sim-step">
               Advance {TICK_SECONDS} s
             </button>
-            <LabResetControls labId={lab.id} label="Reset cluster" onReset={() => dispatch({ type: 'reset' })} hasProgress={(progress.labs[lab.id]?.tasks.length ?? 0) > 0} />
+            <LabResetControls labId={lab.id} label="Reset cluster" onReset={reset} hasProgress={(progress.labs[lab.id]?.tasks.length ?? 0) > 0} />
           </div>
           <p className="muted small">
-            Eviction from a failed node starts after {EVICTION_TICKS * TICK_SECONDS} simulated seconds. Time moves on its own every {AUTO_MS / 1000} s unless paused; <code>sleep</code> in the terminal also moves it.
+            Undo restores the cluster and terminal before your last command or manual action. You can undo up to 20 actions in this visit.
+            Eviction from a failed node starts after {EVICTION_TICKS * TICK_SECONDS} simulated seconds. Time moves on its own every {AUTO_MS / 1000} s unless paused. <code>sleep</code> in the terminal also moves it.
           </p>
         </section>
 
         <section className="lab__terminal" aria-labelledby="terminal-heading">
           <h2 id="terminal-heading">Terminal</h2>
-          <LabLaunch labId={lab.id} onRun={(line) => dispatch({ type: 'run', line })} />
+          <LabLaunch labId={lab.id} onInsert={line => setPrefill({ line })} />
           <Terminal
+            key={session.generation}
+            prefill={prefill}
             state={state.term}
             onRun={(line) => dispatch({ type: 'run', line })}
             label="Simulated kubectl terminal"
             suggestions={['kubectl get pods -o wide', 'kubectl get nodes', 'kubectl get events', 'sleep 30']}
           />
+          <button type="button" className="btn btn--small btn--quiet" onClick={undo} disabled={!previous.length} data-testid="lab-undo">
+            Undo last command
+          </button>
+          <span role="status" className="small muted">{session.undone && ' Action undone. Earned tasks still count.'}</span>
         </section>
       </div>
 

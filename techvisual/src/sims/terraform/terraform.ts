@@ -118,6 +118,8 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
   if (!w.initialized) return fail(w, ['Error: Backend initialization required, please run "terraform init"']);
   switch (sub) {
     case 'plan': {
+      if (argv.length > 2 && !(argv.length === 3 && argv[2] === '-out=tf.plan') &&
+          !(argv.length === 4 && argv[2] === '-out' && argv[3] === 'tf.plan')) return fail(w, ['usage: terraform plan [-out tf.plan]']);
       const plan = computePlan(w);
       let world = note(w, 'planned');
       if (plan.replace && w.config.ami === PATCHED_IMAGE) world = note(world, 'saw-replace');
@@ -126,6 +128,7 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
       return ok(world, [...plan.lines, ...(out ? ['', 'Saved the plan to: tf.plan', 'To perform exactly these actions, run: terraform apply tf.plan'] : ['', 'Note: You didn\'t use the -out option to save this plan.'])]);
     }
     case 'apply': {
+      if (argv.length > 3 || (argv[2]?.startsWith('-') && argv[2] !== '-auto-approve')) return fail(w, ['usage: terraform apply [tf.plan | -auto-approve]']);
       const file = argv.slice(2).find((a) => !a.startsWith('-'));
       if (file) {
         if (file !== 'tf.plan' || !w.savedPlan) return fail(w, [`Error: Failed to load "${file}" as a plan file. Run terraform plan -out tf.plan first.`]);
@@ -142,11 +145,12 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
     case 'destroy':
       return fail(w, ['Blocked in this lab: terraform destroy would delete every resource in this workspace (production). Change the configuration and apply instead.']);
     case 'state': {
-      if (argv[2] === 'list') return ok(w, ['aws_instance.web', 'aws_s3_bucket.assets', 'aws_s3_bucket_public_access_block.assets', 'aws_security_group.web']);
-      if (argv[2] === 'show') return ok(w, mainTf(w.cloud).filter((l) => /ami|instance_type|cidr|block_public/.test(l)).map((l) => l.replace(/\s+# setting.*$/, '')));
+      if (argv.length === 3 && argv[2] === 'list') return ok(w, ['aws_instance.web', 'aws_s3_bucket.assets', 'aws_s3_bucket_public_access_block.assets', 'aws_security_group.web']);
+      if (argv.length === 4 && argv[2] === 'show') return ok(w, mainTf(w.cloud).filter((l) => /ami|instance_type|cidr|block_public/.test(l)).map((l) => l.replace(/\s+# setting.*$/, '')));
       return fail(w, ['usage: terraform state list | terraform state show <address>']);
     }
     case 'show':
+      if (argv.length !== 2) return fail(w, ['usage: terraform show']);
       return ok(w, [`aws_instance.web: ${w.cloud.instanceType}, ${w.cloud.ami}`, `aws_security_group.web: 443 from 0.0.0.0/0, 22 from ${w.cloud.sshCidr}`, `aws_s3_bucket.assets: public access ${w.cloud.bucketPublic ? 'allowed' : 'blocked'}`]);
     default:
       return fail(w, [`terraform ${sub ?? ''}: not simulated. Supported: init, plan [-out tf.plan], apply [tf.plan | -auto-approve], state list, show`]);
@@ -155,7 +159,7 @@ function terraform(w: TfWorld, argv: string[]): LabStep<TfWorld> {
 
 function set(w: TfWorld, argv: string[]): LabStep<TfWorld> {
   const [key, value] = [argv[1], argv[2]];
-  if (!key || value === undefined) return fail(w, ['usage: set <setting> <value>   settings: web_sg.ssh_cidr, bucket.block_public, web.instance_type, web.ami']);
+  if (argv.length !== 3 || !key || value === undefined) return fail(w, ['usage: set <setting> <value>   settings: web_sg.ssh_cidr, bucket.block_public, web.instance_type, web.ami']);
   const c = { ...w.config };
   switch (key) {
     case 'web_sg.ssh_cidr':
@@ -182,11 +186,11 @@ function set(w: TfWorld, argv: string[]): LabStep<TfWorld> {
 
 function aws(w: TfWorld, argv: string[]): LabStep<TfWorld> {
   const line = argv.join(' ');
-  if (/ec2 describe-security-groups/.test(line)) {
+  if (line === 'aws ec2 describe-security-groups') {
     return ok(note(w, 'aws-sg'), ['SecurityGroup web-sg (sg-0f1e2d3c4b5a69788)', '  Inbound  tcp 443   from 0.0.0.0/0', `  Inbound  tcp 22    from ${w.cloud.sshCidr}`, ...(w.cloud.manualMysqlRule ? ['  Inbound  tcp 3306  from 0.0.0.0/0     (description: "temp debug - remove later")'] : [])]);
   }
-  if (/s3api get-public-access-block/.test(line)) return ok(w, [`BlockPublicAcls: ${!w.cloud.bucketPublic}`, `RestrictPublicBuckets: ${!w.cloud.bucketPublic}`]);
-  if (/ec2 describe-images/.test(line)) {
+  if (line === 'aws s3api get-public-access-block --bucket shop-assets') return ok(w, [`BlockPublicAcls: ${!w.cloud.bucketPublic}`, `RestrictPublicBuckets: ${!w.cloud.bucketPublic}`]);
+  if (line === 'aws ec2 describe-images') {
     return ok(w, IMAGES.map((image) => {
       const labels = [image.id === w.cloud.ami ? 'current' : '', image.id === PATCHED_IMAGE ? 'latest patched image' : ''].filter(Boolean);
       return `${image.id}  ${image.name}${labels.length ? `  (${labels.join(', ')})` : ''}`;
@@ -216,7 +220,7 @@ export function runTf(w: TfWorld, argv: string[]): LabStep<TfWorld> {
     case 'tf':
       return terraform(w, argv);
     case 'cat':
-      if (argv[1] !== 'main.tf') return fail(w, ['cat: this lab has main.tf']);
+      if (argv.length !== 2 || argv[1] !== 'main.tf') return fail(w, ['cat: this lab has main.tf']);
       return ok(note(w, 'cat'), mainTf(w.config));
     case 'set':
       return set(w, argv);

@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## 2026-12-17 — Full lab recovery and terminal feedback
+
+- Resume Docker, Linux, SQL and Kubernetes Full labs on the same browser. Git restores correctly after a simulated hard reset. Undo recent commands without losing earned credit.
+- Check SQL plans, Linux file-level evidence and Docker image comparisons before marking tasks done. Distinguish limited query results from full matches.
+- Review inserted starters before running them. Use Tab completion, editing shortcuts, command help, typo suggestions, wrapping output and larger touch targets. Invalid pastes and unsupported arguments get feedback.
+- Display an immediate My Learning loading state and use smaller resource indexes. Improve header search accessibility, programming spellings, Python variable help and singular grammar.
+
 ## 2026-12-16 — Manual command practice
 
 Released [1ead6ce](https://github.com/madhukambampati/annapurna-app/commit/1ead6ce54432f7e1cfa76a4da3fda084c7ac184b) to [production](https://techvisual.pages.dev/labs) at 23:13 UTC.

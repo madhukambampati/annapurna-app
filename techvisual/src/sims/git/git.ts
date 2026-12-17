@@ -3,8 +3,9 @@
  * that conflicts with main, and a bad commit already pushed to origin. Commits
  * are whole-file snapshots; merges compare each file with the common ancestor.
  */
-import { parseArgs } from '../../platform/terminal/terminal';
+import { parseArgs, unknownFlagLines } from '../../platform/terminal/terminal';
 import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
+import { withCommandHelp } from '../shared/commandHelp';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 type Files = Record<string, string>;
@@ -164,9 +165,14 @@ function log(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 }
 
 function commit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
-  const { flags } = parseArgs(argv.slice(2), ['m', 'message'], ['a']);
-  const msg = typeof flags.m === 'string' ? flags.m : typeof flags.message === 'string' ? flags.message : undefined;
-  const all = argv.includes('-a') || argv.includes('-am');
+  const { flags, positional, unknown } = parseArgs(argv.slice(2), ['m', 'message'], ['a', 'all']);
+  if (unknown.length) return fail(w, unknownFlagLines('git commit', unknown, ['m', 'message', 'a', 'all']));
+  if (positional.length || flags.m === true || flags.message === true || (flags.m && flags.message) ||
+      typeof flags.a === 'string' || typeof flags.all === 'string') {
+    return fail(w, ['usage: git commit [-a] -m "message". Put the entire message in quotes.']);
+  }
+  const msg = flags.m ?? flags.message;
+  const all = !!(flags.a || flags.all);
   let index = w.index;
   if (all) index = { ...w.work };
   if (w.merging?.conflicts.length) return fail(w, ['error: Committing is not possible because you have unmerged files.', 'hint: Fix them up in the work tree, and then use \'git add <file>\' to mark resolution.']);
@@ -174,7 +180,7 @@ function commit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   const changed = Object.keys({ ...head.files, ...index }).some((f) => head.files[f] !== index[f]);
   if (!changed && !w.merging) return fail(w, [`On branch ${w.head}`, 'nothing to commit, working tree clean']);
   const message = msg ?? (w.merging ? `Merge branch '${w.merging.branch}'` : undefined);
-  if (!message) return fail(w, ['Aborting commit: this lab has no text editor. Use git commit -m "your message".']);
+  if (!message?.trim()) return fail(w, ['Aborting commit: this lab has no text editor. Use git commit -m "your message".']);
   if (w.seq >= MAX_COMMITS) return fail(w, [`This practice repository allows ${MAX_COMMITS} new commits. Reset the simulation to practise again.`]);
   const hash = hashAt(w.seq);
   const parents = w.merging ? [head.hash, w.merging.theirs] : [head.hash];
@@ -190,6 +196,7 @@ function commit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 }
 
 function merge(w: GitWorld, argv: string[]): LabStep<GitWorld> {
+  if (argv.length !== 3) return fail(w, ['usage: git merge <branch> or git merge --abort']);
   if (argv.includes('--abort')) {
     if (!w.merging) return fail(w, ['fatal: There is no merge to abort (MERGE_HEAD missing).']);
     const files = tip(w).files;
@@ -239,12 +246,18 @@ function revert(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   if (staged.length || unstaged.length) return fail(w, ['error: your local changes would be overwritten by revert.', 'hint: commit your changes or stash them to proceed.']);
   const msg = `Revert "${c.msg}"`;
   const r = commit({ ...w, index: files, work: files }, ['git', 'commit', '-m', msg]);
+  if (r.error) return r;
   const world = h === BAD ? note(r.world, 'reverted-bad') : r.world;
   return ok(world, r.lines);
 }
 
 function push(w: GitWorld, argv: string[]): LabStep<GitWorld> {
-  const branch = argv.slice(2).filter((a) => !a.startsWith('-') && a !== 'origin')[0] ?? w.head;
+  const { positional, unknown } = parseArgs(argv.slice(2), [], ['force', 'f', 'force-with-lease']);
+  if (unknown.length) return fail(w, unknownFlagLines('git push', unknown, ['force', 'f', 'force-with-lease']));
+  if (positional.length > 2 || (positional.length === 2 && positional[0] !== 'origin')) {
+    return fail(w, ['usage: git push [origin [branch]]']);
+  }
+  const branch = (positional[0] === 'origin' ? positional[1] : positional[0]) ?? w.head;
   const local = Object.hasOwn(w.branches, branch) ? w.branches[branch] : undefined;
   if (!local) return fail(w, [`error: src refspec ${branch} does not match any`]);
   if (argv.includes('--force') || argv.includes('-f') || argv.includes('--force-with-lease')) {
@@ -256,7 +269,7 @@ function push(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   }
   if (remote === local) return ok(w, ['Everything up-to-date']);
   let world: GitWorld = { ...w, origin: { ...w.origin, [branch]: local } };
-  if (branch === 'main' && has(w, 'reverted-bad') && ancestors(w, local).has(BAD)) world = note(world, 'pushed-revert');
+  if (branch === 'main' && has(w, 'reverted-bad') && ancestors(w, local).has(BAD) && w.commits[local]!.files['config.py'] === CONFIG) world = note(world, 'pushed-revert');
   return ok(world, ['To github.com:shop/shop.git', `   ${remote ?? '0000000'}..${local}  ${branch} -> ${branch}`]);
 }
 
@@ -291,23 +304,22 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   switch (sub) {
     case undefined:
     case 'help':
-      return ok(w, HELP);
+      return flagsOnlyError(w, 'git help', argv.slice(2)) ?? ok(w, HELP);
     case 'status':
       return flagsOnlyError(w, 'git status', argv.slice(2)) ?? ok(note(w, 'status'), status(w));
     case 'log':
       return flagsOnlyError(w, 'git log', argv.slice(2), ['all', 'graph', 'oneline']) ?? log(w, argv);
     case 'branch': {
-      const name = argv.slice(2).find((a) => !a.startsWith('-'));
-      if (name && !argv.includes('-d') && !argv.includes('-D')) {
-        return createBranch(w, name, false);
-      }
+      if (argv.length > 3 || argv[2]?.startsWith('-')) return fail(w, ['usage: git branch [new-name]']);
+      if (argv[2]) return createBranch(w, argv[2], false);
       return ok(w, Object.keys(w.branches).map((b) => `${b === w.head ? '*' : ' '} ${b}`));
     }
     case 'switch':
     case 'checkout': {
       const rest = argv.slice(2);
       if (sub === 'checkout' && (rest[0] === '--ours' || rest[0] === '--theirs')) {
-        const f = rest.filter((a) => a !== '--' && !a.startsWith('--'))[0];
+        if (rest.length !== (rest[1] === '--' ? 3 : 2)) return fail(w, ['usage: git checkout --ours|--theirs [--] <file>']);
+        const f = rest.at(-1);
         if (!w.merging || !f || !w.merging.conflicts.includes(f)) return fail(w, ['error: --ours/--theirs work on a file with a merge conflict']);
         const side = rest[0] === '--ours' ? tip(w).files[f]! : w.commits[w.merging.theirs]!.files[f]!;
         return ok(note({ ...w, work: { ...w.work, [f]: side } }, `took-${rest[0].slice(2)}`), [`Updated 1 path from the index (kept only ${rest[0] === '--ours' ? 'your branch' : w.merging.branch}'s version: the other side's change is dropped)`]);
@@ -318,13 +330,15 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
       }
       const create = rest[0] === createFlag;
       const name = create ? rest[1] : rest[0];
-      if (!name) return fail(w, [`usage: git ${sub} [${createFlag}] <branch>`]);
+      if (!name || rest.length !== (create ? 2 : 1)) return fail(w, [`usage: git ${sub} [${createFlag}] <branch>`]);
       return switchTo(w, name, create);
     }
     case 'add': {
       const targets = argv.slice(2);
       if (!targets.length) return fail(w, ['Nothing specified, nothing added.']);
-      const files = targets.includes('.') || targets.includes('-A') || targets.includes('--all') ? Object.keys(w.work) : targets;
+      const all = targets.includes('.') || targets.includes('-A') || targets.includes('--all');
+      if (all && targets.length !== 1) return fail(w, ['usage: git add <file> or git add .']);
+      const files = all ? Object.keys(w.work) : targets;
       let world = w;
       for (const f of files) {
         if (!Object.hasOwn(w.work, f)) return fail(w, [`fatal: pathspec '${f}' did not match any files`]);
@@ -348,6 +362,7 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
       return ok(w, files.flatMap((f) => [`diff --git a/${f} b/${f}`, ...(a[f] ?? '').split('\n').filter((l) => !(b[f] ?? '').split('\n').includes(l)).map((l) => `-${l}`), ...(b[f] ?? '').split('\n').filter((l) => !(a[f] ?? '').split('\n').includes(l)).map((l) => `+${l}`)]));
     }
     case 'show': {
+      if (argv.length > 3) return fail(w, ['usage: git show [commit]']);
       const h = resolveRef(w, argv[2] ?? 'HEAD');
       if (!h) return fail(w, [`fatal: bad revision '${argv[2]}'`]);
       const c = w.commits[h]!;
@@ -356,8 +371,9 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
       return ok(note(w, `show:${h}`), [`commit ${h}`, `    ${c.msg}`, '', ...files.flatMap((f) => [`--- a/${f}`, `+++ b/${f}`, ...(parent[f] ?? '').split('\n').filter((l) => !c.files[f]!.split('\n').includes(l)).map((l) => `-${l}`), ...c.files[f]!.split('\n').filter((l) => !(parent[f] ?? '').split('\n').includes(l)).map((l) => `+${l}`)])]);
     }
     case 'revert':
-      return revert(w, argv);
+      return argv.length === 3 ? revert(w, argv) : fail(w, ['usage: git revert <commit>']);
     case 'reset': {
+      if (argv.length > 4 || argv.slice(2).some(a => a.startsWith('-') && a !== '--hard')) return fail(w, ['usage: git reset --hard [commit]']);
       const ref = argv.slice(2).find((a) => !a.startsWith('-')) ?? 'HEAD';
       const h = resolveRef(w, ref);
       if (!h) return fail(w, [`fatal: ambiguous argument '${ref}'`]);
@@ -369,6 +385,7 @@ function git(w: GitWorld, argv: string[]): LabStep<GitWorld> {
       return push(w, argv);
     case 'pull':
     case 'fetch':
+      if (argv.length > 2 && !(argv.length === 3 && argv[2] === 'origin')) return fail(w, [`usage: git ${sub} [origin]`]);
       return ok(w, ['Already up to date. (Nobody else pushes in this lab.)']);
     case 'rebase':
     case 'stash':
@@ -397,20 +414,21 @@ function command(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case undefined:
       return ok(w, []);
     case 'help':
-      return ok(w, HELP);
+      return flagsOnlyError(w, 'help', argv.slice(1)) ?? ok(w, HELP);
     case 'git':
       return git(w, argv);
     case 'cat':
     case 'less': {
+      if (argv.length !== 2) return fail(w, [`usage: ${cmd} <file>`]);
       const f = argv[1] ?? '';
       if (!Object.hasOwn(w.work, f)) return fail(w, [`cat: ${f}: No such file (files: ${Object.keys(w.work).join(', ')})`]);
       return ok(note(w, `cat:${f}`), w.work[f]!.split('\n'));
     }
     case 'ls':
-      return ok(w, [Object.keys(w.work).join('  ')]);
+      return flagsOnlyError(w, 'ls', argv.slice(1)) ?? ok(w, [Object.keys(w.work).join('  ')]);
     case 'append': {
       const [f, text] = [argv[1] ?? '', argv[2]];
-      if (!Object.hasOwn(w.work, f) || !text) return fail(w, ['usage: append <file> "text to add as a new line"']);
+      if (!Object.hasOwn(w.work, f) || !text || argv.length !== 3) return fail(w, ['usage: append <file> "text to add as a new line"']);
       return ok({ ...w, work: { ...w.work, [f]: `${w.work[f]}\n${text}` } }, [`(added a line to ${f})`]);
     }
     case 'edit':
@@ -418,7 +436,7 @@ function command(w: GitWorld, argv: string[]): LabStep<GitWorld> {
     case 'vim':
     case 'code': {
       const f = argv[1] ?? '';
-      if (f !== 'price.py' || !hasMarkers(w.work[f])) return fail(w, ['This lab has no full editor. Use append <file> "text" to change a file. During the price.py conflict, edit price.py resolves it.']);
+      if (argv.length !== 2 || f !== 'price.py' || !hasMarkers(w.work[f])) return fail(w, ['This lab has no full editor. Use append <file> "text" to change a file. During the price.py conflict, edit price.py resolves it.']);
       return ok(note({ ...w, work: { ...w.work, [f]: PRICE_BOTH } }, 'edited-both'), ['(Editor: kept both changes: the discount applies first, then tax. Removed the conflict markers.)', ...PRICE_BOTH.split('\n')]);
     }
     default:
@@ -427,6 +445,7 @@ function command(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 }
 
 export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
+  if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
   if (argv.some(arg => arg.includes('\0'))) return fail(w, ['error: invalid character in command']);
   const result = command(w, argv);
   if (result.world.work !== w.work && Object.values(result.world.work).some(file => file.length > MAX_FILE_LENGTH)) {
@@ -437,7 +456,7 @@ export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
 
 export const GIT_SIM: LabSim<GitWorld> = {
   initial: initialGit,
-  run: runGit,
+  run: withCommandHelp('git', runGit),
   prompt: (w) => `dev@laptop:~/shop (${w.head}${w.merging ? '|MERGING' : ''})$`,
   suggestions: (w) => (w.merging ? ['git status', 'cat price.py', 'edit price.py', 'git add price.py'] : ['git status', 'git log --oneline --all --graph', 'git switch -c docs/readme', `git show ${BAD}`]),
   terminalLabel: 'Simulated Git terminal',
@@ -451,7 +470,9 @@ export const GIT_SIM: LabSim<GitWorld> = {
   checks: {
     explore: (w) => has(w, 'status') && has(w, 'log-all'),
     branch: (w) => has(w, 'branch-commit'),
-    merge: (w) => has(w, 'merged-both'),
+    // A reset can move main behind a previously earned merge. The progress
+    // store keeps historical credit while the workspace flags missing work.
+    merge: (w) => has(w, 'merged-both') && w.commits[w.branches.main!]!.files['price.py'] === PRICE_BOTH,
     revert: (w) => has(w, 'pushed-revert'),
   },
 };

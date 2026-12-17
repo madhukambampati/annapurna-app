@@ -56,3 +56,20 @@ describe('git simulation', () => {
     expect(Object.entries(GIT_SIM.checks).filter(([, c]) => c(world, lines)).map(([k]) => k).sort()).toEqual(Object.keys(GIT_SIM.checks).sort());
   });
 });
+
+it('checks the actual main branch after a simulated reset', () => {
+  const merge = ['git merge feature/discount', 'edit price.py', 'git add price.py', 'git commit -m "Keep both"'];
+  expect(GIT_SIM.checks.merge!(run(merge).world, [])).toBe(true);
+  expect(GIT_SIM.checks.merge!(run([...merge, 'git reset --hard HEAD~1']).world, [])).toBe(false);
+  expect(GIT_SIM.checks.merge!(run([...merge, 'git switch -c docs/notes', 'git reset --hard HEAD~1']).world, [])).toBe(true);
+});
+
+it.each(['git switch -c docs/test extra', 'git checkout main extra', 'git branch -d main', 'git add . --typo',
+  'git commit --bad -m message', 'git merge feature/discount extra', 'git show HEAD extra', 'git push --oops',
+  'git reset --hard HEAD~1 ignored', 'git revert e4d2a91 ignored', 'git pull bad', 'append README.md one two',
+  'git push origin main extra'])('rejects extra or unsupported arguments in %s', line => {
+  const w = GIT_SIM.initial();
+  const result = GIT_SIM.run(w, line.split(' '));
+  expect(result.error).toBe(true);
+  expect(result.world).toEqual(w);
+});

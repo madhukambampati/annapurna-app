@@ -133,7 +133,7 @@ test.describe('terminal labs', () => {
         'docker logs api', 'docker rm api', 'docker run -d --name api -e DATABASE_URL=postgres://shop:shop@db:5432/shop shop-api:2.1',
         'docker run -d --name db -e POSTGRES_PASSWORD=pw -v shopdata:/var/lib/postgresql/data postgres:16', 'docker exec db psql -c "insert sample orders"',
         'docker rm -f db', 'docker run -d --name db -e POSTGRES_PASSWORD=pw -v shopdata:/var/lib/postgresql/data postgres:16', 'docker exec db psql -c "select count(*) from orders"',
-        'docker build -t shop-web:1.1 -f Dockerfile.multistage .',
+        'docker build -t shop-web:1.1 -f Dockerfile.multistage .', 'docker images',
       ],
       panel: ['docker-volumes', 'shopdata (3 orders)'],
     },

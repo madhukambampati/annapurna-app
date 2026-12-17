@@ -39,3 +39,27 @@ test('shared metadata, footer and lazy artwork on the home page', async ({ page 
   expect(await page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.includes('/web-stack-')).length)).toBe(1);
   await expect(page.locator('.path-art img').first()).toHaveAttribute('loading', 'lazy');
 });
+
+test('My Learning opens immediately while its module is in flight, without placeholder progress', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.locator('#main h1')).toHaveText('About TechVisual');
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  await page.route(/\/(?:assets\/MyLearningPage-[^/]+\.js|src\/pages\/my-learning\/MyLearningPage\.tsx)(?:\?.*)?$/, async route => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.locator('a[href="/my-learning"]:visible').first().click();
+    await expect(page.locator('#main h1')).toHaveText('My Learning');
+    await expect(page.locator('#main').getByRole('status')).toContainText('Loading your saved activities');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.getByTestId('stat-xp')).toHaveCount(0);
+    await expect(page.getByTestId('empty-state')).toHaveCount(0);
+  } finally {
+    resume();
+  }
+  await expect(page.getByTestId('my-learning')).toBeVisible();
+  await expect(page.getByText(/Loading your saved activities/)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});

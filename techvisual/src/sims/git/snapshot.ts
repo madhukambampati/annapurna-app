@@ -7,7 +7,7 @@ import { hashAt, initialGit, MAX_BRANCHES, MAX_COMMITS, MAX_FILE_LENGTH, validBr
 const MAX_RECORD = 768 * 1024;
 const MAX_TRANSCRIPT = 64 * 1024;
 const files = ['README.md', 'config.py', 'price.py'];
-const events = new Set(['status', 'log', 'log-all', 'branch-commit', 'merged', 'merged-both', 'conflict',
+const events = new Set(['reset', 'status', 'log', 'log-all', 'branch-commit', 'merged', 'merged-both', 'conflict',
   'merge-clean', 'reverted-bad', 'force-refused', 'push-rejected', 'pushed-revert', 'took-ours', 'took-theirs', 'edited-both']);
 const record = (v: unknown, fields?: number): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v) && (fields === undefined || Object.keys(v).length === fields);

@@ -10,7 +10,7 @@ is the engineering rule set behind it.
    results live in `localStorage` under the keys in `STORAGE_KEYS`
    (`src/lib/storage.ts`). They are never sent to a server.
 3. **Local inputs.** Terminal commands, interview drafts, workplace
-   deliverables and quiz answers are processed locally. The full Git lab keeps a limited
+   deliverables and quiz answers are processed locally. Git, Linux, Docker, SQL and Kubernetes Full labs keep a limited
    command history on this device. New practice modes keep entered commands in memory
    only while the lab page stays open. Only completed mode names enter progress backups. Catalogue search text stays in the tab.
 4. **No third-party trackers or adverts.** The page CSP allows only
@@ -40,6 +40,10 @@ choose to share with them, including payments and messages.
 | `techvisual.progress.v2` | lesson sections, programming activity checkpoints, successful workshop checks, selected study topic and active roadmap, quiz best scores, lab tasks, finished command exercise modes, solved incidents, checklists, 100 recent attempts and at most one earlier best per assessment, bookmarks, recent items, activity days, followed path | `src/platform/progress/store.ts` |
 | `techvisual.progress.v1` | old format; migrated to v2 and removed | — |
 | `techvisual.git.v1` | simulated repository, branches, staged files, conflicts, task events and recent terminal history | `src/sims/git/snapshot.ts` |
+| `techvisual.docker.v1` | simulated images, containers, ports, volumes, environment settings, events and recent terminal history | `src/sims/docker/session.ts` |
+| `techvisual.linux.v1` | simulated disk, services, processes, events and recent terminal history | `src/sims/linux/session.ts` |
+| `techvisual.database.v1` | simulated indexes, last query and plan, events and recent terminal history | `src/sims/database/session.ts` |
+| `techvisual.kubernetes.v1` | simulated cluster, clock, events, task evidence and recent terminal history | `src/sims/kubernetes/snapshot.ts` |
 | `techvisual.terraform.v1` | simulated resources, configuration, plan and task events | Terraform lab |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
 | `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |
@@ -120,7 +124,10 @@ It contains simulated configuration, resource state, the saved plan and a
 fixed vocabulary of task events. Terraform command history and free-text
 rehearsal notes stay in component memory.
 
-Git persists recent input and output as inert text. Use sample data only.
-Reset clears the Git workspace. Progress exports exclude both workspaces.
-Successful import clears both. Deletion checks all TechVisual localStorage keys. A failure
+Git, Docker, Linux, SQL and Kubernetes Full labs keep bounded snapshots
+with recent simulated input and output as inert text. They do not replay
+commands from storage. Anyone with access to this browser profile may see
+them. Only enter sample values. Never type real secrets. Reset removes the
+saved workspace for that lab. Undo history is limited to this visit.
+Progress exports exclude all six workspaces. A successful import clears them. Deletion checks all TechVisual localStorage keys. A failure
 notice explains how to clear remaining data through browser settings.

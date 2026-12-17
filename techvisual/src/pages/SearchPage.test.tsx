@@ -30,6 +30,30 @@ function open(path: string) {
   );
 }
 
+it('names both searches and distinguishes header submissions from live catalogue results', async () => {
+  open('/search');
+  const site = screen.getByRole('search', { name: 'Site search' });
+  const catalogue = screen.getByRole('search', { name: 'Catalogue search and filters' });
+  const header = screen.getByRole('searchbox', { name: 'Search lessons and resources across TechVisual' });
+  const query = screen.getByRole('searchbox', { name: 'Search lessons, labs and career paths' });
+  expect(site).toContainElement(header);
+  expect(catalogue).toContainElement(query);
+  expect(header).toHaveAccessibleDescription(/keeps your filters/);
+  expect(screen.getByRole('button', { name: 'Search TechVisual' })).toHaveAccessibleDescription(/keeps your filters/);
+  fireEvent.change(query, { target: { value: 'programing' } });
+  expect(await screen.findByTestId('search-suggestion')).toHaveTextContent('Did you mean: programming?');
+  expect(query).toHaveAccessibleDescription(/results/);
+  expect(document.getElementById(query.getAttribute('aria-controls')!)).toContainElement(screen.getByTestId('search-results'));
+});
+
+it('ignores a shortcut already handled by an editor or terminal', () => {
+  open('/');
+  const event = new KeyboardEvent('keydown', { ctrlKey: true, key: 'k', cancelable: true });
+  event.preventDefault();
+  fireEvent(document, event);
+  expect(location.pathname).toBe('/');
+});
+
 it('keeps search text in this tab and shares only filters', async () => {
   open('/');
   const field = screen.getByTestId('header-search');

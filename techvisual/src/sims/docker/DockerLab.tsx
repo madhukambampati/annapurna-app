@@ -1,3 +1,4 @@
+import { dockerSession } from './session';
 import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
 import CommandScene from './CommandScene';
 import { plan } from './commandPlan';
@@ -49,6 +50,6 @@ function Panel(w: DockerWorld) {
 
 export default function DockerLab({ lab, mode }: CommandLabProps) {
   return <CommandWorkspace id="docker" plan={plan} Scene={CommandScene} mode={mode}>
-    <TerminalLab lab={lab} sim={DOCKER_SIM} panel={Panel} panelTitle="Containers on your laptop" />
+    <TerminalLab snapshot={dockerSession} lab={lab} sim={DOCKER_SIM} panel={Panel} panelTitle="Containers on your laptop" />
   </CommandWorkspace>;
 }

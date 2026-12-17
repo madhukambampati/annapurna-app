@@ -48,3 +48,26 @@ describe('docker simulation', () => {
     ])).toEqual(Object.keys(DOCKER_SIM.checks).sort());
   });
 });
+
+it('only credits an image size comparison after the learner can see both images', () => {
+  const build = 'docker build -t shop-web:1.1 -f Dockerfile.multistage .';
+  expect(doneAfter([build])).not.toContain('size');
+  expect(doneAfter(['docker images', build])).not.toContain('size');
+  expect(doneAfter([build.replace('1.1', '1.0'), 'docker images'])).not.toContain('size');
+  expect(doneAfter([build, 'docker images'])).toContain('size');
+  expect(doneAfter([build, 'docker image ls'])).toContain('size');
+});
+
+it.each(['docker images invalid', 'docker logs api invalid', 'docker start api extra', 'docker volume ls unknown',
+  'docker rm --oops api', 'docker run --name= shop-web:1.0', 'docker run -p 80000:80 shop-web:1.0',
+  'docker run --name --bad shop-web:1.0', 'docker run -d shop-web:1.0 extra',
+  'docker build --typo -t x -f Dockerfile.multistage .', 'docker build -t x -f constructor .',
+  'docker build -t x . extra', 'cat constructor', 'curl --bad localhost:8080'])('rejects %s without credit or mutation', line => {
+  const result = DOCKER_SIM.run(DOCKER_SIM.initial(), line.split(' '));
+  expect(result.error).toBe(true);
+  expect(result.world).toEqual(DOCKER_SIM.initial());
+});
+
+it('requires the requested port for the full lab', () => {
+  expect(doneAfter(['docker run -d -p 9090:80 shop-web:1.0', 'curl localhost:9090'])).not.toContain('port');
+});

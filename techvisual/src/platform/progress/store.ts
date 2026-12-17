@@ -68,11 +68,12 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
       // state or clear a simulated workspace until persistence is verified.
       if (!persist(p, state.pending)) return 'failed';
       const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
-      const terraformCleared = store.remove(STORAGE_KEYS.terraform);
-      const gitCleared = store.remove(STORAGE_KEYS.git);
+      // Attempt every removal, even when one key is blocked.
+      const workspacesCleared = [STORAGE_KEYS.terraform, STORAGE_KEYS.git, STORAGE_KEYS.docker,
+        STORAGE_KEYS.linux, STORAGE_KEYS.database, STORAGE_KEYS.kubernetes].map(key => store.remove(key)).every(Boolean);
       const draftsCleared = store.remove(STORAGE_KEYS.lessonDrafts);
       publish({ ...state, progress: p, saved: true, recovery: null, pending: null });
-      return legacyCleared && terraformCleared && gitCleared && draftsCleared ? 'restored' : 'cleanupFailed';
+      return legacyCleared && workspacesCleared && draftsCleared ? 'restored' : 'cleanupFailed';
     },
     clearAll() {
       const remaining = Object.values(STORAGE_KEYS).filter(key => !store.remove(key));

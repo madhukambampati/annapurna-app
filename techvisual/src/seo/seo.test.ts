@@ -46,6 +46,17 @@ describe('prerendered pages', () => {
     expect(files.some((f) => f.startsWith('en/') || f.startsWith('te/'))).toBe(false);
   });
 
+  it('opens My Learning with an immediate status, no invented stats and its own module preload', () => {
+    const page = pages.find(p => p.path === '/my-learning')!;
+    expect(page.noindex).toBe(true);
+    expect(entriesForPath(page.path)).toEqual(['src/pages/my-learning/MyLearningPage.tsx']);
+    expect(page.openingHtml).toContain('<h1>My Learning</h1>');
+    expect(page.openingHtml).toContain('Your progress stays in this browser.');
+    expect(page.openingHtml).toContain('role="status">Loading your saved activities');
+    expect(page.openingHtml).not.toMatch(/0 XP|Nothing here yet/);
+    expect(page.noscriptHtml).toContain('needs JavaScript');
+  });
+
   it('renders the programming hub and each language with its own examples and preloads', () => {
     const hub = pages.find(p => p.path === '/programming')!;
     const entry = 'src/programming/ProgrammingPage.tsx';

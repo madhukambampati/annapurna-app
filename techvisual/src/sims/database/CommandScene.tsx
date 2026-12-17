@@ -15,7 +15,7 @@ export default function CommandScene({ world }: { world: DbWorld }) {
     <figure className="sql-scene" aria-label="Simulated database scan">
       <figcaption>
         <strong>{table} · {count(total)} rows</strong>
-        <span>{!scan ? 'No query yet' : scan.kind === 'seq' ? 'Full scan' : 'Index scan'}</span>
+        <span>{!scan ? 'No query yet' : scan.kind === 'index' ? 'Index scan' : scan.examined < total ? 'Sequential scan' : 'Full scan'}</span>
       </figcaption>
       <svg viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         {Array.from({ length: bars }, (_, i) => (
@@ -25,7 +25,7 @@ export default function CommandScene({ world }: { world: DbWorld }) {
       <span>Each bar covers up to {count(perBar)} rows examined.</span>
       <dl>
         <div><dt>Examined</dt><dd>{scan ? count(scan.examined) : '—'}</dd></div>
-        <div><dt>Matches</dt><dd>{scan ? count(scan.returned) : '—'}</dd></div>
+        <div><dt>Rows returned</dt><dd>{scan ? count(scan.returned) : '—'}</dd></div>
         <div><dt>Indexes added</dt><dd>{added}</dd></div>
       </dl>
       <span>{!scan ? 'Waiting for a lookup' : scan.mode === 'explain' ? 'Estimated plan' : 'Last query'} · Simulated counts</span>

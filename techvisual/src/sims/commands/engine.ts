@@ -25,7 +25,7 @@ export function execute<W>(plan: CommandPlan<W>, exercise: Exercise<W>, frame: F
     const outcome = sim.run(before, argv);
     world = outcome.world;
     if (outcome.error) error = outcome.lines[0];
-    else if (argv[0] !== 'help') {
+    else if (argv[0] !== 'help' && argv.at(-1) !== '--help') {
       result = goal.check({ before, after: world, argv, lines: outcome.lines });
     }
     return outcome;

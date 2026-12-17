@@ -58,6 +58,17 @@ describe('TypeScript examples', () => {
     expect(refund.run(10, true).frames.at(-1)?.output).toBe('60');
   });
 
+  it('uses the same singular and plural delivery counts in predictions, sliders and both traces', () => {
+    expect(deliveries.prediction.question).toContain('1 box.');
+    for (const value of [0, 1, 4]) {
+      for (const broken of [false, true]) {
+        const visits = deliveries.run(value, broken).frames.filter(frame => frame.line === 3);
+        expect(visits[1]?.note).toContain(value === 1 ? '1 box.' : value + ' boxes.');
+        expect(visits[2]?.note).toContain('1 box.');
+      }
+    }
+  });
+
   it('visits even a zero delivery, preserves earlier output, then removes the loop variable', () => {
     const { frames } = deliveries.run(0, false);
     expect(frames.filter(f => f.line === 3).map(f => f.vars.boxes)).toEqual([2, 0, 1]);

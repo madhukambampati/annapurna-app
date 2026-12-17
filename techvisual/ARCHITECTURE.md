@@ -393,7 +393,7 @@ and counts synchronously, without the question bank. v2 includes a bounded
 optional archive of assessment bests. A fresh read can recover intact
 entries from a corrupt local record. A user-selected replacement must pass
 validation in full. Restore writes and verifies progress before clearing
-the Git and Terraform workspaces. Cleanup failure is a separate result. Closing a pending
+all simulated lab workspaces and lesson drafts. Cleanup failure is a separate result. Closing a pending
 restore or starting deletion invalidates outstanding file reads.
 
 The storage adapter checks write and removal results. A failed ordinary
@@ -404,7 +404,14 @@ Learning shows the outcome for that visit, including any failure to save.
 
 Git resumes from a separate validated snapshot of its commit graph, working
 files, index, conflict state, task events and recent terminal transcript.
-A reset clears this snapshot. Confirmed start-over also clears lab credit.
+Docker, Linux and SQL use a shared session adapter with technology-specific
+validators. Kubernetes also retains its simulation clock, play state and
+evidence. Each stores inert terminal history with the simulated world.
+Mounting never runs saved input. Reset removes that lab’s snapshot.
+Confirmed start-over also clears lab credit. Full lab Undo keeps up to
+20 recent frames in memory. An earlier completion stays credited when
+its simulated result has been undone. Reset or import can also leave a
+fresh workspace with previously earned credit, which the lab identifies.
 Solved incidents reconstruct the debrief from the first result and published
 evidence. A retry starts with an empty terminal and fresh evidence checks.
 

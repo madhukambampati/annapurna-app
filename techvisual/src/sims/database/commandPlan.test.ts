@@ -61,6 +61,12 @@ describe('SQL command practice', () => {
     expect(attempt(plan.sim.initial(), 'guided', 0, query).verdict).toMatch(expected);
   });
 
+  it('shows rows actually returned for a limited query and still rejects incomplete work', () => {
+    const result = attempt(plan.sim.initial(), 'guided', 0, 'SELECT id FROM orders WHERE customer_id = 42 LIMIT 1');
+    expect(result.verdict).toMatch(/limit/);
+    expect(scene(result.world)).toContain('<dt>Rows returned</dt><dd>1</dd>');
+  });
+
   it('cannot reuse an old scan, a plain result or an estimate as a new measurement', () => {
     const before = attempt(plan.sim.initial(), 'guided', 1).world;
     expect(attempt(before, 'guided', 1, 'help').verdict).toMatch(/new lookup/);

@@ -20,7 +20,7 @@ function lookupResult({ before, after }: Observation<DbWorld>, target: Lookup, s
   if (query.where.length !== (target.paidOnly ? 2 : 1)) return 'Remove the extra conditions so the report covers every requested order.';
   if (query.cols === 'count') return 'A total hides the individual order IDs. The support team needs the IDs themselves.';
   if (query.cols !== '*' && !query.cols.includes('id')) return 'Include the id field so support can identify each order.';
-  if (query.limit !== undefined && query.limit < scan.returned) return 'The row limit cuts off matching orders. Include every match.';
+  if (scan.returned < scan.matched) return 'The row limit cuts off matching orders. Include every match.';
   if (stage === 'list') return scan.mode === 'select' || 'That shows how the database searches. Ask it for the records themselves first.';
   if (scan.mode !== 'analyze') return scan.mode === 'explain'
     ? 'That plan is only an estimate. Ask for the simulated execution as well, including rows examined.'

@@ -51,7 +51,7 @@ it('keeps the prior record, workspace and current tab intact when a restore exce
   expect(screen.getByTestId('data-message')).toHaveTextContent('Progress imported.');
 });
 
-it.each([STORAGE_KEYS.terraform, STORAGE_KEYS.git])('reports a successful restore with blocked %s cleanup', async key => {
+it.each([STORAGE_KEYS.terraform, STORAGE_KEYS.git, STORAGE_KEYS.kubernetes, STORAGE_KEYS.linux, STORAGE_KEYS.docker, STORAGE_KEYS.database])('reports a successful restore with blocked %s cleanup', async key => {
   storage.set(key, 'saved-work');
   dashboard();
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});

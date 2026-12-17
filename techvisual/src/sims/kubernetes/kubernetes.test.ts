@@ -257,3 +257,29 @@ describe('Kubernetes lab tasks', () => {
     expect(done('drain')).toBe(true);
   });
 });
+
+describe('kubectl rejects extra words and misapplied options in Full lab', () => {
+  it.each([
+    'kubectl scale deploy/web --replicas', 'kubectl scale deploy/web --replicas=', 'k scale deploy/web --replicas=0x5',
+    'k scale deploy/web --replicas=1 --replicas=5', 'k scale deploy/web --replicas=4 extra',
+    'kubectl scale deploy/web/more --replicas=5', 'k scale deploy web -replicas 5', 'k get pods --o wide',
+    'kubectl describe deployment web ignored', 'kubectl drain worker-1 extra', 'k drain worker-1 --replicas=1',
+    'kubectl set image deploy/web web=shop/web:1.5.0 garbage', 'kubectl set image deploy/web web=shop/web:1.5.0=oops',
+    'k set image deployment/web anything web=shop/web:1.5.0', 'kubectl rollout undo deploy/web extra',
+    'k cordon worker-1 --ignore-daemonsets', 'kubectl uncordon worker-1 extra', 'sleep 10 extra', 'sleep 1e2',
+    'k get pods --namespace default -n default', 'kubectl drain worker-1 --ignore-daemonsets=false',
+  ])('does not change the cluster for %s', line => {
+    const cluster = setup();
+    const result = run(cluster, line);
+    expect(result.error).toBe(true);
+    expect(result.cluster).toBe(cluster);
+    expect(result.listed).toBeUndefined();
+  });
+  it('refuses an empty word, surplus pod names, and nonexistent previous logs', () => {
+    const cluster = setup();
+    const name = cluster.pods[0]!.name;
+    for (const words of [['k', 'delete', 'pod', name, 'other'], ['k', 'scale', 'deploy/web', '--replicas', ''], ['k', 'logs', name, '--previous'], ['k', 'logs', name, 'extra']]) {
+      expect(kubectl(cluster, words)).toMatchObject({ error: true, cluster });
+    }
+  });
+});

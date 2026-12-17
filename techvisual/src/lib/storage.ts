@@ -68,6 +68,10 @@ export const STORAGE_KEYS = {
   readAloud: 'techvisual.readAloud',
   theme: 'techvisual.theme',
   git: 'techvisual.git.v1',
+  linux: 'techvisual.linux.v1',
+  docker: 'techvisual.docker.v1',
+  database: 'techvisual.database.v1',
+  kubernetes: 'techvisual.kubernetes.v1',
   terraform: 'techvisual.terraform.v1',
   /** Last catalogue query for this tab, sessionStorage only. */
   search: 'techvisual.search.v1',

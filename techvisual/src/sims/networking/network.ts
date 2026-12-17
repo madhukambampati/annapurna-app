@@ -143,7 +143,7 @@ function nslookup(w: NetWorld, argv: string[]): LabStep<NetWorld> {
 }
 
 function getent(w: NetWorld, argv: string[]): LabStep<NetWorld> {
-  if (argv[1] !== 'hosts' || !argv[2]) return fail(w, ['usage: getent hosts <name>']);
+  if (argv.length !== 3 || argv[1] !== 'hosts' || !argv[2]) return fail(w, ['usage: getent hosts <name>']);
   const r = systemResolve(w, argv[2]);
   const world = note(w, `getent:${strip(argv[2])}`);
   return r.ip ? ok(world, [`${r.ip.padEnd(15)} ${strip(argv[2])}`]) : { world, lines: [], error: true };
@@ -153,7 +153,7 @@ function ping(w: NetWorld, argv: string[]): LabStep<NetWorld> {
   const { positional, unknown } = parseArgs(argv.slice(1), ['c'], []);
   if (unknown.length) return fail(w, unknownFlagLines('ping', unknown, ['c']));
   const name = positional[0];
-  if (!name) return fail(w, ['usage: ping [-c count] <host>']);
+  if (positional.length !== 1 || !name) return fail(w, ['usage: ping [-c count] <host>']);
   const r = systemResolve(w, name);
   if (!r.ip) return fail(w, [`ping: ${name}: Name or service not known`]);
   const world = note(w, `ping:${strip(name)}`);
@@ -211,7 +211,7 @@ function curl(w: NetWorld, argv: string[]): LabStep<NetWorld> {
   const verbose = flags.v === true || flags.verbose === true;
   const head = flags.I === true || flags.head === true;
   const raw = positional[0];
-  if (!raw) return fail(w, ['usage: curl [-v] [-I] <url>']);
+  if (positional.length !== 1 || !raw) return fail(w, ['usage: curl [-v] [-I] <url>']);
   const u = parseUrl(raw);
   if (!u) return fail(w, [`curl: (3) URL rejected: Malformed input to a URL function`]);
   const r = systemResolve(w, u.host);
@@ -248,7 +248,7 @@ function nc(w: NetWorld, argv: string[]): LabStep<NetWorld> {
   const { positional, unknown } = parseArgs(argv.slice(1), ['w'], ['v', 'z']);
   if (unknown.length) return fail(w, unknownFlagLines('nc', unknown, ['v', 'z', 'w']));
   const [name, portRaw] = positional;
-  if (!name || !portRaw) return fail(w, ['usage: nc -vz <host> <port>']);
+  if (positional.length !== 2 || !name || !portRaw) return fail(w, ['usage: nc -vz <host> <port>']);
   const port = Number(portRaw);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return fail(w, [`nc: port number invalid: ${portRaw}`]);
   const r = systemResolve(w, name);

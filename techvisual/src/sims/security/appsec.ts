@@ -116,6 +116,7 @@ function curl(w: SecWorld, argv: string[]): LabStep<SecWorld> {
     else if (a === '-i' || a === '--include' || a === '-v') include = true;
     else if (a === '-s' || a === '-S' || a === '-sS' || a === '--silent' || a === '-G') continue;
     else if (a.startsWith('-')) return fail(w, [`curl: option ${a} is not supported in this lab (supported: -X, -H, -d, -i, -s)`]);
+    else if (url) return fail(w, ['curl: use one URL per request']);
     else url = a;
   }
   if (!url) return fail(w, ['usage: curl [-i] [-X METHOD] [-H "Authorization: Bearer <token>"] [-d data] "http://shop.local/api/..."']);
@@ -162,10 +163,11 @@ function grep(w: SecWorld, argv: string[]): LabStep<SecWorld> {
 }
 
 function patch(w: SecWorld, argv: string[]): LabStep<SecWorld> {
+  if (argv.length > (argv[1] === 'apply' ? 3 : 2)) return fail(w, ['usage: patch list | patch apply <name>']);
   if (argv[1] === 'list' || !argv[1]) return ok(w, ['Prepared fixes (apply one with patch apply <name>):', ...Object.entries(PATCHES).map(([k, v]) => `  ${k.padEnd(22)} ${v}${isPatched(w, k as PatchName) ? '   [applied]' : ''}`)]);
   if (argv[1] !== 'apply') return fail(w, ['usage: patch list | patch apply <name>']);
   const name = argv[2] as PatchName;
-  if (!(name in PATCHES)) return fail(w, [`patch: unknown fix '${argv[2] ?? ''}'. Run patch list.`]);
+  if (!Object.hasOwn(PATCHES, name)) return fail(w, [`patch: unknown fix '${argv[2] ?? ''}'. Run patch list.`]);
   if (isPatched(w, name)) return ok(w, [`${name} is already applied.`]);
   const lines = [`Applied ${name} and redeployed the test API.`, 'Now re-run the request that proved the flaw: a fix is not done until a test shows it.'];
   if (name === 'move-secret-to-env' && !w.rotated) lines.push('Note: the old key is still in git history and may have been copied. Rotate it: secrets rotate payments-key');
@@ -196,13 +198,13 @@ export function runSec(w: SecWorld, argv: string[]): LabStep<SecWorld> {
       return grep(w, argv);
     case 'cat': {
       const f = argv[1] ?? '';
-      if (!SOURCE[f]) return fail(w, [`cat: ${f}: files are ${Object.keys(SOURCE).join(', ')}`]);
+      if (argv.length !== 2 || !Object.hasOwn(SOURCE, f)) return fail(w, [`cat: ${f}: files are ${Object.keys(SOURCE).join(', ')}`]);
       return ok(note(w, `cat:${f}`), f === 'src/payments.js' && isPatched(w, 'move-secret-to-env') ? ['const STRIPE_KEY = process.env.STRIPE_KEY;'] : SOURCE[f]!);
     }
     case 'patch':
       return patch(w, argv);
     case 'secrets':
-      if (argv[1] === 'rotate' && argv[2] === 'payments-key') return ok(note({ ...w, rotated: true }, 'rotated'), ['New payments key issued and stored in the secret manager as STRIPE_KEY. The old key sk_live_51Hx… is revoked.']);
+      if (argv.length === 3 && argv[1] === 'rotate' && argv[2] === 'payments-key') return ok(note({ ...w, rotated: true }, 'rotated'), ['New payments key issued and stored in the secret manager as STRIPE_KEY. The old key sk_live_51Hx… is revoked.']);
       return fail(w, ['usage: secrets rotate payments-key']);
     case 'sqlmap':
     case 'nmap':

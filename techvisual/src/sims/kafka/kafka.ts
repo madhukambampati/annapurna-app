@@ -132,9 +132,9 @@ function describeGroup(w: KafkaWorld): string[] {
 }
 
 function produce(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
-  const { flags, unknown } = parseArgs(argv.slice(1), ['topic', 'key', 'count', 'bootstrap-server'], []);
+  const { positional, flags, unknown } = parseArgs(argv.slice(1), ['topic', 'key', 'count', 'bootstrap-server'], []);
   if (unknown.length) return fail(w, unknownFlagLines('produce', unknown, ['topic', 'key', 'count']));
-  if (flags.topic !== TOPIC) return fail(w, [`usage: produce --topic ${TOPIC} [--key <key>] [--count <n>]`]);
+  if (positional.length || flags.topic !== TOPIC) return fail(w, [`usage: produce --topic ${TOPIC} [--key <key>] [--count <n>]`]);
   const count = flags.count === undefined ? 1 : Number(flags.count);
   if (!Number.isInteger(count) || count < 1 || count > 1000) return fail(w, ['--count must be a whole number from 1 to 1000']);
   const logEnd = [...w.logEnd];
@@ -163,7 +163,7 @@ function produce(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
 }
 
 function scale(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
-  const target = argv[1] === 'email-service' ? Number(argv[2]) : NaN;
+  const target = argv.length === 3 && argv[1] === 'email-service' ? Number(argv[2]) : NaN;
   if (!Number.isInteger(target) || target < 1 || target > MAX_CONSUMERS) return fail(w, [`usage: scale email-service <1-${MAX_CONSUMERS}>`]);
   if (target === w.consumers) return ok(w, [`email-service already has ${target} consumer${target > 1 ? 's' : ''}.`]);
   const generation = w.generation + 1;
@@ -189,8 +189,13 @@ const KAFKA_TOOL_FLAGS = ['list', 'describe'];
 
 export function runKafka(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
   const cmd = argv[0]?.replace(/\.sh$/, '');
-  const { flags, unknown } = parseArgs(argv.slice(1), ['topic', 'group', 'bootstrap-server'], KAFKA_TOOL_FLAGS);
-  if (unknown.length && cmd?.startsWith('kafka-')) return fail(w, unknownFlagLines(cmd, unknown, ['topic', 'group', 'bootstrap-server', ...KAFKA_TOOL_FLAGS]));
+  const { positional, flags, unknown } = parseArgs(argv.slice(1), ['topic', 'group', 'bootstrap-server'], KAFKA_TOOL_FLAGS);
+  if ((cmd === 'kafka-topics' || cmd === 'kafka-consumer-groups') &&
+      (positional.length || (flags.list && (flags.topic || flags.group || flags.describe)) ||
+      (cmd === 'kafka-topics' ? flags.group : flags.topic))) {
+    return fail(w, ['Use --list on its own, or --describe with the topic or group name. Type help for examples.']);
+  }
+  if (unknown.length && cmd?.startsWith('kafka-') && cmd !== 'kafka-console-producer') return fail(w, unknownFlagLines(cmd, unknown, ['topic', 'group', 'bootstrap-server', ...KAFKA_TOOL_FLAGS]));
   switch (cmd) {
     case undefined:
       return ok(w, []);
@@ -218,14 +223,14 @@ export function runKafka(w: KafkaWorld, argv: string[]): LabStep<KafkaWorld> {
       return fail(w, [`Reading would join a new group in this lab and confuse the numbers. Use kafka-consumer-groups.sh --describe --group ${GROUP} to see what email-service has consumed.`]);
     case 'traffic': {
       const rate = Number(argv[1]);
-      if (!Number.isInteger(rate) || rate < 0 || rate > 600) return fail(w, ['usage: traffic <0-600>   (messages per second)']);
+      if (argv.length !== 2 || !Number.isInteger(rate) || rate < 0 || rate > 600) return fail(w, ['usage: traffic <0-600>   (messages per second)']);
       return ok(note({ ...w, traffic: rate }, `traffic:${rate}`), [`Orders now arrive at ${rate} messages per second. The group can process ${Math.min(w.consumers, PARTITIONS) * CONSUMER_RATE}/s with ${w.consumers} consumer${w.consumers > 1 ? 's' : ''}.`]);
     }
     case 'scale':
       return scale(w, argv);
     case 'sleep': {
       const s = Number(argv[1]);
-      if (!Number.isInteger(s) || s < 1 || s > 300) return fail(w, ['usage: sleep <1-300>']);
+      if (argv.length !== 2 || !Number.isInteger(s) || s < 1 || s > 300) return fail(w, ['usage: sleep <1-300>']);
       const next = advance(w, s);
       return ok(next, [`(${s} simulated seconds pass. Total lag: ${totalLag(next)} messages.)`]);
     }

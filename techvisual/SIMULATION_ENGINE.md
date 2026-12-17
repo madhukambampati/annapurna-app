@@ -53,6 +53,24 @@ Checks applied automatically:
   evaluation labs: each is an `initial()` world, a `run(world, argv)` step and
   task checks over the world and the command history.
 
+### Full lab sessions and grading
+
+A terminal starter inserts a reviewable draft. Submitting it runs the simulator.
+Tab can complete a matching suggestion once. A second Tab moves focus.
+The editor rejects multiline and oversized pastes with feedback. The display
+wraps tables by default and offers a column view.
+
+Full lab Undo can restore up to 20 recent worlds in memory. Git, Linux,
+Docker, SQL and Kubernetes keep a single validated snapshot on the device.
+Commands and outputs stay out of progress exports. A command is never
+replayed to reconstruct a world.
+
+Check the evidence a task requests. A SQL result alone cannot demonstrate
+a plan. The Linux task needs a file-level listing and a filesystem check.
+Comparing Docker images requires an image listing after the build.
+A reset can move the current branch behind a successful merge. Keep earned
+credit and flag the difference on the workspace.
+
 ## Scenario engine (`src/platform/scenario/scenario.ts`)
 
 An incident is data (`src/data/scenarios/*.ts`): alert, context, evidence

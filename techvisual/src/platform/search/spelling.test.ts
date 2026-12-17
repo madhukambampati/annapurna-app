@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { SEARCH_CATALOG } from '../../data/searchCatalog';
 import { CATALOG } from '../../data/catalog';
 import { search, searchWithSuggestion } from './search';
 import { closestWord, spellingDistance } from './spelling';
 
-describe('suggest spelling only when direct catalogue results run out', () => {
+describe('suggest spelling without replacing direct catalogue matches', () => {
   it.each([
     ['variabels', 'variables', 1],
     ['pythn', 'python', 1],
@@ -17,6 +18,16 @@ describe('suggest spelling only when direct catalogue results run out', () => {
     expect(suggestion).toBe(word);
     expect(hits).toEqual(search(CATALOG, word));
     expect(hits[0]!.doc.key).toBe('lesson:variables-types-memory');
+  });
+
+  it('offers programming when a weak match on program would hide a missed letter', () => {
+    const result = searchWithSuggestion(SEARCH_CATALOG, 'programing');
+    expect(result.suggestion).toBe('programming');
+    expect(result.hits).toEqual(search(SEARCH_CATALOG, 'programming'));
+    expect(result.hits.map(hit => hit.doc.url)).toContain('/programming');
+    for (const term of ['program', 'programs', 'programmi', 'programming', 'testing']) {
+      expect(searchWithSuggestion(SEARCH_CATALOG, term).suggestion).toBeUndefined();
+    }
   });
 
   it('leaves valid terms alone and respects filters and the hit limit', () => {

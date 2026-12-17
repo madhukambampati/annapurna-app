@@ -54,6 +54,22 @@ describe('Git workspace resume', () => {
     expect(screen.queryByTestId('prior-task-credit')).not.toBeInTheDocument();
   });
 
+  it('restores a repository after simulated reset --hard and identifies earlier credit for a discarded merge', () => {
+    const view = render(<GitLab lab={lab} />);
+    ['git merge feature/discount', 'edit price.py', 'git add price.py', 'git commit -m "Keep both"'].forEach(command);
+    expect(screen.queryByTestId('prior-task-credit')).not.toBeInTheDocument();
+    command('git reset --hard HEAD~1');
+    expect(screen.getByTestId('prior-task-credit')).toBeVisible();
+    command('git switch -c docs/recovery');
+    view.unmount();
+    render(<GitLab lab={lab} />);
+    expect(screen.getByTestId('git-head')).toHaveTextContent('On branch docs/recovery');
+    expect(screen.getByTestId('terminal-output')).toHaveTextContent('git reset --hard HEAD~1');
+    expect(screen.getByTestId('prior-task-credit')).toBeVisible();
+    expect(progressStore.get().labs.git?.tasks).toContain('merge');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('clears the snapshot and history on reset, then identifies previous credit until the lab is started over', () => {
     const view = render(<GitLab lab={lab} />);
     feature.forEach(command);

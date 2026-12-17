@@ -4,6 +4,8 @@
  * output computed from the simulation state.
  */
 
+import { commandNames, correction } from './guidance';
+
 export const MAX_LINE_LENGTH = 300;
 export const MAX_HISTORY = 100;
 export const MAX_OUTPUT_LINES = 400;
@@ -13,6 +15,7 @@ export type ParseResult = { ok: true; argv: string[] } | { ok: false; error: str
 /** Split a command line into words, honouring single and double quotes. No variables, globs or pipes. */
 export function parseCommandLine(line: string): ParseResult {
   if (line.length > MAX_LINE_LENGTH) return { ok: false, error: `line too long (max ${MAX_LINE_LENGTH} characters)` };
+  if (/[\r\n\0\u2028\u2029]/.test(line)) return { ok: false, error: 'Enter one line at a time, without control characters.' };
   const argv: string[] = [];
   let cur = '';
   let inWord = false;
@@ -45,7 +48,7 @@ export function parseCommandLine(line: string): ParseResult {
 export interface ParsedArgs {
   positional: string[];
   flags: Record<string, string | true>;
-  /** Flags given but not in `known` (empty when `known` is not passed). */
+  /** Unsupported or malformed flags (empty when `known` is not passed). */
   unknown: string[];
 }
 
@@ -77,6 +80,14 @@ export function parseArgs(argv: readonly string[], valueFlags: readonly string[]
         unknown.push(a.split('=')[0]!);
       }
     }
+    if (known && valueFlags.includes(name) && !(m[2] ?? argv[i + 1])?.trim()) {
+      unknown.push(a.split('=')[0]! + ' (missing value)');
+      continue;
+    }
+    if (known?.includes(name) && !valueFlags.includes(name) && m[2] !== undefined) {
+      unknown.push(a.split('=')[0]! + ' (switch does not take a value)');
+      continue;
+    }
     if (m[2] !== undefined) flags[name] = m[2];
     else if (valueFlags.includes(name) && i + 1 < argv.length) flags[name] = argv[++i]!;
     else flags[name] = true;
@@ -90,8 +101,10 @@ export function parseArgs(argv: readonly string[], valueFlags: readonly string[]
  */
 export function unknownFlagLines(cmd: string, unknown: readonly string[], supported: readonly string[]): string[] {
   const list = supported.map((f) => (f.length === 1 ? `-${f}` : `--${f}`)).join(', ');
+  const reason = unknown.some(flag => flag.includes(' (')) ? 'invalid flag' : 'unknown flag';
+  const hint = unknown.length === 1 ? correction(unknown[0]!.replace(/^-+/, ''), supported.filter(f => f.length > 1), '--') : undefined;
   return [
-    `${cmd}: unknown flag ${unknown.join(', ')}`,
+    [`${cmd}: ${reason} ${unknown.join(', ')}`, hint].filter(Boolean).join(' '),
     `This simulated ${cmd} supports only: ${list || 'no flags'}. Type "help" for the commands.`,
   ];
 }
@@ -127,24 +140,31 @@ export const emptyTerminal = (banner: readonly string[] = []): TerminalState => 
  * With `raw`, the handler receives the whole trimmed line as a single argument instead of shell
  * words (used by the SQL console, where quotes, `;`, `<` and `>` are part of the language).
  */
-export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$', raw = false): TerminalState {
+export function runLine(state: TerminalState, line: string, handler: CommandHandler, prompt = '$', raw = false, suggestions: readonly string[] = []): TerminalState {
   const trimmed = line.trim();
   if (!trimmed) return state;
+  // Refuse the whole input. Never dispatch a truncated prefix or keep an oversized history entry.
+  if (line.length > MAX_LINE_LENGTH || /[\r\n\0\u2028\u2029]/.test(line)) {
+    const text = line.length > MAX_LINE_LENGTH ? `line too long (max ${MAX_LINE_LENGTH} characters)` : 'Enter one line at a time, without control characters.';
+    return { ...state, lines: cap([...state.lines, { kind: 'error', text }]) };
+  }
   const history = state.history.at(-1) !== trimmed ? [...state.history, trimmed].slice(-MAX_HISTORY) : state.history;
   if (trimmed === 'clear') return { lines: [], history };
-  const parsed: ParseResult = raw
-    ? trimmed.length > MAX_LINE_LENGTH
-      ? { ok: false, error: `line too long (max ${MAX_LINE_LENGTH} characters)` }
-      : { ok: true, argv: [trimmed] }
-    : parseCommandLine(trimmed);
-  const out: CommandOutput = parsed.ok ? safeRun(handler, parsed.argv) : { lines: [parsed.error], error: true };
+  const parsed: ParseResult = raw ? { ok: true, argv: [trimmed] } : parseCommandLine(trimmed);
+  const out: CommandOutput = parsed.ok ? safeRun(handler, parsed.argv, suggestions) : { lines: [parsed.error], error: true };
   const kind = out.error ? 'error' : 'output';
   return { history, lines: cap([...state.lines, { kind: 'input', text: `${prompt} ${trimmed}` }, ...out.lines.map((text) => ({ kind, text }) as TerminalLine)]) };
 }
 
-function safeRun(handler: CommandHandler, argv: string[]): CommandOutput {
+function safeRun(handler: CommandHandler, argv: string[], suggestions: readonly string[]): CommandOutput {
+  if (argv.some(arg => !arg.trim())) return { lines: ['Empty command or argument. Enter a value between the quotes or remove them.'], error: true };
   try {
-    return handler(argv);
+    const result = handler(argv);
+    if (suggestions.length && result.error && result.lines[0]?.includes('command not found') && !result.lines[0].includes('Did you mean')) {
+      const hint = correction(argv[0]!, commandNames(suggestions));
+      if (hint) return { ...result, lines: [result.lines[0] + ' ' + hint, ...result.lines.slice(1)] };
+    }
+    return result;
   } catch {
     return { lines: ['internal simulator error: the command could not be simulated'], error: true };
   }

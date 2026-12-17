@@ -81,3 +81,22 @@ it.each(['df --bogus', 'sudo du -sh --bogus /var/log/*', 'ls -Z /opt', 'ps --bog
   expect(result.world).toEqual(LINUX_SIM.initial());
   expect(result.out.join(' ')).toMatch(/unsupported|unknown|unrecognized/i);
 });
+
+it('requires root disk usage and individual log sizes before awarding disk investigation credit', () => {
+  for (const cmd of ['du -sh /var/log/*', 'du -sh /var/log/shop', 'ls /var/log/shop']) {
+    expect(passed(['df -h', cmd]).done).not.toContain('disk');
+  }
+  for (const cmd of ['du -sh /var/log/shop/*', 'ls -lh /var/log/shop']) {
+    expect(passed(['df -h /dev/shm', cmd]).done).not.toContain('disk');
+    expect(passed(['df -h', cmd]).done).toContain('disk');
+  }
+  expect(run(['du -sh /var/log/shop']).out).toEqual(['11.2G\t/var/log/shop']);
+});
+
+it.each(['df -h garbage', 'du -sh /var/log/shop/* extra', 'ls /opt extra', 'truncate -s 0 other /var/log/shop/debug.log',
+  'rm other /var/log/shop/debug.log', 'journalctl -u shop-api extra', 'systemctl status shop-api other', 'ps aux extra',
+  'chmod +x extra /opt/backup.sh', 'top extra', 'lsof +L1 extra'])('rejects extra operands in %s', line => {
+  const result = LINUX_SIM.run(LINUX_SIM.initial(), line.split(' '));
+  expect(result.error).toBe(true);
+  expect(result.world).toEqual(LINUX_SIM.initial());
+});

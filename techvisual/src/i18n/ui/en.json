@@ -147,6 +147,8 @@
   "search.label": "Search lessons, labs and career paths",
   "search.placeholder": "Search lessons…",
   "search.headerLabel": "Search lessons and resources across TechVisual",
+  "search.headerHint": "Opens the catalogue with your search results.",
+  "search.headerFilteredHint": "Updates the catalogue results and keeps your filters. Leave the field empty to edit the current search.",
   "search.submit": "Search TechVisual",
   "search.title": "Search",
   "search.result": "{count} result",

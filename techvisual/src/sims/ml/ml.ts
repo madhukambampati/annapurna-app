@@ -65,13 +65,14 @@ function data(w: MlWorld, argv: string[]): LabStep<MlWorld> {
     case 'corr':
       return ok(note(w, 'corr'), ['Correlation with churned:', ...cols.filter((c) => c !== TARGET && c !== 'customer_id' && c !== 'plan').map((c) => `  ${c.padEnd(18)} ${({ tenure_months: '-0.41', monthly_spend: '-0.18', support_tickets: '+0.37', cancellation_date: '+0.99  (has a value)' } as Record<string, string>)[c]}`)]);
     case 'fill': {
-      if (argv[2] !== 'monthly_spend') return fail(w, ['usage: data fill monthly_spend median|mean|zero']);
+      if (argv.length !== 4 || argv[2] !== 'monthly_spend') return fail(w, ['usage: data fill monthly_spend median|mean|zero']);
       const how = argv[3];
       if (how === 'zero') return ok(note({ ...w, filled: true }, 'filled-zero'), ['Filled 405 values with 0. Careful: 0 means "spends nothing", which is not true for these customers. Median is a safer default.']);
       if (how !== 'median' && how !== 'mean') return fail(w, ['usage: data fill monthly_spend median|mean|zero']);
       return ok(note({ ...w, filled: true }, 'filled'), [`Filled 405 missing monthly_spend values with the ${how} computed on the training split (${how === 'median' ? '38.40' : '41.75'}).`]);
     }
     case 'drop': {
+      if (argv.length !== 3) return fail(w, ['usage: data drop <column>']);
       const col = argv[2] ?? '';
       if (col === TARGET) return fail(w, ['churned is the target: the model needs it to learn.']);
       if (!(COLUMNS as readonly string[]).includes(col) || w.dropped.includes(col)) return fail(w, [`data drop: no column '${col}'. Columns: ${cols.join(', ')}`]);
@@ -84,9 +85,9 @@ function data(w: MlWorld, argv: string[]): LabStep<MlWorld> {
 }
 
 function train(w: MlWorld, argv: string[], recent = false): LabStep<MlWorld> {
-  const { flags } = parseArgs(argv.slice(1), ['model', 'max-depth']);
+  const { flags, positional, unknown } = parseArgs(argv.slice(1), ['model', 'max-depth'], []);
   const kind = flags.model === 'logistic' ? 'logistic' : flags.model === 'tree' || flags.model === undefined ? 'tree' : null;
-  if (!kind) return fail(w, ['usage: train --model tree --max-depth <1-20>   or   train --model logistic']);
+  if (!kind || positional.length || unknown.length || (kind === 'logistic' && flags['max-depth'] !== undefined)) return fail(w, ['usage: train --model tree --max-depth <1-20>   or   train --model logistic']);
   const depth = kind === 'tree' ? Number(flags['max-depth'] ?? 5) : null;
   if (depth !== null && (!Number.isInteger(depth) || depth < 1 || depth > 20)) return fail(w, ['--max-depth must be a whole number from 1 to 20']);
   if (!w.filled) return fail(note(w, 'nan-error'), ['ValueError: Input X contains NaN. (monthly_spend has missing values; fill them first: data fill monthly_spend median)']);
@@ -117,10 +118,10 @@ function evaluate(w: MlWorld): LabStep<MlWorld> {
 }
 
 function monitor(w: MlWorld, argv: string[]): LabStep<MlWorld> {
-  const { flags } = parseArgs(argv.slice(1), ['week']);
+  const { flags, positional, unknown } = parseArgs(argv.slice(1), ['week'], []);
   const week = Number(flags.week);
   if (!w.deployed) return fail(w, ['Nothing is deployed. Run deploy first.']);
-  if (!Number.isInteger(week) || week < 1 || week > 12) return fail(w, ['usage: monitor --week <1-12>   (weeks since deployment)']);
+  if (positional.length || unknown.length || !Number.isInteger(week) || week < 1 || week > 12) return fail(w, ['usage: monitor --week <1-12>   (weeks since deployment)']);
   const drifted = week >= DRIFT_WEEK && !w.deployed.recent;
   const acc = drifted ? 0.741 : w.deployed.val - 0.01;
   const lines = [
@@ -159,8 +160,9 @@ export function runMl(w: MlWorld, argv: string[]): LabStep<MlWorld> {
     case 'train':
       return train(w, argv);
     case 'evaluate':
-      return evaluate(w);
+      return flagsOnlyError(w, 'evaluate', argv.slice(1), ['test']) ?? evaluate(w);
     case 'deploy': {
+      if (argv.length !== 1) return fail(w, ['usage: deploy']);
       if (!w.model) return fail(w, ['No model to deploy. Train one first.']);
       if (w.model.leak) return fail(note(w, 'deploy-leak-refused'), ['Deployment check failed: feature cancellation_date is not available at prediction time.']);
       return ok(note({ ...w, deployed: w.model }, 'deployed'), [`Deployed ${w.model.kind}${w.model.depth ? ` (max_depth=${w.model.depth})` : ''} with validation accuracy ${pct(w.model.val)}.`]);
@@ -169,7 +171,7 @@ export function runMl(w: MlWorld, argv: string[]): LabStep<MlWorld> {
       return monitor(w, argv);
     case 'retrain': {
       if (!w.deployed) return fail(w, ['Nothing is deployed yet.']);
-      if (!argv.includes('--include-recent')) return fail(w, ['Retraining on the same old data would not help: the new plan is not in it. Use retrain --include-recent.']);
+      if (argv.length !== 2 || !argv.includes('--include-recent')) return fail(w, ['Retraining on the same old data would not help: the new plan is not in it. Use retrain --include-recent.']);
       const m: Model = { ...w.deployed, recent: true };
       return ok(note({ ...w, model: m, deployed: m }, 'retrained'), ['Retrained on the last 12 months, including 6 weeks with student-plan customers, validated, and deployed.']);
     }

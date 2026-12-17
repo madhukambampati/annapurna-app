@@ -1,3 +1,4 @@
+import { serverSession } from './session';
 import { CommandWorkspace, type CommandLabProps } from '../commands/CommandWorkspace';
 import CommandScene from './CommandScene';
 import { plan } from './commandPlan';
@@ -29,6 +30,6 @@ function Panel(w: LinuxWorld) {
 
 export default function LinuxLab({ lab, mode }: CommandLabProps) {
   return <CommandWorkspace id="linux-server" plan={plan} Scene={CommandScene} mode={mode}>
-    <TerminalLab lab={lab} sim={LINUX_SIM} panel={Panel} panelTitle="Server web-1" />
+    <TerminalLab snapshot={serverSession} lab={lab} sim={LINUX_SIM} panel={Panel} panelTitle="Server web-1" />
   </CommandWorkspace>;
 }

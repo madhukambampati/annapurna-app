@@ -37,7 +37,6 @@ function publish(name: string, port: number): Step {
       if (!created.port) return 'The shop is running without a published port. Undo and connect the laptop to the shop.';
       if (created.port.container !== 80) return `Traffic goes to port ${created.port.container} inside the container. The shop listens on 80. Undo and check the order of the ports.`;
       if (created.port.host !== port) return `That opens laptop port ${created.port.host}. Undo and use ${port} on the laptop side.`;
-      if (argv.at(-1) !== image || argv.includes('--rm')) return 'Use the image last and keep the container after it stops so you can start it again. Undo and retry.';
       return argv.some(a => a === '-d' || a === '--detach')
         || 'In a real terminal this would keep the shop in the foreground. Undo and choose background mode.';
     },

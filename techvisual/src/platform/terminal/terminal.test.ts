@@ -31,6 +31,12 @@ describe('parseArgs', () => {
     expect(parseArgs(['-sx'], [], ['s', 'v']).unknown).toEqual(['-sx']);
   });
 
+  it('explains malformed flags without calling them unknown', () => {
+    const parsed = parseArgs(['--replicas=', '--previous=foo'], ['replicas'], ['previous']);
+    expect(unknownFlagLines('kubectl', parsed.unknown, ['replicas', 'previous'])[0])
+      .toBe('kubectl: invalid flag --replicas (missing value), --previous (switch does not take a value)');
+  });
+
   it('reports flags outside the known list (QA TV-013)', () => {
     expect(parseArgs(['get', 'pods', '--watch', '-o', 'wide', '--bogus=1'], ['o'], []).unknown).toEqual(['--watch', '--bogus']);
     expect(unknownFlagLines('kubectl', ['--watch'], ['o', 'replicas'])[0]).toBe('kubectl: unknown flag --watch');
@@ -80,5 +86,33 @@ describe('historyStep', () => {
     expect(historyStep(h, 0, 'up')).toEqual({ index: 0, value: 'a' });
     expect(historyStep(h, 0, 'down')).toEqual({ index: 1, value: 'b' });
     expect(historyStep(h, 1, 'down')).toEqual({ index: null, value: '' });
+  });
+});
+
+describe('terminal input safety and guidance', () => {
+  it.each([false, true])('blocks control characters, multiple commands and unbounded history (raw=%s)', raw => {
+    const initial = emptyTerminal();
+    for (const line of ['a\nb', 'a\rb', 'a\0b', 'a\u2028b', 'a\u2029b', 'x'.repeat(MAX_LINE_LENGTH + 1), ' '.repeat(MAX_LINE_LENGTH) + 'clear']) {
+      let calls = 0;
+      const result = runLine(initial, line, () => { calls++; return { lines: [] }; }, '$', raw);
+      expect(calls).toBe(0);
+      expect(result.history).toEqual([]);
+      expect(result.lines).toHaveLength(1);
+      expect(result.lines[0]?.kind).toBe('error');
+    }
+  });
+
+  it('preserves quoting but prevents empty words reaching shell handlers', () => {
+    for (const line of ['""', 'git checkout ""', "docker rm ' '", "kubectl scale deployment web --replicas ''"]) {
+      let calls = 0;
+      const result = runLine(emptyTerminal(), line, () => { calls++; return { lines: [] }; });
+      expect(calls).toBe(0);
+      expect(result.lines.at(-1)?.text).toContain('Empty command or argument');
+    }
+  });
+
+  it('offers unambiguous local command names only, never arguments or remote completions', () => {
+    const result = runLine(emptyTerminal(), 'crul', () => ({ lines: ['crul: command not found'], error: true }), '$', false, ['curl some-host/private']);
+    expect(result.lines.at(-1)?.text).toBe('crul: command not found Did you mean "curl"?');
   });
 });

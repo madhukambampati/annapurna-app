@@ -1,5 +1,7 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useDocumentHead } from './lib/useDocumentHead';
+import { learningHead, learningIntro, learningStatus } from './seo/myLearning';
 import RootLayout from './pages/RootLayout';
 import HomePage from './pages/HomePage';
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -34,6 +36,19 @@ const TutorPage = lazy(() => import('./pages/tutor/TutorPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const EnginePreviewPage = lazy(() => import('./pages/enginePreview/EnginePreviewPage'));
 
+// Keep the private route readable on an in-app visit while the dashboard
+// downloads. Do not show a zero balance or an empty account before it loads.
+function LearningOpening() {
+  useDocumentHead(learningHead);
+  return (
+    <header className="page-header loading">
+      <h1>My Learning</h1>
+      <p>{learningIntro}</p>
+      <p role="status">{learningStatus}</p>
+    </header>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -52,7 +67,7 @@ export default function App() {
           <Route path="labs/:labId" element={<LabPage />} />
           <Route path="troubleshooting" element={<TroubleshootingPage />} />
           <Route path="troubleshooting/:scenarioId" element={<ScenarioPage />} />
-          <Route path="my-learning" element={<MyLearningPage />} />
+          <Route path="my-learning" element={<Suspense fallback={<LearningOpening />}><MyLearningPage /></Suspense>} />
           <Route path="about" element={<AboutPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="sponsors" element={<SponsorsPage />} />

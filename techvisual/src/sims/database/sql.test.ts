@@ -106,3 +106,40 @@ describe('database lab tasks', () => {
     for (const t of lab.tasks) expect(DB_SIM.checks[t.id]!(world, []), t.id).toBe(true);
   });
 });
+
+describe('plan evidence and result counts', () => {
+  it('requires execution evidence for the specified unindexed lookup', () => {
+    for (const q of ['SELECT * FROM orders WHERE customer_id=42', 'EXPLAIN SELECT * FROM orders WHERE customer_id=42',
+      'EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id=33', 'EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id=42 LIMIT 1']) {
+      expect(DB_SIM.checks.slow!(run([q]).world, []), q).toBe(false);
+    }
+    expect(DB_SIM.checks.slow!(run(['EXPLAIN ANALYZE SELECT id FROM orders WHERE customer_id=42']).world, [])).toBe(true);
+  });
+
+  it('requires a new matching plan after adding each index', () => {
+    const setup = ['CREATE INDEX by_customer ON orders (customer_id)', 'CREATE INDEX by_status ON orders (status)'];
+    const queries = ["SELECT * FROM orders WHERE customer_id=42", "SELECT * FROM orders WHERE status='paid'"];
+    const plain = run([...setup, ...queries]).world;
+    expect(DB_SIM.checks.index!(plain, [])).toBe(false);
+    expect(DB_SIM.checks.selectivity!(plain, [])).toBe(false);
+    const plans = run([...setup, ...queries.map(q => 'EXPLAIN ' + q)]).world;
+    expect(DB_SIM.checks.index!(plans, [])).toBe(true);
+    expect(DB_SIM.checks.selectivity!(plans, [])).toBe(true);
+    const composite = [...setup, 'CREATE INDEX both ON orders (customer_id,status)'];
+    expect(DB_SIM.checks.composite!(run([...composite, "EXPLAIN SELECT * FROM orders WHERE customer_id=33 AND status='paid'"]).world, [])).toBe(false);
+  });
+
+  it('applies limits after aggregation or sorting and stops ordinary scans as soon as possible', () => {
+    expect(run(['SELECT * FROM orders LIMIT 1']).world.last).toMatchObject({ examined: 1, matched: 20000, returned: 1 });
+    expect(run(['SELECT * FROM orders ORDER BY id DESC LIMIT 1']).world.last).toMatchObject({ examined: 20000, returned: 1 });
+    expect(run(['SELECT * FROM orders LIMIT 0']).world.last).toMatchObject({ examined: 0, returned: 0 });
+    expect(text(['SELECT COUNT(*) FROM orders LIMIT 1'])).toContain(' 20000');
+    expect(text(['SELECT COUNT(*) FROM orders LIMIT 0'])).toContain('(0 rows)');
+    expect(text(['EXPLAIN ANALYZE SELECT * FROM orders LIMIT 1'])).toContain('Rows examined: 1');
+  });
+
+  it('rejects unsupported relation names in describe and index commands', () => {
+    expect(text(['\\d constructor'])).toContain('Did not find');
+    expect(text(['CREATE INDEX x ON constructor(id)'])).toContain('does not exist');
+  });
+});

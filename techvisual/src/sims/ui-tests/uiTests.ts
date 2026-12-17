@@ -90,6 +90,7 @@ function test(w: UiWorld, argv: string[]): LabStep<UiWorld> {
     if (a === '--repeat-each') repeat = Number(args[++i]);
     else if (a.startsWith('--repeat-each=')) repeat = Number(a.split('=')[1]);
     else if (a.startsWith('-')) return fail(w, [`playwright: option ${a} is not simulated (supported: --repeat-each <n>)`]);
+    else if (file) return fail(w, ['Choose one spec file per run or omit the file to run all specs.']);
     else file = a.replace(/^tests\//, '').replace(/\.spec$/, '.spec.ts');
   }
   if (!Number.isInteger(repeat) || repeat < 1 || repeat > 20) return fail(w, ['--repeat-each must be from 1 to 20']);
@@ -178,15 +179,16 @@ export function runUi(w: UiWorld, argv: string[]): LabStep<UiWorld> {
     case 'playwright':
       return argv[1] === 'test' ? test(w, argv) : fail(w, ['usage: npx playwright test']);
     case 'cat': {
+      if (argv.length !== 2) return fail(w, ['usage: cat tests/<file>']);
       const lines = cat(w, argv[1] ?? '');
       return lines ? ok(w, lines) : fail(w, ['cat: files are tests/login.spec.ts, tests/cart.spec.ts, tests/checkout.spec.ts']);
     }
     case 'edit': {
       const file = (argv[1] ?? '').replace(/^tests\//, '').replace(/\.spec$/, '.spec.ts');
       if (file === 'cart.spec.ts' && argv[2] === 'wait') {
-        if (argv[3] === 'auto') return ok({ ...w, cartWait: { kind: 'auto' } }, ['cart.spec.ts: removed waitForTimeout; the expect now retries until the cart shows 1 item (up to 5 s).']);
+        if (argv.length === 4 && argv[3] === 'auto') return ok({ ...w, cartWait: { kind: 'auto' } }, ['cart.spec.ts: removed waitForTimeout; the expect now retries until the cart shows 1 item (up to 5 s).']);
         const ms = Number(argv[4]);
-        if (argv[3] === 'timeout' && Number.isInteger(ms) && ms >= 100 && ms <= 5000) return ok(note({ ...w, cartWait: { kind: 'timeout', ms } }, `timeout:${ms}`), [`cart.spec.ts: fixed wait is now ${ms} ms.${ms >= 900 ? ' Every run now waits that long, even when the cart is ready in 300 ms.' : ''}`]);
+        if (argv.length === 5 && argv[3] === 'timeout' && Number.isInteger(ms) && ms >= 100 && ms <= 5000) return ok(note({ ...w, cartWait: { kind: 'timeout', ms } }, `timeout:${ms}`), [`cart.spec.ts: fixed wait is now ${ms} ms.${ms >= 900 ? ' Every run now waits that long, even when the cart is ready in 300 ms.' : ''}`]);
         return fail(w, ['usage: edit cart.spec.ts wait auto | wait timeout <100-5000>']);
       }
       if (file === 'checkout.spec.ts' && argv[2] === 'locator' && argv[3]) {
@@ -197,9 +199,11 @@ export function runUi(w: UiWorld, argv: string[]): LabStep<UiWorld> {
       return fail(w, ['usage: edit cart.spec.ts wait auto|timeout <ms>   or   edit checkout.spec.ts locator "<locator>"']);
     }
     case 'dom':
+      if (argv.length !== 2 || argv[1] !== '/checkout') return fail(w, ['usage: dom /checkout']);
       return ok(note(w, 'dom'), dom(w));
     case 'a11y':
     case 'axe': {
+      if (argv.length !== 3 || argv[1] !== 'scan' || argv[2] !== '/checkout') return fail(w, ['usage: a11y scan /checkout']);
       const open = RULES.filter((r) => !w.fixed.includes(r));
       let world = note(w, 'scanned');
       if (!open.length) world = note(world, 'scan-clean');
@@ -207,7 +211,7 @@ export function runUi(w: UiWorld, argv: string[]): LabStep<UiWorld> {
     }
     case 'app': {
       const rule = argv[2] as Rule;
-      if (argv[1] !== 'fix' || !RULES.includes(rule)) return fail(w, ['usage: app fix button-name | app fix image-alt']);
+      if (argv.length !== 3 || argv[1] !== 'fix' || !RULES.includes(rule)) return fail(w, ['usage: app fix button-name | app fix image-alt']);
       const msg = rule === 'button-name' ? 'Added aria-label="Place order" to the icon button. Screen readers now announce "Place order, button".' : 'Added alt="Desk lamp, brass, 40 cm" to the product image.';
       return ok({ ...w, fixed: w.fixed.includes(rule) ? w.fixed : [...w.fixed, rule] }, [msg]);
     }

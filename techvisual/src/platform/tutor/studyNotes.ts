@@ -124,6 +124,18 @@ export const STUDY_NOTES: readonly StudyNote[] = [
     },
   },
   {
+    terms: ['python variable', 'python variables', 'variable in python', 'variables in python',
+      'python lo variable', 'python lo variables', 'variable ante', 'variables ante',
+      'వేరియబుల్', 'వేరియబుల్స్', 'చరరాశి', 'वेरिएबल', 'वैरिएबल', 'चर क्या है'],
+    source: 'lesson:variables-types-memory',
+    answers: {
+      en: 'A variable is a name for a value so you can use it again. In Python, tickets = 2 makes the name tickets refer to 2 open requests. When another request arrives, tickets = tickets + 1 makes the same name refer to 3.',
+      te: 'ఒక విలువను మళ్లీ వాడేందుకు దానికి పెట్టే పేరే వేరియబుల్. పైథాన్‌లో tickets = 2 అని రాస్తే tickets అనే పేరు పెండింగ్‌లో ఉన్న 2 అభ్యర్థనల సంఖ్యను సూచిస్తుంది. మరొక అభ్యర్థన వచ్చినప్పుడు tickets = tickets + 1 అని రాస్తే అదే పేరు ఇప్పుడు 3ని సూచిస్తుంది.',
+      hi: 'वेरिएबल किसी मान को दिया गया नाम है जिससे आप उस मान को फिर से इस्तेमाल कर सकते हैं। Python में tickets = 2 लिखने पर tickets नाम 2 खुले अनुरोधों की संख्या बताता है। एक और अनुरोध आने पर tickets = tickets + 1 लिखें। अब वही नाम 3 को दर्शाता है।',
+      'te-Latn': 'Variable ante oka value ni malli vadataniki ichina peru. Python lo rendu requests pending unte tickets ane peru tho aa sankhyani suchistam. Inko request vaste peru tickets gane untundi. Aa peru ippudu moodu requests ni suchistundi.',
+    },
+  },
+  {
     terms: ['changing b also changes a', 'changing b changes a', 'changing b also change a', 'changing b change a', 'b changes a', 'two names one list', 'shared reference', 'list alias', 'రెండు పేర్లు', 'दो नाम'], source: 'lesson:variables-types-memory',
     answers: {
       en: 'If a is a list and you set b = a, both names point to the same list. Adding a ticket through b changes what you see through a. Assigning b a different list moves only that name. For separate outer lists, use b = a.copy(). Objects nested inside can still be shared.',

@@ -1,10 +1,14 @@
 # TechVisual — Known limitations
 
+## Full lab controls
+
+Local resume covers the Git, Docker, Linux, SQL and Kubernetes command labs. Terraform keeps its separate simulated infrastructure state. Guided practice and Challenge preserve completed activities only. A Full lab undo stack lasts one visit. Browser-reserved shortcuts such as Ctrl+W and Ctrl+L may be handled by the browser. Use sample input only on shared devices.
+
 ## Command practice
 
 - Linux, Git, Docker, Kubernetes and SQL each have a worked example and one transfer challenge. The supported commands and SQL grammar are bounded. A valid command on a real system may be outside the simulation.
 - Guided practice accepts alternative results when the simulator and step support them. A completed exercise demonstrates those checks only. Clipboard use is allowed, so completion does not prove unaided recall.
-- Changing modes preserves submitted work on the page. Reloading or leaving the lab clears unfinished practice and command history. Finished exercises remain in My Learning where local writes are available. The separate full Git lab retains its existing workspace recovery.
+- Changing modes preserves submitted work on the page. Reloading or leaving the lab clears unfinished Guided practice and Challenge attempts. Finished exercises remain in My Learning where local writes are available.
 - The Linux exercise assumes an approved backup of a simulated debug log. Its cleanup would destroy file contents on a real server. The Git editor command, Kubernetes clock and SQL times are teaching models.
 
 ## Local recovery limits
@@ -13,7 +17,7 @@
 - Path completion reflects saved learning activities and self-reported project or workplace checks. The site cannot verify a publication, a job qualification or independent work on another device.
 
 - Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
-- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude lesson drafts, preferences, offline downloads, optional AI files and the Git and Terraform simulations.
+- A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude lesson drafts, preferences, offline downloads, optional AI files and all simulated lab workspaces and their terminal histories.
 - Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.
 - A solved incident shows its original result and published evidence. Reloading a retry returns to review. Unfinished attempts and private terminal input are not saved for incidents.
 - Import checks published activity keys and attainable score totals. It cannot authenticate the person who earned a result. A future catalogue change may require a migration.

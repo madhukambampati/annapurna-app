@@ -4,6 +4,7 @@
  * named volume and shrinks an image with a multi-stage build. Deterministic.
  */
 import { fail, flagsOnlyError, has, note, ok, unknownCommand } from '../shared/kit';
+import { withCommandHelp } from '../shared/commandHelp';
 import type { LabSim, LabStep } from '../shared/labSim';
 
 export interface Image {
@@ -70,6 +71,8 @@ function ps(w: DockerWorld, all: boolean): string[] {
   ];
 }
 
+const validName = (value: string) => !Object.hasOwn(Object.prototype, value) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+
 interface RunOpts {
   detach: boolean;
   name?: string;
@@ -86,25 +89,28 @@ function parseRun(argv: string[]): RunOpts {
     const a = argv[i]!;
     const next = () => argv[++i];
     if (a === '-d' || a === '--detach') o.detach = true;
-    else if (a === '--rm' || a === '-it' || a === '-i' || a === '-t') continue;
-    else if (a === '--name') o.name = next();
-    else if (a.startsWith('--name=')) o.name = a.slice(7);
-    else if (a === '-p' || a === '--publish') {
+    else if (a === '--rm') o.error = 'Omit --rm to keep the container after it stops. This simulation lets you restart it.';
+    else if (a === '--name' || a.startsWith('--name=')) {
+      const name = a === '--name' ? next() : a.slice(7);
+      if (o.name || !name || !validName(name)) o.error = 'docker run: give one valid container name after --name.';
+      else o.name = name;
+    } else if (a === '-p' || a === '--publish') {
       const m = /^(\d+):(\d+)$/.exec(next() ?? '');
-      if (!m) o.error = 'docker: invalid publish format. Use -p <host-port>:<container-port>, e.g. -p 8080:80';
+      if (o.port || !m || m.slice(1).some(n => Number(n) < 1 || Number(n) > 65535)) o.error = 'docker: invalid publish format. Use -p <host-port>:<container-port>, e.g. -p 8080:80';
       else o.port = { host: Number(m[1]), container: Number(m[2]) };
     } else if (a === '-e' || a === '--env') {
       const kv = next() ?? '';
       const eq = kv.indexOf('=');
-      if (eq < 1) o.error = 'docker: -e needs NAME=value';
+      if (eq < 1 || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(kv.slice(0, eq)) || Object.hasOwn(Object.prototype, kv.slice(0, eq))) o.error = 'docker: -e needs NAME=value';
       else o.env[kv.slice(0, eq)] = kv.slice(eq + 1);
     } else if (a === '-v' || a === '--volume') {
       const v = next() ?? '';
       const [name, path] = v.split(':');
-      if (!name || !path) o.error = 'docker: -v needs <volume-name>:<path-in-container>';
+      if (o.volume || !name || !validName(name) || !path?.startsWith('/') || v.split(':').length !== 2) o.error = 'docker: -v needs <volume-name>:<path-in-container>';
       else o.volume = { name, path };
-    } else if (a.startsWith('-')) o.error = `docker run: flag ${a} is not supported in this lab (supported: -d, --name, -p, -e, -v, --rm)`;
+    } else if (a.startsWith('-')) o.error = `docker run: flag ${a} is not supported in this lab (supported: -d, --name, -p, -e, -v)`;
     else {
+      if (i !== argv.length - 1) o.error = 'docker run: put all options before the image. This lab supports no trailing command.';
       o.image = a;
       break;
     }
@@ -116,6 +122,7 @@ function run(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const o = parseRun(argv);
   if (o.error) return fail(w, [o.error]);
   if (!o.image) return fail(w, ['usage: docker run -d --name <name> [-p 8080:80] [-e NAME=value] [-v volume:/path] <image:tag>']);
+  if (w.containers.length >= 128) return fail(w, ['Lab limit reached. Remove a container before running another.']);
   const img = findImage(w, o.image);
   if (!img) return fail(w, [`Unable to find image '${o.image}' locally`, `docker: Error response from daemon: pull access denied for ${o.image.split(':')[0]} (this lab has no registry; see docker images).`]);
   const name = o.name ?? `${img.repo.replace('shop-', '')}-${w.seq + 1}`;
@@ -135,15 +142,18 @@ function run(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const volumes = { ...w.volumes };
   let volume: string | null = null;
   if (o.volume) {
-    volume = o.volume.name;
-    if (!(volume in volumes)) volumes[volume] = 0;
+    if (!Object.hasOwn(volumes, o.volume.name)) {
+      if (Object.keys(volumes).length >= 128) return fail(w, ['Lab limit reached. Reuse an existing volume.']);
+      volumes[o.volume.name] = 0;
+    }
+    if (o.volume.path === DB_PATH) volume = o.volume.name;
   }
   const c: Container = { name, id: hex(w.seq + 7), image: ref, status, exitCode, port: o.port ?? null, env: o.env, volume, layerOrders: 0 };
   let world: DockerWorld = { ...w, containers: [...w.containers, c], volumes, seq: w.seq + 1 };
   if (img.repo === 'shop-web' && o.port?.container === 80) world = note(world, 'web-published');
   if (img.repo === 'shop-api' && status === 'running') world = note(world, 'api-running');
   if (img.repo === 'postgres' && volume && o.volume?.path === DB_PATH) world = note(world, 'db-volume');
-  if (img.repo === 'postgres' && volume && o.volume?.path !== DB_PATH) world = note(world, 'db-wrong-path');
+  if (img.repo === 'postgres' && o.volume && o.volume.path !== DB_PATH) world = note(world, 'db-wrong-path');
   if (img.repo === 'postgres' && !o.env.POSTGRES_PASSWORD) {
     world = { ...world, containers: world.containers.map((x) => (x.name === name ? { ...x, status: 'exited', exitCode: 1 } : x)) };
   }
@@ -165,6 +175,8 @@ function logs(w: DockerWorld, name: string | undefined): LabStep<DockerWorld> {
 }
 
 function rm(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
+  const unknown = argv.slice(2).find(a => a.startsWith('-') && a !== '-f' && a !== '--force');
+  if (unknown) return fail(w, [`docker rm: unknown flag ${unknown}. Use docker rm [-f] <container>.`]);
   const force = argv.includes('-f') || argv.includes('--force');
   const names = argv.slice(2).filter((a) => !a.startsWith('-'));
   if (!names.length) return fail(w, ['usage: docker rm [-f] <container>']);
@@ -186,11 +198,11 @@ function exec(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const c = w.containers.find((x) => x.name === name);
   if (!c) return fail(w, [`Error response from daemon: No such container: ${name ?? ''}`]);
   if (c.status !== 'running') return fail(w, [`Error response from daemon: container ${c.id} is not running`]);
-  const rest = argv.slice(3).join(' ');
-  if (!c.image.startsWith('postgres') || !/^psql\b/.test(rest)) return fail(w, ['In this lab, docker exec runs psql in the database container, e.g.:', `  docker exec ${c.image.startsWith('postgres') ? c.name : 'db'} psql -c "insert sample orders"`, `  docker exec ${c.image.startsWith('postgres') ? c.name : 'db'} psql -c "select count(*) from orders"`]);
+  const rest = (argv[5] ?? '').trim().replace(/;$/, '');
+  if (!c.image.startsWith('postgres') || argv[3] !== 'psql' || argv[4] !== '-c' || argv.length !== 6) return fail(w, ['In this lab, docker exec runs psql in the database container, e.g.:', `  docker exec ${c.image.startsWith('postgres') ? c.name : 'db'} psql -c "insert sample orders"`, `  docker exec ${c.image.startsWith('postgres') ? c.name : 'db'} psql -c "select count(*) from orders"`]);
   const set = (n: number): DockerWorld => (c.volume ? { ...w, volumes: { ...w.volumes, [c.volume]: n } } : { ...w, containers: w.containers.map((x) => (x === c ? { ...x, layerOrders: n } : x)) });
-  if (/insert/i.test(rest)) return ok(note(set(ordersIn(w, c) + 3), 'inserted'), ['INSERT 0 3']);
-  if (/count/i.test(rest)) {
+  if (/^insert\s+sample\s+orders$/i.test(rest)) return ok(note(set(ordersIn(w, c) + 3), 'inserted'), ['INSERT 0 3']);
+  if (/^select\s+count\(\*\)\s+from\s+orders$/i.test(rest)) {
     const n = ordersIn(w, c);
     let world = w;
     if (n > 0 && c.volume && has(w, 'db-removed-with-volume')) world = note(world, 'data-survived');
@@ -210,21 +222,27 @@ function build(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   let ctx: string | undefined;
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === '-t' || a === '--tag') tag = argv[++i];
-    else if (a === '-f' || a === '--file') file = argv[++i] ?? '';
-    else if (!a.startsWith('-')) ctx = a;
+    if (a === '-t' || a === '--tag') {
+      if (tag) return fail(w, ['docker build: use one image tag in this lab.']);
+      tag = argv[++i];
+    } else if (a === '-f' || a === '--file') file = argv[++i] ?? '';
+    else if (a.startsWith('-')) return fail(w, [`docker build: unknown flag ${a}. Use -t and -f.`]);
+    else if (ctx) return fail(w, ['docker build: supply only one build context.']);
+    else ctx = a;
   }
-  if (!tag || !ctx) return fail(w, ['usage: docker build -t <name:tag> [-f <Dockerfile>] .   (the final "." is the build context)']);
-  if (!DOCKERFILES[file]) return fail(w, [`unable to prepare context: unable to evaluate symlinks in Dockerfile path: lstat ${file}: no such file or directory`]);
+  if (!tag || !/^[a-z0-9][a-z0-9._/-]*(?::[\w][\w.-]*)?$/.test(tag) || ctx !== '.') return fail(w, ['usage: docker build -t <name:tag> [-f <Dockerfile>] .   (the final "." is the build context)']);
+  if (!Object.hasOwn(DOCKERFILES, file)) return fail(w, [`unable to prepare context: unable to evaluate symlinks in Dockerfile path: lstat ${file}: no such file or directory`]);
   const [repo, t = 'latest'] = tag.split(':');
   const multi = file === 'Dockerfile.multistage';
   const sizeMb = multi ? 48 : 1180;
   const img: Image = { repo: repo!, tag: t, id: hex(w.seq + 31).slice(0, 12), sizeMb };
-  const images = [...w.images.filter((i) => imageRef(i) !== tag), img];
+  const images = [...w.images.filter((i) => imageRef(i) !== imageRef(img)), img];
+  if (images.length > 128) return fail(w, ['Lab limit reached. Reuse an existing image tag.']);
   const steps = DOCKERFILES[file]!.filter((l) => l && !l.startsWith('#'));
   let world: DockerWorld = { ...w, images, seq: w.seq + 1 };
   if (multi) world = note(world, 'built-multistage');
-  return ok(world, [...steps.map((s, i) => ` => [${i + 1}/${steps.length}] ${s}`), ` => exporting to image ${tag} (${fmtSize(sizeMb)})`]);
+  return ok(world, [...steps.map((s, i) => ` => [${i + 1}/${steps.length}] ${s}`), ` => exporting to image ${tag} (${fmtSize(sizeMb)})`,
+    ...(multi ? ['Compare both sizes with docker images. Keep a separate tag for the original image.'] : [])]);
 }
 
 const HELP = [
@@ -244,18 +262,20 @@ const HELP = [
 export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const [cmd, sub] = argv;
   if (cmd === undefined) return ok(w, []);
-  if (cmd === 'help') return ok(w, HELP);
+  if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
+  if (cmd === 'help') return flagsOnlyError(w, 'help', argv.slice(1)) ?? ok(w, HELP);
   if (cmd === 'cat') {
     const f = argv[1] ?? '';
-    return DOCKERFILES[f] ? ok(note(w, `cat:${f}`), DOCKERFILES[f]!) : fail(w, [`cat: ${f}: this lab has Dockerfile and Dockerfile.multistage`]);
+    return argv.length === 2 && Object.hasOwn(DOCKERFILES, f) ? ok(note(w, `cat:${f}`), DOCKERFILES[f]!) : fail(w, [`cat: ${f}: this lab has Dockerfile and Dockerfile.multistage`]);
   }
   if (cmd === 'curl') {
-    const m = /(?:localhost|127\.0\.0\.1):(\d+)/.exec(argv.slice(1).join(' '));
+    const targets = argv.slice(1).filter(a => !/^(-[sfSL]+|--silent|--fail|--show-error|--location)$/.test(a));
+    const m = targets.length === 1 && /^(?:http:\/\/)?(?:localhost|127\.0\.0\.1):(\d+)\/?$/.exec(targets[0]!);
     if (!m) return fail(w, ['usage: curl localhost:<port>']);
     const port = Number(m[1]);
     const c = w.containers.find((x) => x.status === 'running' && x.port?.host === port);
     if (!c) return fail(note(w, 'curl-refused'), [`curl: (7) Failed to connect to localhost port ${port}: Connection refused`, ...(w.containers.some((x) => x.status === 'running' && x.image.startsWith('shop-web') && !x.port) ? ['(The web container is running, but no port is published to your machine. Look at the PORTS column of docker ps.)'] : [])]);
-    if (c.image.startsWith('shop-web') && c.port?.container === 80) return ok(note(w, 'curl-web'), ['<!doctype html><html><head><title>Shop</title></head><body>Welcome to the shop</body></html>']);
+    if (c.image.startsWith('shop-web') && c.port?.container === 80) return ok(port === 8080 ? note(w, 'curl-web') : w, ['<!doctype html><html><head><title>Shop</title></head><body>Welcome to the shop</body></html>']);
     return fail(w, [`curl: (52) Empty reply from server (nothing listens on port ${c.port?.container} inside ${c.name})`]);
   }
   if (cmd !== 'docker') return fail(w, unknownCommand(cmd));
@@ -273,17 +293,22 @@ export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> 
         ? flagsOnlyError(w, 'docker image ls', argv.slice(3), ['a', 'all'])
         : flagsOnlyError(w, 'docker images', argv.slice(2), ['a', 'all']);
       if (error) return error;
-      return ok(note(w, 'images'), ['REPOSITORY   TAG      IMAGE ID       SIZE', ...w.images.map((i) => `${i.repo.padEnd(12)} ${i.tag.padEnd(8)} ${i.id}   ${fmtSize(i.sizeMb)}`)]);
+      const listed = note(w, 'images');
+      // Listing before the build cannot demonstrate the size comparison.
+      const compared = has(w, 'built-multistage') && w.images.some(i => i.sizeMb === 48) && w.images.some(i => i.sizeMb === 1180);
+      return ok(compared ? note(listed, 'compared-sizes') : listed, ['REPOSITORY   TAG      IMAGE ID       SIZE', ...w.images.map((i) => `${i.repo.padEnd(12)} ${i.tag.padEnd(8)} ${i.id}   ${fmtSize(i.sizeMb)}`)]);
     }
     case 'run':
       return run(w, argv);
     case 'logs':
-      return logs(w, argv.filter((a, i) => i > 1 && !a.startsWith('-'))[0]);
+      if (argv.length !== 3 || argv[2]!.startsWith('-')) return fail(w, ['usage: docker logs <container>']);
+      return logs(w, argv[2]);
     case 'rm':
       return rm(w, argv);
     case 'stop':
     case 'start':
     case 'restart': {
+      if (argv.length !== 3) return fail(w, [`usage: docker ${sub} <container>`]);
       const c = w.containers.find((x) => x.name === argv[2]);
       if (!c) return fail(w, [`Error response from daemon: No such container: ${argv[2] ?? ''}`]);
       if (sub === 'stop') return ok({ ...w, containers: w.containers.map((x) => (x === c ? { ...x, status: 'exited', exitCode: 0 } : x)) }, [c.name]);
@@ -295,9 +320,13 @@ export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> 
       return exec(w, argv);
     case 'volume': {
       const action = argv[2];
-      if (action === 'ls') return ok(w, ['DRIVER    VOLUME NAME', ...Object.keys(w.volumes).map((v) => `local     ${v}`)]);
-      if (action === 'create' && argv[3]) return ok({ ...w, volumes: { [argv[3]]: 0, ...w.volumes } }, [argv[3]]);
-      if (action === 'inspect' && argv[3] && argv[3] in w.volumes) return ok(w, ['[', `  { "Name": "${argv[3]}", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/${argv[3]}/_data" }`, ']']);
+      if (action === 'ls' && argv.length === 3) return ok(w, ['DRIVER    VOLUME NAME', ...Object.keys(w.volumes).map((v) => `local     ${v}`)]);
+      if (argv.length !== 4 || !argv[3] || !validName(argv[3])) return fail(w, ['usage: docker volume ls | create <name> | inspect <name>']);
+      if (action === 'create' && !Object.hasOwn(w.volumes, argv[3]) && Object.keys(w.volumes).length >= 128) {
+        return fail(w, ['Lab limit reached. Reuse an existing volume.']);
+      }
+      if (action === 'create') return ok({ ...w, volumes: { [argv[3]]: 0, ...w.volumes } }, [argv[3]]);
+      if (action === 'inspect' && Object.hasOwn(w.volumes, argv[3])) return ok(w, ['[', `  { "Name": "${argv[3]}", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/${argv[3]}/_data" }`, ']']);
       return fail(w, ['usage: docker volume ls | create <name> | inspect <name>']);
     }
     case 'build':
@@ -311,7 +340,7 @@ export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> 
 
 export const DOCKER_SIM: LabSim<DockerWorld> = {
   initial: initialDocker,
-  run: runDocker,
+  run: withCommandHelp('docker', runDocker),
   prompt: () => 'dev@laptop:~/shop$',
   suggestions: () => ['docker ps -a', 'docker images', 'docker logs api', 'docker run -d --name web -p 8080:80 shop-web:1.0'],
   terminalLabel: 'Simulated Docker terminal',
@@ -327,6 +356,6 @@ export const DOCKER_SIM: LabSim<DockerWorld> = {
     port: (w) => has(w, 'curl-web'),
     'exit-code': (w) => has(w, 'api-logs') && has(w, 'api-running'),
     volume: (w) => has(w, 'data-survived'),
-    size: (w) => has(w, 'built-multistage') && w.images.some((i) => i.sizeMb < 100),
+    size: (w) => has(w, 'compared-sizes'),
   },
 };

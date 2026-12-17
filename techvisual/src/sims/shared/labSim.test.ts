@@ -55,3 +55,21 @@ describe('unknown commands always answer', () => {
     expect(script(DB_SIM as LabSim<unknown>, ['SELEC * FROM orders;']).out.join('').trim()).not.toBe('');
   });
 });
+
+it.each([
+  ['kafka', 'produce --topic orders extra'],
+  ['networking', 'ping api.shop.example.com extra'],
+  ['ai-evaluation', 'eval list extra'],
+  ['web-security', 'patch list extra'],
+  ['terraform', 'terraform plan extra'],
+  ['incident-response', 'metrics checkout extra'],
+  ['ui-automation', 'app fix button-name extra'],
+  ['ml-training', 'data fill monthly_spend median extra'],
+])('%s rejects extra operands without changing state: %s', (id, line) => {
+  const sim = SIMS.find(([name]) => name === id)![1];
+  const before = sim.initial();
+  const world = id === 'terraform' ? sim.run(before, ['terraform', 'init']).world : before;
+  const result = sim.run(world, line.split(' '));
+  expect(result.error).toBe(true);
+  expect(result.world).toBe(world);
+});

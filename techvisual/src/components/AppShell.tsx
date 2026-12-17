@@ -163,7 +163,7 @@ function HeaderSearch() {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function showSearch(event: KeyboardEvent) {
-      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
       event.preventDefault();
       if (input.current?.offsetWidth) input.current.select();
       else if (pathname === '/search') document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
@@ -191,6 +191,8 @@ function HeaderSearch() {
       <input
         id="header-search-input"
         aria-label={t('search.headerLabel')}
+        aria-describedby="header-search-hint"
+        enterKeyHint="search"
         ref={input}
         aria-keyshortcuts="Control+k Meta+k"
         type="search"
@@ -202,7 +204,10 @@ function HeaderSearch() {
         maxLength={100}
         data-testid="header-search"
       />
-      <button type="submit" className="icon-btn" aria-label={t('search.submit')} title={t('search.submit')}>
+      <span id="header-search-hint" hidden>
+        {t(pathname === '/search' ? 'search.headerFilteredHint' : 'search.headerHint')}
+      </span>
+      <button type="submit" className="icon-btn" aria-label={t('search.submit')} aria-describedby="header-search-hint" title={t('search.submit')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" />
           <path d="M16 16l4.5 4.5" />

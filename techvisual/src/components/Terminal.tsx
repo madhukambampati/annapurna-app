@@ -1,12 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { historyStep, MAX_LINE_LENGTH, type TerminalState } from '../platform/terminal/terminal';
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { commandError, completion, editAtCursor } from '../platform/terminal/editor';
+import { historyStep, MAX_LINE_LENGTH, type TerminalLine, type TerminalState } from '../platform/terminal/terminal';
 
-/**
- * Simulated terminal. It shows the session and sends each submitted line to
- * the parent, which runs it against a simulation. Nothing runs on a real machine.
- */
+type Field = HTMLInputElement | HTMLTextAreaElement;
+
+/** Commands are passed only to the local simulation on explicit submission. */
 export function Terminal({
-  state, onRun, prompt = '$', label, suggestions = [], practice = false, readOnly = false,
+  state, onRun, prompt = '$', label, suggestions = [], practice = false, readOnly = false, prefill,
 }: {
   state: TerminalState;
   onRun: (line: string) => void;
@@ -14,31 +14,116 @@ export function Terminal({
   readOnly?: boolean;
   prompt?: string;
   label: string;
-  /** Commands offered as one-tap inserts (useful on phones). */
   suggestions?: readonly string[];
+  /** A fresh object represents one explicit starter click, even for the same command. */
+  prefill?: { line: string };
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(prefill?.line ?? '');
   const [index, setIndex] = useState<number | null>(null);
+  const [message, setMessage] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  const [columns, setColumns] = useState(false);
+  const [clearedThrough, setClearedThrough] = useState<TerminalLine>();
+  const [lastPrefill, setLastPrefill] = useState(prefill);
   const outRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
+  const tabUsed = useRef(false);
   const inputId = useId();
   const testId = practice ? 'practice-terminal' : 'terminal';
+  const lines = clearedThrough ? state.lines.slice(state.lines.indexOf(clearedThrough) + 1) : state.lines;
+  const infoId = inputId + '-feedback';
+
+  function edit(next: string, notice = '', historyIndex: number | null = null) {
+    setValue(next);
+    setIndex(historyIndex);
+    setMessage(notice);
+    setBlocked(false);
+  }
+
+  if (lastPrefill !== prefill) {
+    setLastPrefill(prefill);
+    if (prefill) edit(prefill.line, 'Command inserted. Review it and press Enter or Run.');
+  }
+  useEffect(() => {
+    if (prefill) inputRef.current?.focus();
+  }, [prefill]);
 
   useEffect(() => {
     const el = outRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [state.lines]);
 
+  function reject(message: string) {
+    setMessage(message);
+    // Do not run an old draft when the user tries to submit a rejected paste.
+    setBlocked(true);
+  }
+
+  function change(text: string) {
+    tabUsed.current = false;
+    const error = commandError(text);
+    if (error) return reject(error);
+    edit(text, text.length === MAX_LINE_LENGTH ? `Limit reached. This command contains ${MAX_LINE_LENGTH} characters.` : '');
+  }
+
+  // Intercept before a single-line HTML input silently joins pasted lines or truncates a command.
+  function paste(e: ClipboardEvent<Field>) {
+    const { selectionStart, selectionEnd } = e.currentTarget;
+    const text = e.clipboardData.getData('text/plain');
+    const error = commandError(value.slice(0, selectionStart ?? 0) + text + value.slice(selectionEnd ?? 0));
+    if (error) {
+      e.preventDefault();
+      reject('Paste cancelled. ' + error);
+    }
+  }
+
   const submit = () => {
-    if (!value.trim()) return;
+    if (blocked) return;
+    if (!value.trim()) {
+      edit('', 'Type a command before pressing Enter or Run.');
+      return;
+    }
     onRun(value);
-    setValue('');
-    setIndex(null);
+    edit('');
   };
 
-  const onKey = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (e.nativeEvent.isComposing) return;
+  function onKey(e: KeyboardEvent<Field>) {
+    if (e.nativeEvent.isComposing || e.altKey || e.metaKey) return;
+    const field = e.currentTarget;
+    const start = field.selectionStart ?? 0;
+    const end = field.selectionEnd ?? 0;
+    if (e.key === 'Tab') {
+      if (e.shiftKey || e.ctrlKey || tabUsed.current || start !== value.length) return;
+      const match = completion(value, suggestions);
+      if (!match) return;
+      e.preventDefault();
+      tabUsed.current = true; // A second Tab always moves focus out of the editor.
+      const tip = match.matches.length === 1
+        ? 'Command completed. Press Enter to run it.'
+        : 'Choose a suggestion or keep typing. ' + match.matches.join(' · ');
+      edit(match.value, tip);
+      return;
+    }
+    tabUsed.current = false;
+    if (e.ctrlKey && !e.shiftKey) {
+      const key = e.key.toLowerCase();
+      if (key === 'l') {
+        e.preventDefault();
+        // Clear only the visible log. Keep history, current input and practice attempts intact.
+        setClearedThrough(state.lines.at(-1));
+      } else if (key === 'c' && start === end) {
+        e.preventDefault();
+        edit('', 'Draft cancelled.');
+      } else if (key === 'u' || key === 'k' || key === 'w') {
+        e.preventDefault();
+        const next = editAtCursor(value, start, end, key);
+        edit(next.value);
+        field.value = next.value;
+        field.setSelectionRange(next.cursor, next.cursor);
+      }
+      return;
+    }
     if (practice && e.key === 'Enter') {
       e.preventDefault();
       submit();
@@ -48,17 +133,23 @@ export function Terminal({
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
       const r = historyStep(state.history, index, e.key === 'ArrowUp' ? 'up' : 'down');
-      setIndex(r.index);
-      setValue(r.value);
+      edit(r.value, '', r.index);
     }
-  };
+  }
+
+  const fieldProps = {
+    id: inputId, className: 'terminal__input', value, onKeyDown: onKey, onPaste: paste,
+    autoComplete: 'off', autoCapitalize: 'off', autoCorrect: 'off', spellCheck: false, enterKeyHint: 'send',
+    'aria-invalid': blocked, 'aria-describedby': practice ? 'practice-goal ' + infoId : infoId,
+    'data-testid': testId + '-input',
+  } as const;
 
   return (
     <div className="terminal" data-testid={testId}>
       {/* The output scrolls; keyboard users need to focus it to scroll (WCAG 2.1.1). */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <div className="terminal__out" ref={outRef} role="log" aria-label={`${label}: output`} tabIndex={practice && !state.lines.length ? -1 : 0} data-testid={testId + '-output'}>
-        {state.lines.map((l, i) => (
+      <div className="terminal__out" data-columns={columns} ref={outRef} role="log" aria-label={`${label}: output`} tabIndex={practice && !lines.length ? -1 : 0} data-testid={testId + '-output'}>
+        {lines.map((l, i) => (
           <div key={i} className={`terminal__line terminal__line--${l.kind}`}>
             {l.text || ' '}
           </div>
@@ -75,52 +166,21 @@ export function Terminal({
           <label htmlFor={inputId}>Type your command</label>
           {!!state.history.length && <button type="button" className="terminal__recall"
             disabled={!!value} onClick={() => {
-              setValue(state.history.at(-1)!);
-              setIndex(null);
+              edit(state.history.at(-1)!);
               editorRef.current?.focus();
             }}>Edit last command</button>}
         </div> : <label htmlFor={inputId} className="visually-hidden">{label}: command</label>}
         <span className="terminal__prompt" aria-hidden="true">
           {prompt}
         </span>
-        {practice ? <textarea
-          ref={editorRef}
-          id={inputId}
-          className="terminal__input"
-          rows={2}
-          value={value}
-          onChange={e => {
-            setValue(e.target.value.replace(/[\r\n]+/g, ' '));
-            setIndex(null);
-          }}
-          onKeyDown={onKey}
-          maxLength={MAX_LINE_LENGTH}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          aria-describedby="practice-goal"
-          data-testid="practice-terminal-input"
-        /> : <input
-          id={inputId}
-          ref={inputRef}
-          className="terminal__input"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={onKey}
-          maxLength={MAX_LINE_LENGTH}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          data-testid="terminal-input"
-        />}
+        {practice
+          ? <textarea {...fieldProps} rows={2} ref={editorRef} onChange={e => change(e.target.value)} />
+          : <input {...fieldProps} ref={inputRef} onChange={e => change(e.target.value)} />}
         <button type="submit" className="btn btn--small" data-testid={testId + '-run'}>
           Run
         </button>
       </form>}
+      {!readOnly && <div id={infoId} className="terminal__feedback" role="status" data-testid={testId + '-feedback'}>{message}</div>}
       {suggestions.length > 0 && (
         <div className="terminal__suggest">
           <span className="muted">Insert:</span>
@@ -130,7 +190,7 @@ export function Terminal({
               type="button"
               className="chip-btn"
               onClick={() => {
-                setValue(s);
+                edit(s);
                 inputRef.current?.focus();
               }}
             >
@@ -139,6 +199,15 @@ export function Terminal({
           ))}
         </div>
       )}
+      {!practice && <div className="terminal__tools">
+        <label><input type="checkbox" checked={!columns} onChange={e => setColumns(!e.target.checked)} />Wrap output</label>
+        <details>
+          <summary>Keyboard shortcuts</summary>
+          <p>Use ↑ and ↓ for history. {suggestions.length > 0 && 'Tab completes a suggestion. Press Tab again to leave the field. '}
+            Ctrl+U deletes to the start, Ctrl+K to the end and Ctrl+W the previous word. Ctrl+C cancels a draft when no text is selected.
+            Ctrl+L clears the display. Some browsers reserve shortcuts.</p>
+        </details>
+      </div>}
     </div>
   );
 }

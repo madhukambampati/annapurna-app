@@ -55,7 +55,10 @@ function metrics(w: IncidentWorld, argv: string[]): LabStep<IncidentWorld> {
 }
 
 function logs(w: IncidentWorld, argv: string[]): LabStep<IncidentWorld> {
-  const { positional, flags } = parseArgs(argv.slice(1), ['level', 'grep']);
+  const { positional, flags, unknown } = parseArgs(argv.slice(1), ['level', 'grep'], []);
+  if (positional.length !== 1 || unknown.length || (flags.level !== undefined && flags.level !== 'error')) {
+    return fail(w, ['usage: logs checkout|tax-service [--level error] [--grep <text>]']);
+  }
   const svc = positional[0];
   const grep = typeof flags.grep === 'string' ? flags.grep.toLowerCase() : null;
   let lines: string[];
@@ -119,6 +122,9 @@ const HELP = [
 
 export function runIncident(w: IncidentWorld, argv: string[]): LabStep<IncidentWorld> {
   const cmd = argv[0];
+  if (cmd && ['metrics', 'trace', 'traces', 'rollback', 'restart', 'sleep'].includes(cmd) && argv.length > 2) {
+    return fail(w, [cmd + ': unexpected argument. Type help for examples.']);
+  }
   if (cmd === 'alerts' || cmd === 'deploys') {
     const error = flagsOnlyError(w, cmd, argv.slice(1));
     if (error) return error;
@@ -154,10 +160,11 @@ export function runIncident(w: IncidentWorld, argv: string[]): LabStep<IncidentW
     }
     case 'scale': {
       const n = Number(argv[2]);
-      if (argv[1] !== 'checkout' || !Number.isInteger(n) || n < 1 || n > 20) return fail(w, ['usage: scale checkout <1-20>']);
+      if (argv.length !== 3 || argv[1] !== 'checkout' || !Number.isInteger(n) || n < 1 || n > 20) return fail(w, ['usage: scale checkout <1-20>']);
       return ok(note({ ...w, checkoutReplicas: n }, 'scaled'), [`checkout scaled to ${n} replicas. (Watch the error rate: more replicas help with load, not with a timeout that is too short.)`]);
     }
     case 'restart':
+      if (argv[1] !== 'checkout') return fail(w, ['usage: restart checkout']);
       return ok(note(w, 'restarted'), ['checkout pods restarted. The new pods run the same version and configuration.']);
     case 'sleep': {
       const m = Number(argv[1]);
@@ -168,7 +175,7 @@ export function runIncident(w: IncidentWorld, argv: string[]): LabStep<IncidentW
     case 'postmortem': {
       if (argv[1] === 'answer') {
         const a = (argv[2] ?? '').toLowerCase();
-        if (!ROOT_CAUSES[a]) return fail(w, ['usage: postmortem answer a|b|c|d']);
+        if (argv.length !== 3 || !Object.hasOwn(ROOT_CAUSES, a)) return fail(w, ['usage: postmortem answer a|b|c|d']);
         if (a !== 'b') {
           const why: Record<string, string> = { a: 'metrics tax-service shows the same ~470 ms for weeks.', c: 'the errors are timeouts at 200 ms, not overload; scaling does not change them.', d: 'tax-service answers every request, slowly; its error rate is 0%.' };
           return fail(note({ ...w, rootCause: a }, 'wrong-cause'), [`Not supported by the evidence: ${why[a]}`]);

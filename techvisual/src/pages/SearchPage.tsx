@@ -105,7 +105,7 @@ function Catalogue({ searchId }: { searchId: string }) {
       <div className="search-form" role="search" aria-label={t('search.catalogue')}>
         <div className="field">
           <label htmlFor="catalogue-query">{t('search.label')}</label>
-          <input id="catalogue-query" type="search" autoComplete="off" spellCheck={false} value={q} maxLength={MAX_QUERY_LENGTH} onChange={(e) => setQ(cleanQuery(e.target.value))} placeholder={t('search.placeholder')} data-testid="search-input" />
+          <input id="catalogue-query" type="search" aria-controls="catalogue-results" aria-describedby="results-heading" autoComplete="off" spellCheck={false} value={q} maxLength={MAX_QUERY_LENGTH} onChange={(e) => setQ(cleanQuery(e.target.value))} placeholder={t('search.placeholder')} data-testid="search-input" />
         </div>
         <div className="field-row">
           <div className="field">
@@ -131,7 +131,7 @@ function Catalogue({ searchId }: { searchId: string }) {
           </div>
         </div>
       </div>
-      <section aria-labelledby="results-heading">
+      <section id="catalogue-results" aria-labelledby="results-heading">
         <h2 id="results-heading" aria-live="polite" tabIndex={-1} ref={heading}>
           {t(hits.length === 1 ? 'search.result' : 'search.results', { count: hits.length })}
           {pages > 1 && ' · ' + (start + 1) + '–' + (start + results.length)}

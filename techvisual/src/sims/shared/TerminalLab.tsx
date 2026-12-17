@@ -37,7 +37,27 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
       warning: restored === 'invalid' ? 'The saved simulation could not be read. You have a fresh workspace. Running a command will replace the unreadable copy.' : undefined,
     };
   });
+  // Simulators return immutable worlds. Undo retains only recent in-memory
+  // frames, separate from earned credit and the single saved workspace.
+  const [undoStack, setUndoStack] = useState<State<W>[]>([]);
+  const [prefill, setPrefill] = useState<{ line: string }>();
+  const [undone, setUndone] = useState(false);
+  const undo = () => {
+    const previous = undoStack.at(-1);
+    if (!previous) return;
+    const saved = session?.save(previous.world, previous.term);
+    setUndoStack(undoStack.slice(0, -1));
+    setPrefill(undefined);
+    setUndone(true);
+    setState({
+      ...previous, generation: state.generation + 1,
+      warning: saved === false ? 'The command was undone here, but the earlier state could not be saved.' : undefined,
+    });
+  };
   const reset = () => {
+    setUndoStack([]);
+    setUndone(false);
+    setPrefill(undefined);
     const cleared = session?.clear();
     setState({
       world: sim.initial(), term: emptyTerminal(sim.banner), commands: [], generation: state.generation + 1,
@@ -45,6 +65,11 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
     });
   };
   const run = (input: string) => {
+    const line = input.trim();
+    if (!line) return;
+    setUndoStack([...undoStack.slice(-19), state]);
+    setUndone(false);
+    setPrefill(undefined);
     let world = state.world;
     const term = runLine(
       state.term,
@@ -56,14 +81,14 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
       },
       sim.prompt(state.world),
       sim.raw ?? false,
+      sim.suggestions(state.world),
     );
-    const line = input.trim();
     // Full sessions are written only in response to a command. Mounting a
     // fresh or unreadable workspace must never replace the saved one.
-    const saved = line ? session?.save(world, term) : undefined;
+    const saved = session?.save(world, term);
     setState({
-      ...state, world, term, commands: line ? [...state.commands, line].slice(-300) : state.commands,
-      warning: !line ? state.warning : saved === false ? 'The latest simulation changes could not be saved here. A reload may restore an earlier version.' : undefined,
+      ...state, world, term, commands: [...state.commands, line].slice(-300),
+      warning: saved === false ? 'The latest simulation changes could not be saved here. A reload may restore an earlier version.' : undefined,
     });
   };
   useEffect(() => { if (snapshot && 'load' in snapshot) snapshot.save(state.world); }, [state.world, snapshot]);
@@ -72,12 +97,12 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
   const done = progress.labs[lab.id]?.tasks ?? [];
 
   useEffect(() => {
-    if (session && !state.commands.length) return;
+    if (undone || (session && !state.commands.length)) return;
     const ids = lab.tasks.map((t) => t.id);
     for (const t of lab.tasks) {
       if (sim.checks[t.id]?.(state.world, state.commands)) update((p) => completeLabTask(p, lab.id, t.id, ids, new Date()));
     }
-  }, [state.world, state.commands, lab, sim, update, session]);
+  }, [state.world, state.commands, lab, sim, update, session, undone]);
 
   return (
     <div className="lab" data-testid={`${lab.id}-lab`}>
@@ -88,8 +113,11 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
           </div>
           {panel(state.world)}
           {state.warning && <p className="notice" role="alert">{state.warning}</p>}
+          {session && lab.id !== 'git' && (
+            <p className="small muted">This browser saves the simulation and recent terminal history. Use sample data only. Reset clears this workspace.</p>
+          )}
           {session && done.some(id => !sim.checks[id]?.(state.world, state.commands)) && (
-            <p className="small" data-testid="prior-task-credit">Some Done tasks were earned in an earlier attempt. Their changes are absent from this workspace. You can practise them again.</p>
+            <p className="small" data-testid="prior-task-credit">Some Done tasks reflect an earlier attempt. Their results are no longer in this workspace. You can practise them again without losing earned credit.</p>
           )}
           <div className="lab__controls">
             <LabResetControls labId={lab.id} label="Reset the simulation" onReset={reset} hasProgress={done.length > 0} />
@@ -97,15 +125,20 @@ export function TerminalLab<W>({ lab, sim, panel, panelTitle, snapshot }: { snap
         </section>
         <section className="lab__terminal" aria-labelledby="terminal-heading">
           <h2 id="terminal-heading">Terminal</h2>
-          <LabLaunch labId={lab.id} onRun={run} />
+          <LabLaunch labId={lab.id} onInsert={line => setPrefill({ line })} />
           <Terminal
             key={state.generation}
+            prefill={prefill}
             state={state.term}
             onRun={run}
             prompt={sim.prompt(state.world)}
             label={sim.terminalLabel}
             suggestions={sim.suggestions(state.world)}
           />
+          <button type="button" className="btn btn--small btn--quiet" data-testid="lab-undo" disabled={!undoStack.length} onClick={undo}>
+            Undo last command
+          </button>
+          <span role="status" className="small muted">{undone && ' Command undone. Earned tasks still count.'}</span>
         </section>
       </div>
       <LabTasks lab={lab} done={done} independent />

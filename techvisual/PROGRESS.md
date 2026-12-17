@@ -6,6 +6,13 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Round 12 · Full lab fixes · 2026-12-17
+
+- Reproduced the reload and task evidence defects on 1ead6ce. Added bounded local recovery for Linux, SQL, Docker and Kubernetes and repaired Git recovery after simulated resets. Preserve earned credit across ordinary resets and Undo. Confirmed start-over clears the lab. Backups include credit and exclude terminal workspaces.
+- Full lab starters now insert commands for review. Added keyboard completion, command help, corrections, validation, safer paste, recent Undo, wrapping tables and larger mobile targets. Require plan, file and image evidence. Clarified SQL counts and fixed the singular programming example.
+- My Learning now has an immediate, private opening state and a smaller import tree. Improved search, header labels and Python variable help. No new packages, remote storage, login or service.
+- ESLint passed. The six new desktop Full lab regression cases passed, including the four reloads, the evidence checks, and Git hard reset with Undo. The first local test run overlapped parser edits. Verify the final commit through a clean CI run and production-mode build. Next task is the authorized Cloudflare release after passing checks, followed by live verification. Physical phone keyboards and human screen-reader checks remain open.
+
 ## Production release · Manual command practice · 2026-12-16
 
 - At 23:13 UTC Cloudflare confirmed [production](https://techvisual.pages.dev/) at [1ead6ce](https://github.com/madhukambampati/annapurna-app/commit/1ead6ce54432f7e1cfa76a4da3fda084c7ac184b), replacing 139dc4a. [Deployment 2ce30f87](https://2ce30f87.techvisual.pages.dev/) and the public hostname served `index-BUxbM3c3.js`. The source is on `techvisual/fresher-roadmaps`. GitHub main, Cloudflare settings, analytics and subscription were unchanged.

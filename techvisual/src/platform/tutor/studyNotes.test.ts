@@ -7,6 +7,15 @@ describe('local TechVisual study notes', () => {
     expect(findStudyNote(question)?.source).toBe('lesson:open-a-website');
   });
 
+  it.each(['What is a variable in Python?', 'Python-variable', 'What are Python variables?',
+    'పైథాన్‌లో వేరియబుల్ అంటే ఏమిటి?', 'Python में वेरिएबल क्या है?', 'Python lo variable ante enti?'])(
+    'links %s to the variables definition instead of general career advice', question => {
+      const note = findStudyNote(question);
+      expect(note?.source).toBe('lesson:variables-types-memory');
+      expect(note?.answers.en).toMatch(/^A variable is a name for a value.*tickets = 2/);
+    },
+  );
+
   it('requires a complete term and preserves known lesson context', () => {
     expect(findStudyNote('Why is the photograph blue?')).toBeUndefined();
     expect(findStudyNote('Can you explain it again?', 'rag')?.source).toBe('lesson:rag');
