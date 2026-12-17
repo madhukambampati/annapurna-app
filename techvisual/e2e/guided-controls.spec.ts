@@ -44,6 +44,9 @@ test('a narrow stepper is scrollable by keyboard with cues for the remaining ste
   const left = guide.locator('[data-edge="left"]');
   const right = guide.locator('[data-edge="right"]');
   await expect(row).toHaveAttribute('tabindex', '0');
+  const canvas = page.getByTestId('diagram-viewport').first();
+  await expect(canvas).toHaveAttribute('tabindex', '0');
+  await expect(canvas.locator('.node.is-active .node__icon').first()).toHaveCSS('filter', 'none');
   await expect(page.locator('.lesson-intro__meaning')).toBeInViewport();
   await expect(left).toHaveCount(0);
   await expect(right).toBeVisible();

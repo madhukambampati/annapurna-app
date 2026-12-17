@@ -110,7 +110,8 @@ figure.animated-diagram {
 .diagram .node.is-active .node__box { stroke-width: 2; }
 .diagram .node .node__cross { stroke: var(--d-status); stroke-width: 2; }
 .diagram .node__halo { fill: none; stroke: var(--d-face); stroke-width: 6; opacity: .16; }
-.diagram .node.is-active .node__icon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--d-face) 44%, transparent)); }
+/* The SVG halo and outline already highlight the current step. A CSS drop
+   shadow on the nested icon can hang Chromium inside a scrollable SVG. */
 .animated-diagram .diagram .node__label {
   fill: #f4f9ff;
   font-size: 13.5px;
