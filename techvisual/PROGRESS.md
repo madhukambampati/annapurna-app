@@ -6,11 +6,19 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## First-visit QA report · 2026-12-17 · release candidate
+## First-visit QA report · 2026-12-17 · production
+
+Released [d10a296](https://github.com/madhukambampati/annapurna-app/commit/d10a296ee808b88f326c8c94f6488791f468785d) from `techvisual/fresher-roadmaps` on the existing [Cloudflare Pages project](https://techvisual.pages.dev/) at 18:07 UTC. Cloudflare confirmed [deployment 557ead93](https://557ead93.techvisual.pages.dev) and bundle `index-CAHM4_x3.js`. The GitHub main branch and project settings were unchanged.
 
 Implemented C1–C5, B1–B8 and P1–P5 from the fresher test. Kept following opt-in, existing lesson and lab identifiers, local scores, workshop checkpoints, direct links and the full terminal. The 30 paths, 137 lessons, 46 labs and 36 assessments remain in place. The lesson glossary and wrong-choice explanations are specific to the requirements lesson. Other quizzes can show the learner's choice and the expected answer with their explanation.
 
-Focused tests passed for search, career progress, Help, quizzes, assessments, diagrams, labs, shell and SEO. Changed TypeScript files passed ESLint. A test learner on the previous production version has 60 XP and saved Python, Git, Docker, Terraform and project work for upgrade testing. Next task is to check the production build, run the full CI suite and verify the deployment, including cached offline progress. A first-time learner should still review the new route through the material.
+- Pre-release CI exposed a Chromium freeze on Variables with a narrow viewport. Removed the nested SVG icon shadow and retained the active halo, keyboard panning and larger labels. The narrow keyboard regression passed six repeated local runs. Six targeted checks passed on each of WebKit and Firefox. The default Firefox process could not write a namespace map in this environment. The rerun used a disposable local profile with its content sandbox disabled for localhost testing only.
+- [Final CI](https://github.com/madhukambampati/annapurna-app/actions/runs/50117457573) passed all seven jobs, including 3,880 unit tests across 404 files, 3,208 browser tests on the first attempt and one on retry. 169 were skipped. The AI Engineer interview title check saw the section heading while loading on the first attempt.
+- Verified all 1,011 build files by hash. Rendered 388 public routes at 375 and 1,366 px. All 137 lesson diagrams at both widths showed at least 12 px text and no detected text overlaps in their initial views. All ten guided command links and five command labs opened at both widths. All 142 programming workshops and backup restoration passed at both widths. Automated checks covered 40 lab states and 54 programming and learning dashboard views.
+- All 895 canonical HTTP checks passed without retries. These covered 388 public pages, four utility pages, 475 assets, 27 redirects and the expected HTTP 404. Six more checks passed on the deployment hostname. The fresher flow passed on production at 360, 600 and 1,366 px, including multilingual Help, roadmap state, a 4/5 quiz, first Linux visit, safe command feedback and the backup incident.
+- Upgrading the previous live version retained 60 XP, a Python checkpoint, Git history, a Docker task, a Terraform plan and project progress. The offline cache updated to 473 files. All five editors and the saved Python activity worked offline. No unexpected requests or cookies were observed during the upgrade.
+- The AI Engineer interview route and narrow keyboard stepper each passed three times at each of two screen sizes on production, 12 checks without retries. A separate desktop and mobile smoke test exercised search, a Kubernetes lesson, Git, incident resolution, backup, deletion, restore and reload. It observed 599 same-origin GET requests, no external requests, no cookies and no exposure of test markers.
+- Next task is to observe a first-time learner finding a career, completing a workshop and explaining an incorrect option independently. Physical devices, assistive technology and voice playback still need separate testing.
 
 ## First-time programming learners · 2026-12-17 · production
 

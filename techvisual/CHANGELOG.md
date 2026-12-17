@@ -2,11 +2,14 @@
 
 ## 2026-12-17 — First visit, from choosing a career to the first lab
 
+Released [d10a296](https://github.com/madhukambampati/annapurna-app/commit/d10a296ee808b88f326c8c94f6488791f468785d) to [production](https://techvisual.pages.dev/) at 18:07 UTC.
+
 - Find Software QA with everyday phrases like “how to become a software tester”. Help offers a first exercise and career links in English, Telugu, Hindi and Tenglish.
 - See the difference between following, studying and bookmarking a path. Read time estimates and progress in the roadmap header.
 - Start guided practice immediately after the introduction. Open the reference sections as needed. The requirements lesson now defines refinement and three amigos, and explains each incorrect quiz choice. Passing a quiz no longer asks for a retry.
 - Filter the labs by difficulty. Watch the first Linux walkthrough before typing, and learn what the scheduled backup and unsafe deletion commands mean.
 - Read larger diagram labels on narrow screens. See the theme change in the home introduction and language cues when opening English lessons from Telugu. Route summaries and the missing-page link are available sooner.
+- Kept active diagram nodes highlighted with the SVG halo and outline. Removed a shadow on nested SVG icons that could freeze a scrolled diagram in Chromium.
 
 ## 2026-12-17 — Writing code from the first module
 
