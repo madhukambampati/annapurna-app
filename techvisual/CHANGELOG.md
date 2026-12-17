@@ -1,6 +1,8 @@
 # TechVisual — Changelog
 
-## Unreleased — Programming courses
+## 2026-12-17 — Programming courses
+
+Released [e371fb8](https://github.com/madhukambampati/annapurna-app/commit/e371fb8dd6b923593e0785d3b7be3df0870f4c03) to [production](https://techvisual.pages.dev/programming) at 13:31 UTC. Verified all 142 workshops on desktop and phone layouts and checked that an existing learner could resume offline.
 
 - Search a course outline by concept, follow a recommended sequence, and compare results from two inputs before repairing a bug. Each of the 142 new workshops has an interview prompt and a source link.
 - Type short programs, replay variable changes and test solutions against four inputs. Each language includes four tasks, a downloadable portfolio starter and an eight-question assessment with targeted review.

@@ -5,7 +5,7 @@ Phases 1–7 built the original lesson site. Since the platform brief of
 spending, public deployment, external account changes, major architecture
 changes and destructive Git operations still need the owner.
 
-## Programming courses · local release candidate
+## Programming courses · released 2026-12-17
 
 - Retain the five original modules in each language and build from the first example to a tested portfolio assignment. See [the generated syllabus](CURRICULUM.md#programming-courses) for the exact coverage and references.
 - Require a prediction, two traced inputs and a checked repair per workshop. Keep full-language projects separate from the supported subset that runs in the browser.
