@@ -2,6 +2,8 @@
 
 ## 2026-12-17 — Resume all terminal labs
 
+Released [b8ed6ca](https://github.com/madhukambampati/annapurna-app/commit/b8ed6ca4aaf26b7e3a64cbd8cd804eec61a13a30) to [production](https://techvisual.pages.dev/labs) at 02:45 UTC. Verified all 15 terminal transcripts, inference comparison after reload and existing Terraform plan migration.
+
 - Resume the other ten terminal labs in the same browser, including the serial benchmark in Inference Serving. Existing Terraform plans still open. Each lab keeps its own recent transcript. Use sample data only.
 - Press Tab for command completion during practice and a second time to move focus. Use Ctrl+A and Ctrl+E to move within a command. Empty submissions give feedback.
 - Get guidance on unsupported commands and flags. Docker explains when its simulated background option is required.
