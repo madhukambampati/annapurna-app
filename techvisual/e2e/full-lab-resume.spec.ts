@@ -89,3 +89,60 @@ test('simulated Git reset keeps earned credit while showing that the merge is go
   await expect(page.getByTestId('prior-task-credit')).toBeVisible();
   await expect(task(page, 'merge')).toHaveAttribute('data-done', 'true');
 });
+
+test('continuous batching compares against the serial measurement from before reload', async ({ page }) => {
+  await page.goto('/labs/inference-serving');
+  await run(page, 'benchmark steady');
+  await expect(task(page, 'baseline')).toHaveAttribute('data-done', 'true');
+  await page.reload();
+  await expect(page.getByTestId('inference-results')).toContainText('serial · bf16');
+  await expect(page.getByTestId('terminal-output')).toContainText('benchmark steady');
+  await expect(task(page, 'compare')).toHaveAttribute('data-done', 'false');
+  await run(page, 'set scheduler continuous', 'benchmark steady');
+  await expect(task(page, 'compare')).toHaveAttribute('data-done', 'true');
+  await expect(page.getByTestId('terminal-output')).toContainText('Serial baseline:');
+  await page.getByTestId('lab-undo').click();
+  await page.reload();
+  await expect(page.getByTestId('prior-task-credit')).toBeVisible();
+  await run(page, 'benchmark steady');
+  await expect(page.getByTestId('prior-task-credit')).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+});
+
+const otherTerminals = [
+  ['networking', STORAGE_KEYS.networking],
+  ['kafka', STORAGE_KEYS.kafka],
+  ['api-testing', STORAGE_KEYS.api],
+  ['ai-evaluation', STORAGE_KEYS.evaluation],
+  ['web-security', STORAGE_KEYS.security],
+  ['terraform', STORAGE_KEYS.terraform],
+  ['incident-response', STORAGE_KEYS.incident],
+  ['ui-automation', STORAGE_KEYS.uiTests],
+  ['ml-training', STORAGE_KEYS.ml],
+] as const;
+for (const [slug, key] of otherTerminals) {
+  test('preserves the panel and command transcript until reset · ' + slug, async ({ page }) => {
+    await page.goto('/labs/' + slug);
+    const input = page.getByTestId('terminal-input');
+    await page.getByTestId('lab-starter-action').click();
+    const line = await input.inputValue();
+    expect(line.length).toBeGreaterThan(0);
+    await input.press('Enter');
+    const output = page.getByTestId('terminal-output');
+    await expect(output).toContainText(line);
+    const before = await output.innerText();
+    const panel = page.locator('.lab__grid > section').first();
+    const summary = await panel.innerText();
+    await page.reload();
+    await expect(output).toContainText(line);
+    expect(await output.innerText()).toBe(before);
+    expect(await panel.innerText()).toBe(summary);
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue(line);
+    await page.getByTestId('sim-reset').click();
+    expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
+    await page.reload();
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue('');
+  });
+}

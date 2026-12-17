@@ -1,3 +1,4 @@
+import { incidentSession } from './session';
 import type { Lab } from '../../data/labs';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
@@ -26,5 +27,5 @@ function Panel(w: IncidentWorld) {
 }
 
 export default function IncidentLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={INCIDENT_SIM} panel={Panel} panelTitle="Incident: checkout errors" />;
+  return <TerminalLab snapshot={incidentSession} lab={lab} sim={INCIDENT_SIM} panel={Panel} panelTitle="Incident: checkout errors" />;
 }

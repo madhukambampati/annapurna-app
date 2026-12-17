@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
-import { cleanQuery, newSearchId, rememberSearch } from '../lib/searchSession';
+import { HeaderSearch } from './HeaderSearch';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
 import { PageErrorBoundary } from './LoadError';
@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <div className="site-header__tools">
-            <HeaderSearch key={pathname} />
+            <HeaderSearch key={pathname} onFocus={() => setMenuOpen(false)} />
             <ThemeToggle />
             <NavLink className="learning-link" to="/my-learning"><Icon name="cap"/>{t('nav.myLearning')}</NavLink>
           </div>
@@ -152,69 +152,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </>
-  );
-}
-
-function HeaderSearch() {
-  const { pathname, search } = useLocation();
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    function showSearch(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
-      event.preventDefault();
-      if (input.current?.offsetWidth) input.current.select();
-      else if (pathname === '/search') document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
-      else navigate('/search');
-    }
-    document.addEventListener('keydown', showSearch);
-    return () => document.removeEventListener('keydown', showSearch);
-  }, [navigate, pathname]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const text = cleanQuery(q.trim());
-    setQ('');
-    if (pathname === '/search' && !text) {
-      document.querySelector<HTMLInputElement>('#catalogue-query')?.select();
-      return;
-    }
-    const params = new URLSearchParams(pathname === '/search' ? search : '');
-    params.delete('q');
-    const searchId = newSearchId();
-    rememberSearch(searchId, text);
-    navigate({ pathname: '/search', search: params.toString() }, { state: { searchId } });
-  };
-  return (
-    <form role="search" aria-label={t('search.site')} className="header-search" onSubmit={submit}>
-      <input
-        id="header-search-input"
-        aria-label={t('search.headerLabel')}
-        aria-describedby="header-search-hint"
-        enterKeyHint="search"
-        ref={input}
-        aria-keyshortcuts="Control+k Meta+k"
-        type="search"
-        autoComplete="off"
-        spellCheck={false}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t('search.placeholder')}
-        maxLength={100}
-        data-testid="header-search"
-      />
-      <span id="header-search-hint" hidden>
-        {t(pathname === '/search' ? 'search.headerFilteredHint' : 'search.headerHint')}
-      </span>
-      <button type="submit" className="icon-btn" aria-label={t('search.submit')} aria-describedby="header-search-hint" title={t('search.submit')}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="M16 16l4.5 4.5" />
-        </svg>
-      </button>
-      <kbd aria-hidden="true">{navigator.platform?.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
-    </form>
   );
 }
 

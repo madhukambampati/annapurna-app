@@ -146,6 +146,8 @@
   "nav.groupSite": "TechVisual",
   "search.label": "Search lessons, labs and career paths",
   "search.placeholder": "Search lessons…",
+  "search.keyboardHint": "Use Up and Down to choose a suggestion, Enter to open it or Escape to close search.",
+  "search.suggestions": "Suggested learning resources",
   "search.headerLabel": "Search lessons and resources across TechVisual",
   "search.headerHint": "Opens the catalogue with your search results.",
   "search.headerFilteredHint": "Updates the catalogue results and keeps your filters. Leave the field empty to edit the current search.",

@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { storage, STORAGE_KEYS, type SafeStorage } from '../../lib/storage';
+import { storage, LAB_STORAGE_KEYS, STORAGE_KEYS, type SafeStorage } from '../../lib/storage';
 import { emptyProgress, readStoredProgress, type Progress, type Recovery } from './model';
 
 /**
@@ -69,8 +69,7 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
       if (!persist(p, state.pending)) return 'failed';
       const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
       // Attempt every removal, even when one key is blocked.
-      const workspacesCleared = [STORAGE_KEYS.terraform, STORAGE_KEYS.git, STORAGE_KEYS.docker,
-        STORAGE_KEYS.linux, STORAGE_KEYS.database, STORAGE_KEYS.kubernetes].map(key => store.remove(key)).every(Boolean);
+      const workspacesCleared = Object.values(LAB_STORAGE_KEYS).map(key => store.remove(key)).every(Boolean);
       const draftsCleared = store.remove(STORAGE_KEYS.lessonDrafts);
       publish({ ...state, progress: p, saved: true, recovery: null, pending: null });
       return legacyCleared && workspacesCleared && draftsCleared ? 'restored' : 'cleanupFailed';

@@ -2,7 +2,7 @@
 
 ## Full lab controls
 
-Local resume covers the Git, Docker, Linux, SQL and Kubernetes command labs. Terraform keeps its separate simulated infrastructure state. Guided practice and Challenge preserve completed activities only. A Full lab undo stack lasts one visit. Browser-reserved shortcuts such as Ctrl+W and Ctrl+L may be handled by the browser. Use sample input only on shared devices.
+All 15 full terminal labs resume in the same browser. Older versions did not store every workspace. Prior task credit is kept, but lost work cannot be reconstructed. Simultaneous edits in two tabs can overwrite each other. Guided practice and Challenge preserve completed activities only. A Full lab undo stack lasts one visit. Browser-reserved shortcuts such as Ctrl+W and Ctrl+L may be handled by the browser. Use sample input only on shared devices.
 
 ## Command practice
 

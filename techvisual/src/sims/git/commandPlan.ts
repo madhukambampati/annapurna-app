@@ -1,4 +1,5 @@
 import type { CommandPlan, Goal } from '../commands/plan';
+import { grammars } from '../shared/commandHelp';
 import { GIT_SIM, type GitWorld } from './git';
 
 // 2026-12-16 · Git references for branching and the index:
@@ -94,6 +95,7 @@ function save(branch: string, line: string, message: string, keepDraft = false):
 }
 
 export const plan: CommandPlan<GitWorld> = {
+  completions: [...grammars.git.commands, ...grammars.git.verbs.map(verb => 'git ' + verb)],
   sim: GIT_SIM,
   concept: 'Git keeps snapshots of a project called commits. You can edit a file, choose which version to save, and keep writing while the chosen version waits.',
   guided: {

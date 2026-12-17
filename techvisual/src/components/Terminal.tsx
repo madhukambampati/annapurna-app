@@ -6,7 +6,7 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
 
 /** Commands are passed only to the local simulation on explicit submission. */
 export function Terminal({
-  state, onRun, prompt = '$', label, suggestions = [], practice = false, readOnly = false, prefill,
+  state, onRun, prompt = '$', label, suggestions = [], completions = suggestions, practice = false, readOnly = false, prefill,
 }: {
   state: TerminalState;
   onRun: (line: string) => void;
@@ -15,12 +15,15 @@ export function Terminal({
   prompt?: string;
   label: string;
   suggestions?: readonly string[];
+  /** Tab can complete syntax in practice without showing example chips or exercise answers. */
+  completions?: readonly string[];
   /** A fresh object represents one explicit starter click, even for the same command. */
   prefill?: { line: string };
 }) {
   const [value, setValue] = useState(prefill?.line ?? '');
   const [index, setIndex] = useState<number | null>(null);
   const [message, setMessage] = useState('');
+  const [emptyAttempts, setEmptyAttempts] = useState(0);
   const [blocked, setBlocked] = useState(false);
   const [columns, setColumns] = useState(false);
   const [clearedThrough, setClearedThrough] = useState<TerminalLine>();
@@ -79,11 +82,13 @@ export function Terminal({
   }
 
   const submit = () => {
-    if (blocked) return;
     if (!value.trim()) {
+      // Replace the live region's contents even if the same notice was already visible.
+      setEmptyAttempts(n => n + 1);
       edit('', 'Type a command before pressing Enter or Run.');
       return;
     }
+    if (blocked) return;
     onRun(value);
     edit('');
   };
@@ -95,20 +100,24 @@ export function Terminal({
     const end = field.selectionEnd ?? 0;
     if (e.key === 'Tab') {
       if (e.shiftKey || e.ctrlKey || tabUsed.current || start !== value.length) return;
-      const match = completion(value, suggestions);
+      const match = completion(value, completions);
       if (!match) return;
       e.preventDefault();
       tabUsed.current = true; // A second Tab always moves focus out of the editor.
-      const tip = match.matches.length === 1
-        ? 'Command completed. Press Enter to run it.'
-        : 'Choose a suggestion or keep typing. ' + match.matches.join(' · ');
+      const tip = match.matches.length > 1
+        ? 'Keep typing to narrow the choices. ' + match.matches.join(' · ')
+        : 'Check the command and add any missing details before pressing Enter.';
       edit(match.value, tip);
       return;
     }
     tabUsed.current = false;
     if (e.ctrlKey && !e.shiftKey) {
       const key = e.key.toLowerCase();
-      if (key === 'l') {
+      if (key === 'a' || key === 'e') {
+        e.preventDefault();
+        const cursor = key === 'a' ? 0 : value.length;
+        field.setSelectionRange(cursor, cursor);
+      } else if (key === 'l') {
         e.preventDefault();
         // Clear only the visible log. Keep history, current input and practice attempts intact.
         setClearedThrough(state.lines.at(-1));
@@ -124,7 +133,7 @@ export function Terminal({
       }
       return;
     }
-    if (practice && e.key === 'Enter') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       submit();
       return;
@@ -180,7 +189,9 @@ export function Terminal({
           Run
         </button>
       </form>}
-      {!readOnly && <div id={infoId} className="terminal__feedback" role="status" data-testid={testId + '-feedback'}>{message}</div>}
+      {!readOnly && <div id={infoId} className="terminal__feedback" role="status" aria-atomic="true" data-testid={testId + '-feedback'}>
+        {message && <span key={emptyAttempts}>{message}</span>}
+      </div>}
       {suggestions.length > 0 && (
         <div className="terminal__suggest">
           <span className="muted">Insert:</span>
@@ -199,11 +210,12 @@ export function Terminal({
           ))}
         </div>
       )}
-      {!practice && <div className="terminal__tools">
-        <label><input type="checkbox" checked={!columns} onChange={e => setColumns(!e.target.checked)} />Wrap output</label>
+      {!readOnly && <div className="terminal__tools">
+        {!practice && <label><input type="checkbox" checked={!columns} onChange={e => setColumns(!e.target.checked)} />Wrap output</label>}
         <details>
           <summary>Keyboard shortcuts</summary>
-          <p>Use ↑ and ↓ for history. {suggestions.length > 0 && 'Tab completes a suggestion. Press Tab again to leave the field. '}
+          <p>Use ↑ and ↓ for history. {completions.length > 0 && 'Tab completes a suggestion. Press Tab again to leave the field. '}
+            Ctrl+A moves to the start of the line and Ctrl+E to the end.
             Ctrl+U deletes to the start, Ctrl+K to the end and Ctrl+W the previous word. Ctrl+C cancels a draft when no text is selected.
             Ctrl+L clears the display. Some browsers reserve shortcuts.</p>
         </details>

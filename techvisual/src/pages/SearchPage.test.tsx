@@ -23,6 +23,7 @@ function open(path: string) {
           <Routes>
             <Route path="/" element={<h1>Home</h1>} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/programming/python" element={<h1>Python</h1>} />
           </Routes>
         </AppShell>
       </I18nProvider>
@@ -34,7 +35,7 @@ it('names both searches and distinguishes header submissions from live catalogue
   open('/search');
   const site = screen.getByRole('search', { name: 'Site search' });
   const catalogue = screen.getByRole('search', { name: 'Catalogue search and filters' });
-  const header = screen.getByRole('searchbox', { name: 'Search lessons and resources across TechVisual' });
+  const header = screen.getByRole('combobox', { name: 'Search lessons and resources across TechVisual' });
   const query = screen.getByRole('searchbox', { name: 'Search lessons, labs and career paths' });
   expect(site).toContainElement(header);
   expect(catalogue).toContainElement(query);
@@ -62,7 +63,7 @@ it('keeps search text in this tab and shares only filters', async () => {
   fireEvent.submit(field.closest('form')!);
   expect(await screen.findByTestId('search-input')).toHaveValue(marker);
   expect(screen.getByTestId('header-search')).toHaveValue('');
-  expect(screen.getByRole('searchbox', { name: 'Search lessons and resources across TechVisual' })).toBeInTheDocument();
+  expect(screen.getByRole('combobox', { name: 'Search lessons and resources across TechVisual' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Search TechVisual' })).toBeInTheDocument();
   expect(location.pathname + location.search).toBe('/search');
   fireEvent.change(screen.getByTestId('search-kind'), { target: { value: 'lesson' } });
@@ -154,4 +155,45 @@ it('keeps a header submission and changed filters usable when tab storage is blo
   await waitFor(() => expect(location.search).toBe('?type=lesson'));
   expect(query).toHaveValue('docker');
   expect(JSON.stringify([location.href, history.state, document.title, localStorage])).not.toContain('docker');
+});
+
+it('lets the learner explore suggested destinations without submitting a query', async () => {
+  open('/');
+  const input = screen.getByTestId('header-search');
+  expect(input).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: 'kubernetes' } });
+  const list = await screen.findByRole('listbox', { name: 'Suggested learning resources' });
+  const choices = screen.getAllByRole('option');
+  expect(choices).toHaveLength(5);
+  expect(input).toHaveAttribute('aria-expanded', 'true');
+  expect(input).toHaveAttribute('aria-controls', list.id);
+  expect(input).not.toHaveAttribute('aria-activedescendant');
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  expect(input).toHaveAttribute('aria-activedescendant', choices[0]!.id);
+  expect(choices[0]).toHaveAttribute('aria-selected', 'true');
+  fireEvent.keyDown(input, { key: 'ArrowUp' });
+  expect(input).toHaveAttribute('aria-activedescendant', choices.at(-1)!.id);
+  fireEvent.change(input, { target: { value: 'zzzzzxxx' } });
+  expect(input).not.toHaveAttribute('aria-activedescendant');
+  expect(input).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(sessionStorage.getItem(STORAGE_KEYS.search)).toBeNull();
+  expect(location.pathname + location.search).toBe('/');
+});
+
+it('clears the suggestions on blur and offers a direct programming course link on refocus', async () => {
+  open('/');
+  const input = screen.getByTestId('header-search');
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: 'pythn' } });
+  const course = { name: /Python programming/ };
+  await screen.findByRole('option', course);
+  fireEvent.blur(input);
+  expect(screen.queryByRole('listbox')).toBeNull();
+  fireEvent.focus(input);
+  fireEvent.click(await screen.findByRole('option', course));
+  await waitFor(() => expect(location.pathname).toBe('/programming/python'));
+  expect(location.search).toBe('');
+  expect(sessionStorage.getItem(STORAGE_KEYS.search)).toBeNull();
 });

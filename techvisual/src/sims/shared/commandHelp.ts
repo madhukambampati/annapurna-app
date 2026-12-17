@@ -1,7 +1,7 @@
 import { correction } from '../../platform/terminal/guidance';
 import type { LabSim } from './labSim';
 
-const grammars = {
+export const grammars = {
   git: {
     commands: ['git', 'cat', 'less', 'ls', 'append', 'edit', 'nano', 'vim', 'code'],
     verbs: ['status', 'log', 'branch', 'switch', 'checkout', 'add', 'commit', 'merge', 'diff', 'show', 'revert', 'reset', 'push', 'pull', 'fetch'],
@@ -31,9 +31,20 @@ export function withCommandHelp<W>(name: ConsoleName, run: LabSim<W>['run']): La
     const words = name === 'linux' && argv[0] === 'sudo' ? argv.slice(1) : argv;
     const [cmd = '', verb = ''] = words;
     if (cmd === 'help' && words.length > 1) return { world, error: true, lines: ['Type help on its own to list supported commands.'] };
-    if (words.at(-1) === '--help' && grammar.commands.includes(cmd)
-        && (words.length === 2 || (words.length === 3 && cmd === main && grammar.verbs.includes(verb)))) {
-      return run(world, ['help']);
+    // -h has other meanings for tools such as df and du. Limit this shortcut
+    // to the main command or a supported verb, never an arbitrary argument.
+    const supportedTopic = words.length === 2 || (words.length === 3 && grammar.verbs.includes(words[2]!));
+    const namedHelp = cmd === main && (cmd === 'docker' || cmd === 'git') &&
+      (words.length === 1 || (verb === 'help' && supportedTopic));
+    const flag = words.at(-1);
+    const helpFlag = flag === '--help' || (flag === '-h' && cmd === main);
+    if (cmd === 'help' || namedHelp || (helpFlag && grammar.commands.includes(cmd)
+        && (words.length === 2 || (words.length === 3 && cmd === main && grammar.verbs.includes(verb))))) {
+      const result = run(world, ['help']);
+      if (cmd === 'docker' && verb === 'run' && flag === '-h') {
+        return { ...result, help: true, lines: ['In docker run, -h expects a hostname. Use docker run --help for usage.', ...result.lines] };
+      }
+      return { ...result, help: true };
     }
     const result = run(world, argv);
     if (!result.error) return result;

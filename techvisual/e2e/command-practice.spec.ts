@@ -8,6 +8,13 @@ import { plan as sql } from '../src/sims/database/commandPlan';
 import { expectNoA11yViolations, expectNoHorizontalOverflow, lessonUrl } from './helpers';
 
 const examples = { 'linux-server': linux, git, docker, 'kubernetes-cluster': k8s, database: sql };
+const completions = {
+  'linux-server': ['jour', 'journalctl'],
+  git: ['git st', 'git status'],
+  docker: ['docker ru', 'docker run'],
+  'kubernetes-cluster': ['kubectl sc', 'kubectl scale'],
+  database: ['sel', 'SELECT'],
+} as const;
 const terminal = (page: Page) => page.getByTestId('practice-terminal-input');
 const progress = (page: Page) => page.getByTestId('practice-progress');
 const mode = (page: Page, name: string) => page.getByRole('navigation', { name: 'Lab mode' }).getByRole('link', { name });
@@ -18,6 +25,19 @@ async function submit(page: Page, command: string, click = false) {
   await input.fill(command);
   if (click) await page.getByTestId('practice-terminal-run').click();
   else await input.press('Enter');
+}
+
+async function checkCompletion(page: Page, [prefix, expected]: readonly [string, string]) {
+  const input = terminal(page);
+  await input.fill(prefix);
+  await input.press('End');
+  await input.press('Tab');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(expected);
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('practice-terminal-run')).toBeFocused();
+  await expect(page.getByTestId('practice-terminal-output')).toBeEmpty();
+  await expect(progress(page)).toHaveText(/^0 of /);
 }
 
 test('labs index makes command practice discoverable without hiding the rest', async ({ page }) => {
@@ -57,7 +77,9 @@ for (const id of COMMAND_LABS) {
     expect(await saved(page, id)).toBeUndefined();
     await page.getByRole('link', { name: 'Type it yourself' }).click();
     await expect(terminal(page)).toBeVisible();
+    await checkCompletion(page, completions[id]);
     await submit(page, '   ');
+    await expect(page.getByTestId('practice-terminal-feedback')).toContainText('Type a command');
     await submit(page, 'sample_private | bad');
     await expect(page.getByTestId('practice-feedback')).toHaveAttribute('data-kind', 'error');
     await expect(progress(page)).toHaveText('0 of ' + plan.guided.steps.length);
@@ -78,6 +100,7 @@ for (const id of COMMAND_LABS) {
     await expect(page.getByTestId('practice-example')).toHaveCount(0);
     await expect(page.locator('.terminal__suggest:visible, .hints:visible')).toHaveCount(0);
     await expect(page.getByTestId('practice-terminal-output')).toBeEmpty();
+    await checkCompletion(page, completions[id]);
     for (const [index, step] of plan.challenge.steps.entries()) {
       await expect(page.locator('#practice-goal')).not.toContainText(step.example);
       await submit(page, step.example);

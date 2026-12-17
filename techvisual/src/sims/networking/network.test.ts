@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { emptyTerminal } from '../../platform/terminal/terminal';
+import { networkSession } from './session';
 import { LABS } from '../../data/labs';
 import { script } from '../shared/labSim';
 import { NETWORK_SIM, systemResolve, initialWorld } from './network';
@@ -97,4 +100,22 @@ describe('networking lab tasks', () => {
     const { world } = run(['ssh api-server', 'sudo ufw allow 443/tcp', 'exit', 'curl https://api.shop.example.com/health']);
     expect(NETWORK_SIM.checks.verify!(world, [])).toBe(false);
   });
+});
+
+it('restores the simulated host, fixes and evidence without re-running history', () => {
+  const { world } = run(["sudo sed -i '/api.shop.example.com/d' /etc/hosts", 'ssh api-server', 'sudo ufw allow 443/tcp']);
+  expect(world).toMatchObject({ host: 'api-server', hostsStale: false, port443Open: true });
+  const term = { ...emptyTerminal(), history: ['exit'] };
+  expect(networkSession.save(world, term)).toBe(true);
+  expect(networkSession.restore()).toEqual({ world, term });
+  expect(networkSession.clear()).toBe(true);
+  expect(networkSession.restore()).toBeUndefined();
+});
+
+it('rejects unknown saved hosts and invalid firewall settings', () => {
+  for (const patch of [{ host: 'unknown' }, { port443Open: 'true' }, { hostsStale: 1 }, { events: null }]) {
+    storage.set(STORAGE_KEYS.networking, JSON.stringify({ version: 1, world: { ...initialWorld(), ...patch }, term: emptyTerminal() }));
+    expect(networkSession.restore()).toBe('invalid');
+  }
+  networkSession.clear();
 });

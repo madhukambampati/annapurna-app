@@ -122,6 +122,7 @@ function run(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const o = parseRun(argv);
   if (o.error) return fail(w, [o.error]);
   if (!o.image) return fail(w, ['usage: docker run -d --name <name> [-p 8080:80] [-e NAME=value] [-v volume:/path] <image:tag>']);
+  if (!o.detach) return fail(w, ['Without -d, Docker runs in the foreground and keeps your terminal attached. This lab simulates background runs only. Add -d or --detach before the image name and try again.']);
   if (w.containers.length >= 128) return fail(w, ['Lab limit reached. Remove a container before running another.']);
   const img = findImage(w, o.image);
   if (!img) return fail(w, [`Unable to find image '${o.image}' locally`, `docker: Error response from daemon: pull access denied for ${o.image.split(':')[0]} (this lab has no registry; see docker images).`]);
@@ -180,17 +181,24 @@ function rm(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const force = argv.includes('-f') || argv.includes('--force');
   const names = argv.slice(2).filter((a) => !a.startsWith('-'));
   if (!names.length) return fail(w, ['usage: docker rm [-f] <container>']);
-  let world = w;
-  const lines: string[] = [];
+  // Validate the entire request before changing the simulated workspace.
+  // An exact container name takes priority over a short ID prefix.
+  const targets = new Set<Container>();
   for (const n of names) {
-    const c = world.containers.find((x) => x.name === n || x.id.startsWith(n));
-    if (!c) return fail(world, [...lines, `Error response from daemon: No such container: ${n}`]);
-    if (c.status === 'running' && !force) return fail(world, [...lines, `Error response from daemon: You cannot remove a running container ${c.id}. Stop the container before attempting removal or force remove`]);
-    world = { ...world, containers: world.containers.filter((x) => x !== c) };
-    if (c.image.startsWith('postgres') && ordersIn(w, c) > 0) world = note(world, c.volume ? 'db-removed-with-volume' : 'db-lost-data');
-    lines.push(c.name);
+    const named = w.containers.find(x => x.name === n);
+    const byId = w.containers.filter(x => x.id.startsWith(n));
+    if (!named && byId.length > 1) return fail(w, [`docker rm: more than one container ID starts with ${n}. Use a longer ID or a name.`]);
+    const c = named ?? byId[0];
+    if (!c) return fail(w, [`Error response from daemon: No such container: ${n}`]);
+    if (targets.has(c)) return fail(w, [`docker rm: specify ${c.name} only once.`]);
+    if (c.status === 'running' && !force) return fail(w, [`Error response from daemon: You cannot remove a running container ${c.id}. Stop the container before attempting removal or force remove`]);
+    targets.add(c);
   }
-  return ok(world, lines);
+  let world = { ...w, containers: w.containers.filter(c => !targets.has(c)) };
+  for (const c of targets) {
+    if (c.image.startsWith('postgres') && ordersIn(w, c) > 0) world = note(world, c.volume ? 'db-removed-with-volume' : 'db-lost-data');
+  }
+  return ok(world, [...targets].map(c => c.name));
 }
 
 function exec(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
@@ -259,7 +267,7 @@ const HELP = [
   '  curl localhost:<port>           call a published port',
 ];
 
-export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
+function command(w: DockerWorld, argv: string[]): LabStep<DockerWorld> {
   const [cmd, sub] = argv;
   if (cmd === undefined) return ok(w, []);
   if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
@@ -338,14 +346,17 @@ export function runDocker(w: DockerWorld, argv: string[]): LabStep<DockerWorld> 
   }
 }
 
+export const runDocker = withCommandHelp('docker', command);
+
 export const DOCKER_SIM: LabSim<DockerWorld> = {
   initial: initialDocker,
-  run: withCommandHelp('docker', runDocker),
+  run: runDocker,
   prompt: () => 'dev@laptop:~/shop$',
   suggestions: () => ['docker ps -a', 'docker images', 'docker logs api', 'docker run -d --name web -p 8080:80 shop-web:1.0'],
   terminalLabel: 'Simulated Docker terminal',
   banner: ['Simulated Docker Engine on your laptop. Images: shop-web, shop-api, postgres. Type help for the commands.'],
   simplifications: [
+    'This terminal models detached runs only. Real Docker attaches to the container by default. Use -d here so you can enter more commands.',
     'Containers start instantly and nothing runs for real: output is written by the simulation.',
     'There is no registry: only the three images on the laptop (and images you build) can run.',
     'Image sizes are fixed examples. Real sizes depend on the base image and what the build copies in.',

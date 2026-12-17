@@ -180,9 +180,10 @@ function Manual<W>({ mode, attempt, plan, Scene, change }: ManualProps<W>) {
         </>}
         {step && !limited && <p className="small muted">{guided
           ? 'Type the example in the terminal. Press Enter or Run.'
-          : 'Work from memory. Enter one command at a time.'}</p>}
+          : 'Work from memory. Enter one command at a time.'} Tab completes a command name. Press Tab again to leave the field.</p>}
         {limited && step && <p role="status">This run reached the {RUN_LIMIT} command limit. Restart to try again.</p>}
         <Terminal key={generation} practice readOnly={!step || limited}
+          completions={['help', 'clear', ...plan.completions]}
           label="Command practice" prompt={plan.sim.prompt(frame.world)} state={frame.term}
           onRun={line => {
             submitted.current = true;

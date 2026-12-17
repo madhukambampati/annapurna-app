@@ -100,3 +100,41 @@ it.each(['df -h garbage', 'du -sh /var/log/shop/* extra', 'ls /opt extra', 'trun
   expect(result.error).toBe(true);
   expect(result.world).toEqual(LINUX_SIM.initial());
 });
+
+describe('Linux file command arguments', () => {
+  it.each(['rm', 'sudo rm', 'rm -f'])('reports the missing file for %s, without treating the command as a path', line => {
+    const { world, out, done } = passed([line]);
+    expect(out[0]).toMatch(/missing file operand/);
+    expect(world).toEqual(LINUX_SIM.initial());
+    expect(done).toEqual([]);
+  });
+
+  it.each(['rm ""', 'sudo rm "   "', 'rm "" /var/log/shop/debug.log', 'ls -l ""', 'ls -l /var/log/shop extra'])(
+    'refuses empty or extra operands in %s and awards no credit', line => {
+      const { world, out, done } = passed([line]);
+      expect(out[0]).toMatch(/empty|single path/i);
+      expect(world).toEqual(LINUX_SIM.initial());
+      expect(done).toEqual([]);
+    },
+  );
+
+  it('honours long listings for home, the backup executable and the log directory', () => {
+    expect(run(['ls -l']).out[0]).toMatch(/^-rw-r--r--\s+1 ops ops .+ notes\.txt$/);
+    expect(run(['ls /opt']).out).toEqual(['backup.sh', 'report-gen.py']);
+    expect(run(['ls -l /opt/backup.sh']).out[0]).toMatch(/^-rw-r--r-- /);
+    expect(run(['chmod +x /opt/backup.sh', 'ls -l /opt/backup.sh']).out[0]).toMatch(/^-rwxr-xr-x /);
+    expect(run(['ls -l /var/log/shop']).out[1]).toContain('11100000000');
+    for (const flags of ['-lh', '-hl', '-l -h']) {
+      expect(run(['ls ' + flags + ' /var/log/shop']).out[1]).toContain('11.1G');
+    }
+    expect(passed(['df -h', 'ls -h /var/log/shop']).done).not.toContain('disk');
+    expect(passed(['df -h', 'ls -l /var/log/shop']).done).toContain('disk');
+  });
+
+  it('cannot read old log content after truncation or removal', () => {
+    const log = '/var/log/shop/debug.log';
+    expect(run(['truncate -s 0 ' + log, 'cat ' + log]).out).toEqual([]);
+    expect(run(['rm -f ' + log, 'cat ' + log]).out[0]).toContain('No such file');
+    expect(run(['rm ' + log, 'ls -l /var/log/shop']).out).toHaveLength(1);
+  });
+});

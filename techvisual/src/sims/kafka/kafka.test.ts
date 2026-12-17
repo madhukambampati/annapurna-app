@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { emptyTerminal } from '../../platform/terminal/terminal';
+import { kafkaSession } from './session';
 import { LABS } from '../../data/labs';
 import { script } from '../shared/labSim';
 import { assignment, initialKafka, KAFKA_SIM, partitionFor, PARTITIONS, totalLag } from './kafka';
@@ -84,4 +87,24 @@ describe('kafka lab tasks', () => {
     expect(KAFKA_SIM.checks.keys!(run(['produce --topic orders --key a', 'produce --topic orders --key b']).world, [])).toBe(false);
     expect(KAFKA_SIM.checks.keys!(run(['produce --topic orders --count 5']).world, [])).toBe(false);
   });
+});
+
+it('resumes a rebalance with exact offsets, lag and remaining pause', () => {
+  const { world } = run(['traffic 600', 'sleep 10', 'scale email-service 5', 'sleep 1']);
+  expect(world.pause).toBe(2);
+  const term = emptyTerminal(['Lag is still growing']);
+  expect(kafkaSession.save(world, term)).toBe(true);
+  expect(kafkaSession.restore()).toEqual({ world, term });
+  expect(kafkaSession.clear()).toBe(true);
+  expect(kafkaSession.restore()).toBeUndefined();
+});
+
+it('rejects corrupted saved partition data and unsafe simulation settings', () => {
+  const seed = initialKafka();
+  for (const patch of [{ cursor: 6 }, { pause: 4 }, { traffic: 1e9 }, { consumers: 1e9 },
+    { logEnd: [] }, { committed: seed.logEnd.map(n => n + 1) }, { events: [null] }]) {
+    storage.set(STORAGE_KEYS.kafka, JSON.stringify({ version: 1, world: { ...seed, ...patch }, term: emptyTerminal() }));
+    expect(kafkaSession.restore()).toBe('invalid');
+  }
+  kafkaSession.clear();
 });

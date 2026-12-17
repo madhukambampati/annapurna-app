@@ -1,4 +1,5 @@
 import type { ItemKey } from '../../data/types';
+import { spellingDistance } from '../search/spelling';
 
 export const LANGUAGES = {
   en: { name: 'English', tag: 'en', instruction: 'English' },
@@ -13,6 +14,11 @@ interface StudyNote {
   source: ItemKey;
   answers: Record<TutorLanguage, string>;
 }
+
+const pythonVariableTerms = [
+  'python variable', 'python variables', 'variable in python', 'variables in python',
+  'python lo variable', 'python lo variables', 'variable python', 'variables python',
+];
 
 export const STUDY_NOTES: readonly StudyNote[] = [
   {
@@ -124,8 +130,7 @@ export const STUDY_NOTES: readonly StudyNote[] = [
     },
   },
   {
-    terms: ['python variable', 'python variables', 'variable in python', 'variables in python',
-      'python lo variable', 'python lo variables', 'variable ante', 'variables ante',
+    terms: [...pythonVariableTerms, 'variable ante', 'variables ante',
       'వేరియబుల్', 'వేరియబుల్స్', 'చరరాశి', 'वेरिएबल', 'वैरिएबल', 'चर क्या है'],
     source: 'lesson:variables-types-memory',
     answers: {
@@ -325,12 +330,25 @@ export function asksForRecap(question: string): boolean {
     || /ఈ పాఠం|ఈ అంశం|మళ్లీ చెప్పండి|इस पाठ|यह पाठ|फिर से समझा/.test(text);
 }
 
+// Allow one typing error per keyword only when the whole phrase is recognised.
+// A lone “pythn” or “variabel” still belongs in Closest matches.
+function pythonVariableAlias(phrase: string): string | undefined {
+  const keywords = ['python', 'variable', 'variables'];
+  const corrected = phrase.replace(/[a-z]+/g, word =>
+    keywords.includes(word) ? word : keywords.find(key => spellingDistance(word, key, 1) === 1) ?? word,
+  );
+  return pythonVariableTerms.find(term => corrected.includes(` ${term} `));
+}
+
 export function findStudyNote(question: string, lesson?: string): StudyNote | undefined {
   const phrase = ` ${normalized(question.slice(0, MAX_QUESTION))} `;
+  const alias = pythonVariableAlias(phrase);
   return STUDY_NOTES
     .map((note) => ({
       note,
-      score: Math.max(0, ...note.terms.filter((term) => phrase.includes(` ${normalized(term)} `)).map((term) => normalized(term).length)),
+      score: Math.max(0, ...note.terms.map(normalized)
+        .filter(term => term === alias || phrase.includes(` ${term} `))
+        .map(term => term.length)),
     }))
     .filter((hit) => hit.score > 0)
     .sort((a, b) => b.score - a.score)[0]?.note

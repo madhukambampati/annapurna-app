@@ -404,8 +404,10 @@ Learning shows the outcome for that visit, including any failure to save.
 
 Git resumes from a separate validated snapshot of its commit graph, working
 files, index, conflict state, task events and recent terminal transcript.
-Docker, Linux and SQL use a shared session adapter with technology-specific
-validators. Kubernetes also retains its simulation clock, play state and
+The other terminal labs except Kubernetes use the shared session adapter with
+per-simulator validators. Terraform accepts earlier state-only records until the
+next save. Inference serving checks saved synthetic measurements against the
+deterministic benchmark for the recorded configuration before comparing runs. Kubernetes also retains its simulation clock, play state and
 evidence. Each stores inert terminal history with the simulated world.
 Mounting never runs saved input. Reset removes that lab’s snapshot.
 Confirmed start-over also clears lab credit. Full lab Undo keeps up to

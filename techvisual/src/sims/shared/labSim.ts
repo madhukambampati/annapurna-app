@@ -5,6 +5,8 @@ export interface LabStep<W> {
   world: W;
   lines: string[];
   error?: boolean;
+  /** A usage guide answers a question without attempting a practice goal. */
+  help?: boolean;
 }
 
 export interface LabSim<W> {

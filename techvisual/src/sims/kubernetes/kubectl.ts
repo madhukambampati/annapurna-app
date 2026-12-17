@@ -29,12 +29,13 @@ export const KUBECTL_HELP = [
 export type ListedResource = 'pods' | 'nodes';
 export interface KubectlResult extends CommandOutput {
   cluster: Cluster;
+  help?: boolean;
   /** Only a successful, non-empty list earns evidence for Look around the cluster. */
   listed?: ListedResource;
 }
 
 const ok = (cluster: Cluster, lines: string[]): KubectlResult => ({ cluster, lines });
-const verbs = ['get', 'describe', 'logs', 'delete', 'scale', 'set', 'rollout', 'cordon', 'uncordon', 'drain'];
+export const verbs = ['get', 'describe', 'logs', 'delete', 'scale', 'set', 'rollout', 'cordon', 'uncordon', 'drain'];
 const allowedFlags = new Map<string, string[]>([
   ['get', ['o']], ['logs', ['previous']], ['scale', ['replicas']], ['drain', ['ignore-daemonsets', 'delete-emptydir-data']],
 ]);
@@ -175,8 +176,9 @@ const LOGS: Record<string, (p: Pod) => string[]> = {
 
 export function kubectl(c: Cluster, argv: string[]): KubectlResult {
   const [cmd, ...rest] = argv;
+  const help = (): KubectlResult => ({ ...ok(c, KUBECTL_HELP), help: true });
   if (!cmd || argv.some(arg => !arg.trim())) return fail(c, ['Empty argument. Enter a value between the quotes or remove them.']);
-  if (cmd === 'help') return rest.length ? fail(c, ['Type help by itself to list commands.']) : ok(c, KUBECTL_HELP);
+  if (cmd === 'help') return rest.length ? fail(c, ['Type help by itself to list commands.']) : help();
   if (cmd === 'sleep') {
     const secs = Number(rest[0]);
     if (rest.length !== 1 || !/^\d+$/.test(rest[0]!) || !Number.isInteger(secs) || secs < 1 || secs > 600) return fail(c, ['usage: sleep SECONDS (1 to 600)']);
@@ -184,7 +186,8 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
     return ok(advance(c, ticks), [`(${ticks * TICK_SECONDS} simulated seconds pass)`]);
   }
   if (cmd !== 'kubectl' && cmd !== 'k') return spellingError(c, `${cmd}: command not found in this simulated terminal. Type "help".`, cmd, ['kubectl', 'help', 'sleep', 'clear']);
-  if (rest.at(-1) === '--help' && (rest.length === 1 || (rest.length === 2 && verbs.includes(rest[0]!)))) return ok(c, KUBECTL_HELP);
+  if ((rest.at(-1) === '--help' || rest.at(-1) === '-h') && (rest.length === 1 || (rest.length === 2 && verbs.includes(rest[0]!)))) return help();
+  if (rest.length === 2 && rest[0] === 'help' && verbs.includes(rest[1]!)) return help();
 
   const { positional, flags, unknown } = parseArgs(rest, ['o', 'n', 'namespace', 'replicas'], KUBECTL_FLAGS);
   if (unknown.length) return fail(c, unknownFlagLines('kubectl', unknown, ['o', 'n', 'namespace', 'replicas', ...KUBECTL_FLAGS]));
@@ -207,7 +210,9 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
     seen.add(key);
   }
   const ns = flags.n ?? flags.namespace;
-  if (ns !== undefined && (typeof ns !== 'string' || !ns || ns.startsWith('-'))) return fail(c, ['error: expected a namespace name']);
+  if (ns !== undefined && (typeof ns !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(ns))) {
+    return fail(c, ['error: expected a namespace name, e.g. -n default. Use lowercase letters, digits or internal hyphens.']);
+  }
   // Nodes are cluster-scoped even when the user selects a namespace.
   const otherNamespace = ns !== undefined && ns !== 'default';
   const nodeCommand = verb === 'cordon' || verb === 'uncordon' || verb === 'drain' ||
@@ -231,10 +236,12 @@ export function kubectl(c: Cluster, argv: string[]): KubectlResult {
 
   switch (verb) {
     case 'help':
-      return ok(c, KUBECTL_HELP);
+      return help();
     case 'get': {
       const [kind, name] = target(positional, 1);
       const resource = positional[1] ?? '';
+      if (!resource) return fail(c, ['Specify a resource type to list, e.g. kubectl get pods. Other choices are nodes, deployments, events and all.']);
+      if (kind === 'events' && wide) return fail(c, ['This simulator shows events in one format. Use kubectl get events without -o wide.']);
       if (flags.o !== undefined && !wide) {
         return fail(c, ['error: get supports only -o wide and -n NAME or --namespace NAME here']);
       }

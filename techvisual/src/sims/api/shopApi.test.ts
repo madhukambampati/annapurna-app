@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { emptyTerminal } from '../../platform/terminal/terminal';
+import { apiSession } from './session';
 import { LABS } from '../../data/labs';
 import { script } from '../shared/labSim';
 import { API_SIM, initialApi, readPath } from './shopApi';
@@ -129,4 +132,40 @@ it('keeps new orders pending and never hands out a deleted ID again', () => {
   const steps = [add, buy, auth + 'http://localhost:3000/orders/1003'];
   expect(run(steps).world.last?.res.body).toMatchObject({id:1003, status:'pending'});
   expect(run([...steps, auth + '-X DELETE http://localhost:3000/orders/1003', add, buy]).world.orders).toEqual([1001,1002,1004]);
+});
+
+it('restores the cart, a seeded negative quantity and a response awaiting an assertion', () => {
+  const { world } = run([`curl -d '{"productId":2,"quantity":-1}' localhost:3000/cart/items`, 'expect status 400',
+    'curl "localhost:3000/products?page=2&limit=10"']);
+  const term = emptyTerminal(['Test response']);
+  expect(apiSession.save(world, term)).toBe(true);
+  const restored = apiSession.restore();
+  expect(restored).toEqual({ world, term });
+  if (!restored || restored === 'invalid') throw new Error('Expected an API session');
+  const next = API_SIM.run(restored.world, ['expect', 'json', '.items[0].id', '11']);
+  expect(next.world.found).toEqual(['negative-quantity', 'pagination']);
+  expect(apiSession.clear()).toBe(true);
+  expect(apiSession.restore()).toBeUndefined();
+});
+
+it('omits private headers from the disk transcript and history but preserves the demo request', () => {
+  const history = ['Authorization: Bearer test-token', 'Authorization: Bearer private-marker', 'Cookie: private-marker', 'X-API-Key: private-marker']
+    .map(header => `curl -H "${header}" localhost:3000/orders`);
+  const { world } = run(history);
+  const term = { history, lines: history.map(text => ({ kind: 'input' as const, text })) };
+  expect(apiSession.save(world, term)).toBe(true);
+  expect(storage.get(STORAGE_KEYS.api)).not.toContain('private-marker');
+  expect(apiSession.restore()).toMatchObject({ world, term: { history: [history[0]] } });
+  apiSession.clear();
+});
+
+it('rejects forged product IDs, unsafe response bodies and malformed bug reports', () => {
+  const { world } = run(['curl "localhost:3000/products?page=2"']);
+  for (const patch of [{ cart: [{ productId: 99, price_cents: 1, quantity: 1 }] }, { orders: [1003] },
+    { found: ['constructor'] }, { found: ['pagination', 'pagination'] }, { passes: [{}] }, { last: { ...world.last, res: { ...world.last!.res, body: null } } },
+    { last: { ...world.last, bug: undefined, res: { ...world.last!.res, body: { nested: [[[[1]]]] } } } }]) {
+    storage.set(STORAGE_KEYS.api, JSON.stringify({ version: 1, world: { ...world, ...patch }, term: emptyTerminal() }));
+    expect(apiSession.restore()).toBe('invalid');
+  }
+  apiSession.clear();
 });

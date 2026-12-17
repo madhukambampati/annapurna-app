@@ -1,4 +1,5 @@
 import type { Lab } from '../../data/labs';
+import { evaluationSession } from './session';
 import { TerminalLab } from '../shared/TerminalLab';
 import { CASES, EVAL_SIM, metrics, type EvalWorld } from './evaluation';
 
@@ -46,5 +47,5 @@ function Panel(w: EvalWorld) {
 }
 
 export default function EvalLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={EVAL_SIM} panel={Panel} panelTitle="Evaluation run" />;
+  return <TerminalLab snapshot={evaluationSession} lab={lab} sim={EVAL_SIM} panel={Panel} panelTitle="Evaluation run" />;
 }

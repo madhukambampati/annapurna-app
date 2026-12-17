@@ -143,3 +143,33 @@ describe('plan evidence and result counts', () => {
     expect(text(['CREATE INDEX x ON constructor(id)'])).toContain('does not exist');
   });
 });
+
+describe('SQL console meta-commands', () => {
+  it('lists tables with bare \\d without credit until the learner describes orders', () => {
+    const list = run(['\\d']);
+    expect(list.out).toEqual(run(['\\dt']).out);
+    expect(list.out.join(' ')).toContain('orders');
+    expect(list.out.join(' ')).toContain('customers');
+    expect(DB_SIM.checks.explore!(list.world, [])).toBe(false);
+    const described = run(['\\d\t orders;']);
+    expect(described.out[0]).toContain('public.orders');
+    expect(DB_SIM.checks.explore!(described.world, [])).toBe(true);
+  });
+
+  it.each(['\\d ""', "\\d ''", '\\d orders extra', '\\d orders; SELECT', '\\di extra', '\\dt junk'])(
+    'rejects unsupported arguments in %s without recording work', command => {
+      const start = initialDb();
+      const result = DB_SIM.run(start, [command]);
+      expect(result.error).toBe(true);
+      expect(result.lines[0]).toContain('\\d');
+      expect(result.world).toBe(start);
+    },
+  );
+
+  it.each(['\\?', '\\h', '-h', '--help'])('shows the SQL lab help for %s', command => {
+    const { world, out } = run([command]);
+    expect(out).toEqual(run(['help']).out);
+    expect(DB_SIM.run(world, [command]).help).toBe(true);
+    expect(world).toEqual(initialDb());
+  });
+});

@@ -10,7 +10,7 @@ is the engineering rule set behind it.
    results live in `localStorage` under the keys in `STORAGE_KEYS`
    (`src/lib/storage.ts`). They are never sent to a server.
 3. **Local inputs.** Terminal commands, interview drafts, workplace
-   deliverables and quiz answers are processed locally. Git, Linux, Docker, SQL and Kubernetes Full labs keep a limited
+   deliverables and quiz answers are processed locally. All 15 full terminal labs keep a limited
    command history on this device. New practice modes keep entered commands in memory
    only while the lab page stays open. Only completed mode names enter progress backups. Catalogue search text stays in the tab.
 4. **No third-party trackers or adverts.** The page CSP allows only
@@ -44,7 +44,16 @@ choose to share with them, including payments and messages.
 | `techvisual.linux.v1` | simulated disk, services, processes, events and recent terminal history | `src/sims/linux/session.ts` |
 | `techvisual.database.v1` | simulated indexes, last query and plan, events and recent terminal history | `src/sims/database/session.ts` |
 | `techvisual.kubernetes.v1` | simulated cluster, clock, events, task evidence and recent terminal history | `src/sims/kubernetes/snapshot.ts` |
-| `techvisual.terraform.v1` | simulated resources, configuration, plan and task events | Terraform lab |
+| `techvisual.terraform.v1` | simulated resources, configuration, plan, events and recent history | Terraform lab |
+| `techvisual.networking.v1` | simulated hosts, network settings, events and recent history | Networking lab |
+| `techvisual.kafka.v1` | simulated partitions, consumers, clock, events and recent history | Kafka lab |
+| `techvisual.api.v1` | simulated orders, last exchange, assertions and recent history | API lab |
+| `techvisual.inference.v1` | simulation settings, serial baseline, latest measurement, events and recent history | Inference serving lab |
+| `techvisual.evaluation.v1` | synthetic evaluation settings, grades, events and recent history | AI evaluation lab |
+| `techvisual.security.v1` | simulated patches, key rotation, events and recent history | Web security lab |
+| `techvisual.incident.v1` | simulated clock, status posts, incident state, events and recent history | Incident response lab |
+| `techvisual.ui-tests.v1` | simulated selectors, test settings, events and recent history | UI automation lab |
+| `techvisual.ml.v1` | simulated model, training settings, events and recent history | Machine learning lab |
 | `techvisual.theme` | light/dark/system | `src/lib/theme.ts` |
 | `techvisual.readAloud` | `on` when the learner turned on Read aloud; absent otherwise | `src/lib/speech.ts` |
 | `techvisual.narration` | no longer written; an old narration setting is deleted on every visit | removed by `src/lib/legacyAudio.ts` |
@@ -119,15 +128,10 @@ progress. The model can remain in browser origin-private storage so it does
 not need to be downloaded each time. Use **Remove downloaded model** on
 Learning Help to clear it. It is separate from progress export and reset.
 
-The Terraform lab keeps a bounded snapshot under `techvisual.terraform.v1`.
-It contains simulated configuration, resource state, the saved plan and a
-fixed vocabulary of task events. Terraform command history and free-text
-rehearsal notes stay in component memory.
-
-Git, Docker, Linux, SQL and Kubernetes Full labs keep bounded snapshots
+All 15 full terminal labs keep bounded snapshots
 with recent simulated input and output as inert text. They do not replay
 commands from storage. Anyone with access to this browser profile may see
 them. Only enter sample values. Never type real secrets. Reset removes the
 saved workspace for that lab. Undo history is limited to this visit.
-Progress exports exclude all six workspaces. A successful import clears them. Deletion checks all TechVisual localStorage keys. A failure
+Progress exports exclude all 15 workspaces. A successful import clears them. Deletion checks all TechVisual localStorage keys. A failure
 notice explains how to clear remaining data through browser settings.

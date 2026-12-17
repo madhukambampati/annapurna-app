@@ -1,4 +1,5 @@
 import type { Lab } from '../../data/labs';
+import { networkSession } from './session';
 import { TerminalLab } from '../shared/TerminalLab';
 import { NETWORK_SIM, systemResolve, type NetWorld } from './network';
 
@@ -51,5 +52,5 @@ function Panel(w: NetWorld) {
 }
 
 export default function NetworkingLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={NETWORK_SIM} panel={Panel} panelTitle="Network" />;
+  return <TerminalLab snapshot={networkSession} lab={lab} sim={NETWORK_SIM} panel={Panel} panelTitle="Network" />;
 }

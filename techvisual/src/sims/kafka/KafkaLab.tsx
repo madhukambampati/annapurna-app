@@ -1,4 +1,5 @@
 import type { Lab } from '../../data/labs';
+import { kafkaSession } from './session';
 import { TerminalLab } from '../shared/TerminalLab';
 import { assignment, CONSUMER_RATE, consumerId, KAFKA_SIM, lagOf, PARTITIONS, totalLag, type KafkaWorld } from './kafka';
 
@@ -40,5 +41,5 @@ function Panel(w: KafkaWorld) {
 }
 
 export default function KafkaLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={KAFKA_SIM} panel={Panel} panelTitle="Topic orders and group email-service" />;
+  return <TerminalLab snapshot={kafkaSession} lab={lab} sim={KAFKA_SIM} panel={Panel} panelTitle="Topic orders and group email-service" />;
 }

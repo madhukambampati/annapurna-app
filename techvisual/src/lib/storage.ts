@@ -52,6 +52,25 @@ export const tabStorage: SafeStorage = createSafeStorage(() =>
   typeof window === 'undefined' ? undefined : window.sessionStorage,
 );
 
+/** A progress import must discard all workspaces, including local transcripts. */
+export const LAB_STORAGE_KEYS = {
+  git: 'techvisual.git.v1',
+  linux: 'techvisual.linux.v1',
+  docker: 'techvisual.docker.v1',
+  database: 'techvisual.database.v1',
+  kubernetes: 'techvisual.kubernetes.v1',
+  terraform: 'techvisual.terraform.v1',
+  networking: 'techvisual.networking.v1',
+  kafka: 'techvisual.kafka.v1',
+  api: 'techvisual.api.v1',
+  inference: 'techvisual.inference.v1',
+  evaluation: 'techvisual.evaluation.v1',
+  security: 'techvisual.security.v1',
+  incident: 'techvisual.incident.v1',
+  uiTests: 'techvisual.ui-tests.v1',
+  ml: 'techvisual.ml.v1',
+} as const;
+
 /** All keys this site writes. Keep in one place so privacy docs stay accurate. */
 export const STORAGE_KEYS = {
   language: 'techvisual.lang',
@@ -67,12 +86,7 @@ export const STORAGE_KEYS = {
   /** Optional "Read aloud" for diagram steps: 'on' | 'off'. Off unless chosen. */
   readAloud: 'techvisual.readAloud',
   theme: 'techvisual.theme',
-  git: 'techvisual.git.v1',
-  linux: 'techvisual.linux.v1',
-  docker: 'techvisual.docker.v1',
-  database: 'techvisual.database.v1',
-  kubernetes: 'techvisual.kubernetes.v1',
-  terraform: 'techvisual.terraform.v1',
+  ...LAB_STORAGE_KEYS,
   /** Last catalogue query for this tab, sessionStorage only. */
   search: 'techvisual.search.v1',
 } as const;

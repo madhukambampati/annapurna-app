@@ -1,3 +1,4 @@
+import { securitySession } from './session';
 import type { Lab } from '../../data/labs';
 import { StatusRows, type StatusRow } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
@@ -31,5 +32,5 @@ function Panel(w: SecWorld) {
 }
 
 export default function SecurityLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={SEC_SIM} panel={Panel} panelTitle="Security findings" />;
+  return <TerminalLab snapshot={securitySession} lab={lab} sim={SEC_SIM} panel={Panel} panelTitle="Security findings" />;
 }

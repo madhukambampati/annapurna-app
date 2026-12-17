@@ -71,8 +71,27 @@ test('header and catalogue searches have distinct landmark names and accessible 
   await expect(catalogue.getByRole('searchbox')).toHaveAccessibleName('Search lessons, labs and career paths');
   if (await page.getByTestId('header-search').isVisible()) {
     await page.keyboard.press('Control+k');
-    await expect(site.getByRole('searchbox')).toBeFocused();
-    await expect(site.getByRole('searchbox')).toHaveAccessibleName('Search lessons and resources across TechVisual');
+    const input = site.getByRole('combobox');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAccessibleName('Search lessons and resources across TechVisual');
+    await input.fill('kuber');
+    await expect(site.getByRole('listbox')).toBeVisible();
+    await input.press('ArrowDown');
+    await expect(site.getByRole('option', { selected: true })).toContainText('Kubernetes');
+    await expect(input).toBeFocused();
+    await expectNoHorizontalOverflow(page);
+    await expectNoA11yViolations(page);
+    await input.press('Escape');
+    await expect(input).not.toBeFocused();
+    await expect(input).toHaveValue('');
+    await expect(site.getByRole('listbox')).toBeHidden();
+    await expect(page).toHaveURL('/search');
+    await input.fill('kubernetes');
+    await expect(site.getByRole('listbox')).toBeVisible();
+    await input.press('ArrowDown');
+    await input.press('Enter');
+    await expect(page).toHaveURL('/learn/kubernetes');
+    await expect(page.locator('main h1')).toContainText('Kubernetes');
   }
   await expectNoA11yViolations(page);
 });

@@ -1,4 +1,5 @@
 import type { CommandPlan, Goal, Observation } from '../commands/plan';
+import { grammars } from '../shared/commandHelp';
 import { DB_SIM, type DbWorld } from './sql';
 
 type Lookup = { customer: number; paidOnly: boolean };
@@ -79,6 +80,7 @@ function steps(target: Lookup): Goal<DbWorld>[] {
 }
 
 export const plan: CommandPlan<DbWorld> = {
+  completions: [...grammars.sql.commands, 'EXPLAIN ANALYZE', 'CREATE INDEX', 'DROP INDEX'],
   sim: DB_SIM,
   concept: 'SQL is a language for asking a database questions. Each row in the orders table represents one purchase. Like the index in a book, a database index points to where you can find a particular entry.',
   guided: {

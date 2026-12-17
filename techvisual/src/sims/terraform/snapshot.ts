@@ -1,5 +1,7 @@
 import { storage, STORAGE_KEYS } from '../../lib/storage';
-import { IMAGES, validCidr, type Infra, type TfWorld } from './terraform';
+import { emptyTerminal } from '../../platform/terminal/terminal';
+import { labSession, record } from '../shared/session';
+import { TF_SIM, IMAGES, validCidr, type Infra, type TfWorld } from './terraform';
 
 const events = new Set(['init', 'planned', 'saw-replace', 'applied', 'replaced', 'aws-sg', 'cat']);
 function infra(value: unknown): Infra | undefined {
@@ -22,7 +24,20 @@ export function restoreWorld(raw: string | null): TfWorld | undefined {
     return { initialized: w.initialized, config, cloud: { ...cloud, manualMysqlRule: w.cloud.manualMysqlRule }, savedPlan, events: [...new Set<string>(w.events)] };
   } catch { return; }
 }
+function valid(value: unknown): value is TfWorld {
+  return record(value) && restoreWorld(JSON.stringify(value)) !== undefined;
+}
+
+const session = labSession(STORAGE_KEYS.terraform, valid);
+
 export const terraformSnapshot = {
-  load: () => restoreWorld(storage.get(STORAGE_KEYS.terraform)),
-  save: (world: TfWorld) => { storage.set(STORAGE_KEYS.terraform, JSON.stringify(world)); },
+  ...session,
+  restore() {
+    const stored = session.restore();
+    if (stored !== 'invalid') return stored;
+    // Earlier versions saved only the infrastructure. Keep it intact until
+    // the next explicit command writes the new format with its transcript.
+    const world = restoreWorld(storage.get(STORAGE_KEYS.terraform));
+    return world ? { world, term: emptyTerminal(TF_SIM.banner) } : 'invalid' as const;
+  },
 };

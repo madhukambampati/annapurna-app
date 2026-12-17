@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCommandLine } from '../../platform/terminal/terminal';
 import CommandScene from './CommandScene';
 import { plan } from './commandPlan';
+import { execute, start as startAttempt } from '../commands/engine';
 import type { DockerWorld } from './docker';
 
 function observe(line: string, before: DockerWorld = plan.sim.initial()) {
@@ -45,9 +46,19 @@ describe('Docker command practice', () => {
     ['docker run -d --name web shop-web:1.0', 'without a published port'],
     ['docker run -d --name web -p 80:8080 shop-web:1.0', 'inside the container'],
     ['docker run -d --name web -p 8081:80 shop-web:1.0', 'laptop port 8081'],
-    ['docker run --name web -p 8080:80 shop-web:1.0', 'foreground'],
   ])('explains the specific mistake in %s', (command, feedback) => {
     expect(publish!.check(observe(command))).toContain(feedback);
+  });
+
+  it('explains foreground mode without using the name or port, then allows an immediate retry', () => {
+    const frame = execute(plan, plan.guided, startAttempt(plan), 'docker images');
+    const attached = execute(plan, plan.guided, frame, 'docker run --name web -p 8080:80 shop-web:1.0');
+    expect(attached.feedback?.message).toContain('foreground');
+    expect(attached.feedback?.message).toContain('--detach');
+    expect(attached.world).toBe(frame.world);
+    expect(attached.passed).toBe(1);
+    const retry = execute(plan, plan.guided, attached, launch);
+    expect(retry.passed).toBe(2);
   });
 
   it('explains why --rm would prevent restarting the same container', () => {

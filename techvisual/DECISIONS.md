@@ -441,3 +441,14 @@ Only a successful simulated result that meets the current goal advances practice
 Save a bounded, validated snapshot of each of the five Full labs with command practice. Restore data without executing its transcript. Use Undo for the most recent 20 inputs or actions during a visit. Show when a previous achievement is absent from the current working state. Resetting a simulator keeps the learner's history. Only confirmed start-over clears that lab's earned credit. A progress import clears separate workspaces after the replacement progress has been saved successfully.
 
 Inserting a starter is a chance to review the command. Task evaluation starts when the learner runs it. For diagnostic tasks require the requested observation, including the query plan, file or image comparison.
+
+## D-042 Resume all 15 full terminal labs without replaying commands
+
+A completed serial benchmark could outlive the measurement required for the
+next exercise. Validate and store each simulated world and its recent
+transcript together on this device. Retain the earlier Terraform format for
+reading. The next explicit command upgrades the record. Progress import
+clears the entire workspace key group. Do not export transcripts, execute
+stored inputs or award credit on load. Guided practice and Challenge keep
+only completion in the progress file. Their Tab suggestions use vocabulary
+independent of the current solution.

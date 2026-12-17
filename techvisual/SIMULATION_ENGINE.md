@@ -57,11 +57,13 @@ Checks applied automatically:
 
 A terminal starter inserts a reviewable draft. Submitting it runs the simulator.
 Tab can complete a matching suggestion once. A second Tab moves focus.
+Guided practice and Challenge offer command names without supplying task-specific values.
+Ctrl+A and Ctrl+E move to the beginning and end of a terminal line when the browser allows it.
 The editor rejects multiline and oversized pastes with feedback. The display
 wraps tables by default and offers a column view.
 
-Full lab Undo can restore up to 20 recent worlds in memory. Git, Linux,
-Docker, SQL and Kubernetes keep a single validated snapshot on the device.
+Full lab Undo can restore up to 20 recent worlds in memory. All 15
+terminal labs keep a validated snapshot on the device, including recent history.
 Commands and outputs stay out of progress exports. A command is never
 replayed to reconstruct a world.
 

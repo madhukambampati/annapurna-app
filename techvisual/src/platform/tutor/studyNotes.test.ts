@@ -16,6 +16,27 @@ describe('local TechVisual study notes', () => {
     },
   );
 
+  it.each([
+    'What is a variabel in Python?', 'What is a varible in pythn?', 'What are Pyhton variabels?',
+    'Explain Python-varibles', 'PYTHN lo varaible ante enti?', 'What is a variable in Pythno?', 'variabel python',
+  ])('uses the same cited definition in all four languages for %s', question => {
+    const definition = findStudyNote('What is a variable in Python?');
+    expect(findStudyNote(question, 'rag')).toBe(definition);
+  });
+
+  it.each(['What is a variabel?', 'pythn ante enti?', 'A variabel in Java', 'pythn settings'])(
+    'leaves unsupported guesses to the closest matches list for %s', question => {
+      expect(findStudyNote(question)).toBeUndefined();
+    },
+  );
+
+  it('does not mistake general or unrelated topics for the Python variables note', () => {
+    expect(findStudyNote('How can I learn Python?')?.source).toBe('path:ai-engineer');
+    expect(findStudyNote('What is a variabel in Terraform?')?.source).toBe('lesson:terraform-plan-apply');
+    expect(findStudyNote('Is Python valuable?')?.source).toBe('path:ai-engineer');
+    expect(findStudyNote('Which environment variabel does Terraform use in Python?')?.source).toBe('lesson:terraform-plan-apply');
+  });
+
   it('requires a complete term and preserves known lesson context', () => {
     expect(findStudyNote('Why is the photograph blue?')).toBeUndefined();
     expect(findStudyNote('Can you explain it again?', 'rag')?.source).toBe('lesson:rag');

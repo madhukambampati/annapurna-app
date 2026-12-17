@@ -1,14 +1,14 @@
 import type { CommandPlan, Goal, Observation } from '../commands/plan';
 import { findDeployment, isHealthy, podsOf, type Cluster } from './cluster';
-import { kubectl } from './kubectl';
+import { kubectl, verbs } from './kubectl';
 import { startCluster } from './lab';
 
 const target = (c: Cluster) => findDeployment(c, 'web')!.replicas;
 
 // Practice and Full lab use the same checks for flags, operands and aliases.
 function run(world: Cluster, argv: string[]) {
-  const { cluster, lines, error } = kubectl(world, argv);
-  return { world: cluster, lines, error };
+  const { cluster, lines, error, help } = kubectl(world, argv);
+  return { world: cluster, lines, error, help };
 }
 
 // Judge evidence in the result, so the learner can use a short resource
@@ -69,6 +69,7 @@ function steps(copies: number): Goal<Cluster>[] {
 }
 
 export const plan: CommandPlan<Cluster> = {
+  completions: ['sleep', ...verbs.map(verb => 'kubectl ' + verb)],
   sim: { initial: startCluster, run, prompt: () => '$' },
   concept: 'Kubernetes keeps copies of an app running across machines. Here each copy runs in a pod. A Deployment records how many copies you want, called replicas.',
   guided: {

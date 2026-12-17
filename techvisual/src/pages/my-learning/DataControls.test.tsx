@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { BookmarkButton } from '../../components/ui';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import * as download from '../../lib/downloadProgress';
-import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { LAB_STORAGE_KEYS, storage, STORAGE_KEYS } from '../../lib/storage';
 import { emptyProgress, exportProgress, setCareerPath, toggleBookmark } from '../../platform/progress/model';
 import { createProgressStore, progressStore } from '../../platform/progress/store';
 import RootLayout from '../RootLayout';
@@ -51,7 +51,7 @@ it('keeps the prior record, workspace and current tab intact when a restore exce
   expect(screen.getByTestId('data-message')).toHaveTextContent('Progress imported.');
 });
 
-it.each([STORAGE_KEYS.terraform, STORAGE_KEYS.git, STORAGE_KEYS.kubernetes, STORAGE_KEYS.linux, STORAGE_KEYS.docker, STORAGE_KEYS.database])('reports a successful restore with blocked %s cleanup', async key => {
+it.each(Object.values(LAB_STORAGE_KEYS))('reports a successful restore with blocked %s cleanup', async key => {
   storage.set(key, 'saved-work');
   dashboard();
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});

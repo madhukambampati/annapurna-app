@@ -104,6 +104,22 @@ describe('cluster simulation', () => {
 });
 
 describe('kubectl output and errors', () => {
+  it('explains a missing resource type and rejects malformed options before listing anything', () => {
+    const c = setup();
+    expect(run(c, 'kubectl get').lines[0]).toContain('kubectl get pods');
+    for (const args of [
+      [], ['-o', 'wide'], [''], ['pods', ''], ['nodes', '--namespace='], ['pods', '-n', 'invalid name'],
+      ['pods', '-n', '--previous'], ['events', '-o', 'wide'], ['nodes', '-n', 'bad/namespace'],
+      ['deployments', '--namespace', 'other', '-n', 'default'], ['pods', '-o', 'wide', 'bad-name', 'extra'],
+    ]) {
+      const result = kubectl(c, ['kubectl', 'get', ...args]);
+      expect(result.error, args.join(' ')).toBe(true);
+      expect(result.listed).toBeUndefined();
+      expect(result.cluster).toBe(c);
+      expect(result.lines.join(' ')).not.toMatch(/type ""|undefined|internal simulator/);
+    }
+  });
+
   it('looks up exactly one named object and rejects absent or malformed targets', () => {
     const c = setup();
     for (const [kind, name] of [['pod', c.pods[0]!.name], ['node', 'worker-2'], ['deployment', 'web']] as const) {

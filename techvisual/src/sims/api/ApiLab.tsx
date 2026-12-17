@@ -1,10 +1,12 @@
 import type { Lab } from '../../data/labs';
+import { apiSession } from './session';
 import { TerminalLab } from '../shared/TerminalLab';
 import { API_SIM, BUGS, type ApiWorld, type BugId } from './shopApi';
 
 function Panel(w: ApiWorld) {
   return (
     <>
+      <p className="small muted">Use only the sample <code>test-token</code>. This browser saves recent commands and responses. Never paste real credentials or personal data.</p>
       <h3>Last response</h3>
       {w.last ? (
         <div data-testid="api-last">
@@ -37,5 +39,5 @@ function Panel(w: ApiWorld) {
 }
 
 export default function ApiLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={API_SIM} panel={Panel} panelTitle="Shop API" />;
+  return <TerminalLab snapshot={apiSession} lab={lab} sim={API_SIM} panel={Panel} panelTitle="Shop API" />;
 }

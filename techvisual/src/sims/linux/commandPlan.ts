@@ -1,4 +1,5 @@
 import type { CommandPlan, Goal } from '../commands/plan';
+import { grammars } from '../shared/commandHelp';
 import { DEBUG_LOG, diskPct, LINUX_SIM, type LinuxWorld } from './linux';
 
 // Command reference: GNU Coreutils (df, du, truncate) and the Linux service lesson's
@@ -56,6 +57,7 @@ const restore: LinuxGoal = {
 };
 
 export const plan: CommandPlan<LinuxWorld> = {
+  completions: [...grammars.linux.commands, ...grammars.linux.verbs.map(verb => 'systemctl ' + verb)],
   sim: LINUX_SIM,
   concept: 'The shop uses a background program called shop-api to handle orders. When that program cannot write a record to disk, it can stop. Find the cause before starting it again.',
   guided: {

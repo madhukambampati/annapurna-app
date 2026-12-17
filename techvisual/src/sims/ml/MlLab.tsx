@@ -1,3 +1,4 @@
+import { mlSession } from './session';
 import type { Lab } from '../../data/labs';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
@@ -26,5 +27,5 @@ function Panel(w: MlWorld) {
 }
 
 export default function MlLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={ML_SIM} panel={Panel} panelTitle="Churn model" />;
+  return <TerminalLab snapshot={mlSession} lab={lab} sim={ML_SIM} panel={Panel} panelTitle="Churn model" />;
 }

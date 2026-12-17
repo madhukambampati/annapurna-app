@@ -35,11 +35,12 @@ export function boundedTerminal(term: TerminalState): TerminalState {
 }
 
 /** Restore bounded, inert data. Never replay saved strings or include them in progress backups. */
-export function labSession<W extends { events: string[] }>(
+export function labSession<W>(
   key: string, validate: (value: unknown) => value is W, store: SafeStorage = storage,
+  { events = true } = {},
 ) {
   function valid(world: unknown): world is W {
-    return validate(world) && list(world.events, 256, e => text(e, 320));
+    return record(world) && validate(world) && (!events || list(world.events, 256, e => text(e, 320)));
   }
   return {
     restore(): { world: W; term: TerminalState } | 'invalid' | undefined {
@@ -55,9 +56,14 @@ export function labSession<W extends { events: string[] }>(
       return 'invalid';
     },
     save(world: W, term: TerminalState) {
-      if (!valid(world)) return false;
-      const raw = JSON.stringify({ version: 1, world, term: boundedTerminal(term) });
-      return raw.length <= MAX_RECORD && store.set(key, raw);
+      try {
+        if (!valid(world)) return false;
+        const raw = JSON.stringify({ version: 1, world, term: boundedTerminal(term) });
+        return raw.length <= MAX_RECORD && store.set(key, raw);
+      } catch {
+        // An unserializable value must never interrupt the current exercise.
+        return false;
+      }
     },
     clear: () => store.remove(key),
   };

@@ -1,3 +1,4 @@
+import { uiSession } from './session';
 import type { Lab } from '../../data/labs';
 import { StatusRows } from '../shared/StatusRows';
 import { TerminalLab } from '../shared/TerminalLab';
@@ -21,5 +22,5 @@ function Panel(w: UiWorld) {
 }
 
 export default function UiTestsLab({ lab }: { lab: Lab }) {
-  return <TerminalLab lab={lab} sim={UI_SIM} panel={Panel} panelTitle="Checkout test suite" />;
+  return <TerminalLab snapshot={uiSession} lab={lab} sim={UI_SIM} panel={Panel} panelTitle="Checkout test suite" />;
 }

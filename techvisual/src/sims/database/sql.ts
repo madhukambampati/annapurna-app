@@ -4,7 +4,7 @@
  *   SELECT cols|*|COUNT(*) FROM table [WHERE c op v [AND ...]] [ORDER BY c [ASC|DESC]] [LIMIT n]
  *   EXPLAIN [ANALYZE] SELECT ...
  *   CREATE INDEX name ON table (col[, col]) / DROP INDEX name
- *   \dt, \d table, \di, help
+ *   \d, \dt, \d table, \di, help
  * Data is generated from a fixed seed, so every learner sees the same rows.
  */
 import { createRng } from '../../engine/random';
@@ -466,7 +466,8 @@ const HELP = [
   '  EXPLAIN ANALYZE SELECT …;    the plan plus rows examined and time',
   '  CREATE INDEX name ON table (column[, column]);',
   '  DROP INDEX name;',
-  '  \\dt   list tables     \\d orders   describe a table     \\di   list indexes',
+  '  \\d or \\dt   list tables     \\d orders   describe a table     \\di   list indexes',
+  '  \\? or \\h   show this guide. The lab also accepts help, -h and --help.',
   "Text values go in single quotes: WHERE status = 'paid'. Tables: orders (20,000 rows), customers (2,000 rows).",
   "For integer columns, both customer_id = 42 and customer_id = '42' work. LIMIT takes a non-negative whole number.",
 ];
@@ -476,13 +477,18 @@ export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
   if (argv.length > 1) return fail(w, ['Enter one SQL statement at a time.']);
   if (!line) return ok(w, []);
   const lower = line.toLowerCase().replace(/;$/, '').trim();
-  if (lower === 'help' || lower === '\\?' || lower === '\\h') return ok(w, HELP);
-  if (lower === '\\dt') return ok(note(w, 'dt'), render(['schema', 'name', 'type', 'rows'], Object.values(tables()).map((t) => ({ schema: 'public', name: t.name, type: 'table', rows: t.rows.length }))));
+  if (['help', '\\?', '\\h', '-h', '--help'].includes(lower)) return { ...ok(w, HELP), help: true };
+  // In psql bare \d lists visible relations. This simulation only has tables.
+  if (lower === '\\d' || lower === '\\dt') {
+    const rows = Object.values(tables()).map(t => ({ schema: 'public', name: t.name, type: 'table', rows: t.rows.length }));
+    return ok(note(w, 'dt'), render(['schema', 'name', 'type', 'rows'], rows));
+  }
   if (lower === '\\di') return ok(note(w, 'di'), render(['name', 'table', 'columns'], w.indexes.map((i) => ({ name: i.name, table: i.table, columns: i.columns.join(', ') }))));
-  if (lower.startsWith('\\d ')) {
-    const table = lower.slice(3).trim();
+  if (/^\\d\s/.test(lower)) {
+    const table = lower.slice(2).trim();
+    if (!/^[a-z_]\w*$/.test(table)) return fail(w, ['Use one table name after \\d, for example \\d orders. Type \\d alone to list tables.']);
     const t = Object.hasOwn(tables(), table) ? tables()[table] : undefined;
-    if (!t) return fail(w, [`Did not find any relation named "${lower.slice(3).trim()}".`]);
+    if (!t) return fail(w, ['Did not find any relation named "' + table + '". Type \\d to list tables.']);
     const ix = w.indexes.filter((i) => i.table === t.name);
     return ok(note(w, `d:${t.name}`), [
       `Table "public.${t.name}"`,
@@ -491,6 +497,7 @@ export function runSql(w: DbWorld, argv: string[]): LabStep<DbWorld> {
       ...ix.map((i) => `    "${i.name}" ${i.builtIn ? 'PRIMARY KEY, ' : ''}btree (${i.columns.join(', ')})`),
     ]);
   }
+  if (lower.startsWith('\\')) return fail(w, ['Unsupported command or extra argument. Try \\d, \\d orders, \\dt, \\di or \\? for help.']);
   if (/^create\s+index/i.test(line)) return createIndex(w, line);
   if (/^drop\s+index/i.test(line)) return dropIndex(w, line);
   if (/^(insert|update|delete|drop|alter|truncate|create)\b/i.test(line)) {

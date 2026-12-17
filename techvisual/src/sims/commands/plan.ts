@@ -30,6 +30,8 @@ export interface Exercise<W> {
 
 export interface CommandPlan<W> {
   sim: Pick<LabSim<W>, 'initial' | 'run' | 'prompt' | 'raw'>;
+  /** Syntax shared by Guided and Challenge. Never include targets, arguments or step-specific answers. */
+  completions: readonly string[];
   /** Plain language, define the core idea before examples. */
   concept: string;
   guided: Exercise<W>;

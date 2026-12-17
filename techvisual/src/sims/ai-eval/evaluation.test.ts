@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { storage, STORAGE_KEYS } from '../../lib/storage';
+import { emptyTerminal } from '../../platform/terminal/terminal';
+import { evaluationSession } from './session';
 import { LABS } from '../../data/labs';
 import { script } from '../shared/labSim';
 import { CASES, EVAL_SIM, initialEval, KB, metrics } from './evaluation';
@@ -75,4 +78,23 @@ describe('ai evaluation lab tasks', () => {
     const { world } = run([...grades, 'grade 6 unfaithful', 'eval report']);
     expect(EVAL_SIM.checks.report!(world, [])).toBe(false);
   });
+});
+
+it('keeps grades for both retrieval settings separate after reopening', () => {
+  const { world } = run(['eval show 2', 'grade 2 unfaithful', 'diagnose 2 retrieval', 'eval run --top-k 5', 'grade 2 faithful', 'diagnose 2 ok']);
+  expect(world.diagnosis).toEqual({ '3:2': 'retrieval', '5:2': 'ok' });
+  const term = emptyTerminal(['Case 2']);
+  expect(evaluationSession.save(world, term)).toBe(true);
+  expect(evaluationSession.restore()).toEqual({ world, term });
+  expect(evaluationSession.clear()).toBe(true);
+  expect(evaluationSession.restore()).toBeUndefined();
+});
+
+it('rejects unsupported evaluation cases, duplicate inspections and malformed grades', () => {
+  for (const patch of [{ topK: 4 }, { shown: [9] }, { shown: [1, 1, 1] },
+    { faithful: { '3:7': 'true' } }, { diagnosis: { '5:3': {} } }, { diagnosis: { '3:11': 'ok' } }]) {
+    storage.set(STORAGE_KEYS.evaluation, JSON.stringify({ version: 1, world: { ...initialEval(), ...patch }, term: emptyTerminal() }));
+    expect(evaluationSession.restore()).toBe('invalid');
+  }
+  evaluationSession.clear();
 });

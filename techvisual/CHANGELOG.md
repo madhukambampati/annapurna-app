@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## 2026-12-17 — Resume all terminal labs
+
+- Resume the other ten terminal labs in the same browser, including the serial benchmark in Inference Serving. Existing Terraform plans still open. Each lab keeps its own recent transcript. Use sample data only.
+- Press Tab for command completion during practice and a second time to move focus. Use Ctrl+A and Ctrl+E to move within a command. Empty submissions give feedback.
+- Get guidance on unsupported commands and flags. Docker explains when its simulated background option is required.
+- Use arrow keys to explore header search suggestions, Enter to open one and Escape to close the list. Help recognises common misspellings in Python variable questions.
+
 ## 2026-12-17 — Full lab recovery and terminal feedback
 
 Released [af4cecc](https://github.com/madhukambampati/annapurna-app/commit/af4cecc57cdbddcf3309fb3840bdcf7124f4ad8d) to [production](https://techvisual.pages.dev/labs) at 00:46 UTC. The upgrade preserved previously earned credit and refreshed the offline cache.

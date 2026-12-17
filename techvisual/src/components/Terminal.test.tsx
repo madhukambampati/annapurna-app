@@ -53,6 +53,48 @@ it('uses only visible suggestions, respects partial input and lets Tab move focu
   expect(onRun).not.toHaveBeenCalled();
 });
 
+it('offers command names on Tab in practice without showing chips or executing the result', () => {
+  const onRun = vi.fn();
+  render(<Terminal state={initial} onRun={onRun} practice completions={['git status', 'git switch']} label="Git" />);
+  expect(screen.queryByText('git status')).toBeNull();
+  type('git st');
+  expect(fireEvent.keyDown(field(), { key: 'Tab' })).toBe(false);
+  expect(field()).toHaveValue('git status');
+  expect(screen.getByRole('status')).toHaveTextContent('Check the command');
+  expect(fireEvent.keyDown(field(), { key: 'Tab' })).toBe(true);
+  expect(onRun).not.toHaveBeenCalled();
+  fireEvent.keyDown(field(), { key: 'Enter' });
+  expect(onRun).toHaveBeenCalledExactlyOnceWith('git status');
+});
+
+it.each([false, true])('Ctrl+A and Ctrl+E move the caret without changing the draft (practice=%s)', practice => {
+  const onRun = vi.fn();
+  render(<Terminal state={initial} onRun={onRun} label="Git" practice={practice} />);
+  type('git status');
+  field().setSelectionRange(2, 4);
+  expect(ctrl('a')).toBe(false);
+  expect([field().selectionStart, field().selectionEnd]).toEqual([0, 0]);
+  expect(ctrl('e')).toBe(false);
+  expect([field().selectionStart, field().selectionEnd]).toEqual([10, 10]);
+  expect(field()).toHaveValue('git status');
+  expect(onRun).not.toHaveBeenCalled();
+});
+
+it.each([false, true])('repeats the empty Enter notice without logging or running a command (practice=%s)', practice => {
+  const onRun = vi.fn();
+  render(<Terminal state={initial} onRun={onRun} label="Git" practice={practice} />);
+  const status = screen.getByRole('status');
+  type('   ');
+  fireEvent.keyDown(field(), { key: 'Enter' });
+  expect(status).toHaveTextContent('Type a command');
+  const firstNotice = status.firstChild;
+  fireEvent.keyDown(field(), { key: 'Enter' });
+  expect(status).toHaveTextContent('Type a command');
+  expect(status.firstChild).not.toBe(firstNotice);
+  expect(screen.getByRole('log')).toHaveTextContent(/^Simulated shell$/);
+  expect(onRun).not.toHaveBeenCalled();
+});
+
 it('edits at the cursor and leaves copying selected text to the browser', () => {
   const onRun = vi.fn();
   render(<Terminal state={initial} onRun={onRun} label="Git" />);

@@ -6,6 +6,13 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
+## Round 13 · Terminal recovery and teaching feedback · 2026-12-17
+
+- Reproduced the lost inference baseline and practice Tab behaviour on the previous production release. All 15 terminal labs now use bounded local snapshots. The last compatible serial measurement survives reload. Existing Terraform plans remain readable. Reset, import and deletion include the new workspaces.
+- Completed keyboard command names in the five Guided and Challenge labs without showing exercise values. Added line navigation and repeatable empty submission feedback. Tightened argument validation, command help and Docker foreground guidance. Header search has local suggestions and keyboard control. Python variable Help tolerates typos in both words.
+- The 33 focused workspace and dashboard tests passed. Local desktop Playwright passed all ten new lab reload cases, the five guided and independent challenge flows and header keyboard navigation. No required accounts, telemetry, external dependencies or infrastructure changes.
+- Next task is the approved production release after all checks pass. Verify the public routes, old Terraform plan migration, offline update, privacy and keyboard flows. Physical keyboards, screen reader use and device narration remain untested.
+
 ## Round 12 · Full lab fixes · 2026-12-17
 
 - Reproduced the reload and task evidence defects on 1ead6ce. Added bounded local recovery for Linux, SQL, Docker and Kubernetes and repaired Git recovery after simulated resets. Preserve earned credit across ordinary resets and Undo. Confirmed start-over clears the lab. Backups include credit and exclude terminal workspaces.

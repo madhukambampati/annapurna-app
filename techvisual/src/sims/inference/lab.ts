@@ -55,7 +55,7 @@ const ms = (value: number | null) => value === null ? 'no completed requests' : 
 function runBenchmark(w: InferenceWorld, workload: Workload): LabStep<InferenceWorld> {
   const results = benchmark(w.config, workload);
   const last: Run = { config: w.config, workload, results };
-  const baseline = w.baseline ?? (workload === 'steady' && w.config.scheduler === 'serial' && results.rejected === 0 ? last : undefined);
+  const baseline = workload === 'steady' && w.config.scheduler === 'serial' && results.rejected === 0 ? last : w.baseline;
   let world = { ...w, last, baseline };
   const sameConfig = baseline && w.config.weights === baseline.config.weights && w.config.vram === baseline.config.vram
     && w.config.promptTokens === baseline.config.promptTokens;
@@ -75,6 +75,8 @@ function runBenchmark(w: InferenceWorld, workload: Workload): LabStep<InferenceW
   ];
   if (world.baseline && sameConfig && w.config.scheduler === 'continuous' && workload === 'steady') {
     lines.push(`Serial baseline: ${world.baseline.results.tokensPerSecond.toFixed(1)} tokens/s, p95 TTFT ${ms(world.baseline.results.ttftP95)}.`);
+  } else if (w.config.scheduler === 'continuous' && workload === 'steady' && !results.rejected) {
+    lines.push('For a fair comparison, run benchmark steady with serial scheduling first. Keep weights, memory and prompt length the same when switching to continuous.');
   }
   return ok(world, lines);
 }

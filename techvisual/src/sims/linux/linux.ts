@@ -96,19 +96,27 @@ function du(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
 }
 
 function ls(w: LinuxWorld, argv: string[]): LabStep<LinuxWorld> {
-  const target = argv.slice(1).filter((a) => !a.startsWith('-'))[0] ?? '/home/ops';
-  if (target === '/opt' || target === '/opt/') {
-    return ok(w, [`total 12`, `${w.backupExec ? '-rwxr-xr-x' : '-rw-r--r--'} 1 root root  412 Dec  1 09:12 backup.sh`, `-rwxr-xr-x 1 root root 1880 Nov 20 16:40 report-gen.py`]);
+  const target = argv.slice(1).find(a => !a.startsWith('-')) ?? '/home/ops';
+  const long = argv.some(a => a === '-l' || a === '-lh' || a === '-hl');
+  const human = argv.some(a => a === '-h' || a === '-lh' || a === '-hl');
+  if (target === '/opt' || target === '/opt/' || target === BACKUP) {
+    const backup = target === BACKUP ? BACKUP : 'backup.sh';
+    const permissions = w.backupExec ? '-rwxr-xr-x' : '-rw-r--r--';
+    const files = [long ? `${permissions} 1 root root 412 Dec  1 09:12 ${backup}` : backup];
+    if (target !== BACKUP) files.push(long ? `-rwxr-xr-x 1 root root ${human ? '1.9K' : '1880'} Nov 20 16:40 report-gen.py` : 'report-gen.py');
+    return ok(long && target === BACKUP ? note(w, 'ls-backup') : w, files);
   }
-  if (target === BACKUP) return ok(note(w, 'ls-backup'), [`${w.backupExec ? '-rwxr-xr-x' : '-rw-r--r--'} 1 root root 412 Dec  1 09:12 ${BACKUP}`]);
   if (['/var/log/shop', '/var/log/shop/', '/var/log/shop/*'].includes(target)) {
-    if (!argv.some(a => ['-lh', '-hl', '-l'].includes(a))) return ok(w, [w.debugDeleted ? 'app.log' : 'app.log  debug.log']);
-    const lines = ['-rw-r--r-- 1 shop shop  98M Dec  8 10:02 app.log'];
-    if (!w.debugDeleted) lines.push(`-rw-r--r-- 1 shop shop ${w.debugGb === 0 ? '   0' : gb(w.debugGb)} Dec  8 10:02 debug.log`);
+    if (!long) return ok(w, [w.debugDeleted ? 'app.log' : 'app.log  debug.log']);
+    const lines = [`-rw-r--r-- 1 shop shop ${human ? '98M' : '98000000'} Dec  8 10:02 app.log`];
+    const size = human && w.debugGb ? gb(w.debugGb) : String(Math.round(w.debugGb * 1e9));
+    if (!w.debugDeleted) lines.push(`-rw-r--r-- 1 shop shop ${size} Dec  8 10:02 debug.log`);
     return ok(w.debugDeleted ? w : note(w, 'compared-log-files'), lines);
   }
-  if (target === '/home/ops' || target === '.' || target === '~') return ok(w, ['notes.txt']);
-  return fail(w, [`ls: this lab shows /opt, /var/log/shop and your home directory.`]);
+  if (['/home/ops', '/home/ops/', '.', '~'].includes(target)) {
+    return ok(w, [long ? '-rw-r--r-- 1 ops ops 128 Dec  8 09:12 notes.txt' : 'notes.txt']);
+  }
+  return fail(w, ['ls: this lab shows /opt, /var/log/shop and your home directory.']);
 }
 
 function top(w: LinuxWorld): string[] {
@@ -202,7 +210,7 @@ const HELP = [
   '  ls                         list the files in your current directory',
   '  df -h                      disk usage per filesystem',
   '  du -sh <dir>/*             size of each entry (/, /var, /var/log, /var/log/shop)',
-  '  ls -l <path>               /opt, /opt/backup.sh, /var/log/shop',
+  '  ls -l [path]               show permissions and sizes in bytes. Use -lh for readable sizes.',
   '  top   or   ps aux          processes by CPU use',
   '  kill [-TERM | -KILL] <pid> send SIGTERM (default or -15) or SIGKILL (-9)',
   '  systemctl status|restart shop-api,  systemctl restart log-shipper',
@@ -219,7 +227,7 @@ const HELP = [
 // Only flags that have a meaning in this simulation may reach a command.
 const supportedFlags = new Map<string, readonly string[]>([
   ['df', ['-h']], ['free', ['-h']], ['du', ['-sh', '-hs', '-s', '-h']],
-  ['ls', ['-l', '-lh', '-hl']], ['journalctl', ['-u', '--unit', '-n']],
+  ['ls', ['-l', '-h', '-lh', '-hl']], ['journalctl', ['-u', '--unit', '-n']],
   ['truncate', ['-s']], ['rm', ['-f']],
   ['kill', ['-TERM', '-SIGTERM', '-15', '-9', '-KILL', '-SIGKILL']],
 ]);
@@ -229,7 +237,7 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
   const argv = argv0[0] === 'sudo' ? argv0.slice(1) : argv0;
   const w = w0;
   const cmd = argv[0];
-  if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
+  if (argv.some(arg => !arg.trim())) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
   const unsupported = argv.slice(1).find(arg => arg.startsWith('-') && !supportedFlags.get(cmd ?? '')?.includes(arg));
   if (unsupported) return fail(w, [cmd + ': refusing unsupported flag ' + unsupported + '. Type help for the supported syntax.']);
   const operands = argv.slice(1).filter(a => !a.startsWith('-'));
@@ -277,13 +285,14 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
       return ok(note({ ...w, debugGb: 0 }, 'truncated'), []);
     }
     case 'rm': {
-      const file = argv.filter((a) => !a.startsWith('-')).at(-1);
+      const file = operands[0];
+      if (!file) return fail(w, ['rm: missing file operand. Usage in this lab: rm <file>']);
       if (file === DEBUG_LOG && !w.debugDeleted) {
         const held = w.procs.some((p) => p.cmd.startsWith('/usr/bin/log-shipper'));
         return ok(note({ ...w, debugDeleted: true, debugGb: held ? w.debugGb : 0 }, 'rm-debug'), []);
       }
       if (file === '/' || file === '/var' || file === '/var/log') return fail(w, ['rm: refusing in this lab. Delete one file you have identified, never whole system directories.']);
-      return fail(w, [`rm: cannot remove '${file ?? ''}': only ${DEBUG_LOG} can be removed in this lab`]);
+      return fail(w, [`rm: cannot remove '${file}': only ${DEBUG_LOG} can be removed in this lab`]);
     }
     case 'lsof':
       if (argv.length > 2 || (argv[1] && argv[1] !== '+L1')) return fail(w, ['usage: lsof +L1']);
@@ -318,7 +327,11 @@ export function runLinux(w0: LinuxWorld, argv0: string[]): LabStep<LinuxWorld> {
     case 'less':
     case 'tail':
       if (argv.at(-1) === BACKUP) return ok(w, ['#!/bin/bash', 'set -euo pipefail', 'tar -czf /var/backups/shop-$(date +%F).tar.gz /srv/shop-api', 'echo "backup.sh: done"']);
-      if (argv.at(-1) === DEBUG_LOG) return ok(w, ['DEBUG 10:02:11 cache miss key=product:771 ...', 'DEBUG 10:02:11 cache miss key=product:772 ...', '(debug logging was left on after last week\'s incident)']);
+      if (argv.at(-1) === DEBUG_LOG) {
+        if (w.debugDeleted) return fail(w, [`${cmd}: ${DEBUG_LOG}: No such file or directory`]);
+        if (w.debugGb === 0) return ok(w, []);
+        return ok(w, ['DEBUG 10:02:11 cache miss key=product:771 ...', 'DEBUG 10:02:11 cache miss key=product:772 ...', '(debug logging was left on after last week\'s incident)']);
+      }
       return fail(w, [`${cmd}: this lab can show ${BACKUP} and ${DEBUG_LOG}`]);
     case 'cd':
       return fail(w, ['cd: this lab keeps you in /home/ops. Use full paths, e.g. ls -l /opt']);

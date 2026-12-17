@@ -36,6 +36,23 @@ describe('simulated command help', () => {
   checkConsole(linux, 'systemctl --help', { 'sudo systemclt status shop-api': 'systemctl', 'systemctl restatr shop-api': 'systemctl restart' });
   checkConsole(sql, 'help', { 'SELEC id FROM orders;': 'SELECT' });
 
+  for (const line of ['git', 'git -h', 'git add -h', 'git help commit']) checkConsole(git, line, {});
+  for (const line of ['docker', 'docker -h', 'docker help', 'docker run -h', 'docker ps -h']) checkConsole(docker, line, {});
+  for (const line of ['kubectl', 'k -h', 'kubectl get -h', 'kubectl -h']) checkConsole(kubernetes, line, {});
+  checkConsole(linux, 'systemctl -h', {});
+  checkConsole(sql, '-h', {});
+
+  it('keeps human-readable disk sizes distinct from a help request', () => {
+    const attempt = execute(linux, linux.challenge, start(linux), 'df -h');
+    expect(attempt.passed).toBe(1);
+    expect(attempt.term.lines.map(line => line.text).join(' ')).toContain('99%');
+  });
+
+  it('does not expose another simulator’s help through a bare command', () => {
+    expect(linux.sim.run(linux.sim.initial(), ['git']).error).toBe(true);
+    expect(git.sim.run(git.sim.initial(), ['docker']).error).toBe(true);
+  });
+
   it('keeps a literal help flag inside a file edit as text', () => {
     const frame = start(git);
     const attempt = execute(git, git.guided, frame, 'append README.md "--help"');

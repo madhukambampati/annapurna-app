@@ -59,13 +59,24 @@ it('only credits an image size comparison after the learner can see both images'
 });
 
 it.each(['docker images invalid', 'docker logs api invalid', 'docker start api extra', 'docker volume ls unknown',
-  'docker rm --oops api', 'docker run --name= shop-web:1.0', 'docker run -p 80000:80 shop-web:1.0',
+  'docker rm --oops api', 'docker rm api missing', 'docker rm api api', 'docker rm -f', 'docker help missing',
+  'docker run shop-web:1.0', 'docker run -p 8080:80 shop-web:1.0',
+  'docker run -d --name= shop-web:1.0', 'docker run -d -p 80000:80 shop-web:1.0',
   'docker run --name --bad shop-web:1.0', 'docker run -d shop-web:1.0 extra',
   'docker build --typo -t x -f Dockerfile.multistage .', 'docker build -t x -f constructor .',
   'docker build -t x . extra', 'cat constructor', 'curl --bad localhost:8080'])('rejects %s without credit or mutation', line => {
   const result = DOCKER_SIM.run(DOCKER_SIM.initial(), line.split(' '));
   expect(result.error).toBe(true);
   expect(result.world).toEqual(DOCKER_SIM.initial());
+});
+
+it('checks every target before removing containers, even with short IDs and name collisions', () => {
+  const { world } = run(['docker run -d --name 5d2 shop-web:1.0']);
+  const bad = DOCKER_SIM.run(world, ['docker', 'rm', 'api', '5d2']);
+  expect(bad.error).toBe(true);
+  expect(bad.world).toBe(world);
+  expect(DOCKER_SIM.run(world, ['docker', 'rm', '-f', '5d2']).world.containers.map(c => c.name)).toEqual(['api']);
+  expect(DOCKER_SIM.run(world, ['docker', 'rm', '-f', '5d2', 'api']).world.containers).toEqual([]);
 });
 
 it('requires the requested port for the full lab', () => {

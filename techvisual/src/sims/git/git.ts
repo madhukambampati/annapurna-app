@@ -444,7 +444,7 @@ function command(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   }
 }
 
-export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
+function checkedCommand(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   if (argv.includes('')) return fail(w, ['A command argument is empty. Type help to check the syntax.']);
   if (argv.some(arg => arg.includes('\0'))) return fail(w, ['error: invalid character in command']);
   const result = command(w, argv);
@@ -454,9 +454,11 @@ export function runGit(w: GitWorld, argv: string[]): LabStep<GitWorld> {
   return result;
 }
 
+export const runGit = withCommandHelp('git', checkedCommand);
+
 export const GIT_SIM: LabSim<GitWorld> = {
   initial: initialGit,
-  run: withCommandHelp('git', runGit),
+  run: runGit,
   prompt: (w) => `dev@laptop:~/shop (${w.head}${w.merging ? '|MERGING' : ''})$`,
   suggestions: (w) => (w.merging ? ['git status', 'cat price.py', 'edit price.py', 'git add price.py'] : ['git status', 'git log --oneline --all --graph', 'git switch -c docs/readme', `git show ${BAD}`]),
   terminalLabel: 'Simulated Git terminal',

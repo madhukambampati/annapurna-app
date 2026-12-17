@@ -1,4 +1,5 @@
 import type { CommandPlan, Goal } from '../commands/plan';
+import { grammars } from '../shared/commandHelp';
 import { DOCKER_SIM, type DockerWorld } from './docker';
 
 // Content review 2026-12-16. Docker references
@@ -28,7 +29,7 @@ function publish(name: string, port: number): Step {
     example: `docker run -d --name ${name} -p ${port}:80 ${image}`,
     why: 'The shop listens on port 80. The -p option puts the laptop port first. Use --name to label the container and -d to keep your terminal free.',
     effect: `Docker printed the new container’s ID. Requests to laptop port ${port} can now reach the shop on port 80.`,
-    check: ({ before, after, argv }) => {
+    check: ({ before, after }) => {
       const created = after.containers.find(c => !before.containers.some(other => other.id === c.id));
       if (!created) return 'You need a new container. Inspecting an image or starting an existing container does not create one.';
       if (created.status !== 'running') return 'That container exited. Undo and choose the image that serves the shop page.';
@@ -37,8 +38,8 @@ function publish(name: string, port: number): Step {
       if (!created.port) return 'The shop is running without a published port. Undo and connect the laptop to the shop.';
       if (created.port.container !== 80) return `Traffic goes to port ${created.port.container} inside the container. The shop listens on 80. Undo and check the order of the ports.`;
       if (created.port.host !== port) return `That opens laptop port ${created.port.host}. Undo and use ${port} on the laptop side.`;
-      return argv.some(a => a === '-d' || a === '--detach')
-        || 'In a real terminal this would keep the shop in the foreground. Undo and choose background mode.';
+      // The Docker simulator rejects foreground commands before creating a container.
+      return true;
     },
   };
 }
@@ -89,6 +90,7 @@ function power(name: string, port: number, start: boolean): Step {
 }
 
 export const plan: CommandPlan<DockerWorld> = {
+  completions: [...grammars.docker.commands, ...grammars.docker.verbs.map(verb => 'docker ' + verb)],
   sim: DOCKER_SIM,
   concept: 'A port is a numbered entry point for a service. Publishing a port lets Docker forward requests from the laptop to a program inside a container.',
   guided: {
