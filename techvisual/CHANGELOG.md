@@ -2,6 +2,8 @@
 
 ## 2026-12-17 — Full lab recovery and terminal feedback
 
+Released [af4cecc](https://github.com/madhukambampati/annapurna-app/commit/af4cecc57cdbddcf3309fb3840bdcf7124f4ad8d) to [production](https://techvisual.pages.dev/labs) at 00:46 UTC. The upgrade preserved previously earned credit and refreshed the offline cache.
+
 - Resume Docker, Linux, SQL and Kubernetes Full labs on the same browser. Git restores correctly after a simulated hard reset. Undo recent commands without losing earned credit.
 - Check SQL plans, Linux file-level evidence and Docker image comparisons before marking tasks done. Distinguish limited query results from full matches.
 - Review inserted starters before running them. Use Tab completion, editing shortcuts, command help, typo suggestions, wrapping output and larger touch targets. Invalid pastes and unsupported arguments get feedback.
