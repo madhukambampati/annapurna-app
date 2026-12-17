@@ -1,6 +1,8 @@
 # TechVisual — Changelog
 
-## Unreleased — Writing code from the first module
+## 2026-12-17 — Writing code from the first module
+
+Released [866f908](https://github.com/madhukambampati/annapurna-app/commit/866f908113d07d684c5f3633746d6df1406b67d2) to [production](https://techvisual.pages.dev/programming) at 15:53 UTC. The five courses preserve existing progress.
 
 - All five languages now explain syntax before predictions, give feedback for each foundation choice and introduce workshops with stepwise worked examples. The course shows a separate beginner milestone.
 - Practise with arrays, loops and small numeric functions in the editor. Python also supports dictionaries. Reopen supported examples in the editor, try four course tasks and solve three optional problems with four input cases each.
