@@ -9,7 +9,7 @@ test('the workshop comes before the reference material and closed sections can b
   await expect(page.locator('#lesson-words')).toContainText('Refinement');
   await expect(page.getByTestId('objectives')).toBeHidden();
   await page.getByText('All lesson sections', { exact: true }).click();
-  await page.locator('.lesson__toc a[href="#objectives"]').click();
+  await page.locator('.lesson__toc a[href$="#objectives"]').click();
   await expect(page.getByTestId('objectives')).toBeInViewport();
 });
 
