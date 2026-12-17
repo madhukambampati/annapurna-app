@@ -5,6 +5,13 @@ Phases 1–7 built the original lesson site. Since the platform brief of
 spending, public deployment, external account changes, major architecture
 changes and destructive Git operations still need the owner.
 
+## Programming courses · local release candidate
+
+- Retain the five original modules in each language and build from the first example to a tested portfolio assignment. See [the generated syllabus](CURRICULUM.md#programming-courses) for the exact coverage and references.
+- Require a prediction, two traced inputs and a checked repair per workshop. Keep full-language projects separate from the supported subset that runs in the browser.
+- Validate with the real toolchain when changing an example. Gate release on saved progress compatibility, keyboard and phone navigation, offline access and the normal release checks.
+- Follow up with independent learner trials and technical review before expanding the scope of the interpreter or adding framework-specific courses.
+
 ## Phase 1 — Foundations ✅ (approved)
 
 Repo setup, docs, lesson engine, i18n, layout, CI.

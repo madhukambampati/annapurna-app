@@ -1,3 +1,5 @@
+import { examId, unitLink } from '../../programming/progression';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import { Link } from 'react-router-dom';
 import { assessmentPath, findAssessment } from '../../data/assessments';
 import { PASS_RATIO } from '../../platform/progress/gamification';
@@ -12,7 +14,10 @@ export function AssessmentResults({ progress }: { progress: Progress }) {
   const rows = [...bestAssessments(progress)].map(([id, best]) => {
     const recent = progress.assessments.filter(a => a.id === id);
     const count = recent.length + (archived.some(a => a.id === id) ? 1 : 0);
-    return { id, best, count, latest: recent.at(-1) };
+    const course = LANGUAGE_COURSES.find(c => examId(c.id) === id);
+    const title = course ? course.name + ' programming' : findAssessment(id)?.title ?? id;
+    const url = course ? unitLink(course.id, 'assessment') : assessmentPath(id);
+    return { id, best, count, latest: recent.at(-1), title, url };
   }).sort((a, b) => (b.latest?.at ?? '').localeCompare(a.latest?.at ?? ''));
 
   return (
@@ -37,9 +42,9 @@ export function AssessmentResults({ progress }: { progress: Progress }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ id, best, latest, count }) => (
+            {rows.map(({ id, best, latest, count, title, url }) => (
               <tr key={id} data-testid={`assessment-history-${id}`}>
-                <th scope="row"><Link to={assessmentPath(id)}>{findAssessment(id)?.title ?? id}</Link></th>
+                <th scope="row"><Link to={url}>{title}</Link></th>
                 <td data-label="Saved attempts">{count}</td>
                 <td data-label="Latest score">{latest ? score(latest) : 'Only the earlier best is saved'}</td>
                 <td data-label="Best score">{score(best)}</td>

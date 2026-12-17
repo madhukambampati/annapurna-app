@@ -72,7 +72,7 @@ describe('prerendered pages', () => {
       expect(course.noscriptHtml).toContain('href="/programming"');
       expect(course.noscriptHtml.match(/<code>/g)).toHaveLength(MODULE_COUNT);
       expect(course.noscriptHtml.match(/<details>/g)).toHaveLength(MODULE_COUNT);
-      expect(entriesForPath(path)).toEqual([entry, 'src/programming/' + id + '.ts']);
+      expect(entriesForPath(path)).toEqual([entry, 'src/programming/' + id + '.ts', 'src/programming/courses/' + id + '.ts']);
     }
   });
 

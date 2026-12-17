@@ -452,3 +452,7 @@ clears the entire workspace key group. Do not export transcripts, execute
 stored inputs or award credit on load. Guided practice and Challenge keep
 only completion in the progress file. Their Tab suggestions use vocabulary
 independent of the current solution.
+
+## D-043 Extend programming without replacing foundation progress
+
+Retain the five published module IDs and all old checkpoints. Give each additional workshop a stable public ID. Keep authored traces separate from the small interpreter that runs learner instructions. Show the limits before execution. Use downloadable starters for full language features that require local toolchains. Preserve zero remote execution, no new dependencies and the existing CSP. The course check uses the shared quiz engine and saved assessment history. Course checklists do not earn XP.

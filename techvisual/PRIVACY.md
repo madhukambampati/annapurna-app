@@ -13,6 +13,10 @@ is the engineering rule set behind it.
    deliverables and quiz answers are processed locally. All 15 full terminal labs keep a limited
    command history on this device. New practice modes keep entered commands in memory
    only while the lab page stays open. Only completed mode names enter progress backups. Catalogue search text stays in the tab.
+   Programming editor code, typed repairs, interview practice and unsubmitted
+   answers remain in memory. Progress exports contain completed activity IDs,
+   project checkmarks and assessment scores. The unit parameter in a shared
+   link identifies public course material only.
 4. **No third-party trackers or adverts.** The page CSP allows only
    same-origin scripts and connections. Analytics is disabled.
 5. **Learner control.** `/my-learning` exports progress as JSON, imports it

@@ -1,5 +1,11 @@
 # TechVisual — Known limitations
 
+## Programming course scope
+
+The syllabus covers selected beginner through professional skills in five languages. The full standard libraries, toolchains and frameworks are outside this release. For example, the Java course teaches dependency injection and testing principles without a full Spring Boot or JUnit build.
+
+Guided workshops illustrate specific snippets. Repairs use the taught fragment and may reject equivalent solutions. The practice interpreter supports short programs with whole numbers, strings, variables, arithmetic, printing and one level of conditions or loops. It gives simplified errors and does not implement a full compiler or type checker. Portfolio projects need a local toolchain. Their checklists are self-reported. Short editor drafts and unsubmitted assessments do not survive navigation. No professional certification is implied.
+
 ## Full lab controls
 
 All 15 full terminal labs resume in the same browser. Older versions did not store every workspace. Prior task credit is kept, but lost work cannot be reconstructed. Simultaneous edits in two tabs can overwrite each other. Guided practice and Challenge preserve completed activities only. A Full lab undo stack lasts one visit. Browser-reserved shortcuts such as Ctrl+W and Ctrl+L may be handled by the browser. Use sample input only on shared devices.
@@ -88,7 +94,6 @@ form. Updated for Round 10.
   interval. Its decision rule applies to the teaching scenario. It cannot
   establish that a real checkout will improve. The Python examples can be
   run locally. Browser practice needs no package installation.
-- **Programming foundations** models the displayed examples with bounded integer inputs and curated line changes. It does not execute arbitrary source. The first five modules in each language cover foundations. Planned topics do not earn credit. Resume returns to the first unfinished activity, without saving temporary variables or the exact line of a run.
 - **137 published lessons**. Selenium, Cypress, Jenkins, Spark and Power BI
   each have an introductory lesson, a browser simulation and an assessment.
   See CURRICULUM.md. Lessons built on the ModelLesson kit use

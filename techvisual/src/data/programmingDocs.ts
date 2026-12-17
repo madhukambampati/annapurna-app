@@ -5,6 +5,15 @@ import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 const common = { kind: 'programming', topic: 'programming', level: 'beginner' } as const;
 const aliases = { python: 'py', javascript: 'js', typescript: 'ts', java: 'java', rust: 'rust' };
 
+// Discover common subtopics without loading executable workshop content in search.
+const languageTerms = {
+  java: ['strings', 'StringBuilder', 'arrays', 'constructors', 'interfaces', 'generics', 'OOP', 'method overloading', 'method overriding', 'streams', 'JDBC'],
+  python: ['slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance'],
+  javascript: ['string methods', 'arrays', 'prototypes', 'closures', 'DOM events', 'promises', 'fetch', 'maps', 'forms'],
+  typescript: ['strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
+  rust: ['strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],
+};
+
 export const PROGRAMMING_DOCS: readonly SearchDoc<'programming'>[] = [
   {
     ...common, key: 'programming:index', url: '/programming',
@@ -14,6 +23,6 @@ export const PROGRAMMING_DOCS: readonly SearchDoc<'programming'>[] = [
   ...LANGUAGE_COURSES.map(({ id, name, summary }): SearchDoc<'programming'> => ({
     ...common, key: `programming:${id}`, url: '/programming/' + id,
     title: name + ' programming', summary,
-    tags: [aliases[id], 'coding', 'language', 'course', 'foundations', 'beginner'],
+    tags: [aliases[id], ...languageTerms[id], 'coding', 'language', 'course', 'foundations', 'beginner'],
   })),
 ];

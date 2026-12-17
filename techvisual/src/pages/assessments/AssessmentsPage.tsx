@@ -1,4 +1,6 @@
-import { useSearchParams } from 'react-router-dom';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
+import { unitLink } from '../../programming/progression';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Card, LevelBadge, PageHeader } from '../../components/ui';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';
 import { assessmentSpec } from '../../platform/progress/catalogue';
@@ -68,6 +70,13 @@ export default function AssessmentsPage() {
           );
         })}
       </ul>
+      {!level && <section>
+        <h2>Programming course assessments</h2>
+        <p>Eight code predictions in each language, from beginner to professional.</p>
+        <ul className="link-list">{LANGUAGE_COURSES.map(c => <li key={c.id}>
+          <Link to={unitLink(c.id, 'assessment')}>{c.name} programming</Link>
+        </li>)}</ul>
+      </section>}
     </>
   );
 }

@@ -12,7 +12,8 @@ import { findLesson, LESSONS } from '../lessons/registry';
 import { useProgress } from '../platform/progress/store';
 import { useI18n } from '../i18n/useI18n';
 import { freeAccess, howItWorks, lessonPreviews, pathDescriptions } from '../data/homeTelugu';
-import { courseStatus, LANGUAGE_COURSES, listFor } from '../programming/catalogue';
+import { languageStatus } from '../programming/progression';
+import { LANGUAGE_COURSES } from '../programming/catalogue';
 import { HOME } from '../data/pages';
 
 const ContinueLearning = lazy(() => import('../components/ContinueLearning'));
@@ -25,8 +26,8 @@ export default function HomeCatalogue() {
   const access = te ? freeAccess : HOME;
   const progress = useProgress();
   const inProgress = LANGUAGE_COURSES.filter(c => {
-    const saved = progress.checklists[listFor(c.id)];
-    return saved?.length && !courseStatus(saved).finished;
+    const course = languageStatus(c.id, progress);
+    return course.started && !course.complete;
   });
   const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyPath || !!progress.studyTopic;
   return (

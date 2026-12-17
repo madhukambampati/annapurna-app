@@ -5,6 +5,9 @@
  * what is actually published. Run `npm run docs:catalogue`; a unit test fails
  * when the committed files are out of date.
  */
+import { tracks } from '../programming/courses/all';
+import { trackKeys } from '../programming/courses/engine';
+import { codingList, examId, examSize } from '../programming/progression';
 import { CHECKPOINTS, LANGUAGE_COURSES, listFor } from '../programming/catalogue';
 import { ASSESSMENTS } from '../data/assessments';
 import { assessmentPool } from '../data/assessmentBank';
@@ -42,6 +45,15 @@ function curriculum(): string {
   const out = [HEADER('Curriculum', 'change `src/data/topics.ts`, `src/lessons/registry.ts` or `src/data/labs.ts`.')];
   const planned = TOPICS.reduce((n, t) => n + t.planned.length, 0);
   out.push(`Published lessons: **${LESSONS.length}**. Planned lessons (not built, shown as "Planned" on the site): **${planned}**. Labs: **${LABS.length}** published, **${PLANNED_LABS.length}** planned.\n`);
+  out.push('## Programming courses\n');
+  out.push('Each language starts with five foundation modules. The following topic workshops, four coding tasks, portfolio project and eight-question assessment are separate from the lesson and lab counts above.\n');
+  for (const c of LANGUAGE_COURSES) {
+    const track = tracks[c.id];
+    const path = '/programming/' + c.id;
+    out.push('### [' + c.name + '](' + path + ')\n');
+    for (const t of track.topics) out.push('- ' + t.level + ' · [' + t.title + '](' + path + '?unit=' + t.id + ') — ' + t.concepts.join(', ') + ' · [Reference](' + t.source + ')');
+    out.push('- [Project · ' + track.project.title + '](' + path + '?unit=project)\n');
+  }
   for (const d of DOMAINS) {
     out.push(`## ${d.name}\n`);
     for (const t of TOPICS.filter((x) => x.domain === d.id)) {
@@ -151,6 +163,7 @@ export function progressIndex() {
     comparisons: ids(COMPARISONS),
     checklists: Object.fromEntries([
       ...LANGUAGE_COURSES.map(c => [listFor(c.id), CHECKPOINTS]),
+      ...LANGUAGE_COURSES.map(c => [codingList(c.id), trackKeys(tracks[c.id])]),
       ...PROJECTS.map(p => [projectListId(p.id), ids(p.steps)]),
       ...TICKETS.map(t => [ticketListId(t.id), ids(t.acceptance)]),
       ...INTERVIEW_SETS.map(s => [interviewListId(s.pathId), ids(s.questions)]),
@@ -160,12 +173,15 @@ export function progressIndex() {
       ...CAREER_PATHS.map(p => [roadmapListId(p.id), ids(guidedRoadmap(p.id)!.steps)]),
       ['lesson-canary-releases-rollout', ['hold', 'promote']],
     ]),
-    assessments: Object.fromEntries(ASSESSMENTS.map(a => {
-      const pool = assessmentPool(a);
-      const topics: Record<string, number> = {};
-      for (const q of pool) topics[q.topic] = (topics[q.topic] ?? 0) + 1;
-      return [a.id, { total: Math.min(a.count, pool.length), topics }];
-    })),
+    assessments: Object.fromEntries([
+      ...LANGUAGE_COURSES.map(c => [examId(c.id), { total: examSize, topics: { programming: examSize } }]),
+      ...ASSESSMENTS.map(a => {
+        const pool = assessmentPool(a);
+        const topics: Record<string, number> = {};
+        for (const q of pool) topics[q.topic] = (topics[q.topic] ?? 0) + 1;
+        return [a.id, { total: Math.min(a.count, pool.length), topics }];
+      }),
+    ]),
   }, null, 2) + '\n';
 }
 

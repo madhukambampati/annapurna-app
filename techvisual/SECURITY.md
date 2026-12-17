@@ -18,6 +18,12 @@ removes most attack surface. The remaining risks are in the browser.
 - **No HTML injection:** React escapes all text. There is no
   `dangerouslySetInnerHTML` in app code. Prerendered fallback HTML is built
   with `escapeHtml` (`src/seo/sitePages.ts`), and JSON-LD escapes `<`.
+- **Programming editor.** The private interpreter parses a restricted grammar into
+  operations on a fresh map. It has no access to host objects, files, requests,
+  platform storage or runtime evaluation. Limits include 2,400 characters,
+  60 lines, 20 names, 160 steps and 2,048 output characters. Guided repairs
+  only select authored models. Portfolio downloads contain trusted static
+  starter text. No learner source enters the download or assessment record.
 - **Simulated terminal:** `parseCommandLine` refuses `| ; & > < \` $`, limits
   line length (300) and history; commands are matched against fixed data or a
   pure simulator. Nothing is executed.

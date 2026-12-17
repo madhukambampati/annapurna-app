@@ -17,6 +17,7 @@ import { SUPPORT } from '../data/support';
 import { DOMAINS, TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
 import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
+import { tracks } from '../programming/courses/all';
 import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 import type { LanguageCourse } from '../programming/types';
 import { programmingHead } from './programming';
@@ -113,7 +114,11 @@ function programmingPages(): SitePage[] {
           + '<details><summary>Check your prediction</summary>' + h.p(step.prediction.choices[step.prediction.correct]!)
           + h.p(step.prediction.why) + '</details>' + h.p(step.takeaway);
       }).join('');
-      return { head, opening, noscript: wrap(head.breadcrumbs, opening + h.p(content.version) + examples) };
+      const track = tracks[course.id];
+      const workshops = track.topics.map(topic => h.h2(topic.level + ' · ' + topic.title) +
+        h.p(topic.explain) + h.p(topic.task) + h.p(topic.interview[0]) + h.p(topic.interview[1])).join('');
+      const project = h.h2(track.project.title) + h.p(track.project.brief);
+      return { head, opening, noscript: wrap(head.breadcrumbs, opening + h.p(content.version) + examples + workshops + project) };
     }),
   ];
 }

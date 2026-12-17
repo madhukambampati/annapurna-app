@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## Unreleased — Programming courses
+
+- Search a course outline by concept, follow a recommended sequence, and compare results from two inputs before repairing a bug. Each of the 142 new workshops has an interview prompt and a source link.
+- Type short programs, replay variable changes and test solutions against four inputs. Each language includes four tasks, a downloadable portfolio starter and an eight-question assessment with targeted review.
+- Continue in My Learning. The 25 existing foundation modules retain their original completion records.
+
 ## 2026-12-17 — Resume all terminal labs
 
 Released [b8ed6ca](https://github.com/madhukambampati/annapurna-app/commit/b8ed6ca4aaf26b7e3a64cbd8cd804eec61a13a30) to [production](https://techvisual.pages.dev/labs) at 02:45 UTC. Verified all 15 terminal transcripts, inference comparison after reload and existing Terraform plan migration.

@@ -1,15 +1,22 @@
-import { lazy, Suspense, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader, ProgressBar } from '../components/ui';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import NotFoundPage from '../pages/NotFoundPage';
+import { PASS_RATIO } from '../platform/progress/gamification';
 import { useProgress } from '../platform/progress/store';
 import { programmingHead } from '../seo/programming';
-import { courseStatus, LANGUAGE_COURSES, listFor, MODULE_COUNT, PROGRAMMING, STAGES } from './catalogue';
+import { LANGUAGE_COURSES, PROGRAMMING, STAGES } from './catalogue';
+import { levels, type Track } from './courses/model';
+import { codingTasks, examSize, languageStatus, phases, unitLink } from './progression';
+import { TopicPractice } from './TopicPractice';
+import { Portfolio, CourseAssessment } from './FinishCourse';
 import { Studio } from './Studio';
 import type { LanguageCourse, LanguageId } from './types';
 import './programming.css';
 
+const CodePractice = lazy(() => import('./CodePractice'));
+const workshops = import.meta.glob<Track>('./courses/{python,javascript,typescript,java,rust}.ts', { import: 'default' });
 const sources = {
   python: () => import('./python'),
   javascript: () => import('./javascript'),
@@ -19,18 +26,20 @@ const sources = {
 };
 function loadCourse(id: LanguageId) {
   return lazy(async () => {
-    const { default: course } = await sources[id]();
-    return { default: () => <Course course={course} /> };
+    const [{ default: course }, track] = await Promise.all([
+      sources[id](), workshops['./courses/' + id + '.ts']!(),
+    ]);
+    return { default: () => <Course course={course} track={track} /> };
   });
 }
 const pages = LANGUAGE_COURSES.map(info => ({ info, View: loadCourse(info.id) }));
 
-const details: Record<LanguageId, { mark: string; goal: string; start: string; planned: string; path: string; role: string }> = {
-  python: { mark: 'Py', goal: 'Data & automation', start: 'Begin with a stock count. Follow how one pickup changes the number of units left.', planned: 'Files, handling errors, reusable modules, classes and automated tests', path: 'data-scientist', role: 'Data Scientist' },
-  javascript: { mark: 'JS', goal: 'Web development', start: 'Begin with a shopping cart. See how adding one item changes the number on screen.', planned: 'Browser events, page updates, network requests, promises and tests', path: 'frontend', role: 'Frontend Developer' },
-  typescript: { mark: 'TS', goal: 'Safer web applications', start: 'Learn how a program can check the kind of data it receives before it runs.', planned: 'Reusable types, generics, modules, project settings and testing', path: 'fullstack', role: 'Full Stack Developer' },
-  java: { mark: 'J', goal: 'Backend & QA automation', start: 'Begin with a support desk. Count open tickets and check whether a build is ready.', planned: 'Collections, exceptions, multithreading, JUnit testing and Spring Boot', path: 'qa-automation', role: 'QA Automation Engineer' },
-  rust: { mark: 'Rs', goal: 'Systems programming', start: 'Begin with a support queue. See when Rust lets you update a value or share it safely.', planned: 'Structured data, error handling, lifetimes, traits, concurrency and Cargo tests', path: 'backend', role: 'Backend Developer' },
+const details: Record<LanguageId, { mark: string; goal: string; start: string; path: string; role: string }> = {
+  python: { mark: 'Py', goal: 'Data & automation', start: 'Begin with a stock count. Follow how one pickup changes the number of units left.', path: 'data-scientist', role: 'Data Scientist' },
+  javascript: { mark: 'JS', goal: 'Web development', start: 'Begin with a shopping cart. See how adding one item changes the number on screen.', path: 'frontend', role: 'Frontend Developer' },
+  typescript: { mark: 'TS', goal: 'Safer web applications', start: 'Learn how a program can check the kind of data it receives before it runs.', path: 'fullstack', role: 'Full Stack Developer' },
+  java: { mark: 'J', goal: 'Backend & QA automation', start: 'Begin with a support desk. Count open tickets and check whether a build is ready.', path: 'qa-automation', role: 'QA Automation Engineer' },
+  rust: { mark: 'Rs', goal: 'Systems programming', start: 'Begin with a support queue. See when Rust lets you update a value or share it safely.', path: 'backend', role: 'Backend Developer' },
 };
 
 export default function ProgrammingPage() {
@@ -54,15 +63,15 @@ function Directory() {
       <ul className="coding-cards">
         {LANGUAGE_COURSES.map(info => {
           const meta = details[info.id];
-          const progress = p.checklists[listFor(info.id)];
-          const status = courseStatus(progress);
+          const report = languageStatus(info.id, p);
+          const status = report.foundations;
           return <li key={info.id} data-language={info.id}>
             <div className="coding-goal"><span aria-hidden="true">{meta.mark}</span>{meta.goal}</div>
             <h3><Link to={'/programming/' + info.id}>{info.name}</Link></h3>
             <p>{info.summary}</p>
-            <span className="coding-action">{status.finished ? 'Foundations complete' : progress?.length
-              ? 'Resume module ' + (status.step + 1) + ' · ' + STAGES[status.stage]
-              : 'Start · 5 modules'} <span aria-hidden="true">→</span></span>
+            <p className="small muted">5 foundations · {report.total} workshops · Project &amp; assessment</p>
+            <span className="coding-action">{report.complete ? 'Review course' : !report.started ? 'Start with module 1'
+              : report.saved.length || status.finished ? 'Resume course' : 'Resume module ' + (status.step + 1) + ' · ' + STAGES[status.stage]} <span aria-hidden="true">→</span></span>
           </li>;
         })}
       </ul>
@@ -70,53 +79,169 @@ function Directory() {
     <section>
       <h2>What happens when I run code?</h2>
       <p>Code is a set of written instructions. An input is a value you give the program. The output is what it shows you. Follow the highlighted instruction and watch the values change.</p>
-      <p>These exercises simulate specific examples in this browser. You can try every step without an account or a download. Each language also has instructions to check the examples on your own computer.</p>
+      <p>Guided workshops simulate specific examples. Write your own short programs in the browser using the practice interpreter. For the portfolio project, download the starter and use the free tools listed in each course.</p>
       <Link className="study-link" to="/learn/programming">Explore shared programming concepts</Link>
     </section>
   </article>;
 }
 
-function Course({ course }: { course: LanguageCourse }) {
+interface Unit {
+  id: string;
+  title: string;
+  keywords: string;
+  concepts?: string[];
+  done: boolean;
+}
+interface Group { label: string; units: Unit[] }
+
+function Outline({ groups, current, language }: { groups: Group[]; current: string; language: LanguageId }) {
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const aliases: Record<string, string> = {
+    arrays: language === 'python' ? 'list' : 'array', strings: 'string', classes: 'class',
+    oop: language === 'rust' ? 'trait' : 'class', 'object oriented programming': 'class',
+    loops: 'loop', functions: 'function', exceptions: 'exception',
+  };
+  // A programming search can be a built-in object property, e.g. "constructor".
+  const term = Object.hasOwn(aliases, query) ? aliases[query]! : query;
+  function subtitle(unit: Unit) {
+    const terms = unit.concepts;
+    if (!terms?.length) return null;
+    const primary = terms.find(item => item.toLowerCase().includes(term)) ?? terms[0]!;
+    if (unit.title.toLowerCase().includes(primary.toLowerCase())) return null;
+    return <small>{primary.length === 1 ? terms.slice(0, 3).join(' · ') : primary}</small>;
+  }
+  const matching = groups.map(group => ({
+    ...group, units: group.units.filter(u => (u.title + ' ' + u.keywords).toLowerCase().includes(term)),
+  })).filter(group => group.units.length);
+  const count = matching.reduce((sum, group) => sum + group.units.length, 0);
+  return <nav className="course-outline" aria-label="Course outline">
+    <label className="coding-label">Find a topic
+      <input type="search" value={search} placeholder="Strings, arrays, loops…" maxLength={80}
+        onChange={e => setSearch(e.target.value)} />
+    </label>
+    {term && <p role="status" className="small">{matching.length
+      ? count + (count === 1 ? ' match' : ' matches')
+      : 'No matching topics. Try another word.'}</p>}
+    {matching.map(({ label, units }) => <details key={label} open={!!term || units.some(u => u.id === current)}>
+      <summary>{label} <span>{units.filter(u => u.done).length}/{units.length}</span></summary>
+      <ol>{units.map(u => <li key={u.id}>
+        <Link aria-current={u.id === current ? 'step' : undefined} to={unitLink(language, u.id)}>
+          <span aria-hidden="true">{u.done ? '✓' : '○'}</span>
+          <span>{u.done && <span className="visually-hidden">Complete · </span>}{u.title}
+            {subtitle(u)}
+          </span>
+        </Link>
+      </li>)}</ol>
+    </details>)}
+  </nav>;
+}
+
+function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const { id, steps } = course;
-  const { goal, start, planned, path, role } = details[id];
-  const info = LANGUAGE_COURSES.find(c => c.id === id)!;
+  const { goal, start, path, role } = details[id];
+  const info = LANGUAGE_COURSES.find(row => row.id === id)!;
   const head = programmingHead(info);
   useDocumentHead(head);
-  const p = useProgress();
-  const saved = p.checklists[listFor(id)] ?? [];
-  const status = courseStatus(saved);
-  const [step, setStep] = useState(status.step);
-  const open = (index: number) => {
-    setStep(index);
-    requestAnimationFrame(() => document.getElementById('program-heading')?.focus());
-  };
-  return <article className="coding" data-language={id}>
-    <PageHeader title={info.name + ' foundations'} eyebrow={goal} crumbs={head.breadcrumbs}
-      intro={<><p>{start}</p>
-        {id === 'typescript' ? <p>First learn variables, conditions and functions in <Link to="/programming/javascript">JavaScript foundations</Link>.</p>
-          : <p>No coding experience needed. All five modules run in your browser.</p>}
-      </>} />
-    <ProgressBar value={saved.length / (MODULE_COUNT * STAGES.length)} label={info.name + ' foundations'}
-      text={status.finished ? 'Foundations complete' : status.count + ' of ' + MODULE_COUNT + ' modules complete'} />
-    <nav aria-label="Course modules">
-      <ol className="coding-roadmap">{steps.map((s, i) =>
-        <li key={s.title}><button type="button" onClick={() => open(i)} aria-current={step === i ? 'step' : undefined}>
-          <span>{status.done[i] ? '✓ Complete' : 'Module ' + (i + 1)}</span>{s.title}
-        </button></li>)}</ol>
-    </nav>
-    <Studio key={step} course={course} index={step} onOpen={open} />
-    <section className="coding-next">
-      <h2>After the foundations</h2>
-      <p><strong>Planned in this course</strong> · {planned}.</p>
-      {id === 'javascript' && <p><Link to="/programming/typescript">Continue to TypeScript foundations</Link></p>}
-      <p><Link to={'/career-paths/' + path}>Explore the {role} roadmap</Link> · <Link to="/programming">All languages</Link> · <Link to="/my-learning">My Learning</Link></p>
-    </section>
-    <details>
-      <summary>Optional local setup and references</summary>
-      <p>{course.version}</p>
-      <p>{course.local}</p>
-      <ul>{course.references.map(ref => <li key={ref.url}><a href={ref.url} rel="noreferrer noopener" target="_blank">{ref.title}</a></li>)}</ul>
-      <p className="small muted">Internal review · 16 December 2026 · External review pending. Each example models the lines and values relevant to this exercise. Compiler diagnostics are simplified.</p>
-    </details>
+  const report = languageStatus(id, useProgress());
+  const [params, setParams] = useSearchParams();
+  const [initial] = useState(report.next);
+  const [show, setShow] = useState(false);
+  const groups: Group[] = [
+    { label: 'Start here', units: steps.map((step, i) => ({
+      id: 'start-' + (i + 1), title: step.title, keywords: step.concept, done: !!report.foundations.done[i],
+    })) },
+    ...levels.map(level => ({
+      label: level, units: track.topics.filter(t => t.level === level).map(t => ({
+        id: t.id, title: t.title, concepts: t.concepts, keywords: [t.id, ...t.concepts].join(' '),
+        done: phases.every(phase => report.saved.includes(phase + '-' + t.id)),
+      })),
+    })),
+    { label: 'Apply your skills', units: [
+      { id: 'editor', title: 'Write code & run tests', keywords: 'editor practice interpreter', done: report.exercises === codingTasks.length },
+      { id: 'project', title: 'Portfolio project', keywords: track.project.title, done: report.project },
+      { id: 'assessment', title: 'Course assessment', keywords: 'quiz score', done: report.passed },
+    ] },
+  ];
+  const all = groups.flatMap(group => group.units);
+  const unit = all.find(u => u.id === params.get('unit'))?.id ?? initial;
+  const index = all.findIndex(u => u.id === unit);
+  const topic = track.topics.find(t => t.id === unit);
+  const completed = all.filter(u => u.done).length;
+  const prior = useRef(unit);
+  useEffect(() => {
+    if (prior.current === unit) return;
+    prior.current = unit;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('program-heading')?.focus({ preventScroll: true });
+      document.getElementById('course-work')?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [unit]);
+  const foundation = index >= 0 && index < steps.length;
+  return <article className="coding course-page" data-language={id}>
+    <PageHeader title={info.name + (foundation ? ' foundations' : ' programming')} eyebrow={goal} crumbs={head.breadcrumbs}
+      intro={<p>{foundation ? start : info.summary} {id === 'typescript'
+        ? <>Start with <Link to="/programming/javascript">JavaScript foundations</Link>.</>
+        : 'No prior coding experience required.'}</p>} />
+    <div className="course-overview">
+      <div><strong>Beginner to professional</strong>
+        <ProgressBar value={completed / all.length} label={info.name + ' course'}
+          text={report.complete ? 'Course complete' : completed + ' of ' + all.length + ' activities complete'} />
+      </div>
+      <div className="course-shortcuts">
+        <Link to={unitLink(id, 'editor')}>Write code</Link>
+        <Link to={unitLink(id, 'project')}>Project</Link>
+        <Link to={unitLink(id, 'assessment')}>Assessment</Link>
+      </div>
+    </div>
+    <div className="course-shell" id="course-work">
+      <div className="course-nav" data-show={show}>
+        <button type="button" className="btn outline-toggle" aria-expanded={show} aria-controls="units"
+          onClick={() => setShow(!show)}>{show ? 'Close' : 'Browse'} course outline · {all.length} activities</button>
+        <div id="units" onClickCapture={e => {
+          if (e.target instanceof Element && e.target.closest('a')) setShow(false);
+        }}>
+          <Outline groups={groups} current={unit} language={id} />
+        </div>
+      </div>
+      <div className="course-content">
+        {!report.complete && unit !== report.next && <Link className="small" to={unitLink(id, report.next)}>
+          Next unfinished · {all.find(u => u.id === report.next)?.title} →
+        </Link>}
+        {foundation && <Studio key={unit} course={course} index={index} onOpen={i => setParams({ unit: 'start-' + (i + 1) })} />}
+        {foundation && report.foundations.finished && <Link className="study-link" to={unitLink(id, track.topics[0]!.id)}>Explore the topic workshops →</Link>}
+        {topic && <TopicPractice key={unit} topic={topic} language={id} next={all[index + 1]!.id} />}
+        {unit === 'editor' && <Suspense fallback={<p role="status">Loading practice editor…</p>}><CodePractice language={id} /></Suspense>}
+        {unit === 'project' && <Portfolio project={track.project} language={id} />}
+        {unit === 'assessment' && <CourseAssessment track={track} language={id} />}
+        {report.complete && <p className="coding-feedback">Course complete. You finished the exercises, checked your project and passed the assessment.</p>}
+        <details className="course-detail">
+          <summary>How to complete this course</summary>
+          <ol>
+            <li>Finish all four activities in each of the {steps.length} introductory modules.</li>
+            <li>In each workshop, predict the result, trace two different inputs to the end, then type and check a repair.</li>
+            <li>Pass all {codingTasks.length} coding tasks in Write code. Each one tests four inputs.</li>
+            <li>Run the project locally and check your own results against its checklist.</li>
+            <li>Get at least {Math.ceil(PASS_RATIO * examSize)} of {examSize} assessment questions right in one attempt. You can retry.</li>
+          </ol>
+          <p>My Learning saves progress in this browser. Export a backup before changing devices.</p>
+        </details>
+        <details className="course-detail">
+          <summary>Optional local setup and references</summary>
+          <p>{course.version}</p><p>{course.local}</p>
+          {id === 'rust' && <p>Wrap workshop statements in <code>fn main() {'{ … }'}</code> if the snippet omits the entry point. For tests, follow the Cargo example.</p>}
+          {id === 'javascript' && <p>Examples that use the document run on a web page. Use the .mjs extension for modules in Node.js.</p>}
+          {id === 'typescript' && <p>For the project, use <code>tsc intake.ts --strict --target ES2022 --noEmitOnError</code> followed by <code>node intake.js</code>.</p>}
+          <ul>{course.references.map(ref => <li key={ref.url}><a href={ref.url} rel="noopener noreferrer" target="_blank">{ref.title}</a></li>)}</ul>
+          <p className="small muted">Internal review · 17 Dec 2026 · External review pending. Guided runs model key lines. Compiler messages are simplified.</p>
+        </details>
+        <section className="coding-next">
+          <h2>Where to go next</h2>
+          {id === 'javascript' && <p><Link to="/programming/typescript">Continue to TypeScript foundations</Link></p>}
+          <p><Link to={'/career-paths/' + path}>Explore the {role} roadmap</Link> · <Link to="/programming">All languages</Link> · <Link to="/my-learning">My Learning</Link></p>
+        </section>
+      </div>
+    </div>
   </article>;
 }

@@ -78,8 +78,8 @@ export function OfflinePanel() {
       {supported ? (
         <>
           <p>
-            Download the site&apos;s public learning files (about 5 MB) so lessons, labs, scenarios and this dashboard open without a connection. Nothing is downloaded until you
-            choose to. Your progress already stays in this browser; removing the download does not change it. The browser may clear downloaded files if it runs low on storage.
+            Download the site&apos;s public learning files (about 7 MB) so lessons, labs, scenarios and this dashboard open without a connection. Nothing is downloaded until you
+            choose to. Your progress already stays in this browser. Removing the download keeps that progress. The browser may clear downloaded files if it runs low on storage.
           </p>
           <p>
             <button className="btn btn--primary" type="button" disabled={status === 'busy' || status === 'ready'} onClick={() => void install()}>

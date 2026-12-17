@@ -432,6 +432,12 @@ separate chunk. Review links load only when a learner needs them.
 
 `Studio.tsx` steps through pure, bounded trace functions. One-based line numbers map to the displayed program. A frame contains named values, an explanation and any cumulative output or simplified diagnostic. Never run displayed strings or imported code. A correct prediction, trace, changed-input run and verified repair each save one idempotent checkpoint. The keys are stable per course and module position, so preserve order or migrate the keys when editing. Catalogue generation registers them with the existing v2 backup validator. No new storage keys, account, telemetry or server required.
 
+### Topic workshops and coding practice
+
+The programming route uses the existing language slug plus a public `?unit=` identifier. The course outline offers prerequisites, four levels, the practice editor, project and assessment. `src/programming/courses` contains small deterministic models of the displayed snippets. Each has one-based trace steps and two or more input cases. The build imports all tracks for catalogue validation and fallback HTML. The client fetches only the requested language. The interpreter is a separate chunk, loaded when a learner opens the editor.
+
+`progression.ts` separates the original 20 checkpoints per language from new `course-<language>` checklists and `coding-<language>` assessments. Prediction, comparison and repair must all pass for a topic. The project uses self-reported checks. The quiz engine scores two questions per level and stores a single programming topic breakdown. Changing assessment size or published keys requires migration and a backup round-trip test.
+
 ## Command practice in terminal labs
 
 `src/data/commandLabs.ts` declares the five participating labs and maps ten relevant lessons to guided practice. The existing lab path accepts `#watch`, `#guided`, `#challenge` and `#full`. The unqualified route and unfamiliar fragments keep the full lab. Search terms, command text and scores have no place in URLs.

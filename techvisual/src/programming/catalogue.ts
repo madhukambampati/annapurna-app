@@ -1,9 +1,9 @@
 import type { LanguageId } from './types';
 
 export const PROGRAMMING = {
-  title: 'Programming foundations',
-  description: 'Learn Python, JavaScript, TypeScript, Java or Rust with guided examples. Predict outputs, step through code and fix mistakes in your browser.',
-  intro: 'Programming means writing instructions a computer can follow. Pick one language for the work you want to do. Each course starts with a small program you can change and run step by step.',
+  title: 'Programming courses',
+  description: 'Learn Python, JavaScript, TypeScript, Java or Rust with guided examples, code practice, debugging and portfolio projects.',
+  intro: 'Programming means writing instructions a computer can follow. Pick one language for the work you want to do. Trace your first program, practise one concept at a time, then build a project and take a skills check.',
 };
 
 interface CourseInfo {

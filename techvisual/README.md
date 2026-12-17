@@ -13,11 +13,14 @@ Lessons and labs are in English. Learning Help provides study notes in
 English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
 
-[Programming foundations](/programming) offers Python, JavaScript,
-TypeScript, Java and Rust. Each has five modules with a prediction,
-a line trace, an input challenge and a repair. Only completed checkpoints
-are saved. Choose JavaScript before TypeScript if you are new to code.
-These 25 short modules sit alongside the 30 paths and the lesson catalogue.
+[Programming courses](/programming) cover Python, JavaScript, TypeScript, Java
+and Rust. Each starts with five foundation modules. Continue into the four
+levels of workshops, type short programs in the practice editor, complete a
+local portfolio project and take a course assessment. Beginners should learn
+JavaScript before TypeScript. The [curriculum](CURRICULUM.md) lists the
+142 additional workshops and sources separately from the 137 lessons.
+The browser editor implements a small teaching subset of each language.
+Use the optional local setup to build and test a full project.
 
 The Data Scientist roadmap (`/career-paths/data-scientist`)
 starts with Python and SQL. Learners compare samples, clean orders, choose a

@@ -23,7 +23,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         onlyExplicitManualChunks: true,
-        manualChunks: { 'lab-reset': ['src/sims/shared/LabResetControls.tsx'] },
+        manualChunks: {
+          'lab-reset': ['src/sims/shared/LabResetControls.tsx'],
+          // The optional interpreter also renders traces. Keep that dependency
+          // out of the course entry so the page retains its own preload.
+          'code-playback': ['src/programming/Playback.tsx', 'src/programming/TraceView.tsx'],
+        },
       },
     },
   },

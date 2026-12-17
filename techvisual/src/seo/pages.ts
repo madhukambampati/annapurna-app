@@ -43,7 +43,7 @@ export function entriesForPath(path: string): string[] {
   const programming = 'src/programming/ProgrammingPage.tsx';
   if (path === '/programming') return [programming];
   const course = LANGUAGE_COURSES.find(c => path === '/programming/' + c.id);
-  if (course) return [programming, 'src/programming/' + course.id + '.ts'];
+  if (course) return [programming, 'src/programming/' + course.id + '.ts', 'src/programming/courses/' + course.id + '.ts'];
   const lesson = LESSONS.find(l => lessonPath(l) === path);
   if (lesson) return ['src/pages/LessonPage.tsx', 'src/lessons/' + lesson.id + '/Lesson.tsx', 'content/' + lesson.id + '/en.json'];
   if (path.startsWith('/career-paths/')) return ['src/pages/careers/CareerPathPage.tsx'];
