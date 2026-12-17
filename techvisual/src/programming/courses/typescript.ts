@@ -22,7 +22,13 @@ const topics: Topic[] = [
   example(['  qa-076 ', ' hr-403  '], {
     id: 'strings', level: 'Beginner', title: 'Clean up a text identifier',
     concepts: ['string', 'Whitespace', 'trim', 'Case conversion', 'Immutability'],
-    explain: 'A string is a sequence of text. Quotes preserve everything inside them, including spaces. Text methods such as trim and toUpperCase return new strings. Keep the original if you need an audit trail.',
+    explain: 'A string is text. To compare two badge codes reliably, you can remove extra spaces and put the letters into the same case.',
+    guide: [
+      'Look between the quotes in "  ab  ". Even the spaces count. Spaces and tabs are examples of whitespace.',
+      'Calling trim() on that text removes whitespace from both ends, leaving "ab". Calling toUpperCase() on the result gives "AB". This is case conversion.',
+      'Each call returns new text. The original still has its spaces and lowercase letters. That property of strings is called immutability.',
+    ],
+    alternatives: ['toUpperCase().trim()', 'trimStart().trimEnd().toUpperCase()', 'trimEnd().trimStart().toUpperCase()'],
     task: 'A scanner sends extra spaces around each badge ID. Print the uppercase ID inside brackets with no space against either bracket.',
     code: `const raw: string = @input;
 const clean = raw.@edit;
@@ -42,7 +48,13 @@ console.log("[" + clean + "]");`,
   example(['ORD-8405', 'INV-9203'], {
     id: 'slicing', level: 'Beginner', title: 'Extract the numeric part of a label',
     concepts: ['String positions', 'slice', 'length', 'Zero-based indexing'],
-    explain: 'An index is a position counted from zero. The slice method copies part of a string, starting at the first index and stopping before the second. JavaScript and TypeScript measure string length in UTF-16 code units. Each character in these plain ASCII labels takes one unit.',
+    explain: 'You can copy just the part of a label you need. Each position has a number called an index. Counting from 0 is called zero-based indexing.',
+    guide: [
+      'In "BOX-0042", B is at position 0 and the dash is at position 3.',
+      'The first number in slice(1, 3) marks where to start. The second marks where to stop, leaving that position out. The result is "OX".',
+      'Here length is 8, one past the last index. Using that end keeps the final digit. JavaScript counts text in units called UTF-16 code units. Each of these letters and digits uses one. Some symbols use two.',
+    ],
+    alternatives: ['-4', 'label.length - 4', 'label.indexOf("-") + 1', 'label.indexOf(\'-\') + 1'],
     task: 'Labels use three letters, a dash and four digits. Display only the four digits on the picking screen.',
     code: `const label = @input;
 const digits = label.slice(@edit, label.length);
@@ -62,7 +74,14 @@ console.log(digits);`,
   example(['40', '125'], {
     id: 'conversion', level: 'Beginner', title: 'Add a fee to a form value',
     concepts: ['Number conversion', 'Addition', 'Concatenation', 'Operator precedence'],
-    explain: 'A form often sends digits as text. The plus operator can join text or add numbers. Converting a known numeric string before doing arithmetic prevents an extra digit from being appended to a price.',
+    explain: 'Digits in a form field can arrive as text. Convert them to a number before adding fees, or the program may join the digits together.',
+    guide: [
+      'With a string, "20" + 3 gives "203". Joining text is called concatenation.',
+      'Number("20") reads the digits as the number 20. With two numbers, 20 + 3 gives 23.',
+      'In Number("20") + 3 the call happens first. The rules for which operation happens first are called operator precedence.',
+      'Number("bad") gives NaN, short for “not a number”. A real payment form still needs a separate check for valid digits.',
+    ],
+    alternatives: ['+text', 'Number.parseInt(text, 10)', 'parseInt(text, 10)'],
     task: 'A checked form supplies a whole amount in cents. Print the amount plus a five-cent fee.',
     code: `const text = @input;
 const total = @edit + 5;
@@ -81,7 +100,12 @@ console.log(total);`,
   example([5, 8], {
     id: 'conditions', level: 'Beginner', title: 'Check both ends of an allowed range',
     concepts: ['Boolean expressions', 'Comparisons', 'Logical AND', 'Short-circuit evaluation'],
-    explain: 'A comparison produces true or false. The && operator requires both of these checks to pass. It skips the second check if the first has already failed. Use it to keep a value inside two limits.',
+    explain: 'A range has two ends. To decide whether a booking fits, check that it reaches the minimum and stays within the maximum.',
+    guide: [
+      'Each comparison gives a boolean answer, true or false. Read >= as “at least” and <= as “at most”.',
+      'The sign && means logical AND. For a limit of 2 to 4 guests, 3 >= 2 && 3 <= 4 is true because both checks pass.',
+      'With 1 guest, 1 >= 2 is false. The program already knows the answer and skips the second test. This shortcut is called short-circuit evaluation.',
+    ],
     task: 'Only requests for 1 through 5 seats qualify. Print whether the request qualifies, including both endpoints.',
     code: `const seats = @input;
 const allowed = seats >= 1 && seats @edit 5;
@@ -98,7 +122,13 @@ console.log(allowed);`,
   example([[4, 10, 3], [8, 6, 2]], {
     id: 'array-transform', level: 'Beginner', title: 'Filter and transform a typed array',
     concepts: ['number[]', 'Arrow functions', 'filter', 'map', 'join'],
-    explain: 'An array keeps values in order. A callback is a function passed to another operation. Here n => n * 2 means take a number and return twice its value. filter keeps entries that pass a test. map transforms each entry that remains.',
+    explain: 'Sometimes you need to keep just a few items from a list, then do the same calculation for each one. TypeScript uses number[] for a list of numbers.',
+    guide: [
+      'Take [1, 9, 2]. An arrow function like n => n < 4 takes one item as n and returns whether it is below 4.',
+      'filter uses that function to decide what to keep. The new list is [1, 2]. A function passed into another operation like this is called a callback.',
+      'map uses n => n * 2 to double each remaining value. The * sign means multiply. The new list is [2, 4].',
+      'join(",") places a comma between the results to produce the text "2,4".',
+    ],
     task: 'Restock only locations with fewer than five units. Print twice each qualifying count in the original order.',
     code: `const stock: number[] = @input;
 const low = stock.filter(n => n @edit 5);
@@ -120,7 +150,13 @@ console.log(plan.join(","));`,
   example([[11, 7], [20, 13]], {
     id: 'tuples', level: 'Beginner', title: 'Read a fixed pair by position',
     concepts: ['Labelled tuples', 'readonly', 'Destructuring', 'Subtraction'],
-    explain: 'A tuple is an array type with known positions. Labels document what each position means. Destructuring gives the entries local names in that order. A readonly tuple restricts writes through that typed reference.',
+    explain: 'A pair is useful when two numbers always arrive in a known order. A tuple tells TypeScript how many positions to expect and what belongs in each.',
+    guide: [
+      'In [9, 3], let the first position mean ordered and the second mean shipped. The labels in the tuple type document that agreement.',
+      'The line const [ordered, shipped] = pair gives each position a name. This is called destructuring.',
+      'Subtract shipped from ordered. The 9 items ordered and 3 shipped leave 6 waiting. The readonly label tells TypeScript to reject attempts to overwrite a position through pair.',
+    ],
+    alternatives: ['pair[0] - pair[1]', 'ordered + (-shipped)', 'ordered + -shipped'],
     task: 'The warehouse sends ordered units first and shipped units second. Print the number still waiting.',
     code: `const pair: readonly [ordered: number, shipped: number] = @input;
 const [ordered, shipped] = pair;
@@ -140,7 +176,13 @@ console.log(@edit);`,
   example([[[4, 6], [8, 2]], [[1, 7], [5, 3]]], {
     id: 'matrices', level: 'Beginner', title: 'Look up a cell in a grid',
     concepts: ['Nested arrays', 'Row and column', 'Optional chaining', 'Fallback values'],
-    explain: 'A matrix can be represented by an array of rows. Select a row first and a column inside it second. Optional element access stops safely at a missing row, and ?? supplies a fallback only for null or undefined.',
+    explain: 'A grid is a list of rows. Each row is itself a list of values. These are called nested arrays. Choose the row first and the column second.',
+    guide: [
+      'In [[3, 1], [0, 9]], the second row is at index 1. Read grid[1] to get [0, 9].',
+      'The first column is at index 0. Reading row?.[0] gives 0. The ?. part, called optional chaining, skips the lookup if the row is missing.',
+      'A missing row gives undefined. The ?? operator uses a fallback for undefined or null, two ways to mark an absent value. It keeps a real count of 0. The alternative || would replace 0 because it counts as false in a condition.',
+    ],
+    alternatives: ['grid.length - 1'],
     task: 'The first row records morning stock and the second records evening stock. Print the evening count for the first shelf.',
     code: `const grid: number[][] = @input;
 const evening = grid[@edit];
@@ -161,7 +203,12 @@ console.log(evening?.[0] ?? "missing");`,
   example([{ id: 'A17', owner: 'Mira' }, { id: 'B38', owner: 'Luis' }], {
     id: 'interfaces', level: 'Intermediate', title: 'Define an object contract',
     concepts: ['interface', 'Structural typing', 'Optional properties', 'readonly'],
-    explain: 'An interface describes the fields and methods a value must provide. A question mark makes a field optional. TypeScript compares the shape of a value with this contract, so separate systems can use it without sharing a class.',
+    explain: 'An interface is a checklist for a record. It tells TypeScript which named fields a program needs, what values fit and which fields may be missing.',
+    guide: [
+      'For a ticket, id: string requires a text ID. Marking id as readonly stops checked code from assigning a new ID through this interface.',
+      'The ? in owner?: string lets a ticket arrive without an owner. In { id: "T5" }, reading owner gives undefined. The ?? operator then supplies "unassigned".',
+      'Add owner: "Ana" and the label becomes "Ana". TypeScript checks the available fields and their types. This is called structural typing.',
+    ],
     task: 'Show the ticket owner when known and the word unassigned otherwise. Keep the internal identifier off the contact label.',
     code: `interface Ticket { readonly id: string; owner?: string }
 const ticket: Ticket = @input;
@@ -179,7 +226,12 @@ console.log(contact);`,
   example(['open', 'closed'], {
     id: 'literal-unions', level: 'Intermediate', title: 'Restrict choices to exact labels',
     concepts: ['Literal types', 'Union types', 'Strict equality', 'Conditional operator'],
-    explain: 'A literal type permits one exact value. A union joins allowed alternatives with a vertical bar. A labelled state prevents unsupported spellings in checked code, while the condition still decides what happens at runtime.',
+    explain: 'When only a few status labels are allowed, you can list their exact spellings. This helps catch a typo before it changes how the program behaves.',
+    guide: [
+      'A literal type such as "on" allows that exact value. A union such as "on" | "off" allows either one.',
+      'The strict equality test === checks for a match without converting the values. If power is "off", power === "on" is false.',
+      'The conditional operator gives two choices. In power === "on" ? "running" : "stopped", a true check picks the first and a false check picks the second. The result here is "stopped".',
+    ],
     task: 'Agents can edit open cases. A closed case must show the lock message.',
     code: `type Status = "open" | "closed";
 function modeFor(statusValue: Status) {
@@ -200,7 +252,13 @@ console.log(modeFor(@input));`,
   example<string | number>(['  priority ', 42], {
     id: 'unknown', level: 'Intermediate', title: 'Check an unknown value before using it',
     concepts: ['unknown', 'typeof', 'Narrowing', 'Runtime validation'],
-    explain: 'An unknown value might have any shape. TypeScript requires evidence before you call a method on it. A type guard is a runtime check that gives the compiler this evidence inside one branch.',
+    explain: 'An unfamiliar value needs a check before you use it. The type unknown lets a program receive any value while keeping unsafe operations out of the code.',
+    guide: [
+      'The typeof operator reports a value’s kind while the program runs. For "  new  " it reports "string". For 9 it reports "number". This is a runtime check.',
+      'A check like typeof value === "string" is called a type guard. Inside the matching branch TypeScript treats value as text. This is narrowing.',
+      'Now trim() can turn "  new  " into "new". The number 9 goes to the other branch, where the program can print "invalid" safely.',
+    ],
+    alternatives: ['\'string\''],
     task: 'Clean a text tag. Show invalid for a number. Both cases must compile with strict checks.',
     code: `const incoming: unknown = @input;
 if (typeof incoming === @edit) {
@@ -226,7 +284,14 @@ if (typeof incoming === @edit) {
   example(['Parcel', 'Voucher'], {
     id: 'classes', level: 'Intermediate', title: 'Protect the state of each instance',
     concepts: ['Class', 'Constructor', 'Private field', 'Methods', 'Encapsulation'],
-    explain: 'A class describes how to create objects. Its constructor runs when new creates an instance. A field beginning with # belongs to one instance and cannot be read directly outside the class. A public method can expose a controlled update.',
+    explain: 'A class is a plan for making objects that each remember their own data. Every object made from the plan is a separate instance.',
+    guide: [
+      'new Label("Crate") makes one label. Its setup function, the constructor, saves "Crate" in kind because the input has the private keyword.',
+      'The field #scans starts at 0 on each label. The # makes it private to the class even when the program runs.',
+      'A method is a function on an object. Inside scan(), this means the label being scanned. Adding 1 with += changes only that label’s counter.',
+      'After two scans, read() joins the pieces into "Crate-2". Letting methods control access to a private counter is called encapsulation.',
+    ],
+    alternatives: ['1.0'],
     task: 'Create a display label for a new consignment. The ticket counter must advance once per scan and start at zero on each instance.',
     code: `class Label {
   #scans = 0;
@@ -252,7 +317,12 @@ console.log(label.read());`,
   example([10, 24], {
     id: 'overriding', level: 'Intermediate', title: 'Override inherited behaviour',
     concepts: ['Inheritance', 'extends', 'override', 'Polymorphism', 'super'],
-    explain: 'A subclass can reuse the behaviour of a parent class. Overriding replaces an inherited method with a compatible implementation. The actual object chooses the method at runtime, even if a variable uses the more general parent type.',
+    explain: 'You can give a special kind of delivery its own price rule while still using the standard calculation. Reusing a parent class this way is called inheritance.',
+    guide: [
+      'Express extends Rate means Express starts with the behaviour of Rate. The override keyword tells TypeScript to check that the parent has a matching method.',
+      'Calling super.fee(8) inside Express runs the parent’s calculation and returns 8. An extra charge of 3 brings that to 11.',
+      'The same call rate.fee(8) gives 8 for an ordinary Rate and 11 for an Express object. A common call working differently for different objects is called polymorphism.',
+    ],
     task: 'Express delivery costs the base fee plus three. Keep the general rate type and use its original calculation inside the express method.',
     code: `class Rate {
   fee(base: number) { return base; }
@@ -277,8 +347,21 @@ console.log(rate.fee(@input));`,
   example<number | string>([4, ' ab12 '], {
     id: 'overloads', level: 'Intermediate', title: 'Describe two call patterns with overloads',
     concepts: ['Overload signatures', 'Implementation signature', 'Return types', 'Type guards'],
-    explain: 'Overloading gives one function several allowed call signatures. They tell callers which result type follows from each input type. JavaScript still executes a single function body. That body must decide what to do with each value.',
-    task: 'Normalise an imported record key. Double a numeric key and trim an incoming text key. Return the same kind of value the caller supplied. JSON.stringify prints text with quotes to make spaces visible.',
+    explain: 'One function can accept several kinds of input and promise a particular result type for each. This is called overloading.',
+    guide: [
+      'A signature describes a function’s inputs and result. The first two lines are overload signatures. One promises number in and number out. The other promises text in and text out.',
+      'The third line is the implementation signature. Both calls use the same set of instructions below it.',
+      'The typeof check is a type guard. It chooses which operation is safe. For 7, multiplying by 2 gives 14. For " xy ", trim() gives "xy".',
+      'JSON.stringify converts each result to text for display. The text result has visible quotes, while the number appears without them.',
+    ],
+    alternatives: [
+      'typeof key === \'number\' ? key * 2 : key.trim()',
+      'typeof key === "string" ? key.trim() : key * 2',
+      'typeof key === \'string\' ? key.trim() : key * 2',
+      'typeof key === "number" ? key + key : key.trim()',
+      'typeof key === "number" ? 2 * key : key.trim()',
+    ],
+    task: 'Clean an imported record key. Double a number or trim text. Return the same kind of value the caller supplied.',
     code: `function normalise(key: number): number;
 function normalise(key: string): string;
 function normalise(key: number | string) {
@@ -299,7 +382,12 @@ console.log(JSON.stringify(normalise(@input)));`,
   example([['T81', 'T45'], [18, 49]], {
     id: 'generics', level: 'Intermediate', title: 'Reuse an algorithm without losing its type',
     concepts: ['Generic function', 'Type parameter', 'Type inference', 'Tuple positions'],
-    explain: 'A generic function names a type it will learn from a call. In this example T connects both inputs to the result. One algorithm can handle pairs of ticket names or pairs of numbers without weakening the return type.',
+    explain: 'A generic function can reuse the same instructions for different types. Here you always want the latest item, whether the pair contains two labels or two numbers.',
+    guide: [
+      'In latest<T>, T stands for a type. It is called a type parameter. The pair [T, T] has two positions and the final : T promises a result of that type.',
+      'With [5, 11], TypeScript works out that T is number. This is type inference. Position 0 holds 5 and position 1 holds 11.',
+      'For ["A", "B"], T becomes string. Selecting the same second position returns "B" without converting it.',
+    ],
     task: 'A pair contains the previous entry followed by the latest entry. Return the latest one without converting it.',
     code: `function latest<T>(pair: [T, T]): T {
   return pair[@edit];
@@ -321,7 +409,14 @@ console.log(latest(@input));`,
     [{ kind: 'ready', file: 'daily.csv' }, { kind: 'failed', reason: 'timeout' }], {
       id: 'exhaustive', level: 'Advanced', title: 'Handle every possible report state',
       concepts: ['Discriminated unions', 'switch', 'Exhaustiveness', 'never'],
-      explain: 'A discriminated union uses a field such as kind to tell shapes apart. A switch narrows the object inside each case. After all possible cases return, the remaining value has type never. Assigning it to never makes a missing case visible during compilation.',
+      explain: 'A report can succeed or fail. If the program has a plan for each result, TypeScript can warn you when a new possibility needs attention.',
+      guide: [
+        'Each result has a tag called kind. A ready report includes a file. A failed report includes a reason. A set of alternatives with a distinguishing tag is called a discriminated union.',
+        'switch reads the tag and jumps to the matching case. For { kind: "failed", reason: "no space" }, the function returns "no space".',
+        'Once every case returns, no value should reach default. That complete coverage is called exhaustiveness. The type never means no possible value.',
+        'Add a new kind such as "queued" without a matching case and the assignment to never fails. You know where to add the missing behaviour.',
+      ],
+      alternatives: ['\'failed\''],
       task: 'Print the filename on success or the reason on failure. Keep the compiler check that catches newly introduced states.',
       code: `type ReportState = {kind: "ready"; file: string}
   | {kind: "failed"; reason: string};
@@ -351,7 +446,13 @@ console.log(describeReport(@input));`,
   example([{ stock: 18, sold: 5 }, { stock: 30, sold: 7 }], {
     id: 'keyof', level: 'Advanced', title: 'Limit lookups to real object keys',
     concepts: ['keyof', 'Generic constraints', 'Indexed access types'],
-    explain: 'keyof gives the allowed property names of a type. A constraint using extends keeps a generic key K inside that set. The indexed type T[K] means the type of the property selected by that key.',
+    explain: 'A field name can be an input to a function. TypeScript can check that the requested name really belongs to the record before the lookup runs.',
+    guide: [
+      'For a row like { stock: 9, sold: 2 }, keyof gives the allowed names "stock" and "sold".',
+      'In K extends keyof T, T describes the row. K must be one of its keys. This rule is called a generic constraint.',
+      'The notation T[K] tells the checker the type of the selected field. It is called an indexed access type. At runtime, row["stock"] retrieves the number 9.',
+    ],
+    alternatives: ['\'stock\''],
     task: 'A stock counter needs the available units. Keep the reusable reader and ask for the right field.',
     code: `function readField<T, K extends keyof T>(row: T, key: K): T[K] {
   return row[key];
@@ -372,7 +473,13 @@ console.log(readField(row, @edit));`,
   example([{ code: 'QA', priority: 4 }, { code: 'HR', priority: 8 }], {
     id: 'utility-types', level: 'Advanced', title: 'Apply a partial update safely',
     concepts: ['Partial', 'Pick', 'Object spread', 'Optional fields'],
-    explain: 'A utility type transforms another type. Pick selects fields by name. Partial makes every selected field optional. A patch object can then describe only the requested changes. The spread operator copies properties into a new object in order.',
+    explain: 'An update often changes just one field. TypeScript can use an existing record type to describe which edits you accept.',
+    guide: [
+      'Pick<Ticket, "priority"> selects only the priority field for the update type. Partial makes that field optional, so an empty update also fits.',
+      'An update object is often called a patch. Start with { code: "IT", priority: 2 } and a patch of { priority: 6 }.',
+      'The three dots in ...original copy the record’s fields into a new object. This is object spread. Copy the patch next. Its priority wins because it comes last. The new label is "IT-6".',
+    ],
+    alternatives: ['...original, ...patch,'],
     task: 'Each ticket receives an urgent priority of 10. Merge the patch without losing the ticket code or changing the original.',
     code: `type Ticket = { code: string; priority: number };
 type Patch = Partial<Pick<Ticket, "priority">>;
@@ -395,7 +502,12 @@ console.log(updated.code + "-" + updated.priority);`,
   example(['draft', 'paid'], {
     id: 'mapped-types', level: 'Advanced', title: 'Require a label for every status',
     concepts: ['Mapped types', 'Key unions', 'Record', 'Lookup tables'],
-    explain: 'A mapped type creates a property for each key in a set. Here [K in Stage] requires one label per stage, just like Record<Stage, string>. The actual labels still have to be provided in a JavaScript object.',
+    explain: 'A lookup table pairs a short code with a readable label. TypeScript can check that every allowed code has a label before you display the table.',
+    guide: [
+      'List the keys as "open" | "done". This is a key union. It means a key may be either of those two labels.',
+      'A mapped type like { [K in Stage]: string } requires a piece of text for every key in Stage. Record<Stage, string> is a shorter way to express that requirement.',
+      'For the example table { open: "Active", done: "Complete" }, a key of "done" looks up "Complete". Leaving out done would fail the type check.',
+    ],
     task: 'Display the human-readable label that belongs to the current invoice stage. Missing stage names must be caught during type checking.',
     code: `type Stage = "draft" | "paid";
 type Labels = { [K in Stage]: string };
@@ -419,7 +531,12 @@ console.log(labelFor(@input));`,
   example([['night', 'day'], ['west', 'east']], {
     id: 'conditional-types', level: 'Advanced', title: 'Infer the element type from a list',
     concepts: ['Conditional types', 'infer', 'Type queries', 'Array elements'],
-    explain: 'A conditional type asks a question while the program is being checked. If T matches an array shape, infer U captures the type of one item. The fallback never expresses that the input was unsuitable. This operation does not extract a value at runtime.',
+    explain: 'You can work out the type of one item from the type of a list, even before picking an item. This keeps your code in step when the list type changes.',
+    guide: [
+      'In a type, typeof routes asks the checker for the type of routes. This is a type query. For ["north", "south", "central"] the answer is string[].',
+      'T extends Array<infer U> ? U : never is a conditional type. It asks if T is an array. If yes, infer names the item type U. Here U is string. Otherwise the result is never.',
+      'When the code runs, at(-1) counts back one place from the end and gives "central". An empty list gives undefined, so ?? supplies "none".',
+    ],
     task: 'Select the last route in the manifest. Give the selected variable the item type derived from the manifest, and allow a missing value for empty lists.',
     code: `type Item<T> = T extends Array<infer U> ? U : never;
 const routes = @input;
@@ -440,7 +557,12 @@ console.log(route ?? "none");`,
   example(['created', 'closed'], {
     id: 'template-types', level: 'Advanced', title: 'Build predictable event names',
     concepts: ['Template literal types', 'Interpolation', 'Literal unions', 'Type checking'],
-    explain: 'A template literal type describes a pattern for text. A template string creates actual text at runtime. Combining a fixed prefix with a small set of action names prevents misspelled event names from silently reaching the wrong channel.',
+    explain: 'A shared naming rule helps two programs agree on the spelling of a message. You can describe the rule in a type and use the same pattern to make the actual text.',
+    guide: [
+      'Suppose Action allows "sent" | "read". This list of exact choices is a literal union.',
+      'Backticks mark a template. The type `mail.${Action}` allows just "mail.sent" and "mail.read". TypeScript checks those spellings before running any code.',
+      'Putting a value into ${...} is called interpolation. If action holds "sent", the running program builds "mail.sent" from `mail.${action}`.',
+    ],
     task: 'Publish an event name that begins with ticket. and ends with the supplied action.',
     code: 'type Action = "created" | "closed";\ntype EventKey = `ticket.${Action}`;\nconst action: Action = @input;\nconst eventKey: EventKey = `@edit.${action}`;\nconsole.log(eventKey);',
     repair: ['tickets', 'ticket', 'The declared pattern accepts the singular prefix. Using the plural changes the entire key and fails the type check.'],
@@ -460,7 +582,13 @@ console.log(route ?? "none");`,
   example([39, 21], {
     id: 'strict-null', level: 'Professional', title: 'Make a missing lookup visible',
     concepts: ['tsconfig.json', 'strictNullChecks', 'Array.find', 'Undefined values'],
-    explain: 'A search can fail even when every list entry has a valid type. With strictNullChecks enabled, TypeScript includes undefined in the return type of find. Enable strict in compilerOptions in tsconfig.json or use the --strict compiler flag for these snippets.',
+    explain: 'A search may return nothing. Handle that outcome before reading any details from the result, so a missing parcel cannot stop your program.',
+    guide: [
+      'find checks items in order. Looking for ID 2 in [{ id: 1, city: "Agra" }] returns undefined because there is no match.',
+      'With strictNullChecks, TypeScript asks you to handle that possibility. Enable strict in tsconfig.json, the compiler settings file, or use --strict on the command line.',
+      'In match?.city.toUpperCase(), the ?. skips the rest of the chain when match is missing. The result stays undefined. Then ?? "missing" supplies the visible answer "missing".',
+      'A ! after match would tell the checker to assume a result exists. It cannot supply one when the code runs.',
+    ],
     task: 'Search for a package by ID. Print the uppercase destination when found and missing otherwise. Resolve the strict compiler warning without suppressing it.',
     code: `const parcels = [{ id: 21, city: "Pune" }];
 const wanted = @input;
@@ -483,7 +611,13 @@ console.log(city ?? "missing");`,
   example([12, 48], {
     id: 'modules', level: 'Professional', title: 'Export a reusable conversion',
     concepts: ['ES modules', 'Named exports', 'import', 'File scope'],
-    explain: 'A module is a file with its own scope. A named export makes a value available to other modules. A consumer can use import { toMinutes } from "./time.js" after compilation. Use ES modules so the export is recognised. Here the check runs inside the same file.',
+    explain: 'A module is a file that can share selected parts of its code with other files. That lets several reports use one conversion rule.',
+    guide: [
+      'In an ES module, names usually stay inside their file. This is called file scope. Writing export before a function shares it by name.',
+      'Another module can use import { toMinutes } from "./time.js" to get that named export from the compiled file.',
+      'For a 2-hour session, toMinutes(2) multiplies 2 by 60 and returns 120 minutes. The example calls the function in the same file, so it needs no import.',
+    ],
+    alternatives: ['60.0'],
     task: 'Create a time.ts helper that converts hours to minutes for a weekly report. Keep the exported name stable for existing callers.',
     code: `export function toMinutes(hours: number) {
   return hours * @edit;
@@ -505,7 +639,13 @@ console.log(toMinutes(windowHours));`,
   example([16, 29], {
     id: 'promises', level: 'Professional', title: 'Wait for a typed result',
     concepts: ['Promise<number>', 'async', 'await', 'Microtasks'],
-    explain: 'A promise represents a result that may become available later. A Promise<number> fulfils with a number or rejects. An async function returns a promise. The await expression suspends that function and resumes it later without freezing unrelated work. Here a local resolved promise stands in for an order lookup.',
+    explain: 'A promise represents work that can finish later. While a booking check waits for the number of available places, the rest of the program can keep working.',
+    guide: [
+      'An async function always returns a promise. Promise<number> says that success brings a number. Failure is also possible.',
+      'Promise.resolve(9) gives an already successful promise. Even here, await pauses this function. It schedules the next part as a small job called a microtask, after the code currently running finishes.',
+      'When this function resumes, 9 places are available. Reserving 2 leaves 7. The return value completes the promise from the function.',
+      'The .then(...) call registers a function to receive that number. The name left holds 7, so the console displays 7.',
+    ],
     task: 'After receiving the current count, reserve two places and print the remaining capacity. No network request is needed.',
     code: `async function capacity(): Promise<number> {
   const available = await Promise.resolve(@input);
@@ -527,7 +667,13 @@ capacity().then(left => console.log(left));`,
   example(['Busy', 'Offline'], {
     id: 'errors', level: 'Professional', title: 'Report a rejected operation',
     concepts: ['Promise rejection', 'try and catch', 'unknown errors', 'instanceof'],
-    explain: 'Rejection signals that an asynchronous operation failed. Awaiting it inside a try block transfers control to catch. A thrown value can be almost anything, so strict TypeScript asks you to narrow it before using Error properties.',
+    explain: 'When promised work fails, the program needs a way to explain what happened. A rejected promise is the failure signal.',
+    guide: [
+      'new Error("No signal") creates an object describing the failure. Promise.reject uses it as the reason the work failed.',
+      'Put the await inside try. A rejection sends the program to catch, where reason holds the failure. TypeScript treats it as unknown because even plain text could be thrown.',
+      'The instanceof Error check confirms the value is an Error object. Its name is "Error". Its message is "No signal". The message explains this failure.',
+      'void syncDraft() starts the function and discards the returned promise. The catch block handles this failure. The word void alone cannot handle errors.',
+    ],
     task: 'This local retry exercise creates a failure with a safe display message. Print the specific reason, or use the generic fallback for a non-Error value.',
     code: `async function syncDraft() {
   try {
@@ -550,7 +696,13 @@ void syncDraft();`,
   example([{ qty: 0 }, { qty: 3 }], {
     id: 'runtime-validation', level: 'Professional', title: 'Validate an incoming order',
     concepts: ['Type predicates', 'Object guards', 'Integer validation', 'API boundaries'],
-    explain: 'Static types describe the program. They cannot check incoming JSON at runtime. A type predicate such as v is Order lets TypeScript trust a validation function when it returns true. Check the structure and business rules before making that promise.',
+    explain: 'An order arriving from another program may have missing or incorrect values. Check the actual data before trusting it, even when your own code has types.',
+    guide: [
+      'An API is a way for programs to exchange information. At this boundary, start with unknown. The promise v is Order is called a type predicate. A true result tells TypeScript to treat v as an order.',
+      'An object guard checks a value before reading its fields. Reject it if it is the wrong kind, is null or lacks qty. The sign || means “or”. The ! reverses a check like "qty" in v.',
+      'For { qty: 1.5 }, the field is a number but Number.isSafeInteger rejects the fraction. It also rejects integers outside the range JavaScript can count reliably one by one.',
+      'With { qty: 4 }, every check passes. The program prints "pack 4". A text value like "4" fails the type check and prints "reject".',
+    ],
     task: 'An order must have a positive safe integer quantity. Reject zero and accept a positive quantity. Treat the sample as an already decoded local payload.',
     code: `type Order = { qty: number };
 function isOrder(v: unknown): v is Order {
@@ -576,7 +728,12 @@ console.log(isOrder(payload) ? "pack " + payload.qty : "reject");`,
   example([50, 63], {
     id: 'testing', level: 'Professional', title: 'Test the exact boundary of a policy',
     concepts: ['Unit tests', 'Expected versus actual', 'Boundary cases', 'Regression testing'],
-    explain: 'A unit test checks one small behaviour against an independently specified result. A boundary case sits where a rule changes. The two values on either side and the exact threshold can expose different mistakes.',
+    explain: 'A unit test checks one small behaviour against a result you know in advance. Pay close attention to the exact point where a rule changes.',
+    guide: [
+      'Suppose pickup is free for 3 or more items. The expected answers for 2, 3 and 4 items are false, true and true. These are boundary cases.',
+      'If the program uses count > 3, its actual answer for 3 is false. Comparing the actual answer with the expected true reveals the bug.',
+      'Keep the test after fixing the rule. Running it again when the code changes can catch a returning bug. This is called regression testing.',
+    ],
     task: 'Orders of at least 50 ship free. Make the local policy agree with both fixed expectations. Print the outcome together with the tested value.',
     code: `function freeShipping(total: number) {
   return total @edit 50;
@@ -603,7 +760,15 @@ export default {
   topics,
   project: {
     title: 'Warehouse intake checker',
-    brief: 'Build a local TypeScript command-line report for a warehouse. Given a mixed list of untrusted entries, validate each object, normalise the item code and group valid quantities. Preserve the input, count rejected entries and return a typed summary. Use integer quantities from 1 to 1000 and accept only non-empty text codes after trimming. Use the strict compiler settings from the setup guide. Work with synthetic data only.',
+    brief: 'A warehouse receives several deliveries of the same item. Print one total per item and a count of rejected entries. Work with sample data and leave the original rows unchanged.',
+    preparation: [
+      'Run the starter once before editing it. The temporary return false rejects every row, so the sample shows an empty list and 3 rejections. Work on validate first.',
+      'Treat each row as unknown. Check for an object, rule out null, then use "code" in row and "qty" in row before reading those fields. The return type row is Shipment tells TypeScript it can trust a row when your checks pass.',
+      'Accept a text code only if trim() leaves at least one character. Accept qty only when it is a number, Number.isInteger confirms a whole number and it lies between 1 and 1000 inclusive.',
+      'In the loop, !validate(row) means the check failed. rejected++ adds one to the rejection count and continue skips to the next row. For a valid row, make a new uppercase key with row.code.trim().toUpperCase().',
+      'Map<string, number> pairs each text key with one total. Read totals.get(key) ?? 0 to start a new item at zero. Use totals.set(key, newTotal) to save the sum. A delivery of 4 under " ab " and 5 under "AB" should leave one total of 9.',
+      'The brackets in [...report.totals] collect the map entries into a list of pairs for display. Keep the type unknown[] on sample so even an empty list has a type. Try each test below and check both the totals and the rejection count.',
+    ],
     filename: 'intake.ts',
     starter: `type Shipment = { code: string; qty: number };
 type Summary = { totals: Map<string, number>; rejected: number };
@@ -626,7 +791,7 @@ function summarise(rows: readonly unknown[]): Summary {
   return { totals, rejected };
 }
 
-const sample = [{ code: " qa ", qty: 3 }, { code: "QA", qty: 2 }, null];
+const sample: unknown[] = [{ code: " qa ", qty: 3 }, { code: "QA", qty: 2 }, null];
 const report = summarise(sample);
 console.log([...report.totals], report.rejected);`,
     checks: [

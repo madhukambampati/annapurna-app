@@ -35,12 +35,18 @@ const course: LanguageCourse = {
   steps: [
     bounded({
       title: 'How TypeScript infers a type',
-      concept: 'A type describes the kind of value a program expects. TypeScript checks JavaScript before it runs. It can infer a type, meaning it works out the expected kind from the first value. Numbers support arithmetic. Strings hold text, even when that text looks like a digit. The console is the output area. console.log writes a value there.',
+      concept: 'A variable is a name for a value. Its type tells TypeScript what kind of value belongs there. TypeScript can work out the type from the starting value. This is called inference. It helps catch mistakes such as replacing a number with text before the program runs.',
+      syntaxHelp: 'In let count = 2, let creates a name you can update. Read the right side of = first. After count = count + 1, console.log(count) displays 3 in the output area. Quotes mark text, so "2" + 1 joins the digits into "21". A semicolon (;) marks the end of an instruction.',
       analogy: 'A service desk has a counter for people in line. When someone joins, the desk adds one to the count. Attaching the digit 1 to the end of the display would give a very different answer.',
       input: { label: 'People already waiting', valueText: count('person', 'people'), min: 0, max: 12, initial: 4 },
       prediction: {
         question: 'Four people are waiting. One more joins. What will console.log display?',
         choices: ['41', '5', '4'],
+        feedback: [
+          '41 would come from joining the digits as text. Check for quotes around either number on the update line.',
+          'The program adds 1 to the previous count of 4. The new count is 5.',
+          '4 is the starting count. The line before console.log changes the value that waiting refers to.',
+        ],
         correct: 1,
         why: 'Both values are numbers. The plus sign adds them, and the assignment updates waiting before the program prints it.',
       },
@@ -77,12 +83,18 @@ const course: LanguageCourse = {
     }),
     bounded({
       title: 'Describe a function’s inputs and result',
-      concept: 'A function is a reusable set of instructions. Its input names are parameters. A type annotation is a label after a colon. Inside the parentheses it describes one input. After the closing parenthesis it describes the value sent back by return.',
+      concept: 'A function is a named set of instructions you can run again with different inputs. The names it gives those inputs are called parameters. TypeScript lets you specify what kind of value each input and the result should be.',
+      syntaxHelp: 'In function half(n: number): number { return n / 2; }, the first colon labels the input and the second labels the result. Braces group the instructions. The / sign divides. Calling half(8) returns 4. Use commas to separate multiple inputs. const names a result you cannot reassign.',
       analogy: 'A cashier takes a payment amount and a refund amount, then tells you how much money the shop kept. All three amounts use the same currency.',
       input: { label: 'Refund from a payment of 50', valueText: count('currency unit'), min: 0, max: 50, initial: 10 },
       prediction: {
         question: 'The shop received 50 and gave back 10. Which amount does afterRefund return?',
         choices: ['40', '60', '10'],
+        feedback: [
+          'The shop keeps 40 because it pays 10 back out of the original 50.',
+          '60 adds the refund to the payment. The minus sign takes money away from the shop’s total.',
+          '10 is the amount returned to the customer. Look at the subtraction after return to find what the shop keeps.',
+        ],
         correct: 0,
         why: 'The payment goes into paid and the refund goes into refund. The function returns 50 minus 10.',
       },
@@ -121,12 +133,18 @@ const course: LanguageCourse = {
     }),
     bounded({
       title: 'Read an object by its field names',
-      concept: 'An object groups related values under names called properties. A type alias gives a name to the expected set of properties and their types. Use a dot to read a property. The > sign asks whether one value is greater than another. The answer is a boolean, either true or false.',
+      concept: 'An object groups related values under names called properties. A type alias gives a name to the expected set of properties and their types. This lets TypeScript catch a missing field before the program uses it.',
+      syntaxHelp: 'In type Room, waiting: number describes the field. In { waiting: 2, limit: 3 }, the colons pair names with values. The dot in room.waiting reads 2. The > sign asks “greater than?” So 2 > 3 gives false. A true or false answer is called a boolean.',
       analogy: 'A waiting-room display has two labelled fields. One shows the people waiting, the other shows the room limit. A warning appears only when the first number exceeds the second.',
       input: { label: 'People waiting', valueText: count('person', 'people'), min: 0, max: 10, initial: 6 },
       prediction: {
         question: 'There are 6 people and the limit is 5. What will the program print?',
         choices: ['6', 'false', 'true'],
+        feedback: [
+          '6 is the value of room.waiting. The program prints busy, the answer to a comparison.',
+          'false would mean the room is at or below its limit. Compare 6 people with 5 places.',
+          'The room has one more person than it can hold. The comparison gives true.',
+        ],
         correct: 2,
         why: 'The greater-than sign asks whether 6 exceeds 5. The answer is true.',
       },
@@ -167,11 +185,17 @@ const course: LanguageCourse = {
     bounded({
       title: 'Add up a typed array',
       concept: 'An array is an ordered list of values. The notation number[] describes an array of numbers. A for...of loop visits each value in order. A running total keeps the sum from earlier visits so the next value can be added to it.',
+      syntaxHelp: 'In [3, 2], brackets enclose the list and a comma separates its items. In for (const boxes of deliveries), boxes names one item at a time. The lines inside { } repeat. Starting at 0, total = total + boxes gives 3 on the first visit and 5 on the second.',
       analogy: 'A warehouse receives three deliveries. The clerk writes the new stock total after each delivery. The final total includes all three deliveries.',
       input: { label: 'Boxes in the second delivery', valueText: boxCount, min: 0, max: 10, initial: 4 },
       prediction: {
         question: 'Three deliveries bring 2 boxes, then 4 boxes, then 1 box. What is the last number printed?',
         choices: ['1', '7', '6'],
+        feedback: [
+          '1 is the size of the final delivery. console.log prints total, which includes the earlier deliveries too.',
+          'All three deliveries count. The total goes from 0 to 2, then 6, then 7.',
+          '6 is the total after the first two deliveries. Check the last item in the brackets for one more visit.',
+        ],
         correct: 1,
         why: 'The total starts at 0. It becomes 2, then 6, then 7. The last delivery adds one more box.',
       },
@@ -225,12 +249,18 @@ const course: LanguageCourse = {
     }),
     bounded({
       title: 'Narrow a union to one type',
-      concept: 'A union lists the types a value can have. The vertical bar in number | string means a number or text. JavaScript’s typeof checks the current kind. The === sign checks for an exact match. TypeScript narrows the possible types inside each branch so you can choose a safe operation.',
+      concept: 'A value can come in more than one form. A union lists the allowed types. In number | string, the vertical bar means “or”. Checking which one you have lets TypeScript rule out the other possibility. This is called narrowing.',
+      syntaxHelp: 'An if runs its block when the check is true. Otherwise its else block runs, if present. The === sign tests for an exact match. For 2 days, typeof days gives "number". For "late" it gives "string", so days.toUpperCase() can produce "LATE".',
       analogy: 'A shipping desk receives either a travel time or a message saying the date is pending. It adds a packing day to a known time and displays the message for an unknown time.',
       input: { label: 'Travel days, with 0 meaning unknown', valueText: days => days === 0 ? '0 (unknown)' : count('travel day')(days), min: 0, max: 7, initial: 3 },
       prediction: {
         question: 'A trip takes 3 days and packing takes one more. What appears in the console?',
         choices: ['4', '31', 'PENDING'],
+        feedback: [
+          'The number branch adds one packing day to the three travel days, giving 4.',
+          '31 would join the digits as text. In the branch with +, typeof has confirmed that days is a number.',
+          'The desk uses the text "pending" only when the input is zero. Check the first if with 3 as the input.',
+        ],
         correct: 0,
         why: 'The value is a number, so the number branch runs and adds one packing day.',
       },

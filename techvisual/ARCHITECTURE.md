@@ -436,7 +436,11 @@ separate chunk. Review links load only when a learner needs them.
 
 The programming route uses the existing language slug plus a public `?unit=` identifier. The course outline offers prerequisites, four levels, the practice editor, project and assessment. `src/programming/courses` contains small deterministic models of the displayed snippets. Each has one-based trace steps and two or more input cases. The build imports all tracks for catalogue validation and fallback HTML. The client fetches only the requested language. The interpreter is a separate chunk, loaded when a learner opens the editor.
 
-`progression.ts` separates the original 20 checkpoints per language from new `course-<language>` checklists and `coding-<language>` assessments. Prediction, comparison and repair must all pass for a topic. The project uses self-reported checks. The quiz engine scores two questions per level and stores a single programming topic breakdown. Changing assessment size or published keys requires migration and a backup round-trip test.
+`progression.ts` separates the original 20 checkpoints per language from `course-<language>` checklists and `coding-<language>` assessments. The beginner goal counts the five foundation modules and all beginner workshops. Full completion still requires every workshop, four saved writing tasks, project checks and an assessment pass. Bonus writing tasks are optional and transient. Public `practice` and `from` parameters select only known tasks and return destinations. All code drafts stay in memory.
+
+The foundation examples offered in the editor are listed in `editableModules` and replayed across all slider values. The interpreter steps through flat collections, one level of loops or conditions and numeric helper calls. It bounds source length, collection size, values, output and steps. It has no system, file or network primitives. The separate workshop matcher in `courses/repairs.ts` compares approved variants and tokens. It preserves string contents and operators. The trace always uses the authored model. Only the learner runs downloaded projects and test files. The checklist remains self-reported.
+
+The eight-question check includes two foundation questions, a rotating example from each workshop level and two applications in new settings. It stores the same single programming topic breakdown. Changing assessment size or published keys requires migration and a backup round-trip test.
 
 ## Command practice in terminal labs
 

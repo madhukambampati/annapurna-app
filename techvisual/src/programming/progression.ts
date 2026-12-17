@@ -9,6 +9,18 @@ export const examId = (id: LanguageId) => 'coding-' + id;
 export const unitLink = (id: LanguageId, unit: string) => '/programming/' + id + '?unit=' + encodeURIComponent(unit);
 export const phases = ['predict', 'trace', 'repair'] as const;
 export const codingTasks = ['rate', 'text', 'threshold', 'countdown'] as const;
+// Extra practice never changes the completion requirements of an existing course.
+export const extraTasks = ['difference', 'sum', 'shift'] as const;
+export const writingTasks = [...codingTasks, ...extraTasks] as const;
+export type WritingTask = typeof writingTasks[number];
+// Only offer editing when the complete displayed listing runs in the interpreter.
+// The programming tests replay these examples with every slider value.
+export const editableModules: Record<LanguageId, number[]> = {
+  python: [1, 2, 3, 4, 5], javascript: [1, 2, 3, 4], typescript: [1, 2, 4], java: [1, 2, 3], rust: [1, 3],
+};
+export function practiceLink(language: LanguageId, task: WritingTask, from: string) {
+  return unitLink(language, 'editor') + '&practice=' + task + '&from=' + encodeURIComponent(from);
+}
 export const examSize = 8;
 
 // The entire lesson text stays out of the home page, progress validator and dashboard.

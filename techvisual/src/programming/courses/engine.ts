@@ -1,6 +1,6 @@
 import { hashString, seededShuffle, type QuizQuestion } from '../../platform/quiz/quiz';
-import { codingTasks, examSize, phases } from '../progression';
-import type { Trace } from '../types';
+import { codingTasks, phases } from '../progression';
+import type { LanguageCourse, Trace } from '../types';
 import { levels, type Topic, type Track } from './model';
 
 export function trackKeys(track: Track) {
@@ -41,16 +41,51 @@ export function predict(topic: Topic, sample: number, broken = false): QuizQuest
   };
 }
 
-export function questions(track: Track, attempt: number): QuizQuestion[] {
-  const selected = levels.flatMap(level => {
-    const bank = track.topics.filter(t => t.level === level);
-    return seededShuffle(bank, hashString(level + '-' + attempt)).slice(0, examSize / levels.length);
+// Keep eight items and the existing topic ID so a saved result remains valid.
+// Shuffle the bank once, then rotate through it without starving later topics.
+export function questions(track: Track, course: LanguageCourse, attempt: number): QuizQuestion[] {
+  const basics = [0, 1].map(offset => {
+    const index = (attempt * 2 + offset) % course.steps.length;
+    const step = course.steps[index]!;
+    const { choices, correct, question, why } = step.prediction;
+    return {
+      id: 'start-' + (index + 1), prompt: 'Foundations · ' + question,
+      context: step.run(step.input.initial, false).lines,
+      options: [choices[correct]!, ...choices.filter((_, i) => i !== correct)],
+      correct: [0], topic: 'programming', explanation: why,
+    };
   });
-  return selected.map((t, i) => {
-    const broken = i % 2 === 1;
-    const question = predict(t, broken ? 0 : 1, broken);
-    return { ...question, prompt: t.title + ' · ' + (broken
+  const workshops = levels.map((level, i) => {
+    const bank = seededShuffle(track.topics.filter(t => t.level === level), hashString(course.id + level));
+    const topic = bank[attempt % bank.length]!;
+    const broken = (i + attempt) % 2 === 1;
+    const q = predict(topic, broken ? 0 : 1, broken);
+    return { ...q, prompt: topic.title + ' · ' + (broken
       ? 'This version contains a mistake. What actually happens?'
       : 'What result does this code produce?') };
+  });
+  return [...basics, ...workshops, ...transferQuestions(attempt)];
+}
+
+function transferQuestions(attempt: number): QuizQuestion[] {
+  const min = [12, 25, 60][attempt % 3]!;
+  const count = [6, 4, 8][attempt % 3]!;
+  const scenarios: [string, string[], string][] = [
+    ['The first room has ' + (min - 1) + ' seats. A second room opens only if the group will not fit. Which group sizes need the second room?',
+      ['At least ' + min, 'More than ' + min, 'Exactly ' + min],
+      'Groups of ' + min + ' and ' + (min + 1) + ' both need the second room. A strict greater-than check misses the first group. An equality check misses the second.'],
+    ['A library reserves the first ' + count + ' seats in each row. Positions start at zero. Which position is the last reserved seat?',
+      [String(count - 1), String(count), String(count + 1)],
+      'Position zero counts as the first seat. After ' + count + ' seats the last position is ' + (count - 1) + '.'],
+    ['A courier charges 10 per trip plus 3 per package. Which expression calculates the price of one trip with n packages?',
+      ['10 + 3 * n', '(10 + 3) * n', '10 * n + 3'],
+      'The trip fee appears once. Only the package fee is multiplied by the number of packages. Try two packages to see the difference.'],
+    ['A timer should print the remaining minutes down to 1 and print nothing for zero. Which behaviour works for all nonnegative inputs?',
+      ['Check for a positive count, print it, subtract one and repeat.', 'Print once before checking the count.', 'Subtract one before printing each positive count.'],
+      'An empty timer must skip the first print. Starting at one must print one before the subtraction.'],
+  ];
+  return [0, 1].map(offset => {
+    const [prompt, options, explanation] = scenarios[(attempt * 2 + offset) % scenarios.length]!;
+    return { id: 'apply-' + offset, prompt: 'Apply it · ' + prompt, options, explanation, correct: [0], topic: 'programming' };
   });
 }

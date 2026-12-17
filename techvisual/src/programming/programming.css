@@ -144,3 +144,48 @@
   .course-content .coding-listing li { font-size: .84rem; }
   .course-content .coding-trace { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* An early stopping point is separate from the full, saved course result. */
+.first-goal, .read-code, .writing-invite {
+  line-height: 1.65;
+  padding: .95rem clamp(.85rem, 2vw, 1.3rem);
+  border-radius: .75rem;
+  overflow-wrap: anywhere;
+}
+.first-goal {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  margin-top: .65rem;
+  font-size: .94rem;
+}
+.first-goal strong { display: inline-block; margin-inline-end: .6rem; }
+.first-goal a { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 650; }
+.course-outline summary small { display: block; margin-inline-start: 1rem; color: var(--text-muted); font-weight: 450; }
+.read-code, .writing-invite {
+  margin-block: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.read-code :is(p, li), .build-steps li { white-space: pre-wrap; }
+.read-code p, .read-code ol, .writing-invite p { margin: .5rem 0; }
+.read-code ol, .build-steps { padding-inline-start: 1.35rem; }
+.read-code li, .build-steps li { padding-inline-start: .4rem; margin-block: .65rem; }
+.read-code li::marker, .build-steps li::marker, .read-code > strong, .example-title strong {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+.read-code pre { background: var(--code-bg); color: var(--code-text); border-radius: .5rem; padding: .85rem; }
+.read-code h3, .writing-invite h3 { margin: 0 0 .5rem; }
+.read-code > :last-child { margin-bottom: 0; }
+.example-title, .example-nav { display: flex; gap: .5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.read-code .btn, .writing-invite .btn { white-space: normal; max-width: 100%; font-size: .92rem; min-height: 44px; }
+.writing-invite { border-inline-start: 4px solid var(--teal); }
+.writing-invite .btn { margin-top: .4rem; }
+.coding .course-content .coding-choices button:disabled { opacity: 1; cursor: default; }
+.coding .course-content .coding-choices button:disabled[aria-pressed=false] { color: var(--text-muted); }
+.writing-invite .study-link { display: block; width: fit-content; padding-block: .7rem; }
+@media (max-width: 40rem) {
+  .first-goal strong { display: block; }
+  .first-goal { padding-block: .65rem; }
+  .course-page .page-header > p:last-child { font-size: 1rem; }
+}

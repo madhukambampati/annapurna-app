@@ -14,10 +14,12 @@ English, Telugu, Hindi and Tenglish, with optional on-device AI after a
 confirmed model download.
 
 [Programming courses](/programming) cover Python, JavaScript, TypeScript, Java
-and Rust. Each starts with five foundation modules. Continue into the four
-levels of workshops, type short programs in the practice editor, complete a
-local portfolio project and take a course assessment. Beginners should learn
-JavaScript before TypeScript. The [curriculum](CURRICULUM.md) lists the
+and Rust. Try writing code from the first module. Each course has an initial
+goal of five foundations and the beginner workshops. Learners can pause
+there or finish the other three levels, four writing tasks, a portfolio
+project with local tests and an eight-question assessment.
+
+Beginners should learn JavaScript before TypeScript. The [curriculum](CURRICULUM.md) lists the
 142 additional workshops and sources separately from the 137 lessons.
 The browser editor implements a small teaching subset of each language.
 Use the optional local setup to build and test a full project.

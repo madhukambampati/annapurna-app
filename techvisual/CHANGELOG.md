@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## Unreleased — Writing code from the first module
+
+- All five languages now explain syntax before predictions, give feedback for each foundation choice and introduce workshops with stepwise worked examples. The course shows a separate beginner milestone.
+- Practise with arrays, loops and small numeric functions in the editor. Python also supports dictionaries. Reopen supported examples in the editor, try four course tasks and solve three optional problems with four input cases each.
+- Workshop predictions lock after a correct choice. Guided repairs recognise additional solutions and distinguish an unsupported answer from a known mistake.
+- Follow the local setup and preparation steps for each project and download tests. Course assessments now sample the foundations and include two unfamiliar situations. Existing checkpoints and scores are preserved.
+
 ## 2026-12-17 — Programming courses
 
 Released [e371fb8](https://github.com/madhukambampati/annapurna-app/commit/e371fb8dd6b923593e0785d3b7be3df0870f4c03) to [production](https://techvisual.pages.dev/programming) at 13:31 UTC. Verified all 142 workshops on desktop and phone layouts and checked that an existing learner could resume offline.

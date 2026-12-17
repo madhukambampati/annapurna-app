@@ -37,12 +37,16 @@ for (const course of [python, javascript, typescript, java, rust]) {
       await expect(page.locator('#program-heading')).toContainText(step.title);
       await expect(activity).toHaveAttribute('data-stage', '0');
       await expect(activity.getByTestId('code-output')).toHaveCount(0);
-      if (!index) {
-        await choose('Choose your prediction', (step.prediction.correct + 1) % 3);
+      const predictions = activity.getByRole('group', { name: 'Choose your prediction' }).getByRole('button');
+      for (const [i, feedback] of step.prediction.feedback.entries()) {
+        if (i === step.prediction.correct) continue;
+        await choose('Choose your prediction', i);
         await expect(activity).toContainText('Try again');
+        await expect(activity).toContainText(feedback);
         await expect(button('Continue to Trace →')).toHaveCount(0);
       }
       await choose('Choose your prediction', step.prediction.correct);
+      await expect(predictions.nth((step.prediction.correct + 1) % 3)).toBeDisabled();
       await button('Continue to Trace →').click();
       await button('Next line').click();
       await expect(activity.locator('[aria-current="step"]')).toHaveCount(1);

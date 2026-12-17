@@ -24,7 +24,13 @@ const topics: Topic[] = [
   program({
     id: 'numeric-types', title: 'Calculate a fractional average', level: 'Beginner',
     concepts: ['u32', 'f64', 'Division', 'Numeric conversion'],
-    explain: 'A numeric type determines what a number can represent. A u32 stores nonnegative whole numbers. An f64 can approximate fractions. Dividing two integers drops any fractional part before the next step runs.',
+    explain: 'An average may include part of a minute even when you start with whole minutes. The type of a number tells Rust whether it can keep that fractional part.',
+    guide: [
+      'The colon in minutes: u32 means the count must be a whole number, zero or greater. The / sign divides. With two whole numbers, 5 / 2 gives 2.',
+      'An f64 can represent a fraction, sometimes approximately. Writing 5 as f64 converts the whole number before you divide.',
+      'Two calls took 5 minutes in total. The average from 5 as f64 / 2.0 is 2.5 minutes. Converting after the division would lose the half minute.',
+    ],
+    alternatives: ['f64::from(minutes) / 2.0', '(minutes as f64) / 2.0', 'minutes as f64 * 0.5'],
     task: 'Report the average minutes per call for two calls. Keep a half minute when the total is odd.',
     code: `let minutes: u32 = @input;
 let average = @edit;
@@ -45,7 +51,12 @@ println!("{average}");`,
   program({
     id: 'boolean-operators', title: 'Combine two rules for dispatch', level: 'Beginner',
     concepts: ['bool', 'Comparison', 'Logical AND and OR', 'Short-circuiting'],
-    explain: 'A Boolean value answers a yes or no question. The operator && requires both answers to be true. The operator || accepts either answer. Rust can skip the second check once the first decides the outcome.',
+    explain: 'A rule can ask two questions about one item. Each comparison gives a yes or no answer, called a Boolean or bool. Rust writes those answers as true and false.',
+    guide: [
+      'Read >= as “at least” and <= as “at most”. For 8 kg, both 8 >= 1 and 8 <= 20 are true.',
+      'Logical AND (&&) needs both answers to be true. Logical OR (||) needs at least one. A 25 kg parcel meets the minimum but fails the maximum, so AND rejects it and OR accepts it.',
+      'Rust skips the second question if the first settles the result. For example, false && anything is already false. This shortcut is called short-circuiting.',
+    ],
     task: 'Accept parcel weights from 1 to 20 kg inclusive. Reject an empty parcel.',
     code: `let kg = @input;
 let allowed = kg >= 1 @edit kg <= 20;
@@ -69,7 +80,13 @@ println!("{allowed}");`,
   program({
     id: 'string-methods', title: 'Clean a pasted tracking code', level: 'Beginner',
     concepts: ['String', '&str', 'trim', 'ASCII case conversion', 'format!'],
-    explain: 'A String owns a growable block of text. A string slice, written &str, borrows a view of text. The trim method returns a view without whitespace at the ends. A case conversion can then create a new String without changing the original.',
+    explain: 'A string holds text in order. A pasted code can have unwanted spaces or lowercase letters. You can make a clean label and still keep the original text for checking.',
+    guide: [
+      'A String owns its text. A string slice (&str) lets you read part of it. The dot in raw.trim() asks the text for a view with spaces removed from both ends.',
+      'Starting with " zx-2 ", trim() gives "zx-2". The next operation, to_ascii_uppercase(), turns the basic English letters a–z into A–Z and creates a new String, "ZX-2". This limited alphabet is part of ASCII.',
+      'format! builds the label. The braces insert the code between the two printed square brackets, giving [ZX-2].',
+    ],
+    alternatives: ['trim_start().trim_end()', 'trim_end().trim_start()'],
     task: 'Build a label in square brackets. Remove stray spaces at both ends of the ASCII tracking code and use uppercase letters.',
     code: `let raw = @input;
 let code = raw.@edit.to_ascii_uppercase();
@@ -92,7 +109,13 @@ println!("{label}");`,
   program({
     id: 'string-append', title: 'Build an owned incident identifier', level: 'Beginner',
     concepts: ['String::from', 'push_str', 'insert_str', 'Mutability'],
-    explain: 'An owned String can grow when it is mutable. String::from copies a string slice into a new owned buffer. push_str copies more text to its end. The input slice stays available because the method only borrows it.',
+    explain: 'An identifier can include both letters and digits. Keep its parts as text when every digit matters. You can add one part at a time to a String that you own and can change.',
+    guide: [
+      'String::from("INC-") creates a new String holding the prefix. The :: selects a function belonging to String. The word mut allows changes, a property called mutability.',
+      'The number "003" is quoted text. Converting it to the number 3 would drop the first two zeros.',
+      'With "INC-" in id, id.push_str("003") adds text at the end to give INC-003. The alternative id.insert_str(0, "003") inserts it at position zero, giving 003INC-.',
+    ],
+    alternatives: ['insert_str(id.len(), number)', 'push_str(&number)'],
     task: 'Keep the INC- prefix and append the case number exactly as entered, including leading zeros.',
     code: `let mut id = String::from("INC-");
 let number = @input;
@@ -115,7 +138,13 @@ println!("{id}");`,
   program({
     id: 'utf8-length', title: 'Measure a message in UTF-8 bytes', level: 'Beginner',
     concepts: ['UTF-8', 'len', 'chars', 'Unicode scalar values'],
-    explain: 'UTF-8 is the encoding Rust uses for strings. A byte is a unit of stored data. One Unicode scalar value can occupy one to four bytes. Counting visible letters is a separate problem because several scalar values can form a single displayed character.',
+    explain: 'Two texts that look equally long can use different amounts of storage. A byte is a unit of data. Rust stores text using UTF-8, a rule for turning letters and other symbols into bytes.',
+    guide: [
+      'Unicode gives text elements numbers called scalar values. UTF-8 stores each in one to four bytes. Several elements can combine into a single visible symbol.',
+      'For "Aé", the A takes one byte and the precomposed é takes two. The call .len() adds up to 3 bytes.',
+      'On that same text, .chars().count() counts two scalar values. Choose which measure to use by checking what the service charges for.',
+    ],
+    alternatives: ['as_bytes().len()', 'bytes().count()'],
     task: 'A message gateway bills by payload bytes. Calculate the byte length of the label.',
     code: `let label = @input;
 let size = label.@edit;
@@ -137,7 +166,13 @@ println!("{size}");`,
   program({
     id: 'slices', title: 'Borrow a route prefix', level: 'Beginner',
     concepts: ['String slices', 'Byte boundaries', 'Exclusive ranges', 'Inclusive ranges'],
-    explain: 'A slice views a continuous part of a sequence without copying it. Rust string slice positions count bytes. Both ends must fall on UTF-8 character boundaries. These route identifiers start with three ASCII letters followed by a dash.',
+    explain: 'A string slice is a view of part of a text. You can borrow the start of a route code to identify the depot while leaving the full code available.',
+    guide: [
+      'The & sign borrows a view and [ ] marks the section. Count stored bytes from zero. In "BLR-8", B, L and R each use one byte, at positions 0, 1 and 2.',
+      'In &route[0..3], the end 3 is excluded, giving BLR. The inclusive range 0..=3 includes byte 3 too, giving BLR-.',
+      'Cut only at byte boundaries between complete UTF-8 characters. A letter such as é spans two bytes. Slicing through its middle causes a runtime error.',
+    ],
+    alternatives: ['..3', '0..=2', '..=2'],
     task: 'Extract exactly the three-letter depot code. Leave the dash in the original route.',
     code: `let route = @input;
 let depot = &route[@edit];
@@ -158,7 +193,13 @@ println!("{depot}");`,
   program({
     id: 'arrays', title: 'Read a fixed sequence of readings', level: 'Beginner',
     concepts: ['Arrays', 'Indexing', 'Length', 'Bounds'],
-    explain: 'An array holds a fixed number of values of one type. The type [i32; 3] means three signed integers. An index is a position measured from zero, so a sequence of three readings ends at index two.',
+    explain: 'An array keeps a fixed number of values of the same kind in order. You can read a value directly by its position, called an index.',
+    guide: [
+      'The type [i32; 3] describes three whole numbers that may be negative. The semicolon separates the kind of value from the length.',
+      'In [6, 1, -5], the first reading has index 0 and the middle one has index 1. The latest reading, readings[2], gives -5.',
+      'The bounds are the valid positions, 0 through length minus one. Trying to read index 3 would go past the end.',
+    ],
+    alternatives: ['readings.len() - 1', '3 - 1'],
     task: 'Choose the latest of three temperature readings, including temperatures below zero.',
     code: `let readings: [i32; 3] = @input;
 let latest = readings[@edit];
@@ -180,7 +221,12 @@ println!("{latest}");`,
   program({
     id: 'grid-coordinates', title: 'Find a seat using a row and column', level: 'Beginner',
     concepts: ['Nested arrays', 'Tuples', 'Destructuring', 'Row and column order'],
-    explain: 'A nested array can represent a grid. The first index picks a row, then the second picks a value within it. A tuple groups values by position and can mix types. Destructuring gives separate names to its parts.',
+    explain: 'A grid needs two positions to locate a value. Store each row as an array and group the rows into another array. Rust calls these nested arrays.',
+    guide: [
+      'A tuple groups values in order, like (1, 1). Writing let (row, col) gives each part its own name. This is called destructuring. The type usize holds a whole number suitable for an array position.',
+      'Count rows and columns from zero. In [[12, 15], [21, 24]], row 1 selects [21, 24].',
+      'Column 1 in that row selects 24. Read prices[row][col] one pair of brackets at a time.',
+    ],
     task: 'A seat locator supplies a zero-based (row, column) pair. Read the matching price from the grid.',
     code: `let prices = [[12, 15], [21, 24]];
 let (row, col): (usize, usize) = @input;
@@ -204,7 +250,12 @@ println!("{price}");`,
   program({
     id: 'loop-control', title: 'Skip an invalid scan and continue', level: 'Beginner',
     concepts: ['for', 'continue', 'break', 'Accumulator'],
-    explain: 'Loop control decides what happens to the remaining items. continue skips the rest of one iteration. break ends the whole loop. An accumulator holds a running total as successive values arrive.',
+    explain: 'When a batch contains a missing reading, you may want to skip just that entry or stop the entire batch. Rust gives you separate instructions for these decisions.',
+    guide: [
+      'The for loop reads one quantity at a time. The variable total is an accumulator, a running count. For [6, 0, 2], the first total += qty raises total from 0 to 6.',
+      'The test qty == 0 asks whether the scan equals zero. When it does, continue skips the rest of that turn. The final 2 still counts, so the total is 8.',
+      'If you used break at zero, the loop would end immediately. You would get 6 and never read the last scan.',
+    ],
     task: 'A zero marks a missing scan. Add every valid quantity, including the readings after a gap.',
     code: `let scans = @input;
 let mut total = 0;
@@ -237,7 +288,13 @@ println!("{total}");`,
   program({
     id: 'vectors', title: 'Add a job to a growing list', level: 'Intermediate',
     concepts: ['Vec', 'push', 'insert', 'Order and capacity'],
-    explain: 'A vector is a list whose length can change. Its elements share a type. The vec! macro creates a vector from initial values, and mut allows the list to grow. push appends an item while insert places one at a specified position.',
+    explain: 'A vector (Vec) is an ordered list that can grow. Each item has the same kind of value. Use a vector for a waiting list when you cannot know its final length in advance.',
+    guide: [
+      'Start with let mut jobs = vec![11, 12]. The vec! macro creates the list. The word mut lets you change it. Its length is 2. Its capacity is the space available before it must get more storage.',
+      'If job 19 arrives next, jobs.push(19) gives [11, 12, 19]. Using jobs.insert(0, 19) puts the new job first instead.',
+      'The :? inside {jobs:?} asks Rust to show the contents with brackets and commas, a format used when inspecting a program.',
+    ],
+    alternatives: ['insert(jobs.len(), id)', 'extend([id])'],
     task: 'A new job is joining a waiting list. Preserve the existing order and print the entire list.',
     code: `let mut jobs = vec![11, 12];
 let id = @input;
@@ -262,7 +319,12 @@ println!("{jobs:?}");`,
   program({
     id: 'mutable-borrows', title: 'Update the original stock count', level: 'Intermediate',
     concepts: ['Copy', '&mut', 'Dereferencing', 'Exclusive access'],
-    explain: 'A mutable reference gives temporary permission to change a value owned elsewhere. The caller passes &mut and the function writes through the reference with *. A copied integer has its own storage, so changing that copy leaves the original untouched.',
+    explain: 'You can let a function update your original count by lending it exclusive access for a short time. Rust calls that permission a mutable reference.',
+    guide: [
+      'If stock holds 6, let mut copy = stock gives copy its own 6. The two counts can change independently.',
+      'The call reserve(&mut stock) lends the function permission to change stock. No other code can use stock in a conflicting way during that borrow.',
+      'Inside the function, *count follows the reference to the original value. This is called dereferencing. The instruction *count -= 1 subtracts one, leaving stock at 5 and copy at 6.',
+    ],
     task: 'Reserve one unit by passing the actual stock count to reserve. Print the remaining stock.',
     code: `fn reserve(count: &mut i32) {
     *count -= 1;
@@ -288,7 +350,13 @@ println!("{stock}");`,
   program({
     id: 'hash-maps', title: 'Count incidents by service', level: 'Intermediate',
     concepts: ['HashMap', 'Keys', 'entry', 'or_insert'],
-    explain: 'A hash map associates a key with a value, like a service name with its incident count. The entry method locates the key. or_insert provides an initial value only when the key is missing, then returns mutable access to its count.',
+    explain: 'A hash map (HashMap) lets you look up a value by a name, called a key. Each service can keep a separate incident count even if events arrive in any order.',
+    guide: [
+      'The use line brings HashMap into the program from Rust’s standard library. A pair like ("api", 3) links the service name to a count of 3.',
+      'The call counts.entry("api").or_insert(0) finds that count. It starts a count at 0 only when the key is missing.',
+      'The * in *count follows the reference back into the map. Adding one with += changes 3 to 4. A single = would replace the old count.',
+    ],
+    alternatives: ['= *count +'],
     task: 'The dashboard already has a count for the API. Increment that count when one more incident arrives.',
     code: `use std::collections::HashMap;
 let mut counts = HashMap::from([("api", @input)]);
@@ -311,7 +379,12 @@ println!("{count}");`,
   program({
     id: 'struct-methods', title: 'Give a shipment its own calculation', level: 'Intermediate',
     concepts: ['struct', 'Fields', 'impl', '&self', 'Associated functions'],
-    explain: 'A struct groups related data under field names. An impl block attaches behavior to that type. A method can borrow the particular shipment through &self. An associated function without self can construct a value, often by convention called new.',
+    explain: 'A struct groups information about one thing into a record. Each named part of the record is a field. A shipment can store its parcel count and use it whenever you need its price.',
+    guide: [
+      'The impl block groups the functions that belong to Shipment. An associated function called new creates a record here. The name Self with a capital S means the Shipment type.',
+      'Calling Shipment::new(4) makes a shipment with 4 in its parcels field. When you call load.cost(), &self borrows that specific shipment.',
+      'Inside cost, self.parcels reads 4 and the * multiplies it by 40 cents. The result is 160 cents.',
+    ],
     task: 'Each parcel in a shipment costs 40 cents to label. Return the label cost for this shipment.',
     code: `struct Shipment { parcels: u32 }
 impl Shipment {
@@ -337,7 +410,13 @@ println!("{}", load.cost());`,
   program({
     id: 'enum-match', title: 'Route an order by delivery mode', level: 'Intermediate',
     concepts: ['enum', 'Variants', 'Pattern matching', 'Exhaustiveness'],
-    explain: 'An enum represents one of several named possibilities. A variant can carry its own data. match selects a branch by pattern and can unpack that data. The compiler checks that every possible variant has a branch.',
+    explain: 'An enum lists the different forms one value can take. Each form is a variant. A pickup needs no distance, while a delivery carries its distance with it.',
+    guide: [
+      'The :: in Mode::Delivery(4) selects the delivery variant from Mode. The number in parentheses records a 4 km trip.',
+      'The match instruction finds the matching form. In Mode::Delivery(km) => km * 3, the pattern gives 4 the name km. The expression after => calculates 12 credits.',
+      'Rust checks that every possible case has a rule. This is called exhaustiveness. The separate pickup case supplies a fee of zero.',
+    ],
+    alternatives: ['3 * km', 'km + km + km'],
     task: 'Charge zero for pickup and 3 credits per kilometre for delivery.',
     code: `enum Mode { Pickup, Delivery(u32) }
 let mode = @input;
@@ -362,7 +441,13 @@ println!("{fee}");`,
   program({
     id: 'option', title: 'Report a missing rack safely', level: 'Intermediate',
     concepts: ['Option', 'Some', 'None', 'get', 'unwrap_or'],
-    explain: 'Option represents a value that might be absent. Some carries a value and None represents absence. Array get returns an Option containing a reference when the index exists. copied turns that borrowed integer into an owned copy.',
+    explain: 'A lookup may find a value or come up empty. Rust uses Option to keep both outcomes explicit. Some holds the value. None means the lookup found nothing.',
+    guide: [
+      'Count positions from zero. In [4, 8], racks.get(0) borrows the first number. Calling .copied() gives Some(4), a copy of that number wrapped in Option.',
+      'An index of 5 is outside this array. The same lookup safely gives None.',
+      'The call unwrap_or(0) keeps 4 when present and supplies 0 for None. The original rack list stays unchanged.',
+    ],
+    alternatives: ['i32::default()', 'Default::default()'],
     task: 'Look up a rack capacity by index. The reporting contract uses zero for a missing rack.',
     code: `let racks = [4, 8];
 let index: usize = @input;
@@ -385,7 +470,12 @@ println!("{}", capacity.unwrap_or(@edit));`,
   program({
     id: 'result', title: 'Reject invalid import quantities', level: 'Intermediate',
     concepts: ['Result', 'Ok', 'Err', 'parse', '? propagation'],
-    explain: 'Result describes a fallible operation. Ok carries its successful value and Err carries a reason for failure. Inside a function that returns a compatible Result, the ? operator extracts a success or returns the error to the caller immediately.',
+    explain: 'Reading a number from a text field can fail. Rust uses Result to carry either a successful value inside Ok or the reason for failure inside Err. This lets a person review bad data.',
+    guide: [
+      'To parse text is to read it as a chosen kind of value. The call "23".parse::<u32>() asks for a nonnegative whole number and gives Ok(23).',
+      'The ? after the call extracts 23 on success. For "23kg", parsing fails and ? sends the error back immediately. Passing an error along this way is called propagation.',
+      'The caller uses match to print 23 for the clean field or review for the bad one. In Err(_), the underscore means this branch can ignore the specific error details.',
+    ],
     task: 'Parse a nonnegative quantity from a CSV field. Flag malformed input for review rather than treating it as an empty order.',
     code: `use std::num::ParseIntError;
 fn units(text: &str) -> Result<u32, ParseIntError> {
@@ -414,7 +504,12 @@ match units(raw) {
   program({
     id: 'generics', title: 'Share a limit across number types', level: 'Advanced',
     concepts: ['Generic functions', 'Type parameters', 'Ord', 'Trait bounds'],
-    explain: 'A generic function can work with several types through a type parameter such as T. A trait describes a capability. Writing T: Ord requires a consistent total ordering so the function can compare any two values of this type.',
+    explain: 'A generic function lets you write one rule for several kinds of values. The letter T stands for a type you will choose when you call the function. That placeholder is called a type parameter.',
+    guide: [
+      'A trait describes an ability. Ord means Rust can put any two values of this type in a consistent order. The requirement T: Ord is called a trait bound.',
+      'In cap(11u8, 6), the suffix u8 selects a small nonnegative integer type. Both inputs and the result use that same type. Calling min picks the smaller value, 6.',
+      'For cap(3u64, 6), the wider u64 type has room for much larger counts. The same rule still returns 3.',
+    ],
     task: 'Accept the smaller of a request and its limit. Support both small and large unsigned integer types with the same function.',
     code: `fn cap<T: Ord>(requested: T, limit: T) -> T {
     requested.@edit(limit)
@@ -438,7 +533,13 @@ println!("{}", cap(requested, 6));`,
   program({
     id: 'traits', title: 'Override a default shipping rule', level: 'Advanced',
     concepts: ['trait', 'Default methods', 'impl Trait for Type', 'Composition'],
-    explain: 'A trait is a contract for behavior. A trait can supply a default method, and a type can supply its own implementation. This lets different types respond to the same operation without inheriting a parent class and its fields.',
+    explain: 'A trait describes an operation several kinds of values can share. It can include a default method, a ready-made version used unless a type provides a different rule.',
+    guide: [
+      'The Rate trait gives price a default rule of one credit per kilometre. At 7 km the default gives 7 credits.',
+      'Read impl Rate for Express as “here is how Express follows the Rate rules”. The method borrows the delivery with &self. Express.price(7) uses its own rule, charging 14 credits.',
+      'If delivery types need to share stored details too, each can contain the same kind of record. Building a larger type from smaller parts is called composition.',
+    ],
+    alternatives: ['2 * km', 'km + km'],
     task: 'Standard orders use the default rate. Express orders must charge twice the distance.',
     code: `trait Rate {
     fn price(&self, km: u32) -> u32 { km }
@@ -466,7 +567,12 @@ println!("{}", Express.price(distance));`,
   program({
     id: 'lifetimes', title: 'Borrow the shorter label safely', level: 'Advanced',
     concepts: ['Lifetime annotations', 'Input and output references', 'Borrow checker'],
-    explain: 'A lifetime describes where a reference stays valid. A shared lifetime name such as \'a connects borrowed inputs to the returned view. Rust can then prevent the caller from keeping the result after either potential source disappears.',
+    explain: 'A reference lets you read someone else’s data. Its lifetime is the part of the program where you can safely use it. A borrowed label must still have its original text available whenever you read it.',
+    guide: [
+      'The function receives two borrowed pieces of text, a and b. The .len() call measures bytes. For "NE1" and "North", 3 <= 5 is true, so the result points to "NE1".',
+      'The label \'a in &\'a str is a lifetime annotation. Using it on both inputs and the result tells Rust that the output may borrow from either input.',
+      'The borrow checker is the part of Rust that verifies these rules. The caller can only rely on the returned label while both sources are valid. The annotation cannot extend their lives.',
+    ],
     task: 'Choose the label that takes fewer bytes. Keep the first label on ties and borrow it without allocating a copy.',
     code: `fn compact<'a>(a: &'a str, b: &'a str) -> &'a str {
     if a.len() @edit b.len() { a } else { b }
@@ -491,7 +597,13 @@ println!("{label}");`,
   program({
     id: 'closures', title: 'Capture a threshold in a predicate', level: 'Advanced',
     concepts: ['Closures', 'Captures', 'filter', 'count'],
-    explain: 'A closure is a callable expression that can use values from its surrounding code. A predicate is a function that answers yes or no. The filter adapter keeps only the items whose predicate returns true.',
+    explain: 'A closure is a small function that can use a value from the code around it. Keeping access to that value is called capturing it. This lets you set a speed limit once and check many requests against it.',
+    guide: [
+      'The bars in |ms: i32| mark the input, a whole number of milliseconds. The comparison uses the surrounding limit. A rule that answers true or false is called a predicate.',
+      'If the limit is 150, slow(140) gives false and slow(150) gives true. A value exactly on the boundary counts as slow.',
+      'The call iter() borrows each time. The filter operation borrows each of those references for the check. Here |&&ms| removes both layers to get the number.',
+      'For [140, 150, 230], filter keeps 150 and 230. The final count() reports 2.',
+    ],
     task: 'Count requests that took at least the configured number of milliseconds. Include requests that hit the threshold exactly.',
     code: `let limit = @input;
 let slow = |ms: i32| ms @edit limit;
@@ -514,7 +626,12 @@ println!("{count}");`,
   program({
     id: 'iterators', title: 'Transform only the requested batch', level: 'Advanced',
     concepts: ['Iterator', 'map', 'take', 'skip', 'collect'],
-    explain: 'An iterator delivers items on demand. Adapters such as map describe a transformation that runs as the items are pulled. A consumer such as collect asks for the results and stores them in a new collection.',
+    explain: 'An iterator supplies the next item when you ask for it. You can describe which items you want and how to change each one before collecting the answers in a list.',
+    guide: [
+      'With [2, 4, 8, 16], take(3) will keep 2, 4 and 8. In contrast, skip(3) would pass along only 16.',
+      'The map step calculates a new value for each item. In |n| *n * 2, the first * reads the borrowed number and the second * multiplies it by two.',
+      'The final collect() drives the steps and stores [4, 8, 16] in a Vec<i32>, a list of whole numbers. The original quantities stay intact.',
+    ],
     task: 'Double each order quantity in the first batch. Display only the requested number of entries from the start.',
     code: `let batch = @input;
 let units = [2, 4, 8, 16];
@@ -541,7 +658,12 @@ println!("{result:?}");`,
   program({
     id: 'modules', title: 'Expose a single billing operation', level: 'Advanced',
     concepts: ['mod', 'pub', 'Paths', 'Privacy'],
-    explain: 'A module groups related code and controls which names callers can access. Items are private by default. A public function can combine internal details into one operation so callers use the same rule every time.',
+    explain: 'A module keeps related code together. It can let other code use a billing calculation while keeping the fee private. If the fee changes, you only have to update one place.',
+    guide: [
+      'The words mod billing name the module. The declaration const FEE defines a fixed amount. Without pub it stays private to the module and its children.',
+      'The pub in pub fn total lets code outside this module call the function. The path billing::total tells Rust where to find it.',
+      'For a price of 70 cents, billing::total(70) adds 12 and returns 82. Printing the price directly would miss the fee.',
+    ],
     task: 'Report the total invoice in cents, including the flat processing fee. Keep the fee inside the billing module.',
     code: `mod billing {
     const FEE: u32 = 12;
@@ -565,8 +687,14 @@ println!("{}", @edit);`,
   program({
     id: 'buffered-logs', title: 'Read a log one line at a time', level: 'Professional',
     concepts: ['BufRead', 'File input', 'Cursor', 'I/O errors'],
-    explain: 'A buffered reader keeps incoming bytes ready so your program can process them line by line. The BufRead interface works on files and on a Cursor over a small in-memory fixture. Each line can succeed or fail, so even a file that opened successfully may produce a read error.',
-    task: 'Count error records, ignoring informational entries. Use the built-in sample log. A real file could supply the same interface via BufReader::new(File::open(path)?).',
+    explain: 'A log records events one line at a time. A buffered reader keeps some incoming data ready so you can process each line without loading an entire file first.',
+    guide: [
+      'The BufRead trait supplies lines(). A Cursor reads the sample from memory. For file input, wrap an opened file in BufReader to use the same method.',
+      'The b before a quoted value marks bytes and \\n separates lines. The sample b"INFO boot\\nERROR disk" contains two records.',
+      'Reading can fail even after opening a file. These input/output failures are called I/O errors. The let Ok(line) check keeps a valid line. Otherwise eprintln! reports the problem and return stops this function.',
+      'The check starts_with("ERROR ") skips the first record and counts the second. The final count is 1. Include the space so a word such as ERRORLESS cannot match.',
+    ],
+    task: 'Count error records in the sample log and skip informational entries. Keep a read failure separate from a successful count of zero.',
     code: `use std::io::{BufRead, Cursor};
 let log = Cursor::new(@input);
 let mut errors = 0;
@@ -595,7 +723,12 @@ println!("{errors}");`,
   program({
     id: 'thread-join', title: 'Wait for a background calculation', level: 'Professional',
     concepts: ['Threads', 'spawn', 'move closures', 'join'],
-    explain: 'A thread is an independently scheduled chain of instructions. spawn starts a worker and returns a handle. A move closure takes captured values into the worker, copying simple integers. join waits for the worker to finish and reports whether it panicked.',
+    explain: 'A thread lets one part of a program make progress independently of another. If the main thread needs an answer from a worker thread, it must wait until the worker finishes.',
+    guide: [
+      'thread::spawn starts a worker and returns a handle you can use to wait for it. In move || batches * 4, the empty bars mean the closure takes no arguments. The word move brings the batch count into it by value.',
+      'For 6 batches the worker uses its copy of 6 to calculate 24 records. The original batch count in the main thread stays 6.',
+      'worker.join() waits and returns a Result. On success, expect takes out 24. If the worker stopped with a serious error called a panic, expect would make the main thread panic too.',
+    ],
     task: 'Process groups of four records in a worker. Report the total number of records after the calculation finishes.',
     code: `use std::thread;
 let batches = @input;
@@ -619,7 +752,14 @@ println!("{}", @edit);`,
   program({
     id: 'channels', title: 'Collect messages until a sender closes', level: 'Professional',
     concepts: ['mpsc', 'Channels', 'Senders', 'Blocking receives'],
-    explain: 'A channel lets one part of a program send values to another. A receiver can wait for successive messages. After every sender is dropped and queued messages are drained, the receiver iterator finishes.',
+    explain: 'A channel carries messages between parts of a program. One side sends a value and the other receives it. You can add up a worker’s results as they arrive.',
+    guide: [
+      'mpsc stands for multiple producers, single consumer. A channel can have several senders and one receiver. Here tx sends and rx receives.',
+      'The worker sends one count at a time. The call unwrap() assumes the send succeeded and stops the worker with an error if the receiver has gone away.',
+      'The call rx.iter() can wait for the next value. This is a blocking receive. When the worker finishes, its sender goes away. The receiver stops after taking all messages from the closed channel.',
+      'If the worker sends 6 and 9, sum() collects a total of 15. Taking only the first message gives 6. The final join waits for the worker to finish.',
+    ],
+    alternatives: ['sum::<i32>()', 'fold(0, |total, n| total + n)'],
     task: 'A worker reports two partial counts. Sum all messages from the channel before reporting the daily total.',
     code: `use std::{sync::mpsc, thread};
 let (tx, rx) = mpsc::channel();
@@ -647,8 +787,14 @@ println!("{total}");`,
   {
     id: 'cargo-tests', title: 'Test a refund boundary with Cargo', level: 'Professional',
     concepts: ['Cargo', '#[test]', 'assert_eq!', 'Boundary values'],
-    explain: 'An automated test runs a function on known inputs and compares the actual value with a business rule. Cargo is Rust’s build and test tool. It discovers functions marked #[test]. A failed assert_eq! causes the test to fail.',
-    task: 'Refunds through day 14 qualify. Run this as src/lib.rs in a new cargo new --lib returns_check project with cargo test -- --nocapture. Predict the printed decision and test result.',
+    explain: 'An automated test checks a known example every time you run it. First decide what should happen from the refund policy, then check the program’s answer against that decision.',
+    guide: [
+      'Cargo is Rust’s build and test tool. The marker #[test] identifies a function Cargo should run as a test.',
+      'The last eligible day is a boundary. Pick values on either side as well. Day 13 should qualify, so the pair (13, true) gives the input and the expected result.',
+      'The function returns true on day 13. The check assert_eq!(actual, expected) compares true with true and passes. If the values differ the test fails.',
+      'To try it locally, run cargo new --lib returns_check, then cd returns_check. Replace src/lib.rs with the example. Run cargo test -- --nocapture to see the printed decision.',
+    ],
+    task: 'Refunds through day 14 qualify. Predict the printed decision and whether the check passes for the shown day.',
     code: `fn eligible(days: u32) -> bool {
     days @edit 14
 }
@@ -681,7 +827,16 @@ export default {
   topics,
   project: {
     title: 'Build a dispatch manifest checker',
-    brief: 'A depot receives one record per line in the form CODE,units. Each code must contain exactly three uppercase ASCII letters. Units must be positive u32 integers. Reject malformed rows without losing earlier totals. Ignore blank lines. Start with cargo new dispatch_check and replace src/main.rs with the starter. It reads standard input and echoes valid rows. Add a HashMap for totals, count rejected rows, handle overflow with checked_add and print one total per code in alphabetical order followed by rejected=N. Use cargo run --quiet with a sample file redirected to standard input. Add unit tests and run cargo test.',
+    brief: 'A depot receives a list of shipments. Each line contains a three-letter depot code and a quantity, like HYD,2. Combine valid quantities for each depot, print the totals in alphabetical order, then report the number of rejected lines. Skip blank lines.',
+    preparation: [
+      'Keep using the dispatch_check folder you created above. The first cargo test checks the part that reads one row. A passing test there tells you nothing yet about combining several rows.',
+      'In the project folder, save a plain text file called sample.txt with HYD,2 and HYD,5 on separate lines. On macOS or Linux run cargo run --quiet < sample.txt. In Windows PowerShell run Get-Content sample.txt | cargo run --quiet. The starter prints HYD=2 and HYD=5 separately.',
+      'Read parse first. split_once divides a row at the first comma. A missing comma gives None and ? exits early. The code must have exactly three uppercase ASCII letters (A–Z). The quantity must be a positive whole number that fits in u32. The .ok()? step turns a failed number conversion into None.',
+      'Before the loop, create a mutable HashMap<String, u32> for totals and a counter for rejections. The starter skips blank lines. Count a nonblank line that gives None as one rejection. A failed read is a separate error and row? passes it back to the caller.',
+      'For a valid row use code.to_owned() for the key so the map can keep it after the line goes away. Use entry and or_insert(0) to borrow that depot’s running total. Adding 5 to the existing 2 should now give 7.',
+      'Use checked_add(n) on the current total. Only write a sum returned as Some. If adding would exceed 4,294,967,295, it returns None. Keep the earlier total and add one rejection.',
+      'Collect the keys into a vector and call sort() before printing, since HashMap has no alphabetical order. Print each CODE=total on its own line, then rejected=N with the actual count. Repeat the sample. You should see HYD=7 and rejected=0. Add tests for the cases below.',
+    ],
     filename: 'main.rs',
     starter: `use std::io::{self, BufRead};
 

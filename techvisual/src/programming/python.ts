@@ -18,10 +18,16 @@ const stock = example({
   title: 'Update stock with a variable',
   concept: 'Python is a language for giving a computer instructions. A variable is a name for a value. Each value has a type, such as a whole number or text. Python works out the right side of = first, then makes the name on the left refer to that result. The minus sign subtracts. Use print to show the result as output on screen.',
   analogy: 'A warehouse clerk keeps one figure labelled “in stock”. When three units leave, the clerk updates that figure and sends the new count to the sales team.',
+  syntaxHelp: 'Read one line at a time. In stock = 6, the name stock refers to the number 6. After stock = stock - 2, print(stock) displays 4. The parentheses tell print what to display. Quotes mark text, so print("stock") displays the word stock.',
   input: { label: 'Units in stock before pickup', valueText: count('unit'), min: 3, max: 12, initial: 8 },
   prediction: {
     question: 'A courier takes 3 units from a stock of 8. What number will Python print?',
     choices: ['8', '5', '11'], correct: 1,
+    feedback: [
+      '8 is the starting stock. Follow the second line that begins with stock = before reading the final line.',
+      'The pickup removes three units. Python prints the updated count of 5.',
+      '11 would mean the courier brought three more units. The minus sign means those units leave the warehouse.',
+    ],
     why: 'Python subtracts 3 from 8. The name stock now refers to 5 when print reads it.',
   },
   practice: {
@@ -65,10 +71,16 @@ const delivery = example({
   title: 'Choose a delivery fee with if and else',
   concept: 'A condition is a question with a yes or no answer. Python uses if to ask it. A yes runs the lines under if. A no runs the lines under else. Spaces at the start of each line show which group it belongs to. This spacing is called indentation. The sign >= means “greater than or equal to”.',
   analogy: 'A shop offers free delivery from ₹500 upwards. The cashier checks the order amount and chooses one of two fees.',
+  syntaxHelp: 'The colon (:) after if or else introduces a group of indented lines. A line back at the left edge runs after the choice. Compare 7 > 7 (no), 7 >= 7 (yes) and 7 == 7 (yes). A single = assigns a value. The pair == checks for equality.',
   input: { label: 'Order amount in rupees', valueText: count('rupee'), min: 495, max: 505, initial: 500 },
   prediction: {
     question: 'Delivery costs ₹40 below ₹500. At exactly ₹500, which number does print show for the fee?',
     choices: ['0', '40', '500'], correct: 0,
+    feedback: [
+      'Exactly ₹500 qualifies. Python sets fee to zero and skips else.',
+      '₹40 applies below the cutoff. Look at the equal sign in >= and decide whether exactly ₹500 qualifies.',
+      '₹500 is the order amount. Read the name inside print to see which number the program displays.',
+    ],
     why: 'The equal part of >= includes the exact cutoff. Python assigns zero to fee and skips the other branch.',
   },
   practice: {
@@ -114,10 +126,16 @@ const packing = example({
   title: 'Repeat a packing task with a loop',
   concept: 'A loop repeats a group of instructions. In a for loop, one name refers to each item in turn. range(start, stop) supplies whole numbers beginning at start and ending just before stop. The indented lines run once per number.',
   analogy: 'A packer puts two labels on every parcel. After each parcel the packer records the running total of labels used.',
+  syntaxHelp: 'Read “for parcel in” as “give parcel the next number”. In range(1, 2 + 1), the comma separates the start from the stop. Python calculates 3 as the stop, so you visit 1 and 2. That extra 1 lets the last parcel number appear. The colon starts the repeated lines.',
   input: { label: 'Parcels to pack', valueText: count('parcel'), min: 2, max: 6, initial: 3 },
   prediction: {
     question: 'For 3 parcels, what numbers appear in order if the packer starts at zero and prints the total after each pair of labels?',
     choices: ['2\n2\n2', '2\n4', '2\n4\n6'], correct: 2,
+    feedback: [
+      'Each parcel uses two labels, but the counter starts at zero only once. Each pass adds to the total from the last pass.',
+      'That covers two parcels. Check the stop value after Python adds 1 to parcels. Which number comes just before that stop?',
+      'Each parcel adds two labels. The totals are 2, 4 and 6.',
+    ],
     why: 'The three passes share the same labels variable. Each pass adds two to the previous total before printing it.',
   },
   practice: {
@@ -170,10 +188,16 @@ const rental = example({
   title: 'Return a price from a function',
   concept: 'A function is a reusable set of instructions. Use def to define it. Calling the function runs it. A parameter is a local name for an input, available inside the function. Use return to hand a result back to the line that called it.',
   analogy: 'A meeting room costs ₹400 per hour. A booking clerk gives the number of hours to a colleague, who calculates the charge and sends it back for the invoice.',
+  syntaxHelp: 'In def estimate(hours): the parentheses name the input and the colon starts the instructions. In estimate(2), hours takes the value 2 for this call. The star (*) means multiply, so 2 * 400 gives 800. Use return to send that amount back and print to display it.',
   input: { label: 'Hours booked', valueText: count('hour'), min: 1, max: 8, initial: 3 },
   prediction: {
     question: 'A room costs ₹400 per hour. For a 3-hour booking, what number will the invoice print?',
     choices: ['400', '1200', '3'], correct: 1,
+    feedback: [
+      '₹400 pays for one hour. Follow the multiplication by hours inside estimate to price the whole booking.',
+      'The function returns the three-hour charge of ₹1,200. The final print shows that value.',
+      '3 is the input in hours. Look at the name after return to find which value reaches the invoice.',
+    ],
     why: 'The function multiplies 3 by 400. It returns 1200 to the caller, which saves the result as invoice and prints it.',
   },
   practice: {
@@ -223,10 +247,16 @@ const analysis = example({
   title: 'Group support time with a list and a dictionary',
   concept: 'A list keeps items in order and allows repeats. A dictionary pairs each unique label, called a key, with a value. Square brackets after the dictionary name look up a key. Updating that entry lets you keep a separate total for each team.',
   analogy: 'Three calls go to Web, Ops and Web again. Picture a call log alongside a timesheet with one total per team. Read each call in order and add its minutes to the right team.',
+  syntaxHelp: '["IT", "HR"] lists two calls. Quotes mark text and a comma separates entries. In {"IT": 4, "HR": 0}, braces group the totals and each colon pairs a team with its minutes. If team holds "IT", totals[team] reads 4. Adding 3 to that entry gives IT 7 while HR stays at 0.',
   input: { label: 'Minutes per call', valueText: count('minute per call', 'minutes per call'), min: 1, max: 15, initial: 5 },
   prediction: {
     question: 'Each call lasts 5 minutes. Web takes the first and third calls, and Ops takes the second. How many minutes will the report print for Web?',
     choices: ['10', '15', '5'], correct: 0,
+    feedback: [
+      'Two calls increased the Web total, giving 10 minutes. Ops has a separate entry.',
+      '15 is the time across both teams. On the second call, team holds "Ops". Check which entry the final print selects.',
+      '5 accounts for one Web call. The last call returns to the same Web entry and adds to its earlier total.',
+    ],
     why: 'Web receives two calls. The middle call adds five minutes only to Ops.',
   },
   practice: {
@@ -285,11 +315,14 @@ const analysis = example({
 const python: LanguageCourse = {
   id: 'python',
   version: 'Python 3.12',
-  local: 'Optional local practice with Python 3. Copy one example into a plain text file called practice.py. Keep the spaces at the start of each line. In a terminal opened in that folder, run python3 practice.py on macOS or Linux, or py -3 practice.py on Windows. No extra packages are needed.',
+  local: 'For local practice open a terminal, the app where you type commands. Check Python with python3 --version on macOS or Linux, or py -3 --version on Windows. If needed, follow the installation guide for your system. Save one example as plain text in practice.py, keeping its indentation. In that folder run python3 practice.py or py -3 practice.py on Windows. No extra packages are needed.',
   references: [
+    { title: 'Python setup · Install and run Python on your computer', url: 'https://docs.python.org/3/using/index.html' },
     { title: 'Python tutorial · Numbers, assignment and lists', url: 'https://docs.python.org/3/tutorial/introduction.html' },
     { title: 'Python tutorial · Branches, loops, range and functions', url: 'https://docs.python.org/3/tutorial/controlflow.html' },
     { title: 'Python tutorial · Dictionaries and keys', url: 'https://docs.python.org/3/tutorial/datastructures.html' },
+    { title: 'Python · Check the type of a value with isinstance', url: 'https://docs.python.org/3.12/library/functions.html#isinstance' },
+    { title: 'Python · Exchange records with JSON', url: 'https://docs.python.org/3.12/library/json.html' },
   ],
   steps: [stock, delivery, packing, rental, analysis],
 };

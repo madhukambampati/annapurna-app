@@ -11,10 +11,12 @@ export interface Topic {
   level: Level;
   concepts: string[]; // subtopics
   explain: string; // plain English definition, why, when
+  guide: [string, string, ...string[]]; // small worked example with a different input
   task: string; // concrete goal for a small workplace scenario
   code: string; // a valid snippet with @input replaced by supplied literal and @edit by the exact code fragment
   samples: [Sample, Sample, ...Sample[]]; // give neutral names, do not reveal answers
   repair: [broken: string, correct: string, explanation: string]; // fragments, not necessarily whole lines
+  alternatives?: string[]; // equivalent repairs for this specific exercise
   hint: string; // how to fix without giving the answer
   run: (sampleIndex: number, broken: boolean) => Run; // different cases, highlight steps, deterministic output
   interview: [question: string, answer: string]; // explain in own words
@@ -25,6 +27,7 @@ export interface Project {
   brief: string;
   starter: string; // usable multiline code scaffold for the learner to complete locally
   filename: string;
+  preparation: string[]; // explain the extra skills the starter needs
   checks: string[]; // specific acceptance tests with input and expected output
   stretch: string;
 }

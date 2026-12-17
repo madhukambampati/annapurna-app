@@ -23,7 +23,7 @@ const sumLine = 'total = total + item.qty;';
 const course: LanguageCourse = {
   id: 'javascript',
   version: 'JavaScript ES2015+ · Node.js 22+',
-  local: 'Optional local check. Node.js runs JavaScript outside a web page. With Node.js 22 or newer installed, copy one example into a plain text file called shop.js. Open a terminal in that folder and run node shop.js. Compare the printed lines with the browser trace. Replace the whole file before trying the next example.',
+  local: 'Node.js runs JavaScript on your computer. Open a terminal (PowerShell on Windows, Terminal on macOS or Linux) and type node --version. If the command is missing or the version is below 22, use the Node.js download link, choose a current LTS release and follow the instructions for your system. Reopen the terminal and check the version again. Save one console example as shop.js in a plain text editor. Open a terminal in that folder and type node shop.js to see the output. Examples that create page elements need a browser.',
   references: [
     { title: 'MDN · JavaScript grammar, names and types', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types' },
     { title: 'MDN · Decisions and conditions', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling' },
@@ -32,16 +32,23 @@ const course: LanguageCourse = {
     { title: 'MDN · Indexed collections', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections' },
     { title: 'MDN · Working with objects', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects' },
     { title: 'Node.js · Run scripts from the command line', url: 'https://nodejs.org/en/learn/command-line/run-nodejs-scripts-from-the-command-line' },
+    { title: 'Node.js · Download for your operating system', url: 'https://nodejs.org/en/download' },
   ],
   steps: [
     example({
       title: 'Variables and types · update a shopping cart',
-      concept: 'JavaScript is a language for giving instructions to a computer. A variable is a name for a value. The type tells you what kind of value it is. The number 1 can be added. The text "1" can be joined to other text. The word const creates a name that cannot be reassigned. The = sign gives it its first value. console.log prints a value in the console, the output area for this program.',
+      concept: 'JavaScript lets you give a computer instructions. A variable is a name you use to refer to a value. Its type tells you what kind of value you have, such as a number or a piece of text.',
+      syntaxHelp: 'Read “const items = 4;” as “give items the fixed value 4”. The = assigns it, const prevents reassignment and the semicolon ends the instruction. Quotes mark text. 4 + 1 gives 5, while 4 + "1" joins the digits into "41". In console.log(items), the dot selects the print action and the parentheses hold what to show.',
       analogy: 'A shop shows a count beside its cart icon. When a shopper adds one item, the page needs a new count based on the old one.',
       input: { label: 'Items already in the cart', valueText: count('item'), min: 0, max: 8, initial: 2 },
       prediction: {
         question: 'The cart contains 2 items. What will the console print after adding the number 1?',
         choices: ['21', '3', '2'], correct: 1,
+        feedback: [
+          '21 would come from 2 + "1". Look for quotation marks around the 1 before deciding whether to join the digits.',
+          'Both inputs are numbers. Adding one gives a new count of 3.',
+          '2 is the starting count called items. The print instruction asks for next, the result after adding one.',
+        ],
         why: 'Both values are numbers, so + calculates 2 plus 1. The original name items still refers to 2.',
       },
       practice: {
@@ -75,12 +82,18 @@ const course: LanguageCourse = {
     }),
     example({
       title: 'Conditions · apply free shipping',
-      concept: 'A condition is a question with a true or false answer. An if statement runs the instructions between its braces only when the answer is true. The sign >= means greater than or equal to. A name created with let can receive a new value later.',
+      concept: 'A condition is a question with a true or false answer. A program uses the answer to decide which instructions to run.',
+      syntaxHelp: 'In if (subtotal >= 50) { ... }, the parentheses hold the test. The >= sign means “at least”. Instructions inside the braces run when the test is true. An optional else block runs when it is false. Using let lets you change the fee later. For $60 the test passes, so the fee changes.',
       analogy: 'A checkout clerk starts with a $5 delivery fee and removes it for orders worth $50 or more. An order worth exactly $50 qualifies.',
       input: { label: 'Order subtotal in dollars', valueText: count('dollar'), min: 40, max: 60, initial: 50 },
       prediction: {
         question: 'The order subtotal is exactly $50. Which shipping fee in dollars does the rule print?',
         choices: ['5', '50', '0'], correct: 2,
+        feedback: [
+          '5 is the starting fee. It would stay 5 at exactly $50 if the comparison used > alone. Look at the extra = in >=.',
+          '50 is the order subtotal. The last instruction prints shipping, a separate amount. Follow the line that updates that name.',
+          'The cutoff includes exactly $50. The shop removes the fee.',
+        ],
         why: 'The test includes equality. At $50 the condition is true, so the fee changes to zero.',
       },
       practice: {
@@ -117,12 +130,18 @@ const course: LanguageCourse = {
     }),
     example({
       title: 'Loops · award loyalty points',
-      concept: 'A loop repeats instructions. A while loop checks a condition before each pass. The sign < means less than. A counter records how many passes are complete. Each pass must make progress towards a stopping point.',
+      concept: 'A loop repeats a group of instructions. A counter keeps track of how many turns have finished so the program knows when to stop.',
+      syntaxHelp: 'Read while (processed < orders) as “repeat while fewer orders have been processed than we have”. After each turn, processed = processed + 1 adds one to the old count and saves it. With two orders the counter goes from 0 to 1 to 2. At 2 the test fails and the loop stops.',
       analogy: 'A loyalty desk adds two points for each completed order. The customer can see a running balance after each addition.',
       input: { label: 'Completed orders', valueText: count('order'), min: 1, max: 5, initial: 3 },
       prediction: {
         question: 'Three orders earn two points each. What will the last printed balance be?',
         choices: ['6', '3', '2'], correct: 0,
+        feedback: [
+          'Each order earns two more points. The three printed balances are 2, 4 and 6.',
+          '3 counts the orders processed. The program prints the points balance, which grows by two each time.',
+          '2 is the first balance. The loop still has two orders left. Carry that first balance forward as you add the next points.',
+        ],
         why: 'The balances are 2, 4 and 6. Once the counter reaches 3, the next test is false.',
       },
       practice: {
@@ -173,12 +192,18 @@ const course: LanguageCourse = {
     }),
     example({
       title: 'Functions · price an order line',
-      concept: 'A function is a named set of instructions you can use again. A call runs it with a value called an argument. A parameter is the local name for that value. The return instruction sends a result back to the caller. The symbol * means multiplication.',
+      concept: 'A function is a reusable set of instructions. Calling the function runs those instructions. A function can take an input and hand back a result.',
+      syntaxHelp: 'In function priceFor(units), units is the input name, called a parameter. Calling priceFor(2) supplies 2 as the input value, called an argument. The * sign multiplies, so 2 * 4 gives 8. The word return passes the result back to the line that called the function.',
       analogy: 'A shop charges $4 per refill. The checkout asks a pricing desk for the cost of a given quantity. The desk sends back an amount for the checkout to print.',
       input: { label: 'Refills ordered', valueText: count('refill'), min: 1, max: 8, initial: 3 },
       prediction: {
         question: 'The checkout calls priceFor with 3 refills. What amount in dollars comes back?',
         choices: ['7', '12', '4'], correct: 1,
+        feedback: [
+          '7 comes from adding 3 and 4. Check the * sign. Every refill costs $4, so there is a $4 charge for each of the three refills.',
+          'The call passes in 3. Multiplying by the price of 4 gives a total of 12.',
+          '4 is the price for a single refill. The input units tells the function how many of those charges to include.',
+        ],
         why: 'The parameter units receives 3. The function multiplies it by 4, then returns 12.',
       },
       practice: {
@@ -218,12 +243,18 @@ const course: LanguageCourse = {
     }),
     example({
       title: 'Arrays and objects · pack a mixed order',
-      concept: 'An array is an ordered list in square brackets. Positions start at zero. An object groups named values called properties inside braces. A dot reads a property. A for...of loop takes one list entry at a time. Here each entry has a product name and a quantity called qty.',
+      concept: 'An array is an ordered list. An object groups facts about one thing under names called properties. A list of objects can keep a product name and its quantity together in each row.',
+      syntaxHelp: 'In { name: "Pen", qty: 5 }, each colon pairs a name with a value. A comma separates the pairs. Square brackets [ ] hold a list of rows. The first row is order[0], so order[0].qty reads 5 if the pens come first. In for (const item of order), item takes one row at a time. The dot in item.qty reads that row’s quantity.',
       analogy: 'A packing slip has one row per product. Add the quantities across rows to find the number of individual items going into the parcel.',
       input: { label: 'Caps in the middle row', valueText: count('cap'), min: 1, max: 6, initial: 4 },
       prediction: {
         question: 'The slip lists 2 bags, 4 caps and 3 mugs. What total should the packing desk print?',
         choices: ['3', '12', '9'], correct: 2,
+        feedback: [
+          '3 counts product rows. Each row can contain several items. Look at the qty value on every row.',
+          '12 would count the four caps three times. The name item moves to a different row on each turn. Use its own quantity each time.',
+          'The running total goes from 2 to 6 to 9 as the loop visits all three rows.',
+        ],
         why: 'Three rows describe 2 + 4 + 3 individual items. Each pass adds the quantity from the current row.',
       },
       practice: {

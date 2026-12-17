@@ -5,6 +5,10 @@ Phases 1–7 built the original lesson site. Since the platform brief of
 spending, public deployment, external account changes, major architecture
 changes and destructive Git operations still need the owner.
 
+## Programming practice · in testing
+
+Test all five courses with first-time learners. Have each learner write a new program without seeing the solution, explain one failing input and rerun a project test. Track assisted and independent attempts separately during the session. Keep answers and code local. Check spoken feedback on physical devices.
+
 ## Programming courses · released 2026-12-17
 
 - Retain the five original modules in each language and build from the first example to a tested portfolio assignment. See [the generated syllabus](CURRICULUM.md#programming-courses) for the exact coverage and references.

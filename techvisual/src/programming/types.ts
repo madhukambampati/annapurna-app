@@ -24,10 +24,16 @@ export interface Exercise {
   title: string;
   concept: string;
   analogy: string;
-  syntaxHelp?: string;
+  syntaxHelp: string;
   input: { label: string; valueText: (value: number) => string; min: number; max: number; initial: number };
   // The prediction is always asked about the initial working run.
-  prediction: { question: string; choices: [string, string, string]; correct: number; why: string };
+  prediction: {
+    question: string;
+    choices: [string, string, string];
+    correct: number;
+    why: string;
+    feedback: [string, string, string];
+  };
   // Ask for a specific input and a result the learner should observe.
   practice: { value: number; task: string; why: string };
   // Show the broken run and let the learner choose a replacement line.

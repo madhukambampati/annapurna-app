@@ -24,13 +24,18 @@ function exercise(step: Exercise): Exercise {
 
 const tickets = exercise({
   title: 'Count open support tickets',
-  concept: 'A variable gives a value a name. In Java, int tells the computer to expect a whole number. The = sign assigns a value to the variable. Start inside main and watch how the number changes. System.out.println shows the result.',
-  syntaxHelp: 'A class groups code under a name, here Main. A method is a named set of instructions. Java starts this example in the main method. The word public allows access, static means Java can call main without making an object first, and void means it sends no value back. String[] args holds any text supplied when starting the program. Braces group the instructions.',
+  concept: 'A variable is a name for a value the program can use and update. The name open tracks how many requests still need help. In Java, int means this variable takes a whole number.',
+  syntaxHelp: 'Main is the class that groups this code. Start inside main, the method Java runs first. Braces { } group its instructions. For open = open + 1, calculate the right side first. A count of 5 becomes 6. A semicolon (;) ends that instruction. System.out.println(open) displays the value and ends the line.',
   analogy: 'A support ticket is a request for help. When another arrives, read the current count on the team board, add one and write back the result.',
   input: { label: 'Open tickets before one more arrives', valueText: count('open ticket'), min: 0, max: 9, initial: 2 },
   prediction: {
     question: 'Two tickets are open. One more arrives. What will the program print?',
     choices: ['1', '2', '3'],
+    feedback: [
+      'One is the number of new requests. The right side also includes open, the two requests already waiting.',
+      'Two is the count before the new request. Follow the update on the line before println.',
+      'The update adds one new request to the two already open. The next line displays three.',
+    ],
     correct: 2,
     why: 'The right side reads the old count of 2. Adding 1 gives 3, which replaces the old count.',
   },
@@ -73,11 +78,17 @@ const tickets = exercise({
 const review = exercise({
   title: 'Decide when a build is ready for review',
   concept: 'A condition is a question with a true or false answer. Java runs the instructions inside the if braces when the answer is true and the else braces when it is false. The comparison >= means greater than or equal to.',
+  syntaxHelp: 'Parentheses ( ) hold the test after if. For example, 5 >= 4 is true. Double quotes mark text, so println("Review") prints the word without its quotes. Use == to compare two numbers for equality and = to set a value.',
   analogy: 'A build is a version of an application prepared for testing. Your team requires at least four passing checks before someone reviews this build. A review is a separate decision from releasing it.',
   input: { label: 'Checks passed out of five', valueText: count('passing check'), min: 0, max: 5, initial: 4 },
   prediction: {
     question: 'Exactly four checks pass. Which message appears?',
     choices: ['Review', 'Hold', 'Both messages'],
+    feedback: [
+      'The rule includes four, so Java prints Review and skips the else block.',
+      'Hold would be right for a strict > test. The extra = in >= includes the exact minimum.',
+      'An if with an else takes one route. Once Java takes the first route, it skips the other message.',
+    ],
     correct: 0,
     why: 'Four meets the minimum of four. Only the if branch runs.',
   },
@@ -127,11 +138,17 @@ const review = exercise({
 const cases = exercise({
   title: 'Print a line for every test case',
   concept: 'A loop repeats a group of instructions. A while loop checks its condition before each turn. The symbol <= means less than or equal to. When the condition becomes false, the loop stops. Adding a number to text with + joins them into one message.',
+  syntaxHelp: 'Read while (number <= total) as “repeat while this case is within the list”. With number equal to 5, "Case " + number makes the text Case 5. The update number = number + 1 moves to 6. The * symbol in the repair choices means multiply.',
   analogy: 'A test case is one behaviour to check. Imagine calling out the numbers on a checklist, starting at 1 and moving to the next number until you pass the end.',
   input: { label: 'Test cases in the checklist', valueText: count('test case'), min: 1, max: 5, initial: 3 },
   prediction: {
     question: 'With three cases, which numbers appear in the printed lines?',
     choices: ['Case 0\nCase 1\nCase 2', 'Case 1\nCase 2\nCase 3', 'Case 1\nCase 2'],
+    feedback: [
+      'That sequence starts at zero. Check the first value assigned to number before the loop.',
+      'The loop prints 1, 2 and 3. The next check fails at 4, before anything else prints.',
+      'Stopping after 2 would fit number < total. The <= test still passes when both sides are 3.',
+    ],
     correct: 1,
     why: 'The first number is 1. The loop still runs when the number equals 3, then stops at 4.',
   },
@@ -198,12 +215,18 @@ const cases = exercise({
 
 const batches = exercise({
   title: 'Calculate test batches with a method',
-  concept: 'A method groups instructions under a name so you can reuse them. A parameter is a local name for an input. The return instruction sends a result back to the caller. Here int before batchesFor means the result is a whole number. Math.ceilDiv divides and rounds up, so a partly filled group counts.',
-  analogy: 'A test machine can check three cases at a time. Each group is a batch. Seven cases need two full batches and a third for the remaining case.',
+  concept: 'A method groups instructions under a name so you can reuse them. Calling the method means asking it to do its job. A parameter names an input inside the method. The return instruction sends a result back to the line that asked for it.',
+  syntaxHelp: 'In batchesFor(tests), the number in tests becomes count inside the method. The int before batchesFor promises a whole number back. The comma separates the inputs to Math.ceilDiv. This method divides and rounds up, so Math.ceilDiv(5, 3) gives 2.',
+  analogy: 'A test machine can check three cases at a time. Each group is a batch. Five cases fill one batch and leave two cases for a second batch.',
   input: { label: 'Test cases to schedule', valueText: count('test case'), min: 1, max: 12, initial: 7 },
   prediction: {
     question: 'How many batches will batchesFor return for seven cases?',
     choices: ['2', '1', '3'],
+    feedback: [
+      'Two batches have room for six cases. Check what ceilDiv does with the seventh.',
+      'One is the number of cases left over after two batches. The question asks for all the batches needed.',
+      'The first two batches cover six cases. A third batch handles the remaining case.',
+    ],
     correct: 2,
     why: 'Two batches cover six cases. The seventh needs another batch.',
   },
@@ -251,12 +274,18 @@ const batches = exercise({
 
 const runs = exercise({
   title: 'Keep two test runs separate',
-  concept: 'A class describes the information and actions an object can have. Each use of new TestRun() creates a separate object. A field is a variable on the object. Here each failed field starts at zero. A dot lets you read a field or call a method on a particular object.',
+  concept: 'A class is a plan for making something a program can keep track of, such as a test report. Each individual report is an object. A field is a variable on that object, such as its failure count.',
+  syntaxHelp: 'Each new TestRun() creates a separate report with failed set to zero. In search.failed the dot selects the count on the search report. In search.recordFailure() the empty parentheses run the action without extra input. The word void means the method sends no value back.',
   analogy: 'The checkout and search teams each have their own test report. Both reports have a box for failures. A new search failure belongs in the search report.',
   input: { label: 'Checkout failures already recorded', valueText: count('checkout failure'), min: 0, max: 5, initial: 3 },
   prediction: {
     question: 'Checkout starts with three failures and search starts with zero. One search check fails. What will the two reports show?',
     choices: ['Checkout 3\nSearch 1', 'Checkout 4\nSearch 0', 'Checkout 4\nSearch 4'],
+    feedback: [
+      'The method updates search from zero to one. Checkout keeps its own count of three.',
+      'That would happen if checkout received the call. Look at the name before .recordFailure().',
+      'Both reports follow the same class, but each new TestRun() gets its own failed field. A call updates just one report.',
+    ],
     correct: 0,
     why: 'Calling search.recordFailure() changes only the failed field of the search object.',
   },
@@ -318,7 +347,7 @@ const runs = exercise({
 const course: LanguageCourse = {
   id: 'java',
   version: 'Java 21',
-  local: 'The browser simulates these examples. To run one locally, install the Java Development Kit (JDK) 21, save the complete example in Main.java, open a terminal in its folder and run java Main.java. Use one example at a time.',
+  local: 'Use the Java getting started guide below to install the Java Development Kit (JDK) 21. Open a terminal and run java --version to check the version. Save one complete example as Main.java. Open the terminal in that folder, run java Main.java and compare the output with the trace. In public static void main(String[] args), public allows access, static lets Java start without making an object first, void means no value is returned and String[] args holds the text supplied at launch.',
   references: [
     { title: 'Java · Getting started', url: 'https://dev.java/learn/getting-started/' },
     { title: 'Java · Language basics', url: 'https://dev.java/learn/language-basics/' },

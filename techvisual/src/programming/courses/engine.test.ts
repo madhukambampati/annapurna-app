@@ -4,10 +4,18 @@ import { addAssessment, emptyProgress, exportProgress, importProgress } from '..
 import { gradeQuiz, questionProblems } from '../../platform/quiz/quiz';
 import { CHECKPOINTS, LANGUAGE_COURSES, listFor } from '../catalogue';
 import { challenges, sampleAnswer, verifyProgram } from '../challenges';
-import { codingList, codingTasks, examId, examSize, languageStatus } from '../progression';
+import { codingList, examId, examSize, languageStatus, writingTasks } from '../progression';
 import { tracks } from './all';
+import python from '../python';
+import java from '../java';
+import javascript from '../javascript';
+import typescript from '../typescript';
+import rust from '../rust';
+
+const foundations = { python, java, javascript, typescript, rust };
 import { predict, questions, trackKeys, walkthrough } from './engine';
 import { levels } from './model';
+import { acceptsRepair } from './repairs';
 
 for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
   const track = tracks[id];
@@ -57,7 +65,7 @@ for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
     }
   });
 
-  for (const task of codingTasks) it('runs ' + task + ' against the full set of cases', () => {
+  for (const task of writingTasks) it('runs ' + task + ' against the full set of cases', () => {
     const result = verifyProgram(id, task, sampleAnswer(id, task));
     expect(result.map(row => row.actual)).toEqual(result.map(row => row.expected));
     expect(result.every(row => row.passed)).toBe(true);
@@ -65,6 +73,38 @@ for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
     for (const source of ['', 'unknown()', sampleAnswer(id, task) + '\nfetch("secret")']) {
       expect(verifyProgram(id, task, source).every(row => row.passed)).toBe(false);
     }
+  });
+
+  it('teaches syntax and gives specific feedback before moving on', () => {
+    for (const step of foundations[id].steps) {
+      expect(step.syntaxHelp.length).toBeGreaterThan(45);
+      expect(new Set(step.prediction.feedback).size).toBe(3);
+      for (const why of step.prediction.feedback) expect(why.trim().length).toBeGreaterThan(15);
+    }
+    expect(track.project.preparation.length).toBeGreaterThanOrEqual(3);
+    for (const topic of track.topics) {
+      expect(topic.guide.length, topic.id).toBeGreaterThanOrEqual(2);
+      expect(new Set(topic.guide).size).toBe(topic.guide.length);
+      expect(acceptsRepair(topic, id, topic.repair[0])).toBe(false);
+      for (const ok of [topic.repair[1], ...topic.alternatives ?? []]) {
+        expect(acceptsRepair(topic, id, ok), topic.id + ' ' + ok).toBe(true);
+        expect(acceptsRepair(topic, id, ok + '\nfetch("private")')).toBe(false);
+      }
+    }
+  });
+
+  it('samples foundations, each workshop level and new applications, rotating through the bank', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < track.topics.length; i++) {
+      const quiz = questions(track, foundations[id], i);
+      expect(quiz).toHaveLength(8);
+      for (const q of quiz) seen.add(q.id);
+      expect(quiz.filter(q => q.id.startsWith('start-'))).toHaveLength(2);
+      expect(quiz.filter(q => q.id.startsWith('apply-'))).toHaveLength(2);
+      for (const level of levels) expect(quiz.filter(q =>
+        track.topics.some(t => t.id === q.id && t.level === level))).toHaveLength(1);
+    }
+    expect(seen.size).toBe(track.topics.length + 5 + 2);
   });
 
   it('preserves existing foundations, grades real attempts and round trips local records', () => {
@@ -75,9 +115,9 @@ for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
     expect(languageStatus(id, before).complete).toBe(false);
     before.checklists[codingList(id)] = keys;
     expect(languageStatus(id, before).next).toBe('assessment');
-    const quiz = questions(track, 0);
+    const quiz = questions(track, foundations[id], 0);
     expect(quiz).toHaveLength(examSize);
-    expect(questions(track, 1)).not.toEqual(quiz);
+    expect(questions(track, foundations[id], 1)).not.toEqual(quiz);
     expect(new Set(quiz.map(q => q.id)).size).toBe(examSize);
     expect(gradeQuiz(quiz, {}).score).toBe(0);
     for (const q of quiz) {
@@ -89,6 +129,21 @@ for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
     expect(languageStatus(id, after).complete).toBe(true);
     expect(importProgress(exportProgress(after, now), now)).toEqual({ ok: true, progress: after });
   });
+});
+
+it('keeps tokens, string contents, formats and operator boundaries intact', () => {
+  const find = (id: keyof typeof tracks, topic: string) => tracks[id].topics.find(t => t.id === topic)!;
+  const integer = find('python', 'type-conversion');
+  expect(acceptsRepair(integer, 'python', 'int ( raw , 10 )')).toBe(true);
+  expect(acceptsRepair(integer, 'python', 'i nt(raw)')).toBe(false);
+  const sliced = find('python', 'string-slices');
+  expect(acceptsRepair(sliced, 'python', '0 : 3 : 1')).toBe(true);
+  expect(acceptsRepair(find('python', 'string-formatting'), 'python', '0 4d')).toBe(false);
+  expect(acceptsRepair(find('java', 'division'), 'java', '2 d')).toBe(false);
+  expect(acceptsRepair(find('javascript', 'dom-events'), 'javascript', "'click'")).toBe(true);
+  expect(acceptsRepair(find('javascript', 'dom-events'), 'javascript', "' click '")).toBe(false);
+  expect(acceptsRepair(find('typescript', 'literal-unions'), 'typescript', '== =')).toBe(false);
+  expect(acceptsRepair(find('rust', 'slices'), 'rust', '0 . . 3')).toBe(false);
 });
 
 it('distinguishes an empty queue from a blank line and rejects hard-coded countdowns', () => {

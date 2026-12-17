@@ -456,3 +456,7 @@ independent of the current solution.
 ## D-043 Extend programming without replacing foundation progress
 
 Retain the five published module IDs and all old checkpoints. Give each additional workshop a stable public ID. Keep authored traces separate from the small interpreter that runs learner instructions. Show the limits before execution. Use downloadable starters for full language features that require local toolchains. Preserve zero remote execution, no new dependencies and the existing CSP. The course check uses the shared quiz engine and saved assessment history. Course checklists do not earn XP.
+
+## D-044 Separate guided completion and independent practice
+
+A successful prediction or a matched repair is evidence of completing a guided task. Introduce writing before the first workshop and provide a beginner stopping point alongside the existing full-course measure. Run short programs in the bounded editor. Only compare reviewed repairs inside guided simulations. Use local downloads for full project tests and clearly mark the checklist as self-reported. Preserve assessment totals, checkpoint IDs, backup compatibility and the static deployment.

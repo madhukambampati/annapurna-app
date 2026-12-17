@@ -2,23 +2,28 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { markChecklistItem } from '../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../platform/progress/store';
-import { caseLabel, challenges, sampleAnswer, seed, verifyProgram } from './challenges';
+import { caseLabel, challenges, readingTip, sampleAnswer, seed, verifyProgram } from './challenges';
 import { Playback } from './Playback';
-import { codingList, codingTasks, unitLink } from './progression';
+import { codingList, codingTasks, extraTasks, type WritingTask, unitLink } from './progression';
 import { examples, execute, syntax } from './sandbox';
 import type { LanguageId, Trace } from './types';
 
-type Mode = 'free' | typeof codingTasks[number];
+type Mode = 'free' | WritingTask;
 
-export default function CodePractice({ language }: { language: LanguageId }) {
+export default function CodePractice({ language, initialTask, returnTo, example = examples[language] }: {
+  language: LanguageId; initialTask?: WritingTask; returnTo?: { id: string; title: string }; example?: string;
+}) {
   const list = codingList(language);
   const saved = useProgress().checklists[list] ?? [];
   const update = useProgressUpdate();
-  const [mode, setMode] = useState<Mode>('free');
-  const [drafts, setDrafts] = useState<Record<Mode, string>>({ free: examples[language], text: '', rate: '', threshold: '', countdown: '' });
+  const [mode, setMode] = useState<Mode>(initialTask ?? 'free');
+  const [drafts, setDrafts] = useState<Record<Mode, string>>({
+    free: example, text: '', rate: '', threshold: '', countdown: '', difference: '', sum: '', shift: '',
+  });
   const [checked, setChecked] = useState<ReturnType<typeof verifyProgram>>([]);
   const [run, setRun] = useState<{ trace: Trace; seq: number }>();
   const task = mode === 'free' ? null : challenges[mode];
+  const optional = extraTasks.some(key => key === mode);
   const done = codingTasks.filter(item => saved.includes('task-' + item));
   const remaining = codingTasks.find(item => !done.includes(item));
   function clear() {
@@ -39,13 +44,13 @@ export default function CodePractice({ language }: { language: LanguageId }) {
     setChecked(rows);
     const failed = rows.find(row => !row.passed);
     show((failed ?? rows[0]!).trace);
-    if (!failed) update(p => markChecklistItem(p, list, 'task-' + mode, new Date()));
+    if (!failed && !optional) update(p => markChecklistItem(p, list, 'task-' + mode, new Date()));
   }
   const final = run?.trace.frames.at(-1);
   return <section aria-labelledby="program-heading">
     <p className="eyebrow">Practice interpreter · {done.length} of {codingTasks.length} tasks passed</p>
     <h2 id="program-heading" tabIndex={-1}>Write your own code</h2>
-    <p>Edit the example or solve a task. This browser runs a limited set of instructions for practice. Code stays in this tab and clears when you leave. Passing checks are saved.</p>
+    <p>Try writing without looking at a solution. This browser runs a limited set of instructions. Leaving the page clears the code. Only the four course tasks earn saved credit.</p>
     <details className="course-detail"><summary>Supported syntax and limits</summary>
       <p>{syntax[language]}</p><p>Use the local setup guide for packages, advanced examples and the portfolio project. Use sample data only.</p>
     </details>
@@ -54,7 +59,17 @@ export default function CodePractice({ language }: { language: LanguageId }) {
       {codingTasks.map(key => <button className="btn" key={key} aria-pressed={mode === key}
         onClick={() => choose(key)}>{done.includes(key) && '✓ '}{challenges[key].title}</button>)}
     </div>
-    {mode !== 'free' && task && <><p>{task.brief}</p>
+    <details className="course-detail" open={optional}>
+      <summary>Extra writing practice · optional</summary>
+      <div className="case-picker" role="group" aria-label="Extra writing practice">
+        {extraTasks.map(key => <button className="btn" aria-pressed={mode === key} key={key}
+          onClick={() => choose(key)}>{challenges[key].title}</button>)}
+      </div>
+    </details>
+    {mode !== 'free' && task && <>
+      <h3>{task.title}</h3>
+      <p>{task.brief}</p>
+      <div className="read-code">{readingTip(language, mode)}</div>
       <p className="small">Line 1 is supplied for every test. Below is the first case.</p>
       <pre className="coding-seed">{seed(language, task.inputs[0]!, mode)}</pre>
     </>}
@@ -64,7 +79,8 @@ export default function CodePractice({ language }: { language: LanguageId }) {
     </label>
     <div className="coding-controls">
       <button className="btn btn--primary" onClick={start} disabled={!drafts[mode].trim()}>{task ? 'Run tests' : 'Run code'}</button>
-      {mode === 'free' && <button className="btn" onClick={() => edit(examples[language])}>Restore example</button>}
+      {mode === 'free' && <button className="btn" onClick={() => edit(example)}>Restore example</button>}
+      {mode === 'free' && <button className="btn" onClick={() => edit('')}>Start with a blank editor</button>}
     </div>
     {mode !== 'free' && task && <details key={mode} className="course-detail">
       <summary>Get a hint</summary><p>{task.hint}</p>
@@ -81,6 +97,7 @@ export default function CodePractice({ language }: { language: LanguageId }) {
       {row.feedback && <span>{row.feedback}</span>}
     </li>)}</ul>}
     {run && <><h3>Replay this run</h3><Playback key={run.seq} trace={run.trace} local /></>}
+    {returnTo && <Link className="study-link" to={unitLink(language, returnTo.id)}>Return to {returnTo.title} →</Link>}
     {checked.length > 0 && checked.every(row => row.passed) && (remaining
       ? <button className="btn" onClick={() => choose(remaining)}>Try {challenges[remaining].title} →</button>
       : <Link className="study-link" to={unitLink(language, 'project')}>Start the portfolio project →</Link>)}

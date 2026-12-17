@@ -174,6 +174,7 @@ const course = {
   version: 'Rust 2024 edition · Rust 1.85 or later',
   local: 'Optional local run with an installed Rust compiler. Copy one working example into main.rs and run rustc --edition=2024 main.rs in that folder. Then run ./main on Linux or macOS, or .\\main.exe in Windows PowerShell. The browser traces only the examples shown here.',
   references: [
+    { title: 'Install Rust and check your version', url: 'https://doc.rust-lang.org/book/ch01-01-installation.html' },
     { title: 'The Rust Book · Hello, World!', url: 'https://doc.rust-lang.org/book/ch01-02-hello-world.html' },
     { title: 'Variables and mutability', url: 'https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html' },
     { title: 'Conditions, loops and ranges', url: 'https://doc.rust-lang.org/book/ch03-05-control-flow.html' },
@@ -184,12 +185,18 @@ const course = {
   steps: [
     {
       title: 'Name a count and change it',
-      concept: 'Rust is a language for writing instructions that a computer follows. A variable is a name for a value. Rust starts the program in a function called main. Inside it, let creates a variable. Add mut to allow changes to that variable. Rust checks these rules before it runs the program.',
+      concept: 'A variable is a name for a value you want to use again. Rust uses let to give a value a name. Add mut when the value needs to change. The Rust compiler checks that you have permission to change it before the program runs.',
       analogy: 'A support desk keeps the morning’s request count on a report and copies it to a whiteboard. As requests arrive, only the whiteboard changes.',
+      syntaxHelp: 'fn main() marks where the program starts. The braces { } group its instructions. The = sign gives a starting value and ; ends a statement. Read open += 1 as “add one to open”. In println!("Open: {open}"), the ! marks a printing command called a macro. The quotes enclose text and {open} inserts the current number.',
       input: waiting,
       prediction: {
         question: 'Three requests are waiting. One more arrives. Which line appears on screen?',
         choices: ['Open: 3', 'Open: 4', 'Open: 7'], correct: 1,
+        feedback: [
+          'Three is the starting count in waiting. The screen shows open, which receives the new arrival before printing.',
+          'The copy starts at 3. Adding one changes open to 4 while waiting stays at 3.',
+          'The three original requests are already in open. Adding waiting again would count those same requests twice.',
+        ],
         why: 'The program copies 3 into open, adds 1 and prints open. It never adds the original count a second time.',
       },
       practice: {
@@ -210,12 +217,18 @@ const course = {
     },
     {
       title: 'Choose when to call for backup',
-      concept: 'A condition is a question with a true or false answer. The word if selects the first block when the answer is true. Otherwise else selects the other block. In Rust the selected block can supply a value.',
+      concept: 'A condition is a question with a true or false answer. Rust uses if to choose what to do when the answer is true and else for the other case. The instructions inside one pair of braces form a block.',
       analogy: 'A team lead calls a second agent as soon as the queue reaches five requests. The fifth request matters just as much as the sixth.',
+      syntaxHelp: 'Read >= as “at least”, > as “more than” and == as “exactly equal”. A single = gives the name action its value. Each block ends with quoted text without a semicolon so the chosen text becomes that value. The ; after the final brace ends the whole instruction.',
       input: queue,
       prediction: {
         question: 'The symbol >= means “at least”. With exactly five requests, which instruction appears?',
         choices: ['Call backup', 'Keep monitoring', 'Both instructions'], correct: 0,
+        feedback: [
+          'The equals sign in >= includes the fifth request. Rust uses the text from the first block.',
+          'Monitoring continues only below five. The comparison >= succeeds even when the count equals the limit.',
+          'An if/else chooses one block per decision. Both messages appear in the code, but only one goes into action.',
+        ],
         why: 'Five meets the threshold. Only the first block supplies the text for action.',
       },
       practice: {
@@ -236,12 +249,18 @@ const course = {
     },
     {
       title: 'Process a batch at a time',
-      concept: 'A loop repeats instructions. A for loop gives a temporary name to each item in turn. The range 1..=3 supplies the whole numbers 1, 2 and 3. A running count keeps the work done so far.',
+      concept: 'A loop repeats instructions. A for loop works through a sequence, giving each item a turn. A total set up before the loop remembers how much work earlier turns finished.',
       analogy: 'At the end of a shift, the desk processes numbered batches. Each batch closes two requests. The team records the new total after each batch.',
+      syntaxHelp: 'In for batch in 1..=batches, batch names the current number. The range 1..=2 includes 1 and 2. Without the equals sign, 1..2 stops before 2. Each turn runs the lines inside the braces, where closed += 2 adds two to the running total.',
       input: batches,
       prediction: {
         question: 'With three batches of two requests, what is the last printed line?',
         choices: ['Total: 3', 'Total: 4', 'Total: 6'], correct: 2,
+        feedback: [
+          'Three is the number of batches. Each batch adds two requests to closed, which is the value printed at the end.',
+          'Four is the count after two batches. The equals sign in ..= includes the final batch as well.',
+          'Three turns add two requests each. The last line prints the accumulated count, 6.',
+        ],
         why: 'The range includes batch 3. Adding two on each trip gives 2, then 4, then 6.',
       },
       practice: {
@@ -262,12 +281,18 @@ const course = {
     },
     {
       title: 'Calculate the work left with a function',
-      concept: 'A function is a named set of instructions that can take inputs and return a result. In Rust, fn introduces a function. The label i32 means a whole number that can be positive, negative or zero and fits in 32 bits of storage. The arrow points to the kind of value returned.',
+      concept: 'A function is a named set of instructions that can take inputs and give back a result. Calling a function runs those instructions. The calling line waits, then uses the returned result.',
       analogy: 'A team lead asks a colleague how much work remains. The colleague needs two numbers, assigned and closed. The lead waits for the answer before updating the board.',
+      syntaxHelp: 'fn defines the helper. In assigned: i32, the colon introduces the kind of value expected. An i32 is a whole number that can be negative, zero or positive. A comma separates inputs. The -> i32 promises a whole number back. The final subtraction has no ; so it supplies that result.',
       input: assigned,
       prediction: {
         question: 'The team receives eight requests and closes two. What does main print after remaining returns?',
         choices: ['6 left', '8 left', '10 left'], correct: 0,
+        feedback: [
+          'The helper receives 8 and 2, then returns 8 minus 2. The name left takes that result.',
+          'Eight is the unchanged starting value of total. The print uses left, the answer the helper sends back.',
+          'Ten would mean two more requests arrived. Two requests closed, so the helper subtracts them.',
+        ],
         why: 'The helper subtracts two from eight and returns six. main prints the result.',
       },
       practice: {
@@ -288,12 +313,18 @@ const course = {
     },
     {
       title: 'Share a ticket without copying its text',
-      concept: 'Ownership is Rust’s rule for who is responsible for a value. A String holds text in memory. Assigning that String to a new name moves ownership. Borrowing lets another part of the program read the text through a reference while the owner keeps it.',
+      concept: 'Ownership tells Rust who is responsible for a value and when it can free the storage. A String owns its text. Assigning it to another name hands over that responsibility. Borrowing lets someone read the same text while the owner keeps it.',
       analogy: 'A desk hands a case file to an agent. The agent now holds the file and lets a colleague read it without giving it away or making a second copy.',
+      syntaxHelp: 'format! builds text in memory. For example, if id is 7, format!("Ticket {id}") creates “Ticket 7”. The line let saved = title; moves the String. The & in &saved makes a shared reference, a way to read the text without taking ownership. A call to .clone() would create another String.',
       input: ticket,
       prediction: {
         question: 'The preview borrows the text for ticket 42. Which lines can the program print?',
         choices: ['Only Preview: Ticket 42', 'Preview: Ticket 42 and Saved: Ticket 42', 'Only Saved: Ticket 42'], correct: 1,
+        feedback: [
+          'The & in &saved lends the text to preview. Reading it once leaves saved able to print it again.',
+          'The first line reads through preview. The second reads from saved. Both use the same String.',
+          'The owner keeps the text, and the reference gives preview permission to read it too. The preview line runs first.',
+        ],
         why: 'The preview reads the original text through a shared reference. The saved name can still supply it for the second print.',
       },
       practice: {

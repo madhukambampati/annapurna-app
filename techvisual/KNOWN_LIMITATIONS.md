@@ -4,7 +4,9 @@
 
 The syllabus covers selected beginner through professional skills in five languages. The full standard libraries, toolchains and frameworks are outside this release. For example, the Java course teaches dependency injection and testing principles without a full Spring Boot or JUnit build.
 
-Guided workshops illustrate specific snippets. Repairs use the taught fragment and may reject equivalent solutions. The practice interpreter supports short programs with whole numbers, strings, variables, arithmetic, printing and one level of conditions or loops. It gives simplified errors and does not implement a full compiler or type checker. Portfolio projects need a local toolchain. Their checklists are self-reported. Short editor drafts and unsubmitted assessments do not survive navigation. No professional certification is implied.
+Guided workshops illustrate specific snippets. Repairs accept reviewed alternatives and limited changes in formatting. A valid solution outside this set can still be unrecognised. The trace uses the course example. The editor runs short programs with whole numbers, strings, flat collections, simple numeric functions and one level of conditions or loops. It gives simplified errors and cannot replace a full compiler or type checker. The supported syntax panel describes the limits for each language.
+
+The beginner milestone records guided work. It does not certify independent coding ability. The four required writing tasks save a pass. Three optional challenges, typed drafts and unsubmitted assessments do not survive navigation. Project tests need the appropriate local tools and run on the learner’s machine. TechVisual cannot inspect that machine or confirm the self-reported checklist. The eight-question assessment samples the curriculum and does not test every workshop in one sitting.
 
 ## Full lab controls
 

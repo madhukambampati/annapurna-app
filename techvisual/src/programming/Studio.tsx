@@ -25,7 +25,7 @@ export function Studio({ course, index, onOpen }: StudioProps) {
     <h2 id="program-heading" tabIndex={-1}>Module {index + 1}. {step.title}</h2>
     <p className="coding-concept">{step.concept}</p>
     <p className="coding-analogy">{step.analogy}</p>
-    {step.syntaxHelp && <details><summary>What do the first two lines mean?</summary><p>{step.syntaxHelp}</p></details>}
+    <div className="read-code"><strong>How to read the code</strong><p>{step.syntaxHelp}</p></div>
     <p className="small muted">Finish all four activities to complete this module. My Learning saves each completed activity in this browser.</p>
     <div className="coding-tabs" role="group" aria-label="Module activities">
       {STAGES.map((name, i) => <button type="button" key={name} disabled={first !== -1 && i > first}
@@ -55,7 +55,9 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
   const advanceButton = useRef<HTMLButtonElement>(null);
   const { input, prediction, practice, bug } = step;
   const [value, setValue] = useState(input.initial);
-  const [choice, setChoice] = useState<number>();
+  const saved = useProgress().checklists[list];
+  const [choice, setChoice] = useState<number | undefined>(() =>
+    stage === 0 && saved?.includes(checkpoint(index, 0)) ? prediction.correct : undefined);
   const [frame, setFrame] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -147,7 +149,7 @@ function Activity({ list, stage, step, index, finished, advance }: ActivityProps
       </div>}
     <div role="status">
       {choice !== undefined && choice !== answer && <p className="coding-feedback try-again">
-        {predicting ? 'Try again. Follow the starting value and check what the final instruction asks the program to show.' : <>Try a different line. {selectedRepair?.feedback}</>}
+        {predicting ? <>Try again. {prediction.feedback[choice]}</> : <>Try a different line. {selectedRepair?.feedback}</>}
       </p>}
       {stage === 2 && atEnd && !passed && <p className="coding-feedback try-again">Try setting the input to {practice.value} and run it again.</p>}
       {repaired && !passed && <p className="coding-feedback">Repair applied. Run the changed code to verify it.</p>}

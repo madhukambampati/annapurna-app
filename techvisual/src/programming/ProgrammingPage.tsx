@@ -7,8 +7,8 @@ import { PASS_RATIO } from '../platform/progress/gamification';
 import { useProgress } from '../platform/progress/store';
 import { programmingHead } from '../seo/programming';
 import { LANGUAGE_COURSES, PROGRAMMING, STAGES } from './catalogue';
-import { levels, type Track } from './courses/model';
-import { codingTasks, examSize, languageStatus, phases, unitLink } from './progression';
+import { levels, type Level, type Track } from './courses/model';
+import { codingTasks, editableModules, examSize, languageStatus, phases, practiceLink, unitLink, writingTasks, type WritingTask } from './progression';
 import { TopicPractice } from './TopicPractice';
 import { Portfolio, CourseAssessment } from './FinishCourse';
 import { Studio } from './Studio';
@@ -92,7 +92,20 @@ interface Unit {
   concepts?: string[];
   done: boolean;
 }
-interface Group { label: string; units: Unit[] }
+interface Group { label: string; units: Unit[]; optional?: boolean }
+
+const levelWriting: Record<Level, { task: WritingTask; title: string }> = {
+  Beginner: { task: 'text', title: 'Measure a string' },
+  Intermediate: { task: 'difference', title: 'Compare stock counts' },
+  Advanced: { task: 'sum', title: 'Combine deliveries' },
+  Professional: { task: 'shift', title: 'Check a shift' },
+};
+
+const earlyWriting: { task: WritingTask; title: string }[] = [
+  { task: 'rate', title: 'Calculate the labels for a new order' },
+  { task: 'threshold', title: 'Decide when to reorder stock' },
+  { task: 'countdown', title: 'Count down a queue' },
+];
 
 function Outline({ groups, current, language }: { groups: Group[]; current: string; language: LanguageId }) {
   const [search, setSearch] = useState('');
@@ -106,10 +119,10 @@ function Outline({ groups, current, language }: { groups: Group[]; current: stri
   const term = Object.hasOwn(aliases, query) ? aliases[query]! : query;
   function subtitle(unit: Unit) {
     const terms = unit.concepts;
-    if (!terms?.length) return null;
-    const primary = terms.find(item => item.toLowerCase().includes(term)) ?? terms[0]!;
-    if (unit.title.toLowerCase().includes(primary.toLowerCase())) return null;
-    return <small>{primary.length === 1 ? terms.slice(0, 3).join(' · ') : primary}</small>;
+    if (!term || !terms?.length) return null;
+    const primary = terms.find(item => item.toLowerCase().includes(term));
+    if (!primary || unit.title.toLowerCase().includes(primary.toLowerCase())) return null;
+    return <small>{primary}</small>;
   }
   const matching = groups.map(group => ({
     ...group, units: group.units.filter(u => (u.title + ' ' + u.keywords).toLowerCase().includes(term)),
@@ -123,8 +136,10 @@ function Outline({ groups, current, language }: { groups: Group[]; current: stri
     {term && <p role="status" className="small">{matching.length
       ? count + (count === 1 ? ' match' : ' matches')
       : 'No matching topics. Try another word.'}</p>}
-    {matching.map(({ label, units }) => <details key={label} open={!!term || units.some(u => u.id === current)}>
-      <summary>{label} <span>{units.filter(u => u.done).length}/{units.length}</span></summary>
+    {matching.map(({ label, units, optional }) => <details key={label} open={!!term || units.some(u => u.id === current)}>
+      <summary>{label} <span>{units.filter(u => u.done).length}/{units.length}</span>
+        {optional && <small>Optional for beginners</small>}
+      </summary>
       <ol>{units.map(u => <li key={u.id}>
         <Link aria-current={u.id === current ? 'step' : undefined} to={unitLink(language, u.id)}>
           <span aria-hidden="true">{u.done ? '✓' : '○'}</span>
@@ -151,14 +166,16 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
     { label: 'Start here', units: steps.map((step, i) => ({
       id: 'start-' + (i + 1), title: step.title, keywords: step.concept, done: !!report.foundations.done[i],
     })) },
+    { label: 'Write from scratch', units: [
+      { id: 'editor', title: 'Write code & run tests', keywords: 'editor practice interpreter', done: report.exercises === codingTasks.length },
+    ] },
     ...levels.map(level => ({
-      label: level, units: track.topics.filter(t => t.level === level).map(t => ({
+      label: level, optional: level !== 'Beginner', units: track.topics.filter(t => t.level === level).map(t => ({
         id: t.id, title: t.title, concepts: t.concepts, keywords: [t.id, ...t.concepts].join(' '),
         done: phases.every(phase => report.saved.includes(phase + '-' + t.id)),
       })),
     })),
-    { label: 'Apply your skills', units: [
-      { id: 'editor', title: 'Write code & run tests', keywords: 'editor practice interpreter', done: report.exercises === codingTasks.length },
+    { label: 'Apply your skills', optional: true, units: [
       { id: 'project', title: 'Portfolio project', keywords: track.project.title, done: report.project },
       { id: 'assessment', title: 'Course assessment', keywords: 'quiz score', done: report.passed },
     ] },
@@ -167,6 +184,19 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const unit = all.find(u => u.id === params.get('unit'))?.id ?? initial;
   const index = all.findIndex(u => u.id === unit);
   const topic = track.topics.find(t => t.id === unit);
+  const beginner = groups.find(g => g.label === 'Beginner')!.units;
+  const firstGoal = [...groups[0]!.units, ...beginner];
+  const firstMissing = firstGoal.find(u => !u.done);
+  const atGoal = !firstMissing;
+  const levelGroup = topic && groups.find(g => g.label === topic.level);
+  const endOfLevel = !!levelGroup && levelGroup.units.at(-1)?.id === unit;
+  const writing = topic ? (endOfLevel || levelGroup?.units[0]?.id === unit ? levelWriting[topic.level] : undefined)
+    : earlyWriting[index];
+  const initialTask = writingTasks.find(task => task === params.get('practice'));
+  const returnTo = all.find(u => u.id !== 'editor' && u.id === params.get('from'));
+  const sourceModule = steps.find((_, i) => returnTo?.id === 'start-' + (i + 1) && editableModules[id].includes(i + 1));
+  const editLink = unitLink(id, 'editor') + '&from=' + unit;
+  const nextTopic = track.topics[track.topics.findIndex(t => t.id === unit) + 1]?.id;
   const completed = all.filter(u => u.done).length;
   const prior = useRef(unit);
   useEffect(() => {
@@ -185,7 +215,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         ? <>Start with <Link to="/programming/javascript">JavaScript foundations</Link>.</>
         : 'No prior coding experience required.'}</p>} />
     <div className="course-overview">
-      <div><strong>Beginner to professional</strong>
+      <div><strong>Full course</strong>
         <ProgressBar value={completed / all.length} label={info.name + ' course'}
           text={report.complete ? 'Course complete' : completed + ' of ' + all.length + ' activities complete'} />
       </div>
@@ -194,6 +224,17 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         <Link to={unitLink(id, 'project')}>Project</Link>
         <Link to={unitLink(id, 'assessment')}>Assessment</Link>
       </div>
+    </div>
+    <div className="first-goal" data-testid="beginner-goal">
+      {atGoal ? <>
+        <strong>Beginner goal reached. You can stop here.</strong>
+        <span> Your progress is saved in this browser. Continue through the other levels for full course credit.</span>
+        <Link to="/my-learning">View My Learning →</Link>
+      </> : <>
+        <strong>First goal · {firstGoal.filter(u => u.done).length} of {firstGoal.length}</strong>
+        <span> Finish the five foundations and {beginner.length} beginner workshops. You can pause there or go further.</span>
+        {unit !== firstMissing.id && <Link to={unitLink(id, firstMissing.id)}>Next for beginners · {firstMissing.title} →</Link>}
+      </>}
     </div>
     <div className="course-shell" id="course-work">
       <div className="course-nav" data-show={show}>
@@ -206,15 +247,30 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         </div>
       </div>
       <div className="course-content">
-        {!report.complete && unit !== report.next && <Link className="small" to={unitLink(id, report.next)}>
+        {!report.complete && unit !== report.next && (atGoal || report.next !== firstMissing.id) && <Link className="small" to={unitLink(id, report.next)}>
           Next unfinished · {all.find(u => u.id === report.next)?.title} →
         </Link>}
         {foundation && <Studio key={unit} course={course} index={index} onOpen={i => setParams({ unit: 'start-' + (i + 1) })} />}
         {foundation && report.foundations.finished && <Link className="study-link" to={unitLink(id, track.topics[0]!.id)}>Explore the topic workshops →</Link>}
-        {topic && <TopicPractice key={unit} topic={topic} language={id} next={all[index + 1]!.id} />}
-        {unit === 'editor' && <Suspense fallback={<p role="status">Loading practice editor…</p>}><CodePractice language={id} /></Suspense>}
+        {topic && <TopicPractice key={unit} topic={topic} language={id}
+          next={nextTopic ?? (report.exercises === codingTasks.length ? 'project' : 'editor')} />}
+        {(writing || foundation) && <aside className="writing-invite" aria-label="Independent practice">
+          {endOfLevel && topic?.level === 'Beginner' && atGoal && <strong>You can stop here. Your beginner goal is complete.</strong>}
+          <h3>{topic ? topic.level : 'First steps'} · Write it yourself</h3>
+          {writing && <>
+            <p>{writing.title}. Start with one line of input. Write the rest and try four different cases.</p>
+            <Link className="btn" to={practiceLink(id, writing.task, unit)}>Open writing task →</Link>
+            {report.saved.includes('task-' + writing.task) && <span> ✓ Passed</span>}
+          </>}
+          {foundation && <Link className="study-link" to={editLink}>{editableModules[id].includes(index + 1)
+            ? 'Edit this example and run it →' : 'Explore the practice editor →'}</Link>}
+        </aside>}
+        {unit === 'editor' && <Suspense fallback={<p role="status">Loading practice editor…</p>}>
+          <CodePractice key={initialTask ?? returnTo?.id ?? 'free'} language={id} initialTask={initialTask} returnTo={returnTo}
+            example={sourceModule?.run(sourceModule.input.initial, false).lines.join('\n')} />
+        </Suspense>}
         {unit === 'project' && <Portfolio project={track.project} language={id} />}
-        {unit === 'assessment' && <CourseAssessment track={track} language={id} />}
+        {unit === 'assessment' && <CourseAssessment track={track} course={course} />}
         {report.complete && <p className="coding-feedback">Course complete. You finished the exercises, checked your project and passed the assessment.</p>}
         <details className="course-detail">
           <summary>How to complete this course</summary>

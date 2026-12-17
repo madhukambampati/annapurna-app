@@ -25,6 +25,20 @@
   New page → e2e spec with axe at both viewports.
 - Deterministic tests: seeded randomness, no sleeps on timing (wait for state).
 
+## Programming courses and independent recall
+
+Run `npm run test:e2e -- programming.spec.ts programming-courses.spec.ts programming-fresher.spec.ts` on both desktop and 375 px. Run `npm test -- src/programming` when editing examples, traces, challenges or the interpreter. Repeat each downloaded project test with the unfinished starter and a completed implementation using the documented toolchain. The starter should fail on missing behaviour and the implementation must pass.
+
+For a first-time learner trial, start a fresh browser profile in each language. Use synthetic examples. Keep code and observations on the test device. Record each outcome as independent, completed with a hint, completed after seeing a solution or unfinished.
+
+1. Ask the learner to identify what a variable represents before running the example. Can they explain an unfamiliar symbol and predict a different input?
+2. Ask them to find the first writing task, run an incorrect solution and explain one failed case. Check that a hard-coded output fails when the input changes.
+3. Start with a blank editor. A venue has 12 seats. Ask them to print the number of empty seats for 3, 0 and 12 bookings, then change the rule to print “Full” when no seats remain. Expect 9, 12 and 0 before the change. Observe how they handle the boundary without a supplied solution.
+4. Ask them to find the beginner stopping point, explain what remains for full credit and reopen a completed prediction. Check that the selected correct answer survives a reload and their draft code is gone.
+5. After a break, ask them to solve a new task. A worker packs four orders per hour. Ask how many orders can be packed in 0, 2 and 7 hours. Can they fix a deliberately wrong multiplier, justify the repair, and distinguish a simulated trace from a local project test?
+
+Log any term they had to look up and where it first appeared. A passing course quiz alone cannot demonstrate unaided writing or recall.
+
 ## Command practice regression checks
 
 Run `e2e/command-practice.spec.ts` on both projects and the offline case in `e2e/integration.spec.ts`. Verify the ten exercise paths, incorrect input, undo, keyboard history, mobile editing, accessibility, storage failure, privacy and separation from full-lab credit. For simulator changes also run the command plans and engine tests, plus the existing terminal, Git resume and Linux reset suites.

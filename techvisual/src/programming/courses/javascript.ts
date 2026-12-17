@@ -26,7 +26,13 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'string-positions', title: 'Read part of a string', level: 'Beginner',
     concepts: ['Strings', 'Zero-based indexing', 'length', 'slice', 'UTF-16'],
-    explain: 'A string is text in a particular order. JavaScript numbers its positions from zero. Its length counts UTF-16 units, the small pieces used to store text. Each letter in these codes uses one unit. Use slice(start, end) to copy the part up to but excluding end.',
+    explain: 'A string is a piece of text. You can read a letter or copy a section by giving JavaScript the positions you want.',
+    guide: [
+      'Start with const code = "MX-8". The first position is 0. This is zero-based indexing. Square brackets select a position, so code[0] gives "M" and code[1] gives "X".',
+      'In code.slice(1, 3), start at 1 and stop before 3. The copy is "X-". The original stays "MX-8".',
+      'JavaScript counts small units of text called UTF-16 code units. These four symbols use one unit each, so code.length is 4. Some symbols use two or more units.',
+    ],
+    alternatives: ['1 + 1', 'code.indexOf("-")'],
     task: 'Route a parcel using the two letters at the start of its tracking code. Keep the original code for the receipt.',
     cases: [['Air parcel', 'IN-406'], ['Surface parcel', 'DE-29']],
     code: 'const code = @input;\nconst region = code.slice(0, @edit);\nconsole.log(region);',
@@ -46,7 +52,12 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'string-methods', title: 'Clean a search term without losing the original', level: 'Beginner',
     concepts: ['String immutability', 'trim', 'toLowerCase', 'replaceAll'],
-    explain: 'A method is an action available on a value. Text methods return new strings. Chaining uses each result as the input to the next method. Save the result if you need it later. A search index can then treat differently capitalised tags alike.',
+    explain: 'A method is an action available on a value. Text in JavaScript is immutable, which means the letters in one string stay fixed. A text method gives you a new string to use.',
+    guide: [
+      'Start with "  Two Day Service ". The dot selects a method. The parentheses run it. Calling trim() removes spaces at both ends and leaves "Two Day Service".',
+      'Run toLowerCase() on that result to get "two day service". Calling one method after another, as in tag.trim().toLowerCase(), is called chaining.',
+      'The first input to replaceAll(" ", "-") is a single space. The second is its replacement. Changing each space gives "two-day-service".',
+    ],
     task: 'Turn a tag into a lowercase search key. Trim spaces at the edges and replace every internal space with a dash.',
     cases: [['Support desk', '  Same Day Repair '], ['Dispatch', '  Next Day Pickup  ']],
     code: 'const tag = @input;\nconst clean = tag.trim().toLowerCase();\nconst key = clean.@edit(" ", "-");\nconsole.log(key);',
@@ -68,7 +79,12 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'format-labels', title: 'Format an order number as text', level: 'Beginner',
     concepts: ['String conversion', 'Template literals', 'Interpolation', 'padStart'],
-    explain: 'A template literal is text between backticks. JavaScript evaluates each expression inside a dollar sign and braces and inserts its value. Converting a number to text lets us add leading zeros for display without changing the number used in calculations.',
+    explain: 'A template is text with spaces to fill in. It lets you display a number as part of a label while keeping the original number for calculations.',
+    guide: [
+      'Convert the number 27 into text with String(27). The result is "27".',
+      'Use "27".padStart(3, "0") to fill the left edge until the text is three places wide. You get "027".',
+      'A template literal uses backticks. If digits holds "027", then `BOX-${digits}` reads the name inside the braces and inserts its value. This is interpolation. The label is BOX-027.',
+    ],
     task: 'Print a label with ORD- followed by exactly four digits for ticket numbers from 1 through 9999.',
     cases: [['Early order', 4], ['Later order', 81]],
     code: 'const id = @input;\nconst digits = String(id).@edit(4, "0");\nconsole.log(`ORD-${digits}`);',
@@ -88,7 +104,14 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'numeric-input', title: 'Parse a measurement before doing arithmetic', level: 'Beginner',
     concepts: ['Number', 'parseInt', 'Coercion', 'Arithmetic precedence', 'NaN'],
-    explain: 'Form fields usually supply text. Conversion makes it a number before arithmetic. Number reads a complete numeric string, while parseInt reads an integer prefix. A decimal fraction can affect the price even if it looks small. Multiplication runs before addition here.',
+    explain: 'A form can give you text even when someone types digits. Convert that text to a number before calculating a price so you keep the fractional part.',
+    guide: [
+      'Number("2.75") reads the full weight as 2.75. parseInt("2.75") reads the whole-number part at the start and stops at the dot, giving 2.',
+      'If JavaScript changes types automatically, that is coercion. In "2" + 4, it turns 4 into text and joins the digits to give "24".',
+      'Check bad input too. Number("heavy") gives NaN, short for “Not a Number”, because the text cannot be read as a number.',
+      'Precedence means which operation runs first. In 5 + 2.75 * 4, multiply first to get 11, then add 5 for a total of 16.',
+    ],
+    alternatives: ['+', 'Number.parseFloat', 'parseFloat'],
     task: 'A courier charges 20 plus 8 per kilogram. Keep fractional kilograms for these validated weights.',
     cases: [['Envelope', '1.25'], ['Carton', '3.5']],
     code: 'const field = @input;\nconst weight = @edit(field);\nconst price = 20 + weight * 8;\nconsole.log(price);',
@@ -109,7 +132,12 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'strict-equality', title: 'Compare values without changing their types', level: 'Beginner',
     concepts: ['Strict equality', 'Loose equality', 'typeof', 'Conditional operator'],
-    explain: 'Equality asks if two values match. Loose equality can convert one value to another type. Strict equality requires matching types first. A conditional expression uses a question mark to select the first label for true and the second for false.',
+    explain: 'Equality asks if two values match. When a label and a number look alike, strict equality checks that the types match too.',
+    guide: [
+      'Ask what kind of value you have. The expression typeof "7" gives "string", while typeof 7 gives "number".',
+      'One = assigns a value. Two signs compare loosely, so "7" == 7 is true after conversion. Three compare strictly, so "7" === 7 is false.',
+      'Read test ? yes : no as a choice. The ? introduces the result for true, the colon starts the result for false. The expression false ? "number" : "text" gives "text".',
+    ],
     task: 'This importer reserves the number 1 for an internal flag. Keep text codes as labels, even when they look like 1.',
     cases: [['Short code', '1'], ['Padded code', '01']],
     code: 'const code = @input;\nconst internal = code @edit 1;\nconsole.log(internal ? "flag" : "label " + code);',
@@ -129,7 +157,13 @@ const topics: Topic[] = [
   lesson<number | null>({
     id: 'missing-counts', title: 'Keep zero distinct from missing data', level: 'Beginner',
     concepts: ['Falsy values', 'null', 'undefined', 'Optional chaining', 'Nullish coalescing'],
-    explain: 'A missing count means the service has no reading. A count of zero is a real reading. Optional chaining (?.) safely reads a field when an object may be absent. The ?? operator supplies a default only for null or undefined. The || operator also replaces zero and other values that act like false.',
+    explain: 'A fallback is the value you show when information is missing. An empty room can have zero bookings, so choosing a fallback requires care.',
+    guide: [
+      'A missing field gives undefined. A service can also send null to say it has no value. Both are called nullish.',
+      'Optional chaining uses ?. for a safe lookup. With const room = null, room?.bookings gives undefined. With { bookings: 6 } it reads 6.',
+      'Nullish coalescing uses ?? to supply a fallback. The expression undefined ?? "pending" gives "pending". A recorded count such as 6 stays 6.',
+      'The || operator falls back for any value that acts like false in a condition. These falsy values include zero and empty text. For example, "" || "pending" gives "pending".',
+    ],
     task: 'Show the available seats, using "unknown" only when no count was reported.',
     cases: [['Sold out', 0], ['Awaiting the venue', null]],
     code: 'const venue = { seats: @input };\nconst count = venue?.seats;\nconsole.log(count @edit "unknown");',
@@ -148,7 +182,13 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'switch-routing', title: 'Choose one route with switch', level: 'Beginner',
     concepts: ['switch', 'case', 'break', 'default', 'Fall-through'],
-    explain: 'A switch compares one value against several cases using strict equality. Execution starts at a matching label and continues until a break or the end of the switch. The default branch can handle an unknown value.',
+    explain: 'A switch helps a program choose among several routes. Each route has a case label. JavaScript compares the input with the labels using strict equality.',
+    guide: [
+      'For const id = "X06", id[0] reads "X". The first character is at position zero. Declaring a name with “let desk;” leaves it undefined until a route assigns it.',
+      'The colon in case "X": marks where to start if the value is "X". If only "R" has a case, "X" goes to default. In this example the result is X06 dispatch.',
+      'Use break to exit after handling a match. Without it, the next instructions can run too. This is called fall-through.',
+    ],
+    alternatives: ['break'],
     task: 'Send a returned order for inspection. Direct everything else to dispatch. Keep the order ID in the output.',
     cases: [['Morning batch', 'R41'], ['Evening batch', 'R92']],
     code: 'const id = @input;\nlet desk;\nswitch (id[0]) {\n  case "R": desk = "inspect"; @edit\n  default: desk = "dispatch";\n}\nconsole.log(id + " " + desk);',
@@ -169,7 +209,13 @@ const topics: Topic[] = [
   lesson<number[]>({
     id: 'loop-controls', title: 'Skip one reading or stop the whole loop', level: 'Beginner',
     concepts: ['for…of', 'continue', 'break', 'Remainder'],
-    explain: 'A loop can skip the rest of one turn with continue. A break ends the entire loop. The % operator gives the remainder after division. An integer is even when its remainder after division by 2 is zero. The !== operator checks for a different value, so the condition below detects odd numbers.',
+    explain: 'A loop visits items one by one. You can skip one unwanted item and keep looking, or stop the search altogether.',
+    guide: [
+      'Start with [7, 10, 12]. A for…of loop gives the name n to one number on each turn. Start the result list with [] so it is empty.',
+      'The % sign gives the remainder after division. The expression 7 % 2 gives 1. The !== sign means “not strictly equal”, so 7 % 2 !== 0 is true for this odd number.',
+      'At 7, continue skips the rest of this turn and visits 10 next. A break here would end the whole loop and leave the list empty.',
+      'For each even number, mine.push(n) adds it to the end of the list. After 10 and 12 the list is [10,12]. JSON.stringify turns that list into text to print.',
+    ],
     task: 'A warehouse splits tasks between two teams. Print all even task numbers, including tasks after the first odd one.',
     cases: [['North aisle', [2, 3, 4]], ['South aisle', [1, 6, 8]]],
     code: 'const tasks = @input;\nconst mine = [];\nfor (const n of tasks) {\n  if (n % 2 !== 0) @edit;\n  mine.push(n);\n}\nconsole.log(JSON.stringify(mine));',
@@ -195,7 +241,13 @@ const topics: Topic[] = [
   lesson<number[]>({
     id: 'array-copies', title: 'Preview a queue without changing it', level: 'Intermediate',
     concepts: ['Array mutation', 'slice', 'splice', 'Shallow copies'],
-    explain: 'Mutation means changing an existing value in place. slice makes a new array containing a range. splice changes the original array and returns the removed items. The two methods can return the same items while leaving very different queues behind.',
+    explain: 'A preview lets someone inspect a list without losing any entries. To check whether an operation changed the list, look at both the result and the original.',
+    guide: [
+      'Begin with [15, 21, 30]. Taking slice(0, 2) copies the first two positions into [15, 21]. The original length is still 3.',
+      'On a fresh copy, splice(0, 2) removes two entries at position zero. It also gives back [15, 21], but leaves [30]. Changing an existing array like this is called mutation.',
+      'The copy from slice is shallow. Only the outer list is new. If a row contains an object, both lists still refer to the same object.',
+      'The method join(",") makes a string by inserting a comma between entries. The preview prints as 15,21.',
+    ],
     task: 'Preview the first two orders. Print the preview and the original queue length so the team can check no orders were removed.',
     cases: [['Counter orders', [41, 48, 54]], ['Phone orders', [68, 75]]],
     code: 'const queue = @input;\nconst preview = queue.@edit(0, 2);\nconsole.log(preview.join(",") + " / " + queue.length);',
@@ -216,7 +268,13 @@ const topics: Topic[] = [
   lesson<number[][]>({
     id: 'matrices', title: 'Find a value in a grid', level: 'Intermediate',
     concepts: ['Nested arrays', 'Rows', 'Columns', 'Bounds'],
-    explain: 'A matrix is a table with rows and columns. In JavaScript you can represent it as an array of row arrays. The first index selects a row and the second selects a cell within that row. Each count starts at zero.',
+    explain: 'A matrix is a table of values. JavaScript can hold it as a list of rows, where each row is itself a list. These lists inside a list are called nested arrays.',
+    guide: [
+      'Start with grid = [[2, 8], [9, 5]]. Row numbers start at zero. The first pair of brackets in grid[1] selects the second row, [9, 5].',
+      'Choose a column inside that row. The expression grid[1][1] gives 5. Column numbering starts at zero too.',
+      'The bounds are the valid positions. In the second row they are 0 and 1. Reading grid[1][2] gives undefined because that cell is missing.',
+    ],
+    alternatives: ['"1"', "'1'"],
     task: 'Rows are shops and columns are days. Print the second shop’s sales on the first day.',
     cases: [['Week one', [[19, 23], [42, 46]]], ['Week two', [[36, 37], [14, 26]]]],
     code: 'const sales = @input;\nconst shop = sales[@edit];\nconsole.log(shop[0]);',
@@ -236,7 +294,13 @@ const topics: Topic[] = [
   lesson<number[]>({
     id: 'transform-lists', title: 'Filter, transform and total a list', level: 'Intermediate',
     concepts: ['Arrow functions', 'Callbacks', 'filter', 'map', 'reduce'],
-    explain: 'A callback is a function passed to another operation. An arrow like n => n * 2 describes a function that doubles its input. filter keeps matching entries, map converts each one and reduce combines them into one result using a running total.',
+    explain: 'You can turn a list of orders into one total in three small steps. Choose which orders count, work out the points for each one, then add the points.',
+    guide: [
+      'Read n => n * 2 as “take a number n and give back its double”. This is an arrow function. A function you pass to another operation to run is called a callback.',
+      'Choose. With sizes = [4, 11, 13], sizes.filter(n => n >= 10) checks each size and keeps [11, 13].',
+      'Convert. Run map(n => n * 2) on those two sizes. Each value doubles, giving [22, 26].',
+      'Combine. In reduce((sum, n) => sum + n, 0), the final 0 starts the running total. Add 22 to reach 22, then add 26 to reach 48.',
+    ],
     task: 'Orders of at least 10 units earn two points per unit. Calculate the total points across all eligible orders, including orders of exactly 10.',
     cases: [['Retail', [8, 10, 12]], ['Wholesale', [10, 10, 20]]],
     code: 'const sizes = @input;\nconst eligible = sizes.filter(n => n @edit 10);\nconst points = eligible.map(n => n * 2);\nconsole.log(points.reduce((sum, n) => sum + n, 0));',
@@ -257,7 +321,13 @@ const topics: Topic[] = [
   lesson<number[]>({
     id: 'numeric-sort', title: 'Sort delivery times as numbers', level: 'Intermediate',
     concepts: ['sort', 'Comparator', 'Spread syntax', 'Numeric order'],
-    explain: 'A comparator tells a sort operation which of two values belongs first. A negative result puts the first value before the second. A positive result puts it after. Zero keeps their relative order. The spread syntax inside brackets copies the list so sorting the copy preserves the source.',
+    explain: 'Sorting puts entries in order. JavaScript normally sorts numbers as text, so a time of 20 minutes can appear before 7 minutes. Supply a rule for comparing numbers to get the fastest time first.',
+    guide: [
+      'Start with minutes = [20, 7]. The three dots in [...minutes] spread the entries into a new list. Calling sort on that copy keeps the original order safe.',
+      'The function that compares a pair is the comparator. In (a, b) => a - b, comparing 20 with 7 gives 13. This positive result puts 20 after 7, giving [7, 20].',
+      'A negative result puts the first time before the second. Zero keeps matching times in their original order.',
+    ],
+    alternatives: ['-(b - a)', 'Number(a) - Number(b)'],
     task: 'Display delivery times in minutes from fastest to slowest. The input already contains numbers.',
     cases: [['Local deliveries', [12, 3, 28]], ['Express deliveries', [9, 2, 15]]],
     code: 'const minutes = @input;\nconst order = [...minutes];\norder.sort((a, b) => @edit);\nconsole.log(order.join(", "));',
@@ -277,7 +347,14 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'object-updates', title: 'Update a record with spread and destructuring', level: 'Intermediate',
     concepts: ['Object properties', 'Destructuring', 'Spread', 'Property precedence'],
-    explain: 'An object groups values under field names. Destructuring extracts a field into a local name. Object spread copies an object’s own enumerable properties into another object. If a field occurs twice, the last value wins.',
+    explain: 'You can create an updated record while keeping the original available for comparison. Copy its fields first, then replace the ones that changed.',
+    guide: [
+      'Start with a record called old holding { id: 8, status: "open" }. The three dots in { ...old } copy its ordinary fields into a new object. This is object spread.',
+      'The order decides which value wins, called precedence. In { ...old, status: "paused" }, the last status wins. The new record has id 8 and status "paused". The original remains open.',
+      'To read a field into its own name, use const { status } = updated. If updated holds that new record, status gets "paused". This is destructuring.',
+      'Spread copies fields that belong directly to the object and are marked for listing (enumerable). It skips inherited fields and shares any nested objects.',
+    ],
+    alternatives: ['...before, "status": incoming', '...before, status: incoming,', 'id: before.id, status: incoming'],
     task: 'Copy a ticket, replacing its status with the incoming decision while preserving the original ticket.',
     cases: [['Resolved', 'closed'], ['Needs help', 'escalated']],
     code: 'const incoming = @input;\nconst before = { id: 4, status: "open" };\nconst after = { @edit };\nconst { status } = after;\nconsole.log(before.status + " to " + status);',
@@ -298,7 +375,13 @@ const topics: Topic[] = [
   lesson<string[]>({
     id: 'sets-and-maps', title: 'Count distinct clients for each team', level: 'Intermediate',
     concepts: ['Set', 'Map', 'Unique values', 'size'],
-    explain: 'A Set stores each distinct value once. A Map associates a key with a value and retrieves it with get. These collections work together when a report needs one distinct count per team even if the same client contacts a team twice.',
+    explain: 'A Set keeps one copy of each distinct value. A Map lets you look up a value by a name called a key. Together they can count clients without counting the same person twice per team.',
+    guide: [
+      'The word new creates a fresh collection. With const clients = new Set(["m", "n", "n"]), clients.size gives 2. The repeated "n" adds no extra entry.',
+      'Check membership with clients.has("m"), which gives true. Use clients.add("s") to add another client. The size is now 3.',
+      'After const teams = new Map(), teams.set("sales", clients) pairs the key "sales" with that Set. Now teams.get("sales").size gives 3.',
+    ],
+    alternatives: ['new Set(calls.values())', 'new Set([...calls])'],
     task: 'Look up the repair team. Count its unique client IDs instead of counting calls.',
     cases: [['Morning log', ['a', 'a', 'b']], ['Afternoon log', ['c', 'd', 'c', 'e']]],
     code: 'const calls = @input;\nconst teams = new Map();\nteams.set("repair", @edit);\nconsole.log(teams.get("repair").size);',
@@ -318,7 +401,14 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'closures', title: 'Remember a counter between calls', level: 'Intermediate',
     concepts: ['Lexical scope', 'Closures', 'Function factories', 'Increment'],
-    explain: 'Scope defines where a name is available. A closure is a function together with access to its surrounding names. Each call to an outer function can create a separate counter. Its returned inner function keeps access to the counter even after the outer call finishes.',
+    explain: 'A function can remember a number between calls. A closure is a function that keeps access to the names around it, even after the code that created it has finished.',
+    guide: [
+      'In counter(n), a smaller function is written inside a larger one. Where the smaller function is written determines which names it can use, including n. This rule is called lexical scope.',
+      'In () => ++n, empty parentheses mean no input is needed. The ++ before n increases it by one and gives back the new value. Starting at 8 gives 9.',
+      'The outer function returns a new function, so it acts as a function factory. With const next = counter(8), two calls to next() give 9 then 10. Both calls use the same n.',
+      'Making a second counter with counter(8) starts an independent count. Its first call gives 9 again.',
+    ],
+    alternatives: ['next.call(null)', 'next.apply(null)'],
     task: 'Generate the next two consecutive receipt numbers. Start a single counter and reuse it for the second receipt.',
     cases: [['Register A', 20], ['Register B', 70]],
     code: 'const start = @input;\nfunction counter(n) {\n  return () => ++n;\n}\nconst next = counter(start);\nconst first = next();\nconsole.log(first + "," + @edit);',
@@ -338,7 +428,12 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'method-receiver', title: 'Keep the right receiver for a method', level: 'Intermediate',
     concepts: ['this', 'Methods', 'bind', 'Function references'],
-    explain: 'An ordinary method can read its receiving object through this. The receiver depends on how you call the function. bind returns a new function that remembers a specific receiver. That helps when handing a method to a scheduler that calls it later.',
+    explain: 'A method is a function you call on an object. In an ordinary method, the name this can refer to that object. Choosing the right object matters when several accounts have different balances.',
+    guide: [
+      'With account.amount equal to 25, calling account.read() lets an ordinary read method use this.amount to get 25. The object receiving the call is the receiver.',
+      'The name read without () passes a reference to the function so it can run later. By itself that reference does not remember an account.',
+      'Use const later = read.bind(account) to create a function tied to the account. Calling later() reads 25, even without account before the call.',
+    ],
     task: 'Bind the balance reader to the current account before passing it along. The estimate is stale.',
     cases: [['Card settlement', 82], ['Bank settlement', 49]],
     code: 'const current = { amount: @input };\nconst estimate = { amount: 10 };\nfunction read() { return this.amount; }\nconst later = read.bind(@edit);\nconsole.log(later());',
@@ -359,7 +454,13 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'prototype-chain', title: 'Share defaults through a prototype', level: 'Advanced',
     concepts: ['Prototype chain', 'Object.create', 'Own properties', 'Shadowing'],
-    explain: 'A prototype is another object JavaScript can consult when a property is missing. A local property with the same name takes precedence. This lets multiple teams share a default while one team sets its own value.',
+    explain: 'A prototype is an object that supplies shared defaults. When a setting is missing, JavaScript looks for it on the prototype, then on the next prototype in the chain.',
+    guide: [
+      'Let defaults hold { seconds: 30 }. Calling Object.create(defaults) makes a new object linked to those settings. A team created this way reads 30 seconds.',
+      'Setting team.seconds = 8 gives the team its own property. It hides the inherited setting, which is called shadowing. The team now reads 8.',
+      'Assigning undefined leaves the field in place. The instruction delete team.seconds removes the field, so the next lookup can find 30 again.',
+    ],
+    alternatives: ['delete team["seconds"]', 'Reflect.deleteProperty(team, "seconds")'],
     task: 'A team set its own timeout. Remove that temporary setting so it inherits the default time limit, even after the default changes.',
     cases: [['Short window', 15], ['Long window', 45]],
     code: 'const defaults = { seconds: @input };\nconst team = Object.create(defaults);\nteam.seconds = 5;\n@edit;\nconsole.log(team.seconds);',
@@ -379,7 +480,14 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'private-fields', title: 'Protect a balance with a class', level: 'Advanced',
     concepts: ['Class', 'Constructor', 'Encapsulation', 'Private fields', 'Instance methods'],
-    explain: 'A class describes how to create objects. The constructor runs when new creates one instance. A private field beginning with # is accessible only in the class body that declares it. Keeping the amount there lets a public method enforce the rule for each withdrawal.',
+    explain: 'A class is a plan for creating objects that follow the same rules. Each account has its own balance. Keeping that balance private lets the account check a request before spending money.',
+    guide: [
+      'The expression new Credit(20) creates one object, called an instance. Its constructor sets the starting balance. The name this refers to this account.',
+      'The # in this.#left marks a field that only code inside the class can access directly. Callers use an instance method such as account.spend(6). Keeping the rule beside the data is called encapsulation.',
+      'The sign && requires both tests to pass. For a request of 6, the tests 6 > 0 and 6 <= 20 both pass. A request of 21 fails the second test.',
+      'The operator -= subtracts and saves the result. Spending 6 from 20 leaves 14. With the same numbers, += would add instead and give 26.',
+    ],
+    alternatives: ['n <= this.#left && n > 0', '0 < n && n <= this.#left', 'n > 0 && this.#left >= n'],
     task: 'A credit account starts with 10 units. Reject negative withdrawals and print the remaining balance.',
     cases: [['Bad reversal', -3], ['Regular purchase', 4]],
     code: 'class Credit {\n  #left;\n  constructor(n) { this.#left = n; }\n  spend(n) {\n    if (@edit) this.#left -= n;\n    return this.#left;\n  }\n}\nconst account = new Credit(10);\nconst amount = @input;\nconsole.log(account.spend(amount));',
@@ -402,7 +510,13 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'method-overriding', title: 'Override a delivery quote', level: 'Advanced',
     concepts: ['Inheritance', 'extends', 'Method overriding', 'super', 'Polymorphism'],
-    explain: 'Inheritance lets one class reuse another. A subclass can replace an inherited method with its own version, called an override. The same method call can behave differently depending on the object. This is polymorphism. Use super to include the parent calculation.',
+    explain: 'Inheritance lets a class reuse another class’s behaviour. A delivery service can start with the standard price rule and change just the way it calculates an express quote.',
+    guide: [
+      'Start with a Standard delivery. Its quote(3) multiplies 3 kilometres by 2 and returns 6.',
+      'The words Express extends Standard make Express a child class. Defining its own quote method overrides the inherited one. Inside that method, super.quote(3) calls the parent rule.',
+      'Express adds 5 to the parent result, giving 11. The same call route.quote(3) gives 6 or 11 depending on the object. This is polymorphism.',
+    ],
+    alternatives: ['super["quote"](km)'],
     task: 'The standard charge is 2 per kilometre. Express shipping includes that amount and a fixed fee of 5.',
     cases: [['City', 4], ['Outskirts', 13]],
     code: 'class Standard {\n  quote(km) { return km * 2; }\n}\nclass Express extends Standard {\n  quote(km) { return @edit + 5; }\n}\nconst route = new Express();\nconsole.log(route.quote(@input));',
@@ -423,7 +537,12 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'exact-patterns', title: 'Validate a complete reference with a pattern', level: 'Advanced',
     concepts: ['Regular expressions', 'test', 'Anchors', 'Quantifiers'],
-    explain: 'A regular expression describes a text pattern. In this pattern, [A-Z] means one uppercase English letter and {2} requires two. The anchors ^ and $ mark the start and end of the input. Use both for a field that must match completely.',
+    explain: 'A regular expression is a pattern for checking text. It helps you catch a mistyped reference before using it to find a record.',
+    guide: [
+      'In /[A-Z]{2}/, the slashes surround the pattern. The brackets allow one uppercase English letter. The repeat count {2}, called a quantifier, asks for two letters such as QR.',
+      'Add [0-9]{3} for three digits, such as 047. The anchors ^ and $ pin the pattern to the beginning and end of the text.',
+      'Calling test("QR047") on the full pattern gives true. Calling test("QR047X") gives false because an extra letter comes after the digits.',
+    ],
     task: 'Accept exactly two uppercase English letters followed by three digits. Return the code if valid and "invalid" otherwise.',
     cases: [['Imported note', 'REF AB123'], ['Shipping label', 'XY814']],
     code: 'const value = @input;\nconst pattern = /@edit[A-Z]{2}[0-9]{3}$/;\nconsole.log(pattern.test(value) ? value : "invalid");',
@@ -443,7 +562,14 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'json-errors', title: 'Recover from an unreadable JSON record', level: 'Advanced',
     concepts: ['JSON.parse', 'try', 'catch', 'SyntaxError', 'Error handling'],
-    explain: 'JSON is a text format for structured data. JSON.parse turns valid text into a JavaScript value. An exception interrupts normal execution when something goes wrong. A try block surrounds the risky step and catch handles the exception. Keep the block narrow so unrelated mistakes are easier to find.',
+    explain: 'JSON is a way to write records as text. Reading an incomplete record can interrupt your program. This interruption is called an exception, and your code can handle it.',
+    guide: [
+      'Start with the text {"items":9}. JSON.parse reads it as an object and .items gives the number 9. A missing closing brace would break the JSON rules and cause a SyntaxError.',
+      'Put the risky step inside try. If it fails, JavaScript jumps to catch (error), where error holds the reason for the failure.',
+      'The check error instanceof SyntaxError asks whether this is that kind of error. The ! sign reverses a yes or no answer. The instruction throw error passes other problems on so they stay visible.',
+      'Here the warning for broken JSON is "unreadable". A valid record like {"items":0} still reports the real count 0.',
+    ],
+    alternatives: ["'unreadable'", '`unreadable`'],
     task: 'Show the item count from a saved record. Print "unreadable" when the text cannot be parsed, so corrupt data never looks like an empty result.',
     cases: [['Incomplete record', '{"items":'], ['Complete record', '{"items":6}']],
     code: 'const raw = @input;\nlet report;\ntry {\n  report = JSON.parse(raw).items;\n} catch (error) {\n  if (!(error instanceof SyntaxError)) throw error;\n  report = @edit;\n}\nconsole.log(report);',
@@ -469,7 +595,13 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'promise-chains', title: 'Pass a result through a promise chain', level: 'Advanced',
     concepts: ['Promise', 'Fulfilment', 'then', 'Return values', 'Rejection'],
-    explain: 'A promise represents an eventual result or failure. Calling then schedules a handler for a successful result and returns a new promise. Returning a value from that handler makes it available to the next one. A block with no return supplies undefined.',
+    explain: 'A promise lets a program describe work whose result may arrive later. Success is called fulfilment. Failure is called rejection. You can arrange several steps so each uses the result of the one before it.',
+    guide: [
+      'Start with Promise.resolve(4). This example already has a successful result of 4. In an application the order might still be loading.',
+      'Calling .then(...) sets up a function to run when the result is ready, after the current code finishes. In units => { ... }, units receives 4.',
+      'The calculation units * 3 gives 12. Use return to pass that value on. The next .then receives 12 and can print it.',
+      'With a block of instructions inside braces, leaving out return gives undefined to the next step. The keyword void explicitly discards a value. A rejection instead skips success steps until an error handler such as .catch(...) handles it.',
+    ],
     task: 'A completed order lookup supplies a number of units. Forward the price at 3 per unit to the receipt.',
     cases: [['Mini order', 2], ['Bulk order', 15]],
     code: 'const order = Promise.resolve(@input);\norder.then(units => {\n  @edit units * 3;\n}).then(total => console.log(String(total)));',
@@ -489,7 +621,13 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'event-loop', title: 'Predict the order of queued work', level: 'Advanced',
     concepts: ['Event loop', 'Call stack', 'Microtasks', 'Timers'],
-    explain: 'The event loop lets JavaScript finish one task before starting another. In a browser, small queued jobs called microtasks run after the current synchronous code finishes and before the next timer task. A zero delay makes a timer eligible later. It cannot interrupt the current script.',
+    explain: 'The event loop coordinates when a browser runs waiting jobs. A timer can ask for a job to run later, even while other instructions are running.',
+    guide: [
+      'Suppose a script schedules a timer to record "send" with setTimeout(..., 0). Zero means no extra delay was requested. The timer still has to wait.',
+      'Calling queueMicrotask(...) schedules a small job, called a microtask, to record "check". The script then records "save" immediately.',
+      'The call stack tracks the functions still running or waiting for a call to return. After the script finishes and the stack empties, the browser runs the waiting microtasks before the next timer task.',
+      'The recorded order is save, check, send. To read the example below, events.push adds one entry and join combines the entries into text.',
+    ],
     task: 'Record the click first, refresh the count after the current script and then print the timer report. The model shows order, not elapsed time.',
     cases: [['Stock action', 'reserve'], ['Support action', 'reply']],
     code: 'const events = [];\nsetTimeout(() => console.log(events.join(" / ")), 0);\n@edit(() => events.push("refresh"));\nevents.push(@input);',
@@ -511,7 +649,12 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'module-imports', title: 'Import the right function from a module', level: 'Professional',
     concepts: ['ES modules', 'Named exports', 'Import aliases', 'Node.js paths'],
-    explain: 'A module is a file or library with its own scope. An export makes a specific value available to other modules. A named import chooses one export and as gives it a local name. In Node.js, built-in modules use the node: prefix and require no package download.',
+    explain: 'A module is a separate piece of code, often a file. It can share selected functions with other files. This lets a program reuse a tool that someone has already written.',
+    guide: [
+      'JavaScript’s standard module system is often called ES modules. A named export is something a module shares by name. An import makes it available in your file.',
+      'Node.js comes with a module called "node:path" for working with file locations. Its basename function extracts the file name. Its extname function extracts the ending, such as ".txt".',
+      'In import { basename as label } from "node:path", label is a local nickname, or alias. Calling label("logs/desk.txt") gives "desk.txt".',
+    ],
     task: 'Print the filename including its extension from each path. For local practice save this as label.mjs and run node label.mjs with Node.js 22 or later.',
     cases: [['Inventory', 'exports/inventory.csv'], ['Invoice', 'billing/invoice.pdf']],
     code: 'import { @edit as label } from "node:path";\nconst path = @input;\nconsole.log(label(path));',
@@ -530,7 +673,15 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'fetch-response', title: 'Handle HTTP errors with async and await', level: 'Professional',
     concepts: ['async', 'await', 'Fetch API', 'Response.ok', 'JSON'],
-    explain: 'A web request uses HTTP, a set of rules for exchanging messages. An HTTP status number reports how the server handled it. fetch can fulfil its promise even for an error status. An async function uses await to pause that function until a promise settles. Check ok before reading a success body.',
+    explain: 'When you request an order count, the server may send back a number or an error. Getting a reply tells you the server answered. Check whether it could do what you asked.',
+    guide: [
+      'HTTP is the set of rules for exchanging web messages. A status code reports what happened. A status of 404 means the item was not found. A status of 200 means the request succeeded.',
+      'The browser’s fetch function starts a request and gives back a promise. Here mockFetch creates a sample Response on your device. No request leaves it.',
+      'An async function returns a promise. Inside it, await lets that function pause until a result or error arrives. Other code can keep running.',
+      'The ok property is true for statuses 200 through 299. For 404, !response.ok reverses false to true. The warning branch runs and returns "HTTP 404".',
+      'For a successful reply, await response.json() reads the data from JSON text. If the reply contains {"count":12}, body.count gives 12. The final .then prints the result.',
+    ],
+    alternatives: ['response.ok === false', 'response.ok == false', 'response.status < 200 || response.status >= 300', '!(response.ok)'],
     task: 'Print a successful order count or an HTTP warning. mockFetch uses a local Response in modern browsers or Node.js 22. No network request occurs.',
     cases: [['Unavailable service', 503], ['Healthy service', 200]],
     code: 'const statusCode = @input;\nconst mockFetch = async () => new Response(\'{"count":7}\', { status: statusCode });\nasync function load() {\n  const response = await mockFetch();\n  if (@edit) return "HTTP " + response.status;\n  const body = await response.json();\n  return body.count;\n}\nload().then(value => console.log(value));',
@@ -552,12 +703,19 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'dom-events', title: 'Update a control when the user clicks', level: 'Professional',
     concepts: ['Document Object Model', 'Event listeners', 'Callbacks', 'textContent'],
-    explain: 'A browser represents a page as connected objects called the Document Object Model, or DOM. A button is one object. An event is a notification of an action. A listener runs a function when the event name matches. Setting textContent replaces the button’s text.',
+    explain: 'An event tells your program that something happened, such as someone pressing a button. An event listener connects that action to the code you want to run.',
+    guide: [
+      'The browser represents a page as linked objects called the Document Object Model (DOM). document.createElement("button") makes a button in memory. It stays off the page until you add it.',
+      'With saved equal to 3, set the button’s textContent to String(saved). Its label now reads "3".',
+      'The first input to addEventListener is the event name. The second is a callback, a function that runs when that event arrives. Here () => { ... } defines that function.',
+      'Calling button.click() simulates a click. In the matching listener, ++saved increases 3 to 4 before String converts it. Reading textContent now gives "4".',
+    ],
+    alternatives: ["'click'", '`click`'],
     task: 'In a browser console, create a detached button and simulate one click. The label must display one more saved item. No change is made to the visible page.',
     cases: [['New workspace', 0], ['Returning user', 5]],
     code: 'let saved = @input;\nconst button = document.createElement("button");\nbutton.textContent = String(saved);\nbutton.addEventListener(@edit, () => {\n  button.textContent = String(++saved);\n});\nbutton.click();\nconsole.log(button.textContent);',
     repair: ['"change"', '"click"', 'The click method sends a click event. A change listener expects a different event and leaves the count unchanged.'],
-    hint: 'Use the name of the event triggered by the method on line 7, in double quotes.',
+    hint: 'The method on line 7 triggers an event with the same name. Write that name as a quoted string.',
     walk(saved, bad) {
       return [
         [3, 'label = ' + saved, 'The initial count is converted to button text.'],
@@ -573,12 +731,19 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'form-values', title: 'Read a named field from a form', level: 'Professional',
     concepts: ['HTML forms', 'FormData', 'Field names', 'Input validation'],
-    explain: 'A form groups controls such as text inputs. FormData collects their submitted names and values. The name identifies a field in the submission. The id helps locate an element on the page. These two strings serve different purposes.',
+    explain: 'A form groups fields that someone fills in. Each field can have a name for collecting its value and an id for finding it on the page. Those two labels can differ.',
+    guide: [
+      'Imagine an HTML form with a box named "team" and id "teamBox". Its value is "  Repairs  ". The method form.append(box) puts the box in the form.',
+      'The expression new FormData(form) gathers the values under their field names. Calling fields.get("team") gives "  Repairs  ". Asking for a missing name gives null.',
+      'Validate the entry before using it. The expression raw?.trim() removes spaces from both ends when there is text. It gives undefined if raw is null.',
+      'The || operator supplies "required" for undefined or an empty string. Our trimmed value has letters, so the result is "Repairs".',
+    ],
+    alternatives: ["'team'", '`team`', 'box.name'],
     task: 'In a browser console, collect a team name from a detached form. Trim the value and print "required" only when missing or blank. Nothing is submitted.',
     cases: [['Logistics', '  Dispatch  '], ['Support', 'Returns ']],
     code: 'const form = document.createElement("form");\nconst box = document.createElement("input");\nbox.name = "team";\nbox.id = "teamBox";\nbox.value = @input;\nform.append(box);\nconst fields = new FormData(form);\nconst raw = fields.get(@edit);\nconsole.log(raw?.trim() || "required");',
     repair: ['"teamBox"', '"team"', 'FormData indexes a control by name. Looking up its id returns null here, which incorrectly triggers the required warning.'],
-    hint: 'Use the exact quoted value assigned on line 3.',
+    hint: 'Look up the field by its name on line 3. Pass either the name as text or the property holding that text.',
     walk(raw, bad) {
       return [
         [5, 'value = ' + JSON.stringify(raw), 'The text field contains the supplied spaces.'],
@@ -593,7 +758,12 @@ const topics: Topic[] = [
   lesson<string>({
     id: 'safe-text', title: 'Display user text without interpreting markup', level: 'Professional',
     concepts: ['DOM safety', 'textContent', 'HTML parsing', 'Untrusted input'],
-    explain: 'A page may need to show text that looks like HTML, the markup language for page structure. Assigning textContent creates plain text. Assigning innerHTML makes the browser interpret the value as markup. Treat data from users, files and APIs as untrusted.',
+    explain: 'Web pages use special labels such as <b> to describe how to display things. Sometimes you need to show the labels themselves. A text display should preserve what someone typed.',
+    guide: [
+      'HTML is the language for describing page structure. Parsing means reading the labels as instructions. In "<i>draft</i>", the opening and closing tags surround the word draft.',
+      'Setting innerHTML on a paragraph asks the browser to parse those tags. Reading back its textContent would give only "draft".',
+      'Setting textContent on the paragraph keeps all the characters. Reading it back gives "<i>draft</i>". This protects ordinary page text in the DOM from markup hidden in untrusted input, such as a visitor’s comment.',
+    ],
     task: 'In a browser console, display these harmless documentation samples exactly as entered, including the angle brackets. Use only the fixed samples.',
     cases: [['Formatting example', '<b>sale</b>'], ['Code example', '<code>total</code>']],
     code: 'const sample = @input;\nconst line = document.createElement("p");\nline.@edit = sample;\nconsole.log(line.textContent);',
@@ -614,7 +784,12 @@ const topics: Topic[] = [
   lesson<number>({
     id: 'boundary-tests', title: 'Catch a boundary defect with a test', level: 'Professional',
     concepts: ['Automated tests', 'Assertions', 'Boundary values', 'Regression tests'],
-    explain: 'An automated test runs code with a known input and compares its actual result with a separately chosen expectation. An assertion expresses that check. A boundary is the exact point where a rule changes. Testing it can expose a mistake missed by ordinary examples.',
+    explain: 'An automated test asks the computer to check a result against a rule you already know. A boundary is the exact point where that rule changes. Test there to catch small mistakes.',
+    guide: [
+      'Suppose a pass requires at least 60 points. Before writing code, record the expected answers for 59, 60 and 61 as false, true and true.',
+      'Try score => score > 60. It gets 59 and 61 right, but returns false at 60. The check actual === expected is false at the boundary, so print FAIL. A check like this is called an assertion.',
+      'Change the comparison to >= and run all three again. They now pass. Keeping a test to catch the same mistake in future is called regression testing.',
+    ],
     task: 'Orders worth 50 or more qualify for delivery. Keep the expected value fixed and repair the rule until both checks pass.',
     cases: [['At threshold', 50], ['Just above threshold', 51]],
     code: 'const amount = @input;\nconst qualifies = n => n @edit 50;\nconst expected = true;\nconst actual = qualifies(amount);\nconsole.log(amount + (actual === expected ? " PASS" : " FAIL"));',
@@ -638,7 +813,14 @@ export default {
   topics,
   project: {
     title: 'Build a dispatch queue with a repeatable test suite',
-    brief: 'Two support teams share a queue. An order qualifies for free dispatch when its amount is at least 50. Complete summarise in the starter module. The assert checks compare actual and expected results and stop the program at the first mismatch. Trim and uppercase each ID, require two English letters and three digits, and keep only the first valid order per ID. Require a nonnegative whole number amount. Return the qualifying IDs in arrival order. Run node dispatch.mjs with Node.js 22 or later. The sample records are fictional.',
+    brief: 'Two support teams share a dispatch queue. Complete the summarise function so it returns the IDs of orders worth at least 50 in arrival order. Count only the first valid order for each ID, even if its amount is below 50. Work with the fictional records in the download.',
+    preparation: [
+      'Find the function named summarise in dispatch.mjs. The first check passes for an empty list. The second stops with an AssertionError because the starter still returns an empty list. Compare actual and expected to see the missing IDs.',
+      'Inside the loop, check that typeof row.id === "string" before calling text methods. Use continue to skip a bad row. Clean a valid text field with trim().toUpperCase() so "  mx301 " becomes "MX301".',
+      'Check the cleaned ID with /^[A-Z]{2}[0-9]{3}$/.test(id). It needs exactly two uppercase English letters followed by three digits. For the amount, Number.isInteger(row.amount) rejects "60" and 2.5. Also skip amounts below zero.',
+      'The Set called seen remembers valid IDs. Skip a row when seen.has(id) is true. Otherwise use seen.add(id) before checking the fee. If MX301 arrives with 20 and later with 60, it stays out because the first valid row counts.',
+      'Only when the amount is at least 50, append the cleaned ID with free.push(id). Save and rerun the file. Each assert.deepEqual compares two lists including their order. Add the checks below before the final success message.',
+    ],
     filename: 'dispatch.mjs',
     starter: [
       'import assert from "node:assert/strict";',
