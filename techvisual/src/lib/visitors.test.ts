@@ -4,7 +4,7 @@ import { observeVisitors } from './visitors';
 
 const key = STORAGE_KEYS.visitor;
 const show = vi.fn();
-const fetchMock = vi.fn((_url: string, _options: RequestInit) =>
+const fetchMock = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(() =>
   Promise.resolve(Response.json({ monthly: 2, live: 1 })));
 let intersect: (near: boolean) => void;
 let input: () => void;
