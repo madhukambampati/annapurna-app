@@ -1,6 +1,8 @@
 # TechVisual — Changelog
 
-## Unreleased · Visitor counter
+## 2026-12-20 · Visitor counter
+
+Released [cfcf4f1](https://github.com/madhukambampati/annapurna-app/commit/cfcf4f14311c76559f1beb6387d2808851b11bc8) to [TechVisual](https://techvisual.pages.dev/) at 04:05 UTC.
 
 - The footer shows browsers active in the past 30 days and five minutes. The linked privacy disclosure explains counting, opt-out and deletion.
 - A production-only Pages Function uses a separate D1 database. Polling near the footer does not extend a visit. Learning works when the counter is unavailable.

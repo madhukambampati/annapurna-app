@@ -6,14 +6,21 @@ Updated at the end of every task. Test results here are real outputs only.
 
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
-## Visitor counter · 2026-12-20 · release candidate
+## Visitor counter · 2026-12-20 · production
 
 The owner requested a production-only footer counter. [Setup and counting rules](VISITORS.md) cover the separate D1 database, privacy boundary and deployment checks. Existing learning routes, offline resources and progress backups remain independent of the counter.
 
 - 15 client and SQL tests passed locally, including cleanup of a backlog larger than the 256-row batch. The Wrangler-compiled Function passed local D1 checks for concurrent duplicate visits, a second browser, five-minute expiry, return visits, rolling 30-day expiry, cleanup and cross-site rejection.
 - Fixed unused mock parameters found by lint. GitHub's Node 22 runner could not bundle the SQLite test import. The harness now uses Node's native loader. The actual Function and client are unchanged.
 - Chromium and axe checks of the card passed in both colour themes and both footer languages at 320, 375 and 1,320 CSS pixels using isolated test data.
-- Pending at the time of this commit: GitHub CI, production binding, deployment and real five-minute verification. Cloudflare accepted Pages access but rejected D1 access with HTTP 401. Do not deploy without confirming that the new database is ready.
+- [GitHub CI](https://github.com/madhukambampati/annapurna-app/actions/runs/50575575466) passed all seven jobs at [cfcf4f1](https://github.com/madhukambampati/annapurna-app/commit/cfcf4f14311c76559f1beb6387d2808851b11bc8). 3,897 unit tests and 3,209 browser tests passed, 169 browser tests skipped and none failed or needed retries. The local production build passed checks across 1,012 files and 388 public routes. 33 focused local desktop/mobile checks passed with one mobile skip.
+- Local Chromium with the compiled Pages Function and isolated D1 showed one row across reload and a second tab. A separate profile counted independently. The UI reflected the five-minute timeout on the next poll at 329 seconds. New input restored the live count without increasing the monthly total. After an initial read-only test timed out, the harness waited for the rendered disclosure before scrolling. The full rerun passed. Local HTTP checks found no cookies or referrer in Chromium, WebKit and Firefox. Firefox used a disposable loopback test profile with the content sandbox disabled.
+- The owner updated D1 permissions, resolving the initial HTTP 401. Created the dedicated `techvisual-visitors` database, applied the migration and verified the production-only `VISITOR_DB` binding. The preview configuration and GitHub main branch were unchanged.
+- The build ran locally with production settings. Wrangler uploaded the tested files and compiled Pages Function from `techvisual/fresher-roadmaps` at cfcf4f1. Cloudflare confirmed [deployment 80b0017e](https://80b0017e.techvisual.pages.dev) on [production](https://techvisual.pages.dev/) at 04:05 UTC. No separate Git-triggered Cloudflare build ran. All 895 HTTP checks passed without retries, including 388 public pages, four utility pages, 475 assets, 27 redirects and an expected 404. Six deployment-host checks passed.
+- Desktop and mobile Chromium verified the real footer in both themes, reload, keyboard navigation to the privacy disclosure and API responses without caching, tracking cookies or external requests. WebDriver sessions remained read-only. The steady desktop poll took 30.4 seconds.
+- A separate 390 px production run matched all 11 displayed readings to API responses. The ten intervals averaged 29.992 seconds. Polling stopped after scrolling away from the footer.
+- A single production QA client loaded the homepage and submitted its visit three times. D1 held one record. Reads left its timestamp unchanged. At 296 seconds the API reported one monthly visitor and one live visitor. At 302 seconds it still reported one monthly visitor and zero live visitors. A return visit reactivated the same row. Only that temporary QA row was removed, then the public totals matched D1. The exact rolling 30-day cutoff was tested with controlled local clocks. Production totals start with this release.
+- Cross-origin API reads were rejected and the deployment hostname could not access the production counter. The default Python urllib client received HTTP 403 on both the site and the counter. Browser checks and the identified release QA client passed. Recheck the Free plan quotas as traffic grows.
 
 ## First-visit QA report · 2026-12-17 · production
 

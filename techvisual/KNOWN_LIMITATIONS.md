@@ -1,5 +1,9 @@
 # TechVisual — Known limitations
 
+## Visitor estimates
+
+The [visitor counter](VISITORS.md) counts participating browsers from 20 December 2026 onward. It does not count exact people. Private windows, different devices or storage deletion can split one visitor into several. Shared browsers and opt-outs can lower the total. Offline activity is excluded. The displayed number can lag the five-minute cutoff by one 30-second refresh interval. If the database or free quota is unavailable, the footer hides the card and learning continues.
+
 ## Programming course scope
 
 The syllabus covers selected beginner through professional skills in five languages. The full standard libraries, toolchains and frameworks are outside this release. For example, the Java course teaches dependency injection and testing principles without a full Spring Boot or JUnit build.

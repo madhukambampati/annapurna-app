@@ -65,7 +65,9 @@ Pages production workflow after the owner's explicit release decision.
 ## Build output and security
 
 The Pages build uses the `techvisual` root, `npm ci && npm run build` and
-the static `dist` directory. There are no application servers.
+the static `dist` directory. Run Wrangler from that root so it also packages
+`functions/api/visitors.ts`. The visitor counter is the only dynamic endpoint.
+Verify the production-only `VISITOR_DB` binding and follow [the counter checks](VISITORS.md).
 
 | File | Purpose |
 |---|---|
@@ -75,6 +77,7 @@ the static `dist` directory. There are no application servers.
 | `techvisual-offline.js` | Opt-in offline cache with the same app shell |
 | `sitemap.xml`, `robots.txt` | Public route inventory and crawl policy |
 | `_headers` | Content security, browser protections and caching |
+| `_routes.json` | Routes only the visitor counter to Pages Functions |
 
 Serve the generated `_headers` with its corresponding assets. Hashed assets
 are cached for a year. The offline worker is revalidated. The main CSP
