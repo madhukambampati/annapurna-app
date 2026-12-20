@@ -10,7 +10,8 @@ Updated at the end of every task. Test results here are real outputs only.
 
 The owner requested a production-only footer counter. [Setup and counting rules](VISITORS.md) cover the separate D1 database, privacy boundary and deployment checks. Existing learning routes, offline resources and progress backups remain independent of the counter.
 
-- 14 client and SQL tests passed locally. The Wrangler-compiled Function passed local D1 checks for concurrent duplicate visits, a second browser, five-minute expiry, return visits, rolling 30-day expiry, cleanup and cross-site rejection.
+- 15 client and SQL tests passed locally, including cleanup of a backlog larger than the 256-row batch. The Wrangler-compiled Function passed local D1 checks for concurrent duplicate visits, a second browser, five-minute expiry, return visits, rolling 30-day expiry, cleanup and cross-site rejection.
+- Fixed unused mock parameters found by lint. GitHub's Node 22 runner could not bundle the SQLite test import. The harness now uses Node's native loader. The actual Function and client are unchanged.
 - Chromium and axe checks of the card passed in both colour themes and both footer languages at 320, 375 and 1,320 CSS pixels using isolated test data.
 - Pending at the time of this commit: GitHub CI, production binding, deployment and real five-minute verification. Cloudflare accepted Pages access but rejected D1 access with HTTP 401. Do not deploy without confirming that the new database is ready.
 

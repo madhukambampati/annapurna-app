@@ -1,9 +1,12 @@
 import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { onRequest } from '../../functions/api/visitors';
 
+// Load SQLite through Node. Vite's browser module list on Node 22 does not
+// include this built-in, even when the runtime has SQLite enabled.
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
 const origin = 'https://techvisual.pages.dev';
 const endpoint = origin + '/api/visitors';
 const schema = readFileSync('migrations/0001_visitors.sql', 'utf8');
@@ -11,7 +14,7 @@ const id = '87ecc84c-8406-4ff9-b63e-a08fd2b34e91';
 const other = '787b6f26-4d9c-41b0-a2cc-d40867bdb257';
 const start = Date.UTC(2026, 11, 20);
 const month = 30 * 86_400_000;
-let sql: DatabaseSync;
+let sql: InstanceType<typeof DatabaseSync>;
 
 // Run the actual migration, triggers and Function SQL against in-memory SQLite.
 class Bound {
@@ -78,6 +81,14 @@ it('read-only polls never postpone the exact five-minute and rolling 30-day cuto
   expect(await totals()).toEqual({ monthly: 1, live: 0 });
   expect(await totals(other)).toEqual({ monthly: 1, live: 1 });
   expect(sql.prepare('SELECT COUNT(*) n FROM visitors').get()).toEqual({ n: 1 });
+});
+
+it('excludes the entire expired backlog while pruning at most 256 rows per visit', async () => {
+  const insert = sql.prepare('INSERT INTO visitors VALUES (?, ?)');
+  for (let i = 0; i < 300; ++i) insert.run(i.toString(16).padStart(64, '0'), start - month);
+  expect(await totals(id)).toEqual({ monthly: 1, live: 1 });
+  expect(sql.prepare('SELECT COUNT(*) n FROM visitors').get()).toEqual({ n: 45 });
+  expect(await totals()).toEqual({ monthly: 1, live: 1 });
 });
 
 it('uses last interaction, ignores older reports and reactivates the same browser', async () => {
