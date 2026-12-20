@@ -460,3 +460,12 @@ Retain the five published module IDs and all old checkpoints. Give each addition
 ## D-044 Separate guided completion and independent practice
 
 A successful prediction or a matched repair is evidence of completing a guided task. Introduce writing before the first workshop and provide a beginner stopping point alongside the existing full-course measure. Run short programs in the bounded editor. Only compare reviewed repairs inside guided simulations. Use local downloads for full project tests and clearly mark the checklist as self-reported. Preserve assessment totals, checkpoint IDs, backup compatibility and the static deployment.
+
+## D-045 Keep the footer counter independent of learning
+
+The owner approved one production Pages Function and a separate D1 database
+on the free plan for [visitor estimates](VISITORS.md). A random browser ID
+lets tabs and refreshes share a count without IP addresses or cookies.
+Keep only its digest and last activity time. Fetch totals without extending
+activity. If the service is unavailable, hide counts and continue learning.
+This approval excludes Cloudflare Web Analytics and all learning telemetry.

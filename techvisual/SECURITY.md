@@ -1,13 +1,19 @@
 # TechVisual — Security
 
-TechVisual is a static site with no backend, accounts or database, which
-removes most attack surface. The remaining risks are in the browser.
+Learning and progress run locally without accounts. The only server-side
+feature is the production [visitor counter](VISITORS.md).
 
 ## Controls
 
+- **Counter isolation.** Keep the `VISITOR_DB` binding exclusive to the
+  production counter. Validate incoming data, use bound SQL parameters,
+  and return only aggregate totals with caching disabled. Never log request
+  headers, browser IDs or IP addresses. A browser ID grants no access to
+  progress or other records. Counts are estimates from a public endpoint.
+
 - **Content-Security-Policy** (generated into `dist/_headers` by
   `scripts/prerender.mjs` from `contentSecurityPolicy` in `src/seo/pages.ts`):
-  `default-src 'self'`, scripts and connections restricted to this origin while analytics is off,
+  `default-src 'self'`, scripts and connections restricted to this origin while Cloudflare Web Analytics is off,
   styles only from self, with no inline stylesheet,
   `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`,
   `frame-ancestors 'none'`. An e2e suite (`e2e/security-headers.spec.ts`)

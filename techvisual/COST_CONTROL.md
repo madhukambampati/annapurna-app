@@ -5,7 +5,7 @@ Target: **zero recurring cost** beyond an optional domain name.
 | Area | Choice | Cost |
 |---|---|---|
 | Hosting | Cloudflare Pages free plan (static files) | Free |
-| Backend / database | None | — |
+| Visitor counter only | Cloudflare Pages Functions and dedicated D1 database | Free quotas only |
 | AI | Optional local inference; deterministic study notes are immediate | Learner device and a public model download |
 | Narration | Browser Web Speech API (on-device voices) | Free |
 | Analytics | Cloudflare Web Analytics (when enabled) | Free |
@@ -14,8 +14,10 @@ Target: **zero recurring cost** beyond an optional domain name.
 
 ## Rules
 
-- No feature may need a server, paid API or per-user resource. Proposals that
-  would need one require owner approval first (AGENTS.md).
+- Keep all learning features independent of servers and paid APIs. The
+  [visitor counter](VISITORS.md) is the only approved exception for server
+  processing. Restrict Function routing to `/api/visitors`, poll only near
+  the visible footer, and hide counts if quotas run out. No automatic upgrades.
 - Keep pages small: the main JavaScript chunk is 338 KB (109 KB gzipped) as
   of 2026-12-06; every section is its own lazy chunk. Check `npm run build`
   output when adding data imported by the shell or home page.

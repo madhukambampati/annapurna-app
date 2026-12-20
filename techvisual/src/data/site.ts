@@ -19,6 +19,7 @@ export interface Sponsor {
 export const SPONSORS: readonly Sponsor[] = [];
 
 export interface Section {
+  id?: string;
   heading: string;
   paragraphs: readonly string[];
   list?: readonly string[];
@@ -32,7 +33,7 @@ export const ABOUT: { title: string; description: string; intro: string; section
     {
       heading: 'Why it is free',
       paragraphs: [
-        'Good technical education should not depend on being able to pay. TechVisual is a static website: there are no servers to run per learner, no database and no paid AI, so it costs very little to host and can stay free.',
+        'Your browser runs the lessons and labs and saves your progress. This keeps learning free without paid AI services. A separate visitor counter uses Cloudflare’s free plan.',
         'All learning is free. A tip through Buy Me a Coffee is optional. We list approved sponsors openly on the Sponsors page. Neither tips nor sponsorship change what you can access.',
       ],
     },
@@ -67,7 +68,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
   sections: [
     {
       heading: 'What is stored in your browser',
-      paragraphs: ['TechVisual uses your browser\'s local storage, on your device only, for:'],
+      paragraphs: ['Your browser keeps the following learning data and preferences on this device. The visitor counter has a separate entry described below.'],
       list: [
         'Learning progress: lesson sections finished, quiz scores, lab tasks, finished command exercises, solved scenarios, checklists and assessment results.',
         'This browser can keep up to 24 recent lesson drafts, including practice code, simulation inputs, diagram positions and unfinished lesson quiz answers. Use fictional data only. Anyone using the same browser profile can see these drafts. Older drafts may be removed to save space.',
@@ -76,6 +77,17 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
         'Guided practice and Challenge commands clear when you leave the lab or reload. Troubleshooting terminal histories and rehearsal notes last only for the current session. Progress exports include task credit. All saved lab workspaces are separate and reset on import or deletion.',
         'Bookmarks, recently viewed pages and the career path you chose to follow.',
         'Your homepage language, colour theme and Read aloud preference. Diagram narration is off by default. Some browsers use an online voice from the browser maker under their own privacy policy. TechVisual automatically removes the old voice-narration setting when storage permits.',
+      ],
+    },
+    {
+      id: 'visitor-count',
+      heading: 'How we count visitors',
+      paragraphs: [
+        '“Monthly visitors” estimates how many different browsers were active in the last 30 days. “Here now” counts browsers active in the last 5 minutes. The numbers refresh every 30 seconds near the footer. Refreshing the totals alone does not keep a visitor active.',
+        'On the live site, your browser saves a random ID and the time of your last activity. Tabs and reloads share the ID. One person using two browsers can count twice. Two people sharing a browser can count once.',
+        'Opening the site, tapping, typing or scrolling can signal activity. Reports contain only the ID and time since your last action. The counter stores the last activity time alongside a one-way hash of the ID. It uses no cookies and saves no IP addresses, page names or learning data.',
+        'After 30 days without activity, the record stops counting. New activity reports trigger cleanup of expired records in batches. Your browser replaces an expired ID on your next visit.',
+        'To opt out, turn on Global Privacy Control or Do Not Track in a browser that supports it. To clear the local ID, choose Delete progress and preferences in My Learning. This also deletes your local learning data. Progress backups never include the ID.',
       ],
     },
     {
@@ -128,7 +140,7 @@ export const PRIVACY: { title: string; description: string; intro: string; secti
 export const analyticsStatement = () =>
   ANALYTICS.enabled
     ? `To understand which pages are useful, TechVisual uses ${ANALYTICS.provider}. It counts page views in aggregate, does not use cookies or local storage, and does not build a profile of you.`
-    : 'TechVisual does not currently run any analytics. If privacy-friendly, cookieless page-view counting is added, this page will say so first.';
+    : 'Cloudflare Web Analytics is off. The visitor counter described above works independently.';
 
 export const SPONSORS_PAGE: { title: string; description: string; intro: string; sections: readonly Section[] } = {
   title: 'Sponsors',

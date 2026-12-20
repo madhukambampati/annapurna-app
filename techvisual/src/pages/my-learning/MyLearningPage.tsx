@@ -336,7 +336,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the lab workspaces, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the lab workspaces, the visitor ID, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           {rawBackup !== null && <p>This also deletes the original damaged save. You can <a href="#raw-backup">download the raw backup</a> first.</p>}
           <button
             type="button"

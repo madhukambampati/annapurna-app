@@ -2,11 +2,14 @@
 
 ## Overview
 
-A static single-page app (React 19 + TypeScript + Vite), deployable to
-Cloudflare Pages. No backend, no cookies, no third-party scripts.
+A static single-page app (React 19 + TypeScript + Vite) on Cloudflare Pages.
+Lessons and progress work entirely in the browser. Only the production
+visitor counter uses a Pages Function and a dedicated D1 database.
+No cookies or third-party scripts.
 
 ```
 techvisual/
+├── functions/                         # /api/visitors only
 ├── content/<lesson-id>/en.json        # every word a lesson's learner reads (te.json dormant)
 ├── src/
 │   ├── engine/                        # diagram/animation engine — pure TS (VISUALIZATION_ENGINE.md)
@@ -234,6 +237,11 @@ canary lesson adds a guided rollout through the optional `practice` slot of
 
 All browser storage goes through `SafeStorage` (`src/lib/storage.ts`), which
 never throws. Keys are listed in `STORAGE_KEYS` and in PRIVACY.md. No cookies.
+
+The [counter](VISITORS.md) reports browser activity separately from learning.
+A same-origin POST updates the last activity for one hashed browser ID.
+Read-only GET refreshes near the footer cannot extend the five-minute window.
+The API stays outside the offline cache. Missing counts never block rendering.
 
 Earned progress (`techvisual.progress.v2`) and local practice drafts
 (`techvisual.lesson-drafts.v1`) have different lifetimes. `LessonDraftScope`

@@ -35,14 +35,19 @@ done. Record the real results in `PROGRESS.md`. Never fabricate test results.
 
 ## Product philosophy (permanent)
 - **Free core learning.** No registration, paywalls, credits or subscriptions.
-- **Zero recurring cost target.** Static hosting (Cloudflare Pages free tier),
-  no application backend, no cloud database, no server-side execution, no paid
-  AI APIs. Production use must not create per-user inference or compute cost.
+- **Zero recurring cost target.** Learning runs in the browser on free static
+  hosting. No remote learning database, server-side execution of learner code
+  or paid AI APIs. The only approved server feature is the production footer
+  counter at `/api/visitors` with its own Cloudflare Free D1 database
+  ([VISITORS.md](VISITORS.md)). If unavailable, hide counts and keep learning
+  working. Never upgrade a service automatically.
   If a feature seems to need paid infrastructure, find a local/free
   alternative; if none exists, document it and ask the owner first.
 - **Privacy first.** Learning progress, quiz answers, notes, imported files and
-  code stay in the browser. Only approved aggregate analytics (Cloudflare Web
-  Analytics) may run. No cookies for tracking, no fingerprinting, no session
+  code stay in the browser. Counter reports may contain only a random site ID
+  for this browser and idle duration. Honour Do Not Track and Global Privacy
+  Control. Cloudflare Web Analytics remains off pending separate approval.
+  No cookies for tracking, no fingerprinting, no session
   recording, no third-party ad trackers, no custom telemetry without owner
   approval.
 - **Honesty.** Simulations are labelled as simulations. Never present

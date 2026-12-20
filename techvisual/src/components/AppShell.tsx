@@ -8,6 +8,7 @@ import {
 import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 import { useI18n } from '../i18n/useI18n';
 import { useTheme } from '../lib/theme';
+import { useVisitorCounts } from '../lib/useVisitorCounts';
 import { HeaderSearch } from './HeaderSearch';
 import { silenceLegacyNarration } from '../lib/legacyAudio';
 import { Icon } from './Icons';
@@ -181,9 +182,33 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="site-footer__tagline" lang="en">
             {t('site.name')} — {t('site.tagline')}
           </p>
+          <FooterVisitors />
         </div>
       </footer>
     </>
+  );
+}
+
+function FooterVisitors() {
+  const { t, lang } = useI18n();
+  const anchor = useRef<HTMLDivElement>(null);
+  const counts = useVisitorCounts(anchor);
+  return (
+    <div ref={anchor}>
+      {counts && (
+        <Link className="visitor-count" to="/privacy#visitor-count" title={t('footer.estimates')}>
+          <span className="visitor-count__month">
+            <strong>{counts.monthly.toLocaleString(lang)}</strong>{' '}
+            <span>{t('footer.monthly')} <small>{t('footer.period')}</small></span>
+          </span>{' '}
+          <span>
+            <span className="visitor-count__now">{t('footer.hereNow', { count: counts.live.toLocaleString(lang) })}</span>{' '}
+            <small>{t('footer.live')}</small>
+          </span>{' '}
+          <span className="visually-hidden">{t('footer.estimates')}</span>
+        </Link>
+      )}
+    </div>
   );
 }
 

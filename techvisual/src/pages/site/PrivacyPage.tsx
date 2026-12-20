@@ -1,8 +1,17 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { analyticsStatement, PRIVACY } from '../../data/site';
 import { InfoPage } from './InfoPage';
 
 export default function PrivacyPage() {
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash !== '#visitor-count') return;
+    const section = document.getElementById('visitor-count');
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView?.({ block: 'start' });
+  }, [hash, key]);
+
   return (
     <InfoPage page={PRIVACY} path="/privacy" navLabel="nav.privacy">
       <section>

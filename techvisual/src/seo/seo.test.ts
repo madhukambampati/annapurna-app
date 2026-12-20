@@ -46,6 +46,13 @@ describe('prerendered pages', () => {
     expect(files.some((f) => f.startsWith('en/') || f.startsWith('te/'))).toBe(false);
   });
 
+  it('explains the visitor counter separately from Web Analytics without JavaScript', () => {
+    const html = pages.find(p => p.path === '/privacy')!.noscriptHtml;
+    expect(html).toContain('id="visitor-count"');
+    expect(html).toContain('Global Privacy Control');
+    expect(html).toContain('Cloudflare Web Analytics is off');
+  });
+
   it('opens My Learning with an immediate status, no invented stats and its own module preload', () => {
     const page = pages.find(p => p.path === '/my-learning')!;
     expect(page.noindex).toBe(true);

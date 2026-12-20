@@ -1,9 +1,10 @@
 import { lazy } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { useDocumentHead } from '../lib/useDocumentHead';
+import * as visitors from '../lib/useVisitorCounts';
 import { AppShell } from './AppShell';
 
 const lesson = '/learn/testing/test-case-design-techniques';
@@ -49,10 +50,38 @@ function setup(entry = lesson) {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.getElementById('first-read')?.remove();
   delete document.documentElement.dataset.opening;
   document.head.querySelectorAll('[data-managed]').forEach(tag => tag.remove());
   document.title = '';
+});
+
+it('keeps an empty observation target until totals arrive and links the localized estimates to Privacy', () => {
+  const counts = vi.spyOn(visitors, 'useVisitorCounts').mockReturnValue(null);
+  const shell = (lang: 'en' | 'te') => (
+    <MemoryRouter>
+      <I18nProvider lang={lang}><AppShell>Home</AppShell></I18nProvider>
+    </MemoryRouter>
+  );
+  const { rerender } = render(shell('en'));
+  const anchor = counts.mock.calls[0]![0].current!;
+  expect(screen.getByRole('contentinfo')).toContainElement(anchor);
+  expect(anchor).toBeEmptyDOMElement();
+
+  counts.mockReturnValue({ monthly: 1234, live: 0 });
+  rerender(shell('en'));
+  const card = screen.getByRole('link', { name: /1,234 Monthly visitors Last 30 days 0 here now Live/ });
+  expect(card).toHaveAttribute('href', '/privacy#visitor-count');
+  expect(card).toHaveAccessibleName(/active in the last 5 minutes/);
+  expect(anchor).toContainElement(card);
+
+  counts.mockReturnValue({ monthly: 1234, live: 2 });
+  rerender(shell('te'));
+  expect(card).toHaveAccessibleName(/నెలవారీ సందర్శకులు గత 30 రోజులు ఇప్పుడు 2 మంది/);
+  counts.mockReturnValue(null);
+  rerender(shell('te'));
+  expect(anchor).toBeEmptyDOMElement();
 });
 
 it('retains lesson state on hash and query changes but removes the lesson as a lab loads', async () => {

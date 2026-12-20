@@ -73,6 +73,8 @@ export const LAB_STORAGE_KEYS = {
 
 /** All keys this site writes. Keep in one place so privacy docs stay accurate. */
 export const STORAGE_KEYS = {
+  /** Random first-party visitor identifier, never part of a learning backup. */
+  visitor: 'techvisual.visitor.v1',
   language: 'techvisual.lang',
   /** All learning progress (src/platform/progress/model.ts). */
   progress: 'techvisual.progress.v2',

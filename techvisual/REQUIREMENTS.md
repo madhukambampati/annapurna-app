@@ -74,7 +74,8 @@ list is built without owner approval.
 
 | Area | Requirement |
 |------|-------------|
-| Platform | React + TypeScript + Vite, static build only; no backend; no paid APIs |
+| Platform | React + TypeScript + Vite, static learning app without a learning backend or paid APIs |
+| Visitor counter | Production-only Pages Function and separate free D1 database. Count distinct browser IDs over 30 days and 5 minutes. Refresh every 30 seconds near the visible footer. Omit unavailable totals. |
 | Hosting | Cloudflare Pages free tier (deploy only with owner approval) |
 | Privacy | No accounts, no cookies, no third-party scripts. Cookieless aggregate analytics (e.g. Cloudflare Web Analytics) only after owner approval |
 | Mobile | Every lesson fully usable at 375px width; touch targets ≥ 44px |

@@ -123,7 +123,10 @@ function projectAndWorkplacePages(): SitePage[] {
   ];
 }
 
-const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '')).join('');
+const sectionsHtml = (sections: readonly Section[]) => sections.map((s) => {
+  const body = h.h2(s.heading) + h.ps(s.paragraphs) + (s.list ? h.ul(s.list) : '');
+  return s.id ? `<section id="${escapeHtml(s.id)}">${body}</section>` : body;
+}).join('');
 
 function sitePages(): SitePage[] {
   const info = (page: typeof ABOUT, path: string, nav: 'nav.about' | 'nav.privacy' | 'nav.sponsors', extra = '') => {

@@ -30,18 +30,21 @@ test.describe('My Learning', () => {
   test('export, reset and import round trip', async ({ page }, info) => {
     test.skip(info.project.name.includes('mobile'), 'file download covered on desktop');
     await page.goto('/troubleshooting');
+    await page.evaluate(() => localStorage.setItem('techvisual.visitor.v1', 'private-visitor-marker'));
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 2, lessons: {}, quizzes: {}, labs: {}, scenarios: { oomkilled: { solvedAt: '2026-12-06T10:00:00.000Z', hintsUsed: 2, wrongAttempts: 1 } }, checklists: {}, assessments: [], bookmarks: [], recent: [], activityDays: [] })), KEY);
     await page.goto('/my-learning');
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-progress').click()]);
     const file = await download.path();
     const text = readFileSync(file, 'utf8');
     expect(JSON.parse(text).format).toBe('techvisual-progress');
+    expect(text).not.toContain('private-visitor-marker');
 
     await page.getByTestId('reset-progress').click();
     await page.getByTestId('reset-confirm-yes').click();
     await expect(page.getByTestId('data-message')).toContainText('deleted');
     await expect(page.getByTestId('stat-scenarios')).toHaveText('0');
     expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('techvisual.visitor.v1'))).toBeNull();
 
     await page.getByTestId('import-file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
     await expect(page.getByTestId('data-message')).toContainText('not a TechVisual progress export');
@@ -69,9 +72,15 @@ test.describe('site pages', () => {
       await expectNoHorizontalOverflow(page);
     });
   }
-  test('privacy page states that analytics is off until it is enabled', async ({ page }) => {
-    await page.goto('/privacy');
-    await expect(page.getByTestId('analytics-statement')).toContainText('does not currently run any analytics');
+  test('privacy link explains visitor estimates and how to opt out', async ({ page }) => {
+    await page.goto('/privacy#visitor-count');
+    const counter = page.locator('#visitor-count');
+    await expect(counter).toBeFocused();
+    await expect(counter.getByRole('heading')).toBeInViewport();
+    await expect(counter).toContainText('last 30 days');
+    await expect(counter).toContainText('last 5 minutes');
+    await expect(counter).toContainText('Global Privacy Control or Do Not Track');
+    await expect(page.getByTestId('analytics-statement')).toContainText('Cloudflare Web Analytics is off');
   });
   test('sponsors page lists no invented sponsors', async ({ page }) => {
     await page.goto('/sponsors');

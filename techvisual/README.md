@@ -78,3 +78,7 @@ Policy and operations: [PRIVACY](PRIVACY.md) · [SECURITY](SECURITY.md) ·
 ## Deployment
 
 Cloudflare Pages previews use `noindex`. Public production deployment needs the owner’s approval. See [DEPLOYMENT.md](./DEPLOYMENT.md).
+
+The [production visitor counter](VISITORS.md) uses a separate Cloudflare Free
+Pages Function and D1 database. Local builds, previews and offline lessons
+do not need either service. See [Privacy](PRIVACY.md) for data and opt-outs.

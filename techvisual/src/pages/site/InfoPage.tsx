@@ -24,7 +24,7 @@ export function InfoPage({
       <PageHeader title={page.title} intro={<p>{page.intro}</p>} crumbs={crumbs} />
       {afterIntro}
       {page.sections.map((s) => (
-        <section key={s.heading}>
+        <section key={s.heading} id={s.id} tabIndex={s.id ? -1 : undefined}>
           <h2>{s.heading}</h2>
           {s.paragraphs.map((p) => <p key={p}>{p}</p>)}
           {s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
