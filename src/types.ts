@@ -62,6 +62,8 @@ export interface Draft {
 }
 
 export interface Order {
+  /** History only. The order no longer refers to a customer or chat. */
+  contactCleared?: boolean;
   id: number;
   waId: string;
   name: string;

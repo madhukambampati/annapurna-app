@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TOKEN_KEY = "annapurna-token";
   var RESUME_TOKEN_KEY = "annapurna-resume-token";
-  var NAME_KEY = "annapurna-name";
+  var customerName = "";
   var CHIPS = ["What's on the menu?", "Tell me about the weekly plans", "What weekend combos are running?"];
   var STATUS = {
     hold: ["Waiting for our OK", "hold"],
@@ -39,6 +39,12 @@
 
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else if (v !== undefined) localStorage.setItem(k, v); else return localStorage.getItem(k); } catch (e) { /* private mode */ } return null; }
 
+  /* The greeting is held only in memory. Remove names saved by older versions. */
+  function clearSavedName() {
+    store("annapurna-name", null);
+    try { sessionStorage.removeItem("annapurna-name"); } catch (e) { /* private mode */ }
+  }
+
   /* tiny DOM helper: text only, never innerHTML, so customer text can never run as HTML */
   function h(tag, attrs) {
     var el = document.createElement(tag);
@@ -63,9 +69,10 @@
     return s;
   }
 
-  function api(method, path, body) {
+  function api(method, path, body, resumeToken) {
     var headers = { "content-type": "application/json" };
-    if (token) headers.authorization = "Bearer " + token;
+    var authorization = resumeToken || token;
+    if (authorization) headers.authorization = "Bearer " + authorization;
     return fetch(path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) {
@@ -78,15 +85,32 @@
     });
   }
 
+  /* A late reply for a signed-out customer must never refill a cleared screen. */
+  function sessionRequest(method, path, body, success, failure) {
+    var currentToken = token;
+    if (!currentToken) return;
+    api(method, path, body).then(function (j) {
+      if (token === currentToken) success(j);
+    }, function (e) {
+      if (token !== currentToken) return;
+      if (e.status === 401) sessionExpired();
+      else if (failure) failure(e);
+    });
+  }
+
   function money(n) { return n == null ? "Ask us" : "$" + (Math.round(n * 100) / 100); }
   function clock(ts) { try { return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  function firstName(value) {
+    return String(value || "").trim().split(/\s+/, 1)[0];
+  }
   function nameValidationError(value) {
     var name = String(value || "").trim();
-    if (!name) return "Please enter your name.";
-    if (name.length > 60) return "Name must be 60 characters or less.";
-    if (!/^[\p{L}\p{M}][\p{L}\p{M} .'\u2019-]*$/u.test(name)) return "Please use letters only. Spaces, hyphens, apostrophes and periods are allowed.";
-    if (/(?:[.'\u2019-]\s*){2,}/u.test(name)) return "Please remove repeated punctuation from your name.";
-    if (/[.'\u2019-]$/.test(name) && !/^[\p{L}\p{M}]\.$/u.test(name)) return "Please enter your name without trailing punctuation.";
+    if (!name) return "Please enter your first name.";
+    if (name.length > 60) return "First name must be 60 characters or less.";
+    // Accept full names from autofill, but submit only the first word.
+    if (!name.split(/\s+/).every(function (word) {
+      return /^\p{L}[\p{L}\p{M}]*(?:['\u2019-]\p{L}[\p{L}\p{M}]*)*$/u.test(word) || /^\p{L}\.$/u.test(word);
+    })) return "Enter your first name using letters, hyphens or apostrophes.";
     return "";
   }
   function validEmailValue(value) {
@@ -177,9 +201,10 @@
 
   function resetCustomer() {
     stopPolling();
+    if (store(TOKEN_KEY) === token) store(TOKEN_KEY, null);
     token = "";
-    store(TOKEN_KEY, null);
-    store(NAME_KEY, null);
+    customerName = "";
+    clearSavedName();
     lastId = 0;
     seen = {};
     orders = [];
@@ -187,8 +212,11 @@
     handoff = null;
     pendingOrderText = "";
     $("ordDot").hidden = true;
+    $("ordDot").textContent = "";
     $("msgs").replaceChildren();
+    $("handoffText").textContent = "";
     $("text").value = "";
+    hideJump();
     $("startForm").reset();
     setFieldValidation("fName", "fNameErr", "");
     setFieldValidation("fContact", "fContactErr", "");
@@ -196,13 +224,15 @@
     setBusy(false);
     renderHomeActive();
     closeSheet();
+    $("sheetBody").replaceChildren();
+    $("sheetTitle").textContent = "";
   }
 
-  function toBoarding(msg) {
-    if (token && store(RESUME_TOKEN_KEY) === token) store(RESUME_TOKEN_KEY, null);
+  function sessionExpired() {
+    if (store(RESUME_TOKEN_KEY) === token) store(RESUME_TOKEN_KEY, null);
     resetCustomer();
     signIn("chat");
-    $("startErr").textContent = msg || "";
+    $("signIntro").textContent = "Your previous chat has expired. Enter your details to start a new chat.";
   }
 
   /* ---------- customer home ---------- */
@@ -612,12 +642,12 @@
   }
   function hideJump() { if (jumpBtn) jumpBtn.hidden = true; }
 
+  function greeting() { return "Namaste" + (customerName ? ", " + customerName : "") + "!"; }
   function renderEmptyHello() {
     if (msgsEl.children.length) return;
-    var nm = store(NAME_KEY);
     msgsEl.append(h("div", { class: "hello", id: "hello" },
       mascot("pop"),
-      h("b", {}, "Namaste" + (nm ? ", " + nm : "") + "!"),
+      h("b", {}, greeting()),
       "Ask about the menu, or tell me what you'd like. I'll check everything with you before we cook."));
   }
 
@@ -679,24 +709,27 @@
 
   function send(text, requestId) {
     text = (text || "").trim();
-    if (!text || busy) return;
+    if (!token || !text || busy) return;
     var pend = bubble({ who: "cust", text: text, ts: Date.now() }, true);
     var hello = $("hello"); if (hello) hello.remove();
     msgsEl.append(pend); scrollDown();
     $("text").value = ""; resizeBox();
     setBusy(true);
-    api("POST", "/web/message", { text: text, requestId: requestId || undefined }).then(function (j) {
+    sessionRequest("POST", "/web/message", { text: text, requestId: requestId || undefined }, function (j) {
       pend.remove();
       addMessages(j.messages || []);
       if (j.orderId) loadOrders();
       if (j.recoverableError) setProcessError(true, text);
       else setProcessError(false);
-    }).catch(function (e) {
+      setBusy(false);
+      $("text").focus();
+    }, function (e) {
       pend.remove();
-      if (e.status === 401) { toBoarding(e.message); return; }
+      setBusy(false);
       $("text").value = text; resizeBox();
       toast(errText(e));
-    }).then(function () { setBusy(false); $("text").focus(); });
+      $("text").focus();
+    });
   }
 
   function resizeBox() {
@@ -716,12 +749,10 @@
 
   function poll() {
     if (document.hidden || !token || busy || !$("onboard").hidden) return;
-    var currentToken = token;
-    api("GET", "/web/history?after=" + lastId).then(function (j) {
-      if (token !== currentToken) return;
+    sessionRequest("GET", "/web/history?after=" + lastId, null, function (j) {
       addMessages(j.messages || [], true);
       setHandoff(j.handoff || null, true);
-    }).catch(function (e) { if (e.status === 401 && token === currentToken) toBoarding(e.message); });
+    });
     loadOrders();
   }
   function startPolling() { stopPolling(); pollTimer = setInterval(poll, 7000); }
@@ -762,29 +793,29 @@
     var currentToken = token;
     msgsEl.replaceChildren(); seen = {}; lastId = 0;
     renderEmptyHello(); refreshChips();
-    loadMenu().then(function () { return api("GET", "/web/history?after=0"); }).then(function (j) {
+    loadMenu().then(function () {
       if (currentToken !== token) return;
-      addMessages(j.messages || []);
-      setHandoff(j.handoff || null);
-      if (j.name) store(NAME_KEY, j.name);
-      if (prefill && !$("chat").hidden) fillComposer(prefill);
-    }).catch(function (e) { if (e.status === 401) toBoarding("Your chat expired. Please start a new one."); });
+      sessionRequest("GET", "/web/history?after=0", null, function (j) {
+        if (j.name) customerName = firstName(j.name);
+        if ($("hello")) $("hello").querySelector("b").textContent = greeting();
+        addMessages(j.messages || []);
+        setHandoff(j.handoff || null);
+        if (prefill && !$("chat").hidden) fillComposer(prefill);
+      });
+    });
     loadOrders();
     startPolling();
   }
 
   /* ---------- orders ---------- */
   function loadOrders() {
-    if (!token) return;
-    var currentToken = token;
-    api("GET", "/web/orders").then(function (j) {
-      if (token !== currentToken) return;
+    sessionRequest("GET", "/web/orders", null, function (j) {
       orders = j.orders || [];
       var active = orders.filter(function (o) { return o.status === "hold" || o.status === "cook" || o.status === "ready"; }).length;
       var dot = $("ordDot"); dot.hidden = !active; dot.textContent = String(active);
       if (sheetOpen === "orders") renderOrders();
       if (!$("home").hidden) renderHomeActive();
-    }).catch(function (e) { if (e.status === 401 && token === currentToken) toBoarding("Your chat expired. Please start a new one."); });
+    });
   }
 
   function renderOrders() {
@@ -855,9 +886,9 @@
     var error = h("p", { role: "alert" });
     var form = h("form", { class: "review-form", onsubmit: function (e) {
       e.preventDefault(); submit.disabled = true; error.textContent = "";
-      api("POST", "/web/orders/" + o.id + "/review", { rating: Number(stars.value), comment: comment.value, displayName: name.value })
-        .then(function () { o.reviewSubmitted = true; showOrders(); toast("Thank you! Your review is awaiting owner approval."); })
-        .catch(function (e) { error.textContent = errText(e); submit.disabled = false; });
+      sessionRequest("POST", "/web/orders/" + o.id + "/review", { rating: Number(stars.value), comment: comment.value, displayName: name.value },
+        function () { o.reviewSubmitted = true; showOrders(); toast("Thank you! Your review is awaiting owner approval."); },
+        function (e) { error.textContent = errText(e); submit.disabled = false; });
     } }, h("p", {}, "One review per picked-up order. Reviews appear publicly only after owner approval."),
       h("label", {}, "Your rating", stars), h("label", {}, "Short comment (optional)", comment),
       h("label", {}, "Public first name (optional)", name),
@@ -926,10 +957,10 @@
   function requestCancellation(o) {
     var ok = window.confirm("Send a cancellation request for order #" + o.id + " to Annapurna Home Foods? The order stays active until the team confirms the cancellation.");
     if (!ok) return;
-    api("POST", "/web/orders/" + o.id + "/cancel-request").then(function () {
+    sessionRequest("POST", "/web/orders/" + o.id + "/cancel-request", null, function () {
       closeSheet();
       openChat();
-    }).catch(function (e) { toast(errText(e)); });
+    }, function (e) { toast(errText(e)); });
   }
 
   /* ---------- sheets: focus stays inside, Escape closes, focus goes back to where it was ---------- */
@@ -1143,6 +1174,7 @@
     if (!token) body.append(h("section", { class: "card2" }, h("h3", {}, "Talk to the kitchen"),
       h("p", {}, "Start a chat with Vindhu to ask for a person."),
       h("button", { class: "btn", type: "button", onclick: function () { closeSheet(); openChat(); } }, "Chat with Vindhu")));
+    body.append($("onboard").querySelector(".privacy-note").cloneNode(true));
   }
 
   function showHelp(e) {
@@ -1154,11 +1186,11 @@
 
   function requestHuman() {
     var b = $("handoffBtn"); if (b) b.disabled = true;
-    api("POST", "/web/handoff").then(function (j) {
+    sessionRequest("POST", "/web/handoff", null, function (j) {
       addMessages(j.messages || []);
       setHandoff(j.handoff || null);
       var again = $("handoffBtn"); if (again) again.focus();
-    }).catch(function (e) { if (e.status === 401) { closeSheet(); toBoarding(e.message); return; } if (b) b.disabled = false; toast(errText(e)); });
+    }, function (e) { if (b) b.disabled = false; toast(errText(e)); });
   }
 
   function endSession() {
@@ -1170,13 +1202,13 @@
   }
 
   function deleteChat() {
-    api("DELETE", "/web/me").then(function () {
+    sessionRequest("DELETE", "/web/me", null, function () {
       store(RESUME_TOKEN_KEY, null);
       resetCustomer();
       signIn("home");
       $("startErr").classList.add("info");
       $("startErr").textContent = "Your chat was deleted.";
-    }).catch(function (e) { confirmingDelete = false; renderHelp(); toast(errText(e)); });
+    }, function (e) { confirmingDelete = false; renderHelp(); toast(errText(e)); });
   }
 
   /* ---------- customer quick actions (presentation only) ---------- */
@@ -1262,21 +1294,30 @@
   if ($("processRetry")) $("processRetry").addEventListener("click", function () { if (!busy && failedMessageText) send(failedMessageText); });
   if ($("processHelp")) $("processHelp").addEventListener("click", function () {
     if (busy) return;
-    api("POST", "/web/handoff").then(function (j) {
+    sessionRequest("POST", "/web/handoff", null, function (j) {
       addMessages(j.messages || []);
       setHandoff(j.handoff || null);
       setProcessError(false);
-    }).catch(function (e) { toast(errText(e)); });
+    }, function (e) { toast(errText(e)); });
   });
   $("text").addEventListener("input", resizeBox);
   $("text").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($("text").value); }
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); checkVersion(); loadMenu(true); } });
+  window.addEventListener("storage", function (event) {
+    if (token && (event.key === TOKEN_KEY || event.key === null) && store(TOKEN_KEY) !== token) {
+      resetCustomer();
+      signIn("home");
+      $("signIntro").textContent = "Your session ended in another tab. Sign in to continue.";
+    }
+  });
   setInterval(function () { if (!document.hidden) loadMenu(true); }, 60000);
 
   $("fName").addEventListener("blur", function () {
-    setFieldValidation("fName", "fNameErr", nameValidationError($("fName").value));
+    var error = nameValidationError(this.value);
+    if (!error) this.value = firstName(this.value);
+    setFieldValidation("fName", "fNameErr", error);
   });
   var switchingContactKind = false;
   $("fContact").addEventListener("blur", function (e) {
@@ -1332,15 +1373,18 @@
       (nameError ? $("fName") : $("fContact")).focus();
       return;
     }
+    name = firstName(name);
+    $("fName").value = name;
     if (!$("fConsent").checked) { err.textContent = "Please tick the box to continue."; return; }
     $("startBtn").disabled = true;
 
     var selected = pendingOrderText, next = destination;
     var finish = function (j) {
-      if (j && j.token) token = j.token;
+      token = j.token || resume;
       store(TOKEN_KEY, token);
       store(RESUME_TOKEN_KEY, null);
-      store(NAME_KEY, (j && j.name) || name);
+      customerName = firstName(j.name || name);
+      $("startForm").reset();
       pendingOrderText = "";
       if (next === "chat") openChat(selected);
       else {
@@ -1355,14 +1399,8 @@
     var resume = store(RESUME_TOKEN_KEY) || "";
     var work;
     if (resume) {
-      token = resume;
-      work = api("POST", "/web/resume", { name: name, contact: contact, consent: true }).then(function (j) {
-        finish(j);
-      }).catch(function (e2) {
+      work = api("POST", "/web/resume", { name: name, contact: contact, consent: true }, resume).then(finish, function (e2) {
         token = "";
-        // A returning customer's saved-session failure must never silently become a new chat.
-        // In particular, a contact typo (409) must keep the resume token so the customer can
-        // correct the contact and try again without being subject to the new-chat IP quota.
         if (e2.status === 409) {
           // A different contact must never inherit the previous customer's saved chat.
           // Drop only this browser's stale resume pointer and start a fresh customer session instead.
@@ -1375,6 +1413,7 @@
         // This keeps the anti-abuse new-chat limit scoped to intentional new sessions.
         if (e2.status === 401) {
           store(RESUME_TOKEN_KEY, null);
+          clearSavedName();
           var expired = new Error("Your saved chat is no longer available. Submit again if you'd like to start a new chat.");
           expired.status = 401;
           throw expired;
@@ -1391,6 +1430,7 @@
   });
 
   /* ---------- start ---------- */
+  clearSavedName();
   token = store(TOKEN_KEY) || "";
   addCustomerActions();
   startVersionWatch();

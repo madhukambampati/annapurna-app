@@ -1,3 +1,4 @@
+import { addRetentionColumns, applyRetention, firstName, retentionStart } from "./retention.js";
 import { DatabaseSync } from "node:sqlite";
 import { defaultMenu, defaultSettings, MENU_VERSION, upgradeMenu } from "./menu.js";
 import type { Alert, Customer, Draft, MenuItem, Msg, Order, OrderItem, OrderStatus, Settings } from "./types.js";
@@ -20,6 +21,7 @@ export class Store {
     this.db = new DatabaseSync(path);
     this.db.exec(`
       PRAGMA journal_mode = WAL;
+      PRAGMA secure_delete = ON;
       CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, json TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS customers (
         wa_id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', profile TEXT NOT NULL DEFAULT '',
@@ -72,6 +74,7 @@ export class Store {
     } catch {
       /* owner reply timestamp column already exists */
     }
+    addRetentionColumns(this.db);
     this.migrateReviewsForInvites();
     this.migrateGroupReviewLinks();
     this.migrateMenu();
@@ -212,6 +215,10 @@ export class Store {
     this.db.close();
   }
 
+  runRetention(now = Date.now(), busy?: ReadonlySet<string>) {
+    return applyRetention(this.db, now, this.getSettings(), this.getMenu(), busy);
+  }
+
   /* ----- settings and menu ----- */
 
   private kvGet<T>(key: string, fallback: () => T): T {
@@ -252,6 +259,7 @@ export class Store {
   /* ----- customers and messages ----- */
 
   upsertCustomer(waId: string, name?: string, contact?: string): Customer {
+    if (name && waId.startsWith("web:")) name = firstName(name);
     this.db.prepare("INSERT OR IGNORE INTO customers (wa_id, name, contact) VALUES (?, ?, ?)").run(waId, name ?? "", contact ?? "");
     if (name) this.db.prepare("UPDATE customers SET name = ? WHERE wa_id = ? AND name = ''").run(name, waId);
     return this.getCustomer(waId)!;
@@ -270,7 +278,7 @@ export class Store {
 
   updateCustomer(waId: string, patch: Partial<Pick<Customer, "name" | "contact" | "profile" | "uncertainStreak">>): void {
     if (patch.contact !== undefined) this.db.prepare("UPDATE customers SET contact = ? WHERE wa_id = ?").run(patch.contact, waId);
-    if (patch.name !== undefined) this.db.prepare("UPDATE customers SET name = ? WHERE wa_id = ?").run(patch.name, waId);
+    if (patch.name !== undefined) this.db.prepare("UPDATE customers SET name = ? WHERE wa_id = ?").run(waId.startsWith("web:") ? firstName(patch.name) : patch.name, waId);
     if (patch.profile !== undefined) this.db.prepare("UPDATE customers SET profile = ? WHERE wa_id = ?").run(patch.profile, waId);
     if (patch.uncertainStreak !== undefined) this.db.prepare("UPDATE customers SET uncertain_streak = ? WHERE wa_id = ?").run(patch.uncertainStreak, waId);
   }
@@ -279,6 +287,7 @@ export class Store {
     // If a transport ever reuses the same customer id after deletion, a genuine new customer
     // message starts a new visible thread. System/order lifecycle notes never do this.
     if (who === "cust") this.db.prepare("DELETE FROM kv WHERE key = ?").run(`owner_chat_deleted:${waId}`);
+    if (who !== "agent") this.db.prepare("UPDATE customers SET activity_at = ? WHERE wa_id = ?").run(ts, waId);
     const r = this.db.prepare("INSERT INTO messages (wa_id, who, text, ts) VALUES (?, ?, ?, ?)").run(waId, who, text, ts);
     return Number(r.lastInsertRowid);
   }
@@ -306,6 +315,7 @@ export class Store {
   /* ----- website sessions ----- */
 
   createWebSession(tokenHash: string, waId: string, now: number): void {
+    this.db.prepare("UPDATE customers SET activity_at = ? WHERE wa_id = ?").run(now, waId);
     this.db.prepare("INSERT INTO web_sessions (token_hash, wa_id, created_at, last_seen) VALUES (?, ?, ?, ?)").run(tokenHash, waId, now, now);
   }
 
@@ -322,13 +332,13 @@ export class Store {
   }
 
   /** Removes a customer's chat, draft and login. Placed orders stay: the kitchen needs them. */
-  deleteCustomerChat(waId: string): void {
+  deleteCustomerChat(waId: string, now = Date.now()): void {
     this.db.prepare("DELETE FROM messages WHERE wa_id = ?").run(waId);
     this.db.prepare("DELETE FROM drafts WHERE wa_id = ?").run(waId);
     this.db.prepare("DELETE FROM web_sessions WHERE wa_id = ?").run(waId);
     // Persist a tombstone so later order-ready/thank-you lifecycle events cannot silently recreate
     // a misleading partial conversation in the owner's Chats list. Orders themselves remain intact.
-    this.kvPut(`owner_chat_deleted:${waId}`, { at: Date.now() });
+    this.kvPut(`owner_chat_deleted:${waId}`, { at: now });
     // Chat-only work and cancellation requests should not survive a deleted customer chat.
     // Other order-linked safety alerts remain available to the kitchen.
     this.db.prepare("UPDATE alerts SET done = 1 WHERE wa_id = ? AND (order_id IS NULL OR note LIKE 'Cancellation requested%')").run(waId);
@@ -366,6 +376,7 @@ export class Store {
       id: Number(r.id),
       waId: String(r.wa_id),
       name: String(r.name),
+      ...(r.contact_cleared_at != null ? { contactCleared: true } : {}),
       items: JSON.parse(String(r.items)) as OrderItem[],
       pickup: r.pickup == null ? null : String(r.pickup),
       flags: JSON.parse(String(r.flags)) as string[],
@@ -376,6 +387,7 @@ export class Store {
   }
 
   insertOrder(o: Omit<Order, "id">): Order {
+    if (o.waId.startsWith("web:")) o = { ...o, name: firstName(o.name) };
     const r = this.db
       .prepare("INSERT INTO orders (wa_id, name, items, pickup, flags, status, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .run(o.waId, o.name, JSON.stringify(o.items), o.pickup, JSON.stringify(o.flags), o.status, o.notes, o.createdAt);
@@ -400,9 +412,14 @@ export class Store {
     return rows.map((r) => this.orderFrom(r));
   }
 
-  setOrderStatus(id: number, status: OrderStatus, clearFlags = false): Order | undefined {
-    this.db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(status, id);
-    if (clearFlags) this.db.prepare("UPDATE orders SET flags = '[]' WHERE id = ?").run(id);
+  setOrderStatus(id: number, status: OrderStatus, clearFlags = false, at = Date.now()): Order | undefined {
+    const order = this.getOrder(id);
+    if (!order || order.status === status || order.contactCleared) return order;
+    const closed = status === "done" || status === "cancelled";
+    const anchor = closed ? retentionStart(at, status, order.pickup, order.items, this.getSettings(), this.getMenu()) : null;
+    this.db.prepare(`UPDATE orders SET status = ?, closed_at = ?, retention_from = ?,
+      flags = CASE WHEN ? THEN '[]' ELSE flags END WHERE id = ?`)
+      .run(status, closed ? at : null, anchor, Number(clearFlags), id);
     return this.getOrder(id);
   }
 

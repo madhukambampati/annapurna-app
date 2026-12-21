@@ -275,13 +275,13 @@ describe("web: menu and sessions", () => {
       assert.equal((await call("GET", "/web/history", { token })).status, 401);
     }));
 
-  test("using a session keeps it alive", () =>
+  test("background polls cannot keep an abandoned chat alive past 48 hours", () =>
     withRig(async ({ call, start, advance }) => {
       const token = await start();
-      for (let i = 0; i < 4; i++) {
-        advance(30 * DAY);
-        assert.equal((await call("GET", "/web/history", { token })).status, 200);
-      }
+      advance(2 * DAY - 60_000);
+      assert.equal((await call("GET", "/web/history", { token })).status, 200);
+      advance(60_000);
+      assert.equal((await call("GET", "/web/history", { token })).status, 401);
     }));
 });
 
@@ -895,7 +895,7 @@ describe("web: abuse limits", () => {
       assert.match(badEmail.json.error, /valid email/i);
       const valid = await call("POST", "/web/session", { body: { name: "Madhu  Babu", contact: "2267894561", consent: true } });
       assert.equal(valid.status, 200);
-      assert.equal(valid.json.name, "Madhu Babu");
+      assert.equal(valid.json.name, "Madhu");
       const blocked = await call("POST", "/web/session", { body: { name: "Bala", contact: "2267894562", consent: true } });
       assert.equal(blocked.status, 429);
     }, { web: { sessionsPerIpHour: 1 } }));
@@ -1585,4 +1585,46 @@ test("ordering hours: open 8:00 AM to 7:00 PM, today's date shown, future-day or
     advance(MIN); t.setNow(NOW + early + MIN); // 8:00 AM Thursday
     st = await status();
     assert.deepEqual([st.open, st.closedReason, st.todayLabel], [true, null, "Thursday, Sep 24"]);
+  }));
+
+test("order privacy: an active session stays usable, the desk keeps only the first name after 48h, then Guest", () =>
+  withRig(async ({ call, start, advance, t }) => {
+    const token = await start("Ramesh Kumar", "ramesh@example.com");
+    const [customer] = t.store.listCustomers();
+    assert.equal(customer!.name, "Ramesh");
+    const waId = customer!.waId;
+    const o = t.store.insertOrder({ waId, name: customer!.name, status: "ready", pickup: FRI_6PM,
+      notes: "Ask for Ramesh", items: [{ id: "bagara_chicken_fry", name: "Bagara Rice", qty: 1, pack: "single", amt: 15 }],
+      flags: [], createdAt: NOW });
+    t.store.addMessage(waId, "cust", "My private request", NOW);
+    const state = async () => (await call("GET", "/api/state", { token: "secret" })).json;
+    for (let i = 0; i < 3; i++) {
+      advance(30 * DAY);
+      assert.equal((await call("GET", "/web/history", { token })).status, 200);
+    }
+    const close = await call("POST", "/api/orders/" + o.id + "/status", { token: "secret", body: { status: "done", confirm: true } });
+    assert.equal(close.status, 200);
+    advance(2 * DAY - 60_000);
+    const active = (await state()).orders[0];
+    assert.equal(active.contact, "ramesh@example.com");
+    assert.equal(active.chatAvailable, true);
+    advance(60_000);
+    const s = await state();
+    assert.deepEqual(s.customers, []);
+    assert.equal(s.orders[0].name, "Ramesh");
+    assert.equal(s.orders[0].contact, "");
+    assert.equal(s.orders[0].contactCleared, true);
+    assert.equal(s.orders[0].chatAvailable, false);
+    assert.doesNotMatch(JSON.stringify(s), /ramesh@example|Kumar|Ask for Ramesh|private request/i);
+    assert.equal((await call("GET", "/web/history", { token })).status, 401);
+    assert.equal((await call("POST", "/web/resume", { token, body: { name: "Ramesh", contact: "ramesh@example.com", consent: true } })).status, 401);
+    assert.equal((await call("POST", "/api/customers/" + encodeURIComponent(waId) + "/reply",
+      { token: "secret", body: { text: "Old chat" } })).status, 404);
+    const newToken = await start("Ramesh", "ramesh@example.com");
+    assert.deepEqual((await call("GET", "/web/orders", { token: newToken })).json.orders, []);
+    advance(28 * DAY);
+    const after = (await state()).orders[0];
+    assert.deepEqual(after, { ...s.orders[0], name: "Guest" });
+    assert.equal(after.items[0].amt, 15);
+    assert.equal(after.status, "done");
   }));

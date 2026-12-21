@@ -95,11 +95,21 @@ docker cp annapurna:/data/backup.db ./backup-$(date +%F).db
 
 ## Privacy
 
-Customers give a name and a phone or email, and their chat text is sent to Anthropic (and TypeSafe, if enabled) to produce replies. The sign-up form says so and asks for a tick. "Delete my chat" in the app removes their messages and login but keeps placed orders so you can cook them. Put a short privacy line on your Instagram or page saying what you keep and why. I am not a lawyer: if you want to check what Ontario and Canadian privacy law expects of a small food business, ask one.
+The ordering form requests a first name and a phone number or email. Full names from autofill are reduced to the first word. The browser stores a session token and clears old cached names. The owner can call, email or reply in the desk while contact is available.
+
+The server checks the live SQLite database on startup and every minute. It also catches up on the first request after a missed check. Each cleanup is transactional.
+
+- After 48 hours, the app removes contact details, chat messages, drafts, private order notes, closed alerts and sessions. It keeps order numbers, dates, quantities, line totals, status and sales. It replaces custom item labels derived from chat with “Custom catering order”.
+- The 48 hours start when the owner marks pickup or cancellation. A shared chat remains available until all orders have passed that window and the owner has resolved open alerts. Mark resolved issues done in the desk. With no order, the timer runs from sign-up or the latest customer or owner message. Background polling does not count.
+- The first name becomes “Guest” 30 days after each pickup or cancellation. For completed weekly plans the clock starts at the later of actual completion and the last configured pickup in the seven local calendar days starting on the scheduled pickup date. The server saves this date when the plan closes.
+- Existing orders with an identifiable pickup thank-you or cancellation message use that timestamp. When the actual time cannot be established, a one-time grace period starts on upgrade. Cleanup is irreversible. Restoring an older backup can reintroduce personal data so run the current version before allowing traffic.
+- Optional moderated reviews, public display names and owner replies are independent of the private order contact. Keep personal details out of review text, replies and review invitation labels.
+
+The policy covers the app’s live database. Backups, external notifications and AI providers have separate retention settings. Chat text goes to Anthropic and TypeSafe when enabled. “Delete my chat” removes messages and login access immediately while the kitchen keeps any outstanding orders.
 
 ## Updating (git, no re-downloading the whole project)
 
-The project folder is a git repository. Deploying an update is: get the changes into the folder, commit, `fly deploy`. Your data (orders, chats), secrets and disk stay as they are.
+The project folder is a git repository. Deploying an update is: get the changes into the folder, commit, `fly deploy`. The volume and secrets persist across deploys. The app applies database migrations and retention rules at startup.
 
 **One time, put it on GitHub (your account, I cannot do this for you):**
 

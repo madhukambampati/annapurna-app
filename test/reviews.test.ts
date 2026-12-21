@@ -21,7 +21,7 @@ test("reviews persist across SQLite restarts; deletion erases content but preser
     store.close();
     store = new Store(path);
     assert.equal(store.listReviews(true)[0]!.comment, "Great!");
-    assert.equal(store.getOrder(order.id)!.name, "Private Full Name");
+    assert.equal(store.getOrder(order.id)!.name, "Private");
     store.moderateReview(id, "delete");
     store.close();
     store = new Store(path);

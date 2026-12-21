@@ -4,8 +4,9 @@ export interface Notifier {
 }
 
 export class ConsoleNotifier implements Notifier {
-  async notify(title: string, text: string): Promise<void> {
-    console.log(`[owner] ${title}: ${text}`);
+  async notify(): Promise<void> {
+    // Both the title and body may contain customer details. Keep those out of host logs.
+    console.log("[owner] New activity in the Annapurna order desk.");
   }
 }
 

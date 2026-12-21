@@ -46,7 +46,7 @@ async function api(path, opts = {}) {
     throw new Error("Enter the owner token to open the desk.");
   }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "Request failed (" + r.status + ")");
+  if (!r.ok) throw Object.assign(new Error(j.error || "Request failed (" + r.status + ")"), { status: r.status });
   return j;
 }
 
@@ -145,10 +145,45 @@ function localDateKey(ts, tz) {
 }
 const isWeb = (id) => String(id).startsWith("web:");
 
+function contactLink(contact) {
+  const value = contact.trim();
+  const phone = value.replace(/[+().\s-]/g, "").replace(/^1(?=\d{10}$)/, "");
+  const email = /^[^\s@]+@[^\s@]+$/.test(value);
+  if (!email && !/^\d{10}$/.test(phone)) return value;
+  const href = email ? "mailto:" + value.split("@").map(encodeURIComponent).join("@") : "tel:+1" + phone;
+  return h("a", { class: "contact-link", href }, (email ? "Email " : "Call ") + value);
+}
+
 /* ---------- data ---------- */
+function refreshPrivateResults(previous, closedThread) {
+  if (tab === "orders") {
+    const prior = new Map(previous.orders.map((o) => [o.id, o]));
+    if (!state.orders.some((o) => {
+      const old = prior.get(o.id);
+      return old && (old.contactCleared !== o.contactCleared || old.name !== o.name || old.chatAvailable !== o.chatAvailable);
+    })) return;
+  } else if (tab === "chats") {
+    const visible = new Set(state.customers.map((c) => c.waId));
+    if (!closedThread && !previous.customers.some((c) => !visible.has(c.waId))) return;
+  } else return;
+
+  // Keep the filters mounted so unfinished searches, selection and focus survive cleanup.
+  const filters = $("panel").querySelector(".owner-filters");
+  const [title, , ...results] = tab === "orders" ? renderOrders() : renderChats();
+  filters.previousElementSibling.replaceWith(title);
+  if (tab === "chats" && chat.waId) {
+    // A different customer disappeared. Keep the current conversation and unsent reply intact.
+    $("panel").querySelector(".clist").replaceWith(results[0].querySelector(".clist"));
+  } else {
+    if (closedThread) document.body.classList.remove("chat-open-mobile");
+    while (filters.nextElementSibling) filters.nextElementSibling.remove();
+    filters.after(...results);
+  }
+}
 async function refresh() {
   if (signedOut) return;
   if (!token) return showSignIn("");
+  const previous = state;
   try {
     state = await api("/api/state");
     showErr(null);
@@ -158,6 +193,14 @@ async function refresh() {
   }
   const a = document.activeElement;
   if (a && $("panel").contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) {
+    // A removed chat must disappear even while the reply box is focused.
+    let closedThread = false;
+    if (tab === "chats" && chat.waId && !state.customers.some((c) => c.waId === chat.waId)) {
+      await loadThread(true);
+      if (tab !== "chats") return;
+      closedThread = !chat.waId;
+    }
+    refreshPrivateResults(previous, closedThread);
     renderTabs();
     return; // do not wipe a field that is being edited
   }
@@ -348,8 +391,9 @@ function ticket(o) {
       isCustom ? h("span", { class: "flag custom-flag" }, "Custom") : null,
       isWeekendSpecial ? h("span", { class: "flag" }, "Weekend Special") : null,
       cancelAlert ? h("span", { class: "flag" }, "Cancellation requested") : null,
-      isWeb(o.waId) ? h("button", { class: "ghost ticket-chat", onclick: () => openChat(o.waId), "aria-label": "Open chat with " + o.name }, "Chat") : null),
-    o.contact ? h("div", { class: "contact" }, o.contact) : null,
+      !o.contactCleared && o.chatAvailable !== false && isWeb(o.waId) ? h("button", { class: "ghost ticket-chat", onclick: () => openChat(o.waId), "aria-label": "Open chat with " + o.name }, "Chat") : null),
+    o.contactCleared ? h("div", { class: "contact" }, "Contact details removed")
+      : o.contact ? h("div", { class: "contact" }, contactLink(o.contact)) : null,
     h("ul", {}, o.items.map((i) => {
       const special = weekendSpecialLine(i, o);
       return h("li", { class: special ? "ticket-special-line" : "" },
@@ -460,7 +504,8 @@ function renderOrders() {
     lane("Ready for pickup", "Packed and waiting for the customer.", ready, "lane-ready")));
 
   if (done.length || cancelled.length) {
-    out.push(h("details", { class: "history" },
+    // Keep history open across polls so the owner can read older tickets.
+    out.push(h("details", { class: "history", open: !!$("panel").querySelector(".history[open]") },
       h("summary", {}, "Order history · " + (done.length + cancelled.length) + " recent"),
       done.length ? h("section", {}, h("h3", {}, "Picked up"), h("div", { class: "cols" }, done.map(ticket))) : null,
       cancelled.length ? h("section", {}, h("h3", {}, "Cancelled"), h("div", { class: "cols" }, cancelled.map(ticket))) : null));
@@ -471,11 +516,15 @@ function renderOrders() {
 /* ---------- chats ---------- */
 async function loadThread(quiet) {
   if (!chat.waId) return;
+  const thread = chat;
   try {
-    const j = await api("/api/customers/" + encodeURIComponent(chat.waId) + "/messages");
-    chat.messages = j.messages;
-    chat.customer = j.customer;
+    const j = await api("/api/customers/" + encodeURIComponent(thread.waId) + "/messages");
+    if (thread !== chat) return;
+    thread.messages = j.messages;
+    thread.customer = j.customer;
   } catch (e) {
+    if (thread !== chat) return;
+    if (e.status === 404 || e.status === 410) chat = { waId: "", messages: [], customer: null };
     if (!quiet) showErr(e);
   }
 }
@@ -541,7 +590,7 @@ function renderChats() {
         h("span", { class: "crow-top" },
           h("b", {}, c.name || "Customer"),
           last ? h("time", {}, timeOf(last.ts)) : null),
-        h("small", { class: "crow-contact" }, c.contact || (isWeb(c.waId) ? "Website customer" : c.waId)),
+        h("small", { class: "crow-contact" }, c.contact || (isWeb(c.waId) ? "Website customer" : "Test customer")),
         h("small", { class: "crow-preview" }, last ? last.text : "No messages yet"),
         order ? h("span", { class: "chat-order-tag status-" + order.status }, "#" + order.id + " · " + order.label) : null);
     }) : h("div", { class: "empty" }, "No chats yet."));
@@ -575,7 +624,7 @@ function renderChats() {
       h("span", { class: "chat-avatar", "aria-hidden": "true" }, initial),
       h("span", { class: "chat-person" },
         h("b", {}, customerName),
-        contact ? h("small", {}, contact) : h("small", {}, isWeb(chat.waId) ? "Website customer" : "Test customer")),
+        contact ? h("small", {}, contactLink(contact)) : h("small", {}, isWeb(chat.waId) ? "Website customer" : "Test customer")),
       currentOrder ? h("span", { class: "chat-order-tag status-" + currentOrder.status }, "#" + currentOrder.id + " · " + currentOrder.label) : null);
 
     const messages = h("div", { class: "msgs", id: "thread", role: "log", "aria-live": "polite" },

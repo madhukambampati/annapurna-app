@@ -148,8 +148,8 @@
       <h2 id="signTitle">Sign in</h2>
       <p id="signIntro">Enter your details to start or resume your chat on this device.</p>
       <p class="selection" id="selection" hidden></p>
-      <label class="f">Your name
-        <input type="text" id="fName" name="name" autocomplete="name" autocapitalize="words" maxlength="60" aria-describedby="fNameErr" required>
+      <label class="f">First name
+        <input type="text" id="fName" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="60" placeholder="First name only" aria-describedby="fNameErr" required>
         <span class="field-error" id="fNameErr" aria-live="polite"></span>
       </label>
       <label class="f"><span id="fContactLbl">Phone or email</span>
@@ -161,12 +161,23 @@
         <input type="text" id="fContact" name="contact" autocomplete="tel" inputmode="tel" maxlength="80" placeholder="10-digit phone number" aria-labelledby="fContactLbl" aria-describedby="fContactHint fContactErr" required>
         <span class="field-error" id="fContactErr" aria-live="polite"></span>
       </label>
-      <label class="check"><input type="checkbox" id="fConsent"><span>I agree that my name and messages may be processed to provide this ordering chat, and the Annapurna Home Foods team can review my chat and orders. If I provide a mobile number, I also agree to receive transactional text messages when my order is ready for pickup or cancelled. Message and data rates may apply. No marketing texts.</span></label>
+      <section class="privacy-note">
+        <h3>How long we keep your details</h3>
+        <p>We remove your phone or email, chat and personal notes from our ordering system <strong>48 hours</strong> after pickup or cancellation.</p>
+        <p>We keep your first name for order enquiries. After <strong>30 days</strong> it becomes “Guest” in order history.</p>
+        <p>If you don’t order, we clear your details after <strong>48 hours of inactivity</strong>.</p>
+        <details>
+          <summary>Weekly plans, open issues and reviews</summary>
+          <p>For weekly plans, we count from final pickup or cancellation. A shared chat and contact stay until 48 hours after the last order closes and any issues are resolved.</p>
+          <p>Optional reviews and public display names are kept separately.</p>
+        </details>
+      </section>
+      <label class="check"><input type="checkbox" id="fConsent"><span>I agree to share my details with Annapurna for orders and support. The kitchen can read my chat, and AI services may process my messages. If I give a mobile number, I agree to texts when my order is ready or cancelled. Message and data rates may apply. No marketing texts.</span></label>
       <div class="err" id="startErr" role="alert"></div>
       <button class="btn" id="startBtn" type="submit">Start ordering with Vindhu</button>
       <button class="btn ghost" id="startMenu" type="button">See the menu first</button>
     </form>
-    <p class="tiny">You can delete your chat from Help. Placed orders stay with Annapurna.</p>
+    <p class="tiny">You can delete your chat at any time from Help.</p>
   </main>
 
   <section class="chat" id="chat" hidden>

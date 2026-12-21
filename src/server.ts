@@ -5,6 +5,7 @@ import type { Agent } from "./agent.js";
 import type { Config } from "./config.js";
 import { customTermsKey } from "./custom.js";
 import { cookSummary } from "./cook.js";
+import { firstName, validNamePart } from "./retention.js";
 import { RateLimiter } from "./limiter.js";
 import { DAILY_ORDER_CUTOFF_HOUR, DAILY_ORDER_CUTOFF_LABEL, DAILY_ORDER_OPEN_HOUR, DAILY_ORDER_OPEN_LABEL, activeWeekendOffer, beforeDailyOpening, dayRange, outsideOrderingHours, itemDays, itemLabel, money, storeOpenOn, total } from "./menu.js";
 import { friendlyName } from "./guards.js";
@@ -274,11 +275,7 @@ function ownerResolvedCancellation(text: string): number | 0 | null {
 /** Customer display name: letters plus normal name punctuation only. */
 export function validName(n: string): boolean {
   const value = n.trim();
-  return value.length > 0
-    && value.length <= 60
-    && /^[\p{L}\p{M}][\p{L}\p{M} .'\u2019-]*$/u.test(value)
-    && !/(?:[.'\u2019-]\s*){2,}/u.test(value)
-    && (!/[.'\u2019-]$/.test(value) || /^[\p{L}\p{M}]\.$/u.test(value));
+  return value.length > 0 && value.length <= 60 && value.split(/\s+/).every(validNamePart);
 }
 
 function validEmailContact(value: string): boolean {
@@ -391,11 +388,28 @@ export function createServer(d: ServerDeps): Server {
     }
   };
 
+  // Protect authenticated writes while reading a body or waiting for a model response.
+  const pending = new Map<IncomingMessage, string>();
+  let nextSweep = 0;
+  function sweep() {
+    const at = now();
+    if (at < nextSweep) return;
+    nextSweep = at + 60_000;
+    try {
+      const result = store.runRetention(at, new Set(pending.values()));
+      if (result.contacts || result.archived || result.names) console.log("Order privacy cleanup", result);
+    } catch {
+      // A failed transaction has rolled back. Retry on the next minute without logging personal data.
+      console.error("Order privacy cleanup failed. Will retry in one minute.");
+    }
+  }
+
   const webSession = (req: IncomingMessage): string => {
     const tok = String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
     if (!tok || tok.length > 200) throw new HttpError(401, "Please start a new chat.");
     const waId = store.findWebSession(sha(tok), now(), w.sessionDays * DAY);
     if (!waId) throw new HttpError(401, "Your chat expired. Please start a new one.");
+    if (req.method !== "GET") pending.set(req, waId);
     return waId;
   };
 
@@ -415,8 +429,9 @@ export function createServer(d: ServerDeps): Server {
     return lines.join("\n");
   };
 
-  return httpServer(async (req, res) => {
+  const server = httpServer(async (req, res) => {
     try {
+      sweep();
       const url = new URL(req.url ?? "/", "http://x");
       const path = url.pathname;
       const m = req.method ?? "GET";
@@ -540,9 +555,10 @@ export function createServer(d: ServerDeps): Server {
         if (m === "POST" && path === "/web/resume") {
           const waId = webSession(req);
           const b = await readJson(req);
-          const name = cleanText(b.name, 61).replace(/\s+/g, " ");
+          const inputName = cleanText(b.name, 61).replace(/\s+/g, " ");
           const contact = cleanText(b.contact, 80);
-          if (!validName(name)) throw new HttpError(400, "Please enter a valid name.");
+          if (!validName(inputName)) throw new HttpError(400, "Please enter a valid first name.");
+          const name = firstName(inputName);
           if (!validContact(contact)) throw new HttpError(400, contact.includes("@") ? "Please enter a valid email, for example name@example.com." : "Please enter a valid Canadian/US phone number, or use your email.");
           if (b.consent !== true) throw new HttpError(400, "Please tick the box to continue.");
           const customer = store.getCustomer(waId);
@@ -557,9 +573,10 @@ export function createServer(d: ServerDeps): Server {
           // Invalid typos should not consume the hourly new-chat quota, while this broad cap still blocks request floods.
           limit(`sess-attempt:${ip}`, 60, 60_000);
           const b = await readJson(req);
-          const name = cleanText(b.name, 61).replace(/\s+/g, " ");
+          const inputName = cleanText(b.name, 61).replace(/\s+/g, " ");
           const contact = cleanText(b.contact, 80);
-          if (!validName(name)) throw new HttpError(400, "Please enter a valid name.");
+          if (!validName(inputName)) throw new HttpError(400, "Please enter a valid first name.");
+          const name = firstName(inputName);
           if (!validContact(contact)) throw new HttpError(400, contact.includes("@") ? "Please enter a valid email, for example name@example.com." : "Please enter a valid Canadian/US phone number, or use your email.");
           if (b.consent !== true) throw new HttpError(400, "Please tick the box to continue.");
           limit(`sess:${ip}`, w.sessionsPerIpHour, HOUR);
@@ -642,7 +659,7 @@ export function createServer(d: ServerDeps): Server {
 
         if (m === "DELETE" && path === "/web/me") {
           const waId = webSession(req);
-          store.deleteCustomerChat(waId);
+          store.deleteCustomerChat(waId, now());
           return send(req, res, 200, { ok: true });
         }
         throw new HttpError(404, "Not found");
@@ -755,7 +772,8 @@ export function createServer(d: ServerDeps): Server {
               }
               return it;
             });
-            return { ...o, items, contact: contactOf(o.waId) };
+            return { ...o, items, contact: o.contactCleared ? "" : contactOf(o.waId),
+              chatAvailable: !o.contactCleared && o.waId.startsWith("web:") && !store.ownerChatDeleted(o.waId) };
           });
           return send(req, res, 200, {
             reviews: store.listReviews(),
@@ -805,6 +823,7 @@ export function createServer(d: ServerDeps): Server {
             return send(req, res, 200, { customer: { waId, name: c.name, contact: c.contact }, messages });
           }
           if (m === "POST" && mt[2] === "reply") {
+            pending.set(req, waId);
             if (store.ownerChatDeleted(waId)) throw new HttpError(410, "This customer deleted the chat. The placed orders are still available in Order history.");
             const text = cleanText((await readJson(req)).text, MAX_TEXT);
             if (!text) throw new HttpError(400, "Reply is empty");
@@ -871,7 +890,7 @@ export function createServer(d: ServerDeps): Server {
             throw new HttpError(400, to === "ready" ? "Explicit confirmation is required before telling the customer an order is ready." : "Explicit confirmation is required before marking an order picked up.");
           }
           if (!ALLOWED[o.status]?.includes(to)) throw new HttpError(400, `Cannot move an order from ${o.status} to ${String(to)}`);
-          const updated = store.setOrderStatus(o.id, to, o.status === "hold" && to === "cook");
+          const updated = store.setOrderStatus(o.id, to, o.status === "hold" && to === "cook", now());
           if (to === "cancelled" || to === "done") store.closeOrderAlerts(o.id);
           const s = store.getSettings();
           const note = orderNote(o, o.status, to, s, reason);
@@ -890,8 +909,8 @@ export function createServer(d: ServerDeps): Server {
             if (notification) {
               try {
                 await d.sms.send(notification.to, notification.body);
-              } catch (e) {
-                console.error(`customer SMS failed for order #${o.id} (${to})`, e instanceof Error ? e.message : e);
+              } catch {
+                console.error(`Customer SMS failed for order #${o.id} (${to})`);
               }
             }
           }
@@ -986,6 +1005,15 @@ export function createServer(d: ServerDeps): Server {
       }
       console.error(e);
       send(req, res, 500, { error: "Internal error" });
+    } finally {
+      pending.delete(req);
     }
   });
+  server.on("listening", () => {
+    sweep();
+    const timer = setInterval(sweep, 60_000);
+    timer.unref();
+    server.once("close", () => clearInterval(timer));
+  });
+  return server;
 }

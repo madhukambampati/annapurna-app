@@ -184,6 +184,11 @@ input:not([type=checkbox]),textarea,select { background:var(--surface); border:1
 .contact-kind { display:flex; gap:4px; background:var(--surface2); border-radius:12px; padding:4px; align-self:flex-start }
 .contact-kind button { border-radius:10px; font-size:14px; padding:8px 22px; color:var(--muted) }
 .contact-kind button[aria-pressed=true] { background:var(--brand); color:white }
+.privacy-note { display:grid; gap:8px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--page); font-size:14px; line-height:1.45; color:var(--muted) }
+.privacy-note h3 { color:var(--brand); font:400 20px/1.2 var(--f-display) }
+.privacy-note strong { color:var(--ink) }
+.privacy-note summary { cursor:pointer; font-weight:650; color:var(--brand) }
+.privacy-note details p { margin-top:8px }
 .check { display:flex; align-items:flex-start; gap:10px; color:var(--muted); font-size:13.5px; cursor:pointer }
 .check input { margin:2px 0 0; flex:none; width:20px; height:20px; accent-color:var(--brand) }
 .handoff { flex:none; text-align:center; background:var(--accent-soft); padding:8px; font-size:14px }
