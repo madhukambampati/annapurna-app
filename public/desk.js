@@ -16,7 +16,7 @@ function initOwnerTheme() {
   document.documentElement.setAttribute("data-theme", "light");
   try { localStorage.removeItem("annapurna-theme"); } catch { /* storage blocked */ }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", "#0e3b2c");
+  if (meta) meta.setAttribute("content", "#fffaf2");
 }
 
 try { token = localStorage.getItem("annapurna-owner") || ""; } catch { /* storage blocked */ }
@@ -56,6 +56,8 @@ async function api(path, opts = {}) {
 let signedOut = false;
 function showSignIn(message) {
   signedOut = true;
+  document.querySelector(".masthead").inert = true;
+  document.querySelector(".stage").inert = true;
   $("signin").hidden = false;
   $("signinMsg").textContent = message || "";
   const field = $("signinToken");
@@ -79,6 +81,8 @@ $("signin").addEventListener("submit", async (e) => {
   saveToken(t);
   signedOut = false;
   $("signin").hidden = true;
+  document.querySelector(".masthead").inert = false;
+  document.querySelector(".stage").inert = false;
   $("signinToken").value = "";
   refresh();
 });
@@ -203,7 +207,7 @@ function cancelOrder(o, after) {
 function greeting(tz) {
   let hr = new Date().getHours();
   try { hr = Number(new Intl.DateTimeFormat("en-CA", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(new Date())); } catch { /* keep the device hour */ }
-  return hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  return hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening";
 }
 // "Nov 11" is split so narrow phones can show just the date number under the weekday.
 function dayLabel(d) {
@@ -215,7 +219,6 @@ function renderDashboard() {
   const held = state.orders.filter((o) => o.status === "hold").length;
   const cooking = state.orders.filter((o) => o.status === "cook").length;
   const ready = state.orders.filter((o) => o.status === "ready").length;
-  const done = state.orders.filter((o) => o.status === "done").length;
   const active = state.orders.filter((o) => ["hold","cook","ready"].includes(o.status));
   const launchAt = Number(state.ownerLaunchAt) || 0;
   const tz = state.settings && state.settings.tz ? state.settings.tz : "America/Toronto";
@@ -246,16 +249,19 @@ function renderDashboard() {
     h("div", { class: "owner-store-main" },
       h("span", { class: "owner-store-icon", "aria-hidden": "true" }, ico(ss.open ? "check" : "cross")),
       h("div", {},
-        h("small", {}, "Today's store status"),
+        h("small", {}, "Store status"),
         h("strong", {}, early ? "Opens at " + openAt : cutoff ? "Closed for today" : ss.open ? "Open today" : "Closed today"),
-        h("span", {}, early ? "Orders for today start automatically at " + openAt + ". Future-day orders can be placed now." : cutoff ? "Closed automatically at " + closeAt + "; opens again at " + openAt + ". Future-day orders can still be placed." : ss.open ? "Customers can place new orders." : "Customers can browse, but new orders are blocked."))),
+        h("span", {}, ss.open ? "Accepting orders until " + closeAt + "."
+          : ss.afterHoursReviewAllowed ? "Orders after " + closeAt + " need approval for same-day pickup."
+          : ss.futureOrdersAllowed ? "Customers can still order for future dates."
+          : "Customers can browse the menu. New orders are paused."))),
     h("div", { class: "owner-store-actions", role: "group", "aria-label": "Open or close today" },
-      h("button", { class: manualOpen ? "pri" : "ghost", disabled: manualOpen, onclick: () => setDay(ss.today, true) }, "Open today"),
+      h("button", { class: manualOpen ? "pri" : "ghost", disabled: manualOpen, onclick: () => setDay(ss.today, true) }, "Regular hours"),
       h("button", { class: manualOpen ? "ghost danger" : "pri danger", disabled: !manualOpen, onclick: () => setDay(ss.today, false) }, "Close full day")),
     h("div", { class: "owner-week-switches" }, (ss.week || []).map((d) => {
       const dayManualOpen = d.manualOpen !== false;
       return h("button", { class: "owner-day-switch " + (d.open ? "open" : "closed") + (d.today ? " today" : ""), onclick: () => setDay(d.date, !dayManualOpen), title: "Click to mark " + d.day + " " + (dayManualOpen ? "closed" : "open") },
-        h("b", {}, String(d.day || "").slice(0,3)), dayLabel(d), h("em", {}, d.closedReason === "cutoff" ? "Closed " + closeAt : d.closedReason === "before_open" ? "Opens " + openAt : d.open ? "Open" : "Closed"));
+        h("b", {}, String(d.day || "").slice(0,3)), dayLabel(d), h("em", {}, d.open ? "Open" : "Closed"));
     })));
 
   const kpis = h("section", { class: "owner-kpis", "aria-label": "Kitchen overview" },
@@ -268,11 +274,9 @@ function renderDashboard() {
 
   const out = [
     h("section", { class: "owner-hero" },
-      h("div", { class: "owner-hero-text" },
-        h("p", { class: "owner-hero-eyebrow" }, greeting(tz)),
-        h("h2", {}, "Today"),
-        h("p", { class: "sub" }, new Date().toLocaleDateString("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric" }))),
-      h("img", { class: "owner-hero-art", src: "/assets/annapurna-art.webp", alt: "", width: 760, height: 434, decoding: "async" })),
+      h("h2", {}, "Good ", h("em", {}, greeting(tz))),
+      h("time", { class: "owner-date", datetime: today }, ico("rules"),
+        new Date().toLocaleDateString("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric" }))),
     storeCard,
     kpis
   ];
@@ -629,14 +633,14 @@ function priceCell(m, f) {
   if ((f === "bogo" && m.kind !== "combo") || (f === "single" && m.kind === "plan") || (f === "plan" && m.kind !== "plan")) return h("td", {}, "");
   const inp = h("input", { type: "number", min: "0", step: "0.01", value: m[f] == null ? "" : m[f], "aria-label": f + " price " + m.name });
   inp.addEventListener("change", () => patchMenu(m.id, { [f]: inp.value === "" ? null : Number(inp.value) }));
-  return h("td", {}, inp);
+  return h("td", { "data-label": { single: "Single $", bogo: "Buy 1 Get 1 $", plan: "Plan $" }[f] }, inp);
 }
 function renderMenu() {
   return [
     h("div", { class: "owner-page-title" },
       h("div", {}, h("button", { class: "owner-back", onclick: () => { tab = "more"; render(); } }, "← More"), h("h2", {}, "Menu"), h("p", { class: "sub" }, "Prices, availability and ingredients used by the ordering assistant."))),
     h("p", { class: "owner-note" }, "The assistant quotes only what is here. Switch a weekend combo off when it is not running. Dishes with no price are sent to you to confirm."),
-    h("div", { class: "card", style: "overflow-x:auto" }, h("table", {},
+    h("div", { class: "card menu-table" }, h("table", {},
       h("tr", {}, ["Item", "Single $", "Buy 1 Get 1 $", "Plan $", "Running", ""].map((t) => h("th", {}, t))),
       state.menu.map((m) => h("tr", {},
         h("td", {}, m.name,
@@ -648,7 +652,7 @@ function renderMenu() {
               return ta;
             })())),
         priceCell(m, "single"), priceCell(m, "bogo"), priceCell(m, "plan"),
-        h("td", {}, m.kind === "combo" ? h("input", { type: "checkbox", checked: m.live, "aria-label": "Running: " + m.name, onchange: (e) => patchMenu(m.id, { live: e.target.checked }) }) : ""),
+        h("td", { "data-label": "Running" }, m.kind === "combo" ? h("input", { type: "checkbox", checked: m.live, "aria-label": "Running: " + m.name, onchange: (e) => patchMenu(m.id, { live: e.target.checked }) }) : ""),
         h("td", {}, m.verify ? h("span", { class: "flag" }, "check price") : ""))))),
   ];
 }
@@ -768,7 +772,7 @@ function renderWeekendOffers() {
   const preview = h("aside", { class: "offer-owner-preview card" },
     h("div", { class: "offer-preview-heading" },
       h("span", { class: "offer-preview-eye" }, "◉"),
-      h("div", {}, h("h3", {}, "Homepage Preview"), h("p", { class: "sub" }, "How the Weekend Special will look to customers."))),
+      h("div", {}, h("h3", {}, "Offer preview"), h("p", { class: "sub" }, "Check the dishes and prices before publishing."))),
     h("div", { class: "offer-preview-shell" },
       h("img", { class: "offer-preview-logo", src: "/assets/annapurna-logo.webp", alt: "Annapurna Authentic Home Foods" }),
       h("div", { class: "offer-preview-title" },
@@ -812,8 +816,7 @@ function renderWeekendOffers() {
         h("button", { class: "ghost", type: "button", onclick: discard }, "Discard Changes"),
         h("button", { class: "pri", type: "button", onclick: () => save(true) }, "Save Changes"))),
     h("div", { class: "owner-note offer-owner-note" },
-      h("b", {}, "Important: "),
-      "The $12 prices are only for the Weekend Special. If a customer wants the regular Weekend Combos, they should order from the Weekend Combos section at normal prices."),
+      "Special prices apply only to these offers. Customers can still choose regular combos at their usual prices."),
     h("div", { class: "offer-manager-layout" },
       h("div", { class: "offer-manager-main" }, settingsCard, itemsCard,
         h("div", { class: "offer-save-row" }, saveMsg,
@@ -1113,7 +1116,12 @@ function renderTabs() {
   const selected = (k) => k === tab || (k === "more" && ["menu", "offers", "rules", "sim", "reviews"].includes(tab));
   $("tabs").replaceChildren(...tabs.map(([k, t]) => h("button", { role: "tab", "aria-selected": String(selected(k)), onclick: () => { tab = k; cook = null; if (k === "chats") chat = { waId: "", messages: [], customer: null }; render(); } }, ico(k), h("span", { class: "tab-label" }, t), k === "orders" && need ? h("span", { class: "badge", "aria-label": need + " need you" }, need) : null)));
 }
+let renderedTab = "";
 function render() {
+  if (renderedTab !== tab) {
+    window.scrollTo(0, 0);
+    renderedTab = tab;
+  }
   document.body.classList.toggle("chat-open-mobile", tab === "chats" && !!chat.waId);
   renderTabs();
   const body = tab === "dashboard" ? renderDashboard() : tab === "orders" ? renderOrders() : tab === "chats" ? renderChats() : tab === "cook" ? renderCook() : tab === "menu" ? renderMenu() : tab === "offers" ? renderWeekendOffers() : tab === "rules" ? renderRules() : tab === "reviews" ? renderReviews() : tab === "more" ? renderMore() : renderSim();

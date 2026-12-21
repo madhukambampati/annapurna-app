@@ -14,6 +14,9 @@ const ASSETS = {
   "desk.js": "//desk",
   "review.html": "<html>review page</html>",
   "review.js": "//review",
+  "kitchen.css": "body{}",
+  "fonts/dm-sans.woff2": "font",
+  "assets/bagara.webp": "photo",
   "assets/weekend-special-foods.webp": "weekend-special-sprite",
   "robots.txt": "User-agent: *\nSitemap: https://annapurnahomefoods.shop/sitemap.xml\n",
   "sitemap.xml": "<?xml version=\"1.0\"?><urlset><url><loc>https://annapurnahomefoods.shop/</loc></url></urlset>",
@@ -157,6 +160,29 @@ describe("web: files and headers", () => {
 });
 
 describe("web: menu and sessions", () => {
+  test("the public menu includes kitchen hours but never publishes the pickup address", () =>
+    withRig(async ({ t, call }) => {
+      const settings = t.store.getSettings();
+      settings.address = "Private pickup point";
+      t.store.putSettings(settings);
+      const menu = await call("GET", "/web/menu");
+      assert.equal(menu.status, 200);
+      assert.ok(menu.json.storeStatus.cutoffLabel);
+      assert.ok(!("address" in menu.json));
+      assert.ok(!menu.text.includes(settings.address));
+      assert.equal(t.store.getSettings().address, settings.address);
+    }));
+
+  test("the storefront serves its stylesheet, type and photography with explicit MIME types", () =>
+    withRig(async ({ call }) => {
+      for (const [path, mime] of [["/kitchen.css", "text/css"], ["/fonts/dm-sans.woff2", "font/woff2"], ["/assets/bagara.webp", "image/webp"]] as const) {
+        const r = await call("GET", path);
+        assert.equal(r.status, 200, path);
+        assert.equal(r.headers.get("content-type")?.split(";")[0], mime);
+      }
+      assert.equal((await call("GET", "/fonts/private.woff2")).status, 404);
+    }));
+
   test("public menu shows prices but not ingredients", () =>
     withRig(async ({ call }) => {
       const r = await call("GET", "/web/menu");

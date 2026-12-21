@@ -112,6 +112,18 @@ const ASSETS: Record<string, { file: string; type: string }> = {
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
   "/desk.js": { file: "desk.js", type: "text/javascript; charset=utf-8" },
   "/review.js": { file: "review.js", type: "text/javascript; charset=utf-8" },
+  "/type.css": { file: "type.css", type: "text/css; charset=utf-8" },
+  "/kitchen.css": { file: "kitchen.css", type: "text/css; charset=utf-8" },
+  "/chat.css": { file: "chat.css", type: "text/css; charset=utf-8" },
+  "/sheets.css": { file: "sheets.css", type: "text/css; charset=utf-8" },
+  "/fonts/dm-sans.woff2": { file: "fonts/dm-sans.woff2", type: "font/woff2" },
+  "/fonts/dm-serif.woff2": { file: "fonts/dm-serif.woff2", type: "font/woff2" },
+  "/fonts/dm-serif-italic.woff2": { file: "fonts/dm-serif-italic.woff2", type: "font/woff2" },
+  "/fonts/dm-sans-LICENSE.txt": { file: "fonts/dm-sans-LICENSE.txt", type: "text/plain; charset=utf-8" },
+  "/fonts/dm-serif-LICENSE.txt": { file: "fonts/dm-serif-LICENSE.txt", type: "text/plain; charset=utf-8" },
+  "/assets/bagara.webp": { file: "assets/bagara.webp", type: "image/webp" },
+  "/assets/gongura.webp": { file: "assets/gongura.webp", type: "image/webp" },
+  "/assets/kobbari.webp": { file: "assets/kobbari.webp", type: "image/webp" },
   "/heritage-v6.css": { file: "heritage-v6.css", type: "text/css; charset=utf-8" },
   "/heritage-v8.css": { file: "heritage-v8.css", type: "text/css; charset=utf-8" },
   "/heritage-v9.css": { file: "heritage-v9.css", type: "text/css; charset=utf-8" },
@@ -350,9 +362,8 @@ export function createServer(d: ServerDeps): Server {
   };
 
   const appVersion = (): string => {
-    const js = asset("app.js");
-    const html = asset("index.html");
-    return sha(String(js ?? "") + "\0" + String(html ?? "")).slice(0, 12);
+    const files = ["app.js", "index.html", "type.css", "kitchen.css", "chat.css", "sheets.css"];
+    return sha(files.map((file) => String(asset(file) ?? "")).join("\0")).slice(0, 12);
   };
 
   const clientIp = (req: IncomingMessage): string => {
@@ -427,7 +438,7 @@ export function createServer(d: ServerDeps): Server {
         if (path === "/" && !w.enabled) throw new HttpError(404, "Not found");
         const body = asset(a.file);
         if (body === undefined) throw new HttpError(404, "Not found");
-        res.writeHead(200, { ...baseHeaders(req), "content-type": a.type, "cache-control": path.endsWith(".png") || path.endsWith(".svg") || path.endsWith(".webp") ? "public, max-age=86400" : "no-cache" });
+        res.writeHead(200, { ...baseHeaders(req), "content-type": a.type, "cache-control": path.endsWith(".png") || path.endsWith(".svg") || path.endsWith(".webp") || path.endsWith(".woff2") ? "public, max-age=86400" : "no-cache" });
         return void res.end(body);
       }
 
@@ -521,7 +532,7 @@ export function createServer(d: ServerDeps): Server {
           } : null;
           return send(req, res, 200, {
             items, weekly: s.weeklyMenu.split("\n").map((l) => l.trim()).filter(Boolean), pickupDays: s.days.map((n) => DAYN[n]), noticeHrs: s.noticeHrs,
-            address: s.address, contact: { instagram: s.contactInstagram, phone: s.contactPhone },
+            contact: { instagram: s.contactInstagram, phone: s.contactPhone },
             storeStatus: businessStatus(s, at), weekendOffer: weekendOffer && weekendOffer.items.length ? weekendOffer : null,
           });
         }

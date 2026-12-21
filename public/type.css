@@ -1,0 +1,22 @@
+/* Local Latin subsets from Fontsource. SIL Open Font Licenses in fonts/. */
+@font-face {
+  font-family:"DM Sans";
+  font-style:normal;
+  font-weight:100 1000;
+  font-display:swap;
+  src:url("/fonts/dm-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family:"DM Serif Display";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("/fonts/dm-serif.woff2") format("woff2");
+}
+@font-face {
+  font-family:"DM Serif Display";
+  font-style:italic;
+  font-weight:400;
+  font-display:swap;
+  src:url("/fonts/dm-serif-italic.woff2") format("woff2");
+}

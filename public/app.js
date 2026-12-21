@@ -39,15 +39,6 @@
 
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else if (v !== undefined) localStorage.setItem(k, v); else return localStorage.getItem(k); } catch (e) { /* private mode */ } return null; }
 
-  function initTheme() {
-    document.documentElement.setAttribute("data-theme", "light");
-    try { localStorage.removeItem("annapurna-theme"); } catch (e) { /* private mode */ }
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", "#1d6b4d");
-  }
-
-  initTheme();
-
   /* tiny DOM helper: text only, never innerHTML, so customer text can never run as HTML */
   function h(tag, attrs) {
     var el = document.createElement(tag);
@@ -156,71 +147,66 @@
     n.setAttribute("class", "mascot" + (cls ? " " + cls : ""));
     return n;
   }
-  function hop(m) {
-    if (!m) return;
-    m.classList.remove("jump"); void m.getBoundingClientRect(); m.classList.add("jump");
-    setTimeout(function () { m.classList.remove("jump"); }, 900);
-  }
-  var GREETS = ["Hi! I’m Vindhu, your Annapurna ordering assistant 🍛", "Hungry? Let's get you some food.", "Fresh from our Kitchener kitchen.", "Tell me what you'd like. I'll do the rest."];
-  var TAPS = ["Hehe, that tickles!", "Ready when you are!", "Pulao or kheema today?", "Psst, ask me about weekend combos."];
-  function initHero() {
-    var slot = $("heroMascot"), bub = $("bubble");
-    if (!slot || slot.firstChild) return;
-    var m = mascot("pop");
-    slot.append(m);
-    var gi = 0, ti = 0;
-    function say(t) {
-      if (REDUCED) { bub.textContent = t; return; }
-      bub.classList.add("swap");
-      setTimeout(function () { bub.textContent = t; bub.classList.remove("swap"); }, 250);
-    }
-    if (!REDUCED) setInterval(function () {
-      if ($("onboard").hidden || document.hidden) return;
-      gi = (gi + 1) % GREETS.length; say(GREETS[gi]);
-    }, 4200);
-    slot.addEventListener("click", function () { hop(m); ti = (ti + 1) % TAPS.length; say(TAPS[ti]); });
-    /* the pupils follow the finger or mouse */
-    if (!REDUCED) document.addEventListener("pointermove", function (e) {
-      if ($("onboard").hidden) return;
-      var r = m.getBoundingClientRect();
-      var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.6);
-      var d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 160) * 3.2;
-      var tx = (dx / d) * k, ty = (dy / d) * k;
-      Array.prototype.forEach.call(m.querySelectorAll(".pupil"), function (p) { p.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px)"; });
-    }, { passive: true });
+  /* Home is available without creating a session. Sign-in returns to the requested task. */
+  var destination = "home";
+  function show(which) {
+    document.body.dataset.screen = which;
+    ["home", "onboard", "chat"].forEach(function (id) { $(id).hidden = id !== which; });
+    if (which === "home") $("btnHome").setAttribute("aria-current", "page");
+    else $("btnHome").removeAttribute("aria-current");
+    $("accountLabel").textContent = token ? "Account" : "Sign in";
+    if (which === "onboard") setHandoff(null);
+    window.scrollTo(0, 0);
   }
 
-  /* ---------- screens ---------- */
-  function show(which) {
-    document.body.setAttribute("data-screen", which);
-    ["onboard", "home", "chat"].forEach(function (id) {
-      var visible = id === which;
-      document.querySelectorAll("#" + id).forEach(function (el) {
-        el.hidden = !visible;
-        el.style.display = visible ? "" : "none";
-      });
-    });
-    $("btnHome").hidden = which === "onboard";
-    $("btnOrders").hidden = which === "onboard";
-    [["btnHome","home"],["btnMenu","menu"],["btnOrders","orders"],["btnHelp","help"]].forEach(function (x) {
-      var el = $(x[0]); if (el) el.setAttribute("aria-current", x[1] === which ? "true" : "false");
-    });
-    if (which === "onboard") setHandoff(null);
+  function signIn(next, prefill) {
+    destination = next;
+    pendingOrderText = prefill || "";
+    $("signTitle").textContent = next === "orders" ? "View my orders" : next === "chat" ? "Chat with Vindhu" : "Sign in";
+    $("signIntro").textContent = next === "orders"
+      ? "Use the same contact and browser you ordered with to resume your saved chat."
+      : "Enter your details to start or resume your chat on this device.";
+    $("selection").textContent = pendingOrderText;
+    $("selection").hidden = !pendingOrderText;
+    $("startErr").textContent = "";
+    $("startErr").classList.remove("info");
+    $("startBtn").textContent = next === "orders" ? "Continue to my orders" : next === "chat" ? "Continue to Vindhu" : "Sign in";
+    show("onboard");
+    $("fName").focus({ preventScroll: true });
+  }
+
+  function resetCustomer() {
+    stopPolling();
+    token = "";
+    store(TOKEN_KEY, null);
+    store(NAME_KEY, null);
+    lastId = 0;
+    seen = {};
+    orders = [];
+    failedMessageText = "";
+    handoff = null;
+    pendingOrderText = "";
+    $("ordDot").hidden = true;
+    $("msgs").replaceChildren();
+    $("text").value = "";
+    $("startForm").reset();
+    setFieldValidation("fName", "fNameErr", "");
+    setFieldValidation("fContact", "fContactErr", "");
+    setProcessError(false);
+    setBusy(false);
+    renderHomeActive();
+    closeSheet();
   }
 
   function toBoarding(msg) {
-    var oldToken = token;
-    token = ""; store(TOKEN_KEY, null);
-    if (oldToken && store(RESUME_TOKEN_KEY) === oldToken) store(RESUME_TOKEN_KEY, null);
-    stopPolling();
-    show("onboard");
+    if (token && store(RESUME_TOKEN_KEY) === token) store(RESUME_TOKEN_KEY, null);
+    resetCustomer();
+    signIn("chat");
     $("startErr").textContent = msg || "";
   }
 
   /* ---------- customer home ---------- */
   function isStoreClosed() { return !!storeStatus && storeStatus.open === false; }
-  /* Closed only because of the time of day: before 8 AM or after 7 PM. */
-  function isCutoffClosed() { return !!storeStatus && (storeStatus.closedReason === "cutoff" || storeStatus.closedReason === "before_open"); }
   function isBeforeOpen() { return !!storeStatus && storeStatus.closedReason === "before_open"; }
   function afterHoursReviewAllowed() { return !!storeStatus && storeStatus.afterHoursReviewAllowed === true; }
   var openAt = function () { return (storeStatus && storeStatus.openLabel) || "8:00 AM"; };
@@ -231,123 +217,98 @@
 
   function renderStoreStatus() {
     if (!storeStatus) return;
-    var closed = isStoreClosed();
-    var cutoff = isCutoffClosed();
-    var blockedAll = blocksAllNewOrders();
-    document.body.classList.toggle("store-closed", closed);
-    document.body.classList.toggle("store-cutoff", cutoff);
-    var early = isBeforeOpen();
-    var afterHours = afterHoursReviewAllowed();
-    var title = early ? "Opening at " + openAt() : afterHours ? "After-hours requests" : cutoff ? "Closed for Today" : closed ? "Closed Today" : "Open Today";
-    var upcomingClosed = (storeStatus.week || []).filter(function (d) {
-      return !d.open && !d.today && (!storeStatus.today || d.date >= storeStatus.today);
-    }).slice(0, 3);
-    var closedNames = upcomingClosed.map(function (d) { return String(d.day || "").slice(0, 3) + " " + (d.label || d.date); });
-    var alsoClosed = closedNames.length ? " Also closed " + closedNames.join(" & ") + "." : "";
-    var copy = early
-      ? "We start taking today's orders at " + openAt() + ". You can already place an order for a future day." + alsoClosed
-      : afterHours
-      ? "Regular hours ended at " + closeAt() + ". You can still submit a same-day request. Annapurna Home Foods will confirm or decline it based on capacity and confirm the pickup timing." + alsoClosed
-      : cutoff
-      ? "Today's ordering closed at " + closeAt() + ". We open again tomorrow at " + openAt() + ". You can still place an order for a future day." + alsoClosed
-      : closed
-        ? "We're not taking orders for today." + alsoClosed + (futureOrdersOnly() ? " You can still browse the menu and place an order for a future day." : " You can still browse the menu and weekly plan.")
-        : "We're taking orders today until " + closeAt() + ". Browse the menu or start an order with Vindhu." + alsoClosed;
-    var dateLine = "Today's status" + (storeStatus.todayLabel ? " · " + storeStatus.todayLabel : "");
-    [["onboardStoreStatus","onboardStatusTitle","onboardStatusText"],["homeStoreStatus","homeStatusTitle","homeStatusText"]].forEach(function (ids) {
-      var box = $(ids[0]); if (!box) return;
-      box.hidden = false; box.classList.toggle("open", !closed);
-      $(ids[1]).textContent = title; $(ids[2]).textContent = copy;
-      var label = box.querySelector(".daily-status-copy small");
-      if (label) label.textContent = dateLine;
+    var closed = isStoreClosed(), early = isBeforeOpen(), afterHours = afterHoursReviewAllowed();
+    var status = !closed ? "Open until " + closeAt() : early ? "Opens at " + openAt() : "Closed today";
+    $("hoursText").textContent = status.replace(":00 ", " ");
+    $("hours").classList.toggle("closed", closed);
+    $("hours").classList.toggle("open", !closed);
+    var extra = afterHours ? "Same-day requests need kitchen approval. You can also order for a future day."
+      : futureOrdersOnly() ? "You can still order for a future day."
+      : closed ? "Browse the menu while ordering is closed."
+      : "Choose your pickup time in the chat.";
+    var closures = (storeStatus.week || []).filter(function (d) {
+      return !d.open && !d.today && d.date >= storeStatus.today;
+    }).map(function (d) { return d.label; });
+    var detail = (storeStatus.todayLabel || "Today") + " · " +
+      (storeStatus.closedReason === "manual" ? "Closed" : openAt() + " – " + closeAt());
+    $("homeStoreStatus").replaceChildren(h("strong", {}, detail), h("p", {}, extra),
+      ...(closures.length ? [h("p", {}, "Also closed " + closures.join(", ") + ".")] : []));
+    $("text").placeholder = afterHours ? "Tell Vindhu what you'd like and your pickup time"
+      : futureOrdersOnly() ? "Tell Vindhu a future pickup day and time"
+      : closed ? "Ask about the menu or weekly plan" : "Type your order or a question";
+  }
+
+  /* Only use photographs for their matching menu IDs. Never advertise a switched-off dish. */
+  var photography = {
+    bagara_chicken_fry: "/assets/bagara.webp",
+    fry_piece_pulao: "/assets/gongura.webp",
+    kobbari_annam_fry: "/assets/kobbari.webp"
+  };
+  var featured = [], slide = 0, lastFeatures = "";
+  function shortName(item) {
+    return item.name.replace(/ combo$/i, "").replace(/ (and|with) Chicken Fry$/i, " & Chicken Fry");
+  }
+  function showSlide(index) {
+    if (!featured.length) return;
+    slide = (index + featured.length) % featured.length;
+    var item = featured[slide];
+    $("heroPhoto").src = photography[item.id];
+    $("slideName").textContent = shortName(item);
+    $("slideCount").textContent = featured.length > 1 ? "0" + (slide + 1) + "   /   0" + featured.length : "";
+    Array.from($("slideDots").children).forEach(function (dot, i) {
+      dot.setAttribute("aria-pressed", String(i === slide));
     });
-    var onboardDays = $("onboardStatusDays");
-    if (onboardDays) {
-      onboardDays.replaceChildren();
-      var todayLabel = afterHours ? "Today · After-hours review" : closed ? "Today · Closed" : "Today · Open";
-      onboardDays.append(h("span", {}, todayLabel));
-      upcomingClosed.forEach(function (d) {
-        onboardDays.append(h("span", {}, String(d.day || "").slice(0, 3) + " " + (d.label || d.date) + " · Closed"));
-      });
-    }
-    // Customers see today only; upcoming closed days are named in the text above.
-    var week = $("homeWeekStatus");
-    if (week) { week.replaceChildren(); week.hidden = true; }
-    var start = $("homeOrder");
-    if (start) {
-      start.disabled = blockedAll;
-      var b = start.querySelector("b"), sm = start.querySelector("small");
-      if (b) b.textContent = afterHours ? "Request an order" : futureOrdersOnly() ? "Plan a future order" : blockedAll ? "Closed today" : "Start an order";
-      if (sm) sm.textContent = early ? "Today opens at " + openAt() : afterHours ? "Annapurna confirms based on capacity" : cutoff ? "Today closed after " + closeAt() : closed ? (blockedAll ? "Browse menu or plan ahead" : "Closed today") : "Chat with Vindhu";
-    }
-    var startBtn = $("startBtn");
-    if (startBtn && !startBtn.disabled) startBtn.textContent = afterHours ? "Request an order with Vindhu" : futureOrdersOnly() ? "Plan a future order with Vindhu" : closed ? "Continue with Vindhu" : "Start ordering with Vindhu";
-    var text = $("text");
-    if (text) text.placeholder = afterHours ? "Tell Vindhu what you'd like and your pickup time" : futureOrdersOnly() ? "Tell Vindhu a future pickup day and time" : closed ? "Ask about the menu or weekly plan" : "Type your order or a question";
   }
 
-  function initHome() {
-    var slot = $("homeMascot");
-    if (slot && !slot.firstChild) slot.append(mascot("pop"));
-    var name = store(NAME_KEY);
-    var greeting = $("homeGreeting");
-    if (greeting) greeting.textContent = name ? "Namaste, " + name + ". What are you craving?" : "What are you craving today?";
+  function chooseItem(item) {
+    if (blocksAllNewOrders() || item.live === false) return;
+    var choice = "I'd like to order the " + item.name + (item.weekendSpecial ? " Weekend Special" : "");
+    if (futureOrdersOnly()) choice += " for a future pickup. Please ask me for the day and time.";
+    else choice += item.weekendSpecial ? "." : " ";
+    closeSheet();
+    openChat(choice);
   }
 
-  function beginWeekendOffer(prefill) {
-    var text = prefill || "What weekend offers are running?";
-    if (token) { openChat(text); return; }
-    pendingOrderText = text;
-    show("onboard");
-    if ($("startErr")) $("startErr").textContent = "Enter your details to continue with this weekend offer.";
-    if ($("fName")) $("fName").focus();
-  }
-
-  function weekendOfferArtClass(id) {
-    if (id === "kobbari_annam_fry") return "art-kobbari";
-    if (id === "bagara_chicken_fry") return "art-bagara";
-    if (id === "chicken_kheema_pulao") return "art-kheema";
-    return "art-generic";
+  function renderFeatures() {
+    var choices = Object.keys(photography).map(function (id) {
+      return menuData.items.find(function (x) { return x.id === id && x.live && x.single != null; });
+    }).filter(Boolean);
+    var key = JSON.stringify([choices, blocksAllNewOrders()]);
+    if (key === lastFeatures) return;
+    lastFeatures = key;
+    var current = featured[slide];
+    featured = choices;
+    $("favourites").hidden = !featured.length;
+    $("photoControls").hidden = !featured.length;
+    $("showcase").hidden = !featured.length;
+    $("prev").hidden = $("next").hidden = $("slideDots").hidden = featured.length < 2;
+    $("slideDots").replaceChildren();
+    $("dishGrid").replaceChildren();
+    choices.forEach(function (item, i) {
+      var name = shortName(item);
+      $("slideDots").append(h("button", { type: "button", "aria-label": "Show " + name, onclick: function () { showSlide(i); } }));
+      $("dishGrid").append(h("button", {
+        class: "favourite", type: "button", disabled: blocksAllNewOrders(),
+        "aria-label": name + " · " + money(item.single) + (blocksAllNewOrders() ? " · Closed" : " · Order with Vindhu"),
+        onclick: function () { chooseItem(item); }
+      }, h("img", { src: photography[item.id], alt: "" }),
+      h("span", { class: "dish-caption" }, h("strong", {}, name), h("b", {}, money(item.single)), icon("plus"))));
+    });
+    showSlide(Math.max(0, choices.findIndex(function (it) { return current && current.id === it.id; })));
   }
 
   function renderWeekendOffer() {
-    var offer = menuData && menuData.weekendOffer;
-    var hasOffer = !!(offer && offer.items && offer.items.length);
-    var onboard = $("onboard");
-    if (onboard) onboard.classList.toggle("has-weekend-offer", hasOffer);
-    ["homeWeekendOffer", "onboardWeekendOffer"].forEach(function (id) {
-      var box = $(id);
-      if (!box) return;
-      if (!hasOffer) {
-        box.hidden = true;
-        box.replaceChildren();
-        return;
-      }
-      box.hidden = false;
-      var cards = offer.items.map(function (it) {
-        return h("button", { class: "weekend-offer-card", type: "button", onclick: function () {
-          beginWeekendOffer("I'd like to order the " + it.name + " Weekend Special.");
-        } },
-          h("span", { class: "weekend-offer-art " + weekendOfferArtClass(it.id), "aria-hidden": "true" }),
-          h("span", { class: "weekend-offer-card-copy" },
-            h("span", { class: "weekend-offer-name" }, it.name),
-            h("strong", {}, money(it.price)),
-            h("small", {}, "Weekend Special · Order with Vindhu →")));
-      });
-      box.replaceChildren(
-        h("div", { class: "weekend-offer-head" },
-          h("span", { class: "weekend-offer-label" }, offer.label || "Only this weekend"),
-          h("h3", {}, offer.title || "Weekend Special"),
-          h("p", {}, "Three special meals at this weekend-only price.")),
-        h("div", { class: "weekend-offer-grid" }, cards),
-        h("div", { class: "weekend-offer-note" },
-          h("b", {}, "Want the regular Weekend Combos instead? "),
-          h("span", {}, "Order them from the Weekend Combos section at their normal prices.")),
-        h("div", { class: "weekend-offer-actions" },
-          h("button", { class: "weekend-offer-view primary", type: "button", onclick: function (e) { showMenu(e, "Weekend Special"); } }, "View Weekend Special →"),
-          h("button", { class: "weekend-offer-view secondary", type: "button", onclick: function (e) { showMenu(e, "Weekend Combos"); } }, "Regular Weekend Combos →"))
-      );
-    });
+    var offer = menuData.weekendOffer, box = $("homeWeekendOffer");
+    box.hidden = !(offer && offer.items.length);
+    if (box.hidden) { box.replaceChildren(); return; }
+    box.replaceChildren(h("div", {}, h("p", { class: "kicker" }, offer.label || "Only this weekend"),
+      h("h2", {}, offer.title || "Weekend Special")),
+      h("div", { class: "offer-items" }, offer.items.map(function (it) {
+        return h("button", { type: "button", disabled: blocksAllNewOrders(),
+          onclick: function () { chooseItem(Object.assign({}, it, { weekendSpecial: true })); }
+        }, shortName(it), h("strong", {}, money(it.price)), icon("plus"));
+      })),
+      h("button", { class: "text-link", type: "button", onclick: function (e) { showMenu(e, "Weekend Special"); } }, "View special →"));
   }
 
   function renderHomeActive() {
@@ -375,12 +336,10 @@
 
   function openHome() {
     show("home");
-    initHome();
-    var home = $("home");
-    if (home) home.scrollTop = 0;
-    loadMenu(true).then(function () { renderStoreStatus(); renderWeekendOffer(); });
-    loadOrders();
-    startPolling();
+    pendingOrderText = "";
+    loadMenu(true);
+    if (token) { loadOrders(); startPolling(); }
+    markTruncated($("publicReviewList"));
   }
 
   /* ---------- chat ---------- */
@@ -502,6 +461,7 @@
       else if (it.single != null || it.bogo == null) kids.push(pill(it.single, "single", "", function () { fillComposer("1 " + it.name + ", single, pickup "); }));
       if (it.bogo != null) kids.push(pill(it.bogo, "Buy 1 Get 1", "bogo", function () { fillComposer("1 " + it.name + ", Buy 1 Get 1, pickup "); }));
     }
+    if (it.live === false) kids.forEach(function (button) { button.disabled = true; });
     var hue = [148, 38, 12, 95, 170, 28, 120, 200][k % 8];
     return h("li", { class: "dcard" + (it.live === false ? " off" : ""), style: "--i:" + k + ";--h:" + hue },
       it.no ? h("span", { class: "no", "aria-label": "Option " + it.no }, String(it.no)) : null,
@@ -755,33 +715,59 @@
   }
 
   function poll() {
-    if (document.hidden || !token || busy) return;
-    api("GET", "/web/history?after=" + lastId).then(function (j) { addMessages(j.messages || [], true); setHandoff(j.handoff || null, true); }).catch(function (e) { if (e.status === 401) toBoarding(e.message); });
+    if (document.hidden || !token || busy || !$("onboard").hidden) return;
+    var currentToken = token;
+    api("GET", "/web/history?after=" + lastId).then(function (j) {
+      if (token !== currentToken) return;
+      addMessages(j.messages || [], true);
+      setHandoff(j.handoff || null, true);
+    }).catch(function (e) { if (e.status === 401 && token === currentToken) toBoarding(e.message); });
     loadOrders();
   }
   function startPolling() { stopPolling(); pollTimer = setInterval(poll, 7000); }
   function stopPolling() { if (pollTimer) clearInterval(pollTimer); pollTimer = 0; }
 
+  function updateMenu(m) {
+    if (!m || !Array.isArray(m.items)) throw new Error("Menu unavailable");
+    menuData = m;
+    storeStatus = m.storeStatus || null;
+    renderStoreStatus();
+    renderFeatures();
+    renderWeekendOffer();
+    return m;
+  }
+
   function loadMenu(force) {
     if (menuData && !force) return Promise.resolve(menuData);
-    return fetch("/web/menu").then(function (r) { return r.json(); }).then(function (m) {
-      menuData = m;
-      storeStatus = m.storeStatus || null;
-      renderStoreStatus();
-      renderWeekendOffer();
-      return m;
-    }).catch(function () { return null; });
+    return api("GET", "/web/menu").then(updateMenu).catch(function () {
+      $("hoursText").textContent = "Check hours";
+      $("hours").classList.remove("open", "closed");
+      $("homeStoreStatus").textContent = "Hours unavailable. Please try again.";
+      $("dishGrid").replaceChildren(h("button", { type: "button", class: "text-link",
+        onclick: function () { loadMenu(true); } }, "Couldn’t load the menu. Try again →"));
+      $("favourites").hidden = false;
+      $("showcase").hidden = true;
+      $("photoControls").hidden = true;
+      menuData = null;
+      storeStatus = null;
+      lastFeatures = "";
+      $("homeWeekendOffer").hidden = true;
+      return null;
+    });
   }
 
   function openChat(prefill) {
+    if (!token) { signIn("chat", prefill); return; }
     show("chat");
+    var currentToken = token;
     msgsEl.replaceChildren(); seen = {}; lastId = 0;
     renderEmptyHello(); refreshChips();
     loadMenu().then(function () { return api("GET", "/web/history?after=0"); }).then(function (j) {
+      if (currentToken !== token) return;
       addMessages(j.messages || []);
       setHandoff(j.handoff || null);
       if (j.name) store(NAME_KEY, j.name);
-      if (prefill) fillComposer(prefill);
+      if (prefill && !$("chat").hidden) fillComposer(prefill);
     }).catch(function (e) { if (e.status === 401) toBoarding("Your chat expired. Please start a new one."); });
     loadOrders();
     startPolling();
@@ -790,13 +776,15 @@
   /* ---------- orders ---------- */
   function loadOrders() {
     if (!token) return;
+    var currentToken = token;
     api("GET", "/web/orders").then(function (j) {
+      if (token !== currentToken) return;
       orders = j.orders || [];
       var active = orders.filter(function (o) { return o.status === "hold" || o.status === "cook" || o.status === "ready"; }).length;
       var dot = $("ordDot"); dot.hidden = !active; dot.textContent = String(active);
       if (sheetOpen === "orders") renderOrders();
       if (!$("home").hidden) renderHomeActive();
-    }).catch(function () { /* polling is best effort */ });
+    }).catch(function (e) { if (e.status === 401 && token === currentToken) toBoarding("Your chat expired. Please start a new one."); });
   }
 
   function renderOrders() {
@@ -878,8 +866,8 @@
   }
 
   /* Public reviews. Every card shows in full height-wise: long text is shortened with a "Read more",
-     never cut off by a scrolling box. Four cards show at first; "Show all" reveals the rest. */
-  var REVIEWS_SHOWN = 4;
+     never cut off by a scrolling box. Three cards show at first; "Show all" reveals the rest. */
+  var REVIEWS_SHOWN = 3;
   var lastReviewsJson = "";
   function reviewCard(r) {
     var text = r.comment ? h("p", { class: "review-text clamp" }, r.comment) : null;
@@ -913,13 +901,9 @@
       var json = JSON.stringify(j.reviews);
       if (json === lastReviewsJson) return; // nothing new: keep what the reader has opened
       lastReviewsJson = json;
-      ["publicReviewList", "onboardReviewList"].forEach(function (id) {
-      var list = $(id); if (!list) return;
+      var list = $("publicReviewList"), section = list.closest(".customer-reviews");
       list.replaceChildren();
-      // With nothing published yet the whole section stays out of the way (premium-v12.css).
-      var section = list.closest(".customer-reviews");
-      if (section) section.classList.toggle("no-reviews", !j.reviews.length);
-      if (!j.reviews.length) { list.append(h("p", {}, "Your table, your stories. Reviews from picked-up orders will appear here once published.")); return; }
+      section.classList.toggle("no-reviews", !j.reviews.length);
       var cards = j.reviews.map(reviewCard);
       cards.forEach(function (c, i) { if (i >= REVIEWS_SHOWN) c.hidden = true; list.append(c); });
       var old = section && section.querySelector(".review-show-all"); if (old) old.remove();
@@ -933,10 +917,9 @@
         section.append(all);
       }
       requestAnimationFrame(function () { markTruncated(list); });
-      });
-    }).catch(function () { ["publicReviewList", "onboardReviewList"].forEach(function (id) { var list = $(id); if (list) list.textContent = "Reviews are temporarily unavailable."; }); });
+    }).catch(function () { /* Leave the last successfully loaded reviews in place. */ });
   }
-  window.addEventListener("resize", function () { ["publicReviewList", "onboardReviewList"].forEach(function (id) { var l = $(id); if (l) markTruncated(l); }); });
+  window.addEventListener("resize", function () { markTruncated($("publicReviewList")); });
   loadPublicReviews();
   setInterval(loadPublicReviews, 60000);
 
@@ -951,7 +934,8 @@
 
   /* ---------- sheets: focus stays inside, Escape closes, focus goes back to where it was ---------- */
   function openSheet(kind, title, opener) {
-    lastFocus = opener || document.activeElement;
+    if (!sheetOpen) lastFocus = opener || document.activeElement;
+    $("sheetBody").scrollTop = 0;
     sheetOpen = kind;
     $("sheetTitle").textContent = title;
     $("sheet").setAttribute("data-kind", kind);
@@ -1001,34 +985,13 @@
       price.append(h("div", { class: "price-row" }, h("span", { class: "lab" }, x.kind === "combo" ? "Single" : x.kind === "addon" ? "Each" : "Price"), h("span", { class: "amt" }, money(x.single))));
       if (x.kind === "combo" && x.bogo != null) price.append(h("div", { class: "price-row" }, h("span", { class: "lab" }, "Buy 1 Get 1"), h("span", { class: "amt alt" }, money(x.bogo))));
     }
-    if (!off && !noPrice && !storeClosed && !cutoffOnly) {
-      price.append(h("button", { class: "btn sm", type: "button", onclick: function () {
-        var choice = x.weekendSpecial
-          ? "I'd like to order the " + x.name + " Weekend Special."
-          : "I'd like to order the " + x.name + " ";
-        closeSheet();
-        if (token) { openChat(choice); return; }
-        pendingOrderText = choice;
-        show("onboard");
-        $("startErr").textContent = "Enter your details to continue with the item you selected.";
-        $("fName").focus();
-      } }, "Add to order"));
-    } else if (!off && !noPrice && cutoffOnly) {
-      price.append(h("button", { class: "btn sm", type: "button", onclick: function () {
-        var choice = x.weekendSpecial
-          ? "I'd like to order the " + x.name + " Weekend Special. Please ask me for the pickup day and time."
-          : "I'd like to order the " + x.name + " for a future pickup. Please ask me for the day and time.";
-        closeSheet();
-        if (token) { openChat(choice); return; }
-        pendingOrderText = choice;
-        show("onboard");
-        $("startErr").textContent = "Enter your details to plan a future pickup.";
-        $("fName").focus();
-      } }, "Plan future order"));
-    } else if (!off && !noPrice && storeClosed) {
-      price.append(h("button", { class: "btn sm store-closed-btn", type: "button", disabled: true }, "Closed today"));
+    if (!off && !noPrice) {
+      price.append(h("button", { class: "btn sm", type: "button", disabled: storeClosed,
+        onclick: function () { chooseItem(x); }
+      }, storeClosed ? "Closed today" : cutoffOnly ? "Plan future order" : "Add to order"));
     }
     return h("article", { class: "dish" + (off ? " off" : "") },
+      photography[x.id] ? h("img", { class: "dish-photo", src: photography[x.id], alt: "", loading: "lazy" }) : null,
       h("div", { class: "dmain" },
         h("h3", { class: "dname" }, x.no ? h("span", { class: "dno", "aria-label": "Option " + x.no }, String(x.no)) : null, x.name),
         x.desc ? h("p", { class: "desc" }, x.desc) : null,
@@ -1055,7 +1018,7 @@
         offerItems.map(dish))]);
     }
     if (combos.length) panels.push(["Weekend Combos", h("div", { class: "panel" },
-      h("p", { class: "lead" }, "Regular Weekend Combos at normal menu prices. These are separate from any limited Weekend Special. Order at least " + m.noticeHrs + " hours ahead."),
+      h("p", { class: "lead" }, "Order at least " + m.noticeHrs + " hours ahead. Prices in CAD."),
       combos.map(dish))]);
     if (plans.length || other.length) panels.push(["Weekly plans", h("div", { class: "panel" },
       h("p", { class: "lead" }, "Weekly plans plus a one-day Full Meal option. Prices in CAD."),
@@ -1077,19 +1040,13 @@
   function showMenu(e, preferred) {
     openSheet("menu", preferred || "Menu", e && e.currentTarget);
     var body = $("sheetBody"); body.replaceChildren(h("p", { class: "tiny" }, "Loading..."));
-    fetch("/web/menu").then(function (r) { return r.json(); }).then(function (m) {
-      menuData = m;
-      storeStatus = m.storeStatus || null;
-      renderStoreStatus();
+    api("GET", "/web/menu").then(updateMenu).then(function (m) {
       if (sheetOpen !== "menu") return;
       body.replaceChildren();
       if (isStoreClosed()) body.append(h("div", { class: "store-closed-note", role: "status" },
-        h("strong", {}, isBeforeOpen() ? "Not open yet. " : isCutoffClosed() ? "Orders closed for today. " : "Closed today. "),
-        isCutoffClosed()
-          ? (isBeforeOpen() ? "We start taking today's orders at " + openAt() + "." : "Today's " + closeAt() + " cutoff has passed.") + " You can still browse and plan a future-day order."
-          : futureOrdersOnly()
-            ? "We're not taking orders for today. You can still browse and plan a future-day order."
-            : "We're not taking new orders today, but you can still browse every menu item and the weekly plan."));
+        h("strong", {}, isBeforeOpen() ? "Opens at " + openAt() + ". " : "Closed for today. "),
+        afterHoursReviewAllowed() ? "Same-day requests need kitchen approval. You can also order for a future day."
+          : futureOrdersOnly() ? "You can still plan a future pickup." : "You can still browse the menu."));
       var panels = menuPanels(m);
       var seg = h("div", { class: "seg menu-seg", role: "tablist", "aria-label": "Menu sections" });
       var sectionLabel = h("div", { class: "menu-section-label" }, h("span", {}, "MENU SECTION"), h("b", { id: "menuSectionName" }, ""));
@@ -1104,16 +1061,16 @@
         tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i ? "true" : "false"); t.tabIndex = k === i ? 0 : -1; });
         sectionLabel.querySelector("#menuSectionName").textContent = panels[i][0];
         holder.replaceChildren(panels[i][1]);
+        body.scrollTop = 0;
         var section = panels[i][0];
-        var kitchen = m.address || "our kitchen";
         if (section === "Weekend Special" && m.weekendOffer) {
-          menuFooter.textContent = "Weekend Special valid " + shortOfferDate(m.weekendOffer.startDate) + " to " + shortOfferDate(m.weekendOffer.endDate) + ". Regular Weekend Combos stay at normal prices. Everything is cooked fresh at " + kitchen + ".";
+          menuFooter.textContent = "Weekend Special valid " + shortOfferDate(m.weekendOffer.startDate) + " to " + shortOfferDate(m.weekendOffer.endDate) + ". Regular Weekend Combos stay at normal prices.";
         } else if (section === "Weekend Combos") {
-          menuFooter.textContent = "Regular Weekend Combos use the pickup availability shown on each item. Everything is cooked fresh at " + kitchen + ".";
+          menuFooter.textContent = "Check each dish for pickup days.";
         } else if (section === "Extras") {
-          menuFooter.textContent = "Extras follow the pickup day of the main order. Everything is cooked fresh at " + kitchen + ".";
+          menuFooter.textContent = "Extras follow the pickup day of the main order.";
         } else {
-          menuFooter.textContent = "Plan pickup " + (m.pickupDays || []).join(", ") + ". Everything is cooked fresh at " + kitchen + ".";
+          menuFooter.textContent = "Plan pickup " + (m.pickupDays || []).join(", ") + ".";
         }
         if (preferred) $("sheetTitle").textContent = section;
         if (focus) tabs[i].focus();
@@ -1131,8 +1088,7 @@
       body.append(sectionLabel, holder, menuFooter);
       if ($("chat").hidden && !blocksAllNewOrders()) body.append(h("button", { class: "btn", type: "button", onclick: function () {
         closeSheet();
-        if (token) openChat();
-        else { show("onboard"); if ($("fName")) $("fName").focus(); }
+        openChat();
       } }, futureOrdersOnly() ? "Plan a future order" : "Start an order"));
       else if ($("chat").hidden && blocksAllNewOrders()) body.append(h("p", { class: "tiny" }, "Ordering is closed for today. You can come back when we're open to place the order."));
       if (panels.length) {
@@ -1142,7 +1098,12 @@
     }).catch(function () { if (sheetOpen === "menu") body.replaceChildren(h("p", { class: "err" }, "Couldn't load the menu. Please try again.")); });
   }
 
-  function showOrders(e) { openSheet("orders", "Your orders", e && e.currentTarget); renderOrders(); loadOrders(); }
+  function showOrders(e) {
+    if (!token) { signIn("orders"); return; }
+    openSheet("orders", "My orders", e && e.currentTarget);
+    renderOrders();
+    loadOrders();
+  }
 
   /* ---------- help: a person, contact details, delete my chat ---------- */
   function renderHelp() {
@@ -1179,13 +1140,16 @@
               h("button", { class: "btn ghost", type: "button", onclick: function () { confirmingDelete = false; renderHelp(); } }, "Keep it"))
           : h("button", { class: "btn ghost", type: "button", onclick: function () { confirmingDelete = true; renderHelp(); var b = $("sheetBody").querySelector(".btn.warn"); if (b) b.focus(); } }, icon("trash"), "Delete my chat")));
     }
-    if (!token) body.append(h("p", { class: "tiny" }, "Start a chat to ask for a person, or use the links above."));
+    if (!token) body.append(h("section", { class: "card2" }, h("h3", {}, "Talk to the kitchen"),
+      h("p", {}, "Start a chat with Vindhu to ask for a person."),
+      h("button", { class: "btn", type: "button", onclick: function () { closeSheet(); openChat(); } }, "Chat with Vindhu")));
   }
 
   function showHelp(e) {
-    openSheet("help", "Help", e && e.currentTarget);
+    var trigger = e && e.currentTarget;
+    openSheet("help", trigger === $("account") ? "Account" : "Help", trigger);
     renderHelp();
-    if (!menuData) fetch("/web/menu").then(function (r) { return r.json(); }).then(function (m) { menuData = m; if (sheetOpen === "help") renderHelp(); }).catch(function () { /* links are optional */ });
+    if (!menuData) loadMenu().then(function () { if (sheetOpen === "help") renderHelp(); });
   }
 
   function requestHuman() {
@@ -1198,50 +1162,20 @@
   }
 
   function endSession() {
-    confirmingEndSession = false;
-    stopPolling();
     if (token) store(RESUME_TOKEN_KEY, token);
-    token = "";
-    store(TOKEN_KEY, null);
-    store(NAME_KEY, null);
-    lastId = 0;
-    seen = {};
-    orders = [];
-    handoff = null;
-    busy = false;
-    pendingOrderText = "";
-    if ($("msgs")) $("msgs").replaceChildren();
-    if ($("homeActive")) { $("homeActive").hidden = true; $("homeActive").replaceChildren(); }
-    if ($("fName")) $("fName").value = "";
-    if ($("fContact")) $("fContact").value = "";
-    if ($("fConsent")) $("fConsent").checked = false;
-    closeSheet();
-    show("onboard");
-    $("startErr").textContent = "Session ended. Start a new chat whenever you're ready.";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    resetCustomer();
+    signIn("home");
+    $("startErr").classList.add("info");
+    $("startErr").textContent = "Session ended. Sign in to resume on this device.";
   }
 
   function deleteChat() {
     api("DELETE", "/web/me").then(function () {
-      token = "";
-      store(TOKEN_KEY, null);
       store(RESUME_TOKEN_KEY, null);
-      store(NAME_KEY, null);
-      pendingOrderText = "";
-      if ($("fName")) $("fName").value = "";
-      if ($("fContact")) $("fContact").value = "";
-      if ($("fConsent")) $("fConsent").checked = false;
-      closeSheet();
-      stopPolling();
-      show("onboard");
-      var deletedNotice = $("startErr");
-      deletedNotice.classList.add("info");
-      deletedNotice.textContent = "Your chat was deleted.";
-      setTimeout(function () {
-        if (deletedNotice.textContent === "Your chat was deleted.") deletedNotice.textContent = "";
-        deletedNotice.classList.remove("info");
-      }, 3500);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      resetCustomer();
+      signIn("home");
+      $("startErr").classList.add("info");
+      $("startErr").textContent = "Your chat was deleted.";
     }).catch(function (e) { confirmingDelete = false; renderHelp(); toast(errText(e)); });
   }
 
@@ -1292,18 +1226,35 @@
   /* ---------- wiring ---------- */
   CHIPS.forEach(function (c) { $("chips").append(h("button", { type: "button", onclick: function () { send(c); } }, c)); });
 
-  $("brandHome").addEventListener("click", function () { if (token) openHome(); else show("onboard"); });
+  $("brandHome").addEventListener("click", openHome);
   $("btnHome").addEventListener("click", openHome);
   $("btnMenu").addEventListener("click", showMenu);
   $("btnOrders").addEventListener("click", showOrders);
   $("btnHelp").addEventListener("click", showHelp);
+  $("account").addEventListener("click", function (e) { if (token) showHelp(e); else signIn("home"); });
   $("startMenu").addEventListener("click", showMenu);
-  $("homeOrder").addEventListener("click", function () { if (blocksAllNewOrders()) return; openChat(); });
   $("homeContinue").addEventListener("click", function () { openChat(); });
   $("homeCombos").addEventListener("click", function (e) { showMenu(e, "Weekend Combos"); });
-  $("homePlans").addEventListener("click", function (e) { showMenu(e, "Weekly plans"); });
-  $("homeOrders").addEventListener("click", function (e) { showOrders(e); });
+  ["btnPlans", "homePlans"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { showMenu(e, "Weekly plans"); });
+  });
   $("homeMenu").addEventListener("click", showMenu);
+  $("hours").addEventListener("click", function () {
+    var detail = $("homeStoreStatus");
+    detail.hidden = !detail.hidden;
+    $("hours").setAttribute("aria-expanded", String(!detail.hidden));
+    if (!storeStatus) loadMenu(true);
+  });
+  $("prev").addEventListener("click", function () { showSlide(slide - 1); });
+  $("next").addEventListener("click", function () { showSlide(slide + 1); });
+  var gesture;
+  $("heroPhoto").addEventListener("touchstart", function (e) { gesture = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  $("heroPhoto").addEventListener("touchend", function (e) {
+    if (!gesture) return;
+    var dx = e.changedTouches[0].clientX - gesture.clientX, dy = e.changedTouches[0].clientY - gesture.clientY;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy))) showSlide(slide + (dx < 0 ? 1 : -1));
+    gesture = null;
+  });
   $("sheetClose").addEventListener("click", closeSheet);
   $("veil").addEventListener("click", function (e) { if (e.target === $("veil")) closeSheet(); });
 
@@ -1370,7 +1321,7 @@
 
   $("startForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var err = $("startErr"); err.textContent = "";
+    var err = $("startErr"); err.textContent = ""; err.classList.remove("info");
     var name = $("fName").value.trim().replace(/\s+/g, " "), contact = $("fContact").value.trim();
     $("fName").value = name;
     var nameError = nameValidationError(name), contactError = contactValidationError(contact);
@@ -1384,14 +1335,18 @@
     if (!$("fConsent").checked) { err.textContent = "Please tick the box to continue."; return; }
     $("startBtn").disabled = true;
 
-    var selected = pendingOrderText;
+    var selected = pendingOrderText, next = destination;
     var finish = function (j) {
       if (j && j.token) token = j.token;
       store(TOKEN_KEY, token);
       store(RESUME_TOKEN_KEY, null);
       store(NAME_KEY, (j && j.name) || name);
       pendingOrderText = "";
-      if (selected) openChat(selected); else openHome();
+      if (next === "chat") openChat(selected);
+      else {
+        openHome();
+        if (next === "orders") showOrders({ currentTarget: $("btnOrders") });
+      }
     };
     var fresh = function () {
       token = "";
@@ -1437,8 +1392,7 @@
 
   /* ---------- start ---------- */
   token = store(TOKEN_KEY) || "";
-  initHero();
   addCustomerActions();
   startVersionWatch();
-  if (token) openHome(); else { show("onboard"); loadMenu(true); }
+  openHome();
 })();
