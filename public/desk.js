@@ -56,6 +56,7 @@ async function api(path, opts = {}) {
 let signedOut = false;
 function showSignIn(message) {
   signedOut = true;
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
   document.querySelector(".masthead").inert = true;
   document.querySelector(".stage").inert = true;
   $("signin").hidden = false;
@@ -186,6 +187,13 @@ async function refresh() {
   const previous = state;
   try {
     state = await api("/api/state");
+    // Refresh the prep list alongside its notes when an order changes on another device.
+    if (tab === "cook" && (JSON.stringify(previous.orders) !== JSON.stringify(state.orders)
+        || JSON.stringify(previous.menu) !== JSON.stringify(state.menu))) cook = null;
+    const schedule = document.querySelector("dialog.schedule[open]");
+    if (schedule && JSON.stringify(previous.storeStatus) !== JSON.stringify(state.storeStatus)) {
+      schedule.querySelector(".owner-store-status").replaceWith(scheduleCard());
+    }
     showErr(null);
   } catch (e) {
     if (!signedOut) showErr(e);
@@ -257,31 +265,23 @@ function dayLabel(d) {
   const m = /^(\D+?)\s*(\d+)$/.exec(String(d.label || ""));
   return m ? h("span", {}, h("i", {}, m[1] + " "), m[2]) : h("span", {}, d.label || d.date);
 }
-function renderDashboard() {
-  const activeAlerts = state.alerts.filter((a) => !a.done).length;
-  const held = state.orders.filter((o) => o.status === "hold").length;
-  const cooking = state.orders.filter((o) => o.status === "cook").length;
-  const ready = state.orders.filter((o) => o.status === "ready").length;
-  const active = state.orders.filter((o) => ["hold","cook","ready"].includes(o.status));
-  const launchAt = Number(state.ownerLaunchAt) || 0;
-  const tz = state.settings && state.settings.tz ? state.settings.tz : "America/Toronto";
-  const today = localDateKey(Date.now(), tz);
-  // Today's sales means orders placed/accepted today, even when their pickup is scheduled for a future day.
-  // Held and cancelled orders are excluded until they become real sales.
-  const sales = state.orders
-    .filter((o) => !["hold", "cancelled"].includes(o.status) && Number(o.createdAt || 0) >= launchAt && localDateKey(o.createdAt, tz) === today)
-    .reduce((sum, o) => {
-      const t = totalOf(o.items);
-      return sum + (t == null ? 0 : t);
-    }, 0);
+function storeButton() {
+  const open = state.storeStatus?.open !== false;
+  return h("button", { class: "store-pill" + (open ? "" : " closed"), title: "Manage store hours", "aria-haspopup": "dialog", onclick: openSchedule },
+    open ? "Store open" : "Store closed", ico("chevron"));
+}
 
-  const totalSales = state.orders
-    .filter((o) => !["hold", "cancelled"].includes(o.status))
-    .reduce((sum, o) => {
-      const t = totalOf(o.items);
-      return sum + (t == null ? 0 : t);
-    }, 0);
+function openSchedule() {
+  const dialog = h("dialog", { class: "schedule", "aria-label": "Store hours" },
+    h("button", { class: "dismiss", "aria-label": "Close store hours", onclick: () => dialog.close() }, ico("cross")),
+    scheduleCard());
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
 
+function scheduleCard() {
+  const today = localDateKey(Date.now(), state.settings?.tz || "America/Toronto");
   const ss = state.storeStatus || { today, open: true, manualOpen: true, week: [] };
   const early = ss.closedReason === "before_open";
   const cutoff = ss.closedReason === "cutoff" || early;
@@ -306,44 +306,149 @@ function renderDashboard() {
       return h("button", { class: "owner-day-switch " + (d.open ? "open" : "closed") + (d.today ? " today" : ""), onclick: () => setDay(d.date, !dayManualOpen), title: "Click to mark " + d.day + " " + (dayManualOpen ? "closed" : "open") },
         h("b", {}, String(d.day || "").slice(0,3)), dayLabel(d), h("em", {}, d.open ? "Open" : "Closed"));
     })));
+  return storeCard;
+}
 
-  const kpis = h("section", { class: "owner-kpis", "aria-label": "Kitchen overview" },
-    h("div", { class: "owner-kpi kpi-cook" }, h("small", {}, "To cook"), h("strong", {}, cooking), h("span", {}, "Confirmed orders")),
-    h("div", { class: "owner-kpi kpi-ready" }, h("small", {}, "Ready"), h("strong", {}, ready), h("span", {}, "Waiting for pickup")),
-    h("div", { class: "owner-kpi kpi-attn" + (activeAlerts + held ? " has-items" : "") }, h("small", {}, "Needs attention"), h("strong", {}, activeAlerts + held), h("span", {}, "Alerts + held orders")),
-    h("div", { class: "owner-kpi kpi-sales" }, h("small", {}, "Today's sales"), h("strong", {}, money(sales)), h("span", {}, "Orders placed today")),
-    h("div", { class: "owner-kpi kpi-total-sales" }, h("small", {}, "Total sales"), h("strong", {}, money(totalSales)), h("span", {}, "Accepted + completed orders"))
-  );
+function showOrders(status = "all", query = "") {
+  orderQuery = query;
+  orderStatusFilter = status;
+  tab = "orders";
+  render();
+}
 
-  const out = [
-    h("section", { class: "owner-hero" },
-      h("h2", {}, "Good ", h("em", {}, greeting(tz))),
-      h("time", { class: "owner-date", datetime: today }, ico("rules"),
-        new Date().toLocaleDateString("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric" }))),
-    storeCard,
-    kpis
-  ];
+const dishImages = new Map([
+  ["bagara_chicken_fry", "bagara"], ["fry_piece_pulao", "gongura"], ["kobbari_annam_fry", "kobbari"]
+]);
+function dishThumb(item) {
+  const photo = dishImages.get(item?.id);
+  return photo ? h("img", { class: "dish-thumb", alt: "", src: "/assets/" + photo + ".webp", loading: "lazy" })
+    : h("span", { class: "dish-thumb" }, ico(item?.pack === "plan" || item?.kind === "plan" ? "menu" : "cook"));
+}
 
-  if (activeAlerts + held) {
-    out.push(h("div", { class: "owner-callout" },
-      h("div", {}, h("strong", {}, (activeAlerts + held) + " item" + (activeAlerts + held === 1 ? " needs" : "s need") + " you"), h("span", {}, " · Review held orders or customer requests before cooking.")),
-      h("button", { class: "pri", onclick: () => { tab = "orders"; render(); } }, "Review now")));
+// One point per calendar day in the store's timezone, including days with no sales.
+function salesTrend(totals, today) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(today + "T12:00:00Z");
+    date.setUTCDate(date.getUTCDate() - 6 + i);
+    return { label: date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      value: totals.get(date.toISOString().slice(0, 10)) || 0 };
+  });
+  const high = Math.max(...days.map(d => d.value), 1);
+  const points = days.map((d, i) => [5 + i * 23, 53 - d.value * 45 / high]);
+  const svg = (name, attrs, ...children) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    el.append(...children);
+    return el;
+  };
+  const line = points.map(([x, y], i) => {
+    if (!i) return "M" + x + "," + y;
+    const [px, py] = points[i - 1];
+    const mid = (px + x) / 2;
+    return "C" + mid + "," + py + " " + mid + "," + y + " " + x + "," + y;
+  }).join(" ");
+  const summary = days.map(d => d.label + " " + money(d.value)).join(", ");
+  return h("div", { class: "trend", title: summary },
+    svg("svg", { viewBox: "0 0 148 64", role: "img", "aria-label": summary },
+      svg("defs", {}, svg("linearGradient", { id: "fade", x1: 0, y1: 0, x2: 0, y2: 1 },
+        svg("stop", { "stop-color": "currentColor", "stop-opacity": ".38" }),
+        svg("stop", { offset: 1, "stop-color": "currentColor", "stop-opacity": 0 }))),
+      svg("path", { d: line + " V64 H5 Z", fill: "url(#fade)" }),
+      svg("path", { d: line, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round" }),
+      svg("circle", { cx: points[6][0], cy: points[6][1], r: 3.3, fill: "currentColor", stroke: "#164935", "stroke-width": 1 })),
+    h("span", {}, "Last 7 days"));
+}
+
+function orderRow(o, today) {
+  const [date, time] = when(o.pickup).split(" · ");
+  const first = o.items[0];
+  const status = { hold: "Review", ready: "Ready", cook: "To cook", done: "Picked up", cancelled: "Cancelled" };
+  return h("button", { class: "order-line", onclick: () => showOrders("all", "#" + o.id) },
+    dishThumb(first),
+    h("span", { class: "line-info" },
+      h("b", {}, o.name || "Guest", h("small", {}, "#" + o.id)),
+      h("span", {}, first ? label(first, o).replace(" x ", " × ") + (o.items.length > 1 ? " +" + (o.items.length - 1) : "") : "Custom order")),
+    h("span", { class: "line-time" }, time || date, time && !o.pickup.startsWith(today) ? h("small", {}, date) : null),
+    h("span", { class: "line-status status-" + o.status }, status[o.status] || o.status),
+    h("b", { class: "line-price" }, money(totalOf(o.items))), ico("chevron"));
+}
+function initials(name) {
+  return h("span", { class: "initials", "aria-hidden": "true" },
+    (name?.trim() || "Customer").split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase());
+}
+
+function recentChats(today, tz) {
+  const customers = state.customers.filter(c => c.last).sort((a,b) => b.last.ts - a.last.ts).slice(0, 4);
+  return h("section", { class: "card recent-chats" },
+    blockHead("Recent chats", () => navigate("chats")),
+    customers.length ? customers.map(c => {
+      const options = localDateKey(c.last.ts, tz) === today ? { hour: "numeric", minute: "2-digit" } : { month: "short", day: "numeric" };
+      const sender = c.last.who === "cust" ? "" : c.last.who === "owner" ? "You · " : "Vindhu · ";
+      return h("button", { class: "recent-chat", onclick: () => openChat(c.waId) },
+        initials(c.name), h("b", {}, c.name || "Customer"),
+        h("time", {}, new Date(c.last.ts).toLocaleString("en-US", { timeZone: tz, ...options })),
+        h("small", {}, sender + c.last.text));
+    }) : h("p", { class: "quiet" }, "No recent messages."));
+}
+
+function blockHead(text, action, count) {
+  return h("div", { class: "block-head" }, h("h2", {}, text, count ? h("span", { class: "lane-count" }, count) : null),
+    h("button", { class: "view-all", "aria-label": "View all " + text.toLowerCase(), onclick: action }, "View all", ico("arrow")));
+}
+
+function renderDashboard() {
+  const activeAlerts = state.alerts.filter(a => !a.done).length;
+  const active = state.orders.filter(o => ["hold", "cook", "ready"].includes(o.status))
+    .sort((a, b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9")));
+  const count = status => active.filter(o => o.status === status).length;
+  const launchAt = Number(state.ownerLaunchAt) || 0;
+  const tz = state.settings?.tz || "America/Toronto";
+  const today = localDateKey(Date.now(), tz);
+  // All-time sales include pre-launch history. Daily sales use the order date, never pickup.
+  const totals = new Map();
+  let totalSales = 0;
+  for (const o of state.orders) {
+    if (["hold", "cancelled"].includes(o.status)) continue;
+    const amount = totalOf(o.items) ?? 0;
+    totalSales += amount;
+    if (Number(o.createdAt || 0) >= launchAt) {
+      const day = localDateKey(o.createdAt, tz);
+      totals.set(day, (totals.get(day) || 0) + amount);
+    }
   }
+  const todaySales = money(totals.get(today) || 0);
+  const stat = (key, title, icon, value, hint) => h("button", { class: "owner-kpi kpi-" + key, onclick: () => showOrders(key) },
+    h("span", { class: "stat-icon" }, ico(icon)), ico("up-right"),
+    h("span", { class: "stat-name" }, title), h("strong", {}, value), h("small", {}, hint));
+  const kpis = h("section", { class: "owner-kpis", "aria-label": "Kitchen overview" },
+    h("div", { class: "kpi-sales" + (todaySales.length > 6 ? " large-sale" : "") },
+      h("div", {}, h("span", {}, "Today’s sales"), h("strong", {}, todaySales)),
+      h("div", { class: "kpi-total-sales" }, "Total sales ", h("strong", {}, money(totalSales))),
+      salesTrend(totals, today)),
+    stat("hold", "Needs attention", "bell", count("hold") + activeAlerts, "Orders & requests"),
+    stat("cook", "To cook", "cook", count("cook"), "Confirmed orders"),
+    stat("ready", "Ready", "bag", count("ready"), "Awaiting pickup"));
 
-  out.push(h("h2", {}, "Active orders"));
-  if (!active.length) out.push(h("div", { class: "empty" }, "No active orders right now."));
-  else out.push(h("div", { class: "cols" }, active
-    .sort((a, b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9")))
-    .slice(0, 6)
-    .map(ticket)));
-
-  out.push(h("h2", {}, "Quick actions"),
-    h("div", { class: "card owner-quick-actions" },
-      h("button", { class: "quick quick-orders", onclick: () => { tab = "orders"; render(); } }, "Manage orders", ico("chevron")),
-      h("button", { class: "quick quick-kitchen", onclick: () => { tab = "cook"; cook = null; render(); } }, "Open kitchen list", ico("chevron")),
-      h("button", { class: "quick quick-chats", onclick: () => { tab = "chats"; render(); } }, "Customer chats", ico("chevron")),
-      h("button", { class: "quick quick-menu", onclick: () => { tab = "menu"; render(); } }, "Update menu", ico("chevron"))));
-  return out;
+  const recent = active.length ? [] : state.orders.slice().sort((a,b) => b.createdAt - a.createdAt).slice(0, 4);
+  return [
+    h("section", { class: "owner-hero" },
+      h("div", {}, h("time", { class: "owner-date", datetime: today },
+        new Date().toLocaleDateString("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric" })),
+        h("h2", {}, "Good ", h("em", {}, greeting(tz)))),
+      storeButton()),
+    kpis,
+    h("div", { class: "dashboard-body" },
+      h("section", { class: "card active-list" },
+        blockHead(active.length ? "Active orders" : "Recent orders", () => showOrders(), active.length),
+        !active.length ? h("p", { class: "quiet" }, "No active orders right now.") : null,
+        active.length || recent.length ? h("div", { class: "line-labels", "aria-hidden": "true" },
+          h("span", {}, "Order"), h("span", {}, "Pickup"), h("span", {}, "Status"), h("span", {}, "Total")) : null,
+        (active.length ? active.slice(0,6) : recent).map(o => orderRow(o, today))),
+      h("aside", { class: "dashboard-aside" },
+        recentChats(today, tz),
+        h("button", { class: "menu-link", onclick: () => navigate("menu") },
+          h("span", {}, "Manage menu"), h("small", {}, "Prices & availability"), ico("arrow"))))
+  ];
 }
 
 function orderFilterBar() {
@@ -361,6 +466,7 @@ function orderMatches(o) {
   if (orderStatusFilter !== "all" && o.status !== orderStatusFilter) return false;
   const q = orderQuery.toLowerCase();
   if (!q) return true;
+  if (/^#\d+$/.test(q)) return String(o.id) === q.slice(1);
   const text = [o.id, o.name, o.contact, o.notes, o.status].concat((o.items || []).map((i) => [i.name, i.id].join(" "))).join(" ").toLowerCase();
   return text.includes(q.replace(/^#/, "")) || String(o.id) === q.replace(/^#/, "");
 }
@@ -397,7 +503,7 @@ function ticket(o) {
     h("ul", {}, o.items.map((i) => {
       const special = weekendSpecialLine(i, o);
       return h("li", { class: special ? "ticket-special-line" : "" },
-        h("span", {}, label(i, o)),
+        h("span", { class: "ticket-dish" }, dishThumb(i), label(i, o)),
         special ? h("span", { class: "flag ticket-special-flag" }, "Weekend Special") : null);
     }), o.notes ? h("li", { class: "ticket-note" }, "Note: " + o.notes) : null),
     h("div", { class: "row ticket-total" }, h("b", {}, money(totalOf(o.items))), o.flags.map((f) => h("span", { class: "flag" }, f))),
@@ -407,108 +513,83 @@ function ticket(o) {
       o.status === "ready" ? [b("done", "Picked up"), b("cook", "Back", true)] : null));
 }
 
+function requestRow(a) {
+  const order = a.orderId ? state.orders.find(o => o.id === a.orderId) : null;
+  const done = () => act("/api/alerts/" + a.id + "/done");
+  return h("div", { class: "need" },
+    h("span", {}, h("b", {}, a.cust + (a.contact ? " · " + a.contact : "")), h("small", {}, a.note)),
+    h("span", { class: "need-actions" },
+      isWeb(a.waId) ? h("button", { onclick: () => openChat(a.waId) }, "Open chat") : null,
+      order && ["hold", "cook", "ready"].includes(order.status)
+        ? h("button", { class: "bad", onclick: () => cancelOrder(order, done) }, "Cancel #" + order.id) : null,
+      h("button", { onclick: done }, "Done")));
+}
+
 function renderOrders() {
   const q = orderQuery.toLowerCase();
   const orderPool = state.orders.filter(orderMatches);
   const attentionAllowed = orderStatusFilter === "all" || orderStatusFilter === "hold";
-  const open = attentionAllowed
-    ? state.alerts.filter((a) => !a.done && (!q || [a.id, a.orderId, a.cust, a.contact, a.note].join(" ").toLowerCase().includes(q.replace(/^#/, ""))))
-    : [];
-  const held = orderPool.filter((o) => o.status === "hold");
-  const cooking = orderPool.filter((o) => o.status === "cook").sort((a, b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9")));
-  const ready = orderPool.filter((o) => o.status === "ready").sort((a, b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9")));
-  const allDone = orderPool.filter((o) => o.status === "done");
-  const allCancelled = orderPool.filter((o) => o.status === "cancelled");
-  const done = allDone.slice(-12).reverse();
-  const cancelled = allCancelled.slice(-8).reverse();
-
-  const lane = (title, note, list, cls) => h("section", { class: "owner-lane " + cls },
+  const open = attentionAllowed ? state.alerts.filter(a => {
+    if (a.done) return false;
+    if (!q) return true;
+    if (/^#\d+$/.test(q)) return String(a.orderId) === q.slice(1);
+    return [a.id, a.orderId, a.cust, a.contact, a.note].join(" ").toLowerCase().includes(q);
+  }) : [];
+  const byPickup = (a, b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9"));
+  const held = orderPool.filter(o => o.status === "hold").sort(byPickup);
+  const cooking = orderPool.filter(o => o.status === "cook").sort(byPickup);
+  const ready = orderPool.filter(o => o.status === "ready").sort(byPickup);
+  const done = orderPool.filter(o => o.status === "done").reverse();
+  const cancelled = orderPool.filter(o => o.status === "cancelled").reverse();
+  const attention = open.length + held.length;
+  const lane = (title, list, cls) => h("section", { class: "owner-lane lane-" + cls },
     h("div", { class: "owner-section-head" },
-      h("div", {}, h("h2", {}, title), h("p", { class: "sub" }, note)),
-      h("span", { class: "lane-count" }, String(list.length))),
-    list.length ? h("div", { class: "cols" }, list.map(ticket)) : h("div", { class: "empty" }, "Nothing here"));
+      h("h2", {}, title), h("span", { class: "lane-count" }, String(list.length))),
+    h("div", { class: "cols" }, list.map(ticket)));
 
   const out = [
     h("div", { class: "owner-page-title" },
-      h("div", {}, h("h2", {}, "Orders"), h("p", { class: "sub" }, "Accept, prepare and hand off customer orders.")),
+      h("div", {}, h("h2", {}, "Orders")),
       h("div", { class: "owner-mini-counts" },
-        h("span", {}, cooking.length + " cooking"),
-        h("span", {}, ready.length + " ready"),
-        (open.length + held.length) ? h("span", { class: "hot" }, (open.length + held.length) + " need you") : null))
+        attention ? h("span", { class: "hot" }, attention + (attention === 1 ? " needs attention" : " need attention")) : null,
+        h("span", {}, cooking.length + " to cook"),
+        h("span", {}, ready.length + " ready"))),
+    orderFilterBar()
   ];
-
-  out.push(orderFilterBar());
-
-  // A selected status is a true focused view. Do not hide cancelled/picked-up orders
-  // inside the collapsed history section, and do not show unrelated empty lanes.
-  if (orderStatusFilter !== "all") {
-    if (orderStatusFilter === "hold") {
-      if (open.length || held.length) {
-        out.push(h("section", { class: "owner-attention" },
-          h("div", { class: "owner-section-head" }, h("div", {}, h("h2", {}, "Needs approval"), h("p", { class: "sub" }, "Orders and requests waiting for your review."))),
-          open.map((a) => {
-            const o = a.orderId ? state.orders.find((x) => x.id === a.orderId) : null;
-            return h("div", { class: "need" },
-              h("span", {}, h("b", {}, a.cust + (a.contact ? " · " + a.contact : "")), h("small", {}, a.note)),
-              h("span", { class: "need-actions" },
-                isWeb(a.waId) ? h("button", { onclick: () => openChat(a.waId) }, "Open chat") : null,
-                o && ["hold", "cook", "ready"].includes(o.status) ? h("button", { class: "bad", onclick: () => cancelOrder(o, () => act(`/api/alerts/${a.id}/done`)) }, "Cancel #" + o.id) : null,
-                h("button", { onclick: () => act(`/api/alerts/${a.id}/done`) }, "Done")));
-          }),
-          held.length ? h("div", { class: "held-wrap" }, h("div", { class: "cols" }, held.map(ticket))) : null));
-      } else {
-        out.push(h("div", { class: "empty owner-empty-large" }, h("b", {}, "No orders need approval"), h("span", {}, "There are no held orders matching this filter.")));
-      }
-      return out;
+  if (open.length) out.push(h("section", { class: "owner-attention", "aria-label": "Customer requests" }, open.map(requestRow)));
+  if (!orderPool.length) {
+    if (!open.length) {
+      const filtered = !!q || orderStatusFilter !== "all";
+      out.push(h("div", { class: "empty owner-empty-large" },
+        h("b", {}, filtered ? "No matching orders" : "No orders yet"),
+        h("span", {}, filtered ? "Try another search or clear the filter." : "Orders will appear here as soon as customers submit them.")));
     }
-
-    const focused = {
-      cook: ["To cook", "Confirmed and waiting to be prepared.", cooking, "lane-cook"],
-      ready: ["Ready for pickup", "Packed and waiting for the customer.", ready, "lane-ready"],
-      done: ["Picked up", "Completed orders.", allDone.slice().reverse(), "lane-done"],
-      cancelled: ["Cancelled orders", "All cancelled orders matching your search.", allCancelled.slice().reverse(), "lane-cancelled"]
-    }[orderStatusFilter];
-
-    if (focused && focused[2].length) out.push(lane(focused[0], focused[1], focused[2], focused[3]));
-    else out.push(h("div", { class: "empty owner-empty-large" }, h("b", {}, "No matching orders"), h("span", {}, "Try another search or clear the filter.")));
     return out;
   }
 
-  if (open.length || held.length) {
-    out.push(h("section", { class: "owner-attention" },
-      h("div", { class: "owner-section-head" }, h("div", {}, h("h2", {}, "Needs you"), h("p", { class: "sub" }, "Customer requests and orders waiting for your approval."))),
-      open.map((a) => {
-        const o = a.orderId ? state.orders.find((x) => x.id === a.orderId) : null;
-        return h("div", { class: "need" },
-          h("span", {}, h("b", {}, a.cust + (a.contact ? " · " + a.contact : "")), h("small", {}, a.note)),
-          h("span", { class: "need-actions" },
-            isWeb(a.waId) ? h("button", { onclick: () => openChat(a.waId) }, "Open chat") : null,
-            o && ["hold", "cook", "ready"].includes(o.status) ? h("button", { class: "bad", onclick: () => cancelOrder(o, () => act(`/api/alerts/${a.id}/done`)) }, "Cancel #" + o.id) : null,
-            h("button", { onclick: () => act(`/api/alerts/${a.id}/done`) }, "Done")));
-      }),
-      held.length ? h("div", { class: "held-wrap" },
-        h("p", { class: "sub" }, "Held orders need approval before they enter the kitchen."),
-        h("div", { class: "cols" }, held.map(ticket))) : null));
-  }
-
-  if (!orderPool.length && !open.length) {
-    const searching = !!orderQuery;
-    out.push(h("div", { class: "empty owner-empty-large" },
-      h("b", {}, searching ? "No orders match your search" : "No orders yet"),
-      h("span", {}, searching ? "Try another search or clear the filter." : "Customer orders will appear here as soon as they are submitted.")));
+  // Show full history in a focused search, including an order just marked picked up.
+  if (orderStatusFilter !== "all" || /^#\d+$/.test(q)) {
+    if (held.length) out.push(lane("Needs approval", held, "hold"));
+    if (cooking.length) out.push(lane("To cook", cooking, "cook"));
+    if (ready.length) out.push(lane("Ready for pickup", ready, "ready"));
+    if (done.length) out.push(lane("Picked up", done, "done"));
+    if (cancelled.length) out.push(lane("Cancelled orders", cancelled, "cancelled"));
     return out;
   }
 
-  out.push(h("div", { class: "order-lanes" },
-    lane("To cook", "Confirmed and waiting to be prepared.", cooking, "lane-cook"),
-    lane("Ready for pickup", "Packed and waiting for the customer.", ready, "lane-ready")));
+  const lanes = [];
+  if (held.length) lanes.push(lane("Needs approval", held, "hold"));
+  if (cooking.length) lanes.push(lane("To cook", cooking, "cook"));
+  if (ready.length) lanes.push(lane("Ready for pickup", ready, "ready"));
+  if (lanes.length) out.push(h("div", { class: "order-lanes" }, lanes));
+  else if (!q && !open.length) out.push(h("div", { class: "empty" }, "No active orders right now."));
 
   if (done.length || cancelled.length) {
-    // Keep history open across polls so the owner can read older tickets.
-    out.push(h("details", { class: "history", open: !!$("panel").querySelector(".history[open]") },
-      h("summary", {}, "Order history · " + (done.length + cancelled.length) + " recent"),
-      done.length ? h("section", {}, h("h3", {}, "Picked up"), h("div", { class: "cols" }, done.map(ticket))) : null,
-      cancelled.length ? h("section", {}, h("h3", {}, "Cancelled"), h("div", { class: "cols" }, cancelled.map(ticket))) : null));
+    const recentDone = done.slice(0, 12), recentCancelled = cancelled.slice(0, 8);
+    out.push(h("details", { class: "history", open: !!q || !!$("panel").querySelector(".history[open]") },
+      h("summary", {}, "Order history · " + (recentDone.length + recentCancelled.length) + " recent"),
+      done.length ? h("section", {}, h("h3", {}, "Picked up"), h("div", { class: "cols" }, recentDone.map(ticket))) : null,
+      cancelled.length ? h("section", {}, h("h3", {}, "Cancelled"), h("div", { class: "cols" }, recentCancelled.map(ticket))) : null));
   }
   return out;
 }
@@ -587,7 +668,7 @@ function renderChats() {
       const order = customerOrderBadge(c.waId);
       const last = c.last || null;
       return h("button", { class: "crow", "aria-current": String(c.waId === chat.waId), onclick: () => openChat(c.waId) },
-        h("span", { class: "crow-top" },
+        initials(c.name), h("span", { class: "crow-top" },
           h("b", {}, c.name || "Customer"),
           last ? h("time", {}, timeOf(last.ts)) : null),
         h("small", { class: "crow-contact" }, c.contact || (isWeb(c.waId) ? "Website customer" : "Test customer")),
@@ -651,27 +732,37 @@ function renderCook() {
     api("/api/cook").then((c) => { cook = c; render(); }).catch(showErr);
     return h("div", { class: "empty owner-loading" }, "Preparing kitchen list...");
   }
-  const out = [
+  const days = cook.days.map(d => h("section", { class: "card kitchen-day" },
+    h("div", { class: "owner-section-head" }, h("div", {}, h("h2", {}, d.label),
+      h("p", { class: "sub" }, d.dishes.length + " dish" + (d.dishes.length === 1 ? "" : "es") + " to prepare"))),
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("tr", {}, h("th", {}, "Dish"), h("th", {}, "Qty"), h("th", {}, "For")),
+      d.dishes.map(x => h("tr", {},
+        h("td", {}, dishThumb(state.menu.find(m => m.name === x.name)), h("b", {}, x.name)),
+        h("td", {}, x.qty + (x.plan ? (x.qty === 1 ? " person" : " people") : (x.qty === 1 ? " meal" : " meals"))),
+        h("td", {}, x.who.join(", "))))))));
+  const notes = state.orders.filter(o => o.status === "cook" && o.notes)
+    .sort((a,b) => String(a.pickup || "9").localeCompare(String(b.pickup || "9")));
+  const prepNotes = notes.length ? h("section", { class: "card prep-notes" },
+    h("h2", {}, "Prep notes"),
+    notes.map(o => h("button", { onclick: () => showOrders("all", "#" + o.id) },
+      h("span", {}, h("b", {}, o.name + "  #" + o.id), h("small", {}, when(o.pickup))),
+      h("span", {}, o.notes), ico("chevron")))) : null;
+  const buy = h("aside", { class: "card buy-card" },
+    h("h2", {}, "Buy list"), h("p", { class: "sub" }, "Ingredients for confirmed orders."),
+    cook.buy.length ? h("div", {},
+      h("div", { class: "table-wrap" }, h("table", {}, cook.buy.map(r =>
+        h("tr", {}, h("td", {}, h("b", {}, r.name)), h("td", {}, r.text.split(": ").slice(1).join(": ")))))),
+      h("div", { class: "buy-actions" }, h("button", { class: "pri", onclick: (e) =>
+        copyText(cook.buy.map(r => r.text).join("\n"), e.currentTarget) }, "Copy buy list")))
+      : h("p", { class: "sub" }, "Add ingredients per dish in Menu to build your buy list."),
+    cook.missingRecipe.length ? h("div", { class: "owner-note" }, "Missing recipes for " + cook.missingRecipe.join(", ") + ".") : null);
+  return [
     h("div", { class: "owner-page-title" },
-      h("div", {}, h("h2", {}, "Kitchen"), h("p", { class: "sub" }, "Everything currently in To cook, grouped for prep.")),
-      h("span", { class: "owner-kitchen-mark", "aria-hidden": "true" }, "♨"))
+      h("div", {}, h("h2", {}, "Kitchen"), h("p", { class: "sub" }, "Confirmed orders grouped by pickup day."))),
+    days.length ? h("div", { class: "prep-grid" }, h("div", {}, days, prepNotes), buy)
+      : h("div", { class: "empty owner-empty-large" }, h("b", {}, "Kitchen is clear"), h("span", {}, "Accepted orders will appear here."))
   ];
-  if (!cook.days.length) out.push(h("div", { class: "empty owner-empty-large" }, h("b", {}, "Kitchen is clear"), h("span", {}, "Accepted orders will appear here.")));
-  for (const d of cook.days) {
-    out.push(h("section", { class: "card kitchen-day" },
-      h("div", { class: "owner-section-head" }, h("div", {}, h("h2", {}, d.label), h("p", { class: "sub" }, d.dishes.length + " dish" + (d.dishes.length === 1 ? "" : "es") + " to prepare"))),
-      h("div", { class: "table-wrap" }, h("table", {}, h("tr", {}, h("th", {}, "Dish"), h("th", {}, "Qty"), h("th", {}, "For")),
-        d.dishes.map((x) => h("tr", {}, h("td", {}, h("b", {}, x.name)), h("td", {}, x.qty + (x.plan ? (x.qty === 1 ? " person" : " people") : (x.qty === 1 ? " meal" : " meals"))), h("td", {}, x.who.join(", "))))))));
-  }
-  out.push(h("div", { class: "owner-section-head buy-head" }, h("div", {}, h("h2", {}, "Buy list"), h("p", { class: "sub" }, "Calculated from ingredient recipes on active cook orders."))));
-  if (cook.buy.length) {
-    out.push(h("div", { class: "card buy-card" },
-      h("div", { class: "table-wrap" }, h("table", {}, cook.buy.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name)), h("td", {}, r.text.split(": ").slice(1).join(": "))))),
-      h("div", { class: "buy-actions" }, h("button", { class: "pri", onclick: () => navigator.clipboard && navigator.clipboard.writeText(cook.buy.map((r) => r.text).join("\n")) }, "Copy buy list")))));
-  }
-  if (cook.missingRecipe.length) out.push(h("div", { class: "owner-note" }, "Ingredients are not set for: " + cook.missingRecipe.join(", ") + ". Add them in Menu."));
-  if (!cook.buy.length && cook.days.length) out.push(h("div", { class: "empty" }, "Set ingredients per dish in Menu to automatically build the buy list."));
-  return out;
 }
 
 /* ---------- menu ---------- */
@@ -692,7 +783,7 @@ function renderMenu() {
     h("div", { class: "card menu-table" }, h("table", {},
       h("tr", {}, ["Item", "Single $", "Buy 1 Get 1 $", "Plan $", "Running", ""].map((t) => h("th", {}, t))),
       state.menu.map((m) => h("tr", {},
-        h("td", {}, m.name,
+        h("td", {}, dishThumb(m), h("b", {}, m.name),
           m.days && m.days.length ? h("div", { class: "sub" }, "Pickup only: " + m.days.map((d) => DAYS[d]).join(", ")) : null,
           h("details", {}, h("summary", {}, "Ingredients per portion"),
             (() => {
@@ -1107,7 +1198,7 @@ function renderMore() {
       h("span", { class: "more-icon" }, ico("menu")),
       h("span", {}, h("b", {}, "Menu management"), h("small", {}, "Prices, availability and ingredients"))),
     h("button", { class: "more-card", onclick: openWeekendOffers },
-      h("span", { class: "more-icon" }, ico("menu")),
+      h("span", { class: "more-icon" }, ico("offers")),
       h("span", {}, h("b", {}, "Weekend Special"), h("small", {}, "Separate dated special prices and website banner"))),
     h("button", { class: "more-card", onclick: () => { tab = "rules"; render(); } },
       h("span", { class: "more-icon" }, ico("rules")),
@@ -1120,7 +1211,10 @@ function renderMore() {
   }
   return [
     h("div", { class: "owner-page-title" }, h("div", {}, h("h2", {}, "More"), h("p", { class: "sub" }, "Menu, business rules and testing tools."))),
-    h("div", { class: "more-grid" }, cards)
+    h("div", { class: "more-grid" }, cards),
+    h("div", { class: "mobile-links" },
+      h("a", { href: "/", target: "_blank", rel: "noopener" }, "View store", ico("up-right")),
+      h("button", { class: "ghost", onclick: signOut }, ico("signout"), "Sign out"))
   ];
 }
 
@@ -1159,11 +1253,30 @@ function renderSim() {
 }
 
 /* ---------- shell ---------- */
+function navigate(key) {
+  if (key === "offers") return openWeekendOffers();
+  if (key === "orders") return showOrders();
+  tab = key;
+  cook = null;
+  if (key === "chats") chat = { waId: "", messages: [], customer: null };
+  render();
+}
 function renderTabs() {
-  const need = state.orders.filter((o) => o.status === "hold").length + state.alerts.filter((a) => !a.done).length;
-  const tabs = [["dashboard", "Dashboard"], ["orders", "Orders"], ["cook", "Kitchen"], ["chats", "Chats"], ["more", "More"]];
-  const selected = (k) => k === tab || (k === "more" && ["menu", "offers", "rules", "sim", "reviews"].includes(tab));
-  $("tabs").replaceChildren(...tabs.map(([k, t]) => h("button", { role: "tab", "aria-selected": String(selected(k)), onclick: () => { tab = k; cook = null; if (k === "chats") chat = { waId: "", messages: [], customer: null }; render(); } }, ico(k), h("span", { class: "tab-label" }, t), k === "orders" && need ? h("span", { class: "badge", "aria-label": need + " need you" }, need) : null)));
+  const need = state.orders.filter(o => o.status === "hold").length + state.alerts.filter(a => !a.done).length;
+  const waiting = (state.reviews || []).filter(r => r.status === "pending").length;
+  const tabs = [["dashboard", "Dashboard"], ["orders", "Orders", need], ["cook", "Kitchen"], ["chats", "Chats"]];
+  const manage = [["menu", "Menu"], ["offers", "Offers"], ["reviews", "Reviews", waiting], ["rules", "Settings"]];
+  if (state.features?.simulator) manage.push(["sim", "Test chat"]);
+  const link = ([key, title, badge]) => {
+    const selected = key === tab || (key === "more" && manage.some(([k]) => k === tab));
+    return h("button", { role: "tab", "aria-selected": String(selected), class: "nav-" + key, onclick: () => navigate(key) },
+      ico(key), h("span", { class: "tab-label" }, title),
+      badge ? h("span", { class: "badge", "aria-label": badge + " need review" }, badge) : null);
+  };
+  $("tabs").replaceChildren(...tabs.map(link), link(["more","More"]),
+    h("span", { class: "nav-title" }, "Manage"), ...manage.map(link));
+  $("mobileHours").replaceChildren(storeButton());
+
 }
 let renderedTab = "";
 function render() {
@@ -1178,6 +1291,12 @@ function render() {
   const box = $("thread");
   if (box) box.scrollTop = box.scrollHeight;
 }
+
+function signOut() {
+  saveToken("");
+  location.reload();
+}
+$("signOut").addEventListener("click", signOut);
 
 const ownerBrandHome = $("ownerBrandHome");
 if (ownerBrandHome) ownerBrandHome.addEventListener("click", () => {
