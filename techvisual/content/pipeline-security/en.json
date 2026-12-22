@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Pipeline security",
   "introduction": {
@@ -42,8 +42,10 @@
       "Pipelines have write access to code, artifacts and production, and hold secrets, so attackers target them: through malicious pull requests, compromised third-party actions or dependencies, leaked logs and over-privileged tokens.",
       "Secrets: store them in the CI system's secret store or a secret manager, never in the repository; scope them to environments; make sure they are masked in logs; and prefer no secrets at all. With OIDC federation, the CI job presents a signed identity token (repository, branch, environment) and the cloud exchanges it for short-lived credentials limited by a trust policy, so there are no stored cloud keys to leak.",
       "Least privilege: set the default GITHUB_TOKEN (or equivalent) to read-only and grant write permissions per job; give deploy roles access only to their service; protect production environments with required reviewers and branch restrictions.",
-      "Untrusted code: pull requests from forks must run without secrets and with read-only tokens (the pull_request trigger does this). Never check out and execute fork code in pull_request_target or similar privileged contexts. Treat build caches and artifacts from untrusted runs as untrusted too.",
-      "Supply chain inside the pipeline: pin third-party actions and images to commit SHAs or digests, keep runners ephemeral, and add gates for dependency vulnerabilities (SCA), static analysis (SAST), secret scanning and container scanning. Sign artifacts and record provenance so deployments can verify where they came from."
+      "In a public GitHub repository, fork pull requests normally run with restricted permissions. Verify repository settings. Keep untrusted changes in isolated checks without deployment credentials. A privileged workflow must never execute unreviewed code or trust artifacts from those checks.",
+      "Supply chain inside the pipeline: pin third-party actions and images to commit SHAs or digests, keep runners ephemeral, and add gates for dependency vulnerabilities (SCA), static analysis (SAST), secret scanning and container scanning. Sign artifacts and record provenance so deployments can verify where they came from.",
+      "A release gate is a rule that stops a build until required evidence is available. Static application security testing (SAST) looks for risky patterns in code. Software composition analysis (SCA) checks components against advisories. Record which files and versions each tool covered. Missing results block the decision.",
+      "A generated access check can compile and pass a scan while letting the wrong user edit a record. Add an allowed case and a denied case. Verify the stored record after each. Promote the exact tested build with approval, monitor outcomes and keep a rollback plan."
     ]
   },
   "experiment": {

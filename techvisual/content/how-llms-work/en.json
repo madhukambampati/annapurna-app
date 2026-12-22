@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-16"
+    "lastReviewed": "2026-12-22"
   },
   "title": "How an LLM writes a reply",
   "introduction": {
@@ -16,7 +16,8 @@
   "vocabulary": {
     "LLM": "A large language model, a system trained to predict pieces of text.",
     "Token": "One piece of text, sometimes only part of a word.",
-    "Prompt": "The input text or instructions given to the model."
+    "Prompt": "The input text or instructions given to the model.",
+    "Inference": "Using a trained model to make a prediction."
   },
   "metaDescription": "See how a large language model writes: text becomes tokens, the model scores every possible next token, and temperature decides how adventurous the pick is.",
   "analogy": {
@@ -28,12 +29,15 @@
   },
   "explanation": {
     "paragraphs": [
-      "An LLM does not read letters or whole words. A tokenizer first splits the text into tokens: common words are one token, rarer words are split into pieces, and each token becomes a number. In English, one token is roughly three quarters of a word.",
-      "The model is a neural network (a transformer) that takes the whole sequence of tokens and produces a score, called a logit, for every token in its vocabulary, often more than 100,000 of them. Softmax turns those scores into probabilities that add up to 100%.",
+      "Artificial intelligence includes systems that recognise patterns or make decisions. In machine learning a model learns from examples. Deep learning uses layers of calculations to learn features. Generative AI creates content. The language model in this lesson is a deep network that generates text.",
+      "During training, a wrong prediction produces an error signal that guides updates to the model’s internal numbers, called weights. During inference, the model uses its learned weights to score the next piece of text. Continuing training on examples of a specific task is called fine-tuning.",
+      "A tokenizer breaks a message into units called tokens and maps them to numbers. A token may represent a character, part of a word or a longer piece. The exact split depends on the tokenizer.",
+      "The transformer in this example uses the available context to give each possible next token a score called a logit. A calculation called softmax turns the scores into probabilities that add up to 100%. These probabilities predict text. They do not measure whether a statement is true.",
       "A sampler picks the next token. In this simulation, temperature 0 means picking the most likely token every time. This is called greedy decoding. Real systems can give different replies even at zero. For example, tiny differences in calculations can change which of two nearly tied tokens wins. Higher temperatures give less likely tokens more of a chance. Settings such as top-p and top-k limit which tokens the sampler considers.",
-      "The chosen token is appended to the text and the whole sequence goes through the model again to choose the next token. This loop repeats until the model produces a special end token or hits a length limit. That is why answers appear word by word: they really are produced one token at a time.",
-      "The model can only see a fixed number of tokens at once: its context window. Everything in a conversation, including your messages, its replies and any documents, must fit. When a chat grows past the window, the application has to drop or summarise the oldest messages, and the model genuinely no longer knows what was in them.",
-      "The model has no memory between requests and no live access to facts. It predicts likely text from patterns it learned in training, which is why it can sound confident while being wrong."
+      "Suppose three tokens have chances of 60%, 25% and 15%. Top-k with k = 2 keeps the two highest. Top-p with p = 0.9 keeps the smallest leading group reaching at least 90%, so all three remain. After filtering, the sampler rescales the remaining probabilities to total 100%.",
+      "Append the chosen token and predict again until a stop signal or length limit. Each prediction depends on the growing sequence. Many systems save earlier calculations in a key-value cache to avoid repeating all that work.",
+      "A context window limits how many tokens the model can use at once. Include instructions, any supplied conversation and documents, and space for a reply when budgeting. If the input is too large the service might reject it. An app can shorten, summarise or retrieve the relevant parts. Check that it preserved important instructions.",
+      "A fresh request may have no previous conversation. An application can supply saved information or call tools for current facts. Always verify consequential claims with the appropriate source."
     ]
   },
   "experiment": {
@@ -57,7 +61,7 @@
     },
     {
       "question": "What is a context window, and what happens when a conversation exceeds it?",
-      "answer": "It is the maximum number of tokens the model can attend to in one request, covering the system prompt, the conversation, any retrieved documents and the reply. The model keeps no memory between requests, so the application resends the history each time. When the history no longer fits, it must truncate (usually the oldest messages), summarise older turns or retrieve only relevant parts. Anything removed is simply unknown to the model, which is why long chats can forget early details."
+      "answer": "A context window limits the tokens available to a particular model request. The application may preserve a conversation across requests but still has to choose what fits. It can reserve reply space, retrieve relevant messages or keep a compact summary. Check the result against the original request because a summary can drop a requirement."
     },
     {
       "question": "Why do LLMs hallucinate, and how can you reduce it?",
@@ -341,7 +345,7 @@
   "simplifications": [
     {
       "simplified": "A tiny vocabulary and hand-written probabilities.",
-      "reality": "Real models have vocabularies of 100,000+ tokens and billions of parameters, use attention over the whole context, and add techniques such as caching and speculative decoding."
+      "reality": "Vocabulary size, attention pattern, pricing and token limits depend on the model. Some serving systems cache earlier calculations or propose several tokens and check them together."
     }
   ],
   "references": [
@@ -356,6 +360,10 @@
     {
       "title": "tiktoken (open-source tokenizer)",
       "url": "https://github.com/openai/tiktoken"
+    },
+    {
+      "title": "Google Machine Learning Crash Course · Machine learning concepts",
+      "url": "https://developers.google.com/machine-learning/crash-course"
     }
   ]
 }

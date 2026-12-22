@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-13"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Algorithms, search and complexity",
   "introduction": {
@@ -43,7 +43,8 @@
       "The input is a list and a target. Our output is a matching index or a signal that the target is absent. We count one check each time we inspect a list item. A linear scan finds 11 on check six, at index 5. It can also search shuffled files.",
       "Binary search keeps two positions, the first and last still possible. Look halfway between them, rounding down. The middle value is 7. Since 11 is greater, keep only 9, 11 and 13. Their middle is 11. That is two checks. For a missing target the two ends eventually cross, leaving no possibilities.",
       "Time complexity describes how work grows. Call the item count n. Big O describes an upper bound on growth as n gets large. A linear search may inspect all n items, written O(n). Halving a sorted list gives O(log n) checks. Doubling the worst-case list size costs at most one more middle check. The first item can still win for a linear scan.",
-      "Space complexity tracks memory. Both loops can keep just a few numbers beside the input, called O(1) extra space. This assumes we move the bounds instead of copying list slices. Sorting an unsorted list costs work too. It may pay off for many future searches."
+      "Space complexity tracks memory. Both loops can keep just a few numbers beside the input, called O(1) extra space. This assumes we move the bounds instead of copying list slices. Sorting an unsorted list costs work too. It may pay off for many future searches.",
+      "One lookup cannot tell you the average. Suppose the seven files are equally likely to be requested. A linear scan needs 1 through 7 checks, a total of 28 and an average of 4. Binary search finds the middle file in one check, two more files in two checks each and four in three checks each. That is 17 checks across seven searches, about 2.43 on average. If most people request the first file, the same linear scan can win more often. State which requests you counted, including whether misses were allowed."
     ]
   },
   "experiment": {

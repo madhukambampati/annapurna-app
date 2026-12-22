@@ -30,7 +30,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [git-revert documentation](https://git-scm.com/docs/git-revert)
 - [git-reset documentation](https://git-scm.com/docs/git-reset)
 
-### SQL tables, keys and joins (reviewed 2026-12-12)
+### SQL tables, keys and joins (reviewed 2026-12-22)
 
 - [PostgreSQL documentation on joined tables](https://www.postgresql.org/docs/current/queries-table-expressions.html)
 - [SQLite documentation on join syntax](https://www.sqlite.org/lang_select.html)
@@ -39,6 +39,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [SQLite documentation: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
 - [PostgreSQL documentation: Comparison Functions and Operators (IS NULL)](https://www.postgresql.org/docs/current/functions-comparison.html)
 - [PostgreSQL joins and aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
+- [PostgreSQL · Aggregate expressions](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES)
 
 ### Linux users, groups and permissions (reviewed 2026-12-08)
 
@@ -125,25 +126,28 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes docs: Pod topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 - [Kubernetes docs: Safely drain a node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
 
-### How an LLM writes a reply (reviewed 2026-12-16)
+### How an LLM writes a reply (reviewed 2026-12-22)
 
 - [Attention Is All You Need (Vaswani et al., 2017)](https://arxiv.org/abs/1706.03762)
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
 - [tiktoken (open-source tokenizer)](https://github.com/openai/tiktoken)
+- [Google Machine Learning Crash Course · Machine learning concepts](https://developers.google.com/machine-learning/crash-course)
 
-### RAG: answers from your own documents (reviewed 2026-12-06)
+### RAG: answers from your own documents (reviewed 2026-12-22)
 
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)](https://arxiv.org/abs/2005.11401)
 - [Dense Passage Retrieval for Open-Domain Question Answering (Karpukhin et al., 2020)](https://aclanthology.org/2020.emnlp-main.550/)
 - [Sentence Transformers documentation](https://www.sbert.net/)
 - [pgvector: open-source vector similarity search for Postgres](https://github.com/pgvector/pgvector)
+- [Ragas · Evaluation metrics and definitions](https://docs.ragas.io/en/stable/concepts/metrics/)
 
-### The AI agent loop (reviewed 2026-12-06)
+### The AI agent loop (reviewed 2026-12-22)
 
 - [ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., 2022)](https://arxiv.org/abs/2210.03629)
 - [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 - [Model Context Protocol specification](https://modelcontextprotocol.io/)
+- [AWS Builders’ Library · Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
 ### Terraform plan and apply (reviewed 2026-12-06)
 
@@ -166,21 +170,22 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes documentation: Performing a rolling update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/)
 - [kubectl rollout reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/)
 
-### Blue-green and canary releases (reviewed 2026-12-06)
+### Blue-green and canary releases (reviewed 2026-12-22)
 
 - [Martin Fowler: BlueGreenDeployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)
 - [Martin Fowler: CanaryRelease](https://martinfowler.com/bliki/CanaryRelease.html)
 - [Argo Rollouts documentation: Canary](https://argo-rollouts.readthedocs.io/en/stable/features/canary/)
 - [Google SRE workbook: Canarying releases](https://sre.google/workbook/canarying-releases/)
 
-### Debugging flaky tests (reviewed 2026-12-06)
+### Debugging flaky tests (reviewed 2026-12-22)
 
 - [Playwright documentation: Auto-waiting](https://playwright.dev/docs/actionability)
 - [Playwright documentation: Assertions](https://playwright.dev/docs/test-assertions)
 - [Martin Fowler: Eradicating non-determinism in tests](https://martinfowler.com/articles/nonDeterminism.html)
 - [Google Testing Blog: Flaky tests at Google and how we mitigate them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
+- [AWS Builders’ Library · Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
-### Prompt engineering and structured output (reviewed 2026-12-13)
+### Prompt engineering and structured output (reviewed 2026-12-22)
 
 - [Anthropic documentation: Prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
 - [Anthropic documentation: Tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)
@@ -189,12 +194,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [JSON Schema objects](https://json-schema.org/understanding-json-schema/reference/object)
 - [OpenAI Cookbook: Reproducibility and variation between model responses](https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter)
 
-### Retries, idempotency and circuit breakers (reviewed 2026-12-12)
+### Retries, idempotency and circuit breakers (reviewed 2026-12-22)
 
 - [AWS Builders' Library: Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 - [Stripe API documentation: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 - [Martin Fowler: CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html)
 - [MDN: HTTP 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)
+- [Azure Architecture Center · Saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)
 - [Microsoft microservice boundaries](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries)
 
 ### Regions and availability zones (reviewed 2026-12-06)
@@ -226,10 +232,11 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [GitHub documentation: Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
 - [GitHub documentation: Self-hosted runners](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners)
 
-### Test case design techniques (reviewed 2026-12-12)
+### Test case design techniques (reviewed 2026-12-22)
 
 - [ISTQB Certified Tester Foundation Level syllabus (section 4.2.2, Boundary Value Analysis)](https://www.istqb.org/certifications/certified-tester-foundation-level)
 - [Playwright documentation: Parameterize tests](https://playwright.dev/docs/test-parameterize)
+- [Hypothesis · Property-based testing](https://hypothesis.readthedocs.io/en/latest/)
 
 ### HTTP methods, status codes and headers (reviewed 2026-12-13)
 
@@ -270,26 +277,27 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Kubernetes docs: Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)
 - [Kubernetes docs: Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)
 
-### Tokenization and embeddings (reviewed 2026-12-06)
+### Tokenization and embeddings (reviewed 2026-12-22)
 
 - [OpenAI Cookbook: How to count tokens with tiktoken](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken)
 - [Hugging Face: Summary of the tokenizers](https://huggingface.co/docs/transformers/tokenizer_summary)
 - [Anthropic docs: Token counting](https://docs.anthropic.com/en/docs/build-with-claude/token-counting)
 - [Google Machine Learning Crash Course: Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)
 
-### Evaluating LLM applications (reviewed 2026-12-06)
+### Evaluating LLM applications (reviewed 2026-12-22)
 
 - [Anthropic docs: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests)
 - [OpenAI docs: Evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices)
 - [Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)
 - [Anthropic research: Adding error bars to evals](https://www.anthropic.com/research/statistical-approach-to-model-evals)
 
-### Model Context Protocol (MCP) (reviewed 2026-12-06)
+### Model Context Protocol (MCP) (reviewed 2026-12-22)
 
 - [Model Context Protocol: Introduction](https://modelcontextprotocol.io/introduction)
 - [MCP specification](https://modelcontextprotocol.io/specification)
 - [MCP: Security best practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices)
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+- [MCP specification 2025-06-18 · Lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
 
 ### Terraform state and locking (reviewed 2026-12-06)
 
@@ -345,14 +353,15 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Google Engineering Practices: Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html)
 - [GitLab Docs: Merge requests](https://docs.gitlab.com/user/project/merge_requests/)
 
-### SQL transactions and ACID (reviewed 2026-12-08)
+### SQL transactions and ACID (reviewed 2026-12-22)
 
 - [PostgreSQL documentation: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
 - [PostgreSQL documentation: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
 - [PostgreSQL documentation: Write-Ahead Logging](https://www.postgresql.org/docs/current/wal-intro.html)
 - [MySQL Reference Manual: InnoDB and the ACID Model](https://dev.mysql.com/doc/refman/8.4/en/mysql-acid.html)
+- [AWS Prescriptive Guidance · Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
 
-### SQL locks and deadlocks (reviewed 2026-12-08)
+### SQL locks and deadlocks (reviewed 2026-12-22)
 
 - [PostgreSQL documentation: Explicit locking (row locks and deadlocks)](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [PostgreSQL documentation: Lock management settings (deadlock_timeout)](https://www.postgresql.org/docs/current/runtime-config-locks.html)
@@ -436,7 +445,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Atlassian: Jira workflows explained](https://www.atlassian.com/software/jira/guides/workflows/overview)
 - [Mozilla: Bug writing guidelines](https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html)
 
-### Testing LLM and RAG applications (reviewed 2026-12-13)
+### Testing LLM and RAG applications (reviewed 2026-12-22)
 
 - [OpenAI Cookbook: Getting started with evals](https://cookbook.openai.com/examples/evaluation/getting_started_with_openai_evals)
 - [Anthropic documentation: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests)
@@ -465,11 +474,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Redis: Client-side caching and patterns](https://redis.io/docs/latest/develop/clients/client-side-caching/)
 - [AWS: Caching best practices](https://aws.amazon.com/caching/best-practices/)
 
-### Replication and consistency (reviewed 2026-12-13)
+### Replication and consistency (reviewed 2026-12-22)
 
 - [PostgreSQL: High availability, load balancing and replication](https://www.postgresql.org/docs/current/high-availability.html)
 - [Apache Cassandra: Consistency levels](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html)
 - [Jepsen: Consistency models](https://jepsen.io/consistency)
+- [Gilbert and Lynch · Brewer’s conjecture and the feasibility of consistent, available, partition-tolerant web services](https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf)
 
 ### Rate limiting (reviewed 2026-12-08)
 
@@ -477,7 +487,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [NGINX: Rate limiting](https://blog.nginx.org/blog/rate-limiting-nginx)
 - [IETF draft: RateLimit header fields for HTTP](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)
 
-### Message queues and event-driven design (reviewed 2026-12-08)
+### Message queues and event-driven design (reviewed 2026-12-22)
 
 - [RabbitMQ: Reliability guide](https://www.rabbitmq.com/docs/reliability)
 - [Amazon SQS: Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
@@ -523,12 +533,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Amazon S3: Storage classes](https://aws.amazon.com/s3/storage-classes/)
 - [Microsoft Learn: Introduction to Azure Storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction)
 
-### High availability and disaster recovery (reviewed 2026-12-12)
+### High availability and disaster recovery (reviewed 2026-12-22)
 
 - [AWS: Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
 - [Google Cloud: Disaster recovery planning guide](https://cloud.google.com/architecture/dr-scenarios-planning-guide)
 - [Google SRE book: Embracing risk](https://sre.google/sre-book/embracing-risk/)
 - [AWS RDS availability](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)
+- [Google SRE · Service level objectives](https://sre.google/sre-book/service-level-objectives/)
 
 ### Cloud cost optimisation (reviewed 2026-12-08)
 
@@ -566,7 +577,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Argo CD: Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
 - [OpenGitOps principles](https://opengitops.dev/)
 
-### Pipeline security (reviewed 2026-12-08)
+### Pipeline security (reviewed 2026-12-22)
 
 - [GitHub Docs: Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use)
 - [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
@@ -591,7 +602,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [KEDA: Apache Kafka scaler](https://keda.sh/docs/latest/scalers/apache-kafka/)
 - [LinkedIn Burrow: Kafka consumer lag checking](https://github.com/linkedin/Burrow)
 
-### Kafka delivery guarantees (reviewed 2026-12-08)
+### Kafka delivery guarantees (reviewed 2026-12-22)
 
 - [Apache Kafka: Message delivery semantics](https://kafka.apache.org/documentation/#semantics)
 - [Confluent: Exactly-once semantics in Kafka](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/)
@@ -623,7 +634,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [OpenLineage](https://openlineage.io/docs/)
 - [AWS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
 
-### Attention and transformers (reviewed 2026-12-13)
+### Attention and transformers (reviewed 2026-12-22)
 
 - [Vaswani et al. (2017): Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 - [Jay Alammar: The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)
@@ -642,12 +653,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/)
 - [Microsoft Zero Trust](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 
-### Common web vulnerabilities (reviewed 2026-12-08)
+### Common web vulnerabilities (reviewed 2026-12-22)
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [OWASP Cheat Sheet: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
 - [OWASP Cheat Sheet: Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 - [MDN: Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP)
+- [MDN · Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 
 ### Certificates and TLS (reviewed 2026-12-08)
 
@@ -655,18 +667,21 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [cert-manager documentation](https://cert-manager.io/docs/)
 - [RFC 8555: ACME](https://www.rfc-editor.org/rfc/rfc8555)
 
-### Secrets management (reviewed 2026-12-08)
+### Secrets management (reviewed 2026-12-22)
 
 - [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [HashiCorp Vault: Dynamic secrets](https://developer.hashicorp.com/vault/docs/secrets/databases)
+- [Vite · Environment variables and modes](https://vite.dev/guide/env-and-mode)
 
-### Software supply chain security (reviewed 2026-12-08)
+### Software supply chain security (reviewed 2026-12-22)
 
 - [SLSA: Supply-chain Levels for Software Artifacts](https://slsa.dev/)
 - [Sigstore documentation](https://docs.sigstore.dev/)
-- [CISA: Software Bill of Materials](https://www.cisa.gov/sbom)
+- [NTIA · Minimum elements of a software bill of materials](https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom)
 - [OWASP CycloneDX](https://cyclonedx.org/)
+- [FIRST · CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)
+- [CVE Program · Overview](https://www.cve.org/About/Overview)
 
 ### Requirements and acceptance criteria (reviewed 2026-12-17)
 
@@ -682,11 +697,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
 - [MDN web forms](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms)
 
-### Web accessibility testing (reviewed 2026-12-08)
+### Web accessibility testing (reviewed 2026-12-22)
 
 - [W3C: WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/)
 - [MDN: Accessibility](https://developer.mozilla.org/en-US/docs/Web/Accessibility)
 - [Deque: axe-core](https://github.com/dequelabs/axe-core)
+- [W3C WAI · Form notifications](https://www.w3.org/WAI/tutorials/forms/notifications/)
 
 ### Load and performance testing (reviewed 2026-12-08)
 
@@ -727,7 +743,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Sigma rules project](https://github.com/SigmaHQ/sigma)
 - [Microsoft Learn: Plan and run security incident operations](https://learn.microsoft.com/en-us/security/operations/incident-response-overview)
 
-### Webhooks and customer integrations (reviewed 2026-12-08)
+### Webhooks and customer integrations (reviewed 2026-12-22)
 
 - [Stripe: Receive webhook events](https://docs.stripe.com/webhooks)
 - [GitHub: Validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)
@@ -751,13 +767,13 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Google ML Crash Course: Neural networks](https://developers.google.com/machine-learning/crash-course/neural-networks)
 - [Dive into Deep Learning (free book)](https://d2l.ai/)
 
-### MLOps: deploying models and catching drift (reviewed 2026-12-08)
+### MLOps: deploying models and catching drift (reviewed 2026-12-22)
 
 - [MLflow: Model registry](https://mlflow.org/docs/latest/ml/model-registry/)
 - [Google Cloud: MLOps continuous delivery and automation pipelines](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)
 - [Evidently AI: What is data drift?](https://www.evidentlyai.com/ml-in-production/data-drift)
 
-### Running LLM apps in production: cost, latency and fallbacks (reviewed 2026-12-08)
+### Running LLM apps in production: cost, latency and fallbacks (reviewed 2026-12-22)
 
 - [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [OWASP: Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/)
@@ -818,7 +834,7 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Princeton Algorithms · Priority queues](https://algs4.cs.princeton.edu/24pq/)
 - [Open Data Structures · Heaps](https://opendatastructures.org/ods-python/10_Heaps.html)
 
-### Algorithms, search and complexity (reviewed 2026-12-13)
+### Algorithms, search and complexity (reviewed 2026-12-22)
 
 - [Princeton Algorithms on analysing running time](https://algs4.cs.princeton.edu/14analysis/)
 - [Python documentation on searching sorted lists](https://docs.python.org/3/library/bisect.html)
@@ -898,11 +914,12 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [Lov Grover · A fast quantum mechanical algorithm for database search](https://arxiv.org/abs/quant-ph/9605043)
 - [Peter Shor · Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer](https://arxiv.org/abs/quant-ph/9508027)
 
-### Samples, averages and misleading data (reviewed 2026-12-16)
+### Samples, averages and misleading data (reviewed 2026-12-22)
 
 - [NIST Engineering Statistics Handbook · Measures of Location](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm)
 - [Statistics Canada · Non-probability sampling](https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch13/nonprob/5214898-eng.htm)
 - [Python documentation · Mathematical statistics functions](https://docs.python.org/3/library/statistics.html)
+- [NIST · Measures of scale](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm)
 
 ### Cleaning order data with pandas and NumPy (reviewed 2026-12-16)
 
@@ -910,16 +927,18 @@ Official or primary sources cited on the site. Each lesson also shows its "last 
 - [pandas.to_numeric — converting text and handling errors](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)
 - [NumPy isfinite — testing each value in an array](https://numpy.org/doc/stable/reference/generated/numpy.isfinite.html)
 
-### Predicting customer churn and choosing a threshold (reviewed 2026-12-16)
+### Predicting customer churn and choosing a threshold (reviewed 2026-12-22)
 
 - [scikit-learn · Tuning the decision threshold for class prediction](https://scikit-learn.org/stable/modules/classification_threshold.html)
 - [scikit-learn · Metrics and scoring, including precision and recall](https://scikit-learn.org/stable/modules/model_evaluation.html)
 - [scikit-learn · Common pitfalls and data leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- [scikit-learn · F1 score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html)
 
-### A/B testing for a checkout change (reviewed 2026-12-16)
+### A/B testing for a checkout change (reviewed 2026-12-22)
 
-- [Penn State STAT 200 · Two independent proportions](https://online.stat.psu.edu/stat200/Lesson09.html#two-independent-proportions)
+- [statsmodels · Intervals for two independent proportions (Wald difference)](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.confint_proportions_2indep.html)
 - [Microsoft Research · Diagnosing Sample Ratio Mismatch in A/B Testing](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/)
+- [GOV.UK Service Manual · Moderated usability testing](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)
 
 ## Comparisons
 

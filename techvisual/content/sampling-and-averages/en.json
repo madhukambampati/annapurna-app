@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-16"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Samples, averages and misleading data",
   "introduction": {
@@ -45,7 +45,8 @@
       "Start with five daytime orders. Sorting the times gives 12, 14, 16, 18 and 20 minutes. They add to 80. The mean is 80 divided by 5, or 16. The median is the third value, also 16. With six orders, the middle lies between positions three and four. Add those two times and divide by two.",
       "Suppose a road closure adds 60 minutes to the 20-minute trip. The total becomes 140, so the mean rises to 28. The third time stays at 16. The values now stretch much farther to the right of the middle. This small list illustrates right skew. Check the full shape before describing a larger group that way.",
       "The mean helps reconstruct the total customer waiting time. Multiply 28 minutes by five orders to get 140 customer-minutes. The median tells you where the middle customer sits. To judge a promise such as delivery within 30 minutes, count how many orders met that limit. Here four out of five did.",
-      "Now return to the original day without the road closure. Five daytime orders total 80 minutes. Five evening orders total 140 minutes. Across all ten orders the mean is 220 divided by 10, or 22 minutes. Filtering to the day shift produces the 16-minute report. Repeating that filter across more days still excludes evening customers."
+      "Now return to the original day without the road closure. Five daytime orders total 80 minutes. Five evening orders total 140 minutes. Across all ten orders the mean is 220 divided by 10, or 22 minutes. Filtering to the day shift produces the 16-minute report. Repeating that filter across more days still excludes evening customers.",
+      "Two groups can share a mean but have different reliability. Imagine two waits of 10 and 30 minutes, then two waits of 20 and 20. Both means are 20. In the first group each distance from the mean is 10, so the average squared distance is 100 square minutes. In the second it is zero. This is population variance when the listed waits are the whole group. To estimate a larger population’s variance from an independent sample, the usual sample formula divides the sum of squared distances by the sample count minus one."
     ],
     "points": [
       "The mean of all orders uses the sum of their minutes divided by the total order count. Giving two shifts equal weight can mislead when they have different numbers of orders.",
@@ -214,6 +215,10 @@
     {
       "title": "Python documentation · Mathematical statistics functions",
       "url": "https://docs.python.org/3/library/statistics.html"
+    },
+    {
+      "title": "NIST · Measures of scale",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm"
     }
   ],
   "strings": {

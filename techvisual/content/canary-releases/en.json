@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Blue-green and canary releases",
   "introduction": {
@@ -28,7 +28,7 @@
   "problem": {
     "paragraphs": [
       "Every release can contain a bug that tests missed. If the new version goes to every user at once, a bug that breaks checkout breaks it for everyone until someone notices and redeploys the old version.",
-      "Release strategies limit the blast radius. Blue-green keeps the old environment ready for an instant switch back. Canary releases send a small share of real traffic to the new version first and promote it only if its metrics look healthy."
+      "Release strategies limit how many customers a defect can affect. Blue-green keeps the old environment ready to receive traffic again. A canary sends a small share of requests to the new version, then checks the results before expanding."
     ]
   },
   "analogy": {
@@ -39,13 +39,14 @@
   },
   "explanation": {
     "paragraphs": [
-      "In a big-bang or plain rolling release, all users move to the new version within minutes. Rolling back means another full deployment, which takes as long as the first.",
-      "Blue-green runs two complete environments. Blue serves users while green gets the new version and is tested. A router or load balancer then switches all traffic to green. Rolling back is switching back, which takes seconds, but you pay for double capacity during the release and every user still sees a bug until the switch back.",
+      "A big-bang deployment switches everyone at once. A rolling deployment replaces instances in batches, so old and new versions can run together for a while. A rollback may need another rollout.",
+      "Blue-green keeps two environments. Blue serves users while green is tested. A router then switches traffic to green. Switching back can be fast if blue is still ready and the data is compatible. Keeping both available takes extra capacity.",
       "A canary release runs the new version beside the stable one and shifts a small percentage of traffic (1%, 5%, 25%…) to it in steps. Between steps an analysis compares the canary's error rate and latency with the stable version's. If they are worse, the controller sets the weight back to zero automatically.",
-      "Analysis only works with the right metrics and enough traffic: five failed requests out of twenty proves little. Database migrations are the other trap. Both versions, and the version you might roll back to, must work with the schema, so migrations are split into backward-compatible steps."
+      "Analysis only works with the right metrics and enough traffic: five failed requests out of twenty proves little. Database migrations are the other trap. Both versions, and the version you might roll back to, must work with the schema, so migrations are split into backward-compatible steps.",
+      "For an AI assistant, measure the business result. A wrong routing decision can still produce a successful network response. If the sample is too small, wait or hold. If outcomes deteriorate, stop the candidate, verify recovery and reconcile decisions it already made."
     ],
     "points": [
-      "Blue-green: instant switch and rollback, double capacity, everyone exposed.",
+      "Blue-green can switch quickly and requires extra capacity during the transition.",
       "Canary: few users exposed, automated decisions, needs good metrics and traffic.",
       "Analyse user-facing signals: error rate, latency, business events.",
       "Expand, migrate, contract: keep schemas compatible with old and new code."
@@ -127,7 +128,7 @@
   "interview": [
     {
       "question": "What is the difference between blue-green and canary releases?",
-      "answer": "Blue-green runs two full environments and switches all traffic at once, so rollback is instant but everyone is exposed and capacity doubles. A canary shifts a small, growing share of traffic to the new version and promotes it only if its metrics are healthy, so fewer users are exposed."
+      "answer": "Blue-green switches traffic between two ready environments, often with substantial extra capacity. A canary serves a small group first and widens exposure after a review. Either approach needs a tested rollback for code and data."
     },
     {
       "question": "How do you decide whether a canary is healthy?",
@@ -224,7 +225,7 @@
       "Write down traffic per minute, peak hours and which errors users would notice.",
       "Choose a strategy and justify it against blast radius, rollback speed and cost.",
       "Define canary steps (weights and durations) and the analysis queries and thresholds.",
-      "Check each analysis window gets at least 50 to 100 requests at your chosen weight.",
+      "Estimate requests per analysis window and justify the sample against the normal error rate and the increase you need to detect. The simulator’s minimum of 50 is illustrative.",
       "Write the expand-and-contract plan for renaming a column used by the service."
     ],
     "doneWhen": [
@@ -235,8 +236,8 @@
   },
   "summary": [
     "Release strategies trade exposure, rollback speed and cost.",
-    "Blue-green switches everything at once but rolls back in seconds.",
-    "Canaries expose few users and roll back automatically when analysis fails.",
+    "Blue-green can redirect traffic quickly while the previous version remains available.",
+    "Canaries start with limited exposure. Configure explicit stop and rollback rules.",
     "Analyse user-facing metrics with enough traffic, and keep migrations compatible."
   ],
   "simplifications": [
@@ -346,7 +347,7 @@
     "why.promote": "Only a version that passed every check becomes stable.",
     "why.next": "Every release goes through the same careful path.",
     "why.bad": "Metrics catch problems that passed every test before release.",
-    "why.abort": "Automatic rollback is faster than any person watching a dashboard.",
+    "why.abort": "A tested automatic stop can limit exposure while responders verify recovery.",
     "b.node.diners": "Diners",
     "b.node.waiter": "Waiter",
     "b.node.old": "Old recipe",

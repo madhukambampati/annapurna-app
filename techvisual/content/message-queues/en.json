@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Message queues and event-driven design",
   "introduction": {
@@ -41,11 +41,12 @@
   },
   "explanation": {
     "paragraphs": [
-      "A message queue (RabbitMQ, Amazon SQS, Azure Service Bus, Google Pub/Sub) stores messages durably between a producer and consumers. The producer does not wait for processing, the consumer can be down without losing work, and spikes become a backlog instead of an outage. The cost is that work is asynchronous: the user may not see results immediately.",
-      "Consumers take a message, process it and acknowledge it. If they crash or time out before acknowledging, the message is delivered again, which is at-least-once delivery. So consumers must be idempotent: processing the same message twice has the same effect as once, usually by recording processed message or business IDs.",
-      "Throughput is consumers times rate per consumer. If producers outpace consumers, the backlog grows without bound. Scale consumers on queue depth or the age of the oldest message (for example with KEDA or cloud autoscaling), and watch that downstream systems can take the extra load.",
+      "A message queue holds work between a sender, called a producer, and a worker, called a consumer. A durable queue with confirmed publication can preserve work through a worker outage. Check the broker’s persistence settings, replication and retention. The producer can move on before the consumer finishes, so the user may see the result later.",
+      "In an at-least-once queue, a worker processes a message and acknowledges it. If the acknowledgement is lost, the message can return. Make the handler idempotent by saving a unique event ID together with its local change. A separate payment or email provider may need additional safeguards.",
+      "Estimate throughput as the number of active workers multiplied by the per-worker rate, up to any shared bottleneck. When arrivals exceed capacity, backlog grows until the system slows, rejects work or reaches a storage or retention limit. Watch depth, age of the oldest job and downstream saturation.",
       "A message that always fails (a poison message) must not block the queue. Set a maximum number of delivery attempts and move it to a dead-letter queue (DLQ), alert on DLQ depth, and provide a way to fix and replay. Use retry with backoff for temporary failures.",
-      "Work queues deliver each message to one consumer. Publish/subscribe delivers each event to every subscribed service (email, invoicing, analytics), which is the basis of event-driven design: services react to facts like OrderPlaced instead of calling each other. To publish reliably after a database change, use the transactional outbox: write the event to an outbox table in the same transaction, and relay it to the broker."
+      "Work queues deliver each message to one consumer. Publish/subscribe delivers each event to every subscribed service (email, invoicing, analytics), which is the basis of event-driven design: services react to facts like OrderPlaced instead of calling each other. To publish reliably after a database change, use the transactional outbox: write the event to an outbox table in the same transaction, and relay it to the broker.",
+      "An outbox relay can stop just after sending and before marking a row sent. Retrying the same event ID prevents a missing instruction but still needs an idempotent consumer. For a dead-letter queue, verify the failed record was saved before acknowledging the original. Replaying it later can change ordering."
     ]
   },
   "experiment": {

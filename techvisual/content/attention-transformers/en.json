@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-13"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Attention and transformers",
   "introduction": {
@@ -38,10 +38,11 @@
   },
   "explanation": {
     "paragraphs": [
-      "Each token embedding is projected into three vectors: a query, a key and a value. The attention score between two tokens is the dot product of one's query and the other's key, scaled and passed through softmax to get weights. Each token's output is the weighted sum of all values.",
-      "Multi-head attention runs several attention operations in parallel, each learning different relations (grammar, coreference, position). A transformer block is attention followed by a feed-forward network, with residual connections and normalisation; models stack dozens of blocks.",
+      "In one attention head, each input produces three lists of numbers. A query describes what to look for, a key helps determine how well another position matches and a value carries the information to mix. The model compares queries and keys using a scaled dot product. Softmax converts the permitted scores to weights that total one.",
+      "Try a single number per value. With weights 0.75 and 0.25, and values 8 and 4, the output is 0.75 × 8 + 0.25 × 4 = 7. If the second position is hidden by a mask, the first receives the full weight and the output becomes 8. For longer vectors, do this for each coordinate.",
+      "A transformer runs several attention heads in parallel and combines their outputs. A block also has a network that processes each position, shortcut connections and normalisation to keep signals manageable. Heads can learn different or overlapping patterns. One high weight alone does not explain a model’s full decision.",
       "Attention needs position information to distinguish word order. Models can use sinusoidal, learned or rotary position encodings such as RoPE. A model that reads the whole sentence can use words on either side of a token. A model predicting the next token uses a causal mask. Each position can attend to itself and earlier positions, while the mask hides later tokens so the answer stays hidden during training.",
-      "Transformers process all positions in parallel during training, unlike RNNs, which made training on huge datasets practical. That is the main reason they replaced recurrent networks.",
+      "Within a training layer, transformers can process many positions in parallel. Recurrent neural networks (RNNs) pass a running state from one step to the next. Parallel training and the ability to relate distant positions helped transformers become popular. Ordinary next-token generation still depends on the last chosen token.",
       "In full self-attention, doubling the number of tokens roughly quadruples the number of token pairs to compare. A causal mask excludes future positions, but the number of allowed pairs still grows quadratically. During generation, the model can reuse earlier keys and values from a KV cache. Keeping that cache uses more memory as the context grows. Long-context models use techniques like FlashAttention, sliding windows and grouped-query attention."
     ]
   },
@@ -131,7 +132,7 @@
     },
     {
       "question": "What is multi-head attention?",
-      "answer": "Several attention operations in parallel, each learning different relationships."
+      "answer": "Several attention operations run in parallel. Each has learned projections, and their results are combined. Their roles can overlap. More heads alone do not guarantee higher accuracy."
     }
   ],
   "quiz": [
@@ -209,6 +210,7 @@
   "assignment": {
     "task": "Look inside attention.",
     "steps": [
+      "Without installing anything, work through the two-value example above. Swap the weights and check that the result is 5. Then vary the ending and head count in the simulation.",
       "Run the NumPy attention function on small random matrices and check weights sum to 1.",
       "Use a small Hugging Face model to inspect attention for the trophy sentence.",
       "Change \"big\" to \"small\" and compare which heads move their weight.",
@@ -258,7 +260,7 @@
     "exp.heads.unit": "heads",
     "exp.heads.unit.one": "head",
     "exp.status.clear": "Clear: several heads combine grammar and meaning, so \"it\" strongly attends to the right noun.",
-    "exp.status.unsure": "Unsure: one head captures only part of the pattern, so attention is split.",
+    "exp.status.unsure": "In the teaching example the attention is split. The displayed relationship between head count and certainty is illustrative.",
     "exp.m.target": "Word \"it\" attends to most",
     "exp.m.conf": "Attention weight on that word (%)",
     "break.tokens": "Context length",

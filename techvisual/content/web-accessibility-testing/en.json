@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Web accessibility testing",
   "introduction": {
@@ -39,11 +39,11 @@
   },
   "explanation": {
     "paragraphs": [
-      "WCAG (Web Content Accessibility Guidelines) is the standard most laws refer to. Its four principles are Perceivable, Operable, Understandable and Robust. Level AA is the usual target.",
-      "Browsers turn HTML into an accessibility tree. Each element has a name (its label), a role (button, link, textbox) and a state (checked, expanded). Screen readers such as NVDA, JAWS, VoiceOver and TalkBack read that tree.",
-      "Native HTML elements (button, a, input with label, headings, lists, landmarks such as main and nav) give correct names, roles and keyboard behaviour for free. ARIA can add meaning to custom widgets, but the first rule of ARIA is to prefer native elements; wrong ARIA makes things worse.",
-      "Automated tools such as axe-core, Lighthouse and Pa11y find issues like missing labels, low contrast, missing alt text and invalid ARIA. They usually find a minority of real issues, so they belong in CI but are not enough.",
-      "Manual checks cover the rest: use only the keyboard (Tab, Shift+Tab, Enter, Space, Escape) and watch visible focus and order; listen with a screen reader; zoom to 200% and 400% and check nothing overlaps; check that errors are announced and that motion can be reduced."
+      "The Web Content Accessibility Guidelines (WCAG) describe how people can perceive information, operate controls, understand a page and use it with different technologies. Teams often target Level AA. Applicable requirements depend on the product and jurisdiction.",
+      "Browsers expose a model of meaningful page elements to assistive technologies. A button can have the name “Pay now”, the role “button” and a disabled state. A screen reader can announce these even when the user cannot see the button.",
+      "Start with native HTML. A button already handles keyboard activation. Give it meaningful text and connect each input to a visible label. ARIA attributes can describe extra states or relationships. A role alone cannot make a custom widget respond to the keyboard.",
+      "Automated checks can flag some unnamed controls or low-contrast text. They may accept a button named “Go” even when nobody knows whether it will send a file. The percentages in this simulation are invented for the exercise. They cannot predict how many visitors can complete your checkout.",
+      "Try the full task with a keyboard, then a screen reader. Watch focus as you open and close the file picker. Check zoom and a narrow screen. Trigger an error, listen for the explanation and confirm you can retry without losing valid entries. Invite people who use assistive technology to test the task."
     ]
   },
   "experiment": {
@@ -58,13 +58,13 @@
       {
         "title": "Accessible form markup",
         "language": "html",
-        "explanation": "Labels are linked to inputs, errors are announced, and the button is a real button.",
-        "code": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" autocomplete=\"email\" required\n         aria-describedby=\"email-error\">\n  <p id=\"email-error\" role=\"alert\" hidden>Enter a valid email address</p>\n\n  <button type=\"submit\">Pay now</button>\n</form>"
+        "explanation": "The label names the field. The browser checks the required email format. For a custom error, put its message in the live alert after validation and mark the input invalid. Test the announcement with assistive technology.",
+        "code": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" autocomplete=\"email\" required\n         aria-describedby=\"email-error\">\n  <p id=\"email-error\" role=\"alert\"></p>\n\n  <button type=\"submit\">Pay now</button>\n</form>"
       },
       {
         "title": "Automated check with Playwright and axe",
         "language": "typescript",
-        "explanation": "Fails the build on WCAG A and AA violations; manual checks are still needed.",
+        "explanation": "This test checks the selected WCAG 2.0 rule tags on the initial page. Include relevant newer rules and repeat on error and confirmation screens. Some checks require a person.",
         "code": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('checkout has no detectable a11y violations', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa'])\n    .analyze();\n  expect(results.violations).toEqual([]);\n});"
       }
     ]
@@ -124,7 +124,7 @@
     },
     {
       "question": "Can automated tools prove a page is accessible?",
-      "answer": "No. They catch a minority of issues; keyboard, screen reader and zoom checks are still needed."
+      "answer": "No. Check the barriers tools can detect, then verify task completion, focus order and feedback with keyboard, zoom and screen reader checks."
     },
     {
       "question": "What is the first rule of ARIA?",
@@ -249,6 +249,10 @@
     {
       "title": "Deque: axe-core",
       "url": "https://github.com/dequelabs/axe-core"
+    },
+    {
+      "title": "W3C WAI · Form notifications",
+      "url": "https://www.w3.org/WAI/tutorials/forms/notifications/"
     }
   ],
   "strings": {

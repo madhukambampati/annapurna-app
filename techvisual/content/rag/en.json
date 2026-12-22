@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "RAG: answers from your own documents",
   "introduction": {
@@ -28,12 +28,13 @@
   },
   "explanation": {
     "paragraphs": [
-      "A language model only knows what was in its training data, which is months old and does not include your private documents. RAG fixes this without retraining: it retrieves relevant text at question time and adds it to the prompt.",
-      "Indexing happens ahead of time. Documents are split into chunks of a few hundred tokens, and an embedding model turns each chunk into a vector: a list of numbers that captures its meaning, so similar texts get similar vectors. The vectors are stored in a vector database (or a vector index in an ordinary database).",
+      "A trained language model may have never seen your current policy. Retrieval-augmented generation supplies relevant text at question time. The model can use this evidence without changing its learned weights.",
+      "First ingest the documents. Check permissions, record the source ID and version, and split the text into passages called chunks. Keep important headings with their rules. An embedding model turns each passage into a vector of numbers. Store it with the text and metadata in a searchable index.",
       "In this example the same model turns questions and passages into numbers. Another approach uses two models trained together to place related questions and passages close together in a shared space. The database returns the k closest chunks, usually by cosine similarity. Many systems also add keyword search (hybrid search) and a re-ranker that re-scores the top results more carefully.",
-      "The retrieved chunks are pasted into the prompt with an instruction such as \"Answer only from the sources below and cite them\". The model then writes an answer grounded in that text, and the application can show the sources so a person can check them.",
-      "Most RAG failures are retrieval failures, not model failures. If the right chunk is not retrieved (k too small, poor chunking, weak embeddings), the model has nothing to ground on. If the index is stale, it faithfully repeats outdated facts. Retrieving too much adds cost and distracting text. Evaluate retrieval separately (did the right chunk come back?) from generation (was the answer faithful to it?).",
-      "The demo on this page uses simple word-overlap \"embeddings\" so every score can be checked. Real embedding models also match synonyms and paraphrases, but the pipeline and the failure modes are the same."
+      "Filter sources to those the user can access. Make room for useful passages, source IDs and instructions in the final prompt. Ask the writer to cite evidence and decline unsupported requests. Check each claim against its citation and the current authoritative rule.",
+      "Trace the first loss of evidence. Is the right rule present in the source? Is the index fresh? Did search find it and rank it high enough? Did the text actually reach the writer? Even with a correct passage the writer can misstate it or refuse unnecessarily. When approved versions conflict, ask the owner to resolve the discrepancy.",
+      "Suppose a travel question needs two passages, booking and expenses. Search returns booking plus two distractors. Hit rate for this question is 1 because it found at least one relevant passage. Passage precision is 1 of 3. Recall is 1 of 2. Record all three measures before grading the answer itself.",
+      "The demo turns shared words into counts so each score is checkable. Learned embeddings may also recognise paraphrases. With either approach, inspect the passages and the final answer separately."
     ],
     "points": [
       "Index: chunk, embed, store.",
@@ -62,11 +63,11 @@
     },
     {
       "question": "A RAG chatbot gives a wrong answer. How do you debug it?",
-      "answer": "Split the pipeline. First check retrieval: log the retrieved chunks and see whether the correct one was there and how it ranked. If it was missing, look at the index (is the document there and current?), chunking, the embedding model, top-k, filters, or add hybrid keyword search and re-ranking. If the right chunk was retrieved but the answer was still wrong, it is a generation problem: improve the prompt (answer only from sources, cite, say I don't know), reduce noise, or use a stronger model. Build an evaluation set of questions with expected sources to catch regressions."
+      "answer": "Start with the approved source and revision. Check ingestion, permissions, index freshness, query, candidate ranking and the final prompt. If the correct rule is visible to the writer, compare each claim with its evidence. Test both a supported answer and an unanswerable question. Keep a failing example with expected sources for the next release."
     },
     {
       "question": "How do you test or evaluate a RAG system?",
-      "answer": "Create a test set of realistic questions with known answers and the chunks that contain them. Measure retrieval with recall@k or hit rate (did the right chunk appear?), and measure generation for faithfulness (is every claim supported by the retrieved text?), answer correctness and citation accuracy. Include questions that the documents cannot answer and check the system declines. Automate this in CI with deterministic checks where possible, sample outputs for human review, and re-run after any change to documents, chunking, embeddings, prompts or models."
+      "answer": "Label questions with current facts and required sources. Among the top k results, measure passage precision and recall. Check each claim against the supplied context for faithfulness, the present rule for correctness and the named excerpt for citation accuracy. Track justified abstentions and unnecessary refusals separately. Review disagreements with people and rerun the same cases after changes."
     }
   ],
   "strings": {
@@ -380,7 +381,7 @@
   "summary": [
     "RAG retrieves relevant chunks at question time and adds them to the prompt.",
     "Embeddings turn text into vectors; similarity search finds the closest chunks.",
-    "Most failures come from chunking and retrieval, so evaluate retrieval separately.",
+    "Separate missing sources, retrieval errors, context loss and writing mistakes. Check a cited answer against the current rule.",
     "Grounding instructions and citations make answers checkable."
   ],
   "simplifications": [
@@ -405,6 +406,10 @@
     {
       "title": "pgvector: open-source vector similarity search for Postgres",
       "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "Ragas · Evaluation metrics and definitions",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/"
     }
   ]
 }

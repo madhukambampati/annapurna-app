@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Webhooks and customer integrations",
   "introduction": {
@@ -41,10 +41,11 @@
   "explanation": {
     "paragraphs": [
       "Integrations move data between systems. Polling asks \"what changed?\" on a schedule: full polling downloads everything (simple but wasteful); incremental polling asks for changes since a cursor or updated-at timestamp. Webhooks reverse the direction: the source sends an HTTP POST when something happens.",
-      "Webhook endpoints are public URLs, so verify every request. Most providers sign the body with HMAC-SHA256 using a shared secret; recompute it and compare in constant time. Reject old timestamps to block replays, and use HTTPS only.",
+      "Before accepting a webhook, follow the provider’s authentication rules and use HTTPS. Many providers sign the original body using a shared secret. Verify it with the provider library and check a signed timestamp when available. A valid signature alone cannot tell you whether this event was already handled.",
       "Providers retry when they do not get a 2xx response quickly, and may deliver events out of order. Acknowledge within a few seconds after storing the event, process it asynchronously from a queue, and make processing idempotent using the event ID. Where order matters, compare versions or timestamps, or fetch the latest state from the API.",
       "Respect partner API limits: read rate-limit headers, back off on 429 responses, and batch requests. Keep a reconciliation job (for example nightly incremental sync) to catch any missed webhooks.",
-      "Customer-facing engineers start by scoping: which events, volumes, latency needs, authentication (OAuth, API keys), data mapping and failure handling. Debug with request logs and replay tools, and never ask customers to send secrets over chat or email."
+      "Customer-facing engineers start by scoping: which events, volumes, latency needs, authentication (OAuth, API keys), data mapping and failure handling. Debug with request logs and replay tools, and never ask customers to send secrets over chat or email.",
+      "For an incremental poll, save the next cursor only after storing the current page’s changes. Repeating a page should be harmless. If a refund webhook is late, use the provider reference to retrieve the authoritative status. Check the order, currency and amount before updating the local ledger. Keep uncertain outcomes pending for investigation."
     ]
   },
   "experiment": {

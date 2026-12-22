@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "MLOps: deploying models and catching drift",
   "introduction": {
@@ -42,12 +42,13 @@
       "MLOps applies DevOps practices to machine learning. Training should be a reproducible pipeline: versioned data (for example with DVC or a lakehouse snapshot), versioned code, fixed dependencies, and tracked parameters and metrics (MLflow, Weights & Biases).",
       "A model registry stores model versions with their metrics, lineage and stage (staging, production). CI/CD tests the model (accuracy thresholds, fairness checks, latency) and promotes approved versions to serving, often as a canary or shadow deployment first, with fast rollback.",
       "Serving options include batch scoring, real-time APIs (FastAPI, KServe, SageMaker endpoints) and on-device models. Features must be computed the same way in training and serving; feature stores help avoid this training-serving skew.",
-      "Models decay because the world changes. Data drift is a change in input distributions (new customer types, new fraud tactics); concept drift is a change in the relationship between inputs and the label. Monitor input statistics (PSI, KL divergence), prediction distributions, and accuracy once true labels arrive, plus latency and errors.",
-      "Retrain on a schedule or when monitoring triggers, using recent data, then pass the same automated checks. Keep humans in the loop for high-impact models, and document each model with a model card."
+      "Data drift means the mix of inputs changes. More express orders can reduce overall accuracy if express cases are harder, even if each group keeps its original score. Concept drift means the correct outcome for similar inputs changes, for example when a new policy sends express orders for manual review. Track input distributions and prediction patterns first. Verify actual accuracy and error rates against confirmed outcomes when they arrive.",
+      "Retrain on a schedule or when monitoring triggers, using recent data, then pass the same automated checks. Keep humans in the loop for high-impact models, and document each model with a model card.",
+      "A shadow deployment gives the candidate a copy of approved inputs but keeps its answers and writes isolated from customers. A canary lets a small group receive the candidate response. Before a wider rollout, compare the same groups over time and test a return to a compatible previous version."
     ]
   },
   "experiment": {
-    "intro": "Move time forward after deployment and choose what monitoring exists. Watch production accuracy and whether anyone notices."
+    "intro": "Move forward in time and compare monitoring choices. The simulated decline is fixed so you can focus on detection. Real changes can be abrupt, seasonal or harmless."
   },
   "breakIt": {
     "intro": "A new model version performs worse in production. Choose how models are deployed, and see how long it takes to restore the previous one."
@@ -64,8 +65,8 @@
       {
         "title": "Population stability index (PSI) drift check",
         "language": "python",
-        "explanation": "Compares the live distribution of a feature with training; above about 0.25 usually means significant drift.",
-        "code": "import numpy as np\n\ndef psi(expected, actual, bins=10):\n    edges = np.quantile(expected, np.linspace(0, 1, bins + 1))\n    e = np.histogram(expected, edges)[0] / len(expected)\n    a = np.histogram(actual, edges)[0] / len(actual)\n    e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)\n    return float(np.sum((a - e) * np.log(a / e)))\n\nif psi(train_df[\"amount\"], last_7_days[\"amount\"]) > 0.25:\n    alert(\"amount feature drifted\")"
+        "explanation": "Population stability index compares shares in the same bins. Include out-of-range values in the outer bins. The example uses 0.25 as a local investigation threshold. Choose a threshold from the feature’s history. This score alone cannot prove accuracy loss.",
+        "code": "import numpy as np\n\ndef psi(expected, actual, bins=10):\n    expected, actual = np.asarray(expected), np.asarray(actual)\n    for values in (expected, actual):\n        if not values.size or not np.isfinite(values).all():\n            raise ValueError(\"Need finite, nonempty samples\")\n    cuts = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))\n    if cuts.size < 3:\n        raise ValueError(\"Choose explicit bins for low-cardinality data\")\n    edges = np.r_[-np.inf, cuts[1:-1], np.inf]\n    e = np.histogram(expected, edges)[0] / len(expected)\n    a = np.histogram(actual, edges)[0] / len(actual)\n    e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)\n    e, a = e / e.sum(), a / a.sum()\n    return float(np.sum((a - e) * np.log(a / e)))\n\nif psi(train_df[\"amount\"], last_7_days[\"amount\"]) > 0.25:\n    alert(\"amount feature drifted\")"
       }
     ]
   },
@@ -84,7 +85,7 @@
     },
     {
       "mistake": "Replacing models in place without a rollback path.",
-      "fix": "Deploy through a registry with canary releases and instant rollback."
+      "fix": "Retain previous model versions and test a compatible rollback through the registry."
     }
   ],
   "troubleshooting": [
@@ -233,7 +234,7 @@
       "reality": "Drift can be sudden, seasonal or gradual, and depends on the domain."
     },
     {
-      "simplified": "Retraining fully restores accuracy.",
+      "simplified": "Retraining caps the simulated decline at three percentage points.",
       "reality": "Retraining helps only if recent labelled data captures the new patterns."
     }
   ],
@@ -267,7 +268,7 @@
     "break.process.manual": "Model files copied by hand",
     "break.process.registry": "Versions in a model registry",
     "break.process.canary": "Registry plus canary rollout with automatic rollback",
-    "break.status.instant": "Instant: the canary showed worse metrics and traffic moved back automatically.",
+    "break.status.instant": "The canary showed worse metrics and traffic returned to the previous version in two simulated minutes.",
     "break.status.quick": "Quick: the previous version is one command away in the registry.",
     "break.status.slow": "Slow: nobody is sure which file was the last good model or what data trained it.",
     "break.m.mins": "Minutes to restore the previous model",

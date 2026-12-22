@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-16"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Predicting customer churn and choosing a threshold",
   "introduction": {
@@ -47,7 +47,8 @@
       "At 60, accounts A, B, C and D qualify. A, B and D later left. These three correct flags are true positives. C stayed, a false positive or false alarm. G left without a flag, a false negative or miss. The three unflagged customers who stayed are true negatives.",
       "Precision divides the three correct flags by four flags. Recall divides the same three by all four leavers. Both are 75% here. Raise the cutoff to 80 and only A and B qualify. Precision becomes 2 out of 2, or 100%. Recall falls to 2 out of 4, or 50%.",
       "For this exercise a false alarm costs two penalty points and a miss costs six. Correct decisions cost zero. The cutoff of 60 costs 2 + 6 = 8 points. At 80 both misses together cost 12. At 30 the cost falls to 6, but seven flags exceed the four available review slots.",
-      "Use validation examples to choose a rule that fits the cost and review limit. Freeze the model and cutoff, then evaluate them on a separate, later test set that nobody used to choose the rule. Repeatedly adjusting the cutoff to improve that final result would spoil the independent check."
+      "Use validation examples to choose a rule that fits the cost and review limit. Freeze the model and cutoff, then evaluate them on a separate, later test set that nobody used to choose the rule. Repeatedly adjusting the cutoff to improve that final result would spoil the independent check.",
+      "Arrange the counts in a grid called a confusion matrix. Use one row for people who left and one for those who stayed, with a column for each flag decision. At 60 the two rows read “3 flagged, 1 missed” and “1 flagged, 3 correctly left alone”. Six of eight decisions were right. The F1 score combines precision and recall by counting correct flags twice, then dividing by that doubled count plus both kinds of error. Here that is 6 divided by 8. At 80 it is 4 divided by 6. F1 leaves correctly unflagged customers out of the calculation. Check the real cost of mistakes separately."
     ],
     "points": [
       "Lowering the cutoff for fixed scores keeps all existing flags. New flags can include both leavers and people who stayed.",
@@ -212,6 +213,10 @@
     {
       "title": "scikit-learn · Common pitfalls and data leakage",
       "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "title": "scikit-learn · F1 score",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html"
     }
   ],
   "strings": {

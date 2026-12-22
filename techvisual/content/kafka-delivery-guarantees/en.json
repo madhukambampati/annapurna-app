@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Kafka delivery guarantees",
   "introduction": {
@@ -22,7 +22,7 @@
   "metaDescription": "At-most-once, at-least-once and exactly-once delivery in Kafka: producer acks and idempotence, when to commit offsets, transactions, and idempotent consumers for safe side effects.",
   "objectives": [
     "Explain at-most-once, at-least-once and exactly-once semantics.",
-    "Configure producers for no loss and no duplicates (acks=all, idempotence).",
+    "Choose producer settings that reduce the risk of lost records and duplicate writes during retries.",
     "Choose when consumers commit offsets and what that means after a crash.",
     "Achieve exactly-once effects with transactions or idempotent processing."
   ],
@@ -40,24 +40,24 @@
   },
   "explanation": {
     "paragraphs": [
-      "At-most-once: a record is processed zero or one time; failures can lose it (for example committing offsets before processing). At-least-once: never lost, but possibly processed more than once (commit after processing; a crash causes redelivery). Exactly-once: each record affects the result once, which needs extra machinery.",
-      "Producer side: acks=0 does not wait at all; acks=1 waits for the leader only, so a leader failure before replication loses data; acks=all waits for all in-sync replicas, and with min.insync.replicas=2 prevents loss. Retries can create duplicates; the idempotent producer (enable.idempotence=true, the default in modern clients) adds a producer ID and sequence numbers so brokers drop duplicates per partition.",
-      "Consumer side: auto-commit commits offsets periodically regardless of processing, which can lose or duplicate. Commit manually after processing for at-least-once. Make processing idempotent so duplicates are harmless: upserts, unique constraints on a business ID, or a processed-IDs table.",
+      "At-most-once allows zero or one delivery of a record. Committing the next position before work can skip that work after a crash. At-least-once allows repeats. Commit after durable processing so a replacement can resume from the last saved position. This relies on the record staying available and the consumer recovering. Exactly-once effects require a defined boundary and additional coordination.",
+      "The producer can send without waiting for confirmation (acks=0), wait for the leader alone (acks=1) or require all current in-sync replicas (acks=all). A topic with three copies and min.insync.replicas=2 rejects an acks=all write when fewer than two are in sync. That trades some availability for durability. A simultaneous loss of every up-to-date copy can still destroy data.",
+      "An idempotent producer uses a producer ID and sequence numbers to filter retried sends per partition. Explicit enable.idempotence=true requires compatible producer settings including acks=all. Publishing the same business event again as a fresh send is a different case. A consumer should store a unique business ID and its effect together, then commit the next offset. Automatic commits can move the restart position past unfinished work if the application keeps polling while earlier records are still in flight.",
       "Kafka transactions give exactly-once for read-process-write within Kafka: a consumer-producer reads input, writes output records and commits input offsets atomically; downstream consumers use isolation.level=read_committed to ignore aborted writes. Kafka Streams enables this with processing.guarantee=exactly_once_v2.",
-      "Side effects outside Kafka (databases, emails, payments) are not covered by Kafka transactions. For those, combine at-least-once delivery with idempotent operations, or store offsets in the same database transaction as the results. In practice, \"exactly once\" means exactly-once effects, built from at-least-once plus idempotence."
+      "A separate database, email service or payment provider cannot join that Kafka transaction. For an external database, record the unique event ID with the change in one local transaction. A remote payment needs protection at the provider too. Confirm any ambiguous outcome against the original reference."
     ]
   },
   "experiment": {
     "intro": "A consumer takes a batch of 100 records and crashes after processing 60. Choose when it commits offsets."
   },
   "breakIt": {
-    "intro": "A network glitch loses acknowledgements for 50 sends, so the producer retries them, and later the partition leader fails. Choose the producer's acks setting and whether idempotence is enabled."
+    "intro": "Try a lost acknowledgement followed by a leader failure. The model isolates replication and duplicate effects. A real Kafka producer configured explicitly for idempotence requires acks=all. Other acknowledgement settings with that switch are hypothetical here."
   },
   "config": {
     "intro": "Safe producer settings, manual commits with idempotent writes, and a transactional loop.",
     "examples": [
       {
-        "title": "Producer settings for no loss and no duplicates",
+        "title": "Producer settings for replicated writes and safe retries",
         "language": "properties",
         "explanation": "acks=all with idempotence; the topic should have replication factor 3 and min.insync.replicas=2.",
         "code": "acks=all\nenable.idempotence=true\nretries=2147483647\nmax.in.flight.requests.per.connection=5\ndelivery.timeout.ms=120000"
@@ -65,7 +65,7 @@
       {
         "title": "At-least-once consumer with an idempotent write (Python)",
         "language": "python",
-        "explanation": "The unique payment ID makes a repeated record harmless; offsets are committed after the write.",
+        "explanation": "This fragment assumes validated messages, stable payment IDs, a unique payment_id column and a local database. The offset follows the database commit. A separate card charge would require a provider-side safeguard.",
         "code": "c = Consumer({'bootstrap.servers': 'kafka:9092', 'group.id': 'payments', 'enable.auto.commit': False})\nc.subscribe(['payment-requests'])\nwhile True:\n    m = c.poll(1.0)\n    if m is None or m.error():\n        continue\n    p = json.loads(m.value())\n    db.execute('INSERT INTO payments (payment_id, amount) VALUES (%s, %s) '\n               'ON CONFLICT (payment_id) DO NOTHING', [p['id'], p['amount']])\n    db.commit()\n    c.commit(message=m, asynchronous=False)"
       },
       {
@@ -123,7 +123,7 @@
   "interview": [
     {
       "question": "Explain at-most-once, at-least-once and exactly-once.",
-      "answer": "At-most-once may lose but never duplicates; at-least-once never loses but may duplicate; exactly-once means each record affects the result once, using transactions or idempotence."
+      "answer": "At-most-once can skip a record. At-least-once allows replay as long as records are retained and processing eventually recovers. Exactly-once describes an effect inside a specified boundary. Ask where the result and consumed position are committed."
     },
     {
       "question": "What does an idempotent producer do?",
@@ -138,8 +138,8 @@
       "answer": "No, they cover Kafka reads and writes. External effects need idempotent operations or offsets stored in the same database transaction."
     },
     {
-      "question": "Which producer settings prevent data loss?",
-      "answer": "acks=all, idempotence, retries, and topics with replication factor 3 and min.insync.replicas=2."
+      "question": "Which settings reduce the risk of losing an acknowledged write after one leader fails?",
+      "answer": "Use acks=all with adequate replication. For example, a replication factor of three and min.insync.replicas=2 require another in-sync copy before success. Avoid electing a stale replica and handle failed sends."
     }
   ],
   "quiz": [
@@ -173,7 +173,7 @@
     },
     {
       "id": "kd-acks",
-      "prompt": "Which setting avoids loss if a leader fails?",
+      "prompt": "Which producer setting requires all in-sync replicas to acknowledge a write?",
       "options": [
         "acks=all",
         "acks=1",
@@ -183,7 +183,7 @@
       "correct": [
         0
       ],
-      "explanation": "All in-sync replicas have the record before the ack."
+      "explanation": "acks=all waits for the in-sync set. Configure a suitable minimum number of in-sync replicas because the leader alone can otherwise be the entire set."
     },
     {
       "id": "kd-idem",
@@ -229,7 +229,7 @@
     ]
   },
   "summary": [
-    "At-most-once loses; at-least-once duplicates; exactly-once needs extra work.",
+    "An early commit risks missing work. A late commit risks repeating work. Check the effect at its destination.",
     "Producers: acks=all plus idempotence.",
     "Consumers: commit after processing; make processing idempotent.",
     "Transactions cover Kafka-to-Kafka; external effects need idempotence."
@@ -242,6 +242,10 @@
     {
       "simplified": "Transactions give exactly-once with no other cost.",
       "reality": "Transactions add latency and complexity, and only cover Kafka; misconfigured consumers can still see aborted data."
+    },
+    {
+      "simplified": "The producer controls allow all combinations to isolate separate risks.",
+      "reality": "Explicit Kafka producer idempotence requires acks=all, retries above zero and no more than five in-flight requests per connection. Incompatible explicit settings fail configuration."
     }
   ],
   "references": [
@@ -273,8 +277,8 @@
     "break.acks.1": "acks=1",
     "break.acks.all": "acks=all",
     "break.idem": "enable.idempotence=true",
-    "break.status.canLose": "Can lose data: records acknowledged before they were replicated vanish if the leader fails.",
-    "break.status.duplicates": "Safe from loss, but retries write duplicate records.",
+    "break.status.canLose": "Without confirmation from the in-sync replicas, some records can be missing after the failure.",
+    "break.status.duplicates": "The replicas survive this failure, but retries append duplicate records.",
     "break.status.safe": "Safe: replicated before acknowledgement, and retries are de-duplicated by the broker.",
     "break.m.lost": "Records lost if the leader fails",
     "break.m.dupes": "Duplicate records from retries",
@@ -287,7 +291,7 @@
     "node.consumer": "Consumer",
     "note.consumer": "process, then commit",
     "step.produce": "The producer sends with acks=all and idempotence on. The broker confirms only after the in-sync replicas have the record.",
-    "why.produce": "acks=all prevents loss when a leader fails.",
+    "why.produce": "With another in-sync copy and a clean election, this record can survive the leader failing.",
     "n.produce.broker": "replicated",
     "p.produce.0": "seq 41",
     "p.produce.1": "ack",
@@ -295,11 +299,11 @@
     "why.retry": "The idempotent producer removes duplicates caused by retries.",
     "n.retry.broker": "duplicate seq 41 ignored",
     "p.retry.0": "retry seq 41",
-    "step.process": "The consumer processes the record (charging a card), and only then commits its offset.",
-    "why.process": "Commit after processing: nothing is lost, but a crash before the commit means reprocessing.",
+    "step.process": "The consumer records the payment in the local database. A crash interrupts it before it can commit the next offset.",
+    "why.process": "The credit is durable. The saved position still points to this record, so the consumer reads it again on restart.",
     "n.process.consumer": "commit after",
     "p.process.0": "deliver",
-    "step.dedupe": "After a crash the record is delivered again. The payments table has a unique payment ID, so the second insert is rejected and no double charge happens.",
+    "step.dedupe": "The local payment ID already exists. A unique constraint prevents a second ledger row. A remote provider would need its own protection.",
     "why.dedupe": "End-to-end exactly-once effects come from idempotent processing at the destination.",
     "n.dedupe.db": "already exists: skip",
     "p.dedupe.0": "INSERT ... ON CONFLICT DO NOTHING",

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "SQL locks and deadlocks",
   "introduction": {
@@ -39,10 +39,11 @@
   },
   "explanation": {
     "paragraphs": [
-      "When a transaction updates or deletes a row, the database takes a row lock that lasts until COMMIT or ROLLBACK. Readers in PostgreSQL and MySQL InnoDB still see the last committed version (MVCC), but another writer of the same row must wait. SELECT ... FOR UPDATE takes the same lock on purpose.",
+      "A transaction that changes a row normally holds a lock until commit or rollback. A conflicting writer must wait. A plain PostgreSQL query can still read a committed version visible to its snapshot. A locking read such as SELECT FOR UPDATE can wait for another transaction.",
+      "Pessimistic locking reserves the row before deciding. Optimistic locking reads a version number, then writes only if it still matches. Every writer must advance that number. If the update changes no rows, check the latest state before retrying. Waiting can be expensive on busy rows, while repeated version conflicts waste work.",
       "Waiting is normal; long waiting is a design problem. If each transaction holds a row lock for H milliseconds and N transactions want it, the last one waits about (N - 1) × H. Keeping transactions short, and never calling slow external services while holding locks, matters more than server size.",
-      "A deadlock is a cycle: T1 holds A and waits for B, while T2 holds B and waits for A. Neither can proceed. PostgreSQL checks for cycles after deadlock_timeout (1 second by default) and aborts one transaction with error 40P01; MySQL InnoDB detects them immediately and rolls back the smaller transaction (error 1213).",
-      "Prevent deadlocks by taking locks in the same order everywhere (for example lowest id first), keeping transactions short, and indexing the columns you update by so fewer rows are locked. Some deadlocks will still happen, so treat 40P01 like a serialization failure: roll back and retry the whole transaction. lock_timeout and pg_locks / pg_stat_activity help you find who blocks whom."
+      "A deadlock is a cycle. T1 holds A and waits for B. T2 holds B and waits for A. Neither can proceed. PostgreSQL checks after deadlock_timeout, one second by default, and aborts a participant with error 40P01. MySQL InnoDB normally checks as waits arise and tends to roll back a smaller transaction with error 1213.",
+      "Take locks in a consistent order across code paths and keep transactions short. For PostgreSQL error 40P01, roll back and retry the whole transaction with a limit. Inspect pg_locks and pg_stat_activity to see who is waiting and investigate the lock holders before changing timeout settings."
     ]
   },
   "experiment": {
@@ -227,7 +228,7 @@
     ]
   },
   "summary": [
-    "Writers of the same row wait for each other until COMMIT or ROLLBACK; readers do not wait with MVCC.",
+    "Conflicting writers wait until commit or rollback. Ordinary PostgreSQL reads can use a committed snapshot while another transaction holds a row lock.",
     "Lock wait grows with hold time multiplied by the queue length; keep transactions short.",
     "Opposite lock orders form a cycle; the database aborts one transaction (40P01, MySQL 1213).",
     "Prevent with a consistent lock order, and retry the whole transaction for the rest."

@@ -2,13 +2,13 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Debugging flaky tests",
   "introduction": {
     "question": "What makes a test flaky?",
     "meaning": "A flaky test is a software check that sometimes passes and sometimes fails on unchanged code.",
-    "purpose": "You can look for changes in timing or shared information before blaming the app.",
+    "purpose": "You can compare what the test saw with what the product actually did before deciding where to fix a fault.",
     "example": "A ticket check expects seat 8 to be free. Another check sometimes books it first. Giving each check its own seat removes the clash.",
     "check": "A calendar check fails only around midnight. What might be changing?",
     "answer": "The date. The check may start on one day and finish on the next."
@@ -39,10 +39,12 @@
   },
   "explanation": {
     "paragraphs": [
-      "Timing is the most common cause. A test sleeps for one second and then checks the page. On a laptop the response takes 300 ms, so it passes; on a busy CI runner it takes 2 seconds, so it fails. Modern tools such as Playwright retry assertions until they pass or time out, so the test waits exactly as long as needed.",
-      "Shared state is next. Two tests running in parallel use the same user account; one deletes the address the other is checking. Each test should create its own data, or use unique ids, and clean up after itself.",
-      "Order dependence hides until tests run in a different order or in parallel: a test relies on data that an earlier test created. Running tests in random order exposes it. Time and environment cause the rest: tests that assume a time zone, fail around midnight or month end, or depend on a third-party service.",
-      "Retries make the build green but hide the failure rate. Use them to collect evidence, and track tests that only pass on retry. Quarantine a flaky test with an owner and a deadline, rather than leaving it to fail randomly or deleting it."
+      "Timing can change the result. A test checks the page one second after a click. On a laptop the reply takes 300 milliseconds. On a shared build machine it takes two seconds. Playwright can check repeatedly for the expected message up to a limit. If timing itself is a requirement, keep a separate test for the deadline.",
+      "Two parallel tests share a user. One deletes an address while the other checks it. Give each run a fresh fictional user, clean up afterwards and record which run used which account.",
+      "A test might rely on data created by a previous run. Try it alone, then shuffle the order and save the sequence. Compare time zones, the date at midnight and the responses from any external service.",
+      "Repetition helps collect evidence. A passing rerun leaves the first failure unexplained. If a team temporarily sets a check aside, give the investigation an owner and a deadline. Keep a replacement check for critical outcomes.",
+      "A deterministic fault repeats when the relevant inputs and conditions repeat. A race can look random because two operations finish in different orders. In a fictional trial, one of five checkout runs produced two charges for one order. That is a 20% observed failure rate in a tiny sample. Money moved twice, so the impact justifies stopping release to investigate.",
+      "Compare the order ID, payment records and retry times with the screen. One charge with a late receipt suggests a timing problem. Two charges prove a product problem even if the test sometimes passes. Repeat the sequence safely with a simulated timeout. Check that the same payment identifier produces one charge even when two requests arrive together."
     ],
     "points": [
       "Wait for a condition, never for a fixed time.",
@@ -65,7 +67,7 @@
         "title": "Fixed sleep versus auto-waiting assertion",
         "language": "typescript",
         "code": "// Flaky: assumes the API answers within one second.\nawait page.getByRole('button', { name: 'Save' }).click();\nawait page.waitForTimeout(1000);\nexpect(await page.getByRole('status').textContent()).toBe('Saved');\n\n// Stable: retries the assertion until it passes (default timeout 5 s).\nawait page.getByRole('button', { name: 'Save' }).click();\nawait expect(page.getByRole('status')).toHaveText('Saved');",
-        "explanation": "The web-first assertion polls until the text appears, so it is as fast as the app allows and only fails if the app is really slower than the timeout."
+        "explanation": "A retrying assertion checks for the text until it appears or the timeout expires. A failure may also indicate a broken locator, an incorrect message or an unavailable service."
       },
       {
         "title": "Isolated test data",
@@ -77,7 +79,7 @@
         "title": "Settings that expose and measure flakiness",
         "language": "typescript",
         "code": "// playwright.config.ts\nexport default defineConfig({\n  fullyParallel: true,\n  retries: process.env.CI ? 1 : 0,      // report tests that pass only on retry as flaky\n  use: { trace: 'retain-on-failure', timezoneId: 'UTC' },\n});\n// Reproduce locally: npx playwright test checkout.spec.ts --repeat-each=50 --workers=4",
-        "explanation": "Traces show exactly what happened in a failing run. --repeat-each runs a test many times to make an intermittent failure appear on your machine."
+        "explanation": "Traces record browser actions and the available timing evidence. Repeat the run to look for patterns. Compare with server logs and saved records to verify the product outcome."
       }
     ]
   },
@@ -122,7 +124,7 @@
   "workplace": {
     "paragraphs": [
       "SDETs and QA automation engineers own suite reliability. They track flaky-test rates in dashboards, run nightly repeat jobs, quarantine with tickets and pair with developers to fix race conditions in the app itself.",
-      "In interviews, flaky tests are one of the most common practical questions for automation roles; a structured answer covering reproduce, classify, fix and prevent stands out."
+      "In a defect report include the number of failures and runs, the impact, the exact conditions and the evidence that distinguishes a wrong product state from a test timing issue."
     ]
   },
   "interview": [
@@ -266,6 +268,10 @@
     {
       "title": "Google Testing Blog: Flaky tests at Google and how we mitigate them",
       "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html"
+    },
+    {
+      "title": "AWS Builders’ Library · Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
     }
   ],
   "strings": {
@@ -363,7 +369,7 @@
     "b.why.1": "Ignoring or blindly re-running a flaky test means real failures get missed too.",
     "b.n2": "wants to ignore it",
     "b.step.2": "Instead they look for the cause: it goes off whenever someone takes a hot shower.",
-    "b.why.2": "Flaky tests have causes. Timing is the most common one.",
+    "b.why.2": "Compare the check time with the response time to test a timing hypothesis.",
     "b.p2": "steam",
     "b.n3": "timing",
     "b.step.3": "Moving the alarm away from the bathroom fixes that cause.",

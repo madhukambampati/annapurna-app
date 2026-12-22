@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-13"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Replication and consistency",
   "introduction": {
@@ -42,8 +42,8 @@
     "paragraphs": [
       "Replication keeps copies of data on several machines for availability, durability and read scaling. In leader-follower replication, one leader accepts writes and streams changes to followers. Synchronous replication waits for followers before confirming a write (safer, slower); asynchronous does not (faster, but followers lag and an unreplicated write can be lost on failover).",
       "In a system such as Cassandra, a key has N replicas. A write waits for W replicas to confirm the update. A read waits for R replies. With the same set of replicas, R + W > N guarantees that at least one replica is in both groups. If two of three replicas confirm a write, any two replies must include at least one of them. The database still needs a rule for choosing between versions, especially when writes happen at the same time.",
-      "Consistency models describe what readers can see. Strong (linearizable) consistency behaves like a single copy. Read-your-writes guarantees a user sees their own changes. Monotonic reads never go back in time. Eventual consistency only promises that replicas converge when writes stop. Many apps mix them: strong for payments, eventual for like counts.",
-      "CAP says that during a network partition, a system must choose consistency (refuse some requests) or availability (answer with possibly stale or conflicting data). PACELC adds that else, in normal operation, it trades latency against consistency. Conflicts from availability are resolved by last-write-wins, version vectors or CRDTs, each with costs.",
+      "Strong consistency here means linearizability. A read that begins after a completed write sees that change or a later one. All operations appear in a single order respecting real time. Quorum overlap alone cannot establish that guarantee. Read-your-writes protects a session’s own changes. Monotonic reads keep a session from moving backward. Eventual consistency allows stale reads while replicas converge once updates stop and repair can proceed.",
+      "A network partition prevents some replicas from communicating. The CAP theorem rules out guaranteeing both linearizability and a successful response to every request at a working node during a partition. A disconnected region might have to wait, refuse service or return older data. PACELC also asks about latency and consistency when communication works.",
       "Practical techniques: route a user's reads to the leader for a few seconds after they write; read from replicas only when their lag is below a threshold; include a version or timestamp so the client can detect stale reads; and monitor replication lag."
     ]
   },
@@ -103,9 +103,9 @@
     },
     {
       "symptom": "Writes fail when one replica is down.",
-      "cause": "W or R equals N, or synchronous replication to every follower.",
+      "cause": "The write requires acknowledgements from every replica or a specific unavailable synchronous standby.",
       "check": "Review consistency levels and synchronous replica settings.",
-      "fix": "Use a majority quorum and at most one synchronous standby."
+      "fix": "Choose an acknowledgement policy that tolerates the required failures while preserving durability. Check how many eligible replicas remain when a zone fails."
     },
     {
       "symptom": "After a network incident, two versions of the same record exist.",
@@ -131,7 +131,7 @@
     },
     {
       "question": "What does CAP say?",
-      "answer": "During a network partition you cannot have both consistency and availability; you either refuse some requests or serve possibly inconsistent data."
+      "answer": "During a network split, a disconnected replica cannot know whether a write finished elsewhere. Returning its old value may violate linearizability. Waiting indefinitely fails the availability requirement. CAP availability differs from an uptime percentage."
     },
     {
       "question": "What is read-your-writes consistency and how do you implement it?",
@@ -256,6 +256,10 @@
     {
       "title": "Jepsen: Consistency models",
       "url": "https://jepsen.io/consistency"
+    },
+    {
+      "title": "Gilbert and Lynch · Brewer’s conjecture and the feasibility of consistent, available, partition-tolerant web services",
+      "url": "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf"
     }
   ],
   "strings": {

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Running LLM apps in production: cost, latency and fallbacks",
   "introduction": {
@@ -39,11 +39,12 @@
   },
   "explanation": {
     "paragraphs": [
-      "LLM providers charge per token, usually with output tokens costing more than input. Monthly cost is roughly requests × (input tokens × input price + output tokens × output price). Long system prompts, many retrieved chunks and full chat histories multiply input tokens on every call.",
+      "Many hosted LLM providers charge per token, usually with output tokens costing more than input. Monthly cost is roughly requests × (input tokens × input price + output tokens × output price). Long system prompts, many retrieved chunks and full chat histories multiply input tokens on every call.",
       "Reduce cost and latency by routing simple tasks to smaller models, trimming context (retrieve fewer, better chunks; summarise history), using prompt caching for repeated prefixes, caching whole answers where safe, limiting output length, and batching offline work. Always measure quality after each change with your evaluation set.",
       "Latency matters to users: time to first token and total time. Stream tokens to the UI, keep prompts short, and run independent calls in parallel.",
-      "Treat model APIs as unreliable dependencies: set timeouts, retry with backoff only on retryable errors, respect rate limits, and fall back to another model or provider, or a graceful non-AI answer. A gateway in your backend centralises routing, keys, limits and logging, and keeps API keys out of the browser.",
-      "Version prompts and model settings like code, roll out changes behind flags or canaries, and monitor tokens, cost per request, latency percentiles, error rates and quality signals (evaluation scores, user feedback). Set budgets and alerts so a bug or abuse cannot run up an unlimited bill."
+      "Treat model APIs as unreliable dependencies: set timeouts, retry with backoff only on transient errors when repeating the action is safe, respect rate limits, and fall back to another model or provider, or a graceful non-AI answer. A gateway in your backend centralises routing, keys, limits and logging, and keeps API keys out of the browser.",
+      "Version prompts and model settings like code, roll out changes behind flags or canaries, and monitor tokens, cost per request, latency percentiles, error rates and quality signals (evaluation scores, user feedback). Set budgets and alerts so a bug or abuse cannot run up an unlimited bill.",
+      "Measure one complete customer task. At fictional rates of $2 per million input tokens and $8 per million output tokens, reading 1,000 and generating 100 costs $0.0028. If the same work is billed twice for one successful task, the task costs $0.0056. Count failed and repeated attempts in total spend. Divide by independently confirmed outcomes for cost per success. With no successes, report the spend and the failed attempts separately instead of displaying a zero unit cost."
     ]
   },
   "experiment": {

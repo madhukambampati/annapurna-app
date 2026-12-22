@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Retries, idempotency and circuit breakers",
   "introduction": {
@@ -42,9 +42,11 @@
     "paragraphs": [
       "Limit retries to temporary failures such as a lost connection, 408 Request Timeout, 429 Too Many Requests or 503 Service Unavailable. The same request may succeed unchanged after a wait. Respect Retry-After if supplied, check that repeating the request is safe and limit the number of attempts. For 400, correct the request. For 401, supply valid credentials.",
       "Wait between attempts with exponential backoff (for example 100 ms, 200 ms, 400 ms) plus random jitter, so thousands of clients do not retry at the same instant. Without backoff, retries during an outage multiply the load and make recovery slower: a retry storm.",
-      "A request is idempotent if repeating it has the same effect as doing it once. GET, PUT and DELETE are meant to be; POST usually is not. For non-idempotent operations such as payments, the client sends a unique Idempotency-Key header; the server stores the key with the result and returns the stored result for any repeat, instead of charging again.",
+      "Idempotency means repeating an operation has the same intended effect as doing it once. GET, PUT and DELETE have this meaning in HTTP. POST has no such general guarantee. When supported, give each purchase one unique key and reuse it for the same account, operation and payload. The server reserves the key before acting, then stores the result. Reject a different amount under the same key. A key can expire before the financial record does.",
+      "A timeout ends the wait for a reply. The service may already have committed the charge. Use the original reference to check provider status, customer, amount and ledger entries. If records disagree or the provider is unavailable, keep the case pending and seek review. Changing the key could create another charge.",
       "Every remote call needs a timeout. A circuit breaker counts failures to a dependency. After too many it opens: calls fail immediately without waiting, and the caller can use a fallback (a cached value, 'try again later', a queue). After a pause it lets a trial request through (half-open), and closes again if it succeeds.",
-      "A service boundary gives one team responsibility for a business operation and its data. Let ordering save an order and an outbox event together. A separate process delivers the event to shipping. If delivery repeats, shipping can record the unique event ID and create the parcel in one transaction to prevent duplicate dispatch."
+      "A service boundary gives one team responsibility for a business operation and its data. Let ordering save an order and an outbox event together. A separate process delivers the event to shipping. If delivery repeats, shipping can record the unique event ID and create the parcel in one transaction to prevent duplicate dispatch.",
+      "A refund spanning the shop and a provider may use a saga, a series of committed local actions. On a final rejection, a new compensating entry releases the local reservation. Keep evidence of both entries. An already settled payout needs an authorised correction process."
     ],
     "points": [
       "Retry transient failures only, with a limit, backoff and jitter.",
@@ -65,20 +67,20 @@
       {
         "title": "Retry with backoff, jitter and an idempotency key",
         "language": "typescript",
-        "code": "async function charge(order: Order) {\n  const key = order.id;                       // same key for every attempt\n  for (let attempt = 0; attempt <= 3; attempt++) {\n    try {\n      const res = await fetch('https://pay.example/charges', {\n        method: 'POST',\n        headers: { 'Idempotency-Key': key, 'Content-Type': 'application/json' },\n        body: JSON.stringify({ amount: order.total, currency: 'EUR' }),\n        signal: AbortSignal.timeout(2000),    // never wait forever\n      });\n      if (res.ok) return res.json();\n      if (![408, 429, 502, 503, 504].includes(res.status)) throw new PermanentError(res.status);\n    } catch (e) {\n      if (e instanceof PermanentError) throw e;   // outside the retry list\n    }\n    const backoff = 100 * 2 ** attempt;\n    await sleep(backoff / 2 + Math.random() * backoff);  // jitter\n  }\n  throw new Error('payment failed after retries');\n}",
-        "explanation": "The example assumes one charge per order, with a server that recognises its key. Every attempt reuses the same key and has a timeout. The example uses randomised backoff. Production clients should also respect Retry-After when supplied."
+        "code": "async function charge(order: Order) {\n  const key = order.id;                       // same key for every attempt\n  for (let attempt = 0; attempt <= 3; attempt++) {\n    try {\n      const res = await fetch('https://pay.example/charges', {\n        method: 'POST',\n        headers: { 'Idempotency-Key': key, 'Content-Type': 'application/json' },\n        body: JSON.stringify({ amount: order.total, currency: 'EUR' }),\n        signal: AbortSignal.timeout(2000),    // never wait forever\n      });\n      if (res.ok) return res.json();\n      if (![408, 429, 502, 503, 504].includes(res.status)) throw new PermanentError(res.status);\n    } catch (e) {\n      if (e instanceof PermanentError) throw e;   // outside the retry list\n    }\n    if (attempt === 3) break;\n    const backoff = 100 * 2 ** attempt;\n    await sleep(backoff / 2 + Math.random() * backoff);  // jitter\n  }\n  throw new Error('payment outcome unknown; reconcile before another charge');\n}",
+        "explanation": "The example assumes one charge per order, with a server that recognises the key. Reuse the key and stop when the attempt budget expires. A production client should also respect Retry-After and the caller’s overall deadline. Check the original reference if the outcome is unknown."
       },
       {
         "title": "Server: store the key with the result",
         "language": "sql",
-        "code": "CREATE TABLE idempotency_keys (\n  key         text PRIMARY KEY,\n  response    jsonb NOT NULL,\n  created_at  timestamptz NOT NULL DEFAULT now()\n);\n-- In the same transaction as the charge:\nINSERT INTO idempotency_keys (key, response) VALUES ($1, $2)\nON CONFLICT (key) DO NOTHING;\n-- If the insert did nothing, return the stored response instead of charging again.",
-        "explanation": "The primary key makes a second request with the same key detectable, even if two arrive at once. Keys are usually kept for 24 hours or more."
+        "code": "CREATE TABLE payment_results (\n  merchant_id text NOT NULL,\n  request_key text NOT NULL,\n  amount_cents bigint NOT NULL CHECK (amount_cents > 0),\n  receipt_id text NOT NULL UNIQUE,\n  PRIMARY KEY (merchant_id, request_key)\n);\n-- Bound parameters identify merchant, key, amount and receipt.\nINSERT INTO payment_results VALUES ($1, $2, $3, $4)\nON CONFLICT (merchant_id, request_key) DO NOTHING\nRETURNING receipt_id;",
+        "explanation": "This single-currency local ledger treats the new row as the payment. If no row is returned, look up the saved result under the same merchant and key. Check the amount before returning the old receipt. A provider call outside this database needs its own key and reconciliation."
       },
       {
         "title": "Circuit breaker with a fallback (opossum, Node.js)",
         "language": "typescript",
-        "code": "import CircuitBreaker from 'opossum';\nconst breaker = new CircuitBreaker(charge, {\n  timeout: 2000,                  // a call slower than this counts as a failure\n  errorThresholdPercentage: 50,   // open when half the recent calls fail\n  resetTimeout: 10000,            // try again (half-open) after 10 s\n});\nbreaker.fallback((order) => queueForLater(order));   // accept now, charge later",
-        "explanation": "While the breaker is open, calls return the fallback immediately instead of tying up threads waiting for a failing service."
+        "code": "import CircuitBreaker from 'opossum';\nconst breaker = new CircuitBreaker(charge, {\n  timeout: 2000,                  // a call slower than this counts as a failure\n  errorThresholdPercentage: 50,   // open when half the recent calls fail\n  resetTimeout: 10000,            // try again (half-open) after 10 s\n});\nbreaker.fallback((order) => recordPendingReview(order));   // reconcile before retrying",
+        "explanation": "An open breaker returns a fallback. The fallback records a pending review by order ID. A breaker timeout can occur while the underlying operation is still running. Check its outcome before sending anything again."
       }
     ]
   },
@@ -272,7 +274,11 @@
       "title": "MDN: HTTP 429 Too Many Requests",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"
     },
-    {"title": "Microsoft microservice boundaries", "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries"}
+    {
+      "title": "Azure Architecture Center · Saga pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+    },
+    { "title": "Microsoft microservice boundaries", "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries" }
   ],
   "strings": {
     "node.shop": "shop service",

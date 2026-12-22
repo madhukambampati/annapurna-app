@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-13"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Prompt engineering and structured output",
   "introduction": {
@@ -42,8 +42,8 @@
       "A good prompt states the task, the rules and the output format explicitly. Vague instructions leave choices to the model: date formats, number formats, currency symbols or codes. Specific instructions remove those choices. A few worked examples (few-shot prompting) show the expected format more clearly than any description.",
       "JSON is a text format that a program can read. Asking for JSON in a prompt can still produce extra words or missing fields. JSON mode targets valid JSON syntax. A schema describes the required fields and types. With strict schema enforcement, a successfully completed structured reply follows those rules. Handle refusals, missing tool calls and replies cut short before trusting the result.",
       "Temperature controls how much randomness a model uses when choosing words. Where supported, a low value can reduce variation. Even zero can give different answers on repeated runs. A number can fit the schema and still be wrong. Compare the total with the invoice and flag discrepancies for review.",
-      "Documents are untrusted input. Text inside an invoice that says 'ignore your instructions' is a prompt injection. Mark documents clearly as data, never give extraction prompts tools or permissions they do not need, and validate outputs regardless.",
-      "A prompt can include a system instruction, a worked example and an output schema. For a price quote, show an integer quantity in the example. Check every response independently. A quoted number is a string and a purchase request exceeds a quote-only tool policy, even if both responses are valid JSON."
+      "Treat an invoice as untrusted data, even when it contains text that looks like an instruction. Separating data from instructions can help. Independently check the result against trusted fields, keep tool permissions narrow, and hold uncertain totals for review.",
+      "For a quote, require an integer quantity, an allowed product and a valid price source. A quoted number is a string. A request to purchase can have a perfectly formed quantity and still exceed a quote-only permission. Validate the action, business rules and intended record separately from its shape."
     ],
     "points": [
       "Be explicit: task, rules, format, and what to do when a value is missing.",
@@ -211,15 +211,15 @@
       "correct": [
         1
       ],
-      "explanation": "Delimiting reduces the chance it is followed; validation catches it when it is."
+      "explanation": "Mark the invoice as data, then compare the result with trusted records. If untrusted line items have also changed, matching their sum alone cannot establish correctness."
     }
   ],
   "assignment": {
     "task": "Build and evaluate a small extraction prompt.",
     "steps": [
-      "Collect 10 receipts or invoices (your own or public samples), including two in another locale and one with a missing field.",
+      "Use ten fictional invoices with known totals. Include two in another locale and one without a currency. Avoid copying real customer records into prompts.",
       "Write down the expected fields for each by hand.",
-      "Write a prompt with rules, one example and a schema; run it at temperature 0.",
+      "Write a prompt with rules, one example and a schema. Use the local experiment or an optional on-device model at low temperature. When working on paper, test your validation rules with hand-written replies and report them as simulated.",
       "Score each field as right or wrong and list the failures.",
       "Change one thing (instructions, example, schema) at a time and re-score."
     ],
@@ -262,7 +262,10 @@
       "title": "OWASP Top 10 for LLM Applications: Prompt injection",
       "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
     },
-    {"title": "JSON Schema objects", "url": "https://json-schema.org/understanding-json-schema/reference/object"},
+    {
+      "title": "JSON Schema objects",
+      "url": "https://json-schema.org/understanding-json-schema/reference/object"
+    },
     {
       "title": "OpenAI Cookbook: Reproducibility and variation between model responses",
       "url": "https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter"
@@ -339,7 +342,7 @@
     "break.status.invented": "Invented value: the model filled in a plausible currency that the invoice never states.",
     "break.event.clean": "All four fields extracted correctly.",
     "break.event.truncated": "The answer needs about 180 tokens but stops at {tokens}; the stop reason is max_tokens.",
-    "break.event.resisted": "Delimited and marked as data, the note is treated as content. Validation would still catch a total of 0.",
+    "break.event.resisted": "In this simulated run the model treated the note as data. Still verify totals against trusted records. Delimiters cannot guarantee safety.",
     "break.event.injected": "The note reads like an instruction, so the model follows it: total 0.",
     "break.event.nullFlagged": "Currency comes back as null and the invoice is sent for review.",
     "break.event.invented": "With no allowed 'unknown', the model writes USD.",

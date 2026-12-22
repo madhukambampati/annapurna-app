@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "The AI agent loop",
   "introduction": {
@@ -27,9 +27,10 @@
   },
   "explanation": {
     "paragraphs": [
-      "An agent is an LLM in a loop with tools. Each tool has a name, a description and a parameter schema, for example get_weather(city). The application sends the goal, the tool definitions and the conversation so far to the model.",
-      "The model either writes a final answer or asks for a tool call, as structured data naming the tool and its arguments. The model does not run anything itself: the application executes the tool, appends the result (the observation) to the conversation and calls the model again. This think, act, observe cycle is often called ReAct.",
+      "An AI agent can select the next action from the goal and the results so far. In this example, a large language model (LLM) proposes calls to tools. Each tool has a name, a description and rules for its inputs. The host application sends the goal, permitted tools and relevant observations to the model.",
+      "The model may reply or request a tool call. The application checks the requested operation, target and arguments. It executes only an authorised call and returns the observation. The next decision uses this evidence. The research approach ReAct combines reasoning and action in this way.",
       "The loop ends when the model decides the goal is met and answers, or when a guard stops it. Every turn is another model call, so cost and latency grow with the number of steps, and a mistake in an early step can carry through the rest.",
+      "Before reporting completion, verify the intended record changed and other records stayed untouched. Check external effects such as delivery receipts independently. If a receipt times out, the action may already have succeeded. Keep its operation ID, check the provider and escalate unresolved outcomes before any replay.",
       "Agents fail in ways a single prompt does not. A tool that keeps failing can trap the agent in retries. Ambiguous tool descriptions lead to the wrong tool or bad arguments. Text that comes back from a tool, such as a web page or an email, can contain instructions that hijack the agent: prompt injection.",
       "Production agents therefore add guardrails in the application, not just in the prompt: a maximum number of steps and a cost budget, timeouts and limited retries, least-privilege tools, validation of tool arguments, human approval before risky or irreversible actions (sending email, payments, deleting data), and logs of every step so a run can be traced and tested."
     ],
@@ -48,7 +49,7 @@
   "interview": [
     {
       "question": "What is an AI agent, and how is it different from a chatbot?",
-      "answer": "An agent is an LLM that works towards a goal in a loop: it decides an action, usually a tool call, the application executes it, and the result is fed back so the model can decide the next step, until it answers or a limit stops it. A plain chatbot produces one reply per message from its context. An agent can act on external systems, gather information over several steps and recover from intermediate results, which makes it more capable but also more expensive, slower and riskier."
+      "answer": "A chatbot is a conversation interface. A basic chat answers from its context, and a chat app can also include an agent. An agent uses a goal and observations to choose actions. A fixed workflow follows branches defined in code. Use fixed branches for predictable tasks and consider an adaptive plan when each result may change what to try next."
     },
     {
       "question": "How does tool calling (function calling) work?",
@@ -64,7 +65,7 @@
     },
     {
       "question": "How would you test an AI agent?",
-      "answer": "Test the deterministic parts conventionally: tools, argument validation, guards and limits, with unit tests. Mock the model or replay recorded responses to test the orchestration loop. For the agent's behaviour, build a scenario suite of goals with expected outcomes and check final results and the trajectory (which tools were called, in what order, how many steps), including failure cases such as a tool error, a missing permission and injected instructions. Run it repeatedly because outputs vary, track success rate, cost and latency over time, and keep traces of production runs for review."
+      "answer": "Test tool inputs, permissions, cost limits and stopping decisions with ordinary unit tests. Then exercise whole tasks. Independently compare before and after states, affected IDs, external receipts and the final reply. Replay a timeout and check for duplicates. Repeat representative scenarios, review failures and record only the trace details needed to diagnose them."
     }
   ],
   "strings": {
@@ -347,17 +348,18 @@
     "steps": [
       "Define three tools with names, descriptions and parameter schemas: one read-only lookup, one search and one action with side effects.",
       "Write the guards: step limit, retry limit, which tools need approval and what happens at a limit.",
-      "Walk through one successful task and one failing task step by step in the lesson simulation or on paper."
+      "Walk through one successful task and one failing task step by step in the lesson simulation or on paper.",
+      "For a simulated booking, write the intended before and after values for two bookings. Let the agent claim success after a timeout. Decide what receipt would prove delivery and how to prevent a duplicate."
     ],
     "doneWhen": [
       "Every tool has a clear description and schema.",
-      "The failing task ends safely with an escalation, not a loop."
+      "The failing task stops and escalates. For the booking exercise, check the intended record, its neighbour and the delivery receipt before declaring success."
     ]
   },
   "summary": [
     "An agent is an LLM in a loop that requests tool calls; the application runs them and returns observations.",
     "Loops end on a final answer or a guard such as a step, cost or time limit.",
-    "Clear tool descriptions and validated arguments make tool use reliable.",
+    "Check tool names, arguments, access and the actual outcome. A well-formed request can still change the wrong record.",
     "Least privilege, approval for risky actions and treating tool output as data keep agents safe."
   ],
   "simplifications": [
@@ -382,6 +384,10 @@
     {
       "title": "Model Context Protocol specification",
       "url": "https://modelcontextprotocol.io/"
+    },
+    {
+      "title": "AWS Builders’ Library · Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Evaluating LLM applications",
   "introduction": {
@@ -42,8 +42,9 @@
     "paragraphs": [
       "An eval set is a list of inputs with what a good output must contain or satisfy. Draw it from real usage, then add edge cases (empty input, long documents, other languages), known past failures, and adversarial cases such as prompt injection. Keep it versioned, and never tune prompts on the exact cases you report.",
       "Graders score each output. Deterministic checks are cheap and exact: valid JSON, required fields, a link present, no forbidden words, the right tool called. For qualities like correctness against a reference, faithfulness to retrieved context or tone, an LLM-as-judge applies a written rubric and returns a score with a reason. Human review remains the reference for subjective quality and for calibrating the judge.",
-      "Scores are measurements with noise. With 50 cases, 80% versus 86% can easily be chance; the 95% margin for the difference is about 15 percentage points. With 1000 cases it is about 5 points. Report scores with their margin or a confidence interval, compare versions on the same cases, and look at which cases changed, not only the average.",
-      "LLM judges have biases: they may prefer answers from their own model family, prefer the first of two answers shown, and drift when criteria are vague. Use a specific rubric with examples, swap the order in pairwise comparisons and average, use a different or stronger model where possible, and measure agreement with human labels before relying on it. Run the eval in CI and block releases that regress."
+      "A six-point difference can be hard to interpret. With two independent groups of 50 cases scoring 80% and 86%, a rough 95% margin for the difference is 15 percentage points. At 1,000 per group it is about 5 points. The slider uses this approximation. If both versions answer the same questions, compare the pairs. Count which cases gained and which regressed, and estimate uncertainty by resampling whole pairs.",
+      "LLM judges have biases: they may prefer answers from their own model family, prefer the first of two answers shown, and drift when criteria are vague. Use a specific rubric with examples, swap the order in pairwise comparisons and average, use a different or stronger model where possible, and measure agreement with human labels before relying on it. Run the eval in CI and block releases that regress.",
+      "For an assistant that can act, check the intended result separately. A reply can match the reference exactly while the balance stays unchanged. Inspect the tool input, ledger and outgoing messages. A dangerous duplicate should block a release even when the average rises."
     ],
     "points": [
       "Build a versioned eval set from real, edge, failure and adversarial cases.",
@@ -54,13 +55,13 @@
     ]
   },
   "experiment": {
-    "intro": "Version 1 of a prompt scores 80%. Version 2 changes the prompt. Choose how many eval cases you run and how good version 2 really is, and see whether the measured difference can be trusted."
+    "intro": "The two versions score 80% and either 74%, 80% or 86%. Choose independent sample sizes per version and watch the approximate margin change. Counts are rounded. Small samples or few failures make this approximation unreliable."
   },
   "breakIt": {
     "intro": "An LLM judge grades answers in pairwise comparisons. Introduce the common judge mistakes and see how its agreement with human graders falls, or whether you would even know."
   },
   "config": {
-    "intro": "An eval case format, a grader with a rubric, and a CI gate. Provider calls are shown as a stand-in function; use your provider's SDK.",
+    "intro": "Inspect example cases, a grading rubric and an illustrative release rule. The judge function is a stand-in. You can practise locally by checking its rubric against the answer yourself.",
     "examples": [
       {
         "title": "Eval cases (JSONL)",
@@ -77,8 +78,8 @@
       {
         "title": "Comparing versions with a margin, as a CI gate",
         "language": "python",
-        "code": "import math\n\ndef margin(p1, p2, n):\n    return 1.96 * math.sqrt(p1*(1-p1)/n + p2*(1-p2)/n)\n\nbase, cand, n = 0.80, 0.78, 400          # pass rates on the same 400 cases\nm = margin(base, cand, n)\nprint(f\"diff {cand-base:+.1%}  margin ±{m:.1%}\")\nif cand - base < -m:\n    raise SystemExit(\"Eval regression: blocking release\")",
-        "explanation": "A drop larger than the margin fails the pipeline. Smaller differences are reported, and the changed cases are reviewed."
+        "code": "import math\n\ndef margin(p1, p2, n):\n    return 1.96 * math.sqrt(p1*(1-p1)/n + p2*(1-p2)/n)\n\nbase, cand, n = 0.80, 0.78, 400          # pass rates on two independent sets of 400 cases each\nm = margin(base, cand, n)\nprint(f\"diff {cand-base:+.1%}  margin ±{m:.1%}\")\nif cand - base < -m:\n    raise SystemExit(\"Eval regression: blocking release\")",
+        "explanation": "For independent samples this rough check flags a large drop. A smaller change may still matter. Review critical cases separately and block incomplete results before comparing scores."
       }
     ]
   },
@@ -89,7 +90,7 @@
     },
     {
       "mistake": "Treating a 3-point gain on 50 cases as an improvement.",
-      "fix": "Report the margin; add cases until the difference you care about is larger than the noise."
+      "fix": "Choose a sample size and a meaningful effect before running the test. Report uncertainty and avoid repeatedly checking until a result looks favourable."
     },
     {
       "mistake": "Trusting an LLM judge without checking it.",
@@ -161,7 +162,7 @@
       "correct": [
         1
       ],
-      "explanation": "On 50 cases the 95% margin for the difference is about 15 points."
+      "explanation": "For the example of 80% versus 86% on two independent samples of 50, the approximate 95% margin is 15 points. For paired examples compare the cases that changed."
     },
     {
       "id": "ev-graders",
@@ -191,7 +192,7 @@
       "correct": [
         1
       ],
-      "explanation": "Swapping order cancels the preference for one position."
+      "explanation": "Reversing the order can expose a preference for the first answer. Review conflicting verdicts and check for other biases."
     },
     {
       "id": "ev-calibrate",
@@ -205,7 +206,7 @@
       "correct": [
         0
       ],
-      "explanation": "Agreement with humans shows whether its scores mean anything."
+      "explanation": "Agreement with human labels is one check. Inspect disputed cases and missed harmful actions separately."
     },
     {
       "id": "ev-set",
@@ -230,7 +231,7 @@
       "Pick a task, such as summarising support tickets or classifying intents, and write 40 cases with criteria, including edge and adversarial ones.",
       "Write at least two deterministic checks and an LLM-judge rubric.",
       "Label 20 outputs yourself and measure the judge's agreement with you; revise the rubric once.",
-      "Run two prompt versions on all cases and report pass rates, the margin and the cases that changed.",
+      "Run both versions on the same cases. Report passes, gains and losses. Estimate a paired margin by resampling whole case pairs.",
       "Write the CI rule you would use to block a regression."
     ],
     "doneWhen": [
@@ -285,7 +286,7 @@
     "note.v2": "New prompt",
     "note.checks": "JSON, length, banned words",
     "note.rubric": "Rubric, order swapped",
-    "note.compare": "v1 80% · v2 74% ± 6%",
+    "note.compare": "80% → 74% · down 6 pts",
     "note.blocked": "Release blocked",
     "packet.inputs": "Inputs",
     "packet.outputs": "Outputs",
@@ -295,17 +296,17 @@
     "step.run": "The application runs every case with the new prompt, version 2.",
     "step.code": "Deterministic checks run first: valid format, length limits, forbidden phrases, the right tool called.",
     "step.judge": "An LLM judge, a different model from the app, scores each answer against a written rubric. Pairwise comparisons are run in both orders.",
-    "step.aggregate": "Scores are combined per case and per category and compared with version 1 on the same cases, with a margin of error.",
-    "step.gate": "Version 2 is 6 points worse, more than the margin. The CI gate blocks the release, and the failing cases go to the team for review.",
+    "step.aggregate": "On the same 400 cases, version 1 passed 320 and version 2 passed 296. Inspect which individual answers changed.",
+    "step.gate": "This team requires at least 78% overall and all critical cases to pass. A 74% score misses the first rule. The team holds the release and investigates.",
     "exp.cases": "Eval cases",
     "exp.cases.unit": "cases",
     "exp.change": "How good version 2 really is",
     "exp.change.better": "Six points better",
     "exp.change.same": "Exactly the same",
     "exp.change.worse": "Six points worse",
-    "exp.status.better": "Real improvement: the difference is larger than the margin.",
+    "exp.status.better": "The gain exceeds this approximate margin. Review critical cases before promotion.",
     "exp.status.inconclusive": "Inconclusive: the difference is within the noise for this many cases.",
-    "exp.status.worse": "Real regression: block the release.",
+    "exp.status.worse": "The drop exceeds this approximate margin. Hold and investigate.",
     "exp.m.v1": "Version 1",
     "exp.m.v2": "Version 2",
     "exp.m.margin": "95% margin for the difference",
@@ -318,7 +319,7 @@
     "break.event.vague": "Without a rubric, the judge rewards longer, more confident answers, not correct ones.",
     "break.event.blind": "No human labels: the judge's scores look precise, but nobody knows whether they agree with people.",
     "break.event.measured": "On the human-labelled cases the judge agrees with people {n}% of the time.",
-    "break.status.trusted": "Trustworthy enough to gate releases, with periodic spot checks.",
+    "break.status.trusted": "Meets this example’s agreement threshold. Check high-impact misses before relying on the judge.",
     "break.status.shaky": "Shaky: use it for trends, not release decisions, until fixed.",
     "break.status.untrusted": "Untrustworthy: its scores do not reflect quality.",
     "break.status.unmeasured": "Unknown quality: calibrate against human labels before trusting it.",
@@ -330,7 +331,7 @@
     "why.run": "The whole set runs on every change, not just a few favourite examples.",
     "why.code": "Cheap exact checks catch format errors before slower judging.",
     "why.judge": "A different model with a rubric, in both orders, reduces bias.",
-    "why.aggregate": "A margin of error separates real changes from noise.",
+    "why.aggregate": "Averages hide individual regressions. Compare changed cases as well as the overall score.",
     "why.gate": "Automatic gates stop regressions without anyone having to notice.",
     "b.node.paper": "Exam paper",
     "b.n1": "400 questions",
@@ -354,8 +355,8 @@
     "b.why.3": "A quick marker is only useful once you know it marks like an expert.",
     "b.p3": "spot check",
     "b.n4": "agrees",
-    "b.step.4": "Scores are added up and compared with last term's. The new method is clearly lower, more than chance would explain.",
-    "b.why.4": "Comparing on the same questions, with a margin for luck, shows real change.",
+    "b.step.4": "The new method scores six points lower on the same questions. It falls below the agreed minimum.",
+    "b.why.4": "A rule agreed in advance tells the team when to pause and investigate.",
     "b.p4": "scores",
     "b.n5": "6 points lower",
     "b.step.5": "So the new method is not adopted yet, and the questions it got wrong are reviewed.",

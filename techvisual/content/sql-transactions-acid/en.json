@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "SQL transactions and ACID",
   "introduction": {
@@ -40,9 +40,10 @@
   "explanation": {
     "paragraphs": [
       "A transaction groups statements into one unit: BEGIN, then the statements, then COMMIT to make all of them permanent or ROLLBACK to undo all of them. Without BEGIN, most databases run in autocommit mode: every statement is its own transaction, so a failure between two statements leaves the first one done and the second not.",
-      "ACID names four guarantees. Atomicity: all of the transaction happens or none of it, even if the server crashes mid-way. Consistency: constraints such as CHECK (balance >= 0), foreign keys and unique keys hold after every commit; a violation aborts the transaction. Isolation: concurrent transactions do not see each other's uncommitted changes, and behave, to a degree set by the isolation level, as if they ran one after another. Durability: once COMMIT returns, the change survives a crash, because it was written to the write-ahead log (WAL) and flushed to disk before the database answered.",
-      "Isolation has levels. Read committed, the default in PostgreSQL, Oracle and SQL Server, shows each statement only committed data, but two transactions can both read stock = 1 and both write stock = 0: a lost update. Repeatable read and serializable detect such conflicts and abort one transaction with a serialization error (SQLSTATE 40001). Higher levels mean more aborts, so the application must retry the whole transaction when that happens.",
-      "Often the simplest fix is to let the database do the read and write in one step: UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0, then check how many rows changed. When you must read before you write, lock the row with SELECT ... FOR UPDATE so the second transaction waits. Keep transactions short: never wait for a user or call a slow external service while holding one open, because locks are held until it ends."
+      "ACID describes four properties. Atomicity keeps the updates together through a crash. Consistency means valid data stays valid when the transaction and constraints enforce the rules. A nonnegative balance check cannot ensure both sides of a transfer were written. Isolation controls how concurrent work can interact. Durability keeps committed updates through a crash. PostgreSQL normally waits for the relevant write-ahead log records to reach durable storage before acknowledging a local commit.",
+      "Under PostgreSQL Read Committed each ordinary query gets a snapshot of committed data. Two buyers can both read stock = 1 and write a calculated zero, losing one decrement. PostgreSQL Repeatable Read keeps a stable snapshot and detects this same-row conflict. Separate rows can still produce an invalid combined decision. Serializable requires committed outcomes consistent with some serial order. On SQLSTATE 40001, retry the whole transaction with fresh reads and a limit.",
+      "Often the simplest fix is to let the database do the read and write in one step: UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0, then check how many rows changed. When you must read before you write, lock the row with SELECT ... FOR UPDATE so the second transaction waits. Keep transactions short: never wait for a user or call a slow external service while holding one open, because locks are held until it ends.",
+      "A transfer can commit before another service hears about it. A transactional outbox stores a pending event alongside both balance updates. A relay publishes after commit. If delivery repeats, the receiver must record the unique event ID with its own change to prevent a duplicate effect."
     ]
   },
   "experiment": {
@@ -252,6 +253,10 @@
     {
       "title": "MySQL Reference Manual: InnoDB and the ACID Model",
       "url": "https://dev.mysql.com/doc/refman/8.4/en/mysql-acid.html"
+    },
+    {
+      "title": "AWS Prescriptive Guidance · Transactional outbox",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
     }
   ],
   "strings": {

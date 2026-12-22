@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-16"
+    "lastReviewed": "2026-12-22"
   },
   "title": "A/B testing for a checkout change",
   "introduction": {
@@ -46,7 +46,9 @@
       "In our larger example, A has 800 buyers among 4,000 shoppers. Dividing 800 by 4,000 gives 0.20, or 20%. B has 960 buyers among 4,000, or 24%. Subtract A from B to get a gain of 4 percentage points. Relative to the old rate, the gain is 4 divided by 20, or 20%. State which measure you mean.",
       "How much could a fresh sample change the estimate? The simulator calculates an approximate 95% confidence interval. Imagine repeating the entire experiment many times under the same conditions. About 95% of the intervals made this way would cover the true effect if the assumptions hold. A single interval can miss it.",
       "With only 100 shoppers per group, the observed four-point gain gives a range of about −7.47 to +15.47 points. Even a loss fits the data. With 4,000 per group and the same observed rates, the range narrows to about +2.19 to +5.81 points. The lower end now clears our one-point requirement.",
-      "The calculation assumes separate groups of independent shoppers and enough buyers and non-buyers in each group for a bell-shaped approximation. The margin is 1.96 times the standard error, a measure of how much the difference typically varies between samples. The Python example shows the arithmetic."
+      "The calculation assumes separate groups of independent shoppers and enough buyers and non-buyers in each group for a bell-shaped approximation. In this approach, called the Wald interval, the margin is 1.96 times the standard error, a measure of how much the difference typically varies between samples. The Python example shows the arithmetic.",
+      "A first click shows interest. Activation means reaching the first useful result. For a project checker, that might mean opening the report and identifying one action. Define that outcome and a time window before comparing button labels. Separately track unwanted file sharing as a reason to stop even if more reports open.",
+      "A short usability test helps explain a change. Ask a first-time visitor to inspect a sample without sending a file. Watch what they choose and ask what they expected to happen. A comment suggests a hypothesis. A fair experiment can then estimate how often the change helps."
     ],
     "points": [
       "Choose the main outcome, minimum useful benefit, sample size and stopping rule before looking at the results. The slider compares separate hypothetical studies.",
@@ -203,12 +205,16 @@
   ],
   "references": [
     {
-      "title": "Penn State STAT 200 · Two independent proportions",
-      "url": "https://online.stat.psu.edu/stat200/Lesson09.html#two-independent-proportions"
+      "title": "statsmodels · Intervals for two independent proportions (Wald difference)",
+      "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.confint_proportions_2indep.html"
     },
     {
       "title": "Microsoft Research · Diagnosing Sample Ratio Mismatch in A/B Testing",
       "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/"
+    },
+    {
+      "title": "GOV.UK Service Manual · Moderated usability testing",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
     }
   ],
   "strings": {

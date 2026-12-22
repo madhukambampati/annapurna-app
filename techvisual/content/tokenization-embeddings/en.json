@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Tokenization and embeddings",
   "introduction": {
@@ -39,10 +39,11 @@
   },
   "explanation": {
     "paragraphs": [
-      "Models do not read characters or words but tokens: pieces of text from a fixed vocabulary, typically tens of thousands to a few hundred thousand entries. Byte-pair encoding and similar methods learn the vocabulary from data, so frequent words become single tokens and rare strings are split. A leading space is often part of the token. Each token maps to an integer id.",
-      "Token counts matter because providers bill per input and output token, context windows are measured in tokens, and generation speed is roughly tokens per second. A rough rule for English is about four characters, or three quarters of a word, per token. Code, long numbers and many non-Latin scripts need more tokens for the same text, which costs more and fills the context window faster. Always count with the model's own tokenizer.",
-      "An embedding model turns a text into a vector: a list of hundreds or thousands of numbers. Training places texts with similar meaning close together. Similarity is usually measured by cosine similarity, the angle between vectors: 1 means the same direction, around 0 unrelated.",
-      "Semantic search embeds every document once and stores the vectors, often in a vector database. At query time it embeds the question with the same model and returns the nearest documents. This finds 'get your money back' for 'refund my order' when keyword search finds nothing. Vectors from different models live in different spaces and cannot be compared, so changing the model means re-embedding every document."
+      "A tokenizer converts text to pieces from a vocabulary and gives each piece an integer ID. Many subword methods learn this vocabulary from examples. A frequent word may occupy one token while a rarer word needs several. A leading space can belong to the token.",
+      "Many providers charge by input and output token counts. Context limits are also measured in tokens. About four characters per token is a rough estimate for some English text. Code, numbers and writing systems split differently depending on the vocabulary. Measure your actual text with the target tokenizer.",
+      "An embedding represents an item as an ordered list of numbers, a vector. Training can put related texts near one another. Cosine similarity compares two nonzero vectors by the cosine of the angle between them. A score of 1 means the same direction, 0 means perpendicular and −1 means opposite directions. Test which scores indicate useful matches in your collection.",
+      "Semantic search retrieves nearby vectors. A request to “refund my order” may match “get your money back” without sharing words. Query and document vectors must share a compatible space. One encoder can produce both, or two encoders can learn a shared space together. Rebuild stored vectors if you move to an incompatible space.",
+      "An exact product code can still get lost. Hybrid search includes both keyword and vector evidence. Compare the results on paraphrases and exact identifiers before changing your system."
     ],
     "points": [
       "Tokens are vocabulary pieces with integer ids; cost, limits and speed are counted in tokens.",
@@ -88,7 +89,7 @@
     },
     {
       "mistake": "Embedding queries with a new model while stored documents use the old one.",
-      "fix": "Re-embed all documents when the model changes, and store the model name with each vector."
+      "fix": "Record the encoder and version alongside each vector. Re-embed when the space changes."
     },
     {
       "mistake": "Relying only on keyword search for user questions.",
@@ -108,9 +109,9 @@
     },
     {
       "symptom": "Semantic search suddenly returns unrelated documents.",
-      "cause": "Queries and documents are embedded by different models or versions.",
+      "cause": "Queries and documents use incompatible embedding spaces.",
       "check": "Compare the embedding model recorded with stored vectors against the one the query path uses.",
-      "fix": "Use one model for both; re-embed documents after a model change."
+      "fix": "Restore the matching query encoder or rebuild the document index with a compatible encoder."
     },
     {
       "symptom": "Exact codes such as an error number or product SKU are not found.",
@@ -132,7 +133,7 @@
     },
     {
       "question": "Why do some languages cost more tokens?",
-      "answer": "Tokenizer vocabularies are learned from training data. Text that was less common, such as many non-Latin scripts, code or long numbers, is split into more, smaller pieces, so the same message needs more tokens."
+      "answer": "Vocabulary coverage differs across tokenizers and languages. One system may split a phrase into many short pieces, while another has a single token for it. Compare actual counts for equivalent content before estimating cost."
     },
     {
       "question": "What is an embedding?",
@@ -144,7 +145,7 @@
     },
     {
       "question": "What happens if you change the embedding model?",
-      "answer": "New query vectors are in a different space from the stored document vectors, so similarities become meaningless. All documents must be re-embedded with the new model."
+      "answer": "First check whether the new query encoder was designed for the stored vectors. Equal lengths alone cannot establish compatibility. For a new space, build a new index with its document encoder. Compare retrieval quality on known questions before switching both sides."
     }
   ],
   "quiz": [
@@ -192,7 +193,7 @@
     },
     {
       "id": "tok-model",
-      "prompt": "Documents were embedded with model A. Queries now use model B. What should you do?",
+      "prompt": "Documents use model A. You are moving to model B for queries and documents. Their embedding spaces are incompatible. What should you do?",
       "options": [
         "Nothing",
         "Re-embed with model B",
@@ -202,7 +203,7 @@
       "correct": [
         1
       ],
-      "explanation": "Vectors from different models cannot be compared."
+      "explanation": "Rebuild the stored vectors in the new space. Comparing across incompatible spaces produces unreliable rankings even when the vectors have the same length."
     },
     {
       "id": "tok-hybrid",
@@ -240,12 +241,12 @@
     "Tokens are the unit of cost, speed and context.",
     "Token efficiency varies by language and content type.",
     "Embeddings place similar meanings close together.",
-    "Search with the same embedding model for documents and queries; consider hybrid search."
+    "Keep query and document vectors in a shared space. Add lexical matching for identifiers."
   ],
   "simplifications": [
     {
       "simplified": "Hand-written token splits that resemble a typical subword tokenizer.",
-      "reality": "Every model family has its own tokenizer, and newer tokenizers handle many scripts more efficiently. Count with the real tokenizer."
+      "reality": "Tokenizers vary. Count with the tokenizer used by the target model and check several representative samples."
     },
     {
       "simplified": "Four-dimensional toy embeddings with readable dimensions.",
@@ -287,7 +288,7 @@
     "packet.vector": "Vector",
     "step.input": "An application sends a sentence to the model.",
     "step.split": "The tokenizer cuts it into pieces from its vocabulary. Common words are one piece each; the leading space is part of the piece.",
-    "step.ids": "Each piece becomes an integer id. The model only ever sees these ids.",
+    "step.ids": "The tokenizer turns each piece into an integer ID. The model maps these IDs to vectors for its calculations.",
     "step.count": "Cost, context limits and speed are all counted in these tokens: 7 here, for 23 characters.",
     "step.embed": "For search, an embedding model reads the token ids of the whole sentence.",
     "step.vector": "It outputs one vector: a fixed-length list of numbers that represents the sentence's meaning.",
@@ -311,7 +312,7 @@
     "break.query.password": "forgot password",
     "break.query.delivery": "where is my delivery",
     "break.keyword": "Use keyword search instead of embeddings",
-    "break.mismatch": "Embed the question with a different model than the articles",
+    "break.mismatch": "Use an incompatible query encoder",
     "break.status.found": "The right article is ranked first.",
     "break.status.noMatch": "Nothing found: the question shares no words with any article.",
     "break.status.wrong": "The wrong article is ranked first.",
@@ -331,7 +332,7 @@
     "model.noEvents": "Nothing happened yet.",
     "why.input": "Models never see raw text, only token ids.",
     "why.split": "A fixed vocabulary of pieces can represent any text.",
-    "why.ids": "Ids are what the model actually computes with.",
+    "why.ids": "The model uses IDs to look up the numbers that represent tokens.",
     "why.count": "Tokens, not characters, set cost, limits and speed.",
     "why.embed": "An embedding model reads the whole sentence at once.",
     "why.vector": "A fixed length lets any two sentences be compared.",

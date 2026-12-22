@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Secrets management",
   "introduction": {
@@ -16,7 +16,8 @@
   "vocabulary": {
     "Secret": "Sensitive information, such as a password, that grants access.",
     "Vault": "A protected system that stores secrets and controls who may read them.",
-    "Rotation": "Replacing an old secret with a new one and retiring the old value."
+    "Rotation": "Replacing an old secret with a new one and retiring the old value.",
+    "Environment variable": "A named value supplied to a running program. It can carry configuration, and its visibility depends on where the program runs."
   },
   "metaDescription": "Keep secrets out of code with secret stores, dynamic credentials, workload identity and OIDC, rotation and secret scanning, plus what to do when a credential leaks.",
   "objectives": [
@@ -43,7 +44,8 @@
       "Use a secret store such as HashiCorp Vault, AWS Secrets Manager, Azure Key Vault or Google Secret Manager. Apps read secrets at runtime or have them injected (for example via the Kubernetes External Secrets Operator or CSI driver), with access controlled per service and logged. Kubernetes Secrets are only base64-encoded by default, so enable encryption at rest and restrict RBAC.",
       "Better still, remove static secrets. Workload identity lets an app authenticate with its platform identity (Kubernetes service accounts, cloud IAM roles), and CI systems such as GitHub Actions use OIDC to get short-lived cloud credentials without storing keys. Dynamic secrets give each app its own credential that expires automatically.",
       "For secrets that must stay static, rotate them regularly and automatically, and make apps handle rotation without downtime. Scan for secrets in commits with push protection (GitHub secret scanning, gitleaks, trufflehog) and in images.",
-      "When a secret leaks: revoke or rotate it immediately, then check access logs for misuse, then clean history if needed, and find out how it happened. Rotation first; deleting the commit is not a fix."
+      "When a secret leaks: revoke or rotate it immediately, then check access logs for misuse, then clean history if needed, and find out how it happened. Rotation first; deleting the commit is not a fix.",
+      "A server may read a credential from a protected environment variable. A frontend build may copy selected variables into JavaScript that every visitor can inspect. Keep private keys out of browser bundles, source maps, logs and error reports. If a required key is missing, disable that operation and report the setting name without its value."
     ]
   },
   "experiment": {
@@ -255,6 +257,10 @@
     {
       "title": "HashiCorp Vault: Dynamic secrets",
       "url": "https://developer.hashicorp.com/vault/docs/secrets/databases"
+    },
+    {
+      "title": "Vite · Environment variables and modes",
+      "url": "https://vite.dev/guide/env-and-mode"
     }
   ],
   "strings": {

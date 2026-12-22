@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-06"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Model Context Protocol (MCP)",
   "introduction": {
@@ -40,14 +40,14 @@
   "explanation": {
     "paragraphs": [
       "The host is the AI application the user works in, such as a chat app, IDE or agent. Inside it, an MCP client keeps a connection to one MCP server. A server exposes capabilities: tools (functions the model can call, such as close_ticket), resources (data the application can read, such as a file or record) and prompts (reusable templates the user can pick).",
-      "Messages are JSON-RPC 2.0. A session starts with initialize, where client and server agree on the protocol version and capabilities. The client calls tools/list to get each tool's name, description and input schema, and the host passes these to the model. When the model decides to use a tool, the host sends tools/call with arguments, the server performs the action, and the result goes back to the model, which writes the answer.",
-      "Two standard transports exist. stdio runs a local server as a subprocess and talks over standard input and output, which suits local files and developer tools. Streamable HTTP talks to a remote server over HTTPS; remote servers authorise users with OAuth so that calls run with that user's permissions.",
-      "Security follows from who controls what. Tool descriptions and tool results are text the model reads, so a malicious server or a malicious ticket can inject instructions. Install servers only from sources you trust, give servers tokens scoped to the user and the minimum actions, use the tool annotations and host settings to require human approval for writes and destructive actions, and log tool calls."
+      "This example uses MCP version 2025-06-18. Messages follow JSON-RPC 2.0. The client sends initialize and checks the server’s version and capabilities. It sends notifications/initialized to indicate readiness. If tools are available, tools/list returns their names, descriptions and input schemas. An authorised call uses tools/call.",
+      "The stdio transport exchanges messages with a local subprocess started by the host. Streamable HTTP carries messages to a server over HTTP. For remote deployments, use HTTPS and appropriate access controls. MCP defines an OAuth-based framework for protected HTTP services. The transport alone grants no permissions.",
+      "Treat descriptions, annotations and returned text as untrusted data. Enforce tool selection, input rules, user permissions and approval in the application and service. The server must validate credentials intended for it. When calling a different service such as a ticket tracker, obtain separate credentials for that service. Never pass through the client’s MCP access token."
     ],
     "points": [
       "Host app, MCP client per connection, MCP server exposing tools, resources and prompts.",
-      "JSON-RPC: initialize, tools/list, tools/call.",
-      "stdio for local servers; Streamable HTTP with OAuth for remote ones.",
+      "Initialise the session, notify readiness, discover tools and request an allowed action.",
+      "Choose stdio or Streamable HTTP for the connection. Check access independently.",
       "Tool descriptions and results are untrusted text that can carry injections.",
       "Least-privilege tokens and human approval for risky tools contain the damage."
     ]
@@ -65,13 +65,13 @@
         "title": "A minimal MCP server with the Python SDK",
         "language": "python",
         "code": "from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"tickets\")\n\n@mcp.tool()\ndef search_tickets(query: str, limit: int = 10) -> list[dict]:\n    \"\"\"Search the current user's tickets by text. Read-only.\"\"\"\n    return tracker.search(query, limit=limit)        # tracker: your API client\n\n@mcp.tool()\ndef close_ticket(ticket_id: str, reason: str) -> str:\n    \"\"\"Close one ticket. Changes data: the host should ask the user first.\"\"\"\n    tracker.close(ticket_id, reason)\n    return f\"Closed {ticket_id}\"\n\nif __name__ == \"__main__\":\n    mcp.run()   # stdio transport by default",
-        "explanation": "Type hints and docstrings become each tool's input schema and description in tools/list. Keep descriptions accurate: the model chooses tools by reading them."
+        "explanation": "This Python sketch assumes a configured tracker client with server-side authorisation and a compatible MCP SDK. Type hints and docstrings describe the inputs in discovery. The host still has to check policy and request any required approval."
       },
       {
         "title": "The messages on the wire (JSON-RPC)",
         "language": "json",
-        "code": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"my-host\", \"version\": \"1.0\"}}}\n{\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\"}\n{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"search_tickets\", \"arguments\": {\"query\": \"login error\", \"limit\": 5}}}\n{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"[{\\\"id\\\": \\\"T-311\\\", ...}]\"}], \"isError\": false}}",
-        "explanation": "The host negotiates once, lists tools, then calls them on the model's behalf. The protocol version shown is an example; clients and servers negotiate the one they share."
+        "code": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"my-host\", \"version\": \"1.0\"}}}\n{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"tickets\", \"version\": \"1.0\"}}}\n{\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}\n{\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\"}\n{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"tools\": [{\"name\": \"search_tickets\", \"description\": \"Find tickets visible to this user\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 20}}, \"required\": [\"query\"]}}]}}\n{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"search_tickets\", \"arguments\": {\"query\": \"login error\", \"limit\": 5}}}\n{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"[{\\\"id\\\":\\\"T-311\\\"}]\"}], \"isError\": false}}",
+        "explanation": "Each line is a separate message in one fictional read-only session. Match responses by request ID. The readiness notification needs no response. This example uses an agreed version and a server exposing one search tool."
       },
       {
         "title": "Registering a local server in a host",
@@ -136,7 +136,7 @@
     },
     {
       "question": "Describe the message flow when a model uses an MCP tool.",
-      "answer": "After initialize, the client calls tools/list and the host gives the tool definitions to the model. The model returns a tool-use request, the host optionally asks the user, the client sends tools/call with arguments, and the result goes back to the model for the final answer."
+      "answer": "The client sends initialize, checks the negotiated version and capabilities, then sends notifications/initialized. If supported, tools/list gives descriptions and schemas. The host checks each proposed action against policy, obtains required approval and uses tools/call. The server enforces access before running it. Inspect the returned result before reporting success."
     },
     {
       "question": "What are the main security risks with MCP?",
@@ -237,8 +237,8 @@
   },
   "summary": [
     "MCP standardises how AI apps reach tools, resources and prompts.",
-    "Sessions negotiate, list tools, then call them via JSON-RPC.",
-    "stdio for local, Streamable HTTP with OAuth for remote servers.",
+    "In this version, the client negotiates capabilities and signals readiness before discovering and calling tools.",
+    "Use stdio for a subprocess or Streamable HTTP for an HTTP service. Protect remote access and scope credentials to the intended service.",
     "Trust servers carefully; scope tokens and approve risky calls."
   ],
   "simplifications": [
@@ -267,6 +267,10 @@
     {
       "title": "MCP Python SDK",
       "url": "https://github.com/modelcontextprotocol/python-sdk"
+    },
+    {
+      "title": "MCP specification 2025-06-18 · Lifecycle",
+      "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle"
     }
   ],
   "strings": {
@@ -278,7 +282,7 @@
     "note.mcpClient": "MCP client inside",
     "note.tools": "3 tools",
     "note.allow": "Allow?",
-    "note.userToken": "User's OAuth token",
+    "note.userToken": "Tracker credential",
     "packet.initialize": "initialize",
     "packet.capabilities": "capabilities",
     "packet.toolsList": "tools/list",
@@ -290,12 +294,12 @@
     "packet.apiGet": "PATCH /tickets/T-311",
     "packet.result": "Closed T-311",
     "packet.answer": "Done: T-311 closed",
-    "step.init": "When the host starts, its MCP client connects to the tickets server and sends initialize. They agree on a protocol version and capabilities.",
+    "step.init": "The host’s client and the ticket server agree on a version and capabilities. The client signals readiness with notifications/initialized.",
     "step.list": "The client calls tools/list. The server returns three tools, each with a name, description and input schema.",
     "step.ask": "The user asks to close ticket T-311. The host sends the question to the model together with the tool definitions.",
     "step.choose": "The model answers with a tool-use request: close_ticket with ticket_id T-311 and a reason.",
     "step.approve": "close_ticket changes data, so the host shows the call to the user and waits for approval.",
-    "step.call": "After approval, the client sends tools/call. The server calls the tracker's API with the user's own OAuth token.",
+    "step.call": "After checks and approval, the client sends tools/call. The server calls the tracker with a separate tracker credential scoped to this user.",
     "step.result": "The result returns to the server, then to the host, which gives it to the model.",
     "step.answer": "The model writes the answer for the user.",
     "exp.tools": "Tools the server exposes",
@@ -324,7 +328,7 @@
     "break.approval": "Host asks before destructive tools",
     "break.event.normal": "The assistant summarises tickets as asked.",
     "break.event.injection": "The model reads the ticket text as part of a tool result and treats it as an instruction.",
-    "break.event.poisoned": "The tool description is sent to the model with every request, so the hidden instruction is always present.",
+    "break.event.poisoned": "In this example the host includes the untrusted description on each request. The hidden instruction reaches the model repeatedly.",
     "break.event.tries": "The model requests delete_project for ACME.",
     "break.event.scoped": "The server's token belongs to the user, who cannot delete projects: the API returns 403 and nothing is deleted.",
     "break.event.caught": "The host shows 'delete_project ACME?' The user did not ask for it and denies.",

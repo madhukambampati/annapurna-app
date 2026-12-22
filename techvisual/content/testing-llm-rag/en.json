@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-13"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Testing LLM and RAG applications",
   "introduction": {
@@ -42,8 +42,9 @@
     "paragraphs": [
       "Build a golden dataset, a collection of realistic test questions with the facts and source documents each answer needs. Remove personal information. Include common tasks, unusual cases and questions the app should decline to answer. No fixed number of tests guarantees coverage. Add a test whenever a new bug appears.",
       "Test in layers. Deterministic checks are cheap and exact: valid JSON against a schema, required fields, citations that point to real documents, length limits, no forbidden content. Retrieval checks measure the search step on its own: recall@k (did the expected document appear in the top k?) and precision. Generation checks score the answer: required facts present, faithfulness to the retrieved context, and relevance, often with an LLM-as-judge using a written rubric, calibrated against human labels.",
-      "Models are non-deterministic, so a single run is weak evidence. Use temperature 0 where the product allows, assert on properties instead of exact text, run important cases several times and use majority or average scores, and compare aggregate metrics with thresholds (\"faithfulness at least 0.9\") rather than single answers. Pin model versions in tests, because a provider update changes behaviour.",
-      "Add adversarial suites: prompt injection (in the question and inside retrieved documents), requests outside policy, and attempts to leak the system prompt or personal data. Run the suite in CI on every change to prompts, models, retrieval settings or the index, store results per run, and fail the build when metrics drop below the baseline by more than an agreed margin. Keep monitoring in production too: sampled answers, user feedback and drift in retrieval scores."
+      "A model can answer the same question differently. Check facts and required behaviour across repeated runs. An average can summarise quality, but a single unsafe action still deserves investigation. Lower temperature can reduce variation without guaranteeing identical results. Save the model, prompt, index and grader versions.",
+      "Add adversarial suites: prompt injection (in the question and inside retrieved documents), requests outside policy, and attempts to leak the system prompt or personal data. Run the suite in CI on every change to prompts, models, retrieval settings or the index, store results per run, and fail the build when metrics drop below the baseline by more than an agreed margin. Keep monitoring in production too: sampled answers, user feedback and drift in retrieval scores.",
+      "Compare the planned case IDs with actual results. If only 60 of 100 checks report success, ask what happened to the other 40 before approving. Require critical triggers on each relevant change. A separate scheduled suite can cover slower checks if the team also requires a current full run before launch."
     ]
   },
   "experiment": {
@@ -56,7 +57,7 @@
     "intro": "A golden test case, layered checks in pytest and a CI quality gate.",
     "examples": [
       {
-        "title": "A golden test case (JSONL)",
+        "title": "A golden test case (one JSON object)",
         "language": "json",
         "explanation": "Each case names the facts a correct answer must contain and the documents retrieval should find, not an exact answer string.",
         "code": "{\"id\": \"returns-01\",\n \"question\": \"How long do I have to return shoes?\",\n \"must_contain\": [\"30 days\", \"unworn\"],\n \"expected_sources\": [\"policies/returns-2026.md\"],\n \"must_not_contain\": [\"60 days\"],\n \"tags\": [\"returns\", \"policy\"]}"
@@ -64,13 +65,13 @@
       {
         "title": "Layered checks (pytest)",
         "language": "python",
-        "explanation": "Schema and citation checks are exact; recall is measured on retrieval alone; the judge scores faithfulness with a rubric, over three runs.",
-        "code": "import json, pytest\nfrom app import answer, retrieve\nfrom evals import judge_faithfulness, load_cases\n\nCASES = load_cases('golden.jsonl')\n\n@pytest.mark.parametrize('case', CASES, ids=lambda c: c['id'])\ndef test_case(case):\n    docs = retrieve(case['question'], k=5)\n    assert set(case['expected_sources']) <= {d.path for d in docs}   # recall@5\n\n    runs = [answer(case['question'], temperature=0) for _ in range(3)]\n    for out in runs:\n        data = json.loads(out)                                        # valid JSON\n        assert all(s in {d.path for d in docs} for s in data['sources'])\n    scores = [judge_faithfulness(r, docs) for r in runs]\n    assert sum(scores) / len(scores) >= 0.9"
+        "explanation": "The fixture provides the retrieval, answer and grading functions. Check that all expected sources were retrieved. Pass those same passages into generation. Require the expected citations and reject unexpected ones before grading faithfulness.",
+        "code": "import json, pytest\nfrom app import answer, retrieve\nfrom evals import judge_faithfulness, load_cases\n\nCASES = load_cases('golden.jsonl')\n\n@pytest.mark.parametrize('case', CASES, ids=lambda c: c['id'])\ndef test_case(case):\n    docs = retrieve(case['question'], k=5)\n    assert set(case['expected_sources']) <= {d.path for d in docs}   # recall@5\n\n    runs = [answer(case['question'], context=docs, temperature=0) for _ in range(3)]\n    for out in runs:\n        data = json.loads(out)                                        # valid JSON\n        assert isinstance(data['sources'], list)\n        cited = set(data['sources'])\n        assert set(case['expected_sources']) <= cited <= {d.path for d in docs}\n        assert all(fact in data['answer'] for fact in case['must_contain'])\n        assert not any(fact in data['answer'] for fact in case['must_not_contain'])\n    scores = [judge_faithfulness(r, docs) for r in runs]\n    assert sum(scores) / len(scores) >= 0.9"
       },
       {
         "title": "Quality gate in CI (GitHub Actions)",
         "language": "yaml",
-        "explanation": "The eval job runs when prompts, retrieval code or the index change and fails if metrics fall below the stored baseline.",
+        "explanation": "The path filter schedules only matching pull requests. The example assumes project-provided evaluation and comparison commands. Add an independent required check for missing runs and other triggers such as model configuration changes.",
         "code": "name: llm-evals\non:\n  pull_request:\n    paths: ['prompts/**', 'retrieval/**', 'index/**', 'evals/**']\njobs:\n  evals:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt\n      - run: python -m evals.run --cases evals/golden.jsonl --out results.json\n      - run: python -m evals.compare results.json evals/baseline.json --max-drop 0.03"
       }
     ]
@@ -182,7 +183,7 @@
       "correct": [
         0
       ],
-      "explanation": "With several runs the chance a majority fails is much lower than for a single run."
+      "explanation": "For independent runs with 80% success, three attempts fail a majority vote 10.4% of the time. Shared failures can defeat repetition. Retain every unsafe outcome."
     },
     {
       "id": "llmt-judge",
@@ -321,7 +322,7 @@
     "step.run": "CI runs every question through the RAG app and records the retrieved documents and the answers.",
     "why.run": "Recording retrieval separately shows whether search or generation broke.",
     "step.deterministic": "Cheap exact checks run first: valid JSON, citations to real documents, and recall@5. Recall has fallen to 0.71.",
-    "why.deterministic": "Exact checks are fast and never flaky.",
+    "why.deterministic": "The same check on identical captured data gives a repeatable verdict. Inputs can still change from run to run.",
     "step.judge": "An LLM judge scores a sample of answers for faithfulness with a written rubric. Answers are faithful to what was retrieved.",
     "why.judge": "A judge scales human-style review, but here it cannot see that the sources were outdated.",
     "step.gate": "The gate compares with the baseline: recall dropped from 0.93 to 0.71, beyond the allowed margin. The merge is blocked.",

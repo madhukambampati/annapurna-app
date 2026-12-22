@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-08"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Common web vulnerabilities",
   "introduction": {
@@ -39,11 +39,12 @@
   },
   "explanation": {
     "paragraphs": [
-      "The OWASP Top 10 lists the most important web risks, including broken access control, injection, security misconfiguration and vulnerable components. The root cause of many is mixing untrusted data with code or trusting the client.",
+      "The OWASP Top 10 is a guide to common web application risks such as broken access control and insecure configuration. Use it to start a review, then list what each user may do with each record and test the application’s own rules.",
       "Injection: user input is interpreted as SQL, shell commands, LDAP or templates. Defence: parameterised queries or safe ORM methods, avoid building commands from strings, validate input against allow-lists, and use least-privilege database accounts.",
       "Cross-site scripting (XSS): untrusted data is placed into a page and runs as script in other users' browsers (stored, reflected or DOM-based). Defence: context-aware output encoding (modern frameworks escape by default; avoid raw HTML APIs like innerHTML or dangerouslySetInnerHTML), sanitise rich HTML with a library, and add a strict Content Security Policy. HttpOnly cookies limit session theft.",
       "Cross-site request forgery (CSRF): another site makes the victim's browser send an authenticated request. Defence: SameSite cookies (Lax or Strict), anti-CSRF tokens for cookie-based sessions, and requiring non-GET methods for changes.",
-      "Server-side request forgery (SSRF): the server fetches a URL the attacker controls, reaching internal services or cloud metadata endpoints. Defence: allow-list destinations, block private IP ranges, and use IMDSv2 on AWS. Test only systems you own or are authorised to test, with tools like OWASP ZAP or Burp Suite."
+      "Server-side request forgery happens when an application fetches an unintended destination. Restrict outbound connections to approved services. Validate redirects and resolved destinations too. Keep internal services protected by their own access controls.",
+      "HTTPS protects the connection. A Content Security Policy header limits which scripts a browser may run. Cross-Origin Resource Sharing (CORS) governs whether another origin’s script can read responses. Some requests can still reach the server. Verify identity, record ownership, permitted actions and inputs on the server for every write."
     ]
   },
   "experiment": {
@@ -231,7 +232,7 @@
     "Keep data and code separate.",
     "Parameterise queries; encode output.",
     "Use CSP, SameSite and HttpOnly.",
-    "Allow-list outbound URLs to stop SSRF."
+    "Limit outbound requests to trusted destinations and check redirects."
   ],
   "simplifications": [
     {
@@ -259,6 +260,10 @@
     {
       "title": "MDN: Content Security Policy",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP"
+    },
+    {
+      "title": "MDN · Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
     }
   ],
   "strings": {

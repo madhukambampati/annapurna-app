@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-22"
   },
   "title": "Test case design techniques",
   "introduction": {
@@ -17,7 +17,7 @@
     "Input": "A value you give the product, such as an age.",
     "Boundary": "A point where expected behaviour changes, such as the minimum accepted age.",
     "Equivalence group": "Inputs you expect the product to treat the same way.",
-    "Partition": "A separate part of a larger collection of records."
+    "Partition": "A group defined by a rule. For whole ages, “below 18” is one group. Each age belongs to exactly one group."
   },
   "metaDescription": "Design fewer, better test cases: equivalence partitioning, boundary value analysis and negative testing find an off-by-one bug that random tests miss.",
   "objectives": [
@@ -40,12 +40,13 @@
   },
   "explanation": {
     "paragraphs": [
-      "Equivalence partitioning divides inputs into groups the system should treat the same way. For ages 18 to 65 there are three: below 18 (reject), 18 to 65 (accept), above 65 (reject). If 40 works, 41 almost certainly does too, so one value per partition is enough.",
-      "Boundary value analysis tests the edges of each partition: 17 and 18, 65 and 66. Off-by-one mistakes, such as writing < instead of <=, are among the most common bugs, and they hide exactly there. Partitions plus boundaries give a small set with high bug-finding power.",
+      "Equivalence partitioning groups inputs by the result we expect. If only ages 18 through 65 qualify, whole ages fall into three groups. Reject ages below 18, accept 18 through 65 and reject those above 65. One example per group is a starting point. A special case inside a group can still fail.",
+      "Boundary value analysis checks where the result changes. Try 17 and 18, then 65 and 66. A programmer who wrote “less than 65” instead of “at most 65” will reject 65. Checking just 40 misses that mistake.",
       "Negative testing covers input outside every valid partition: empty fields, text in a number field, decimals, negative numbers, very long strings, special characters. Requirements rarely mention them, so implementations often crash or accept them.",
-      "For rules that combine several conditions, a decision table lists every combination of conditions and the expected result, so none is forgotten. When there are many independent parameters, pairwise (all-pairs) testing covers every pair of values with far fewer cases than every combination.",
+      "A decision table lists the expected result for each combination of conditions. A shop chooses the larger of a member discount (10%) and a coupon (15%). Neither gives 0%, membership alone gives 10%, the coupon alone gives 15%, and both give 15%. For many inputs, pairwise testing covers every pair of values but can miss faults that need three conditions together.",
       "The software development life cycle (SDLC) covers the work from a requirement through operation. The software testing life cycle (STLC) overlaps it. Review the rule, plan the risks, prepare cases and data, run checks, report defects and retest fixes before summarising residual risk.",
-      "Use the test pyramid to choose the cheapest useful evidence. Try many discount boundaries in a small function, fewer integration tests to check saved totals and a small number of complete browser purchases. The right balance depends on where failures occur."
+      "Use the test pyramid to choose the cheapest useful evidence. Try many discount boundaries in a small function, fewer integration tests to check saved totals and a small number of complete browser purchases. The right balance depends on where failures occur.",
+      "Some rules depend on what happened earlier. For state transition testing, record a starting state, an action and the expected new state. Paying a pending order changes it to paid. Trying the same payment again must leave one paid order and one charge. Include forbidden changes such as paying a cancelled order."
     ],
     "points": [
       "One value per equivalence partition represents the whole group.",
@@ -222,7 +223,7 @@
       "List the equivalence partitions and boundaries for each field.",
       "Add at least five negative cases per field.",
       "Write a decision table for one rule that combines conditions.",
-      "Remove any case that tests the same partition as another, and count your final cases."
+      "Remove true duplicates. Keep cases that exercise another boundary, a different prior state or a separate risk. Explain what defect each retained case could expose."
     ],
     "doneWhen": [
       "Every partition and boundary has a case with an expected result from the rules.",
@@ -243,7 +244,7 @@
     },
     {
       "simplified": "Random testing shown with a fixed sequence of values.",
-      "reality": "Random and property-based testing are useful when run with many generated inputs and good oracles, but they complement rather than replace designed cases."
+      "reality": "Property-based testing generates many inputs and checks a rule for every example. A discount must never exceed the price. Record any failing input and repeat it after the fix. This rule alone would miss a discount that is always zero."
     }
   ],
   "references": [
@@ -254,6 +255,10 @@
     {
       "title": "Playwright documentation: Parameterize tests",
       "url": "https://playwright.dev/docs/test-parameterize"
+    },
+    {
+      "title": "Hypothesis · Property-based testing",
+      "url": "https://hypothesis.readthedocs.io/en/latest/"
     }
   ],
   "strings": {

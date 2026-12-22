@@ -1,5 +1,5 @@
 {
-  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-12" },
+  "_meta": { "language": "en", "status": "draft", "lastReviewed": "2026-12-22" },
   "title": "SQL tables, keys and joins",
   "introduction": {
     "question": "What is a join in SQL?",
@@ -41,6 +41,7 @@
       "Three bugs are worth remembering. CROSS JOIN pairs every customer with every order, even orders they never placed. In PostgreSQL a plain INNER JOIN needs ON or USING. Leaving out the condition causes a syntax error. SQLite allows this omission and pairs all rows. Filter a LEFT JOIN with WHERE o.total > 50 and the NULL rows are removed, because NULL > 50 is not true; put the condition in the ON clause instead. And if a key is not really unique, a join returns the same order twice and totals come out too high.",
       "Before making a chart, decide what a row means. If it represents an order, compare the order IDs, resolve duplicates and count unknown amounts separately. A customer may legitimately place two orders for the same price. Joining to multiple matching customer rows would inflate both the count and the sum.",
       "To aggregate a joined table, GROUP BY region forms one group per region. SELECT region, SUM(amount) FROM sales GROUP BY region returns one total per group. COUNT(*) counts rows even if the amount is unknown. SUM ignores nulls, so state which sales are missing.",
+      "In PostgreSQL, NULL means missing. The empty string '' is a recorded value. For codes 'A', 'A', NULL and '', COUNT(*) gives four rows, COUNT(code) gives three recorded values and COUNT(DISTINCT code) gives two different recorded values. COUNT(DISTINCT NULLIF(code, '')) treats empty strings as missing, leaving just one distinct nonempty code.",
       "Use a bar chart to compare categories from a common zero baseline. For a regional share divide its revenue by all known revenue in the same period. With $60 in East and $40 in West, East accounts for 60%. A missing West sale could change that conclusion."
     ]
   },
@@ -64,6 +65,12 @@
         "language": "sql",
         "code": "-- Customers with their orders: 3 rows, Chen is missing\nSELECT c.name, o.id, o.total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;\n\n-- Every customer: 4 rows, Chen has NULL id and total\nSELECT c.name, o.id, o.total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;\n\n-- Customers who never ordered\nSELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n\n-- Keep every customer but only count big orders: filter in ON, not WHERE\nSELECT c.name, COUNT(o.id) AS big_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.total > 50\nGROUP BY c.name;",
         "explanation": "LEFT JOIN plus WHERE right.id IS NULL is the standard way to find rows with no match. Conditions on the right-hand table belong in ON when you want to keep unmatched rows."
+      },
+      {
+        "title": "Count all rows, present values and different codes",
+        "language": "sql",
+        "code": "WITH tickets(code) AS (\n  VALUES ('A'), ('A'), (NULL), ('')\n)\nSELECT COUNT(*) AS tickets,\n       COUNT(code) AS recorded,\n       COUNT(DISTINCT code) AS different,\n       COUNT(DISTINCT NULLIF(code, '')) AS nonempty\nFROM tickets;",
+        "explanation": "Predict 4, 3, 2, 1. Add a row containing a space. It still counts as text. This is PostgreSQL syntax for a local database. The simulated SQL terminal supports only COUNT(*)."
       }
     ]
   },
@@ -207,7 +214,8 @@
     { "title": "PostgreSQL documentation: Constraints (primary and foreign keys)", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" },
     { "title": "SQLite documentation: Foreign Key Support", "url": "https://www.sqlite.org/foreignkeys.html" },
     { "title": "PostgreSQL documentation: Comparison Functions and Operators (IS NULL)", "url": "https://www.postgresql.org/docs/current/functions-comparison.html" },
-    {"title": "PostgreSQL joins and aggregates", "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"}
+    {"title": "PostgreSQL joins and aggregates", "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"},
+    {"title": "PostgreSQL · Aggregate expressions", "url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES"}
   ],
   "strings": {
     "node.query": "SQL query",

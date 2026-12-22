@@ -2,7 +2,7 @@
   "_meta": {
     "language": "en",
     "status": "draft",
-    "lastReviewed": "2026-12-12"
+    "lastReviewed": "2026-12-22"
   },
   "title": "High availability and disaster recovery",
   "introduction": {
@@ -39,12 +39,13 @@
   },
   "explanation": {
     "paragraphs": [
-      "Availability is the share of time a service works: 99.9% allows about 8.8 hours of downtime a year, 99.99% about 53 minutes. Teams set service level objectives (SLOs) based on what users need and what it costs. Redundancy raises availability: if failures are independent, two zones at 99.5% each give about 99.997%.",
+      "Availability is the share of time a service works: 99.9% allows about 8.8 hours of downtime a year, 99.99% about 53 minutes. Teams set service level objectives (SLOs) based on what users need and what it costs. Redundancy raises availability: if failures are independent, two zones at 99.5% each give 99.9975% if either zone can serve the full load and failover is immediate.",
       "High availability (HA) handles common failures automatically: run instances in at least two zones behind a load balancer with health checks, use managed databases with multi-zone standbys, avoid single points of failure (one NAT, one instance, one DNS provider), and design stateless services that can be replaced.",
       "Disaster recovery (DR) handles rare, large failures: a region outage, data corruption, ransomware or a bad deployment that deletes data. Two targets drive it. RTO (recovery time objective) is how long the business can be down. RPO (recovery point objective) is how much data, in time, it can lose.",
       "Common DR strategies, from cheapest and slowest to most expensive and fastest: backup and restore (hours of RTO, RPO equal to backup frequency); pilot light (data replicated, minimal core running, scale up on failover); warm standby (a smaller full copy running); and multi-site active-active (all regions serve traffic, near-zero RTO and RPO, but complex data consistency).",
       "Plans only count if tested. Automate infrastructure with code so it can be recreated, keep backups immutable and in another account or region, write runbooks, and run regular restore tests and failover drills (game days). Remember that replication copies mistakes too: point-in-time backups protect against corruption.",
-      "With a managed database the provider operates parts of the service, such as host maintenance. You still select the availability configuration, retention and restore procedure. Test an outage and an accidental deletion separately. The standby may copy the deletion, so practise restoring an earlier backup and reconciling later changes."
+      "With a managed database the provider operates parts of the service, such as host maintenance. You still select the availability configuration, retention and restore procedure. Test an outage and an accidental deletion separately. The standby may copy the deletion, so practise restoring an earlier backup and reconciling later changes.",
+      "Make the target measurable. In 30 days there are 43,200 minutes. A 99.9% time-based objective allows 43.2 minutes of disruption. This allowance is the error budget. After two separate 25-minute outages it is overspent by 6.8 minutes. The observed share of usable minutes is the service level indicator (SLI). Compare that result with any separate service level agreement (SLA), which may define a different window or remedy for customers."
     ]
   },
   "experiment": {
@@ -237,7 +238,7 @@
   "simplifications": [
     {
       "simplified": "Zones fail independently at exactly 99.5% each.",
-      "reality": "Failures can be correlated (shared control planes, bad deployments, regional dependencies), so real availability is lower than the formula suggests."
+      "reality": "Failures can be correlated (shared control planes, bad deployments, regional dependencies), so the shared causes of downtime can make actual availability lower than the independent estimate."
     },
     {
       "simplified": "Each DR strategy has fixed RTO, RPO and cost.",
@@ -257,7 +258,11 @@
       "title": "Google SRE book: Embracing risk",
       "url": "https://sre.google/sre-book/embracing-risk/"
     },
-    {"title": "AWS RDS availability", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"}
+    {"title": "AWS RDS availability", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"},
+    {
+      "title": "Google SRE · Service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    }
   ],
   "strings": {
     "exp.zones": "Availability zones running the service",
