@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · JavaScript course preview
+
+- Start with six workshops covering instructions, running Hello World, browser and Node.js tools, execution order, syntax, comments and terminal input.
+- Practise with 18 further workshops including block scope, recursion, stepping through a bill, browser events, storage, memory, timing and Web Workers.
+- Build five optional command-line projects with downloadable starters, local checks and separate progress. Weather reports use fictional local data.
+
 ## 2026-12-22 · Java course preview
 
 - Start with instructions, a first local program, Java tools, compilation, comments and Scanner input.

@@ -4,6 +4,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### JavaScript course expansion · 2026-12-22 · preview only
+
+The course adds 24 workshops and five optional projects to the original 37 activities. Six Beginner workshops precede the five original modules. Additional units follow the existing workshops in each level group. The dispatch project still precedes all five optional projects. Each project uses its own folder with dispatch.mjs and checks.mjs. Track keys retain the local v2 backup format. The new topic and project records reuse the established schemas and rendering components.
+
+The original programming suite passed 456 checks. The updated programming and documentation run passed 495. Type checking, lint, the noindex preview build and all 24 new source links passed. All 310 example runs agreed with the traces, including 96 new runs in Node 24 and Chromium. Five solutions passed 25 extra project checks, 36 command examples and ten built-in checks. Each of 25 deliberately introduced defects failed its intended extra check. Local Chromium visited all 66 activities and completed the 24 new repairs. All 330 layout checks across eight widths passed. The prerequisite navigation test now checks both the opening and the original cart module.
+
+The site simulates supplied snippets. The independent code checks used real browser and Node environments. The timing examples use a virtual clock. The memory exercise models reachability. The default workshop date in the existing shared UI is fixed. This batch was checked internally on 22 December 2026. No independent review is claimed.
+
+Finish preview verification and deliver the JavaScript report. The remaining courses are TypeScript and Rust in that order. The owner deferred production until JavaScript, TypeScript and Rust are all finished.
+
 ### Java course expansion · 2026-12-22 · preview only
 
 The Java track uses the existing workshop, project and assessment shapes. Six first steps come before the five original modules. Five Beginner, two Intermediate, eleven Advanced and three Professional workshops follow the original examples at their respective levels. Four optional practice projects follow the invoice project. Within 71 activities, all 40 original activities keep their order and identifiers. Legacy completion, in-progress steps and backups use the existing local v2 format. Java projects use separate folders so each can run as Main.java with its own ProjectChecks.java.

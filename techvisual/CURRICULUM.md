@@ -10,6 +10,8 @@ Each language has five foundation modules. Python begins with four guided worksh
 
 Java starts with six guided workshops before the five original modules. Its four optional practice projects follow the invoice project.
 
+JavaScript starts with six guided workshops before the original cart module. Five optional practice projects follow the dispatch queue project.
+
 ### [Python](/programming/python)
 
 - Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
@@ -77,6 +79,12 @@ Java starts with six guided workshops before the five original modules. Its four
 
 ### [JavaScript](/programming/javascript)
 
+- Beginner · [Tell a checkout screen what to show](/programming/javascript?unit=first-instructions) — Programming, Introduction, Instructions, Source code, Output, Console · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/console/log_static)
+- Beginner · [Run a welcome message on your laptop](/programming/javascript?unit=first-hello) — Get started, Install JavaScript, Setup, Node.js, Hello World, First program, Terminal · [Reference](https://nodejs.org/en/learn/command-line/run-nodejs-scripts-from-the-command-line)
+- Beginner · [Choose where a receipt can appear](/programming/javascript?unit=first-hosts) — Browser vs Node.js, Runtime, Web page, document, typeof, Console · [Reference](https://nodejs.org/en/learn/getting-started/differences-between-nodejs-and-the-browser)
+- Beginner · [Follow a cart count from code to output](/programming/javascript?unit=first-execution) — How code executes, Source, JavaScript engine, Compiler, Interpreter, Runtime, Execution order · [Reference](https://v8.dev/blog/launching-ignition-and-turbofan)
+- Beginner · [Keep a staff note off a parcel label](/programming/javascript?unit=first-comments) — Syntax, Comments, Single-line comment, Quotes, Semicolon · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types)
+- Beginner · [Read a pickup name from the terminal](/programming/javascript?unit=first-input) — Reading input, Printing output, Command line arguments, process.argv, Node.js · [Reference](https://nodejs.org/en/learn/command-line/accept-input-from-the-command-line-in-nodejs)
 - Beginner · [Read part of a string](/programming/javascript?unit=string-positions) — Strings, Zero-based indexing, length, slice, UTF-16 · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice)
 - Beginner · [Clean a search term without losing the original](/programming/javascript?unit=string-methods) — String immutability, trim, toLowerCase, replaceAll · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll)
 - Beginner · [Format an order number as text](/programming/javascript?unit=format-labels) — String conversion, Template literals, Interpolation, padStart · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals)
@@ -85,6 +93,8 @@ Java starts with six guided workshops before the five original modules. Its four
 - Beginner · [Keep zero distinct from missing data](/programming/javascript?unit=missing-counts) — Falsy values, null, undefined, Optional chaining, Nullish coalescing · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing)
 - Beginner · [Choose one route with switch](/programming/javascript?unit=switch-routing) — switch, case, break, default, Fall-through · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch)
 - Beginner · [Skip one reading or stop the whole loop](/programming/javascript?unit=loop-controls) — for…of, continue, break, Remainder · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)
+- Beginner · [Keep a temporary price inside a sale](/programming/javascript?unit=declarations) — var vs let vs const, Constants, Variables, Block scope, Reassignment · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let)
+- Beginner · [Catch a zero typed into a quantity box](/programming/javascript?unit=truthy-text) — Truthy and falsy, Boolean conversion, Conditions, Form input · [Reference](https://developer.mozilla.org/en-US/docs/Glossary/Truthy)
 - Intermediate · [Preview a queue without changing it](/programming/javascript?unit=array-copies) — Array mutation, slice, splice, Shallow copies · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice)
 - Intermediate · [Find a value in a grid](/programming/javascript?unit=matrices) — Nested arrays, Rows, Columns, Bounds · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections)
 - Intermediate · [Filter, transform and total a list](/programming/javascript?unit=transform-lists) — Arrow functions, Callbacks, filter, map, reduce · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)
@@ -93,6 +103,11 @@ Java starts with six guided workshops before the five original modules. Its four
 - Intermediate · [Count distinct clients for each team](/programming/javascript?unit=sets-and-maps) — Set, Map, Unique values, size · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections)
 - Intermediate · [Remember a counter between calls](/programming/javascript?unit=closures) — Lexical scope, Closures, Function factories, Increment · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures)
 - Intermediate · [Keep the right receiver for a method](/programming/javascript?unit=method-receiver) — this, Methods, bind, Function references · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind)
+- Intermediate · [Count crates across the remaining shelves](/programming/javascript?unit=recursion) — Recursion, Base case, Recursive call, Return value · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion)
+- Intermediate · [Find the first wrong line on a receipt](/programming/javascript?unit=step-debugging) — Debugging, Breakpoints, Step over, Watch variables, Line by line · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/debugger)
+- Intermediate · [Handle a click from a new order button](/programming/javascript?unit=event-bubbling) — Event bubbling, Event delegation, Click, target, currentTarget · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/Event/target)
+- Intermediate · [Record a request before the button handles it](/programming/javascript?unit=event-capture) — Event capturing, Capture phase, Event order, addEventListener · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)
+- Intermediate · [Keep a draft in the right browser tab](/programming/javascript?unit=web-storage) — Web storage, localStorage, sessionStorage, Tab lifetime, Privacy · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API)
 - Advanced · [Share defaults through a prototype](/programming/javascript?unit=prototype-chain) — Prototype chain, Object.create, Own properties, Shadowing · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
 - Advanced · [Protect a balance with a class](/programming/javascript?unit=private-fields) — Class, Constructor, Encapsulation, Private fields, Instance methods · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements)
 - Advanced · [Override a delivery quote](/programming/javascript?unit=method-overriding) — Inheritance, extends, Method overriding, super, Polymorphism · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends)
@@ -100,13 +115,34 @@ Java starts with six guided workshops before the five original modules. Its four
 - Advanced · [Recover from an unreadable JSON record](/programming/javascript?unit=json-errors) — JSON.parse, try, catch, SyntaxError, Error handling · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch)
 - Advanced · [Pass a result through a promise chain](/programming/javascript?unit=promise-chains) — Promise, Fulfilment, then, Return values, Rejection · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
 - Advanced · [Predict the order of queued work](/programming/javascript?unit=event-loop) — Event loop, Call stack, Microtasks, Timers · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide)
+- Advanced · [Count every jar on a packing slip](/programming/javascript?unit=execution-context) — Execution context, Function calls, Parameters, Local variables, Nested calls · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model#stack_and_execution_contexts)
+- Advanced · [Trace the approval history of a contract](/programming/javascript?unit=call-stack) — Call stack, Stack frames, Last in, first out, Return order, Synchronous calls · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model#agent_execution_model)
+- Advanced · [Release a closed document preview](/programming/javascript?unit=heap-gc) — Memory heap, Garbage collection, Object references, Reachability, null · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management#mark-and-sweep_algorithm)
+- Advanced · [Route returns without changing the main desk](/programming/javascript?unit=lexical-environment) — Lexical environment, Name lookup, Scope chain, Block scope, Shadowing · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures#scoping_with_let_and_const)
+- Advanced · [Calculate a repair fee in the right order](/programming/javascript?unit=hoisting-tdz) — Hoisting, Function declarations, Temporal dead zone, TDZ, Initialisation, ReferenceError · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz)
+- Advanced · [Reuse a warehouse prefix on two shelf labels](/programming/javascript?unit=currying) — Currying, Arrow functions, Returning functions, Partial application · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures#closure)
+- Advanced · [Call the next two visitors at reception](/programming/javascript?unit=iterators) — Iterators, Iterable, Array.values, next, value, done · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators#iterators)
+- Advanced · [Issue two consecutive collection tickets](/programming/javascript?unit=generators) — Generators, function*, yield, Pause and resume, return, for…of · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*#return_statement_in_a_generator)
+- Advanced · [Save a support note after typing pauses](/programming/javascript?unit=debounce) — Debouncing, Trailing edge, setTimeout, clearTimeout, Virtual clock · [Reference](https://developer.mozilla.org/en-US/docs/Glossary/Debounce)
+- Advanced · [Limit how often a delivery map updates](/programming/javascript?unit=throttle) — Throttling, Leading edge, Elapsed time, performance.now, Virtual clock · [Reference](https://developer.mozilla.org/en-US/docs/Glossary/Throttle)
 - Professional · [Import the right function from a module](/programming/javascript?unit=module-imports) — ES modules, Named exports, Import aliases, Node.js paths · [Reference](https://nodejs.org/api/path.html#pathbasenamepath-suffix)
 - Professional · [Handle HTTP errors with async and await](/programming/javascript?unit=fetch-response) — async, await, Fetch API, Response.ok, JSON · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
 - Professional · [Update a control when the user clicks](/programming/javascript?unit=dom-events) — Document Object Model, Event listeners, Callbacks, textContent · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)
 - Professional · [Read a named field from a form](/programming/javascript?unit=form-values) — HTML forms, FormData, Field names, Input validation · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData)
 - Professional · [Display user text without interpreting markup](/programming/javascript?unit=safe-text) — DOM safety, textContent, HTML parsing, Untrusted input · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent)
 - Professional · [Catch a boundary defect with a test](/programming/javascript?unit=boundary-tests) — Automated tests, Assertions, Boundary values, Regression tests · [Reference](https://nodejs.org/api/assert.html#assertstrictequalactual-expected-message)
+- Professional · [Total a stock shipment in a Web Worker](/programming/javascript?unit=web-worker) — Web Workers, Main thread, Blob, postMessage, onmessage, Worker cleanup · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
 - [Project · Build a dispatch queue with a repeatable test suite](/programming/javascript?unit=project)
+
+- [Practice · Build an interactive calculator](/programming/javascript?unit=project-interactive-calculator)
+
+- [Practice · Build a to-do list for a shift handover](/programming/javascript?unit=project-to-do-list)
+
+- [Practice · Build a quiz app for JavaScript revision](/programming/javascript?unit=project-quiz-app)
+
+- [Practice · Build an offline weather dashboard](/programming/javascript?unit=project-weather-dashboard)
+
+- [Practice · Build a shopping cart for a stationery shop](/programming/javascript?unit=project-shopping-cart)
 
 ### [TypeScript](/programming/typescript)
 

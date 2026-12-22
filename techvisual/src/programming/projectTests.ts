@@ -258,6 +258,13 @@ export function projectTests(language: LanguageId, project: Project): ProjectTes
       command: 'javac Main.java ProjectChecks.java\njava ProjectChecks',
     };
   }
+  if (language === 'javascript' && 'tests' in project && typeof project.tests === 'string') {
+    return {
+      filename: 'checks.mjs', code: project.tests,
+      instructions: 'Save checks.mjs beside dispatch.mjs in a separate folder for this project. Use Node.js 22 or newer. Look for “All 5 checks passed”.',
+      command: 'node checks.mjs',
+    };
+  }
   const entry = checks[language];
   const save = language === 'rust'
     ? 'Keep your solution in dispatch_check/src/' + project.filename + '. Create a tests folder next to src and save manifest.rs in tests.'

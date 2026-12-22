@@ -14,7 +14,10 @@ const languageTerms = {
   python: ['slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance', 'Hello World', 'install Python', 'interpreter', 'syntax', 'comments', 'keyboard input',
     'constants', 'enumerate', 'recursion', 'lambda', 'map', 'filter', 'reduce', 'CSV', 'pip', 'venv', 'API requests', 'regular expressions', 'regex',
     'multiprocessing', 'garbage collection', 'GIL', 'bytecode', 'performance', 'packaging', 'calculator', 'guessing game', 'expense tracker', 'file organiser', 'weather API'],
-  javascript: ['string methods', 'arrays', 'prototypes', 'closures', 'DOM events', 'promises', 'fetch', 'maps', 'forms'],
+  javascript: ['get started', 'Hello World', 'Node.js', 'browser', 'execution', 'syntax', 'comments', 'input', 'output', 'constants', 'let', 'var',
+    'truthy', 'falsy', 'recursion', 'debugging', 'event bubbling', 'event capturing', 'localStorage', 'sessionStorage', 'execution context', 'call stack',
+    'heap', 'garbage collection', 'lexical environment', 'hoisting', 'TDZ', 'currying', 'debounce', 'throttle', 'iterators', 'generators', 'Web Workers',
+    'calculator', 'to-do list', 'quiz app', 'weather dashboard', 'shopping cart', 'string methods', 'arrays', 'prototypes', 'closures', 'DOM events', 'promises', 'fetch', 'maps', 'forms'],
   typescript: ['strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
   rust: ['strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],
 };

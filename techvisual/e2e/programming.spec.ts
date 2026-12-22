@@ -16,6 +16,10 @@ test('programming is discoverable on Home and offers a JavaScript prerequisite',
   await expectNoA11yViolations(page);
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
   await page.getByRole('link', { name: 'JavaScript foundations' }).click();
+  await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
+  const toggle = page.getByRole('button', { name: /Browse course outline/ });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.locator('#units a[href$="unit=start-1"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('JavaScript foundations');
   await page.goto('/programming/unknown-example');
   await expect(page.locator('.coding')).toHaveCount(0);
@@ -32,6 +36,10 @@ for (const course of [python, javascript, typescript, java, rust]) {
     const choose = async (group: string, answer: number) =>
       activity.getByRole('group', { name: group }).getByRole('button').nth(answer).click();
     await page.goto(path);
+    if (course.id === 'javascript') {
+      await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
+      await page.goto(path + '?unit=start-1');
+    }
     if (course.id === 'java') {
       await expect(page.locator('#program-heading')).toHaveText('Tell a ticket desk what to display');
       await page.goto(path + '?unit=start-1');

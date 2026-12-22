@@ -1,3 +1,4 @@
+import { javascriptProjects } from './javascriptProjects';
 import type { Moment, Topic, Track } from './model';
 
 const web = 'https://developer.mozilla.org/en-US/docs/Web/';
@@ -23,6 +24,151 @@ function lesson<T>({ cases, walk, ...topic }: Exercise<T>): Topic {
 }
 
 const topics: Topic[] = [
+  lesson<string>({
+    id: 'first-instructions', title: 'Tell a checkout screen what to show', level: 'Beginner',
+    concepts: ['Programming', 'Introduction', 'Instructions', 'Source code', 'Output', 'Console'],
+    explain: 'A program is a set of instructions a computer follows. Programming means writing those instructions in a language the computer can run. JavaScript is one such language. A shop uses it to tell a customer when an order is ready.',
+    guide: [
+      'Imagine a cashier reading a message from a card. First decide on the exact words, then ask the cashier to read them aloud. The computer needs both the message and an instruction to show it.',
+      'Read const message = "Ready"; as “give Ready the name message”. The semicolon ends the instruction. The console is a place to see messages from a program. In console.log("Ready"), the dot picks the log action. The parentheses hold what you want to show. The quotes mark the beginning and end of the text.',
+      'Try console.log("Packed"). The output, meaning what appears in the console, is Packed. The quotation marks belong to the instructions. A real checkout would need another step to put that message on a web page.',
+    ],
+    task: 'Send the current order message to the console. Check that changing the order changes the output.',
+    cases: [['Counter pickup', 'Collect at desk'], ['Delivery', 'On the way']],
+    code: 'const message = @input;\nconsole.log(@edit);',
+    repair: ['"message"', 'message', 'Quotes print the letters in the word message. Remove them to read the text the first line gave that name.'],
+    hint: 'Read the first line as “call this text message”. Which version asks for the text by name?',
+    walk(text, bad) {
+      return [
+        [1, 'message = ' + JSON.stringify(text), 'const gives the text a name. The equals sign gives that name its value. The semicolon ends this instruction. The console is still empty.'],
+        [2, bad ? 'message' : text, bad ? 'The quoted word goes straight to the console.' : 'Read the text named message and print it.'],
+      ];
+    },
+    interview: ['How could you check that the program reads the current message?', 'Run it with two different orders. A fixed sentence can look correct once. The output should change with the order.'],
+    source: web + 'API/console/log_static',
+  }),
+  lesson<string>({
+    id: 'first-hello', title: 'Run a welcome message on your laptop', level: 'Beginner',
+    concepts: ['Get started', 'Install JavaScript', 'Setup', 'Node.js', 'Hello World', 'First program', 'Terminal'],
+    explain: 'Running code means asking a program on your device to follow the instructions you wrote. Node.js is a free tool that runs JavaScript files. A short greeting lets you check the setup before you build a checkout.',
+    guide: [
+      'You can finish the guided exercise here without installing anything. For a real local run, install the LTS (long-term support) edition from nodejs.org. Open Terminal on macOS or Linux, or PowerShell on Windows.',
+      'The terminal is a window where you type commands. Type node --version and press Enter. A line starting with v shows that Node is available. If the command is missing, reopen the terminal after installation and check again.',
+      'Make an empty folder. In a plain text editor, save console.log("Hello World"); as hello.mjs in that folder. Check the file ends in .mjs, with no extra .txt. Open a terminal in the same folder.',
+      'Type node hello.mjs and press Enter. Expect Hello World. Replace World with Team, save and run again. If the old text appears, check which file you saved. In the exercise, + joins two pieces of text.',
+    ],
+    task: 'Change the audience in the saved greeting. Leave a space between Hello and the audience on each run.',
+    cases: [['First run', 'World'], ['Morning shift', 'Team']],
+    code: 'const audience = @input;\nconsole.log(@edit + audience);',
+    repair: ['"Hello"', '"Hello "', 'Joining text adds nothing between the pieces. Put one space inside the first pair of quotes so the words stay separate.'],
+    hint: 'The space belongs to the greeting. Look just before the closing quote.',
+    walk(audience, bad) {
+      return [
+        [1, 'audience = ' + JSON.stringify(audience), 'The file supplies the name for this run.'],
+        [2, (bad ? 'Hello' : 'Hello ') + audience, 'Join the greeting and the name, then print the result in the terminal.'],
+      ];
+    },
+    interview: ['How do you know that Node ran your edited file?', 'Save a recognisable change and run node hello.mjs again from its folder. A version check alone only tells you Node is installed.'],
+    source: 'https://nodejs.org/en/learn/command-line/run-nodejs-scripts-from-the-command-line',
+  }),
+  lesson<string>({
+    id: 'first-hosts', title: 'Choose where a receipt can appear', level: 'Beginner',
+    concepts: ['Browser vs Node.js', 'Runtime', 'Web page', 'document', 'typeof', 'Console'],
+    explain: 'A runtime is the environment that runs your code and supplies tools. A web browser gives a page access to its document. A regular Node.js script has a terminal and no page. Both can print a receipt to a console.',
+    guide: [
+      'Think of the same cashier working at two counters. One has a display for customers. The other only has a printer. The instructions must use equipment that is available.',
+      'The name document gives a browser script access to the page. The test typeof document asks what kind of value it has. In a normal page it gives "object". In a plain Node script it gives "undefined", meaning this tool is absent.',
+      'Try the expression "Ticket " + "A" in a browser console and in a Node file using console.log. Both can print Ticket A. Use the console for this exercise so the same file works in either place.',
+    ],
+    task: 'Check which page tool is available, then print the receipt number in either environment.',
+    cases: [['First customer', 'R14'], ['Second customer', 'R39']],
+    code: 'const receipt = @input;\nconst pageTool = typeof document;\nconsole.log(@edit);',
+    repair: ['pageTool', 'receipt', 'pageTool describes the environment. The customer needs the receipt number saved on line one.'],
+    hint: 'Which name gets its value directly from the customer’s ticket?',
+    walk(receipt, bad) {
+      return [
+        [1, 'receipt = ' + receipt, 'Use the same ticket in both environments.'],
+        [2, 'pageTool = object', 'This trace runs in a browser page. In plain Node the same check gives undefined.'],
+        [3, bad ? 'object' : receipt, bad ? 'The browser prints the tool type. Node would print undefined.' : 'Both environments print the same ticket when you ask for the receipt.'],
+      ];
+    },
+    interview: ['Will every JavaScript program that runs on a page also run in Node?', 'Check the tools it uses. Calculations can work in both. Changing a page through document requires a page or a substitute.'],
+    source: 'https://nodejs.org/en/learn/getting-started/differences-between-nodejs-and-the-browser',
+  }),
+  lesson<number>({
+    id: 'first-execution', title: 'Follow a cart count from code to output', level: 'Beginner',
+    concepts: ['How code executes', 'Source', 'JavaScript engine', 'Compiler', 'Interpreter', 'Runtime', 'Execution order'],
+    explain: 'Source code is the text you write. A JavaScript engine is the part of a runtime that reads that text and carries out its instructions. In this short program, the order of the lines decides which cart count the customer sees.',
+    guide: [
+      'Imagine adding one parcel to a shelf. Read the previous count, calculate the new count, then display it. Displaying the previous number would make the parcel look missing.',
+      'First the engine checks how the text is written. A missing closing quote can stop the whole file before it prints anything. Engines may translate code into simpler instructions, interpret those instructions or compile them into machine code. You can run this file without a separate compile command.',
+      'Follow const old = 4, then const next = old + 1. The engine calculates 5. No output has appeared yet. Finally console.log(next) uses the runtime’s console to show 5. These steps follow what the code means, independent of how the engine speeds it up.',
+    ],
+    task: 'A shopper adds one item. Show the updated count and check that the earlier count still has its original value.',
+    cases: [['Empty cart', 0], ['Returning shopper', 6]],
+    code: 'const old = @input;\nconst next = old + 1;\nconsole.log(@edit);',
+    repair: ['old', 'next', 'old still holds the count from before the click. next holds the result of adding one. Print the calculated value.'],
+    alternatives: ['old + 1', '1 + old'],
+    hint: 'Point the print instruction at the name introduced on the second line.',
+    walk(old, bad) {
+      return [
+        [1, 'old = ' + old, 'Read the starting number. There is no output yet.'],
+        [2, 'old = ' + old + ', next = ' + (old + 1), 'Calculate one more. Both names are now available.'],
+        [3, String(bad ? old : old + 1), bad ? 'The output shows the earlier count.' : 'The console displays the new count.'],
+      ];
+    },
+    interview: ['Does calculating a new value automatically show it?', 'No. The calculation makes a value available to the program. A separate output instruction chooses which value the customer sees.'],
+    source: 'https://v8.dev/blog/launching-ignition-and-turbofan',
+  }),
+  lesson<string>({
+    id: 'first-comments', title: 'Keep a staff note off a parcel label', level: 'Beginner',
+    concepts: ['Syntax', 'Comments', 'Single-line comment', 'Quotes', 'Semicolon'],
+    explain: 'Syntax means the rules for writing instructions a computer can read. A comment is a note for the next person reading the code. Use one to explain a packing rule while keeping the printed label clear.',
+    guide: [
+      'In console.log("Desk"); the quotes surround text, the parentheses surround what to print and the semicolon marks the end of the statement. A statement is one instruction such as printing a message.',
+      'Two slashes outside a quotation start a comment that runs to the end of that line. For example, console.log("Desk"); // use side door prints Desk. JavaScript ignores the note.',
+      'Move the slashes inside the quotes in console.log("Desk // use side door"); and the entire note becomes part of the output. Comments are visible in the source, so never put private information there.',
+    ],
+    task: 'Print only the parcel destination. Keep the staff reminder in the source as a comment.',
+    cases: [['Ground floor', 'Atrium'], ['Upstairs', 'Gallery']],
+    code: 'const desk = @input; // destination\nconsole.log(desk); @edit',
+    repair: ['console.log("Check seal");', '// Check seal', 'A second console.log prints an extra line. Starting the reminder with // turns it into a note for staff reading the code.'],
+    alternatives: ['//Check seal', '/* Check seal */'],
+    hint: 'Use the two slashes followed by the words Check seal.',
+    walk(desk, bad) {
+      return [
+        [1, 'desk = ' + desk, 'The word destination after the slashes explains the name.'],
+        [2, bad ? desk + '\nCheck seal' : desk, bad ? 'Two print instructions send two lines to the console.' : 'Only the destination prints. The rest of the line is a comment.'],
+      ];
+    },
+    interview: ['Can a comment hide a secret from someone who opens the file?', 'No. It is skipped during execution but anyone who can read the file can still see the note.'],
+    source: js + 'Guide/Grammar_and_types',
+  }),
+  lesson<string>({
+    id: 'first-input', title: 'Read a pickup name from the terminal', level: 'Beginner',
+    concepts: ['Reading input', 'Printing output', 'Command line arguments', 'process.argv', 'Node.js'],
+    explain: 'Input is information a program receives. Output is the result it shows. A pickup desk can reuse the same Node.js file for every customer by passing a different name each time it runs.',
+    guide: [
+      'Save the displayed code as pickup.mjs. In its folder, type node pickup.mjs "Jo Lee". The extra words in quotes travel together as one input, called an argument. Expect Pickup for Jo Lee.',
+      'Node makes a list called process.argv. The brackets select a position, starting at zero. Position 0 holds the Node program, 1 the file path and 2 your first extra argument.',
+      'The two question marks in process.argv[2] ?? "Kim" mean use Kim if that argument is missing. Run node pickup.mjs with no name to use the supplied example. The browser trace models this no-argument run.',
+      'The + joins two pieces of text here. console.log sends the joined result to the terminal. The same instructions can now print a different ticket without editing the file.',
+    ],
+    task: 'Run both sample names and print the pickup message. On your computer, try a different two-word name in quotes.',
+    cases: [['Morning pickup', 'Sam Lee'], ['Evening pickup', 'Asha']],
+    code: 'const sample = @input;\nconst name = process.argv[2] ?? sample;\nconsole.log("Pickup for " + @edit);',
+    repair: ['"name"', 'name', 'The quoted letters always give Pickup for name. Read the value selected from the command line or the sample instead.'],
+    hint: 'Use the name assigned on line two without quotation marks.',
+    walk(name, bad) {
+      return [
+        [1, 'sample = ' + name, 'Set the fallback text for this run.'],
+        [2, 'name = ' + name, 'No argument was supplied in the trace, so select the sample. A local argument at position 2 would take priority.'],
+        [3, 'Pickup for ' + (bad ? 'name' : name), bad ? 'The literal word name hides the input.' : 'The ticket contains the selected text.'],
+      ];
+    },
+    interview: ['Why put quotes around a two-word name in the terminal?', 'The shell normally separates arguments at spaces. The quotes keep both words in the same argument so position 2 contains the whole name.'],
+    source: 'https://nodejs.org/en/learn/command-line/accept-input-from-the-command-line-in-nodejs',
+  }),
   lesson<string>({
     id: 'string-positions', title: 'Read part of a string', level: 'Beginner',
     concepts: ['Strings', 'Zero-based indexing', 'length', 'slice', 'UTF-16'],
@@ -238,6 +384,60 @@ const topics: Topic[] = [
     interview: ['Could a while loop get stuck after continue?', 'Yes. If continue skips the only counter update, the condition may stay true. A for…of loop advances its iterator on the next turn.'],
     source: js + 'Guide/Loops_and_iteration',
   }),
+  lesson<number>({
+    id: 'declarations', title: 'Keep a temporary price inside a sale', level: 'Beginner',
+    concepts: ['var vs let vs const', 'Constants', 'Variables', 'Block scope', 'Reassignment'],
+    explain: 'The scope of a name is the part of a program where you can use it. A temporary sale price should only apply inside the sale. The words var, let and const decide where a name works and whether you can give it a different value.',
+    guide: [
+      'Think of a shop with a standard price board and a small sale sign. Taking down the sign should leave the main board unchanged.',
+      'The braces { } below mark a block, a group of instructions. Inside a function, var price belongs to that function. Another var price in a block inside it uses the same name. Assigning 7 there can replace an earlier 10.',
+      'Writing let price = 7 inside the block gives it a separate local name. You can change that local price later. With const price = 7 you keep the same value for that name. A const object can still have its contents updated.',
+      'Inside the block here a clerk reduces the temporary price by one more unit. That reassignment rules out const. Outside the block return sends the regular price back to the caller.',
+    ],
+    task: 'Give a sale desk its own adjustable price. Print the regular price after the promotion ends.',
+    cases: [['Notebook', 12], ['Lamp', 25]],
+    code: 'function regular() {\n  var price = @input;\n  {\n    @edit price = 8;\n    price = price - 1;\n  }\n  return price;\n}\nconsole.log(regular());',
+    repair: ['var', 'let', 'The second var writes to the function’s original price. let keeps an adjustable price inside the block and leaves the regular price intact.'],
+    hint: 'Choose the block-scoped declaration that allows price to change again.',
+    walk(price, bad) {
+      return [
+        [9, 'regular()', 'Call the function to find the price after the sale.'],
+        [2, 'regular price = ' + price, 'Set the price for the whole function.'],
+        [4, 'price = 8', bad ? 'The block overwrites the regular price.' : 'Create a separate name in the sale block.'],
+        [5, 'price = 7', 'Reduce the visible price by one.'],
+        [7, 'return ' + (bad ? 7 : price), 'Outside the block, look up the price in the function.'],
+        [9, String(bad ? 7 : price), 'Print the returned price.'],
+      ];
+    },
+    interview: ['What would you use for a fixed delivery fee?', 'Use const for a fee you assign once. Choose let if the same name must receive an updated fee. Both keep a new declaration inside its block.'],
+    source: js + 'Reference/Statements/let',
+  }),
+  lesson<string>({
+    id: 'truthy-text', title: 'Catch a zero typed into a quantity box', level: 'Beginner',
+    concepts: ['Truthy and falsy', 'Boolean conversion', 'Conditions', 'Form input'],
+    explain: 'A condition is a question with a yes or no answer. A value is truthy when JavaScript treats it as yes, and falsy when it treats it as no. This can be surprising when an order form sends numbers as text.',
+    guide: [
+      'Think of two questions about a form. Did someone type anything? Did they order a positive quantity? A typed zero answers yes to the first question and no to the second.',
+      'Boolean(value) shows how a condition treats a value. The number 0, empty text "", false, null, undefined and NaN are falsy. Nonempty text like "0" and "false" is truthy. Even an empty list [] is truthy.',
+      'For a field containing "3", Number(field) gives 3. The comparison 3 > 0 gives true. The same test gives false for "0". A real order also needs checks for whole numbers and a maximum quantity.',
+    ],
+    task: 'Decide whether the typed quantity is positive. Print the typed amount and the decision for each zero format.',
+    cases: [['Single digit', '0'], ['Padded digit', '00']],
+    code: 'const field = @input;\nconst order = @edit;\nconsole.log(field + " ready " + order);',
+    repair: ['Boolean(field)', 'Number(field) > 0', 'Both text entries contain characters, so Boolean(field) accepts both. Convert the text to a number and check whether it is positive.'],
+    alternatives: ['0 < Number(field)', '+field > 0', 'field > 0'],
+    hint: 'Look at the number represented by the characters. Compare it with zero.',
+    walk(field, bad) {
+      const ok = bad ? Boolean(field) : Number(field) > 0;
+      return [
+        [1, 'field = ' + JSON.stringify(field), 'A text box supplies characters.'],
+        [2, 'order = ' + ok, bad ? 'Nonempty text counts as true.' : 'The numeric value is zero. It cannot be ordered.'],
+        [3, field + ' ready ' + ok, 'Print the original entry beside the decision.'],
+      ];
+    },
+    interview: ['Is a positive number also truthy?', 'Yes, but negative numbers are truthy too. Use a comparison when the rule requires a positive value.'],
+    source: 'https://developer.mozilla.org/en-US/docs/Glossary/Truthy',
+  }),
   lesson<number[]>({
     id: 'array-copies', title: 'Preview a queue without changing it', level: 'Intermediate',
     concepts: ['Array mutation', 'slice', 'splice', 'Shallow copies'],
@@ -452,6 +652,160 @@ const topics: Topic[] = [
     source: api + 'Function/bind',
   }),
   lesson<number>({
+    id: 'recursion', title: 'Count crates across the remaining shelves', level: 'Intermediate',
+    concepts: ['Recursion', 'Base case', 'Recursive call', 'Return value'],
+    explain: 'Recursion means solving a problem by calling the same function on a smaller version of it. A stock clerk can count the crates on one shelf, ask for the count on all remaining shelves, then add the two answers.',
+    guide: [
+      'Suppose each shelf holds three crates. For two shelves, count three here and ask the same question about one shelf. That question needs the answer for zero shelves.',
+      'The base case is the point where you already know the answer. Zero shelves hold zero crates. The line return 0 ends that call immediately.',
+      'Now work backwards. The one-shelf call returns 3 + 0. The two-shelf call returns 3 + 3. Each waiting call receives an answer before adding its own three.',
+      'Use small nonnegative whole numbers here. Each call needs space while it waits. Very deep recursion can run out of space. A loop or direct multiplication is simpler for identical shelves.',
+    ],
+    task: 'Count crates for the supplied shelf count. Check the empty store as well as a full row.',
+    cases: [['Full row', 3], ['Empty store', 0]],
+    code: 'function crates(n) {\n  if (n === 0) return @edit;\n  return 3 + crates(n - 1);\n}\nconsole.log(crates(@input));',
+    repair: ['3', '0', 'Returning three when n is zero counts a shelf that does not exist. Every waiting call then receives a count that is already three too high.'],
+    hint: 'How many crates are left when no shelves remain?',
+    walk(count, bad) {
+      const steps: Moment[] = [[5, 'crates(' + count + ')', 'Start the count with all requested shelves.']];
+      for (let n = count; n > 0; n--) {
+        steps.push([2, 'n = ' + n, 'A shelf remains, so continue.'],
+          [3, '3 + crates(' + (n - 1) + ')', 'Wait for the smaller count before adding three.']);
+      }
+      let total = bad ? 3 : 0;
+      steps.push([2, 'crates(0) returns ' + total, 'The base case ends the chain of calls.']);
+      for (let n = 1; n <= count; n++) {
+        total += 3;
+        steps.push([3, 'crates(' + n + ') returns ' + total, 'Add one shelf as this call returns.']);
+      }
+      steps.push([5, String(total), 'Display the answer returned to the original caller.']);
+      return steps;
+    },
+    interview: ['Why does this function eventually stop?', 'Starting with a nonnegative whole number, each call subtracts one until it reaches zero. Starting with a negative number would move away from zero.'],
+    source: js + 'Guide/Functions#recursion',
+  }),
+  lesson<number>({
+    id: 'step-debugging', title: 'Find the first wrong line on a receipt', level: 'Intermediate',
+    concepts: ['Debugging', 'Breakpoints', 'Step over', 'Watch variables', 'Line by line'],
+    explain: 'Debugging means finding why a program behaves differently from what you expect. A breakpoint pauses the program so you can inspect the current values. Stepping runs one instruction at a time to find the first difference.',
+    guide: [
+      'Audit a receipt as you would check each line of a bill. With two items costing 5 each, expect a subtotal of 10, then 12 after one delivery charge of 2. Write these checkpoints down first.',
+      'For a real pause, open the developer tools on a local test page, enable breakpoints and run the example there. The debugger statement asks the tools to pause. Without an attached debugger it can have no visible effect.',
+      'Check the value of count. Use Step over to run the next line without going inside any function it calls. Add subtotal to Watch, the list of expressions to inspect. Read it after its assignment has run.',
+      'Compare the values with your checkpoints. If subtotal is 7 and total is 9, the first error is in the quantity calculation. Fix that line and rerun both cases. The controls here replay a guided trace.',
+    ],
+    task: 'Identify where the receipt first differs from the expected calculation. Correct the subtotal and leave the fee alone.',
+    cases: [['Small order', 3], ['Large order', 6]],
+    code: 'const count = @input;\ndebugger;\nconst subtotal = @edit;\nconst total = subtotal + 2;\nconsole.log(total);',
+    repair: ['count + 5', 'count * 5', 'The price is 5 for each item. Adding 5 once gives the wrong subtotal before the fee is applied. Multiply the price by the count.'],
+    alternatives: ['5 * count'],
+    hint: 'Compare the subtotal with the cost of five units of money per item.',
+    walk(count, bad) {
+      const subtotal = bad ? count + 5 : count * 5;
+      return [
+        [1, 'count = ' + count, 'Check the input first.'],
+        [2, 'count = ' + count, 'Pause before the subtotal has a value. Predict it now.'],
+        [3, 'subtotal = ' + subtotal, bad ? 'This is the first difference. The price was added once.' : 'The subtotal includes every item.'],
+        [4, 'total = ' + (subtotal + 2), 'The delivery line adds exactly two to whatever it received.'],
+        [5, String(subtotal + 2), 'Check the printed result against the bill.'],
+      ];
+    },
+    interview: ['Why inspect the first incorrect value?', 'A later line may calculate correctly using a bad input. Fixing the earliest difference also repairs the results that depend on it.'],
+    source: js + 'Reference/Statements/debugger',
+  }),
+  lesson<string>({
+    id: 'event-bubbling', title: 'Handle a click from a new order button', level: 'Intermediate',
+    concepts: ['Event bubbling', 'Event delegation', 'Click', 'target', 'currentTarget'],
+    explain: 'A click sends a message called an event. Bubbling means the event travels from the clicked element up through the elements that contain it. One listener on a list can handle clicks from many buttons, including buttons added later.',
+    guide: [
+      'Imagine a request moving from a shop counter to the department desk. The desk receives the request but the counter is still its source.',
+      'In a browser page, document.createElement makes an element in memory. append puts the button inside a section. Assigning textContent sets its text. Here the section has a heading word before the button.',
+      'addEventListener registers a function to run when the click reaches the section. In this example e.target is the button clicked, and e.currentTarget is the section handling the message. For a button labelled "Ship", reading the button gives Ship. Reading the whole section gives Queue Ship.',
+      'The click() call triggers a local test. A click bubbles unless something stops it. Other event types may not bubble. With icons inside real buttons, check which button contains the exact element clicked.',
+    ],
+    task: 'Read the clicked button label from the section’s listener without including the section heading.',
+    cases: [['First order', 'Pack'], ['Second order', 'Dispatch']],
+    code: 'const list = document.createElement("section");\nlist.textContent = "Queue ";\nlist.addEventListener("click", e => {\n  console.log(e.@edit.textContent);\n});\nconst button = document.createElement("button");\nbutton.textContent = @input;\nlist.append(button);\nbutton.click();',
+    repair: ['currentTarget', 'target', 'currentTarget is the section that owns the listener. Its text includes the heading and the button. target gives the clicked button in this example.'],
+    hint: 'Choose the event property for the source of the click.',
+    walk(label, bad) {
+      return [
+        [1, 'section', 'Make the parent element.'],
+        [2, 'Queue', 'Set the parent’s own text.'],
+        [3, 'listener on section', 'Register one handler before creating the button.'],
+        [6, 'button', 'Create the child element.'],
+        [7, label, 'Set the action label.'],
+        [8, 'section contains button', 'The section is now on the event path.'],
+        [9, 'button → section', 'Start the click at the button. It bubbles to the section.'],
+        [4, (bad ? 'Queue ' : '') + label, 'The listener runs on the section and can inspect the source.'],
+      ];
+    },
+    interview: ['Why might one parent listener help a changing list?', 'New buttons can use the existing listener when their clicks bubble. Check that each event really comes from an allowed control before acting.'],
+    source: web + 'API/Event/target',
+  }),
+  lesson<string>({
+    id: 'event-capture', title: 'Record a request before the button handles it', level: 'Intermediate',
+    concepts: ['Event capturing', 'Capture phase', 'Event order', 'addEventListener'],
+    explain: 'Capturing is the first part of an event’s journey. The browser follows the path from outer elements towards the clicked element. A parent can listen on this inward trip to record a request before a button processes it.',
+    guide: [
+      'Think of a receptionist noting an arrival before an order reaches the service desk. Arrival only proves that a request came in. A later check must confirm the outcome.',
+      'A panel contains a button. In addEventListener the last argument true asks the parent to listen during capture. With false it waits for the click to bubble back after the button.',
+      'Each listener adds a word to a list with push. With capture enabled and a button action called "save", the list becomes ["seen", "save"]. join turns the list into one line of text.',
+      'Run this in a browser page. The in-memory elements have no payment or shipping connection.',
+    ],
+    task: 'Record seen before the requested action for either button. Inspect the order when capture is turned off.',
+    cases: [['Ticket desk', 'assign'], ['Help desk', 'reply']],
+    code: 'const log = [];\nconst panel = document.createElement("div");\nconst button = document.createElement("button");\npanel.append(button);\npanel.addEventListener("click", () => log.push("seen"), @edit);\nbutton.addEventListener("click", () => log.push(@input));\nbutton.click();\nconsole.log(log.join(" then "));',
+    repair: ['false', 'true', 'With false the panel waits for bubbling. The button has already run by then. true selects the earlier capture phase on the panel.'],
+    alternatives: ['{ capture: true }'],
+    hint: 'Enable the capture flag on the panel listener.',
+    walk(action, bad) {
+      const first = bad ? action : 'seen';
+      const result = first + ' then ' + (bad ? 'seen' : action);
+      return [
+        [1, 'log = []', 'Start with no events recorded.'],
+        [4, 'panel contains button', 'Connect the two elements into one event path.'],
+        [5, bad ? 'panel listens on return' : 'panel listens on entry', 'Register the outer listener.'],
+        [6, 'button ready', 'Register the action at the target.'],
+        [7, 'click', 'Send the event along the path.'],
+        [bad ? 6 : 5, first, 'Record the first listener that runs.'],
+        [bad ? 5 : 6, result, 'Append the second entry.'],
+        [8, result, 'Print the observed order.'],
+      ];
+    },
+    interview: ['Does the first entry prove that the action succeeded?', 'No. It records an attempt. A separate outcome or state check after the action is needed to confirm success.'],
+    source: web + 'API/EventTarget/addEventListener',
+  }),
+  lesson<string>({
+    id: 'web-storage', title: 'Keep a draft in the right browser tab', level: 'Intermediate',
+    concepts: ['Web storage', 'localStorage', 'sessionStorage', 'Tab lifetime', 'Privacy'],
+    explain: 'Web storage lets a web page save small pieces of text under names called keys. localStorage usually survives closing the browser. sessionStorage stays with a page session in a tab, including reloads. A temporary draft and a lasting preference need different lifetimes.',
+    guide: [
+      'Think of a permanent noticeboard for the team and a notepad at one desk. Pages with the same origin, meaning scheme, host and port, normally share localStorage in a browser profile. Each top-level tab has its own sessionStorage for that origin.',
+      'A new tab opened from another page can start with a copy of its session data. Changes then stay separate. Closing the tab normally ends that session. Browser settings and restore features can affect both stores.',
+      'Use setItem("draft", "Desk A") to save and getItem("draft") to read. A missing key returns null. This example creates a fresh key with a unique ID and removes it after the read. The two stores can have different entries for the very same key.',
+      'Run on a local test page served from localhost with storage enabled. Storage can be cleared or blocked. Keep sensitive data out of both stores. TechVisual models this example without writing a draft to your browser.',
+    ],
+    task: 'Read the tab’s draft from the same place that received it. Check the result before the temporary key is removed.',
+    cases: [['Returns desk', 'Box A'], ['Service desk', 'Tray B']],
+    code: 'const key = "demo-" + crypto.randomUUID();\nconst draft = @input;\nsessionStorage.setItem(key, draft);\ntry {\n  const saved = @edit.getItem(key);\n  console.log(draft + " / " + saved);\n} finally {\n  sessionStorage.removeItem(key);\n}',
+    repair: ['localStorage', 'sessionStorage', 'The write used sessionStorage. The same key in localStorage has no value here, so it returns null. Read from the tab’s own store.'],
+    hint: 'Match the storage name used by setItem. The finally block cleans up in either case.',
+    walk(draft, bad) {
+      const result = draft + ' / ' + (bad ? 'null' : draft);
+      return [
+        [1, 'new key', 'A unique temporary name keeps this example separate from any existing draft.'],
+        [2, draft, 'Use fictional text only.'],
+        [3, 'tab draft = ' + draft, 'Set a text value for this tab.'],
+        [5, 'saved = ' + (bad ? 'null' : draft), bad ? 'The other store has no entry.' : 'Read from the same store.'],
+        [6, result, 'Print the input beside the retrieved value.'],
+        [8, result, 'Remove only the temporary key. The printed text remains visible.'],
+      ];
+    },
+    interview: ['Which store suits a theme shared across tabs?', 'Use localStorage for a small preference that should survive later visits. Handle unavailable storage and offer a default.'],
+    source: web + 'API/Web_Storage_API/Using_the_Web_Storage_API',
+  }),
+  lesson<number>({
     id: 'prototype-chain', title: 'Share defaults through a prototype', level: 'Advanced',
     concepts: ['Prototype chain', 'Object.create', 'Own properties', 'Shadowing'],
     explain: 'A prototype is an object that supplies shared defaults. When a setting is missing, JavaScript looks for it on the prototype, then on the next prototype in the chain.',
@@ -646,6 +1000,349 @@ const topics: Topic[] = [
     interview: ['Why can a timer be late?', 'The current script and pending microtasks may still be running. A delay is not an exact start time.'],
     source: web + 'API/HTML_DOM_API/Microtask_guide',
   }),
+  lesson<number>({
+    id: 'execution-context', title: 'Count every jar on a packing slip', level: 'Advanced',
+    concepts: ['Execution context', 'Function calls', 'Parameters', 'Local variables', 'Nested calls'],
+    explain: 'Each time a function runs, JavaScript keeps track of its inputs, its local names and where it is in the instructions. This record is called an execution context. It lets a packing team count a whole batch while a helper works with just the jars going into boxes.',
+    guide: [
+      'Picture two slips, each with a space marked count. The supervisor writes 13 on one. One jar goes on display, so the packer writes 12 on the other. Both slips stay correct.',
+      'In function manifest(count), count is the name for the input, called a parameter. Calling manifest(13) starts a new context with count equal to 13. The braces hold its instructions. The line const packed = count - 1 saves 12 in this call.',
+      'Calling boxes(packed) starts another context. Inside function boxes(count), the name count now means 12. The instruction return count / 4 divides by four and sends 3 back to the waiting call.',
+      'Back in manifest, count still means 13. With cartons equal to 3, the expression count + " jars, " + cartons + " boxes" joins the values with text to give 13 jars, 3 boxes.',
+    ],
+    task: 'Keep one jar on display and pack the rest four to a box. Print the total jars made, including the display jar, and the number of full boxes.',
+    cases: [['Morning batch', 9], ['Evening batch', 21]],
+    code: 'function boxes(count) {\n  return count / 4;\n}\nfunction manifest(count) {\n  const packed = count - 1;\n  const cartons = boxes(packed);\n  return @edit + " jars, " + cartons + " boxes";\n}\nconsole.log(manifest(@input));',
+    repair: ['packed', 'count', 'The value packed leaves out the display jar. After boxes returns, the count in manifest still holds the whole batch. Use that number on the slip.'],
+    hint: 'Which name received the full batch when manifest began? The helper has its own name for its input.',
+    walk(count, bad) {
+      const packed = count - 1;
+      const cartons = packed / 4;
+      const slip = (bad ? packed : count) + ' jars, ' + cartons + ' boxes';
+      return [
+        [9, 'manifest(' + count + ')', 'The print instruction needs a slip, so it calls manifest with the full batch.'],
+        [5, 'count = ' + count + ', packed = ' + packed, 'Set one jar aside. Both numbers belong to this call of manifest.'],
+        [6, 'boxes(' + packed + ')', 'Pass the smaller number to boxes. The manifest call waits here.'],
+        [2, 'boxes count = ' + packed + ', manifest count = ' + count, 'Divide the helper’s own count by four and return ' + cartons + '.'],
+        [6, 'count = ' + count + ', cartons = ' + cartons, 'Resume manifest and save the returned number of boxes.'],
+        [7, slip, bad ? 'The slip uses only the packed jars and misses the display jar.' : 'The original count is still ' + count + ' when manifest resumes. Only the box calculation excluded the display jar.'],
+        [9, slip, 'The console prints the slip returned by manifest.'],
+      ];
+    },
+    interview: ['If two batches run through manifest, can the second call see the first call’s packed value by name?', 'Each call gets a fresh local name for packed. It calculates the value from its own count. To compare batches, keep the results outside the function.'],
+    source: js + 'Reference/Execution_model#stack_and_execution_contexts',
+  }),
+  lesson<string>({
+    id: 'call-stack', title: 'Trace the approval history of a contract', level: 'Advanced',
+    concepts: ['Call stack', 'Stack frames', 'Last in, first out', 'Return order', 'Synchronous calls'],
+    explain: 'When one function asks another for an answer, the first waits. JavaScript keeps a stack of these unfinished calls. Each entry, called a frame, records where to continue. Following the stack explains why a contract gets checked before the approval and filing steps finish.',
+    guide: [
+      'Imagine a stack of job slips. To file a contract you need approval. To approve it you need a check. Put each new request on top and finish the top slip first.',
+      'Start with file("P2"). The parentheses call the function with the contract code. In const approved = approve(id), file waits for approve to finish. When approve calls check(id), the three frames from bottom to top are file, approve, check.',
+      'Inside check, return id + " checked" joins the code and the word with a space. The check frame leaves the stack and approve receives "P2 checked". Appending " approved" gives "P2 checked approved".',
+      'The approve frame leaves next. The waiting file call receives that whole history and appends " filed". The result is P2 checked approved filed. This order is called last in, first out.',
+    ],
+    task: 'Print the contract code followed by checked, approved and filed in the order the three calls finish. Keep the history returned by each call.',
+    cases: [['Lease', 'L8'], ['Supply agreement', 'S3']],
+    code: 'function check(id) {\n  return id + " checked";\n}\nfunction approve(id) {\n  const checked = check(id);\n  return checked + " approved";\n}\nfunction file(id) {\n  const approved = approve(id);\n  return @edit + " filed";\n}\nconsole.log(file(@input));',
+    repair: ['id', 'approved', 'The original id contains only the contract code. Use the value returned by approve so the check and approval survive the last return.'],
+    hint: 'Look at the name file fills in when the frame above it finishes. That value contains both earlier steps.',
+    walk(id, bad) {
+      const checked = id + ' checked';
+      const approved = checked + ' approved';
+      const filed = (bad ? id : approved) + ' filed';
+      return [
+        [12, 'file(' + id + ')', 'Start the filing request. Follow just the three contract functions, with the newest frame on the right.'],
+        [9, 'file → approve', 'The file frame waits for the result of approve.'],
+        [5, 'file → approve → check', 'The approval needs a check. Both earlier calls are waiting.'],
+        [2, 'return ' + checked, 'The top frame, check, finishes first and sends back the checked contract.'],
+        [5, 'file → approve', 'The check frame has gone. Save its result in checked and continue inside approve.'],
+        [6, 'return ' + approved, 'The approval adds its own word and returns the longer history.'],
+        [9, 'file holds ' + approved, 'Only file remains among these three calls. It saves the history in approved.'],
+        [10, 'return ' + filed, bad ? 'The last call starts again with the bare code, losing the two completed steps.' : 'The check finished first and approval finished second. The file call adds its word to their combined result and returns last.'],
+        [12, filed, 'The console receives the final history from file.'],
+      ];
+    },
+    interview: ['A debugger pauses inside check. Which contract function resumes next, and why?', 'The frame directly below check belongs to approve. It receives the checked contract when check returns. The file call has to wait until approve also returns.'],
+    source: js + 'Reference/Execution_model#agent_execution_model',
+  }),
+  lesson<string>({
+    id: 'heap-gc', title: 'Release a closed document preview', level: 'Advanced',
+    concepts: ['Memory heap', 'Garbage collection', 'Object references', 'Reachability', 'null'],
+    explain: 'A program can keep a document in memory long after its window closes. The area used to store objects is called the heap. JavaScript can reclaim space for an object once the program has no way to reach it. This automatic cleanup is called garbage collection.',
+    guide: [
+      'Think of two bookmarks pointing to the same file. Removing one bookmark leaves the other route open. A reference is a way to reach an object, like one of those bookmarks.',
+      'In let preview = { id: "M5" }, the braces create a record and let gives it a name you can change. Writing const panel = { draft: preview } puts a reference to that same record in the draft field. The dot in panel.draft reads the field.',
+      'Assigning preview = null clears the first reference. The word null means there is no object there. Reading panel.draft.id still gives "M5" because the panel has its own reference.',
+      'Now set panel.draft = null. With no other paths, the record can be collected. The test panel.draft === null checks that the link is gone. In test ? "closed" : "open", a true test selects "closed". This tells us nothing about when memory will be reclaimed.',
+    ],
+    task: 'Close the preview by clearing both references to its record. Keep the document code as text and report whether the panel link is closed or open.',
+    cases: [['Invoice', 'I42'], ['Delivery note', 'D19']],
+    code: 'const code = @input;\nlet preview = { id: code };\nconst panel = { draft: preview };\npreview = null;\n@edit = null;\nconst state = panel.draft === null ? "closed" : "open";\nconsole.log(code + " " + state);',
+    repair: ['preview', 'panel.draft', 'Clearing preview twice leaves the panel pointing to the record. Clear the draft field as well so the last path to the object disappears in this example.'],
+    alternatives: ['panel["draft"]'],
+    hint: 'Follow the second path from the panel to its draft field. Clear the field that holds the reference.',
+    walk(code, bad) {
+      const state = bad ? 'open' : 'closed';
+      return [
+        [1, 'code = ' + code, 'Keep the short text separately for the closing message.'],
+        [2, 'preview → record ' + code, 'Create a record on the heap and keep a reference in preview.'],
+        [3, 'preview and panel.draft → record ' + code, 'The panel gets a second path to the same record. There is still just one preview object.'],
+        [4, 'preview = null, panel.draft.id = ' + code, 'The first link disappears. The panel still reaches the record.'],
+        [5, bad ? 'panel.draft → record ' + code : 'preview = null, panel.draft = null', bad ? 'Clearing the empty name again leaves the panel link intact.' : 'Clearing the field removes the last path in this program. The record is now eligible for collection.'],
+        [6, 'state = ' + state, bad ? 'The panel still points to the record, so the null check fails.' : 'The draft field now holds null, so the link is closed. Collection can happen later.'],
+        [7, code + ' ' + state, 'The separate code text remains available for the message.'],
+      ];
+    },
+    interview: ['The panel link is closed, but a list of recent documents still holds the record. Can it be collected?', 'A list that the program can still use provides another path to the record. The record remains reachable through that list. Even after the final path disappears, the engine chooses when to reclaim memory.'],
+    source: js + 'Guide/Memory_management#mark-and-sweep_algorithm',
+  }),
+  lesson<string>({
+    id: 'lexical-environment', title: 'Route returns without changing the main desk', level: 'Advanced',
+    concepts: ['Lexical environment', 'Name lookup', 'Scope chain', 'Block scope', 'Shadowing'],
+    explain: 'A branch can use a special desk for returns while keeping its usual desk for everything else. JavaScript uses the way code is nested to decide which names an instruction can read. A lexical environment keeps track of local names and links to the surrounding environment.',
+    guide: [
+      'Imagine a notice inside a room and a general notice in the hall. Check the room first. If it names a desk, use that desk. If it says nothing about the branch, look in the hall for the branch name.',
+      'Start with const branch = "West" and const desk = "Main". Braces around a group of instructions form a block. A name declared with const inside the block belongs to that block. This area of visibility is called its scope.',
+      'Inside the block, const desk = "Returns" hides the outer desk. This is shadowing. In branch + " " + desk, lookup finds desk locally and follows the link outward for branch. Joining the words gives "West Returns".',
+      'Use let slip outside the block to make a name you can fill in later. Assign slip inside the block. After the closing brace, slip still holds "West Returns" and desk once again means "Main".',
+    ],
+    task: 'Print the branch and its temporary Returns desk on the slip. After the slash, show the regular Main desk still in use outside the block.',
+    cases: [['City branch', 'Central'], ['Coastal branch', 'Harbour']],
+    code: 'const branch = @input;\nconst desk = "Main";\nlet slip;\n{\n  const @edit = "Returns";\n  slip = branch + " " + desk;\n}\nconsole.log(slip + " / " + desk);',
+    repair: ['counter', 'desk', 'The inner name counter leaves lookup for desk free to reach Main. Give the temporary desk the same name as the outer one so lookup stops inside the block.'],
+    hint: 'Read the last name on the slip line. Declare that same name inside the braces to hide the usual desk there.',
+    walk(branch, bad) {
+      const slip = branch + ' ' + (bad ? 'Main' : 'Returns');
+      return [
+        [1, 'branch = ' + branch, 'The branch name belongs to the surrounding code.'],
+        [2, 'outer desk = Main', 'Save the regular desk outside the temporary block.'],
+        [3, 'slip = undefined', 'Reserve a place for the completed slip that the print line can still read.'],
+        [5, 'inner ' + (bad ? 'counter' : 'desk') + ' = Returns', bad ? 'The new name is counter. No local name hides desk.' : 'The block has its own desk. The outer desk still holds Main.'],
+        [6, 'slip = ' + slip, bad ? 'Both branch and desk come from outside because the local name counter matches neither.' : 'Lookup reads branch from outside and stops at the inner desk for Returns. It saves the joined text in the outer slip.'],
+        [8, slip + ' / Main', 'Outside the braces the desk name refers to Main again. The saved slip keeps the text chosen inside.'],
+      ];
+    },
+    interview: ['Why can the returns block fill in the outer slip without changing the outer desk?', 'Lookup handles each name separately. The block declares its own desk, so that name stops there. It has no local slip, so the assignment reaches the surrounding slip.'],
+    source: js + 'Guide/Closures#scoping_with_let_and_const',
+  }),
+  lesson<number>({
+    id: 'hoisting-tdz', title: 'Calculate a repair fee in the right order', level: 'Advanced',
+    concepts: ['Hoisting', 'Function declarations', 'Temporal dead zone', 'TDZ', 'Initialisation', 'ReferenceError'],
+    explain: 'A workshop can use its pricing rule before the bill is ready. In JavaScript, a function declared later in the file can already be available when a calculation starts. Reading a total before its first value is set can stop the calculation.',
+    guide: [
+      'Think of a printed invoice form. The price rule is already on the form. The total has a labelled box, but the box cannot supply a value until you fill it in.',
+      'JavaScript prepares some names before it runs the instructions in their scope. This behaviour is called hoisting. A declaration such as function charge(time) { return time * 12; } makes the function available throughout its scope. Calling charge(3) earlier in that scope gives 36.',
+      'For let and const, the time from entering the scope until the name is first set by its declaration is the temporal dead zone, or TDZ. Reading total during that time raises a ReferenceError. Even a later line like const total = labour + 5 cannot rescue the earlier read.',
+      'The braces after try contain the calculation. If it fails, catch (error) receives the problem and error.name gives its kind. For 3 hours, pass the hours to charge first. Then add 5 to 36 for a total of 41. The catch block is skipped.',
+    ],
+    task: 'Charge 12 per hour plus a fixed callout fee of 5. Print the hours and fee. If the calculation fails, keep the hours and report the error name.',
+    cases: [['Screen repair', 2], ['Engine service', 6]],
+    code: 'const hours = @input;\nlet note;\ntry {\n  const labour = charge(@edit);\n  const total = labour + 5;\n  note = "fee " + total;\n} catch (error) {\n  note = error.name;\n}\nfunction charge(time) { return time * 12; }\nconsole.log(hours + " hours, " + note);',
+    repair: ['total', 'hours', 'JavaScript tries to read total before calling charge. That name is still in its temporal dead zone. Pass the hours already available on line one and calculate total afterwards.'],
+    hint: 'The function is ready. Which input already has a number before the try block begins?',
+    walk(hours, bad) {
+      const steps: Moment[] = [
+        [1, 'hours = ' + hours + ', charge available', 'The function declaration is already available. Save the hours supplied by the technician.'],
+        [3, 'labour and total uninitialised', 'Enter the block. Both local names exist, but neither can be read yet.'],
+      ];
+      if (bad) {
+        steps.push(
+          [4, 'ReferenceError', 'Reading total fails while preparing the argument. The charge function never starts.'],
+          [8, 'note = ReferenceError', 'The early read skips the calculation. The catch block saves the error name.'],
+          [11, hours + ' hours, ReferenceError', 'The hours came from outside the block, so they can still be printed with the error.'],
+        );
+      } else {
+        const labour = hours * 12;
+        const total = labour + 5;
+        steps.push(
+          [4, 'charge(' + hours + ')', 'The hours are ready. Call the function declared further down the file.'],
+          [10, 'return ' + labour, 'Multiply the hours by 12 and send back the labour cost.'],
+          [4, 'labour = ' + labour, 'Save the returned amount. It is now safe to read labour.'],
+          [5, 'total = ' + total, 'Add the fixed callout fee. This sets the first value of total and ends its temporal dead zone.'],
+          [6, 'note = fee ' + total, 'Using the available hours lets charge return ' + labour + '. Adding 5 gives ' + total + ', which is ready to use in the note.'],
+          [11, hours + ' hours, fee ' + total, 'No error occurred, so the console prints the hours and the completed fee.'],
+        );
+      }
+      return steps;
+    },
+    interview: ['A colleague suggests moving only the charge declaration above the bill. Would that fix the early read?', 'The function is already available through hoisting. JavaScript must read its argument before entering the function. Use the recorded hours and calculate the total after charge returns.'],
+    source: js + 'Reference/Statements/let#temporal_dead_zone_tdz',
+  }),
+  lesson<string>({
+    id: 'currying', title: 'Reuse a warehouse prefix on two shelf labels', level: 'Advanced',
+    concepts: ['Currying', 'Arrow functions', 'Returning functions', 'Partial application'],
+    explain: 'When several labels share the same warehouse code, enter it once and supply each shelf number later. Currying turns a function that takes several inputs together into a sequence of functions that each take one input.',
+    guide: [
+      'Think of a label printer. Load the warehouse prefix once. Each time you enter a shelf number, the printer combines that number with the prefix already in place.',
+      'A two-input call could look like label("NW", 3). Its curried form is label("NW")(3). The first pair of parentheses asks for a function set up for NW. The second pair calls that function with 3.',
+      'Read prefix => shelf => prefix + "-" + shelf from the right. The inner arrow makes a function that takes a shelf number and joins it to the prefix with a dash. The outer arrow takes a prefix and returns that function.',
+      'With const print = label("NW"), the value saved in print is a function. Supplying just the prefix now is called partial application. The calls print(3) and print(7) produce NW-3 and NW-7.',
+    ],
+    task: 'Set up one printer for the current warehouse. Use it to label shelves 4 and 5 with the warehouse code first and a dash before each number.',
+    cases: [['Airport warehouse', 'AP'], ['Riverside warehouse', 'RV']],
+    code: 'const site = @input;\nconst label = prefix => shelf => prefix + "-" + shelf;\nconst print = label(site);\nconst first = print(4);\nconst second = @edit;\nconsole.log(first + ", " + second);',
+    repair: ['label(5)(site)', 'print(5)', 'The first call to label sets the prefix. Passing 5 there puts the number first. The saved print function already knows the warehouse, so give it just the second shelf number.'],
+    hint: 'Follow the pattern on the first shelf line. The function returned on line three needs only the shelf number.',
+    walk(site, bad) {
+      const first = site + '-4';
+      const second = bad ? '5-' + site : site + '-5';
+      return [
+        [1, 'site = ' + site, 'Read the code shared by both labels.'],
+        [2, 'label expects a prefix', 'Define the two stages. The first returns a function and the second returns text.'],
+        [3, 'print remembers ' + site, 'Call the outer function once. No shelf number has been supplied yet.'],
+        [4, 'first = ' + first, 'Call the saved function with shelf 4. It places the stored prefix before the number.'],
+        [5, 'second = ' + second, bad ? 'A new first call sets the prefix to 5. Supplying the site second puts it on the wrong end.' : 'The same function keeps ' + site + ' as the prefix. Only the shelf number changes from 4 to 5.'],
+        [6, first + ', ' + second, 'Join the two finished labels in shelf order.'],
+      ];
+    },
+    interview: ['Why save label(site) instead of label(site)(4) before printing more shelves?', 'The first expression gives you a function waiting for a shelf number. You can call it repeatedly with different numbers. The second expression has already used both inputs and gives you one finished string.'],
+    source: js + 'Guide/Closures#closure',
+  }),
+  lesson<string[]>({
+    id: 'iterators', title: 'Call the next two visitors at reception', level: 'Advanced',
+    concepts: ['Iterators', 'Iterable', 'Array.values', 'next', 'value', 'done'],
+    explain: 'A receptionist needs to know whose turn comes next and when the list ends. An iterator is an object that remembers a position and gives you one result each time you ask. You can pause between requests without losing your place.',
+    guide: [
+      'Think of a visitor list with a bookmark. A list you can read one entry at a time is iterable. In JavaScript an array such as ["Jo", "Kay"] is iterable. Calling names.values() gives you an iterator, like placing a fresh bookmark at the start.',
+      'Save the iterator with const line = names.values(). Each call to line.next() gives a small record. Read its .value field for the name and its .done field to check whether the request reached the end.',
+      'The first call gives Jo with done equal to false. The second gives Kay with done still false because that request delivered a name. A third call gives undefined for value and true for done.',
+      'A fresh names.values() would start again at Jo. Reuse line for all three requests. The original array still contains both names. In the report, + joins the names and turns the final true or false into text.',
+    ],
+    task: 'Call both visitors in arrival order, then check the same iterator once more. Print both names and the done flag from that final check.',
+    cases: [['Opening shift', ['Mia', 'Dev']], ['Closing shift', ['Anu', 'Leo']]],
+    code: 'const names = @input;\nconst line = names.values();\nconst first = line.next();\nconst second = @edit;\nconst end = line.next();\nconsole.log(first.value + ", " + second.value + ", done=" + end.done);',
+    repair: ['names.values().next()', 'line.next()', 'A new iterator starts at the first visitor. The original iterator still has the second visitor waiting, so its final check gives false. Ask that same iterator for every name.'],
+    hint: 'Use the bookmark already moved by the first call. Ask it to advance once more.',
+    walk(names, bad) {
+      const line = names.values();
+      const first = line.next();
+      const second = bad ? names.values().next() : line.next();
+      const end = line.next();
+      return [
+        [1, 'names = ' + JSON.stringify(names), 'Read the two names in arrival order.'],
+        [2, 'line at the start', 'Create one iterator. It has yet to give out a name.'],
+        [3, 'first.value = ' + first.value + ', done = ' + first.done, 'The first request delivers a visitor. The next request on line will reach the second name.'],
+        [4, 'second.value = ' + second.value + ', done = ' + second.done, bad ? 'A fresh iterator repeats the first name and leaves line in place.' : 'The same iterator delivers the second name. This request still found a visitor.'],
+        [5, 'end.value = ' + end.value + ', done = ' + end.done, bad ? 'The original line has advanced only once. This check takes the second name, so done is false.' : 'Both names came from one iterator. The third request finds no more names, so done is true.'],
+        [6, first.value + ', ' + second.value + ', done=' + end.done, 'Print the two saved names and the flag from the final request.'],
+      ];
+    },
+    interview: ['After the final check, can another receptionist read the original list from the start?', 'The iterator kept the position. The array still holds the names. Calling names.values() again creates a separate iterator at the beginning.'],
+    source: js + 'Guide/Iterators_and_generators#iterators',
+  }),
+  lesson<number>({
+    id: 'generators', title: 'Issue two consecutive collection tickets', level: 'Advanced',
+    concepts: ['Generators', 'function*', 'yield', 'Pause and resume', 'return', 'for…of'],
+    explain: 'A ticket dispenser produces a number only when someone asks for one. A generator is a function that can pause after handing over a value, remember its place and continue on the next request. This lets a desk issue tickets one at a time.',
+    guide: [
+      'The star in function* tickets(start) marks a generator function. Calling tickets(30) prepares a dispenser with a starting number of 30. Its instructions wait for the first request.',
+      'The loop for (const n of tickets(30)) asks for one result at a time. On the first request, yield start hands over 30 and pauses. The loop puts 30 in n. Starting with an empty list [], printed.push(n) adds that number to the list.',
+      'On the next request the dispenser resumes after the pause. The instruction yield start + 1 supplies 31. The following request reaches the end, so the loop stops. Calling printed.join(", ") makes the text 30, 31.',
+      'A return instruction ends the generator. A direct next() call can see the returned value together with done set to true. A for…of loop stops on that signal and leaves the final return value out of the list.',
+    ],
+    task: 'Supply the starting ticket and the next consecutive number to the loop. Print both ticket numbers separated by a comma and a space.',
+    cases: [['Front counter', 41], ['Side counter', 86]],
+    code: 'function* tickets(start) {\n  yield start;\n  @edit start + 1;\n}\nconst printed = [];\nfor (const n of tickets(@input)) {\n  printed.push(n);\n}\nconsole.log(printed.join(", "));',
+    repair: ['return', 'yield', 'Returning the second number marks the generator as finished. The loop skips a result with done set to true. Yield the second number so the loop receives it before the generator finishes.'],
+    hint: 'Use the same keyword that hands the first ticket to the loop and pauses the dispenser.',
+    walk(start, bad) {
+      const next = start + 1;
+      const printed = [start];
+      const steps: Moment[] = [
+        [5, 'printed = []', 'The list starts empty. Declaring the generator has issued no tickets.'],
+        [6, 'tickets(' + start + ')', 'Create the generator. The loop makes the first request.'],
+        [2, 'value = ' + start + ', done = false', 'Hand out the starting ticket and pause here.'],
+        [7, 'printed = [' + start + ']', 'The loop adds the first ticket to the list.'],
+        [6, 'next request', 'Ask the same dispenser to resume after the first yield.'],
+        [3, 'value = ' + next + ', done = ' + bad, bad ? 'The return carries a number but also marks the generator as finished.' : 'The second yield supplies the next number and pauses again.'],
+      ];
+      if (!bad) {
+        printed.push(next);
+        steps.push(
+          [7, 'printed = [' + printed.join(', ') + ']', 'The loop receives the second ticket and adds it to the list.'],
+          [6, 'next request', 'The loop checks for another ticket.'],
+          [4, 'value = undefined, done = true', 'After two yields, the generator resumes at the end of the function. Both numbers have already reached the loop.'],
+        );
+      } else {
+        steps.push([6, 'done = true, printed = [' + start + ']', 'The loop sees the finish signal and skips the returned number. Only the first ticket reached the list.']);
+      }
+      return [...steps, [9, printed.join(', '), 'Join the numbers the loop collected and print the ticket list.']];
+    },
+    interview: ['A desk creates a dispenser but never requests a number. Has the first ticket been issued?', 'Calling the generator function prepares an iterator. The body waits until the first request, such as a call to next(). Only then does the first yield issue a ticket.'],
+    source: js + 'Reference/Statements/function*#return_statement_in_a_generator',
+  }),
+  lesson<number[]>({
+    id: 'debounce', title: 'Save a support note after typing pauses', level: 'Advanced',
+    concepts: ['Debouncing', 'Trailing edge', 'setTimeout', 'clearTimeout', 'Virtual clock'],
+    explain: 'Debouncing groups a burst of events into one action. A support desk can save a draft after the agent pauses. Every new keystroke during the wait restarts the countdown.',
+    guide: [
+      'Imagine a lift with a door that stays open for three seconds after the last person enters. Each arrival restarts the wait. Acting at the end of a burst is called trailing-edge debouncing.',
+      'A real editor can call clearTimeout(timer) to cancel the pending save and timer = setTimeout(save, 300) to schedule another. The browser may run save later if it is busy.',
+      'Here a virtual clock reads recorded edit times in milliseconds (ms). No time actually passes. Start with due = null for no pending save. For each edit, time + 300 gives the new deadline. Replacing a future deadline cancels it.',
+      'For edits at 10, 90 and 500 ms, move the deadline from 310 to 390. At 500, time >= due tells us the save at 390 already ran. This model runs a due save first in a tie. After the last edit, advance to 800. The list of save times prints as 390, 800.',
+    ],
+    task: 'Replay the edits in order. Print the save times in milliseconds after 300 ms of quiet, including the final save. This simulation records times only.',
+    cases: [['Short reply', [0, 80, 180]], ['Case summary', [20, 120, 530, 570]]],
+    code: 'const edits = @input;\nconst saves = [];\nlet due = null;\nfor (const time of edits) {\n  if (due !== null && time >= due) saves.push(due);\n  due = @edit;\n}\nif (due !== null) saves.push(due);\nconsole.log(saves.join(", "));',
+    repair: ['time', 'time + 300', 'Using the edit time makes the save due immediately. Add the quiet period to the latest edit time so a quick follow-up edit can replace the deadline.'],
+    alternatives: ['300 + time'],
+    hint: 'Start at the time of this edit. How far ahead should the new deadline be?',
+    walk(edits, bad) {
+      let due: number | null = null;
+      const saves: number[] = [];
+      const steps: Moment[] = [[3, 'due = null', 'The draft has no pending save yet.']];
+      for (const time of edits) {
+        const elapsed = due !== null && time >= due;
+        if (due !== null && elapsed) saves.push(due);
+        steps.push([5, 'edit at ' + time + ' ms', due === null ? 'This is the first edit.' : elapsed ? 'Record the save due at ' + due + ' ms before handling this edit.' : 'The save due at ' + due + ' ms is still waiting. Cancel it by replacing the deadline.']);
+        due = bad ? time : time + 300;
+        steps.push([6, 'due = ' + due + ' ms', bad ? 'This edit is due for a save with no waiting time.' : 'Allow 300 ms of quiet starting from this edit.']);
+      }
+      if (due !== null) {
+        saves.push(due);
+        steps.push([8, 'last save at ' + due + ' ms', 'No more edits arrive. Record the remaining save at its deadline.']);
+      }
+      steps.push([9, saves.join(', '), 'Join the recorded save times in order.']);
+      return steps;
+    },
+    interview: ['What happens if the agent keeps typing with gaps under 300 ms?', 'Every edit postpones the save. If losing a long draft would be costly, add a maximum wait or a separate Save button.'],
+    source: 'https://developer.mozilla.org/en-US/docs/Glossary/Debounce',
+  }),
+  lesson<number[]>({
+    id: 'throttle', title: 'Limit how often a delivery map updates', level: 'Advanced',
+    concepts: ['Throttling', 'Leading edge', 'Elapsed time', 'performance.now', 'Virtual clock'],
+    explain: 'Throttling limits how often an action can run while events keep arriving. A dispatcher can see a van move across a map without asking the browser to redraw it for every position report.',
+    guide: [
+      'Imagine a traffic camera that takes a picture of the first van, then needs a moment to reset. Other vans pass unrecorded during that time. Acting immediately and ignoring events during the wait is called leading-edge throttling.',
+      'Use a virtual clock to read report times in milliseconds (ms). Set next = 0 so the first report can update the map. When time >= next, updates.push(time) records a redraw and next = time + 300 sets the earliest allowed time for another.',
+      'For reports at 10, 90, 310 and 350 ms, draw at 10 and set next to 310. Skip 90. Draw exactly at 310 and move next to 610. Skip 350. The output is 10, 310. This version drops skipped reports.',
+      'In a live event handler, read performance.now() on each report and keep next between calls. After 300 ms the map can update again, but a redraw needs a fresh report. There is no timer to trigger a final redraw.',
+    ],
+    task: 'Print the map update times in milliseconds. Use the first report immediately, then accept a report when at least 300 ms have passed since the last redraw.',
+    cases: [['City route', [0, 120, 300, 480]], ['Depot route', [25, 325, 400, 740]]],
+    code: 'const reports = @input;\nconst updates = [];\nlet next = 0;\nfor (const time of reports) {\n  if (time @edit next) {\n    updates.push(time);\n    next = time + 300;\n  }\n}\nconsole.log(updates.join(", "));',
+    repair: ['>', '>=', 'A strict greater-than test loses a report exactly at the allowed time, even the first one at zero. Include equality to accept a report as soon as the wait ends.'],
+    hint: 'A report at exactly the time stored in next qualifies. Choose the comparison that includes that boundary.',
+    walk(reports, bad) {
+      let next = 0;
+      const updates: number[] = [];
+      const steps: Moment[] = [[3, 'next = 0 ms', 'The map can accept its first position at time zero.']];
+      for (const time of reports) {
+        const draw = bad ? time > next : time >= next;
+        steps.push([5, time + (bad ? ' > ' : ' >= ') + next + ' → ' + draw, draw ? 'This report passes the time check.' : time === next ? 'The strict test drops a report right on the boundary.' : 'Skip this early report. The next allowed time stays the same.']);
+        if (draw) {
+          updates.push(time);
+          next = time + 300;
+          steps.push([7, 'redraw at ' + time + ' ms, next = ' + next, 'Record the update and count 300 ms from this redraw.']);
+        }
+      }
+      steps.push([10, updates.join(', '), 'Print the times of the accepted reports. Skipped reports never trigger a later redraw.']);
+      return steps;
+    },
+    interview: ['Why use a throttle here instead of waiting for a pause?', 'Reports may arrive continuously. A throttle still allows regular updates. A trailing debounce could leave the map unchanged until the reports stop.'],
+    source: 'https://developer.mozilla.org/en-US/docs/Glossary/Throttle',
+  }),
   lesson<string>({
     id: 'module-imports', title: 'Import the right function from a module', level: 'Professional',
     concepts: ['ES modules', 'Named exports', 'Import aliases', 'Node.js paths'],
@@ -807,10 +1504,44 @@ const topics: Topic[] = [
     interview: ['Would a function that always returns true pass this pair?', 'Yes. Add 49 with expected false, then keep all three cases as a regression test.'],
     source: 'https://nodejs.org/api/assert.html#assertstrictequalactual-expected-message',
   }),
+  lesson<number[]>({
+    id: 'web-worker', title: 'Total a stock shipment in a Web Worker', level: 'Professional',
+    concepts: ['Web Workers', 'Main thread', 'Blob', 'postMessage', 'onmessage', 'Worker cleanup'],
+    explain: 'A Web Worker runs JavaScript on a separate thread, a sequence of work that can progress alongside the page. It can total a large shipment while the main thread keeps the stock screen responsive.',
+    guide: [
+      'Imagine a clerk sending a copy of a packing slip to a colleague. The clerk can keep serving customers until the colleague sends back the totals. A worker cannot change the page directly.',
+      'The backticks hold fixed worker code. new Blob([script], ...) stores it in memory. URL.createObjectURL(file) gives it a temporary address and new Worker(url) starts the worker. Keep incoming data separate from this code.',
+      'On the page, worker.postMessage([2, 5]) sends a copy of the quantities. In the worker, self.onmessage receives an event. Read event.data to get [2, 5]. The expression rows.reduce((sum, n) => sum + n, 0) adds each quantity to a total starting at zero.',
+      'The worker calls self.postMessage({ total, lines: rows.length }) to send back two facts. On the page, worker.onmessage receives the reply. Its event.data.total is 7 units and event.data.lines is 2 rows. Stop the worker and release its temporary address after the reply.',
+      'The guided trace simulates the exchange. For a real run, use the console of a blank page served from localhost in a modern browser that permits blob: workers. The worker needs no network access. Reload the page between runs.',
+    ],
+    task: 'Send the shipment quantities to a worker. Print the total number of individual units from its reply, then check the other shipment.',
+    cases: [['Morning delivery', [4, 7, 2]], ['Evening delivery', [8, 3]]],
+    code: 'const quantities = @input;\nconst script = `\n  self.onmessage = event => {\n    const rows = event.data;\n    const total = rows.reduce((sum, n) => sum + n, 0);\n    self.postMessage({ total, lines: rows.length });\n  };\n`;\nconst file = new Blob([script], { type: "text/javascript" });\nconst url = URL.createObjectURL(file);\nconst worker = new Worker(url);\nworker.onmessage = event => {\n  worker.terminate();\n  URL.revokeObjectURL(url);\n  console.log(event.data.@edit);\n};\nworker.postMessage(quantities);',
+    repair: ['lines', 'total', 'The worker sends both values. Reading lines counts rows on the packing slip. Read total to include every unit in every row.'],
+    hint: 'Find the name of the sum on line 5. Read that field of the reply.',
+    walk(quantities, bad) {
+      const total = quantities.reduce((sum, n) => sum + n, 0);
+      return [
+        [1, 'quantities = ' + JSON.stringify(quantities), 'Each number counts the units on one line of the packing slip.'],
+        [11, 'worker started', 'The browser starts the fixed script at the temporary address. The page can continue.'],
+        [12, 'page listening', 'Register the function that will receive the reply.'],
+        [17, 'sent ' + quantities.length + ' rows', 'Send a copy of the list to the worker. The sum will arrive in a separate message.'],
+        [4, 'rows = ' + JSON.stringify(quantities), 'The worker reads the list from the incoming message.'],
+        [5, quantities.join(' + ') + ' = ' + total, 'The worker adds the individual quantities, starting from zero.'],
+        [6, 'total = ' + total + ', lines = ' + quantities.length, 'Send the sum and the row count back to the page together.'],
+        [14, 'reply received', 'The page has the answer. Stop the worker and release the temporary address.'],
+        [15, String(bad ? quantities.length : total), bad ? 'The page prints the number of rows.' : 'The page prints the sum of all units in the shipment.'],
+      ];
+    },
+    interview: ['Would a worker make every stock calculation faster?', 'Starting a worker and copying data take time. These small lists teach the exchange. For a large job, measure how long the page is busy and consider reusing a worker.'],
+    source: web + 'API/Web_Workers_API/Using_web_workers',
+  }),
 ];
 
 export default {
   topics,
+  projects: javascriptProjects,
   project: {
     title: 'Build a dispatch queue with a repeatable test suite',
     brief: 'Two support teams share a dispatch queue. Complete the summarise function so it returns the IDs of orders worth at least 50 in arrival order. Count only the first valid order for each ID, even if its amount is below 50. Work with the fictional records in the download.',
