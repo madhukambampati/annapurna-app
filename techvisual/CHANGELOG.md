@@ -1,5 +1,14 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Engineering curriculum preview
+
+[Explore the review build](https://aba2e2c2.techvisual.pages.dev/engineering) at 573feed. Production remains at cfcf4f1.
+
+- Start any of 50 experiments with a guided example. Change inputs independently, reproduce a failure, inspect the trace and validate a repair. The knowledge checks and explanation prompts give separate feedback.
+- Explore ten specializations through existing career paths, investigate 12 workplace incidents and review ten portfolio projects. The downloads include 54 checks that run locally with Node.
+- Follow links from 61 visual lessons and all 30 original career paths. Thirty-two lesson files received content improvements. Prior checklist requirements and progress remain intact.
+- Read the coverage matrix and verification limits in CURRICULUM_AUDIT.md and TEST_RESULTS.md.
+
 ## 2026-12-20 · Visitor counter
 
 Released [cfcf4f1](https://github.com/madhukambampati/annapurna-app/commit/cfcf4f14311c76559f1beb6387d2808851b11bc8) to [TechVisual](https://techvisual.pages.dev/) at 04:05 UTC.

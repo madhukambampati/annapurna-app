@@ -469,3 +469,9 @@ lets tabs and refreshes share a count without IP addresses or cookies.
 Keep only its digest and last activity time. Fetch totals without extending
 activity. If the service is unavailable, hide counts and continue learning.
 This approval excludes Cloudflare Web Analytics and all learning telemetry.
+
+## D-046 Share engineering practice across paths without reopening completed courses
+
+A learner may study a retry once and use it in a backend, quality or agent workflow. Store studio evidence against stable activity IDs in the optional progress v2 studio list. Reference the same experiment from related lessons, paths and specializations. Keep original requirements unchanged. Filter local backups against the activity manifest and keep typed explanations off the network.
+
+Use a small search catalogue and lazy subject packs. Guided runs demonstrate a fixed example before showing adjustable controls. Only independent validation earns lab credit. Starter projects include local tests and an explicit self-review boundary. This keeps the application browser-first and avoids tool credentials, live model calls and real payment operations.

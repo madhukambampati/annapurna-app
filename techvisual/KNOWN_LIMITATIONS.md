@@ -1,5 +1,11 @@
 # TechVisual — Known limitations
 
+## Engineering curriculum preview
+
+The [coverage matrix](CURRICULUM_COVERAGE.json) rates 124 entries as partial. These have decision practice and a changed situation to explain. Additional independent implementation exercises and novice observation are needed to judge transfer. The 21 support tickets and their traces use fictional fixtures. An exercise cannot predict a production model’s reliability. Project checks cover selected cases. Learners run their own implementation locally.
+
+The assessment index occasionally exceeded the 2.5 s synthetic LCP budget on both builds. Six pages triggered an automated tap target warning after programmatic scrolling put controls behind the sticky header. The warnings cleared when focused and visible. Device testing and screen reader checks remain open. See TEST_RESULTS.md for details.
+
 ## Visitor estimates
 
 The [visitor counter](VISITORS.md) counts participating browsers from 20 December 2026 onward. It does not count exact people. Private windows, different devices or storage deletion can split one visitor into several. Shared browsers and opt-outs can lower the total. Offline activity is excluded. The displayed number can lag the five-minute cutoff by one 30-second refresh interval. If the database or free quota is unavailable, the footer hides the card and learning continues.
