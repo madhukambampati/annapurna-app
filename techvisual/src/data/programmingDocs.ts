@@ -18,7 +18,10 @@ const languageTerms = {
     'truthy', 'falsy', 'recursion', 'debugging', 'event bubbling', 'event capturing', 'localStorage', 'sessionStorage', 'execution context', 'call stack',
     'heap', 'garbage collection', 'lexical environment', 'hoisting', 'TDZ', 'currying', 'debounce', 'throttle', 'iterators', 'generators', 'Web Workers',
     'calculator', 'to-do list', 'quiz app', 'weather dashboard', 'shopping cart', 'string methods', 'arrays', 'prototypes', 'closures', 'DOM events', 'promises', 'fetch', 'maps', 'forms'],
-  typescript: ['strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
+  typescript: ['get started', 'Hello World', 'tsc', 'compiler', 'comments', 'input', 'output', 'constants', 'precedence', 'enums',
+    'any', 'unknown', 'void', 'optional parameters', 'null', 'undefined', 'recursion', 'debugging', 'intersection types', 'type assertions',
+    'abstract classes', 'tsconfig', 'structural typing', 'declaration files', 'module augmentation', 'decorators', 'type erasure',
+    'calculator', 'student records', 'shopping cart', 'API client', 'strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
   rust: ['strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],
 };
 

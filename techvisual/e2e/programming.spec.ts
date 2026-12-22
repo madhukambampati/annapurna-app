@@ -36,6 +36,10 @@ for (const course of [python, javascript, typescript, java, rust]) {
     const choose = async (group: string, answer: number) =>
       activity.getByRole('group', { name: group }).getByRole('button').nth(answer).click();
     await page.goto(path);
+    if (course.id === 'typescript') {
+      await expect(page.locator('#program-heading')).toHaveText('Show visitors where to check in');
+      await page.goto(path + '?unit=start-1');
+    }
     if (course.id === 'javascript') {
       await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
       await page.goto(path + '?unit=start-1');

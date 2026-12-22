@@ -1,5 +1,10 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · TypeScript
+
+- Start with instructions, setup, comparison with JavaScript, compilation, comments and input. Practise the new topics in 25 guided workshops.
+- Try the typed calculator, student records, shopping cart and typed API client projects with downloadable local checks. Keep earlier completion credit and track each new exercise separately.
+
 ## 2026-12-22 · JavaScript course preview
 
 - Start with six workshops covering instructions, running Hello World, browser and Node.js tools, execution order, syntax, comments and terminal input.

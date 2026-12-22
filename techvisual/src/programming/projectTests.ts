@@ -265,6 +265,13 @@ export function projectTests(language: LanguageId, project: Project): ProjectTes
       command: 'node checks.mjs',
     };
   }
+  if (language === 'typescript' && 'tests' in project && typeof project.tests === 'string') {
+    return {
+      filename: 'checks.ts', code: project.tests,
+      command: 'npx --offline tsc intake.ts checks.ts --strict --target ES2022 --module none --moduleDetection legacy --outFile checked.js --noEmitOnError\nnode checked.js',
+      instructions: 'Save both files together in a fresh project folder with TypeScript 5.9 installed. Run the first command to check and combine them. Only after it succeeds, run the second command and look for “All 5 checks passed”.',
+    };
+  }
   const entry = checks[language];
   const save = language === 'rust'
     ? 'Keep your solution in dispatch_check/src/' + project.filename + '. Create a tests folder next to src and save manifest.rs in tests.'

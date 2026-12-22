@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### TypeScript course expansion · 2026-12-22
+
+The course now has 63 activities. Six introductory workshops precede the original five modules. Seven additional Beginner workshops, six Intermediate, three Advanced and three Professional workshops extend their level groups. Four optional projects follow the intake project. Each includes a starter and five offline checks. The existing interface, data shape and original teaching text stay in place. A learner who finished the earlier syllabus retains completion after import, with the new activities still available to try.
+
+Before the additions, 495 focused programming and documentation checks passed. Afterward, 524 passed, as did type checking, the preview build and six desktop and mobile Playwright tests. TypeScript 5.9.3 and Node 24.22.3 matched the expected outcomes of 392 cases, including the 100 new cases. All 25 new reference links and fragments resolved. The four project solutions passed 20 checks and the same checks rejected 20 deliberate mistakes. Local Chromium opened all 63 activities, tested each of the 25 repairs and checked 338 layouts across eight widths. The browser uses authored traces. Multi-file examples mark the files to save separately for local compilation.
+
+The next course in the release is Rust. Release verification follows both courses.
+
 ### JavaScript course expansion · 2026-12-22 · preview only
 
 The course adds 24 workshops and five optional projects to the original 37 activities. Six Beginner workshops precede the five original modules. Additional units follow the existing workshops in each level group. The dispatch project still precedes all five optional projects. Each project uses its own folder with dispatch.mjs and checks.mjs. Track keys retain the local v2 backup format. The new topic and project records reuse the established schemas and rendering components.

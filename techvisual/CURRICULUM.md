@@ -12,6 +12,7 @@ Java starts with six guided workshops before the five original modules. Its four
 
 JavaScript starts with six guided workshops before the original cart module. Five optional practice projects follow the dispatch queue project.
 
+TypeScript starts with six workshops on writing, checking and running a program. Four optional projects follow the original intake project. Compile each starter with its own checks.ts file.
 ### [Python](/programming/python)
 
 - Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
@@ -146,6 +147,12 @@ JavaScript starts with six guided workshops before the original cart module. Fiv
 
 ### [TypeScript](/programming/typescript)
 
+- Beginner · [Show visitors where to check in](/programming/typescript?unit=first-instructions) — Introduction, Programming, Instructions, Source code, Variables, Console, Output · [Reference](https://developer.mozilla.org/en-US/docs/Web/API/console/log_static)
+- Beginner · [Test a new laptop with a welcome message](/programming/typescript?unit=first-hello) — Get started, Install TypeScript, Setup, Hello World, First program, Terminal, Node.js, npm, tsc · [Reference](https://www.typescriptlang.org/download/)
+- Beginner · [Check the badge count before printing](/programming/typescript?unit=first-comparison) — JavaScript vs TypeScript, Static type checking, Type annotations, number, string, Addition · [Reference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-annotations-on-variables)
+- Beginner · [Trace the number of seats still available](/programming/typescript?unit=first-execution) — How code executes, Source code, Compiler, tsc, Type erasure, JavaScript engine, Runtime, Execution order, Output · [Reference](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types)
+- Beginner · [Pause an expired ticket discount](/programming/typescript?unit=first-comments) — Syntax, Statements, Comments, Single-line comment, Block comment, Semicolon · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#comments)
+- Beginner · [Read a meeting point from the terminal](/programming/typescript?unit=first-input) — Reading input, Printing output, Command line arguments, Node.js, process.argv, declare, Fallback values · [Reference](https://nodejs.org/en/learn/command-line/accept-input-from-the-command-line-in-nodejs)
 - Beginner · [Clean up a text identifier](/programming/typescript?unit=strings) — string, Whitespace, trim, Case conversion, Immutability · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim)
 - Beginner · [Extract the numeric part of a label](/programming/typescript?unit=slicing) — String positions, slice, length, Zero-based indexing · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice)
 - Beginner · [Add a fee to a form value](/programming/typescript?unit=conversion) — Number conversion, Addition, Concatenation, Operator precedence · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition)
@@ -153,6 +160,13 @@ JavaScript starts with six guided workshops before the original cart module. Fiv
 - Beginner · [Filter and transform a typed array](/programming/typescript?unit=array-transform) — number[], Arrow functions, filter, map, join · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter)
 - Beginner · [Read a fixed pair by position](/programming/typescript?unit=tuples) — Labelled tuples, readonly, Destructuring, Subtraction · [Reference](https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types)
 - Beginner · [Look up a cell in a grid](/programming/typescript?unit=matrices) — Nested arrays, Row and column, Optional chaining, Fallback values · [Reference](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#optional-chaining)
+- Beginner · [Keep the ticket price fixed at checkout](/programming/typescript?unit=constants) — Constants, const vs let, Reassignment, Value and reference · [Reference](https://www.typescriptlang.org/docs/handbook/variable-declarations.html#const-declarations)
+- Beginner · [Charge for packing each delivery box](/programming/typescript?unit=operator-precedence) — Operator precedence, Grouping, Parentheses, Arithmetic · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence)
+- Beginner · [Label a parcel after collection](/programming/typescript?unit=enums) — Enums, String enum, Named choices · [Reference](https://www.typescriptlang.org/docs/handbook/enums.html#string-enums)
+- Beginner · [Check a quantity from a supplier](/programming/typescript?unit=any-vs-unknown) — any vs unknown, Type safety, Runtime checks, Narrowing · [Reference](https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown)
+- Beginner · [Record a desk visit without a return value](/programming/typescript?unit=void) — void, Return values, Side effects · [Reference](https://www.typescriptlang.org/docs/handbook/2/functions.html#void)
+- Beginner · [Print a badge with an optional desk number](/programming/typescript?unit=optional-parameters) — Optional parameters, Omitted arguments, Default values · [Reference](https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-parameters)
+- Beginner · [Separate a cleared owner from an omitted field](/programming/typescript?unit=null-undefined) — null and undefined, Missing properties, Strict equality · [Reference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#null-and-undefined)
 - Intermediate · [Define an object contract](/programming/typescript?unit=interfaces) — interface, Structural typing, Optional properties, readonly · [Reference](https://www.typescriptlang.org/docs/handbook/2/objects.html#property-modifiers)
 - Intermediate · [Restrict choices to exact labels](/programming/typescript?unit=literal-unions) — Literal types, Union types, Strict equality, Conditional operator · [Reference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types)
 - Intermediate · [Check an unknown value before using it](/programming/typescript?unit=unknown) — unknown, typeof, Narrowing, Runtime validation · [Reference](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#typeof-type-guards)
@@ -160,19 +174,39 @@ JavaScript starts with six guided workshops before the original cart module. Fiv
 - Intermediate · [Override inherited behaviour](/programming/typescript?unit=overriding) — Inheritance, extends, override, Polymorphism, super · [Reference](https://www.typescriptlang.org/docs/handbook/2/classes.html#overriding-methods)
 - Intermediate · [Describe two call patterns with overloads](/programming/typescript?unit=overloads) — Overload signatures, Implementation signature, Return types, Type guards · [Reference](https://www.typescriptlang.org/docs/handbook/2/functions.html#function-overloads)
 - Intermediate · [Reuse an algorithm without losing its type](/programming/typescript?unit=generics) — Generic function, Type parameter, Type inference, Tuple positions · [Reference](https://www.typescriptlang.org/docs/handbook/2/generics.html)
+- Intermediate · [Count seats in a stepped display area](/programming/typescript?unit=recursion) — Recursion, Base case, Recursive call, Call stack, Return type · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion)
+- Intermediate · [Find where a print bill goes wrong](/programming/typescript?unit=step-debugging) — Debugging, Breakpoint, debugger, Step over, Inspect variables, Node.js debugger · [Reference](https://nodejs.org/api/debugger.html)
+- Intermediate · [Put a booking and its hall on one pass](/programming/typescript?unit=intersection-types) — Intersection types, Type aliases, Object properties, Union vs intersection · [Reference](https://www.typescriptlang.org/docs/handbook/2/objects.html#intersection-types)
+- Intermediate · [Check imported labels before printing](/programming/typescript?unit=type-assertions) — Type assertions, as, unknown, Type guard, Runtime validation, Type erasure · [Reference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions)
+- Intermediate · [Reuse a packing label across pallet sizes](/programming/typescript?unit=abstract-classes) — Abstract classes, Abstract methods, Inheritance, extends, override, Polymorphism · [Reference](https://www.typescriptlang.org/docs/handbook/2/classes.html#abstract-classes-and-members)
+- Intermediate · [Set up project checks for delivery charges](/programming/typescript?unit=tsconfig) — tsconfig.json, Compiler options, tsc -p, strict, noUncheckedIndexedAccess, noEmitOnError, Nullish coalescing · [Reference](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)
 - Advanced · [Handle every possible report state](/programming/typescript?unit=exhaustive) — Discriminated unions, switch, Exhaustiveness, never · [Reference](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking)
 - Advanced · [Limit lookups to real object keys](/programming/typescript?unit=keyof) — keyof, Generic constraints, Indexed access types · [Reference](https://www.typescriptlang.org/docs/handbook/2/generics.html#using-type-parameters-in-generic-constraints)
 - Advanced · [Apply a partial update safely](/programming/typescript?unit=utility-types) — Partial, Pick, Object spread, Optional fields · [Reference](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)
 - Advanced · [Require a label for every status](/programming/typescript?unit=mapped-types) — Mapped types, Key unions, Record, Lookup tables · [Reference](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html)
 - Advanced · [Infer the element type from a list](/programming/typescript?unit=conditional-types) — Conditional types, infer, Type queries, Array elements · [Reference](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html#inferring-within-conditional-types)
 - Advanced · [Build predictable event names](/programming/typescript?unit=template-types) — Template literal types, Interpolation, Literal unions, Type checking · [Reference](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html)
+- Advanced · [Put the visitor’s name on a day pass](/programming/typescript?unit=structural-typing) — Structural typing, Type compatibility, Interface names, Required properties, Excess property checks · [Reference](https://www.typescriptlang.org/docs/handbook/type-compatibility.html#starting-out)
+- Advanced · [Read the accepted count from a scanner](/programming/typescript?unit=declaration-files) — Declaration files, .d.ts, Type-only imports, Labelled tuples, Module resolution · [Reference](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files)
+- Advanced · [Add a destination to a courier label](/programming/typescript?unit=module-augmentation) — Module augmentation, Declaration merging, Named exports, Type-only imports, Runtime data · [Reference](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#module-augmentation)
 - Professional · [Make a missing lookup visible](/programming/typescript?unit=strict-null) — tsconfig.json, strictNullChecks, Array.find, Undefined values · [Reference](https://www.typescriptlang.org/tsconfig/strictNullChecks.html)
 - Professional · [Export a reusable conversion](/programming/typescript?unit=modules) — ES modules, Named exports, import, File scope · [Reference](https://www.typescriptlang.org/docs/handbook/2/modules.html)
 - Professional · [Wait for a typed result](/programming/typescript?unit=promises) — Promise<number>, async, await, Microtasks · [Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function)
 - Professional · [Report a rejected operation](/programming/typescript?unit=errors) — Promise rejection, try and catch, unknown errors, instanceof · [Reference](https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html)
 - Professional · [Validate an incoming order](/programming/typescript?unit=runtime-validation) — Type predicates, Object guards, Integer validation, API boundaries · [Reference](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)
 - Professional · [Test the exact boundary of a policy](/programming/typescript?unit=testing) — Unit tests, Expected versus actual, Boundary cases, Regression testing · [Reference](https://nodejs.org/api/test.html)
+- Professional · [Include the action in a dispatch log](/programming/typescript?unit=decorators) — Standard decorators, Method decorators, ClassMethodDecoratorContext, Replacement methods, this, Function.call · [Reference](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html#decorators)
+- Professional · [Keep staff notes out of a public ticket](/programming/typescript?unit=type-erasure) — Type erasure, Type assertions, Runtime objects, Explicit field selection, JSON.stringify · [Reference](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types)
+- Professional · [Trace an extra label through the compiler](/programming/typescript?unit=compiler-internals) — Compiler internals, Scanner, Tokens, Parser, Abstract syntax tree (AST), Binder, Type checker, Emitter, Operator precedence · [Reference](https://github.com/microsoft/TypeScript-Compiler-Notes)
 - [Project · Warehouse intake checker](/programming/typescript?unit=project)
+
+- [Practice · Build a typed calculator](/programming/typescript?unit=project-typed-calculator)
+
+- [Practice · Report results from student records](/programming/typescript?unit=project-student-records)
+
+- [Practice · Build a shopping cart with a bundle offer](/programming/typescript?unit=project-shopping-cart)
+
+- [Practice · Build a typed API client for room availability](/programming/typescript?unit=project-typed-api-client)
 
 ### [Java](/programming/java)
 
