@@ -1,8 +1,9 @@
+import type { LanguageId } from '../../programming/types';
 import { PROGRAMMING_DOCS } from '../../data/programmingDocs';
 import { closestWord } from '../search/spelling';
 import { searchWithSuggestion, type SearchDoc } from '../search/search';
 import { namedLanguage, normalized } from './codingQuestions';
-import { MAX_QUESTION, STUDY_NOTES } from './studyNotes';
+import { MAX_QUESTION, unscopedNotes } from './studyNotes';
 
 const ignored = new Set(
   'the how what which difference you can explain does about please help know give compare tell simple with why from work works example this lesson again when and for would should could meaning mean words that below your any have ante enti cheppandi ela gurinchi cheppu मतलब क्या कैसे समझाइए बताओ ఏంటి అంటే ఎలా గురించి చెప్పండి'.split(' '),
@@ -10,14 +11,14 @@ const ignored = new Set(
 
 // Only recommend a specific lesson for a recognisable subject. Catalogue
 // tags and single words such as "error" or "code" are too weak on their own.
-const aliases = new Map(STUDY_NOTES.flatMap(note =>
+const aliases = new Map(unscopedNotes.flatMap(note =>
   note.terms.map(term => [normalized(term), note.source] as const)));
 for (const term of ['python', 'variable', 'variables']) aliases.set(term, 'lesson:variables-types-memory');
 const subjects = [...aliases.keys()].filter(word => !word.includes(' '));
 
-export function closestMaterials(docs: readonly SearchDoc[], question: string, lessonId?: string) {
+export function closestMaterials(docs: readonly SearchDoc[], question: string, lessonId?: string, selected?: LanguageId) {
   const text = question.slice(0, MAX_QUESTION);
-  const language = namedLanguage(text);
+  const language = namedLanguage(text) ?? selected;
   const course = PROGRAMMING_DOCS.find(doc =>
     doc.key === 'programming:' + (language === 'other' ? 'index' : language ?? 'python'))!;
   const starter = { links: [course], reason: 'starter' } as const;

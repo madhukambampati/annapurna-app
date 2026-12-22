@@ -91,11 +91,9 @@ for (const [id, questions] of Object.entries(cases)) {
 }
 
 it.each([
-  ['How do I add an item to a list in Java?', 'java'],
-  ['How do I remove an item from a list in Java?', 'java'], ['What is a SyntaxError in JavaScript?', 'javascript'],
-  ['JS class ante enti?', 'javascript'], ['How do I append to a list in Rust?', 'rust'],
-  ['TypeScript lo string ante enti?', 'typescript'], ['my Java code shows an error', 'java'],
-  ['What is a variable in Java?', 'java'], ['What is a string in C++?', 'index'],
+  ['Java thread pool timeout policy', 'java'], ['Rust macro parsing internals', 'rust'],
+  ['JS CSS class names', 'javascript'], ['ts compiler plug-in lifecycle', 'typescript'],
+  ['What is a string in C++?', 'index'],
   ['class in Kotlin', 'index'], ['a Python moonbeam compiler', 'python'],
   ['noSuchTopic42', 'python'],
 ])('gives one honest starting point on "%s"', (question, lang) => {
@@ -109,7 +107,7 @@ it.each(['a linked list', 'an adjacency list', 'class attributes', 'a school cla
   'list the classes', 'how to insert at the front of a list', 'a Docker deployment error',
   'how do I add to a linked list?', 'a CSS class', 'a DNS error', 'a list of graph nodes',
   'remove duplicates from list', 'remove by index in list', 'remove from linked list',
-  'what is an SQL syntax error?', 'list vs dictionary in Java', 'list all dictionary keys',
+  'what is an SQL syntax error?', 'JavaScript linked list vs dictionary', 'list all dictionary keys',
 ])('does not present a Python definition for %s', question => {
   expect(findStudyNote(question)?.source).not.toBe('topic:programming');
 });

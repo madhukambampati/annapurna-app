@@ -1,0 +1,9 @@
+/* Use the same modern font format as the Telugu text. The offline
+   download needs only one copy of the Hindi font. */
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2') format('woff2');
+}

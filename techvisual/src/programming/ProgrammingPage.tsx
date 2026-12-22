@@ -266,6 +266,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>
         <Link to={unitLink(id, 'project')}>Project</Link>
         <Link to={unitLink(id, 'assessment')}>Assessment</Link>
+        <Link to="/help" state={{ programmingCourse: id }}>Ask about {info.name}</Link>
       </div>
     </div>
     <div className="first-goal" data-testid="beginner-goal">

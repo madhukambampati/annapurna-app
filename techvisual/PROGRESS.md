@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Course-aware programming Help and editor feedback · 2026-12-22 · preview candidate
+
+- Java has 27 course answers, JavaScript 26, TypeScript 29 and Rust 27. Of these, 108 are new and the existing Java String answer is retained. JavaScript and TypeScript share 21 explanations where the language rules agree. English, Telugu, Hindi and Tenglish replies each link to an existing exercise. A question naming a language overrides the course selection for one answer. Existing Python defaults and the separate technical subjects remain available.
+- Course shortcuts set the optional Help course without adding a query parameter. No saved IDs, backup records, APIs, dependencies or course activities changed. The editor shows English corrections for case, spelling, punctuation and common input limitations. It never silently repairs or runs a guess.
+- The first focused run exposed mismatches for question prefixes, a Hindi comparison and two language checks. Fixed the subject handling and answer text and allowed programming operators in Roman Telugu. All 495 focused checks passed on rerun. The separate 654 programming checks also passed, including 45 editor tests shared with the focused run. The two totals overlap.
+- A cold development server and an editor test that used the label text instead of the textbox’s accessible name caused initial browser failures. All eight desktop development checks passed on rerun. Lint and type checking passed. The pre-existing b28e9bf production build remains separate from this preview candidate.
+- Next checks are the release build, phone and desktop tests on built files, the full [branch CI run](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps) and a Cloudflare preview with the existing backup and Python regression cases. Verify the hosted answers and exercise destinations. Production needs separate approval.
+
 ### Help follow-ups and Python editor feedback · 2026-12-22 · preview only
 
 - Reproduced six Help misses, the exercise-specific error answer and both misleading editor messages on the beeb637 preview. The four reply languages now cover removing a list item, comparing a list and dictionary, SyntaxError and NameError. A program that will not run gets general checks. Help understands common spellings such as “dictonary”, “pyhton list” and “naa code pani cheyatledu”.

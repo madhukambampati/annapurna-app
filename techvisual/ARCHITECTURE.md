@@ -283,7 +283,16 @@ remains the detailed prerequisites view. Milestone completion is
 self-reported and uses the existing version-two checklist model and backup.
 
 Learning Help answers supported questions from authored study notes with
-source links. In optional AI mode, the page sends a bounded question and a
+source links. Programming Help takes the course from the question first,
+then from the optional course selector. The course shortcut passes only
+its ID via React Router state. The answer language is independent of the
+course. Unqualified questions in Auto keep the original subject matching
+and Python defaults. The course indexes are scoped to Learning Help.
+Matched coding answers use local text and an existing unit link, even if
+a local model is enabled. No question, code or course preference is added
+to a URL or progress backup.
+
+In optional AI mode, the page sends a bounded question and a
 short extract of published material to a same-origin worker. The worker
 loads the pinned model, runs the CPU WebAssembly runtime, and returns plain
 text. It has no tools or inference API. The site does not fetch the worker,

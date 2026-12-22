@@ -24,7 +24,7 @@ describe('local TechVisual study notes', () => {
     expect(findStudyNote(question, 'rag')).toBe(definition);
   });
 
-  it.each(['What is a variabel?', 'pythn ante enti?', 'A variabel in Java', 'pythn settings'])(
+  it.each(['What is a variabel?', 'pythn ante enti?', 'A variabel in an unsupported language', 'pythn settings'])(
     'leaves unsupported guesses to the closest matches list for %s', question => {
       expect(findStudyNote(question)).toBeUndefined();
     },
@@ -119,7 +119,7 @@ describe('local TechVisual study notes', () => {
       expect(Object.keys(note.answers)).toEqual(Object.keys(LANGUAGES));
       expect(note.answers.te).toMatch(/\p{Script=Telugu}/u);
       expect(note.answers.hi).toMatch(/\p{Script=Devanagari}/u);
-      expect(note.answers['te-Latn']).toMatch(/^[\p{Script=Latin}\p{N}\p{P}\s]+$/u);
+      expect(note.answers['te-Latn']).toMatch(/^[\p{Script=Latin}\p{N}\p{P}\s=+<>|]+$/u);
     }
   });
 });

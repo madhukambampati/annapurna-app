@@ -1,4 +1,5 @@
 import type { LanguageId, Trace } from './types';
+import { checkStatementSpelling, checkVariableCase, printTokens } from './sandboxHints';
 import {
   bounded, checkType, dictionary, display, list, range, readItem, scalar, stop, writeItem,
   type DeclaredType, type Scalar, type ScalarType, type Value,
@@ -130,24 +131,11 @@ function checkName(lang: LanguageId, name: string) {
   if (!NAME.test(name) || name.length > 32) stop('Choose a short variable name like total or stock.');
 }
 
-// Only names in scope when this line runs can explain a case mismatch.
-// An exact match always wins, even if two names differ only in case.
 function readVariable(lang: LanguageId, name: string, barePrint = false): Expression {
   return memory => {
     const binding = memory.get(name);
     if (binding) return binding.value;
-    if (lang === 'python') {
-      const matches = [...memory.keys()].filter(key => key.toLowerCase() === name.toLowerCase());
-      const defined = matches[0];
-      if (defined) {
-        const intro = 'NameError: Python is case-sensitive. ';
-        if (matches.length > 1) stop(intro + `${name} has no value. Choose the exact name you meant from ${matches.join(', ')}.`);
-        const index = [...defined].findIndex((letter, i) => letter !== name[i]);
-        const describe = (letter: string) => (letter === letter.toUpperCase() ? 'capital ' : 'lowercase ') + letter;
-        const difference = `You defined ${defined} with a ${describe(defined[index]!)}, but ${name} uses a ${describe(name[index]!)}.`;
-        stop(intro + difference + (barePrint ? ` Try print(${defined}).` : ` Use ${defined} here.`));
-      }
-    }
+    checkVariableCase(lang, memory.keys(), name, barePrint);
     if (barePrint) {
       const example = firstLine[lang].replace('Hello', name);
       const kind = lang === 'python' ? 'NameError: ' : '';
@@ -237,7 +225,15 @@ class Instruction {
     return true;
   }
   private expect(token: string) {
-    if (!this.eat(token)) stop(`Expected “${token}” here. Check the example syntax.`);
+    if (this.eat(token)) return;
+    if (token === ';' && !this.peek()) stop('Missing semicolon. End this instruction with ; in the practice editor.');
+    if (this.lang !== 'python') {
+      if (token === '{') stop('Start the block with { at the end of this line. Close it with } on its own line.');
+      if (token === '(') stop('Missing opening parenthesis. Put ( before the input or condition and ) after it.');
+      if (token === ')') stop('Expected a closing parenthesis. Finish the expression with ) before moving on.');
+      if (token === ']' && !this.peek()) stop('Close the array or position with a matching ].');
+    }
+    stop(`Expected “${token}” here. Check the example syntax.`);
   }
   private end() {
     if (this.peek()) stop(`Unexpected “${this.peek()}”. Use one supported instruction per line.`);
@@ -351,8 +347,13 @@ class Instruction {
         if (index % 2) checkName(this.lang, field);
         else if (/[{}]/.test(field)) stop('Use named fields such as {total} on their own in the message.');
       }
-      return memory => bounded(fields.map((field, i) => i % 2
-        ? scalar(memory.get(field)?.value ?? stop(`Give ${field} a value before printing it.`)) : field).join(''));
+      return memory => bounded(fields.map((field, i) => {
+        if (i % 2 === 0) return field;
+        const binding = memory.get(field);
+        if (binding) return scalar(binding.value);
+        checkVariableCase('rust', memory.keys(), field, true);
+        stop(`Give ${field} a value before printing it.`);
+      }).join(''));
     }
     const [start, end, ...more] = message.split('{}');
     if (more.length || /[{}]/.test((start ?? '') + (end ?? ''))) stop('Use just one {} placeholder or plain text in println!.');
@@ -363,8 +364,7 @@ class Instruction {
   }
   private operation(): Simple {
     const line = this.line;
-    const print = this.web ? ['console', '.', 'log'] : this.lang === 'python' ? ['print']
-      : this.lang === 'rust' ? ['println', '!'] : ['System', '.', 'out', '.', 'println'];
+    const print = printTokens[this.lang];
     if (print.every((token, i) => this.tokens[i] === token)) {
       this.index = print.length;
       this.expect('(');
@@ -404,7 +404,9 @@ class Instruction {
     if (declare && this.lang === 'typescript' && this.eat(':')) {
       if (this.eat('number')) type = 'number';
       else if (this.eat('string')) type = 'string';
-      else stop('Use number, string, number[] or string[] in this exercise.');
+      else if (['number', 'string'].includes(this.peek().toLowerCase())) {
+        stop(`For a simple value, use lowercase ${this.peek().toLowerCase()} in the type after the colon. ${this.peek()} is a different name.`);
+      } else stop('Use number, string, number[] or string[] in this exercise.');
       if (this.eat('[')) { this.expect(']'); type = `${type}[]`; }
     }
     if (this.definitions.has(name)) stop('Choose a different name from your helper.');
@@ -527,6 +529,9 @@ class Instruction {
     if (wrapped) this.expect('(');
     const left = this.expression();
     const op = this.peek();
+    if (op === '=' && this.lang !== 'python') {
+      stop(`A single = assigns a value. Compare numbers here with ${this.web ? '===' : '=='} instead.`);
+    }
     if (!['<', '>', '<=', '>=', '==', '!='].includes(op) && !(this.web && ['===', '!=='].includes(op))) {
       stop('Compare two numbers, for example stock > 0.');
     }
@@ -650,6 +655,7 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     }
     if (python && !indent) close();
     if (python) checkPythonSpelling(tokens, definitions);
+    else checkStatementSpelling(lang, tokens, branch?.kind === 'helper');
     if (indent && (!branch || (width && indent !== width))) stop('Indent lines evenly inside a block.');
     width = indent;
     // Parsing the entire source first rules out hidden operations, even in a
@@ -723,6 +729,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
       return;
     }
     const previous = memory.get(op.name);
+    if (!previous && !op.declare && language !== 'python') checkVariableCase(language, memory.keys(), op.name);
     if (op.mutation === 'remove') {
       const items = previous?.value;
       if (!Array.isArray(items)) stop('Use remove on a list. For example, cart = ["tea", "milk"].');

@@ -98,7 +98,10 @@ it('does not suggest print for unrelated functions or other languages', () => {
     expect(execute('python', `${word}("Hi")`).frames.at(-1)?.error).not.toContain('Did you mean print');
   }
   expect(execute('javascript', 'prnt("Hi");').frames.at(-1)?.error).not.toContain('Did you mean print');
-  expect(execute('javascript', 'let Total = 5;\nconsole.log(total);').frames.at(-1)?.error).toContain('quotes');
+  const js = execute('javascript', 'let Total = 5;\nconsole.log(total);').frames.at(-1)?.error;
+  expect(js).toContain('JavaScript is case-sensitive');
+  expect(js).toContain('console.log(Total);');
+  expect(js).not.toMatch(/Python|quotes/);
 });
 
 it.each([

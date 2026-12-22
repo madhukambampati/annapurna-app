@@ -1,4 +1,4 @@
-import '@fontsource/noto-sans-devanagari/devanagari-400.css';
+import './tutor.css';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
@@ -11,6 +11,7 @@ import { namedLanguage } from '../../platform/tutor/codingQuestions';
 import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import { unitLink } from '../../programming/progression';
 import { definitionSource } from '../../platform/tutor/definitions';
 import { CAREER_QUESTIONS, LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, studyExercise, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
@@ -63,6 +64,13 @@ const SUGGESTIONS: Record<TutorLanguage, readonly string[]> = {
   te: ['పైథాన్ ఎలా ప్రారంభించాలి?', 'RAG అంటే ఏమిటి?', 'DNS ఏం చేస్తుంది?', 'క్లౌడ్ రీజియన్ అంటే ఏమిటి?'],
   hi: ['पायथन कैसे शुरू करूँ?', 'RAG क्या है?', 'DNS क्या करता है?', 'क्लाउड रीजन क्या है?'],
   'te-Latn': ['Python ela start cheyali?', 'RAG ante enti?', 'DNS em chestundi?', 'Cloud region ante enti?'],
+};
+
+const COURSE_QUESTIONS: Record<TutorLanguage, string[]> = {
+  en: ['What is a variable?', 'How do I add an item to a list?', 'My code is not working'],
+  te: ['వేరియబుల్ అంటే ఏంటి?', 'లిస్ట్‌లో ఐటమ్ ఎలా చేర్చాలి?', 'నా కోడ్ పని చేయట్లేదు'],
+  hi: ['वेरिएबल क्या है?', 'लिस्ट में एक चीज़ कैसे जोड़ें?', 'मेरा कोड काम नहीं कर रहा'],
+  'te-Latn': ['Variable ante enti?', 'List lo item ela add cheyali?', 'Naa code pani cheyatledu'],
 };
 
 const questionWords = new Set(
@@ -120,6 +128,7 @@ export default function TutorPage() {
   const lesson = findLesson(params.get('lesson') ?? undefined);
   const location = useLocation();
   const [language, setLanguage] = useState<TutorLanguage>(location.state?.answerLanguage === 'te' ? 'te' : 'en');
+  const [course, setCourse] = useState(() => LANGUAGE_COURSES.find(c => c.id === location.state?.programmingCourse));
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<Entry[]>([]);
   const [status, setStatus] = useState('');
@@ -153,7 +162,7 @@ export default function TutorPage() {
   function add(entry: Entry) {
     let message = entry;
     if (entry.kind === 'no-match') {
-      const matches = closestMaterials(CATALOG, entry.question, lesson?.id);
+      const matches = closestMaterials(CATALOG, entry.question, lesson?.id, course?.id);
       const guidance = { starter: STARTERS, lesson: RELATED, question: NO_ANSWER }[matches.reason];
       message = { ...entry, source: undefined, matches, answer: guidance[entry.language] };
     }
@@ -259,13 +268,14 @@ export default function TutorPage() {
     if (!text || asking) return;
     setQuestion('');
     setStatus('');
-    const definition = language === 'en' ? definitionSource(text) : undefined;
+    const programming = namedLanguage(text) ?? course?.id;
+    const practice = findStudyNote(text, lesson?.id, course?.id);
+    const definition = language === 'en' && !(programming && practice?.exercise) ? definitionSource(text) : undefined;
     const useIntro = !!definition || (language === 'en' && !!lesson && simpleLesson.test(text));
-    const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
-    const matched = definition ?? note?.source ?? (namedLanguage(text) ? undefined : lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
+    const note = useIntro ? undefined : practice;
+    const matched = definition ?? note?.source ?? (programming ? undefined : lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? (asksForRecap(text) ? messages.at(-1)?.source : undefined);
-    const practice = definition ? findStudyNote(text) : note;
-    const exercise = practice?.source === source ? studyExercise(practice, text) : undefined;
+    const exercise = practice?.source === source ? studyExercise(practice, text, course?.id) : undefined;
     const start = { id: ++entryCount.current, question: text, language, source, related: note?.related, exercise };
     const topicDefinition = definition?.startsWith('topic:') ? findDoc(definition)?.summary : undefined;
     if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition || note?.source === 'topic:programming') {
@@ -311,6 +321,15 @@ export default function TutorPage() {
             </select>
           </div>
           <div className="field">
+            <label htmlFor="tutor-course">Programming course (optional)</label>
+            <select id="tutor-course" value={course?.id ?? ''} aria-describedby="tutor-course-hint"
+              onChange={event => setCourse(LANGUAGE_COURSES.find(c => c.id === event.target.value))}>
+              <option value="">Auto</option>
+              {LANGUAGE_COURSES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <span id="tutor-course-hint" className="small muted">Choose a course for short questions like “What is a list?” Naming a language in your question overrides this choice.</span>
+          </div>
+          <div className="field">
             <label htmlFor="tutor-question">Your question</label>
             <textarea id="tutor-question" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={MAX_QUESTION} rows={3} required />
           </div>
@@ -329,7 +348,7 @@ export default function TutorPage() {
         <ul className="chip-list" aria-label="Example questions">
           {lesson && language === 'en' && <li><button className="btn" type="button"
             onClick={() => setQuestion(tutorIntroPrompt)}>{tutorIntroPrompt}</button></li>}
-          {[CAREER_QUESTIONS[language], ...SUGGESTIONS[language]].map((suggestion) => (
+          {(course ? COURSE_QUESTIONS[language] : [CAREER_QUESTIONS[language], ...SUGGESTIONS[language]]).map((suggestion) => (
             <li key={suggestion}><button type="button" className="btn" lang={LANGUAGES[language].tag} onClick={() => setQuestion(suggestion)}>{suggestion}</button></li>
           ))}
         </ul>
@@ -339,7 +358,7 @@ export default function TutorPage() {
             return (
               <section key={entry.id} className="skill">
                 <h3>{entry.question}</h3>
-                {entry.kind !== 'no-match' && <p className="small muted">{entry.kind === 'generated' ? 'On-device AI answer · Check against the linked material' : 'From TechVisual study notes'}</p>}
+                {entry.kind !== 'no-match' && <p className="small muted">{entry.kind === 'generated' ? 'On-device AI answer · Check against the linked material' : 'From TechVisual study notes'}{entry.exercise && ' · ' + entry.exercise.course.name}</p>}
                 {entry.kind === 'generated' && entry.studyNote && (
                   <div className="tutor__note">
                     <strong>TechVisual study note</strong>

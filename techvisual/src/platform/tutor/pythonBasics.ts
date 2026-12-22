@@ -1,11 +1,6 @@
-type PythonNote = {
-  id: string;
-  terms: string[];
-  unit: string;
-  answers: Record<'en' | 'te' | 'hi' | 'te-Latn', string>;
-};
+import type { CourseNote } from './courseNotes';
 
-export const pythonBasics: PythonNote[] = [
+export const pythonBasics: CourseNote[] = [
   {
     id: 'elif', unit: 'elif',
     terms: ['elif', 'else if', 'if elif', 'elif statement', 'if elif else', 'elif ante', 'ఎలిఫ్', 'ఎల్సిఫ్', 'एलिफ', 'एलिफ़'],

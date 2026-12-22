@@ -108,6 +108,10 @@ for (const [lang, prompts] of [
       await expect(latest.locator('a')).toHaveAttribute('href', '/programming/python?unit=' + note.unit);
     }
     await ask('what is a string in Rust?');
+    await expect(latest.getByTestId('closest-matches')).toHaveCount(0);
+    await expect(latest.locator('a')).toHaveAttribute('href', /^\/programming\/rust\?unit=/);
+    await expect(latest).not.toContainText('Python');
+    await ask('what is a moonbeam compiler in Rust?');
     await expect(latest.getByTestId('closest-matches').locator('a')).toHaveAttribute('href', '/programming/rust');
     await expect(latest).not.toContainText('Python');
   });

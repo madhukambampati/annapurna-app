@@ -2,6 +2,15 @@
 
 ## First-time programming study
 
+Learning Help provides curated examples in English, Telugu, Hindi and
+Tenglish. The practice editor gives diagnostics in English and supports a
+subset of each language. Help does not inspect the editor or run a
+compiler. A practice link opens the closest relevant existing unit. For
+example, Java and Rust removal notes link to collection exercises on adding
+items. The TypeScript break example links to a loop exercise. Some other
+operations require a local development environment. Choose the programming
+course for ambiguous questions or name it in the question.
+
 The early editor supports the browser interpreter’s documented subset. Its opening one-line experiment is ungraded. The updated Python beginner goal includes five more activities than the earlier goal. Saved work and original course completion credit remain valid. The displayed beginner fraction can change, as can partial roadmap percentages when activities move between milestones. Optional language course time is extra. This design still needs observation with unaided first-time learners.
 
 Help matches common question forms to local study notes. It cannot inspect a learner’s traceback or diagnose arbitrary code. Indentation links to the Python condition exercise. The frontend checkout lab supplies a JavaScript preview before the learner writes their own logic. Long steps use groups of two to five activities. Later lets a learner defer work, but the full step still counts every activity, including all 20 for security controls, 17 for DevOps delivery and 16 for the AI portfolio. The activity order was checked against declared prerequisites and selected practical dependencies. These checks cannot establish how much prior knowledge each learner brings.
