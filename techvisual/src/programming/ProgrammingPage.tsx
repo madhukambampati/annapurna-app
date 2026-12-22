@@ -73,7 +73,7 @@ function Directory() {
             <div className="coding-goal"><span aria-hidden="true">{meta.mark}</span>{meta.goal}</div>
             <h3><Link to={'/programming/' + info.id}>{info.name}</Link></h3>
             <p>{info.summary}</p>
-            <p className="small muted">5 foundations · {report.total} workshops · Project &amp; assessment</p>
+            <p className="small muted">5 foundations · {report.total} workshops · Writing practice · Project &amp; assessment</p>
             <span className="coding-action">{report.complete ? 'Review course' : !report.started ? 'Start with step 1'
               : report.saved.length || status.finished ? 'Resume course' : 'Resume module ' + (status.step + 1) + ' · ' + STAGES[status.stage]} <span aria-hidden="true">→</span></span>
           </li>;
@@ -233,6 +233,10 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const project = unit === 'project' ? track.project : projects[practiceIndex];
   const required = all.filter(u => !u.id.startsWith('project-'));
   const completed = required.filter(u => u.done).length;
+  const optionalDone = all.filter(u => u.id.startsWith('project-') && u.done).length;
+  const requiredLabel = required.length + ' required activities';
+  const optionalLabel = projects.length + ' optional projects';
+  const courseResult = report.legacyOnly ? 'Course complete · Original syllabus. Current course · ' : report.complete ? 'Course complete · ' : '';
   const prior = useRef(unit);
   useEffect(() => {
     if (prior.current === unit) return;
@@ -255,8 +259,8 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
     <div className="course-overview">
       <div><strong>Full course</strong>
         <ProgressBar value={completed / required.length} label={info.name + ' course'}
-          text={report.legacyOnly ? 'Course complete · Original syllabus' : report.complete ? 'Course complete' : completed + ' of ' + required.length + ' activities complete'} />
-        {projects.length > 0 && <span className="small">{all.filter(u => u.id.startsWith('project-') && u.done).length} of {projects.length} optional practice projects complete</span>}
+          text={courseResult + completed + ' of ' + requiredLabel + ' complete'} />
+        {projects.length > 0 && <span className="small">{optionalDone} of {optionalLabel} complete</span>}
       </div>
       <div className="course-shortcuts">
         <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>
@@ -278,7 +282,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
     <div className="course-shell" id="course-work">
       <div className="course-nav" data-show={show}>
         <button type="button" className="btn outline-toggle" aria-expanded={show} aria-controls="units"
-          onClick={() => setShow(!show)}>{show ? 'Close' : 'Browse'} course outline · {all.length} activities</button>
+          onClick={() => setShow(!show)}>{show ? 'Close' : 'Browse'} course outline · {requiredLabel}{projects.length > 0 && ' + ' + optionalLabel}</button>
         <div id="units" onClickCapture={e => {
           if (e.target instanceof Element && e.target.closest('a')) setShow(false);
         }}>

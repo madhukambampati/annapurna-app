@@ -1,6 +1,7 @@
 import type { ItemKey } from '../../data/types';
 import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import type { LanguageId } from '../../programming/types';
+import { pythonBasics } from './pythonBasics';
 import { spellingDistance } from '../search/spelling';
 
 export const LANGUAGES = {
@@ -32,7 +33,7 @@ export const CAREER_QUESTIONS: Record<TutorLanguage, string> = {
   'te-Latn': 'Naaku coding raadhu. Ye career tho start cheyali?',
 };
 
-export const STUDY_NOTES: readonly StudyNote[] = [
+const generalNotes: readonly StudyNote[] = [
   {
     terms: [
       ...Object.values(CAREER_QUESTIONS),
@@ -388,10 +389,36 @@ export const STUDY_NOTES: readonly StudyNote[] = [
   },
 ];
 
+const pythonNotes: StudyNote[] = pythonBasics.map(({ unit, terms, answers }) => ({
+  source: 'topic:programming', exercise: { python: unit }, terms, answers,
+}));
+export const STUDY_NOTES: readonly StudyNote[] = [...generalNotes, ...pythonNotes];
 export const MAX_QUESTION = 360;
 
 const normalized = (s: string) => s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
 export const echoesQuestion = (answer: string, question: string): boolean => normalized(answer) === normalized(question);
+
+// Short names like "set", "input" and "list" are also ordinary words.
+// Match the whole subject after removing question framing. A linked list,
+// a test input or "set up Docker" must not become a Python definition.
+const pythonByTerm = new Map(pythonNotes.flatMap(note =>
+  note.terms.map(term => [normalized(term), note] as const)));
+
+function questionSubject(text: string) {
+  // Strip a language qualifier only as a complete word, then common ways
+  // to ask for a definition. Preserve qualifiers such as "linked" and "test".
+  const subject = text
+    .replace(/(?:^| )(?:in python|python(?: lo| mein| में)?|పైథాన్(?: లో)?|पायथन(?: में)?)(?= |$)/gu, ' ')
+    .replace(/\s+/gu, ' ').trim()
+    .replace(/^(?:please |can you |could you |tell me about |explain (?:to me )?)+/, '')
+    .replace(/^(?:what is the difference between|what (?:is|are|does)|how (?:do i|do we|can i|does)|how to|what s|define|meaning of|difference between) /, '')
+    .replace(/^(?:use |read |reading |a |an |the )+/, '')
+    .replace(/ (?:please|with (?:an )?example|in simple words)$/u, '')
+    .replace(/ (?:ante (?:enti|emiti|yenti|em)|gurinchi cheppu|ela (?:vadali|vaadali)|అంటే (?:ఏంటి|ఏమిటి)|क्या (?:है|होता है|हैं)|mean|work|works|do|meaning|used for)$/u, '')
+    .trim();
+  if (/^(?:break|continue|break and continue) in (?:a )?(?:for |while )?loop$/.test(subject)) return subject.split(' in ')[0]!;
+  return subject;
+}
 
 /** Context alone does not turn an unknown question into a request for a recap. */
 export function asksForRecap(question: string): boolean {
@@ -424,8 +451,15 @@ export function studyExercise(note: StudyNote | undefined, question: string) {
 
 export function findStudyNote(question: string, lesson?: string): StudyNote | undefined {
   const phrase = ` ${normalized(question.slice(0, MAX_QUESTION))} `;
+  const subject = questionSubject(phrase.trim());
+  const basic = pythonByTerm.get(phrase.trim()) ?? pythonByTerm.get(subject);
+  if (basic) return basic;
+  if (/^variables?$/.test(subject)) return generalNotes.find(n => n.terms.includes('python variable'));
   const alias = pythonVariableAlias(phrase);
-  return STUDY_NOTES
+  return generalNotes
+    // A language name by itself doesn't answer an unknown Python question.
+    .filter(note => note.scope !== 'language' || !subject || /^(?:what is|what s|explain|ante enti|అంటే ఏమిటి|क्या है)$/.test(subject) ||
+      /\b(start|learn|begin|install|valuable|course|roadmap|nerchukovali|nerchukovaali)\b|ప్రారంభ|शुरू/u.test(subject))
     .map((note) => ({
       note,
       score: Math.max(0, ...note.terms.map(normalized)
@@ -434,7 +468,7 @@ export function findStudyNote(question: string, lesson?: string): StudyNote | un
     }))
     .filter((hit) => hit.score > 0)
     .sort((a, b) => priority[a.note.scope ?? 'topic'] - priority[b.note.scope ?? 'topic'] || b.score - a.score)[0]?.note
-    ?? (lesson && asksForRecap(question) ? STUDY_NOTES.find((note) => note.source === `lesson:${lesson}`) : undefined);
+    ?? (lesson && asksForRecap(question) ? generalNotes.find((note) => note.source === `lesson:${lesson}`) : undefined);
 }
 
 

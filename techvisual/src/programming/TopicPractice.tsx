@@ -4,7 +4,7 @@ import { markChecklistItem } from '../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { optionOrder } from '../platform/quiz/quiz';
 import { codingList, originalPythonTopics, phases, unitLink } from './progression';
-import { predict, walkthrough } from './courses/engine';
+import { predict, predictionContrast, walkthrough } from './courses/engine';
 import { acceptsRepair } from './courses/repairs';
 import type { Topic } from './courses/model';
 import { Playback } from './Playback';
@@ -22,6 +22,7 @@ export function TopicPractice({ label, topic, language, next }: { label: string;
   const q = predict(topic, 0);
   const done = (i: number) => saved.includes(keys[i]!);
   const [answer, setAnswer] = useState<number | undefined>(() => done(0) ? 0 : undefined);
+  const contrast = answer ? predictionContrast(topic, q.options[answer]!) : undefined;
   const earn = (i: number) => update(p => markChecklistItem(p, list, keys[i]!, new Date()));
   function changeStage(i: number) {
     setStage(i);
@@ -50,9 +51,13 @@ export function TopicPractice({ label, topic, language, next }: { label: string;
         <div role="status">{answer !== undefined && (answer === 0
           ? <p className="coding-feedback">Correct. {q.explanation}</p>
           : <p className="coding-feedback try-again">
-            <code>{q.options[answer]}</code> {q.options[answer] === topic.run(0, true).result
-              ? <>is what the broken version produces. {topic.hint}</>
-              : <>belongs to a different example. Start with <code>{topic.samples[0][1]}</code> and follow the lines again.</>}
+            <strong>Try again.</strong> {contrast ? <>
+              {contrast.otherInput !== undefined
+                ? <><code>{q.options[answer]}</code> is the result for input <code>{contrast.otherInput}</code>. This run uses <code>{topic.samples[0][1]}</code>.</>
+                : <><code>{q.options[answer]}</code> would match <code>{contrast.other}</code>.</>}
+              {' '}Line {contrast.line} here reads <code>{contrast.shown}</code>. {contrast.reason}
+            </> : null}
+            {' '}<strong>Hint.</strong> {topic.hint}
           </p>)}</div>
         {done(0) && <button className="btn btn--primary" onClick={() => changeStage(1)}>Compare cases →</button>}
       </>}

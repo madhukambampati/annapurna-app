@@ -43,6 +43,24 @@ describe('guided study from either entry point', () => {
     expect(journey('security', emptyProgress()).steps[0]!.resources).not.toContain('lesson:ci-pipelines');
   });
 
+  it.each([
+    ['ai-engineer', 'llm-api', 'structured-output', 'prompt-contract'],
+    ['security', 'access', 'authn-vs-authz', 'role-review'],
+    ['security', 'controls', 'web-vulnerabilities', 'web-security'],
+    ['frontend', 'states', 'components-and-state', 'detail-route'],
+    ['devops', 'delivery', 'docker-volumes-networking', 'docker'],
+  ] as const)('keeps %s practice next to its lesson in %s, including after restore', (path, milestone, concept, lab) => {
+    const p = startRoadmap(emptyProgress(), path);
+    const step = journey(path, p).steps.find(s => s.id === milestone)!;
+    const i = step.resources.indexOf(`lesson:${concept}`);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(step.resources[i + 1]).toBe(`lab:${lab}`);
+    p.lessons[concept] = { sections: [...SECTION_IDS] };
+    const restored = importProgress(exportProgress(p, now), now);
+    if (!restored.ok) throw Error('Restore failed');
+    expect(currentPath(restored.progress, `lesson:${concept}`)?.next?.key).toBe(`lab:${lab}`);
+  });
+
   it.each(['frontend', 'fullstack', 'mobile'])('teaches variables and functions before components on %s', id => {
     const order = journey(id, emptyProgress()).steps.flatMap(s => s.resources);
     const variables = order.indexOf('lesson:variables-types-memory');

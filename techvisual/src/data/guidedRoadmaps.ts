@@ -42,8 +42,8 @@ const aiGuide: GuidedRoadmap = {
   steps: [
     {
       id: 'python', title: 'Learn Python and save your first script', requiresConfirmation: true,
-      learn: 'Python is a language for writing instructions a computer can follow. A variable is a name for a value. A loop repeats instructions. Count support requests called tickets in your browser and print the total. The downloadable script groups tickets by priority.',
-      practice: 'Run the ticket counter below. Make it print 5, then 0. Save your script using Save script. For a bigger challenge, run the full ticket starter locally and test a missing priority.',
+      learn: 'Python lets you write instructions for a computer. A variable gives a value a name. First, predict what changes when two open support requests (tickets) become three. Does the name change, the number or both? Then learn how a loop repeats instructions to count tickets.',
+      practice: 'After the two lessons, run the ticket counter. Make it print 5, then 0. Select Save script. For an extra challenge, run the downloadable starter locally and test a missing priority.',
       doneWhen: 'You can save your script, predict the count before running it and explain why an empty queue prints 0.',
       resources: ['lesson:variables-types-memory', 'lesson:control-flow-functions'],
       references: [
@@ -63,9 +63,9 @@ const aiGuide: GuidedRoadmap = {
     {
       id: 'llm-api', title: 'Call a language model from Python',
       learn: 'A language model writes text in small pieces called tokens. An API lets Python request an answer. HTTP defines how requests and replies travel. Send instructions, check replies in a structured text format called JSON and handle missing fields or a reply that takes too long.',
-      practice: 'Try requests and errors in the browser API lab. If your device can run a local model, call the local Ollama API with Python and ask it to classify one ticket. Develop against a saved JSON response if you need a lightweight option.',
+      practice: 'Check a sample model reply in the prompt lab. Then practise sending requests in the API lab. Try classifying a ticket with Python and a local Ollama model, or use a saved JSON reply to practise handling errors.',
       doneWhen: 'Your script validates the response fields and handles an unavailable service or invalid response without crashing.',
-      resources: ['lesson:http-methods-status-codes', 'lab:api-testing', 'lesson:how-llms-work', 'lesson:structured-output'],
+      resources: ['lesson:how-llms-work', 'lesson:structured-output', 'lab:prompt-contract', 'lesson:http-methods-status-codes', 'lab:api-testing'],
       references: [httpReference, { label: 'Ollama API introduction', href: 'https://docs.ollama.com/api/introduction' }],
     },
     {

@@ -96,7 +96,7 @@ export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnTyp
                     <p><strong>Learn</strong> {step.learn}</p>
                     {coding?.step === step.id && (
                       <div className="path-coding" data-testid="path-coding">
-                        <strong>New to coding? Try this first</strong>
+                        <strong>{pathId === 'devops' ? 'Optional Python practice after Linux and Git' : 'New to coding? Try this first'}</strong>
                         <p>{coding.goal}</p>
                         {coding.languages.map((lang, n) => (
                           <Link key={lang} to={`/programming/${lang}`} onClick={begin}>

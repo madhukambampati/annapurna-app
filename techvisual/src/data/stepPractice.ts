@@ -24,7 +24,7 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   'ai-engineer': {
     agent: ['lesson:stack-and-queue'],
-    'llm-api': ['lesson:sql-tables-joins', 'lab:rest-orders', 'lab:prompt-contract'],
+    'llm-api': ['lesson:sql-tables-joins', 'lab:rest-orders'],
     retrieval: ['lab:test-pyramid'], portfolio: ['lesson:mlops-model-drift', 'lab:request-dashboard'],
   },
   'inference-engineering': {
@@ -67,7 +67,7 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
     question: ['lesson:open-a-website', 'lesson:variables-types-memory'],
     query: ['lab:sales-analysis'], report: ['lesson:power-bi', 'lab:power-bi', 'lab:pipeline-replay', 'lesson:ml-training-overfitting'],
   },
-  security: { access: ['lab:role-review'], controls: ['lab:private-network', 'lesson:ai-guardrails'], response: ['lab:blameless-review'] },
+  security: { controls: ['lab:private-network', 'lesson:ai-guardrails'], response: ['lab:blameless-review'] },
   'network-engineer': { routing: ['lab:vpn-monitor', 'lab:private-network'], 'network-portfolio': ['lab:request-dashboard'] },
   'database-engineer': {
     schema: ['lesson:variables-types-memory'], performance: ['lesson:linux-services-logs'],

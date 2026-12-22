@@ -329,8 +329,28 @@ class Instruction {
     if (print.every((token, i) => this.tokens[i] === token)) {
       this.index = print.length;
       this.expect('(');
+      const start = this.index;
+      const argument = this.peek();
+      const bareName = NAME.test(argument) && this.tokens[start + 1] === ')';
+      if (bareName && this.lang === 'rust') {
+        checkName(this.lang, argument);
+        stop(`println! needs a format string in quotes. To print the word itself, try println!("${argument}"); To print the value of a variable, use println!("{${argument}}");`);
+      }
       const read = this.message();
+      if (!this.peek() || this.peek() === ';') {
+        const quoted = this.index === start + 1 && /^["']/.test(argument);
+        const example = quoted ? print.join('') + '(' + argument + ')' + (this.lang === 'python' ? '' : ';') : firstLine[this.lang];
+        stop(`Missing closing parenthesis. Add ) after the ${quoted ? 'closing quote' : 'last value'}. Try ${example}`);
+      }
       this.expect(')');
+      // Resolve variable names at run time. An earlier assignment or loop
+      // may have defined the name, and an untaken branch need not read it.
+      if (bareName) return { line, kind: 'print', read: memory => {
+        if (memory.has(argument)) return read(memory);
+        const example = firstLine[this.lang].replace('Hello', argument);
+        const kind = this.lang === 'python' ? 'NameError: ' : '';
+        stop(`${kind}Without quotes, ${argument} is a variable name. It has no value yet. To print the word itself, put it in quotes. Try ${example}`);
+      } };
       return { line, kind: 'print', read };
     }
     let declare = false;

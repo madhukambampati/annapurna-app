@@ -4,6 +4,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Python Help and first-run checks · 2026-12-22 · preview only
+
+Help now has 16 Python answers in English, Telugu, Hindi and Tenglish, with links to existing exercises. A general search hit cannot stand in for a full subject match. The five course outlines distinguish required activities from optional projects. Wrong predictions show where the selected output would come from, the code on screen and a hint. The editor distinguishes an unknown name from an unfinished print call.
+
+AI Engineer, Frontend, DevOps and Cybersecurity now open with one question each. The same 134 activity placements remain across their 15 milestones. The prompt lab follows structured output. Permission and web safety labs follow their concepts. No change to stored keys, backup format or lesson IDs.
+
+- 831 focused tests passed across 30 files. The 24 new browser cases passed on desktop and a 375px phone layout. The existing focused run passed 52 of 54. Both failures exposed the same missing hint in later workshops. After restoring it, all 34 release-build cases passed, including both failures, the corresponding cases in the other four languages and all 24 new checks. No assertion was removed.
+- Browser checks covered the three greeting inputs, all five Python foundations, legacy progress, portfolio, five optional projects, the assessment and first tasks on four paths. These were Chromium runs with simulated viewports.
+- Lint, type checking and the preview build passed. The build produced 475 pages and 471 sitemap entries. Regenerating the catalogue left its six documents unchanged.
+- The full GitHub Actions run is attached to the branch push. The next learning check is to observe a new learner finding a Help answer and reaching its exercise unaided. The long later milestones still need pacing feedback. Keep production unchanged pending owner approval.
+
 ### First-time coding and roadmap clarity · 2026-12-22 · preview candidate
 
 All five language outlines and lesson headings now put the step number and concept before the task. A learner can edit and run a greeting in the opening activity. Python adds branching with elif and reading a NameError, with list append/copy, tuple unpacking and set membership in the beginner goal. Home starts at the first Python activity in either UI language. Help now answers specific programming questions before generic language introductions.

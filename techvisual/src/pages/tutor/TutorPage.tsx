@@ -64,12 +64,24 @@ const SUGGESTIONS: Record<TutorLanguage, readonly string[]> = {
   'te-Latn': ['Python ela start cheyali?', 'RAG ante enti?', 'DNS em chestundi?', 'Cloud region ante enti?'],
 };
 
+const questionWords = new Set(
+  'the this that what when which have should would could does about please help with from explain lesson understand works work and for meaning mean know you how why your ante enti tell example simple words give'.split(' '),
+);
+function subjectWords(question: string) {
+  const tokens = question.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  return [...new Set(tokens.filter(word => !questionWords.has(word)))];
+}
+
+// A search hit is a suggestion. Require the complete subject in a lesson
+// title and in its excerpt before showing a passage as an answer.
 function getLessonForQuestion(question: string) {
-  const tokens = question.toLowerCase().match(/[a-z][a-z-]{2,}/g) ?? [];
-  const ignored = new Set(['the', 'how', 'what', 'which', 'difference', 'you', 'can', 'explain', 'does', 'about', 'please', 'ante', 'enti']);
-  const terms = tokens.filter((token) => !ignored.has(token)).slice(0, 4);
-  if (terms.length === 0) return;
-  return search(CATALOG, terms.join(' '), { kinds: ['lesson'] }, 1)[0]?.doc.key;
+  const terms = subjectWords(question);
+  if (!terms.length) return;
+  return search(CATALOG, terms.join(' '), { kinds: ['lesson'] }, 5)
+    .find(({ doc }) => {
+      const title = subjectWords(doc.title);
+      return terms.every(term => title.includes(term));
+    })?.doc.key;
 }
 
 const tutorIntroPrompt = 'Can you explain this lesson in simple words?';
@@ -88,16 +100,14 @@ function lessonExcerpt(content: LessonContent, text: string, inLesson: boolean, 
     ...content.mistakes.map(t => t.mistake + ' ' + t.fix),
     ...content.interview.map(t => t.question + ' ' + t.answer),
   ];
-  const ignored = new Set('the this that what when which have should would could does about please help with from explain lesson understand works work and for meaning mean know you how why your'.split(' '));
-  const words = new Set(text.toLowerCase().match(/[a-z]{3,}/g)?.filter(w => !ignored.has(w)));
-  const scores = parts.map(part => {
-    const tokens = new Set(part.toLowerCase().match(/[a-z]{3,}/g));
-    return { part, score: [...words].filter(w => tokens.has(w)).length };
-  });
-  const best = scores.sort((a,b) => b.score - a.score)[0];
-  if (best?.score) return best.part;
-  if (inLesson && /example|analogy/i.test(text)) return example;
   if (inLesson && asksForRecap(text)) return content.summary.join(' ');
+  const words = subjectWords(text);
+  if (!words.length) return inLesson && /\b(example|analogy)\b/i.test(text) ? example : undefined;
+  if (inLesson && words.length === 1 && words[0] === 'analogy') return content.analogy.paragraphs[0];
+  return parts.find(part => {
+    const tokens = new Set(part.toLowerCase().match(/[a-z]{3,}/g));
+    return words.every(word => tokens.has(word));
+  });
 }
 
 type ModelState = 'disabled' | 'loading' | 'cancelling' | 'ready' | 'removing';
@@ -252,10 +262,12 @@ export default function TutorPage() {
     const useIntro = !!definition || (language === 'en' && !!lesson && simpleLesson.test(text));
     const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
     const matched = definition ?? note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
-    const source = matched ?? messages.at(-1)?.source;
-    const start = { id: ++entryCount.current, question: text, language, source, related: note?.related, exercise: studyExercise(note, text) };
+    const source = matched ?? (asksForRecap(text) ? messages.at(-1)?.source : undefined);
+    const practice = definition ? findStudyNote(text) : note;
+    const exercise = practice?.source === source ? studyExercise(practice, text) : undefined;
+    const start = { id: ++entryCount.current, question: text, language, source, related: note?.related, exercise };
     const topicDefinition = definition?.startsWith('topic:') ? findDoc(definition)?.summary : undefined;
-    if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition) {
+    if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition || note?.source === 'topic:programming') {
       let answer = topicDefinition ?? note?.answers[language];
       if (!answer && language === 'en' && source?.startsWith('lesson:') && matched) {
         setAsking(true);
@@ -349,7 +361,7 @@ export default function TutorPage() {
                     {practiceLabels[entry.language](entry.exercise.course.name)}
                   </Link>
                 </p>}
-                {source && (entry.related ? (
+                {source && !(entry.exercise && entry.source === 'topic:programming') && (entry.related ? (
                   <ul className="link-list">
                     <li><Link className="btn" to={source.url}>{source.title}</Link></li>
                     {entry.related.map(key => {

@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Python Help and programming feedback
+
+- Ask about Python basics in Help and practise the answer in the matching course step. The four answer languages cover 16 topics, including lists, dictionaries, error messages and the difference between `break` and `continue`.
+- See required activities and optional projects separately on all five courses. Wrong predictions explain the choice before giving a hint. The first-line editor shows how to fix missing quotes and a missing closing parenthesis.
+- Begin the AI Engineer, Frontend, DevOps and Cybersecurity paths with one short question. Later milestones retain their activity credit.
+- Local verification passed for 831 focused tests, lint, type checking and the preview build. Two early browser failures led to restoring workshop hints. Both passed in the 34-case release-build check. See [progress](PROGRESS.md) for the test breakdown.
+
 ## 2026-12-22 · Starting to code and finding the next topic
 
 - Start from the homepage in English or Telugu. Follow numbered concept labels in all five programming courses, then try changing a line in the editor from the opening activity.

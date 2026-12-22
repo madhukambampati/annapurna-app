@@ -47,6 +47,25 @@ export function predict(topic: Topic, sample: number, broken = false): QuizQuest
   };
 }
 
+// A wrong choice in the workshop comes from either a different instruction
+// or another input. Contrast the exact source lines visible to the learner.
+export function predictionContrast(topic: Topic, choice: string) {
+  const broken = choice === topic.run(0, true).result;
+  const sample = broken ? 0 : topic.samples.findIndex((_, i) => i > 0 && topic.run(i, false).result === choice);
+  if (sample < 0) return;
+  const current = listing(topic, 0, false);
+  const alternative = listing(topic, sample, broken);
+  const index = current.findIndex((line, i) => line !== alternative[i]);
+  if (index < 0) return;
+  return {
+    line: index + 1,
+    shown: current[index]!.trim(),
+    other: alternative[index]!.trim(),
+    otherInput: broken ? undefined : topic.samples[sample]![1],
+    reason: broken ? topic.repair[2] : topic.run(0, false).steps.find(([line]) => line === index + 1)?.[2],
+  };
+}
+
 // Keep eight items and the existing topic ID so a saved result remains valid.
 // Shuffle the bank once, then rotate through it without starving later topics.
 export function questions(track: Track, course: LanguageCourse, attempt: number): QuizQuestion[] {
