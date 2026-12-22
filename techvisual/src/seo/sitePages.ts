@@ -121,10 +121,10 @@ function programmingPages(): SitePage[] {
           + h.p(step.prediction.why) + '</details>' + h.p(step.takeaway);
       }).join('');
       const track = tracks[course.id];
-      const workshops = track.topics.map(topic => h.h2(topic.level + ' · ' + topic.title) +
+      const workshops = (first: boolean) => track.topics.filter(t => t.id.startsWith('first-') === first).map(topic => h.h2(topic.level + ' · ' + topic.title) +
         h.p(topic.explain) + h.p(topic.task) + h.p(topic.interview[0]) + h.p(topic.interview[1])).join('');
-      const project = h.h2(track.project.title) + h.p(track.project.brief);
-      return { head, opening, noscript: wrap(head.breadcrumbs, opening + h.p(content.version) + examples + workshops + project) };
+      const project = [track.project, ...track.projects ?? []].map(p => h.h2(p.title) + h.p(p.brief)).join('');
+      return { head, opening, noscript: wrap(head.breadcrumbs, opening + h.p(content.version) + workshops(true) + examples + workshops(false) + project) };
     }),
   ];
 }

@@ -7,7 +7,7 @@ import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import type { QuizResult } from '../platform/quiz/quiz';
 import { questions } from './courses/engine';
 import { projectTests } from './projectTests';
-import type { Project, Track } from './courses/model';
+import type { PracticeProject, Project, Track } from './courses/model';
 import { codingList, examId, languageStatus, unitLink } from './progression';
 import type { LanguageCourse, LanguageId } from './types';
 
@@ -52,17 +52,21 @@ function Setup({ language, filename }: { language: LanguageId; filename: string 
       <li>{language === 'rust'
         ? <>In a new folder, run these commands once.<pre>{'cargo new dispatch_check\ncd dispatch_check'}</pre>Replace the generated <code>src/main.rs</code> with your downloaded <code>{filename}</code>. Stay in the folder containing <code>Cargo.toml</code>.</>
         : <>Save <code>{filename}</code> in a new folder. Open that folder in a code editor and use its terminal, or type <code>cd </code> followed by the folder path in quotes. Check the filename with <code>ls</code>.</>}</li>
-      <li>Run the starter before changing it. {tools.note}<pre>{tools.run}</pre></li>
+      <li>Run the starter before changing it. {tools.note}<pre>{language === 'python' ? 'python3 ' + filename : tools.run}</pre></li>
     </ol>
   </div>;
 }
 
-export function Portfolio({ project, language }: { project: Project; language: LanguageId }) {
+export function Portfolio({ project, language, next }: {
+  project: Project | PracticeProject; language: LanguageId; next?: PracticeProject;
+}) {
   const update = useProgressUpdate();
   const progress = useProgress();
   const list = codingList(language);
   const report = languageStatus(language, progress);
   const tests = projectTests(language, project);
+  const prefix = 'id' in project ? 'practice-' + project.id : 'project';
+  const complete = project.checks.every((_, i) => report.saved.includes(prefix + '-' + (i + 1)));
   return <section aria-labelledby="program-heading">
     <p className="eyebrow">Professional · Portfolio project</p>
     <h2 id="program-heading" tabIndex={-1}>{project.title}</h2>
@@ -83,14 +87,15 @@ export function Portfolio({ project, language }: { project: Project; language: L
     </div>
     <p>Run the checks yourself. Tick each item when your output matches. These are self-reported results.</p>
     <ul className="project-checks">{project.checks.map((check, i) => {
-      const key = 'project-' + (i + 1);
+      const key = prefix + '-' + (i + 1);
       return <li key={key}><label><input type="checkbox" checked={report.saved.includes(key)}
         onChange={() => update(p => toggleChecklistItem(p, list, key, new Date()))} />{check}</label></li>;
     })}</ul>
     <h3>Prepare for a code review</h3>
     <p>In your README, include how to run it, a sample input and output, one bug you fixed and the test that prevents it returning. Explain how you handle invalid data.</p>
     <p><strong>Extension</strong> · {project.stretch}</p>
-    {report.project && <p className="coding-feedback" role="status">Project checklist complete.</p>}
+    {complete && <p className="coding-feedback" role="status">Project checklist complete.</p>}
+    {next && <p><Link className="study-link" to={unitLink(language, 'project-' + next.id)}>Optional practice · {next.title} →</Link></p>}
     <Link className="study-link" to={unitLink(language, 'assessment')}>Take the course assessment →</Link>
   </section>;
 }

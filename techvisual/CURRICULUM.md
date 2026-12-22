@@ -6,10 +6,14 @@ Published lessons: **137**. Planned lessons (not built, shown as "Planned" on th
 
 ## Programming courses
 
-Each language starts with five foundation modules. The following topic workshops, four coding tasks, portfolio project and eight-question assessment are separate from the lesson and lab counts above.
+Each language has five foundation modules. Python begins with four guided workshops before those modules. Topic workshops, four coding tasks, the portfolio project, optional practice projects and an eight-question assessment are separate from the lesson and lab counts above.
 
 ### [Python](/programming/python)
 
+- Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
+- Beginner · [Follow a ticket from code to screen](/programming/python?unit=first-execution) — source code, interpreter, compiler, runtime, execution order, output · [Reference](https://docs.python.org/3.12/tutorial/interpreter.html)
+- Beginner · [Keep a staff note off a delivery label](/programming/python?unit=first-comments) — syntax, comments, #, quotes, strings · [Reference](https://docs.python.org/3.12/reference/lexical_analysis.html#comments)
+- Beginner · [Read a pickup name and print a receipt](/programming/python?unit=first-input) — input(), standard input, print(), output, keyboard · [Reference](https://docs.python.org/3.12/library/functions.html#input)
 - Beginner · [Convert text to a number](/programming/python?unit=type-conversion) — str, int, multiplication, text repetition · [Reference](https://docs.python.org/3.12/library/functions.html#int)
 - Beginner · [Separate full boxes from leftovers](/programming/python?unit=division) — /, //, %, precedence · [Reference](https://docs.python.org/3.12/tutorial/introduction.html#numbers)
 - Beginner · [Combine rules and handle empty values](/programming/python?unit=truth) — bool, and, or, not, truthiness, if and else · [Reference](https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing)
@@ -18,6 +22,8 @@ Each language starts with five foundation modules. The following topic workshops
 - Beginner · [Split a field, then join its parts](/programming/python?unit=split-join) — split, join, delimiters, list order · [Reference](https://docs.python.org/3.12/library/stdtypes.html#str.split)
 - Beginner · [Format a receipt number](/programming/python?unit=string-formatting) — f-strings, field width, zero padding, decimal integers · [Reference](https://docs.python.org/3.12/tutorial/inputoutput.html#formatted-string-literals)
 - Beginner · [Skip missing readings and stop at a match](/programming/python?unit=loop-control) — while, break, continue, comparisons · [Reference](https://docs.python.org/3.12/tutorial/controlflow.html#break-and-continue-statements)
+- Beginner · [Keep a packing fee the same for every order](/programming/python?unit=constants) — constants, UPPER_CASE, named values, fees · [Reference](https://docs.python.org/3.12/tutorial/introduction.html#numbers)
+- Beginner · [Find a ready order by its queue number](/programming/python?unit=enumerate) — enumerate(), positions, loops, numbered lists · [Reference](https://docs.python.org/3.12/library/functions.html#enumerate)
 - Intermediate · [Edit a list without losing the original](/programming/python?unit=list-copy) — lists, append, shallow copy, aliasing, identity · [Reference](https://docs.python.org/3.12/tutorial/datastructures.html#more-on-lists)
 - Intermediate · [Give each field of a pair a name](/programming/python?unit=tuple-unpacking) — tuples, unpacking, positional order · [Reference](https://docs.python.org/3.12/tutorial/datastructures.html#tuples-and-sequences)
 - Intermediate · [Count distinct requests](/programming/python?unit=sets) — sets, duplicates, membership, hashable values · [Reference](https://docs.python.org/3.12/tutorial/datastructures.html#sets)
@@ -28,18 +34,44 @@ Each language starts with five foundation modules. The following topic workshops
 - Intermediate · [Recover from one specific conversion failure](/programming/python?unit=exceptions) — try, except, ValueError, fallback · [Reference](https://docs.python.org/3.12/tutorial/errors.html#handling-exceptions)
 - Intermediate · [Read a file one line at a time](/programming/python?unit=file-reading) — text I/O, with, context managers, iteration, StringIO · [Reference](https://docs.python.org/3.12/tutorial/inputoutput.html#reading-and-writing-files)
 - Intermediate · [Reuse code from a standard module](/programming/python?unit=modules) — import, module namespace, math.ceil, math.floor · [Reference](https://docs.python.org/3.12/tutorial/modules.html)
+- Intermediate · [Count items in nested return boxes](/programming/python?unit=recursion) — recursion, base case, recursive call, return values · [Reference](https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions)
+- Intermediate · [Quote a courier fee with a short rule](/programming/python?unit=lambda) — lambda, anonymous function, expression, function argument · [Reference](https://docs.python.org/3.12/tutorial/controlflow.html#lambda-expressions)
+- Intermediate · [Convert each carton count to units](/programming/python?unit=map) — map(), iterator, transformation, function argument · [Reference](https://docs.python.org/3.12/library/functions.html#map)
+- Intermediate · [Keep only orders ready to ship](/programming/python?unit=filter) — filter(), condition, predicate, iterator · [Reference](https://docs.python.org/3.12/library/functions.html#filter)
+- Intermediate · [Roll deliveries into a closing balance](/programming/python?unit=reduce) — functools.reduce(), accumulator, initial value, running total · [Reference](https://docs.python.org/3.12/library/functools.html#functools.reduce)
+- Intermediate · [Read a quantity from a supplier file](/programming/python?unit=csv-files) — CSV files, csv.reader, columns, quoted fields, StringIO · [Reference](https://docs.python.org/3.12/library/csv.html#csv.reader)
+- Intermediate · [Give a shop app its own Python environment](/programming/python?unit=virtual-environments) — virtual environments, venv, isolation, pyvenv.cfg · [Reference](https://docs.python.org/3.12/library/venv.html)
+- Intermediate · [Prepare a repeatable package install](/programming/python?unit=pip) — pip, dependencies, version pinning, virtual environments · [Reference](https://docs.python.org/3.12/installing/index.html)
+- Intermediate · [Request a local forecast for a delivery](/programming/python?unit=api-requests) — API requests, HTTP GET, query parameters, urlencode, response, urllib · [Reference](https://docs.python.org/3.12/library/urllib.parse.html#urllib.parse.urlencode)
+- Intermediate · [Check the whole support ticket code](/programming/python?unit=regular-expressions) — regular expressions, regex, re.fullmatch, pattern, validation · [Reference](https://docs.python.org/3.12/library/re.html#re.fullmatch)
 - Advanced · [Give each object its own stock count](/programming/python?unit=class-state) — class, object, __init__, self, instance attributes, encapsulation · [Reference](https://docs.python.org/3.12/tutorial/classes.html#class-and-instance-variables)
 - Advanced · [Override a method and reuse the base rule](/programming/python?unit=inheritance) — inheritance, method overriding, super(), overloading in Python · [Reference](https://docs.python.org/3.12/tutorial/classes.html#inheritance)
 - Advanced · [Ask different services the same question](/programming/python?unit=polymorphism) — abstraction, polymorphism, duck typing, composition · [Reference](https://docs.python.org/3.12/glossary.html#term-duck-typing)
 - Advanced · [Describe a record with types](/programming/python?unit=annotations) — type hints, dataclass, field defaults, return annotation · [Reference](https://docs.python.org/3.12/library/dataclasses.html)
 - Advanced · [Process a stream without losing its first item](/programming/python?unit=generators) — yield, generators, iterators, next, exhaustion · [Reference](https://docs.python.org/3.12/tutorial/classes.html#generators)
 - Advanced · [Wrap a price rule with a service charge](/programming/python?unit=decorators) — first-class functions, closures, decorators, functools.wraps · [Reference](https://docs.python.org/3.12/library/functools.html#functools.wraps)
+- Advanced · [Collect packing totals from separate processes](/programming/python?unit=multiprocessing) — multiprocessing, process isolation, ProcessPoolExecutor, return values · [Reference](https://docs.python.org/3.12/library/concurrent.futures.html#processpoolexecutor)
 - Professional · [Read a JSON payment flag](/programming/python?unit=json) — JSON, deserialization, booleans, input validation · [Reference](https://docs.python.org/3.12/library/json.html#json.loads)
 - Professional · [Compare logs across time zones](/programming/python?unit=timestamps) — datetime, UTC, ISO 8601, time zones · [Reference](https://docs.python.org/3.12/library/datetime.html#datetime.datetime.astimezone)
 - Professional · [Wait for two operations and keep both results](/programming/python?unit=async-await) — async def, await, event loop, asyncio.gather · [Reference](https://docs.python.org/3.12/library/asyncio-task.html#asyncio.gather)
 - Professional · [Collect independent jobs from a thread pool](/programming/python?unit=workers) — threads, ThreadPoolExecutor, map, shutdown · [Reference](https://docs.python.org/3.12/library/concurrent.futures.html#concurrent.futures.ThreadPoolExecutor)
 - Professional · [Prove a boundary with an automated test](/programming/python?unit=boundary-tests) — unit test, unittest, assertEqual, boundary cases, regression · [Reference](https://docs.python.org/3.12/library/unittest.html#basic-example)
+- Professional · [Release finished tickets from memory](/programming/python?unit=garbage-collection) — memory management, reference counting, garbage collection, cycles, weak references · [Reference](https://docs.python.org/3.12/library/gc.html)
+- Professional · [Estimate how two billing threads share Python](/programming/python?unit=gil) — global interpreter lock, GIL, threads, CPU-bound work, CPython 3.12 · [Reference](https://docs.python.org/3.12/glossary.html#term-global-interpreter-lock)
+- Professional · [Inspect the calculation behind a label price](/programming/python?unit=bytecode) — CPython execution, bytecode, compilation, dis, BINARY_OP · [Reference](https://docs.python.org/3.12/library/dis.html#dis.get_instructions)
+- Professional · [Avoid recalculating repeated delivery quotes](/programming/python?unit=cache-misses) — performance optimisation, caching, lru_cache, cache misses, measurement · [Reference](https://docs.python.org/3.12/library/functools.html#functools.lru_cache)
+- Professional · [Check a pricing package before distribution](/programming/python?unit=package-version) — packaging, distribution, pyproject.toml, version, wheel, tomllib · [Reference](https://docs.python.org/3.12/library/tomllib.html#tomllib.loads)
 - [Project · Build a refund reconciliation report](/programming/python?unit=project)
+
+- [Practice · Build a calculator for a packing desk](/programming/python?unit=project-calculator)
+
+- [Practice · Build a number guessing game for a team break](/programming/python?unit=project-guessing-game)
+
+- [Practice · Build an expense tracker for a delivery route](/programming/python?unit=project-expense-tracker)
+
+- [Practice · Plan a file organiser for a delivery inbox](/programming/python?unit=project-file-organiser)
+
+- [Practice · Build a weather API app for a courier](/programming/python?unit=project-weather-api)
 
 ### [JavaScript](/programming/javascript)
 

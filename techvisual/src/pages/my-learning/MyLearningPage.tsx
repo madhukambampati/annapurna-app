@@ -122,7 +122,7 @@ export default function MyLearningPage() {
             <Link to={'/programming/' + c.id} className="study-link">{c.name}</Link>
             {' · '}{status.count} of {MODULE_COUNT} modules · {status.finished ? 'Foundations complete' : 'Continue at module ' + (status.step + 1) + ' · ' + STAGES[status.stage]}
             <div className="small">{report.done} of {report.total} topic workshops · {report.exercises} of {codingTasks.length} coding tasks · {report.project ? 'Project checked' : 'Project pending'} · {report.passed ? 'Assessment passed' : 'Assessment pending'}</div>
-            {report.complete ? <strong>Course complete</strong> : <Link to={unitLink(c.id, report.next)}>Continue {c.name} →</Link>}
+            {report.complete ? <strong>Course complete{report.legacyOnly && ' · Original syllabus'}</strong> : <Link to={unitLink(c.id, report.next)}>Continue {c.name} →</Link>}
           </li>;
         })}</ul>
       </section>}

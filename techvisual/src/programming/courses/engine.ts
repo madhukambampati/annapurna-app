@@ -8,6 +8,7 @@ export function trackKeys(track: Track) {
     ...track.topics.flatMap(t => phases.map(phase => phase + '-' + t.id)),
     ...codingTasks.map(id => 'task-' + id),
     ...track.project.checks.map((_, i) => 'project-' + (i + 1)),
+    ...(track.projects ?? []).flatMap(p => p.checks.map((_, i) => 'practice-' + p.id + '-' + (i + 1))),
   ];
 }
 

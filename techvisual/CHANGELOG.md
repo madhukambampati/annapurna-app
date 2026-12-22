@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Python course preview
+
+- Begin with a greeting, execution order, comments and input before the original foundation exercises.
+- Explore 18 additional Python workshops in their existing levels. The optional projects cover a calculator, a guessing game, expense tracking, file organisation and a weather API with local data.
+- The original 37 activities retain their IDs and relative order. Among 64 activities, five extra project checklists are optional.
+
 ## 2026-12-22 · Engineering curriculum preview
 
 [Explore the review build](https://aba2e2c2.techvisual.pages.dev/engineering) at 573feed. Production remains at cfcf4f1.

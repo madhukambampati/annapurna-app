@@ -8,7 +8,9 @@ const aliases = { python: 'py', javascript: 'js', typescript: 'ts', java: 'java'
 // Discover common subtopics without loading executable workshop content in search.
 const languageTerms = {
   java: ['strings', 'StringBuilder', 'arrays', 'constructors', 'interfaces', 'generics', 'OOP', 'method overloading', 'method overriding', 'streams', 'JDBC'],
-  python: ['slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance'],
+  python: ['slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance', 'Hello World', 'install Python', 'interpreter', 'syntax', 'comments', 'keyboard input',
+    'constants', 'enumerate', 'recursion', 'lambda', 'map', 'filter', 'reduce', 'CSV', 'pip', 'venv', 'API requests', 'regular expressions', 'regex',
+    'multiprocessing', 'garbage collection', 'GIL', 'bytecode', 'performance', 'packaging', 'calculator', 'guessing game', 'expense tracker', 'file organiser', 'weather API'],
   javascript: ['string methods', 'arrays', 'prototypes', 'closures', 'DOM events', 'promises', 'fetch', 'maps', 'forms'],
   typescript: ['strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
   rust: ['strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],

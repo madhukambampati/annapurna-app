@@ -244,6 +244,13 @@ const checks: Record<LanguageId, ProjectTests> = {
 };
 
 export function projectTests(language: LanguageId, project: Project): ProjectTests {
+  if (language === 'python' && 'tests' in project && typeof project.tests === 'string') {
+    const filename = 'test_' + project.filename;
+    return {
+      filename, code: project.tests, command: 'python3 -m unittest ' + filename,
+      instructions: 'Save ' + filename + ' beside ' + project.filename + '. On Windows use py -3 -m unittest ' + filename + '. Finish the missing code and rerun until you see OK.',
+    };
+  }
   const entry = checks[language];
   const save = language === 'rust'
     ? 'Keep your solution in dispatch_check/src/' + project.filename + '. Create a tests folder next to src and save manifest.rs in tests.'

@@ -46,13 +46,14 @@ function curriculum(): string {
   const planned = TOPICS.reduce((n, t) => n + t.planned.length, 0);
   out.push(`Published lessons: **${LESSONS.length}**. Planned lessons (not built, shown as "Planned" on the site): **${planned}**. Labs: **${LABS.length}** published, **${PLANNED_LABS.length}** planned.\n`);
   out.push('## Programming courses\n');
-  out.push('Each language starts with five foundation modules. The following topic workshops, four coding tasks, portfolio project and eight-question assessment are separate from the lesson and lab counts above.\n');
+  out.push('Each language has five foundation modules. Python begins with four guided workshops before those modules. Topic workshops, four coding tasks, the portfolio project, optional practice projects and an eight-question assessment are separate from the lesson and lab counts above.\n');
   for (const c of LANGUAGE_COURSES) {
     const track = tracks[c.id];
     const path = '/programming/' + c.id;
     out.push('### [' + c.name + '](' + path + ')\n');
     for (const t of track.topics) out.push('- ' + t.level + ' · [' + t.title + '](' + path + '?unit=' + t.id + ') — ' + t.concepts.join(', ') + ' · [Reference](' + t.source + ')');
     out.push('- [Project · ' + track.project.title + '](' + path + '?unit=project)\n');
+    for (const project of track.projects ?? []) out.push('- [Practice · ' + project.title + '](' + path + '?unit=project-' + project.id + ')\n');
   }
   for (const d of DOMAINS) {
     out.push(`## ${d.name}\n`);

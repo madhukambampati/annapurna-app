@@ -475,3 +475,9 @@ This approval excludes Cloudflare Web Analytics and all learning telemetry.
 A learner may study a retry once and use it in a backend, quality or agent workflow. Store studio evidence against stable activity IDs in the optional progress v2 studio list. Reference the same experiment from related lessons, paths and specializations. Keep original requirements unchanged. Filter local backups against the activity manifest and keep typed explanations off the network.
 
 Use a small search catalogue and lazy subject packs. Guided runs demonstrate a fixed example before showing adjustable controls. Only independent validation earns lab credit. Starter projects include local tests and an explicit self-review boundary. This keeps the application browser-first and avoids tool credentials, live model calls and real payment operations.
+
+## D-047 Preserve programming checkpoints while introducing Python first steps
+
+Start the four new first-* workshops in the existing Start here list using the same topic renderer. Keep the five original positional start-N identities for the interactive foundation exercises and select them by their original IDs. Place remaining workshops at the end of the corresponding level. The optional practice projects have individual filenames, tests, links and practice-* keys. The original project retains its existing keys and assessment link.
+
+A learner meeting all original Python requirements still has credit for the original syllabus. A separate result reflects the expanded requirements. No new workshop is checked until its own phases have been attempted successfully. The original assessment size and v2 backup format stay intact. No runtime dependency is added.

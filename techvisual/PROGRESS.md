@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Python course expansion · 2026-12-22 · preview only
+
+The owner approved limited compatibility changes to insert introductory workshops and support multiple practice projects. The first four Python workshops now lead into the original stock module. The course adds 22 workshops and five optional projects. The five foundation files across languages, original Python lessons, refund project, old unit URLs and CSS are unchanged. The course still uses local v2 progress. An earlier course completion remains recognisable without marking any new exercise done.
+
+The first four workshops passed all 16 CPython checks before the other additions. In the integrated course 302 working and deliberately faulty examples matched CPython 3.12.14, including 88 new runs. Five completed reference solutions passed 25 tests. Each deliberately weakened version failed. All 22 new documentation links and fragments resolved. Six new desktop and mobile Chromium flows passed for the opening sequence, legacy progress and project independence. No site-wide coding interpreter expansion was made. The keyboard example uses supplied input in the browser. The API example and weather project make no external calls, and the folder organiser only handles names.
+
+Next task after the programming regression run is owner review of Python. Hold the other languages until the Python report is delivered. Production remains on hold.
+
 ### Engineering curriculum · 2026-12-22 · preview only
 
 The live catalogue was verified before edits. Thirty career paths and legacy completion requirements remain intact. Thirty-two lesson files received corrections. An additional engineering studio connects ten specializations, 50 experiments, 12 investigations and ten portfolio projects. See IMPLEMENTATION_PROGRESS.md, CURRICULUM_AUDIT.md, CURRICULUM_COVERAGE.json, CONTENT_VALIDATION.md and TEST_RESULTS.md for status and evidence. The original preview passed 4,157 local tests and 1,014 Cloudflare checks. The follow-up adds 50 guided examples, 124 optional decisions and 24 starter cases. Eight focused browser tests passed. The [updated preview](https://aba2e2c2.techvisual.pages.dev/engineering) at 573feed passed 1,019 HTTP checks and 664 route and viewport checks. GitHub Actions passed all seven jobs with 4,159 unit passes and 3,359 browser passes. The 169 skipped browser tests are excluded. Open limits include the variable assessment load time, six scroll-sensitive accessibility warnings and 124 partial concept ratings. The next validation task is to observe first-time learners completing and explaining an independent repair. Production needs owner approval. A separate Python syllabus review found a fixed five-module sequence and single project slot. The requested first lessons and extra projects would require permission to extend that shared structure. No programming files changed.

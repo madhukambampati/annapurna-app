@@ -1,3 +1,4 @@
+import { pythonProjects } from './pythonProjects';
 import type { Moment, Run, Topic, Track } from './model';
 
 // Python 3.12. These author-controlled literals contain strings, integers and lists.
@@ -17,6 +18,86 @@ const trace = (result: number | string, ...steps: Moment[]): Run => ({ result: S
 const quote = (value: string) => JSON.stringify(value);
 
 const topics: Topic[] = [
+  lesson(['Opening message', 'Hello World'], ['Second message', 'Shop open'], {
+    id: 'first-greeting', level: 'Beginner', title: 'Run a welcome message at the counter',
+    concepts: ['programming', 'install Python', 'Hello World', 'first program', 'print', 'terminal'],
+    explain: 'A program is a set of instructions for a computer. Programming means writing those instructions in a language the computer can run. Python is one such language. A shop wants every new checkout screen to show the same greeting.',
+    guide: [
+      'Start here in the browser. A simulation shows each line. For example, print("Welcome") tells Python to display Welcome. Quotes mark the text. The parentheses hold what you want to display.',
+      'You can give text a name. With message = "Welcome", the name message refers to that text. Read = as “give the name on the left the value on the right”. Then print(message) shows Welcome. Keeping the name in quotes would show the word message.',
+      'To try real Python locally, get Python 3 from python.org/downloads or use your system’s Python 3. A terminal is an app for typing commands. In Terminal on macOS or Linux type python3 --version. In Windows PowerShell type py -3 --version. Look for Python 3 and its version number.',
+      'In a plain text editor, type print("Hello World") and save as hello.py in a new folder. Make sure the name ends in .py, with no .txt after it. Open a terminal in that folder. Run python3 hello.py or, on Windows, py -3 hello.py. Look for Hello World. If Python cannot find the file, check the folder and filename.',
+    ],
+    task: 'Show the checkout greeting. Predict exactly what the customer sees. Then compare the second message.',
+    code: 'message = @input\nprint(@edit)',
+    repair: ['"message"', 'message', 'The quotes make Python print the literal word message. Without them it looks up the greeting you named on line one.'],
+    hint: 'Do you want the letters of the name or the text that the name refers to?',
+    run: (message, bad) => trace(bad ? 'message' : message,
+      [1, 'message = ' + quote(message), 'Keep the greeting for the next instruction. Nothing has appeared on screen yet.'],
+      [2, bad ? 'Text in quotes' : 'Read message', bad ? 'The quoted word goes straight to the screen.' : 'Look up the greeting and display it without its surrounding quotes.']),
+    interview: ['How can you tell that Python ran your saved file?', 'Change the greeting, save the file and run it again. Seeing the new words checks both the file and the instruction. A version number alone only tells you Python is installed.'],
+    source: 'using/index.html',
+  }),
+  lesson(['Morning ticket', 'A12'], ['Evening ticket', 'C19'], {
+    id: 'first-execution', level: 'Beginner', title: 'Follow a ticket from code to screen',
+    concepts: ['source code', 'interpreter', 'compiler', 'runtime', 'execution order', 'output'],
+    explain: 'Source code is the text you write. Running it makes the computer carry out the instructions. An interpreter is a program that runs code. The runtime provides the services it needs, like keeping track of names and showing output.',
+    guide: [
+      'The counter clerk writes a ticket number down, copies it to a receipt, then starts a new ticket. The receipt still carries the earlier number.',
+      'When you run a file with CPython, the usual Python implementation, a compiler first translates its text to simpler instructions called bytecode. The interpreter then carries out those instructions. A spelling mistake that breaks the grammar can prevent the whole file from running.',
+      'Read these lines in order. With ticket = "B07" and then receipt = ticket, both names refer to "B07". Later ticket = "Next" changes what ticket refers to. It does not change receipt. Only print produces screen output here.',
+    ],
+    task: 'A ticket is copied before the desk switches to the next customer. Predict the one value the receipt displays.',
+    code: 'ticket = @input\nreceipt = ticket\nticket = "Next"\nprint(@edit)',
+    repair: ['ticket', 'receipt', 'The current ticket has already changed. The earlier number is still available through receipt.'],
+    hint: 'Follow the two names separately after line three. Which one still refers to the first number?',
+    run: (ticket, bad) => trace(bad ? 'Next' : ticket,
+      [1, 'ticket = ' + quote(ticket), 'After translation, execution begins with the first assignment.'],
+      [2, 'receipt = ' + quote(ticket), 'The second instruction gives the same text another name.'],
+      [3, 'ticket = "Next"', 'Only ticket changes. The receipt still refers to ' + ticket + '.'],
+      [4, bad ? 'Read ticket' : 'Read receipt', bad ? 'The runtime displays the new label instead of the ticket number.' : 'The runtime displays the number saved for this customer.']),
+    interview: ['Can you change the output without editing the print line?', 'Yes. Move the receipt assignment after the change to ticket. The interpreter will then find the newer value when it reaches that assignment.'],
+    source: 'tutorial/interpreter.html',
+  }),
+  lesson(['Dispatch label', 'Ready'], ['Collection label', 'Packed'], {
+    id: 'first-comments', level: 'Beginner', title: 'Keep a staff note off a delivery label',
+    concepts: ['syntax', 'comments', '#', 'quotes', 'strings'],
+    explain: 'Syntax means the rules for writing a valid instruction. A comment is a note for people reading the code. In Python, a # outside quoted text begins a comment that continues to the end of that line.',
+    guide: [
+      'In print("Sent")  # customer copy, Python displays Sent. The comment explains why the line is there. The parentheses and closing quote belong before the comment.',
+      'In print("Order #9"), the # sits inside quotes. It is part of the order label, so the output is Order #9.',
+      'Put a # at the beginning of a line to leave the whole line as a note. A comment cannot complete a missing closing parenthesis.',
+    ],
+    task: 'Keep the delivery state on the customer label. The note about the loading bay is only for staff.',
+    code: '# Customer label\nstate = @input  # from dispatch\nprint(@edit)  # loading bay 3',
+    repair: ['state, "# loading bay 3"', 'state', 'A comma gives print another value to display. Quoted staff text becomes visible. Keep the note outside the instruction.'],
+    hint: 'Look at the position of the closing parenthesis. Which text is still inside the call?',
+    run: (state, bad) => trace(state + (bad ? ' # loading bay 3' : ''),
+      [2, 'state = ' + quote(state), 'Python skips the first line and ignores the note after the value on line two.'],
+      [3, bad ? 'Two values' : 'One value', bad ? 'The second quoted value is printed with a space before it.' : 'The note after the closing parenthesis stays off the label.']),
+    interview: ['Would a comment be a safe place for a private password?', 'No. Anyone with the source can read comments. Leaving a note off the printed label does not protect the source file.'],
+    source: 'reference/lexical_analysis.html#comments',
+  }),
+  lesson(['Pickup desk', 'Nila'], ['Return desk', 'Ravi'], {
+    id: 'first-input', level: 'Beginner', title: 'Read a pickup name and print a receipt',
+    concepts: ['input()', 'standard input', 'print()', 'output', 'keyboard'],
+    explain: 'Input is information a program receives. Output is information it sends back. In a terminal, input() waits for one line of typing and returns that line as text when you press Enter.',
+    guide: [
+      'For example, name = input() waits for you. Type Sam without quotes and press Enter. Python gives the name on the left the text "Sam". Pressing Enter ends the line and is left out of the text.',
+      'In print("For", name), the comma separates two things to display. Python puts a space between them. The receipt reads For Sam.',
+      'The browser supplies the sample name for this trace. In your own .py file run the same code, type the name in the comment when it waits, then press Enter. Only the program’s printed line counts as output.',
+    ],
+    task: 'Print the pickup name after the word For. Compare the receipts from two different desks.',
+    code: '# Type @input without the quotes, then press Enter\ncustomer = input()\nprint("For", @edit)',
+    repair: ['"customer"', 'customer', 'The quoted word is the same for every pickup. Use the name bound to the text returned by input().'],
+    hint: 'Check whether each customer would see a different name on the receipt.',
+    run: (customer, bad) => trace('For ' + (bad ? 'customer' : customer),
+      [2, 'Waiting for one line', 'The program pauses here. This simulation supplies the keyboard text from the example.'],
+      [2, 'customer = ' + quote(customer), 'Enter ends the input line. The name now refers to the typed text.'],
+      [3, bad ? 'Fixed label' : 'Personalised receipt', bad ? 'The quoted word never changes with the input.' : 'Print joins the two values with a space and finishes the line.']),
+    interview: ['If someone enters 007, what does input() give you?', 'It gives you the text "007", including the leading zeros. That is helpful for ticket numbers. For arithmetic you would first convert the text to a number.'],
+    source: 'library/functions.html#input',
+  }),
   lesson(['Order form', '12'], ['Return form', '4'], {
     id: 'type-conversion', level: 'Beginner', title: 'Convert text to a number',
     concepts: ['str', 'int', 'multiplication', 'text repetition'],
@@ -203,6 +284,55 @@ const topics: Topic[] = [
     },
     interview: ['What if the counter advances only after the missing-value check?', 'continue could skip the increment. The next pass would repeatedly inspect the same missing reading.'],
     source: 'tutorial/controlflow.html#break-and-continue-statements',
+  }),
+  lesson(['First counter', 3], ['Second counter', 5], {
+    id: 'constants', level: 'Beginner', title: 'Keep a packing fee the same for every order',
+    concepts: ['constants', 'UPPER_CASE', 'named values', 'fees'],
+    explain: 'A constant is a value you intend to keep the same while the program runs. A descriptive name gives a fixed business rule one place to live. By convention Python programmers use capital letters for that name.',
+    guide: [
+      'A store charges two cents once per order. With PACKING_FEE = 2 and a goods total of 10 cents, the final charge is 10 + 2, or 12 cents.',
+      'The goods total can change on the next order. The packing fee stays at two cents. Python still allows another assignment to PACKING_FEE, so the capital letters are a message to readers.',
+    ],
+    task: 'Each pen costs ten cents. Add the two-cent packing fee once to the whole order. Compare different pen counts.',
+    code: 'PACKING_FEE = 2\npens = @input\ngoods = pens * 10\nprint(goods + @edit)',
+    repair: ['pens * PACKING_FEE', 'PACKING_FEE', 'Multiplying the fee by the pen count charges it for every pen. Add it just once to the goods total.'],
+    hint: 'If a customer buys three pens, how many times do you pack the order?',
+    run: (n, bad) => trace(10 * n + (bad ? n : 1) * 2,
+      [1, 'PACKING_FEE = 2', 'Give the fixed fee a name and keep all money in cents.'],
+      [2, 'pens = ' + n, 'This quantity depends on the order.'],
+      [3, 'goods = ' + n * 10, 'Multiply only the pen price by the quantity.'],
+      [4, 'Fee added = ' + (bad ? 2 * n : 2), bad ? 'Each pen incorrectly adds another fee.' : 'Add one fee to the subtotal, regardless of quantity.']),
+    interview: ['Does Python stop a later assignment to PACKING_FEE?', 'No. The name is a convention. Test more than one quantity to check the rule. A one-pen order would hide the mistake.'],
+    source: 'tutorial/introduction.html#numbers',
+  }),
+  lesson(['Open counter', ['New', 'Ready', 'Hold']], ['Second shift', ['Hold', 'New', 'Ready']], {
+    id: 'enumerate', level: 'Beginner', title: 'Find a ready order by its queue number',
+    concepts: ['enumerate()', 'positions', 'loops', 'numbered lists'],
+    explain: 'enumerate gives you two things as you walk through a list. One is a running number. The other is the item at that position. Use it when a customer needs a position as well as a label.',
+    guide: [
+      'For a line of people called Jo and Lee, enumerate(names, start=1) gives the pairs (1, "Jo") and (2, "Lee"). Without start=1, the numbers would begin at zero.',
+      'In for number, name in enumerate(names, start=1), Python gives each part of the pair its own name. The first trip through the loop sets number to 1 and name to "Jo".',
+      'The printed ticket numbers can start at one even though the first item in the list is still at index zero.',
+    ],
+    task: 'The first order has ticket 1. Call the ticket marked Ready. Each sample has exactly one ready order.',
+    code: 'orders = @input\nfor ticket, state in enumerate(orders, start=@edit):\n    if state == "Ready":\n        print(ticket)\n        break',
+    repair: ['0', '1', 'Starting at zero gives each customer a ticket one smaller than the number on the queue display.'],
+    hint: 'Start counting at the number printed on the first ticket.',
+    run: (orders, bad) => {
+      const steps: Moment[] = [[1, 'orders = ' + JSON.stringify(orders), 'Keep the states in their arrival order.']];
+      const start = bad ? 0 : 1;
+      for (const [i, state] of orders.entries()) {
+        const n = i + start;
+        steps.push([2, 'ticket = ' + n + ', state = ' + quote(state), 'Read the ticket number and the state together.'],
+          [3, 'Ready? ' + (state === 'Ready' ? 'Yes' : 'No'), state === 'Ready' ? 'Call this ticket.' : 'Try the next ticket.']);
+        if (state === 'Ready') return trace(n, ...steps,
+          [4, 'Print ' + n, bad ? 'Counting from zero shifts this ticket down by one.' : 'The printed number counts customers from one.'],
+          [5, 'Stop', 'Leave the loop after the first match.']);
+      }
+      return trace('', ...steps);
+    },
+    interview: ['Does start=1 skip the first order?', 'No. It changes the counter’s first value. The loop still visits the first order.'],
+    source: 'library/functions.html#enumerate',
   }),
   lesson(['Pickup', ['M3', 'N6']], ['Dispatch', ['X9', 'X4', 'N2']], {
     id: 'list-copy', level: 'Intermediate', title: 'Edit a list without losing the original',
@@ -429,6 +559,247 @@ const topics: Topic[] = [
     interview: ['Why prefer import math to importing everything with *?', 'math.ceil shows exactly where ceil came from. Importing every public name can hide another function with the same name.'],
     source: 'tutorial/modules.html',
   }),
+  lesson(['Small return', 2], ['Large return', 4], {
+    id: 'recursion', level: 'Intermediate', title: 'Count items in nested return boxes',
+    concepts: ['recursion', 'base case', 'recursive call', 'return values'],
+    explain: 'Recursion means a function calls itself on a smaller version of a problem. Each call waits for the smaller answer. A stopping rule, called the base case, lets the last call answer without calling again.',
+    guide: [
+      'Imagine a box containing one return and a smaller box. Every smaller box also contains one return, until you find an empty box. With one filled box you count 1 + 0, or 1.',
+      'Define count(0) as 0. To solve count(2), put one item aside and ask for count(1). That call waits for count(0). The answers come back as 0, then 1, then 2.',
+      'Each unfinished call needs memory. A very long chain can reach Python’s recursion limit. A loop would be simpler for just counting boxes. Recursion is especially useful when each box can contain several smaller boxes.',
+    ],
+    task: 'The number of filled boxes is known. Each holds one item. Include the final empty box in the walk without counting an item inside it.',
+    code: 'def count(boxes):\n    if boxes == 0:\n        return @edit\n    return 1 + count(boxes - 1)\n\nprint(count(@input))',
+    repair: ['1', '0', 'An empty box contributes zero. Starting with one at the base adds a phantom return to every answer.'],
+    hint: 'Imagine receiving only the last, empty box. How many items could you send back?',
+    run: (n, bad) => {
+      const steps: Moment[] = [[6, 'count(' + n + ')', 'Call the function with the number of filled boxes.']];
+      for (let i = n; i > 0; i--) {
+        steps.push([2, 'boxes = ' + i, 'This box has an item. The stopping rule does not apply yet.'],
+          [4, '1 + count(' + (i - 1) + ')', 'Keep one item waiting and ask for the smaller count.']);
+      }
+      const base = bad ? 1 : 0;
+      steps.push([2, 'boxes = 0', 'The last box is empty.'], [3, 'return ' + base, bad ? 'This invents an extra item.' : 'Return zero without calling the function again.']);
+      for (let i = 1; i <= n; i++) steps.push([4, 'return ' + (base + i), 'Add the waiting item from box ' + i + ' to the smaller answer.']);
+      return trace(n + base, ...steps, [6, 'Total = ' + (n + base), 'All calls have returned. Print the final count.']);
+    },
+    interview: ['What happens if the call uses boxes instead of boxes - 1?', 'For a positive input it keeps asking the same question. It never reaches zero, so Python eventually raises RecursionError.'],
+    source: 'tutorial/controlflow.html#defining-functions',
+  }),
+  lesson(['Local trip', 3], ['Cross-town trip', 7], {
+    id: 'lambda', level: 'Intermediate', title: 'Quote a courier fee with a short rule',
+    concepts: ['lambda', 'anonymous function', 'expression', 'function argument'],
+    explain: 'A lambda expression creates a small function without a def statement. The name before the colon stands for an input. Python returns the value of the expression after the colon when the function is called.',
+    guide: [
+      'Think of a price desk that takes a distance and a pricing rule. A different rule can use the same desk. The desk calls the rule once with that distance.',
+      'In lambda km: km * 3, km stands for the distance. When called with 4, this rule returns 12. Writing the expression supplies the rule. Calling it calculates the fee.',
+      'Use a named function when a long calculation would make the rule hard to read. A lambda body is a single expression.',
+    ],
+    task: 'Pass a price rule to the courier desk. The fee is twice the distance, in whole credits.',
+    code: 'def quote(distance, rule):\n    return rule(distance)\n\nkm = @input\nprint(quote(km, lambda d: d @edit 2))',
+    repair: ['+', '*', 'Adding two gives a fixed extra charge. Multiplication gives two credits for each kilometre.'],
+    hint: 'If the distance doubles, the entire fee should double.',
+    run: (n, bad) => trace(bad ? n + 2 : n * 2,
+      [1, 'quote is ready', 'Define the desk function. No trip has been priced yet.'],
+      [4, 'km = ' + n, 'Read the trip distance.'],
+      [5, 'Function supplied', 'Pass the short rule as the second argument to quote.'],
+      [2, 'd = ' + n, 'The desk calls the rule with the distance.'],
+      [5, bad ? n + ' + 2' : n + ' × 2', bad ? 'This adds just two credits to the distance.' : 'Return twice the distance and print the quote.']),
+    interview: ['When is a named def clearer?', 'Use def when the rule needs multiple statements, documentation or reuse across the application. A short local rule can stay close to its caller.'],
+    source: 'tutorial/controlflow.html#lambda-expressions',
+  }),
+  lesson(['Two orders', [2, 4]], ['Next delivery', [3, 1, 5]], {
+    id: 'map', level: 'Intermediate', title: 'Convert each carton count to units',
+    concepts: ['map()', 'iterator', 'transformation', 'function argument'],
+    explain: 'map takes a function and a collection of inputs. It gives you an iterator, a source of results that calculates the next one when asked. Each input gets transformed by the same rule.',
+    guide: [
+      'A warehouse packs six units in every carton. A function units returning cartons * 6 converts one order. Calling units(2) gives 12.',
+      'map(units, [1, 2]) passes the function itself. No parentheses follow units here. list asks for every result, giving [6, 12]. A second list call on that same exhausted iterator gives [].',
+    ],
+    task: 'Print the individual unit counts in the original order. These cartons each contain four units.',
+    code: 'def units(cartons):\n    return cartons @edit 4\n\norders = @input\nconverted = map(units, orders)\nprint(list(converted))',
+    repair: ['+', '*', 'The map operation sends each count to units. Fixing that one rule multiplies every carton count by four.'],
+    hint: 'Work through one order first. Two cartons must contain eight units.',
+    run: (orders, bad) => {
+      const values = orders.map(n => bad ? n + 4 : n * 4);
+      const steps: Moment[] = orders.map((n, i) => [2, n + ' cartons → ' + values[i] + ' units', 'The list asks map to convert the next count.']);
+      return trace('[' + values.join(', ') + ']',
+        [4, 'orders = ' + JSON.stringify(orders), 'Each value belongs to a separate order.'],
+        [5, 'Iterator ready', 'Set up the transformation. The rule has not run yet.'],
+        [6, 'Build the list', 'Request the results from the iterator.'], ...steps,
+        [6, values.length + ' converted orders', 'Print one result per order in the original sequence.']);
+    },
+    interview: ['Does map remove a zero-size order?', 'No. This rule turns zero into zero. Removing an order based on a condition is filtering.'],
+    source: 'library/functions.html#map',
+  }),
+  lesson(['Morning counts', [0, 4, 1]], ['Evening counts', [2, 0, 6]], {
+    id: 'filter', level: 'Intermediate', title: 'Keep only orders ready to ship',
+    concepts: ['filter()', 'condition', 'predicate', 'iterator'],
+    explain: 'filter keeps inputs for which a function answers yes. This yes-or-no function is often called a predicate. The result is an iterator. Asking it for values gives you the original items that passed the check.',
+    guide: [
+      'A picking desk should skip orders with no items. For an item count n, the question n > 0 is false for zero and true for any positive count.',
+      'list(filter(ready, [1, 0, 3])) calls ready for each count. If ready checks for a positive count, the result is [1, 3]. It does not replace those counts with True.',
+    ],
+    task: 'Select positive counts only. Zero means an order has no stock to send.',
+    code: 'def ready(n):\n    return n @edit 0\n\ncounts = @input\nprint(list(filter(ready, counts)))',
+    repair: ['>=', '>', 'Including equality keeps the empty orders. A strict comparison drops them and leaves all positive counts unchanged.'],
+    hint: 'Test a count exactly equal to zero. Should it reach the shipping desk?',
+    run: (counts, bad) => {
+      const kept = counts.filter(n => bad ? n >= 0 : n > 0);
+      const steps: Moment[] = counts.map(n => [2, 'n = ' + n, (bad || n > 0) ? 'The condition is true. Keep this count.' : 'Zero does not pass. Move to the next count.']);
+      return trace('[' + kept.join(', ') + ']', [4, 'Counts received', 'The list includes an empty order.'],
+        [5, 'Select orders', 'The list requests all passing values from filter.'], ...steps,
+        [5, 'Keep ' + kept.length, 'Print the counts that passed, in their original order.']);
+    },
+    interview: ['How is filter different from map?', 'Filter selects which original items survive. Map applies a conversion to each item. You can filter out empty orders before calculating units.'],
+    source: 'library/functions.html#filter',
+  }),
+  lesson(['First delivery', [3, 2]], ['Second delivery', [5, 1, 2]], {
+    id: 'reduce', level: 'Intermediate', title: 'Roll deliveries into a closing balance',
+    concepts: ['functools.reduce()', 'accumulator', 'initial value', 'running total'],
+    explain: 'reduce combines items into one answer. It carries a working value, called the accumulator, from one item to the next. An initial value says what to begin with before reading the first item.',
+    guide: [
+      'A clerk starts with four units and receives two more, then one more. The running count moves from 4 to 6 to 7.',
+      'reduce(add, [2, 1], 4) first calls add(4, 2), then add(6, 1). If there are no deliveries the answer is the opening four. Import reduce from Python’s functools module.',
+      'For straightforward addition, sum(deliveries, opening) is simpler. A custom combining function helps when each update must use a more complicated rule.',
+    ],
+    task: 'Open with ten items. Combine all arrivals into one closing count, including the opening stock exactly once.',
+    code: 'from functools import reduce\ndef add(total, delivery):\n    return total + delivery\n\narrivals = @input\nprint(reduce(add, arrivals, @edit))',
+    repair: ['0', '10', 'Zero counts only the new arrivals. Start with the ten items already on the shelf.'],
+    hint: 'What should the answer be on a day with no deliveries?',
+    run: (arrivals, bad) => {
+      let total = bad ? 0 : 10;
+      const steps: Moment[] = [[5, 'arrivals = ' + JSON.stringify(arrivals), 'Read the deliveries in order.'], [6, 'Initial total = ' + total, 'Set the opening stock before combining items.']];
+      for (const n of arrivals) {
+        const old = total;
+        total += n;
+        steps.push([3, old + ' + ' + n + ' = ' + total, 'Carry this result into the next call.']);
+      }
+      return trace(total, ...steps, [6, 'Closing stock = ' + total, 'Print the single accumulated value.']);
+    },
+    interview: ['Why supply a starting value?', 'It includes the opening stock and defines a result for an empty list. Without a starting value, reduce cannot combine an empty list.'],
+    source: 'library/functools.html#functools.reduce',
+  }),
+  lesson(['Parts order', '"Cable, blue",7'], ['Office order', '"Paper, A4",12'], {
+    id: 'csv-files', level: 'Intermediate', title: 'Read a quantity from a supplier file',
+    concepts: ['CSV files', 'csv.reader', 'columns', 'quoted fields', 'StringIO'],
+    explain: 'A CSV file stores rows of text. Commas usually separate the fields in each row. A field can contain a comma too. A CSV reader understands where a quoted field ends so that it can find the next column correctly.',
+    guide: [
+      'A supplier sends "Tea, green",4. This row has two fields. The comma between Tea and green belongs to the name. Splitting at every comma would make three pieces.',
+      'StringIO lets us use the sample text like an open file. csv.reader reads rows, next takes the first row, and row[1] selects the second field because counting begins at zero. The quantity arrives as text.',
+      'For a real UTF-8 file, use with open("orders.csv", newline="", encoding="utf-8") as file: and loop over csv.reader(file) inside the block. Check headers, row lengths and quantities before billing anyone. Our samples each have one valid row and no header.',
+    ],
+    task: 'Read the second field as a number. Print the quantity without losing your place when the product name contains a comma.',
+    code: 'import csv\nfrom io import StringIO\nfile = StringIO(@input)\nrow = next(csv.reader(file))\nprint(@edit)',
+    repair: ['len(row)', 'int(row[1])', 'len(row) counts columns. Select the second column and convert its digits to a whole number to get the order quantity.'],
+    alternatives: ['int(row[-1])'],
+    hint: 'Both rows have the same number of columns. Which field changes the quantity?',
+    run: (record, bad) => {
+      const qty = Number(record.slice(record.lastIndexOf(',') + 1));
+      return trace(bad ? 2 : qty,
+        [3, record, 'The example keeps the complete supplier line in a file-like object.'],
+        [4, 'Two fields', 'The comma inside the quotes belongs to the name. The following comma separates the quantity.'],
+        [5, bad ? 'Column count = 2' : 'Quantity = ' + qty, bad ? 'This counts fields regardless of their contents.' : 'Read the text in the second field and convert it to a number.']);
+    },
+    interview: ['Why is a missing second field different from a quantity of zero?', 'Zero is a supplied value. A missing field leaves the quantity unknown. Check the row and send an incomplete order for review.'],
+    source: 'library/csv.html#csv.reader',
+  }),
+  lesson(['Dispatch app', 'dispatch'], ['Quotes app', 'quotes'], {
+    id: 'virtual-environments', level: 'Intermediate', title: 'Give a shop app its own Python environment',
+    concepts: ['virtual environments', 'venv', 'isolation', 'pyvenv.cfg'],
+    explain: 'A virtual environment is a folder with a Python interpreter and its own place for installed packages. A package is reusable code. Two apps can use different versions of a package without repeatedly changing each other’s setup.',
+    guide: [
+      'Imagine giving each counter a separate tool drawer. Python’s venv module prepares the drawer. In a project folder run python3 -m venv .venv on macOS or Linux, or py -3 -m venv .venv on Windows. The -m option runs a module by name.',
+      'To use that Python directly, run .venv/bin/python --version on macOS or Linux or .\\.venv\\Scripts\\python.exe --version in Windows PowerShell. You can use this explicit path without activating anything.',
+      'The example creates an empty practice environment in a temporary folder. Path joins folder names with /. The configuration file pyvenv.cfg belongs inside the environment. The with block cleans up the temporary folder when the example finishes.',
+      'This small example omits pip for speed. A regular venv command normally includes it. A virtual environment separates installed packages. It does not prevent a program from reading files that you can read.',
+    ],
+    task: 'Find the environment’s configuration file and print the project name and whether the file exists. Use the simulation or run locally with Python 3.12 and its venv module.',
+    code: 'from pathlib import Path\nfrom tempfile import TemporaryDirectory\nimport venv\nwith TemporaryDirectory() as temp:\n    base = Path(temp)\n    folder = base / @input\n    venv.EnvBuilder(with_pip=False).create(folder)\n    config = @edit / "pyvenv.cfg"\n    print(folder.name, config.is_file())',
+    repair: ['base', 'folder', 'The temporary parent can hold many projects. Only the environment’s own folder contains its pyvenv.cfg.'],
+    hint: 'Which folder did you pass to create on the previous line?',
+    run: (app, bad) => trace(app + (bad ? ' False' : ' True'),
+      [4, 'Temporary workspace', 'Prepare an empty location for this run.'],
+      [6, 'Folder = ' + app, 'Build the path for this project.'],
+      [7, app + '/pyvenv.cfg', 'Create a Python environment including its configuration file.'],
+      [8, bad ? 'pyvenv.cfg' : app + '/pyvenv.cfg', bad ? 'Look one level too high.' : 'Look inside this project’s environment.'],
+      [9, bad ? 'Found? No' : 'Found? Yes', 'Print the folder name and the file check before automatic cleanup.']),
+    interview: ['How could two projects need different packages even with the same Python version?', 'Their code can depend on different package features. Separate environments let each project install and test the versions it needs.'],
+    source: 'library/venv.html',
+  }),
+  lesson(['Approved release', '2.32.3'], ['Compatibility check', '2.32.4'], {
+    id: 'pip', level: 'Intermediate', title: 'Prepare a repeatable package install',
+    concepts: ['pip', 'dependencies', 'version pinning', 'virtual environments'],
+    explain: 'pip is a tool for installing Python packages. A package your app needs is called a dependency. Pinning a version means asking for one specific release so a teammate can try the same setup.',
+    guide: [
+      'Run the Python from your project’s virtual environment with -m pip --version to check which installer it uses. For example, .venv/bin/python -m pip --version on macOS or Linux shows the path. On Windows use .\\.venv\\Scripts\\python.exe -m pip --version.',
+      'A package requirement such as requests==2.32.3 asks for exactly that version. The two equals signs here are part of pip’s version notation. The >= sign would allow newer releases too.',
+      'An installer reads package requirements from a text file when you use python -m pip install -r requirements.txt with your chosen interpreter. The exercise only prints a requirement. The historical versions here illustrate syntax. Review current security guidance before installing any dependency.',
+    ],
+    task: 'A teammate is reproducing an old test. Generate one line of requirements.txt for the exact recorded release. Nothing will be installed.',
+    code: 'version = @input\nrequirement = "requests" + @edit + version\nprint(requirement)',
+    repair: ['">="', '"=="', 'A minimum allows a later version. A pin asks pip for the particular release recorded in the test.'],
+    hint: 'Use the comparison spelling that allows only one release.',
+    run: (version, bad) => trace('requests' + (bad ? '>=' : '==') + version,
+      [1, 'Version = ' + version, 'Keep the version as text. It contains more than one dot.'],
+      [2, bad ? 'Minimum allowed' : 'Exact match', 'Join the package name, the version rule and the release number.'],
+      [3, 'One requirement', bad ? 'Later releases could be selected too.' : 'The text asks for exactly this version. Printing does not install it.']),
+    interview: ['Does pinning one package guarantee an identical environment?', 'No. Its dependencies, the operating system and the Python version can differ. Record and check the full dependency set for reproducible builds.'],
+    source: 'installing/index.html',
+  }),
+  lesson(['City desk', 'New Town'], ['Coastal desk', 'Bay & Pier'], {
+    id: 'api-requests', level: 'Intermediate', title: 'Request a local forecast for a delivery',
+    concepts: ['API requests', 'HTTP GET', 'query parameters', 'urlencode', 'response', 'urllib'],
+    explain: 'An API is an agreed way for programs to ask each other for something. A request describes what you want. A response brings back a result. A weather service needs to know which city the driver will visit.',
+    guide: [
+      'A GET request asks to read data. The text after ? in an address carries named inputs. In ?city=Hill+Road the input is called city and its text is Hill Road.',
+      'urlencode prepares text for an address. A space can become +. An ampersand normally separates inputs, so a literal & in a city name must be written as %26. A Request object describes the message without sending it.',
+      'The local stand-in below reads the query with parse_qs. That function groups each name’s values into a list. The first [0] value is the city. get supplies a default list when a name is missing. The reply is a simple label.',
+      'A real HTTP call also needs a timeout and checks for connection failures, response status and malformed data. This example uses a reserved .invalid address and never opens a connection.',
+    ],
+    task: 'Send the right input name to the stand-in service. Print the returned label with the original city spelling.',
+    code: 'from urllib.parse import urlencode, urlsplit, parse_qs\nfrom urllib.request import Request\n\ndef forecast(request):\n    query = parse_qs(urlsplit(request.full_url).query)\n    return "Forecast for " + query.get("city", ["unknown"])[0]\n\ncity = @input\nquery = urlencode({@edit: city})\nrequest = Request("https://weather.invalid/forecast?" + query)\nprint(forecast(request))',
+    repair: ['"town"', '"city"', 'The request can be well formed and still use the wrong input name. The service reads city, so town leaves it without a location.'],
+    hint: 'Read the name the service looks for on line six.',
+    run: (place, bad) => {
+      const field = bad ? 'town' : 'city';
+      const query = field + '=' + encodeURIComponent(place).replaceAll('%20', '+');
+      return trace('Forecast for ' + (bad ? 'unknown' : place),
+        [8, 'city = ' + quote(place), 'Read the location as plain text.'],
+        [9, query, 'Encode spaces and any literal ampersand as part of a single input.'],
+        [10, 'GET /forecast?' + query, 'Prepare the request. No network connection is opened.'],
+        [11, 'Call the local stand-in', 'Hand the request object to the function.'],
+        [5, field + ' → ' + place, 'Split the address and decode the query.'],
+        [6, bad ? 'city missing' : 'city = ' + place, bad ? 'The contract calls for city. Use the fallback.' : 'Select the first value for the requested field.'],
+        [11, 'Print reply', 'Display the text returned by the service.']);
+    },
+    interview: ['Why test with Bay & Pier in addition to a simple city name?', 'An unencoded ampersand can split one value into two inputs. A simple name would hide that mistake. Check that the service receives the entire value.'],
+    source: 'library/urllib.parse.html#urllib.parse.urlencode',
+  }),
+  lesson(['Repeated digits', 'T-900 T-123'], ['Single ticket', 'T-248'], {
+    id: 'regular-expressions', level: 'Intermediate', title: 'Check the whole support ticket code',
+    concepts: ['regular expressions', 'regex', 're.fullmatch', 'pattern', 'validation'],
+    explain: 'A regular expression is a pattern that describes acceptable text. Use it when many different strings must follow the same format. A support ticket here must start with T- and have exactly three digits after it.',
+    guide: [
+      'In T-[0-9]{3}, T- stands for those literal characters. [0-9] allows one digit from zero to nine. {3} asks for exactly three of them. T-045 passes and T-45 is too short.',
+      'Python’s re module can search for a matching piece or check the whole field. fullmatch returns a match object on success and None if any part of the field fails. The expression is not None gives a yes-or-no result.',
+      'A pattern validates shape. It cannot tell whether the ticket exists or whether someone may read it.',
+    ],
+    task: 'Accept exactly one complete ticket code. Reject two codes pasted into the same field.',
+    code: 'import re\nfield = @input\npattern = r"T-[0-9]{3}"\nfound = re.@edit(pattern, field)\nprint(found is not None)',
+    repair: ['search', 'fullmatch', 'search can find one valid code inside a longer field. fullmatch requires the entire text to obey the rule.'],
+    hint: 'Choose the check that rejects extra text even when the first code looks valid.',
+    run: (field, bad) => {
+      const ok = bad ? /T-[0-9]{3}/.test(field) : /^T-[0-9]{3}$/.test(field);
+      return trace(ok ? 'True' : 'False',
+        [2, 'field = ' + quote(field), 'Read the entire field, including spaces.'],
+        [3, 'T- and three digits', 'The r prefix keeps backslashes literal in a Python pattern string. This example needs none.'],
+        [4, ok ? 'Match' : 'No match', bad ? 'Searching accepts the first matching part.' : 'Check all characters from start to finish.'],
+        [5, ok ? 'Valid shape' : 'Reject field', 'Print whether the check returned a match object.']);
+    },
+    interview: ['Why would a code with the right shape still fail at the support desk?', 'The code may not exist. Check the format first and then look up the ticket with the appropriate permissions.'],
+    source: 'library/re.html#re.fullmatch',
+  }),
   lesson(['First allocation', 4], ['Recount', 9], {
     id: 'class-state', level: 'Advanced', title: 'Give each object its own stock count',
     concepts: ['class', 'object', '__init__', 'self', 'instance attributes', 'encapsulation'],
@@ -570,6 +941,35 @@ const topics: Topic[] = [
     interview: ['Why use wraps(fn)?', 'It preserves metadata such as the original name and documentation on the wrapper, which helps debugging and inspection.'],
     source: 'library/functools.html#functools.wraps',
   }),
+  lesson(['Small dispatch', [3, 8]], ['Large dispatch', [7, 12]], {
+    id: 'multiprocessing', level: 'Advanced', title: 'Collect packing totals from separate processes',
+    concepts: ['multiprocessing', 'process isolation', 'ProcessPoolExecutor', 'return values'],
+    explain: 'A process is a running program with its own memory. Multiprocessing gives separate processes parts of a job. Think of two packing desks working from copies of one dispatch sheet. A change on a copy does not update the original.',
+    guide: [
+      'Suppose two orders contain 4 and 6 items. Give each desk its own order and ask it to add one carton. The replies are 5 and 7. The original sheet still says 4 and 6.',
+      'In a saved .py file, the __name__ check starts the pool only when you run the file directly. It prevents a worker importing the file from starting more workers. Keep the worker function at the top level so workers can find it.',
+      'ProcessPoolExecutor starts up to two workers here. pool.map sends each order to a worker and returns results in input order. The lists travel as copies. The with block closes the pool after the work finishes.',
+      'Run this as a file, outside a notebook. Actual worker scheduling can vary. Process setup and copying can cost more than these tiny jobs save.',
+    ],
+    task: 'Each desk adds one carton to its order. Print the total number of items and cartons using the replies sent back to the main process.',
+    code: 'from concurrent.futures import ProcessPoolExecutor\ndef pack(order):\n    order.append(1)\n    return sum(order)\n\nif __name__ == "__main__":\n    orders = [[n] for n in @input]\n    with ProcessPoolExecutor(max_workers=2) as pool:\n        replies = list(pool.map(pack, orders))\n    print(sum(@edit))',
+    repair: ['sum(order) for order in orders', 'replies', 'The workers added cartons to copies. Summing the original lists omits both cartons. The returned totals include them.'],
+    hint: 'Which list crossed back from the workers after they finished packing?',
+    run(values, bad) {
+      const totals = values.map(n => n + 1);
+      const steps: Moment[] = [[7, 'orders = ' + JSON.stringify(values.map(n => [n])), 'The main process creates one order per desk.'],
+        [8, 'Worker limit = 2', 'Each process has its own memory. The trace follows the jobs in input order.']];
+      for (const n of values) {
+        steps.push([3, 'Worker copy = [' + n + ', 1]', 'A carton goes onto the copy in a worker.'],
+          [4, 'Return ' + (n + 1), 'Send this order total back to the main process.']);
+      }
+      return trace((bad ? values : totals).reduce((a, b) => a + b, 0), ...steps,
+        [9, 'replies = ' + JSON.stringify(totals), 'Both worker results are available. The original order lists are unchanged.'],
+        [10, bad ? 'Original quantities' : 'Returned totals', bad ? 'The original lists leave out the two cartons.' : 'Each reply already includes its carton.']);
+    },
+    interview: ['When might separate processes be a poor choice?', 'If each job takes very little computation or needs a large copy of the data, sending the work can take longer than doing it locally. Measure with a realistic batch first.'],
+    source: 'library/concurrent.futures.html#processpoolexecutor',
+  }),
   lesson(['Receipt', '{"paid": false, "ref": "A2"}'], ['Refund', '{"paid": true, "ref": "R5"}'], {
     id: 'json', level: 'Professional', title: 'Read a JSON payment flag',
     concepts: ['JSON', 'deserialization', 'booleans', 'input validation'],
@@ -687,10 +1087,137 @@ const topics: Topic[] = [
     interview: ['Why keep a test after fixing a bug?', 'It becomes a regression test. If a later edit reintroduces the strict comparison, the failed assertion identifies the exact input and expected decision.'],
     source: 'library/unittest.html#basic-example',
   }),
+  lesson(['Service desk', 3], ['Returns desk', 5], {
+    id: 'garbage-collection', level: 'Professional', title: 'Release finished tickets from memory',
+    concepts: ['memory management', 'reference counting', 'garbage collection', 'cycles', 'weak references'],
+    explain: 'A program needs memory to hold each object it uses. A reference is a way to reach an object. Garbage collection reclaims objects the program can no longer reach. Keeping a ticket on a live list keeps it reachable, even after the customer leaves.',
+    guide: [
+      'CPython normally counts references and releases an object when that count falls to zero. A ticket that points back to itself forms a cycle. It can have a reference even after the last outside link disappears.',
+      'Picture two tickets in a tray. A weak reference is like a tracking slip that lets you ask whether a ticket still exists without keeping it alive. Call the slip with () to get the object, or None if it is gone.',
+      'Clear the tray and run gc.collect() to ask Python to look for unreachable cycles. Both slips now return None. If you clear only the slips, both tickets remain in the tray.',
+      'The example counts released tickets. The collector can also find unrelated objects, and releasing objects need not immediately reduce the memory reported by the operating system.',
+    ],
+    task: 'All tickets in this tray have closed. Release the references in the tray and print how many tickets the tracking slips confirm are gone.',
+    code: 'import gc, weakref\nclass Ticket:\n    def __init__(self):\n        self.link = self\ntray = [Ticket() for _ in range(@input)]\nslips = [weakref.ref(t) for t in tray]\n@edit.clear()\ngc.collect()\nprint(sum(s() is None for s in slips))',
+    repair: ['slips', 'tray', 'Removing the tracking slips destroys the evidence and leaves the tray holding each ticket. Clearing the tray makes the self-linked tickets unreachable.'],
+    hint: 'Which list owns the strong references, and which list do you need for the final count?',
+    run: (count, bad) => trace(bad ? 0 : count,
+      [5, count + ' tickets', 'Create the tickets. Each one points to itself and also has an outside link from the tray.'],
+      [6, count + ' weak references', 'The slips can observe the tickets without extending their lifetime.'],
+      [7, bad ? 'No slips' : 'Empty tray', bad ? 'The tray still owns the tickets.' : 'Only the cycles remain. No strong reference from outside reaches a ticket.'],
+      [8, bad ? 'Still reachable' : 'Unreachable cycles collected', 'The collector can reclaim cycles only after their outside links disappear.'],
+      [9, bad ? 'No observations' : count + ' missing objects', bad ? 'An empty collection of slips gives a sum of zero.' : 'Each slip now returns None, contributing one to the count.']),
+    interview: ['Why might forcing collection fail to fix a growing service?', 'A long-lived list or cache can still point to old records. Inspect which objects keep those records reachable and set a retention policy. Repeated collection cannot remove objects that remain in use.'],
+    source: 'library/gc.html',
+  }),
+  lesson(['Two tills', 3], ['Longer receipts', 7], {
+    id: 'gil', level: 'Professional', title: 'Estimate how two billing threads share Python',
+    concepts: ['global interpreter lock', 'GIL', 'threads', 'CPU-bound work', 'CPython 3.12'],
+    explain: 'A thread is one path of work inside a process. In a normal CPython 3.12 interpreter, a lock called the GIL lets only one thread run Python bytecode at a time. Bytecode is the set of instructions Python makes from your source.',
+    guide: [
+      'Imagine two clerks sharing one calculator. Each needs four turns. Even if both are ready, eight turns are needed in total. They can take turns in different orders.',
+      'Our model has two threads in one interpreter. Each needs the same number of turns doing only Python calculations. One slot means one thread can run those instructions per turn. The // operator divides into whole groups. Here the division is exact.',
+      'A thread waiting for a file can release the lock. Some libraries also release it during calculations done outside Python. Those cases are outside this model, as are separate processes and other interpreter builds.',
+    ],
+    task: 'Estimate the total turns needed by two equally busy threads in this one interpreter. This is a simplified calculation, not a timing measurement.',
+    code: 'threads = 2\nturns_each = @input\nslots = @edit\nwork = threads * turns_each\nprint(work // slots)',
+    repair: ['threads', '1', 'The number of threads counts the workers waiting for turns. Only one can run Python bytecode at once in this interpreter.'],
+    hint: 'Two workers are ready. How many share the calculator at the same instant?',
+    run: (n, bad) => trace(bad ? n : n * 2,
+      [1, 'threads = 2', 'Both billing jobs share one interpreter.'],
+      [2, 'turns_each = ' + n, 'Each thread needs this many turns without waiting for files or the network.'],
+      [3, 'slots = ' + (bad ? 2 : 1), bad ? 'This assumes one simultaneous execution slot per thread.' : 'The GIL gives one thread at a time a turn to execute Python bytecode.'],
+      [4, 'work = ' + n * 2, 'Count the turns requested by both threads.'],
+      [5, bad ? 'Two slots assumed' : 'One slot shared', bad ? 'Dividing by two assumes both calculations run at once.' : 'All turns use the same slot. The order of turns does not change the total.']),
+    interview: ['Does this lock protect a balance check followed by a withdrawal?', 'No. Another thread can change the balance between the check and the update. Protect the whole operation with a suitable lock or use an atomic database transaction.'],
+    source: 'glossary.html#term-global-interpreter-lock',
+  }),
+  lesson(['Small roll', 3], ['Large roll', 6], {
+    id: 'bytecode', level: 'Professional', title: 'Inspect the calculation behind a label price',
+    concepts: ['CPython execution', 'bytecode', 'compilation', 'dis', 'BINARY_OP'],
+    explain: 'CPython translates a function into a code object containing instructions called bytecode. Calling the function runs those instructions with your values. The dis module turns the instructions into names you can inspect.',
+    guide: [
+      'Suppose a label costs 4 cents. Two labels should cost 8 cents. Read the calculation as three actions. Load the quantity, load 4, then multiply.',
+      'In CPython 3.12, dis.get_instructions(price) lets you inspect the function without calling it. Find BINARY_OP, the instruction for an operation on two values. Its argrepr field shows the operator, such as * for multiplication.',
+      'next takes the first matching instruction. The sample function has just one such operation. Calling price(2) then supplies the real quantity and returns 8. The two printed fields would read * 8.',
+      'Instruction names and layouts depend on the interpreter and version. Use CPython 3.12 for this exercise. A compiler can even calculate fixed expressions in advance.',
+    ],
+    task: 'Check the price rule by printing the operator found in the compiled function followed by the charge in cents.',
+    code: 'import dis\ndef price(units):\n    return units @edit 4\nsteps = dis.get_instructions(price)\nop = next(s for s in steps if s.opname == "BINARY_OP")\nprint(op.argrepr, price(@input))',
+    repair: ['+', '*', 'Addition applies a flat increase of four. Multiplication charges four for each unit. Inspect the operator as well as the final amount.'],
+    hint: 'Which operation repeats the four-cent charge once per label?',
+    run(n, bad) {
+      const symbol = bad ? '+' : '*';
+      const cents = bad ? n + 4 : n * 4;
+      return trace(symbol + ' ' + cents,
+        [2, 'price defined', 'The function has compiled instructions. Its body has not yet run.'],
+        [4, 'Instruction iterator', 'Ask dis to describe the function’s bytecode.'],
+        [5, 'BINARY_OP ' + symbol, 'Read the symbol for the operation on units and 4.'],
+        [6, 'units = ' + n, 'Call price with the quantity for this roll.'],
+        [3, n + ' ' + symbol + ' 4 = ' + cents, 'Load the argument and the constant, perform the operation and return the charge.'],
+        [6, 'Print operator and cents', 'The inspection and the calculation agree on the operator used.']);
+    },
+    interview: ['Does seeing the expected operator prove the whole price rule is correct?', 'No. The constant could still be wrong. Test known quantities and expected totals, and use instruction inspection only as evidence about how this interpreter translated the code.'],
+    source: 'library/dis.html#dis.get_instructions',
+  }),
+  lesson(['Courier codes', [2, 4, 2, 4]], ['Warehouse codes', [1, 3, 1, 7]], {
+    id: 'cache-misses', level: 'Professional', title: 'Avoid recalculating repeated delivery quotes',
+    concepts: ['performance optimisation', 'caching', 'lru_cache', 'cache misses', 'measurement'],
+    explain: 'Optimisation means improving a measured cost while keeping the answer correct. A cache saves earlier results so a repeated request can reuse one. Count how often the calculation actually runs before deciding whether keeping those results is worth the memory.',
+    guide: [
+      'A clerk quotes zone 5 three times. Without a saved price, that takes three calculations. With a saved price the first request is a miss and the next two are hits. The calculation runs just once.',
+      'The @lru_cache line wraps the quote function. maxsize=4 remembers up to four recent inputs. A size of zero disables storage. When full, this cache drops the least recently used entry to make room.',
+      'cache_info().misses counts requests without a saved result. Each sample starts with an empty cache and fits in four entries. This measures repeated work, not elapsed time. For a cheap calculation the lookup itself can cost more than the work saved.',
+    ],
+    task: 'Keep up to four zone prices in memory. Predict the number of calculations for a single batch, including repeated zones.',
+    code: 'from functools import lru_cache\n@lru_cache(maxsize=@edit)\ndef quote(zone):\n    return zone * 50\nfor zone in @input:\n    quote(zone)\nprint(quote.cache_info().misses)',
+    repair: ['0', '4', 'With zero slots every request is a miss. Four slots hold all distinct zones in these batches, so repeated zones reuse the earlier quote.'],
+    hint: 'How many saved prices can a zero-sized cache keep?',
+    run(zones, bad) {
+      const saved = new Set<number>();
+      const steps: Moment[] = [[2, 'Capacity = ' + (bad ? 0 : 4), 'Start with no saved quotes.']];
+      let misses = 0;
+      for (const zone of zones) {
+        const hit = saved.has(zone);
+        steps.push([6, 'Zone ' + zone, hit ? 'Hit. Return the saved price without entering the function.' : 'Miss. Run the price calculation.']);
+        if (!hit) {
+          misses++;
+          if (!bad) saved.add(zone);
+          steps.push([4, zone * 50 + ' cents', bad ? 'Return the quote without saving it.' : 'Remember this result for the same zone.']);
+        }
+      }
+      return trace(misses, ...steps, [7, 'misses = ' + misses, 'Each miss caused one calculation in this single-threaded example.']);
+    },
+    interview: ['What can go wrong if the price list changes during a shift?', 'The same zone can return an outdated price. Clear the cache when rates change or include the rate version in the key. Compare results and timings with a representative workload before adopting the change.'],
+    source: 'library/functools.html#functools.lru_cache',
+  }),
+  lesson(['Spring release', '1.2.0'], ['Summer release', '1.3.0'], {
+    id: 'package-version', level: 'Professional', title: 'Check a pricing package before distribution',
+    concepts: ['packaging', 'distribution', 'pyproject.toml', 'version', 'wheel', 'tomllib'],
+    explain: 'Packaging prepares code for someone else to install. A distribution is the file you share, such as a wheel that an installer can unpack. The project name and version tell the receiving team which release it is getting.',
+    guide: [
+      'Imagine a sealed parcel with a name and release number on its label. A Python project can put that information in a plain text file called pyproject.toml. Its [project] section can declare name and version.',
+      'The sample holds a small part of that file in a string. Triple quotes allow several lines. The f before them inserts the value of release where you see {release}. For release "1.1.0", the version line would read version = "1.1.0".',
+      'tomllib.loads turns that text into a dictionary. Read the project section and then its version field. Keep the dots and final zero because a version is text.',
+      'For a complete project with a build backend configured, the separately installed build tool can create a source archive and wheel with python -m build. Test the wheel in a clean environment before sharing it. This exercise checks only the label and creates no files.',
+    ],
+    task: 'Before the warehouse receives a release, print its declared version from the example project metadata.',
+    code: 'import tomllib\nrelease = @input\nlabel = f\'\'\'[project]\nname = "desk-quotes"\nversion = "{release}"\n\'\'\'\nproject = tomllib.loads(label)["project"]\nprint(project[@edit])',
+    repair: ['"name"', '"version"', 'The name identifies the package across releases. The version field distinguishes the particular release you are preparing.'],
+    hint: 'Which field changes when the pricing team releases a new version under the same name?',
+    run: (release, bad) => trace(bad ? 'desk-quotes' : release,
+      [2, 'release = ' + quote(release), 'Choose the version for this batch.'],
+      [3, '[project] metadata', 'Insert the release into the version line of the example project file.'],
+      [7, 'name and version', 'Parse the text and open the project section.'],
+      [8, bad ? 'Read name' : 'Read version', bad ? 'The name stays the same for both releases.' : 'Print the version string exactly as declared.']),
+    interview: ['Can reading the project version confirm that the wheel contains the right code?', 'No. Install the built file in a clean environment, check its installed version, import it and run a known price calculation. That can expose missing files or an old build with a correct-looking label.'],
+    source: 'library/tomllib.html#tomllib.loads',
+  }),
 ];
 
 export default {
   topics,
+  projects: pythonProjects,
   project: {
     title: 'Build a refund reconciliation report',
     brief: 'A payments team needs one refund total per team. The same refund can arrive twice. Build a report that counts the first valid refund for each ID, ignores empty lines and counts invalid rows for review. Use whole cents to keep money amounts exact.',

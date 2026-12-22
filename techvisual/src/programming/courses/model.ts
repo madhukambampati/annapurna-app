@@ -31,7 +31,13 @@ export interface Project {
   checks: string[]; // specific acceptance tests with input and expected output
   stretch: string;
 }
+// Additional projects have independent links, tests and optional checklists.
+export interface PracticeProject extends Project {
+  id: string;
+  tests: string;
+}
 export interface Track {
   topics: Topic[];
   project: Project;
+  projects?: PracticeProject[];
 }

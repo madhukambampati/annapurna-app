@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { markChecklistItem } from '../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { optionOrder } from '../platform/quiz/quiz';
-import { codingList, phases, unitLink } from './progression';
+import { codingList, originalPythonTopics, phases, unitLink } from './progression';
 import { predict, walkthrough } from './courses/engine';
 import { acceptsRepair } from './courses/repairs';
 import type { Topic } from './courses/model';
@@ -63,7 +63,7 @@ export function TopicPractice({ topic, language, next }: { topic: Topic; languag
       <p>{topic.interview[0]}</p>
       <details><summary>Compare with an example answer</summary><p>{topic.interview[1]}</p></details>
     </details>
-    <p className="small"><a href={topic.source} rel="noopener noreferrer" target="_blank">Read the source documentation ↗</a> · Internal review · 17 Dec 2026 · External review pending</p>
+    <p className="small"><a href={topic.source} rel="noopener noreferrer" target="_blank">Read the source documentation ↗</a> · Internal review · {language === 'python' && !originalPythonTopics.has(topic.id) ? '22 Dec 2026' : '17 Dec 2026'} · External review pending</p>
   </section>;
 }
 
