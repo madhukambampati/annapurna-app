@@ -4,6 +4,11 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Preserve the original lesson in Help recaps · 2026-12-22
+
+- The ef50c7c preview built with 475 pages and 471 sitemap entries. All 109 course answers matched the four reply languages and their links at 360 and 1440 pixels. Those browser walks observed no overflow, external requests, cookies or console errors.
+- A separate built-site regression check showed a variables lesson recap linked to Python first. Keep the source lesson as the destination for the explicit recap prompt. The unchanged regression test passed on rerun against five lessons on desktop and phone layouts. The broader local run hit a temporary disk limit and needs a repeat. The new commit requires its own hosted checks and CI.
+
 ### Course-aware programming Help and editor feedback · 2026-12-22 · preview candidate
 
 - Java has 27 course answers, JavaScript 26, TypeScript 29 and Rust 27. Of these, 108 are new and the existing Java String answer is retained. JavaScript and TypeScript share 21 explanations where the language rules agree. English, Telugu, Hindi and Tenglish replies each link to an existing exercise. A question naming a language overrides the course selection for one answer. Existing Python defaults and the separate technical subjects remain available.

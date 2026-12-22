@@ -2,6 +2,8 @@
 
 ## 2026-12-22 · Programming Help across five courses
 
+- Kept “Explain this lesson” linked to its original material. Both desktop and phone regression tests passed across five lesson contexts after this correction.
+
 - Open “Ask about” in a course or choose the course in Learning Help. Pick the answer language separately. Java, JavaScript, TypeScript and Rust now have short examples in English, Telugu, Hindi and Tenglish with links to practice.
 - The practice editor points out capitalization, misspelled output calls, missing punctuation and common differences between a local computer and the browser exercises. Existing code, course progress and backup formats are unchanged.
 - Lint and type checking passed. Local checks passed for 495 focused cases and the overlapping 654 programming cases. All eight new desktop development checks passed after correcting test setup.

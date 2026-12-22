@@ -269,11 +269,14 @@ export default function TutorPage() {
     setQuestion('');
     setStatus('');
     const programming = namedLanguage(text) ?? course?.id;
-    const practice = findStudyNote(text, lesson?.id, course?.id);
+    // A lesson recap belongs to its source lesson. Do not turn a contextual
+    // match on “this lesson” into an inferred Python exercise.
+    const recap = language === 'en' && !!lesson && simpleLesson.test(text);
+    const practice = recap ? undefined : findStudyNote(text, lesson?.id, course?.id);
     const definition = language === 'en' && !(programming && practice?.exercise) ? definitionSource(text) : undefined;
-    const useIntro = !!definition || (language === 'en' && !!lesson && simpleLesson.test(text));
+    const useIntro = !!definition || recap;
     const note = useIntro ? undefined : practice;
-    const matched = definition ?? note?.source ?? (programming ? undefined : lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
+    const matched = definition ?? note?.source ?? (programming && !recap ? undefined : lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? (asksForRecap(text) ? messages.at(-1)?.source : undefined);
     const exercise = practice?.source === source ? studyExercise(practice, text, course?.id) : undefined;
     const start = { id: ++entryCount.current, question: text, language, source, related: note?.related, exercise };
