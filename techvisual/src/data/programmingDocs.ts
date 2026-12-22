@@ -22,7 +22,10 @@ const languageTerms = {
     'any', 'unknown', 'void', 'optional parameters', 'null', 'undefined', 'recursion', 'debugging', 'intersection types', 'type assertions',
     'abstract classes', 'tsconfig', 'structural typing', 'declaration files', 'module augmentation', 'decorators', 'type erasure',
     'calculator', 'student records', 'shopping cart', 'API client', 'strings', 'typed arrays', 'interfaces', 'type narrowing', 'generics', 'tuples', 'overloads', 'overriding', 'utility types'],
-  rust: ['strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],
+  rust: ['get started', 'Hello World', 'rustc', 'rustup', 'comments', 'input', 'output', 'constants', 'precedence', 'scalar', 'compound',
+    'expressions', 'statements', 'stack', 'heap', 'recursion', 'debugging', 'move', 'Copy', 'Clone', 'Box', 'Rc', 'Arc', 'RefCell',
+    'interior mutability', 'Mutex', 'Send', 'Sync', 'dyn Trait', 'dynamic dispatch', 'macros', 'async', 'await', 'futures', 'unsafe',
+    'zero cost abstractions', 'FFI', 'WebAssembly', 'memory layout', 'calculator', 'guessing game', 'file reader', 'contact manager', 'task processor', 'strings', 'arrays', 'slices', 'borrowing', 'ownership', 'lifetimes', 'vectors', 'traits', 'channels', 'Cargo'],
 };
 
 export const PROGRAMMING_DOCS: readonly SearchDoc<'programming'>[] = [

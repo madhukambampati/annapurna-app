@@ -272,6 +272,13 @@ export function projectTests(language: LanguageId, project: Project): ProjectTes
       instructions: 'Save both files together in a fresh project folder with TypeScript 5.9 installed. Run the first command to check and combine them. Only after it succeeds, run the second command and look for “All 5 checks passed”.',
     };
   }
+  if (language === 'rust' && 'tests' in project && typeof project.tests === 'string') {
+    return {
+      filename: 'practice.rs', code: project.tests,
+      command: 'cargo test --offline --test practice',
+      instructions: 'Use a fresh dispatch_check package for this exercise. Put main.rs in src and practice.rs in tests. Run the command from the folder with Cargo.toml to check your program against the sample cases.',
+    };
+  }
   const entry = checks[language];
   const save = language === 'rust'
     ? 'Keep your solution in dispatch_check/src/' + project.filename + '. Create a tests folder next to src and save manifest.rs in tests.'

@@ -4,6 +4,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Rust and combined programming release candidate · 2026-12-22
+
+Rust now has 66 activities. Six introductory workshops precede the original five modules. Five further Beginner workshops, three Intermediate, seven Advanced and six Professional workshops follow the original activities in their respective levels. The five optional projects use the original Cargo setup and accept the two starter rows before the learner tries the project commands. Each has five downloadable integration checks. Tuples, moves and error propagation already have worked examples in the existing course.
+
+Rust 1.85.1 matched the expected results in 400 original and 108 new sample runs. All 27 new reference links and anchors resolved. The five solutions passed 25 Cargo checks. Each of 25 deliberately introduced mistakes failed its corresponding check. All 37 walkthrough commands matched expectations. The WebAssembly exercise also passed nine separate host checks. This site presents bounded traces. Native FFI tests used the C library on Linux. The future in the async exercise is ready on its first poll.
+
+The combined review caught two invalid comment repairs with spaces inside the delimiters. Both are now rejected. All ten tests in the two new course regression files passed on a fresh run. The TypeScript delivery project example now exercises a genuinely missing fee as well as a zero fee. The TypeScript offline check opened all 63 activities and restored the earlier completion data. Its 58 desktop and mobile axe scans found no automated violations. The original foundations, course text, project bodies, route names, components and local v2 schema are unchanged. All existing checklist keys remain valid.
+
+Next release checks include the combined build, complete CI suite, offline availability, preview route checks and production verification. The owner authorized production once TypeScript and Rust are ready. Keep the production counter binding and project configuration unchanged. The existing engineering curriculum limitations below still apply.
+
 ### TypeScript course expansion · 2026-12-22
 
 The course now has 63 activities. Six introductory workshops precede the original five modules. Seven additional Beginner workshops, six Intermediate, three Advanced and three Professional workshops extend their level groups. Four optional projects follow the intake project. Each includes a starter and five offline checks. The existing interface, data shape and original teaching text stay in place. A learner who finished the earlier syllabus retains completion after import, with the new activities still available to try.

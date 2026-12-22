@@ -23,6 +23,9 @@ export function acceptsRepair(topic: Topic, language: LanguageId, source: string
   if (approved.includes(input)) return true;
   // When editing part of a format string, pattern or identifier, spacing is data.
   if (input.includes('`') || /[\w$]@edit|@edit[\w$]|[:/]@edit[}\w]/.test(topic.code)) return false;
+  // A space inside either block-comment delimiter makes it two operators.
+  if (topic.id === 'first-comments' && (language === 'rust' || language === 'typescript') &&
+      !(input.startsWith('/*') && input.endsWith('*/'))) return false;
   const parts = tokens(input, language);
   return approved.some(fragment => {
     if (fragment.includes('`')) return false;

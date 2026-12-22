@@ -52,6 +52,7 @@ console.log(@edit);`,
       'Make an empty folder and open a terminal in it. Run npm init -y to create a project with default settings. Then run npm install --save-dev typescript@5.9 to install the compiler in this project. The @ selects its version. Run npx tsc --version to check that the local compiler reports 5.9.',
       'A plus sign between two pieces of text joins them exactly. For example, "Hi " + "Lee" gives Hi Lee. The space belongs inside the quotes. In a plain text editor, save const guest = "World"; and then console.log("Hello " + guest); on separate lines in hello.ts. Check that the filename has no extra .txt ending.',
       'In the same folder, run npx tsc hello.ts --strict --target ES2022 --module commonjs --noEmitOnError. These options turn on strict checks, choose a JavaScript version and file format, and prevent a new file being written if checks fail.',
+      'For later exercises in this folder, use npx tsc wherever you see tsc by itself. In examples marked // file: save the named files separately and follow that exercise’s specific compile command.',
       'Only after a successful check, type node hello.js and press Enter. Expect Hello World. Change World to Lee in hello.ts, save it, compile again and run the new hello.js. Expect Hello Lee.',
     ],
     task: 'Print Hello and the supplied audience with one space between them. Test the setup greeting and the staff greeting.',
@@ -97,7 +98,7 @@ console.log(badges);`,
     explain: 'A runtime is the environment that carries out a program and supplies tools such as the console. Node.js is a runtime. Its JavaScript engine, V8, runs the instructions produced by the TypeScript compiler. Follow a booking from the source file to the seat count on screen.',
     guide: [
       'Imagine a room with ten seats and three bookings. The minus sign means subtract. Work out 10 - 3 to find the seven seats still available.',
-      'Start with const booked: number = 3; in a .ts source file. The compiler, tsc, checks that 3 is a number. It writes const booked = 3; in the .js file. Removing the type label is called type erasure. The compiler has yet to run any booking instructions.',
+      'Start with const booked: number = 3; in a .ts source file. The compiler, tsc, checks that 3 is a number. It writes const booked = 3; in the .js file. Removing the type label is called type erasure. Node runs the booking instructions after compilation.',
       'When you run the .js file with Node, the engine gives booked the value 3. Next, const free = 10 - booked; gives free the value 7. Both numbers are now available.',
       'Only console.log(free); sends 7 to the console. The guided steps point to the matching lines in the TypeScript source so you can follow the calculation.',
     ],
@@ -379,7 +380,7 @@ console.log(count * @edit);`,
   example([2, 5], {
     id: 'operator-precedence', level: 'Beginner', title: 'Charge for packing each delivery box',
     concepts: ['Operator precedence', 'Grouping', 'Parentheses', 'Arithmetic'],
-    explain: 'Operator precedence is the order in which a calculation groups its operations. A shop can get a different bill from the very same numbers if a packing fee is counted once instead of once per box.',
+    explain: 'Operator precedence is the order in which a calculation groups its operations. A shop can get a different bill from the very same numbers if materials are counted once for the whole order instead of once per box.',
     guide: [
       'Each box costs 4 for materials and 2 for packing. For three boxes, the bill should include three lots of 6.',
       'With 4 + 2 * 3, multiplication groups first. The answer is 4 + 6, or 10. Only the packing charge was multiplied.',
@@ -904,7 +905,7 @@ console.log(plan.label(@input));`,
       [11, label, 'Print the complete packing label.']);
   }),
 
-  example([[8, 0], [23, 0]], {
+  example([[8], [23, 0]], {
     id: 'tsconfig', level: 'Intermediate', title: 'Set up project checks for delivery charges',
     concepts: ['tsconfig.json', 'Compiler options', 'tsc -p', 'strict', 'noUncheckedIndexedAccess', 'noEmitOnError', 'Nullish coalescing'],
     explain: 'A TypeScript project can keep its source file list and compiler settings in tsconfig.json. That lets everyone check the same code with the same rules. A useful extra check asks what should happen when a row has a price but no delivery charge.',
@@ -916,22 +917,23 @@ console.log(plan.label(@input));`,
       'The files list selects the source. The target and module settings choose the JavaScript version and file format. Alongside strict checks, noUncheckedIndexedAccess includes undefined when reading a position that could be absent. With noEmitOnError, errors prevent a fresh JavaScript file.',
       'In TypeScript 5.9, run npx tsc -p . to use the project in the current folder. The dot means this folder. Supplying an explicit file as in npx tsc delivery.ts ignores tsconfig.json. Use one approach per command. After a successful project build, run node delivery.js.',
     ],
-    task: 'Use a default delivery fee of four only when the fee is missing. Print the total for each free delivery. Then try a local row with no second entry.',
+    task: 'Use a default delivery fee of four only when the fee is missing. Print the total for the order with a missing fee and for the one with free delivery.',
     code: `const row: number[] = @input;
 const price = row[0] ?? 0;
-const fee = row[1] @edit 4;
+const fee = @edit;
 console.log(price + fee);`,
-    repair: ['||', '??', 'The OR operator treats zero as a reason to use the default. Nullish coalescing preserves the explicit zero and supplies four for a missing entry.'],
-    hint: 'Use the two-character fallback operator that keeps a real zero.',
+    repair: ['row[0] ?? 4', 'row[1] ?? 4', 'Reading position zero bills the price twice. Position one holds the fee. The fallback supplies four when that position is absent and keeps zero when delivery is free.'],
+    alternatives: ['(row[1] ?? 4)', 'row.at(1) ?? 4'],
+    hint: 'Start counting positions at zero. Which position could be missing from a one-number row?',
     interview: ['Why might a teammate see fewer warnings when checking the same file?', 'Check the compiler version and command first. In TypeScript 5.9 an explicit source filename bypasses the project settings. Run npx tsc -p . from the project folder and compare the results.'],
     source: 'https://www.typescriptlang.org/docs/handbook/tsconfig-json.html',
   }, (row, bad) => {
     const price = row[0] ?? 0;
-    const fee = bad ? row[1] || 4 : row[1] ?? 4;
+    const fee = row[bad ? 0 : 1] ?? 4;
     return output(price + fee,
       [1, 'row = ' + show(row), 'The array type permits different lengths. The project settings ask the checker to account for missing positions.'],
       [2, 'price = ' + price, 'Position zero holds the price, so its fallback is skipped.'],
-      [3, 'row[1] = 0 · fee = ' + fee, bad ? 'Logical OR replaces the free delivery with a charge of four.' : 'The second position exists. Zero is a valid fee.'],
+      [3, 'fee = ' + fee, bad ? 'Position zero repeats the price as a delivery fee.' : row[1] === undefined ? 'There is no second entry. Use the standard charge of four.' : 'The second position exists. Zero is a valid fee.'],
       [4, String(price + fee), 'Add the selected fee to the price and print the bill.']);
   }),
 
@@ -1211,7 +1213,7 @@ console.log(label);`,
       [5, './parcel → parcel.ts', 'The compiler finds the same module named in the import.'],
       [6, 'Parcel → id, origin, destination', 'The two declarations contribute fields to one interface.'],
       [8, 'item = ' + show(item), 'The sample supplies all three values. This object exists when the JavaScript runs.'],
-      [9, 'city = ' + show(city), bad ? 'Reading origin sends ' + item.id + ' back to its starting city, ' + city + '.' : 'The added destination field gives the delivery city, ' + city + '.'],
+      [9, 'label = ' + show(label), bad ? 'Reading origin sends ' + item.id + ' back to its starting city, ' + city + '.' : 'The added destination field gives the delivery city, ' + city + '.'],
       [10, label, 'Print the parcel ID followed by the selected city.']);
   }),
 

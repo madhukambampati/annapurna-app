@@ -40,6 +40,10 @@ for (const course of [python, javascript, typescript, java, rust]) {
       await expect(page.locator('#program-heading')).toHaveText('Show visitors where to check in');
       await page.goto(path + '?unit=start-1');
     }
+    if (course.id === 'rust') {
+      await expect(page.locator('#program-heading')).toHaveText('Show a driver the loading bay');
+      await page.goto(path + '?unit=start-1');
+    }
     if (course.id === 'javascript') {
       await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
       await page.goto(path + '?unit=start-1');

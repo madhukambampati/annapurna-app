@@ -50,6 +50,7 @@ function curriculum(): string {
   out.push('Java starts with six guided workshops before the five original modules. Its four optional practice projects follow the invoice project.\n');
   out.push('JavaScript starts with six guided workshops before the original cart module. Five optional practice projects follow the dispatch queue project.\n');
   out.push('TypeScript starts with six workshops on writing, checking and running a program. Four optional projects follow the original intake project. Compile each starter with its own checks.ts file.');
+  out.push('Rust starts with six workshops on writing, compiling and running a program. Five optional projects follow the original manifest project. Each includes separate Cargo tests.');
   for (const c of LANGUAGE_COURSES) {
     const track = tracks[c.id];
     const path = '/programming/' + c.id;

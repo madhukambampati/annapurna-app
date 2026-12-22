@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Rust and programming practice
+
+- Learn installation, Cargo, compilation and input before the original Rust modules. Try 27 new workshops including ownership, shared state, native interfaces and WebAssembly.
+- Practise with a CLI calculator, guessing game, file reader, contact manager and multithreaded task processor. Download local Cargo checks for each project.
+- Keep earlier progress and completion credit. Reject invalid comment delimiters in both new syntax exercises. Contrast absent and zero fees in TypeScript.
+
 ## 2026-12-22 · TypeScript
 
 - Start with instructions, setup, comparison with JavaScript, compilation, comments and input. Practise the new topics in 25 guided workshops.

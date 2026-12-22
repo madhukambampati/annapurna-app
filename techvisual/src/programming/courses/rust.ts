@@ -1,3 +1,4 @@
+import { rustProjects } from './rustProjects';
 import type { Moment, Run, Topic, Track } from './model';
 
 const book = 'https://doc.rust-lang.org/book/';
@@ -21,6 +22,174 @@ function trace(result: string | number | boolean, ...steps: Moment[]): Run {
 }
 
 const topics: Topic[] = [
+  program({
+    id: 'first-instructions', title: 'Show a driver the loading bay', level: 'Beginner',
+    concepts: ['Introduction', 'Programming', 'Instructions', 'Source code', 'fn main', 'Variables', 'let', 'println!', 'Output'],
+    explain: 'Programming means writing instructions a computer can follow. A set of instructions is a program. Rust is one language for writing them. At a loading dock, a short program can remember a bay code and show it to a driver.',
+    guide: [
+      'The words and symbols you write are called source code. A function is a named group of instructions. In fn main(), fn introduces the function, main names the starting point and the empty parentheses mean it takes no values directly. The braces { and } enclose its instructions.',
+      'Suppose a driver needs bay D3. Read let bay = "D3"; as “give the text D3 the name bay”. A name for a value is called a variable. The equals sign connects it to its value. Double quotes mark text and the semicolon ends this instruction. Nothing has appeared on screen yet.',
+      'The result a program sends out is called output. Rust uses println! to print a line of text. The exclamation mark is part of this instruction. In println!("{bay}"); the braces inside the quotes tell Rust to insert the value of bay. The driver sees D3. Any text outside those braces but inside the quotes prints as written.',
+    ],
+    alternatives: ['"{}", bay', '"{0}", bay'],
+    task: 'The sign already has a heading that says Loading bay. Print just the bay code below it. Try both assignments.',
+    code: `let bay = @input;
+println!(@edit);`,
+    samples: [['Morning delivery', '"C4"'], ['Afternoon delivery', '"B12"']],
+    repair: ['"bay {bay}"', '"{bay}"', 'The word bay outside the braces prints on every sign. Keep the name inside the braces so the sign displays only the assigned code.'],
+    hint: 'Which part between the quotes asks Rust to look up the current value?',
+    run(i, bad) {
+      const bay = i ? 'B12' : 'C4';
+      const sign = bad ? 'bay ' + bay : bay;
+      return trace(sign,
+        [0, 'Enter main', 'Start with the instructions inside the outer braces.'],
+        [1, 'bay = "' + bay + '"', 'Remember the assigned code under the name bay. The sign is still blank.'],
+        [2, sign, bad ? 'Print the fixed word bay and a space before the assigned code.' : 'Insert ' + bay + ' in place of {bay} and print one line. The quotes stay in the source.']);
+    },
+    interview: ['What changes if you replace D3 with F6 in the worked example?', 'The name bay stays the same. It now holds F6, so the same print instruction displays F6. You can change the value without rewriting the instruction that uses it.'],
+    source: book + 'ch01-02-hello-world.html',
+  }),
+  program({
+    id: 'first-hello', title: 'Test a new workstation with Hello World', level: 'Beginner',
+    concepts: ['Get started', 'Install Rust', 'Setup', 'rustup', 'Terminal', 'Hello World', 'First program', 'rustc', 'Executable'],
+    explain: 'A compiler translates the code you write into a program your computer can run. Rust’s compiler is called rustc. A short greeting lets you check that a new workstation can build a program and display its output.',
+    guide: [
+      'You can use this guided example without installing anything. To try it locally, visit rustup.rs and follow the instructions for your system. The rustup tool installs and updates Rust. Install any build tools the installer requests. Reopen a terminal, a window for typing commands, such as PowerShell on Windows or Terminal on macOS.',
+      'Type rustc --version and press Enter. Use Rust 1.85 or newer for the 2024 edition, the set of language rules used here. With rustup you can run rustup update stable to update the stable release. In an empty folder, save the whole example including fn main() as plain text in hello.rs. Keep the .rs ending.',
+      'Open a terminal in that folder and run rustc --edition 2024 hello.rs. After a successful build, run ./hello on macOS or Linux, or .\\hello.exe in Windows PowerShell. This starts the executable, the file rustc created. Expect Hello World for the first sample. Change World to Lee, save, compile and run again. Expect Hello Lee.',
+    ],
+    alternatives: ['"Hello {}", audience', '"Hello {0}", audience'],
+    task: 'Print Hello followed by one space and the supplied audience. Check the standard Hello World greeting and then welcome the team.',
+    code: `let audience = @input;
+println!(@edit);`,
+    samples: [['Setup check', '"World"'], ['Staff check', '"Team"']],
+    repair: ['"Hello{audience}"', '"Hello {audience}"', 'Rust inserts the audience exactly where the braces start. Include a space after Hello inside the quotes to separate the words.'],
+    hint: 'Look at the gap between Hello and Lee in the guide. Where does the space belong in the quoted text?',
+    run(i, bad) {
+      const audience = i ? 'Team' : 'World';
+      const greeting = (bad ? 'Hello' : 'Hello ') + audience;
+      return trace(greeting,
+        [0, 'Start the executable', 'After a successful build, starting the new program brings you to main.'],
+        [1, 'audience = "' + audience + '"', 'Use ' + audience + ' as the audience for this run.'],
+        [2, greeting, bad ? 'The first letter of ' + audience + ' touches the last letter of Hello.' : 'Print Hello, the space inside the quotes and the audience on one line.']);
+    },
+    interview: ['Why might a greeting still say World after you save a new name?', 'Saving changes hello.rs. An existing executable keeps the instructions from its last successful build. Compile the saved file again, check for errors and start the new executable.'],
+    source: book + 'ch01-01-installation.html',
+  }),
+  program({
+    id: 'first-tools', title: 'Confirm a dispatch batch has started', level: 'Beginner',
+    concepts: ['Cargo vs rustc', 'Cargo project', 'cargo new', 'Cargo.toml', 'src/main.rs', 'cargo check', 'cargo build', 'cargo run'],
+    explain: 'Rustc is the compiler. Cargo is a tool that organises a Rust project and calls rustc for you. It can check your code, build an executable or start the program. A dispatch team needs to know which step actually produces a batch message.',
+    guide: [
+      'For one file you can call rustc directly. For a project, check cargo --version in a terminal, then run cargo new dispatch in a folder where dispatch does not exist. Type cd dispatch to enter the new folder. Cargo.toml holds project settings. The program starts in src/main.rs.',
+      'Replace the contents of src/main.rs with this whole example. Save the file. Run cargo check to look for errors without creating a new executable. Run cargo build to create the executable. Neither command starts your dispatch program.',
+      'Run cargo run to build the program if needed and start it. Cargo can print its own progress messages. Look for the line from println!. For a batch called R8, "{batch} {status}" inserts R8 and the status with one space between them, giving R8 started.',
+    ],
+    task: 'Make the program print the batch code followed by the word started. Pick a message that confirms the dispatch program itself has begun running.',
+    code: `let batch = @input;
+let status = @edit;
+println!("{batch} {status}");`,
+    samples: [['Early run', '"M5"'], ['Late run', '"P9"']],
+    repair: ['"compiled"', '"started"', 'The word compiled describes a build. A build can finish hours before anyone runs the program. Print started when the program reaches its own message.'],
+    hint: 'Which quoted word in the example R8 started describes a running program?',
+    run(i, bad) {
+      const batch = i ? 'P9' : 'M5';
+      const status = bad ? 'compiled' : 'started';
+      return trace(batch + ' ' + status,
+        [0, 'cargo run → main', 'Cargo starts the executable. Only the program’s own output appears in this trace.'],
+        [1, 'batch = "' + batch + '"', 'Read the batch code for this dispatch run.'],
+        [2, 'status = "' + status + '"', bad ? 'This word describes the earlier build step.' : 'This word records that the program has started.'],
+        [3, batch + ' ' + status, 'Insert the batch code and the selected status into the two sets of braces.']);
+    },
+    interview: ['When is cargo check enough?', 'Use it for quick feedback while editing. To see the actual message, use cargo run. Cargo builds the executable when needed and then runs it.'],
+    source: book + 'ch01-03-hello-cargo.html',
+  }),
+  program({
+    id: 'first-execution', title: 'Trace a label order from code to screen', level: 'Beginner',
+    concepts: ['How code executes', 'Source code', 'Compiler', 'Executable', 'Machine code', 'Runtime', 'Execution order', 'Output'],
+    explain: 'Runtime is the time when a program is running. Before then, Rust translates your source code into instructions the computer’s processor can carry out. Following a label order from the source file to the screen shows when the result becomes visible.',
+    guide: [
+      'Suppose each kit needs two labels. For four kits, 4 * 2 gives 8 labels. The star means multiplication. A plus sign means addition, so 4 + 2 gives only 6.',
+      'Save the instructions in labels.rs. The command rustc --edition 2024 labels.rs checks the source and builds an executable containing processor instructions called machine code. A successful build alone displays no label count.',
+      'Start the executable with ./labels on macOS or Linux, or .\\labels.exe in Windows PowerShell. Your operating system loads the program. Read main from top to bottom. First give kits a value, then work out labels, then print it. These steps follow the source even if the compiler simplifies a calculation in advance.',
+    ],
+    task: 'Each kit needs two labels. Calculate and print the total number of labels to order. Trace how the kit count reaches the print instruction.',
+    code: `let kits = @input;
+let labels = kits @edit 2;
+println!("{labels}");`,
+    samples: [['Small order', '3'], ['Large order', '7']],
+    repair: ['+', '*', 'Adding two gives the whole order two extra labels. Multiplying by two allocates a pair to every kit. Both expressions build successfully.'],
+    hint: 'Which arithmetic sign gives eight labels for four kits?',
+    run(i, bad) {
+      const kits = i ? 7 : 3;
+      const labels = bad ? kits + 2 : kits * 2;
+      return trace(labels,
+        [0, 'labels.rs → executable', 'The compiler checks the file and builds a program containing main. No order has appeared on screen.'],
+        [0, 'Start main', 'The operating system starts the executable. Follow the instructions inside main.'],
+        [1, 'kits = ' + kits, 'Use the number of kits in this order.'],
+        [2, 'labels = ' + kits + (bad ? ' + 2' : ' * 2') + ' = ' + labels, bad ? 'Add two just once to the number of kits.' : 'Count two labels for each of the ' + kits + ' kits.'],
+        [3, String(labels), 'The print instruction sends the resulting label count to the terminal.']);
+    },
+    interview: ['How can a program compile successfully and order the wrong number of labels?', 'Both addition and multiplication work on these numbers. The compiler can check the operation, but it has no information about the packing rule. Try a known order and compare the output with a hand calculation.'],
+    source: book + 'ch01-02-hello-world.html#compiling-and-running-are-separate-steps',
+  }),
+  program({
+    id: 'first-comments', title: 'Pause extra lunches for visiting staff', level: 'Beginner',
+    concepts: ['Syntax', 'Statements', 'Comments', 'Single-line comments', 'Block comments', 'Semicolons'],
+    explain: 'Syntax means the rules for writing code. A statement is an instruction. A comment is a note that Rust skips when it builds the program. You can use a comment to explain an order or temporarily set aside part of its calculation.',
+    guide: [
+      'In let staff = 8; // confirmed today the semicolon ends the statement. Two slashes start a comment that continues to the end of the line. Rust still gives staff the value 8.',
+      'A block comment begins with /* and ends with */. Rust skips the text between those markers and resumes after the closing marker. Keep the semicolon outside the block so the statement still has its ending.',
+      'If one visitor joins eight staff, let lunches = staff + 1; gives 9. If the visit is cancelled, let lunches = staff /* + 1 */; gives 8. The old addition remains visible to the person reading the code.',
+    ],
+    task: 'Two visiting staff have cancelled. Leave the old addition visible inside a block comment and print one lunch per confirmed staff member.',
+    code: `let staff = @input; // confirmed today
+let lunches = staff @edit;
+println!("{lunches}");`,
+    samples: [['First shift', '11'], ['Second shift', '18']],
+    repair: ['+ 2', '/* + 2 */', 'The active addition still orders two visitor lunches. Enclose the plus sign and the 2 together in a block comment. The semicolon after the closing marker ends the statement.'],
+    hint: 'Use both comment markers from the one-visitor example. What needs to go between them?',
+    run(i, bad) {
+      const staff = i ? 18 : 11;
+      const lunches = bad ? staff + 2 : staff;
+      return trace(lunches,
+        [1, 'staff = ' + staff, 'The words after the two slashes explain what the count means. They do not change it.'],
+        [2, 'lunches = ' + lunches, bad ? 'The addition is active. Include two visitors who cancelled.' : 'Skip the entire addition and keep the confirmed staff count.'],
+        [3, String(lunches), 'Print the order for this shift.']);
+    },
+    interview: ['Why would // before the addition hide too much here?', 'It would also hide the semicolon at the end of the line. A block comment can end just before the semicolon so the statement remains complete.'],
+    source: 'https://doc.rust-lang.org/reference/comments.html',
+  }),
+  program({
+    id: 'first-input', title: 'Route a call to the requested team', level: 'Beginner',
+    concepts: ['Reading input', 'Printing output', 'Command line arguments', 'std::env::args', 'nth(1)', 'String', 'Option', 'unwrap_or', 'Fallback values'],
+    explain: 'Input is information a program receives. A command line argument is a value you supply when starting a program in a terminal. A call handler can type the team name for each call. If the handler leaves it out, the program uses a backup value called a fallback.',
+    guide: [
+      'Save the example in src/main.rs in your Cargo project. Run cargo run -- "Sales Desk". The two dashes tell Cargo to pass what follows to your program. The quotes keep Sales Desk together as one argument. Expect Route to Sales Desk. Run cargo run with no extra words to try the sample team, as the guided steps do.',
+      'Rust provides common tools in its standard library, called std. Each :: selects the next part of a name. std::env::args() lets you read the arguments in order. Count from zero. Position 0 usually holds the program path. The dot in .nth(1) asks for position 1, the first extra argument.',
+      'Rust uses a type called Option for a value that may be missing. Some means a value was found. None means it was absent. String::from makes a text value of the same kind as a supplied argument. Calling unwrap_or uses the supplied text when present and the fallback otherwise. The operation to_uppercase changes letters to capitals.',
+    ],
+    alternatives: ['sample.clone()', 'sample.to_string()', 'String::from(sample)'],
+    task: 'Print Route to followed by the supplied team or, when no team is supplied, the sample team. Preserve the spelling and capital letters in either case.',
+    code: `let sample = String::from(@input);
+let supplied = std::env::args().nth(1);
+let team = supplied.unwrap_or(@edit);
+println!("Route to {team}");`,
+    samples: [['Day shift', '"Client Care"'], ['Night shift', '"Night Support"']],
+    repair: ['sample.to_uppercase()', 'sample', 'The uppercase operation changes the backup name. A supplied team takes priority, so the error only shows up when the argument is missing. Use the original sample text.'],
+    hint: 'Which name already holds the fallback with exactly the right capital letters?',
+    run(i, bad) {
+      const sample = i ? 'Night Support' : 'Client Care';
+      const team = bad ? sample.toUpperCase() : sample;
+      return trace('Route to ' + team,
+        [1, 'sample = "' + sample + '"', 'Keep the backup team ready as a String.'],
+        [2, 'supplied = None', 'This guided run has no extra argument. Position 1 is missing.'],
+        [3, 'team = "' + team + '"', bad ? 'The fallback turns every letter of ' + sample + ' into a capital.' : 'Use ' + sample + ' exactly as written because the handler gave no team.'],
+        [4, 'Route to ' + team, 'Insert the selected team after the fixed words Route to and a space.']);
+    },
+    interview: ['Why try both a team with spaces and a run with no team?', 'The quoted team checks that the program receives one complete name at position 1. A run with no team checks the fallback. A supplied team can hide a mistake in the fallback text.'],
+    source: book + 'ch12-01-accepting-command-line-arguments.html',
+  }),
   program({
     id: 'numeric-types', title: 'Calculate a fractional average', level: 'Beginner',
     concepts: ['u32', 'f64', 'Division', 'Numeric conversion'],
@@ -286,6 +455,161 @@ println!("{total}");`,
     source: book + 'ch03-05-control-flow.html',
   }),
   program({
+    id: 'constants', title: 'Keep the number of seats per van fixed', level: 'Beginner',
+    concepts: ['Constants', 'const', 'Type annotation', 'Fixed rule'],
+    explain: 'A constant gives a fixed value a name. Use it for a rule that the program knows before it runs, such as the number of passenger seats in each van. You can then use the rule in several calculations.',
+    guide: [
+      'Think of a sign on each van that says 8 passenger seats. Hiring more vans changes the number of available seats. The sign on each van stays the same.',
+      'In const SEATS: u32 = 8; the keyword const announces a constant. Write its name in capitals by convention. The colon introduces its required type. Here u32 means a whole number from zero through 4,294,967,295.',
+      'With two vans you have 2 * SEATS, or 16 passenger seats. The star means multiply. Use let for a number such as vans that could come from a booking when the program runs.',
+    ],
+    task: 'Each van has eight passenger seats and a separate driver seat. Print the total passenger capacity for the booked vans.',
+    code: `const SEATS: u32 = 8;
+let vans = @input;
+let passengers = vans * @edit;
+println!("{passengers}");`,
+    samples: [['City tour', '3'], ['Station pickup', '5']],
+    repair: ['(SEATS + 1)', 'SEATS', 'The extra one sells a place that belongs to the driver in every van. The existing constant already counts exactly the passenger seats.'],
+    alternatives: ['(SEATS)'],
+    hint: 'Which number on the van already excludes the driver?',
+    run(i, bad) {
+      const vans = i ? 5 : 3;
+      const total = vans * (bad ? 9 : 8);
+      return trace(total,
+        [1, 'SEATS = 8', 'The compiler knows this fixed value before the trip begins.'],
+        [2, 'vans = ' + vans, 'Read the number of vehicles for this booking.'],
+        [3, 'passengers = ' + total, bad ? 'Nine per van wrongly includes every driver.' : 'Count all eight passenger seats in each van.'],
+        [4, String(total), 'Print the total capacity offered to passengers.']);
+    },
+    interview: ['Can a new booking supply a const value while the program runs?', 'A constant needs a value the compiler can work out in advance. Read the new booking into a local variable with let. A let binding also stays fixed unless you opt into changes with mut.'],
+    source: book + 'ch03-01-variables-and-mutability.html#constants',
+  }),
+  program({
+    id: 'operator-precedence', title: 'Charge delivery once per order', level: 'Beginner',
+    concepts: ['Operator precedence', 'Multiplication', 'Addition', 'Parentheses'],
+    explain: 'An operator is a sign that tells Rust to do something with values. Precedence is the rule that groups operations when several signs appear together. Getting the grouping right keeps a single delivery fee from being charged for every item.',
+    guide: [
+      'A cafe sells lunch boxes at 5 each and charges 2 to deliver the entire order. Three boxes cost 15 before delivery and 17 after it.',
+      'In 2 + 5 * 3 the star groups 5 and 3 first. Rust adds 2 to their product. This is the same calculation as 2 + (5 * 3).',
+      'Parentheses can change the grouping. In (2 + 5) * 3 each box now costs 7 including its own delivery. That gives 21 for the same order.',
+    ],
+    task: 'Print the price for all the boxes, including just one delivery fee of 2.',
+    code: `let boxes = @input;
+let price = 5;
+let delivery = 2;
+let total = @edit;
+println!("{total}");`,
+    samples: [['Small office', '4'], ['Workshop', '8']],
+    repair: ['(delivery + price) * boxes', 'delivery + price * boxes', 'Grouping the fee with the unit price repeats it once for every box. Multiply the unit price by the number of boxes and then add one fee.'],
+    alternatives: ['price * boxes + delivery', 'delivery + (price * boxes)', 'boxes * price + delivery'],
+    hint: 'Which two quantities should be multiplied together before adding anything?',
+    run(i, bad) {
+      const boxes = i ? 8 : 4;
+      const cost = bad ? 7 * boxes : 2 + 5 * boxes;
+      return trace(cost,
+        [1, 'boxes = ' + boxes, 'Count the lunches going to one address.'],
+        [2, 'price = 5', 'Each lunch costs five.'],
+        [3, 'delivery = 2', 'The courier charges two for the order.'],
+        [4, 'total = ' + cost, bad ? 'Each of the ' + boxes + ' lunches gets its own fee.' : 'Add two once to the lunch cost of ' + boxes * 5 + '.'],
+        [5, String(cost), 'Print the amount due.']);
+    },
+    interview: ['Why is a one-box test too weak?', 'Both calculations return 7 for one box. Try two boxes. A single delivery gives 12 while two deliveries give 14.'],
+    source: 'https://doc.rust-lang.org/reference/expressions.html#expression-precedence',
+  }),
+  program({
+    id: 'scalar-compound', title: 'Read the weight on a parcel label', level: 'Beginner',
+    concepts: ['Scalar and compound types', 'Mixed tuple', 'Field position', 'Type checking'],
+    explain: 'A scalar holds a single value, such as a whole number or a yes-or-no flag. A compound value groups values together. A parcel label with a weight and a delivery flag is one group, even though its two parts have different types.',
+    guide: [
+      'On a printed label, weight and priority sit side by side. In (4, true), the first value weighs 4 kilograms and the second says the parcel has priority.',
+      'Write (u32, bool) to describe the group. The first field is a nonnegative whole number and the second is either true or false. This ordered group is called a tuple.',
+      'If the name label refers to (4, true), label.0 gives the number 4 and label.1 gives the flag true. The dot selects a field by its position, counting from zero.',
+    ],
+    task: 'The scale display must show just the parcel weight in kilograms. Choose the single field to send to the display.',
+    code: `let label: (u32, bool) = @input;
+let display = @edit;
+println!("{display}");`,
+    samples: [['Local delivery', '(6, false)'], ['Express delivery', '(11, true)']],
+    repair: ['label.1', 'label.0', 'Printing either field works in Rust. The second field prints a priority flag, so the screen shows a word where staff expect a weight. Choose the first field.'],
+    alternatives: ['(label).0'],
+    hint: 'Read the two types from left to right. Which position carries the number?',
+    run(i, bad) {
+      const kg = i ? 11 : 6;
+      const value = bad ? String(Boolean(i)) : String(kg);
+      return trace(value,
+        [1, 'label = (' + kg + ', ' + Boolean(i) + ')', 'One compound value keeps the two readings together.'],
+        [2, 'display = ' + value, bad ? 'The second scalar is a flag. Its type is bool.' : 'The first scalar is the weight. Its type is u32.'],
+        [3, value, 'The display prints exactly the field it received.']);
+    },
+    interview: ['How could the compiler help catch this mix-up?', 'Write let display: u32 = label.0. If someone selects label.1, its bool type does not match the required number. Named fields can make the intention even clearer.'],
+    source: book + 'ch03-02-data-types.html',
+  }),
+  program({
+    id: 'expressions-statements', title: 'Return the final price from a block', level: 'Beginner',
+    concepts: ['Expressions', 'Statements', 'Block value', 'Semicolons'],
+    explain: 'An expression produces a value. A statement takes a step such as giving a value a name. Rust can treat a group of steps inside braces as one expression, which makes it useful for calculating a price in stages.',
+    guide: [
+      'Imagine a cashier writing figures on scrap paper and handing you only the final total. The braces mark the scrap paper. The last expression is the number handed back.',
+      'In { let price = 12; price - 2 }, the statement ending in a semicolon names the price. The last expression has no semicolon, so the block gives back 10.',
+      'A semicolon after price - 2 would discard that result. With no final expression, this block would give back (), called unit. The semicolon after the closing brace in let due = { ... }; finishes the outer statement.',
+    ],
+    task: 'Take two off the price of a booking. Keep the reduced price as the value of the block and print it.',
+    code: `let price = @input;
+let due = {
+    let reduced = price - 2;
+    @edit
+};
+println!("{due}");`,
+    samples: [['Standard pass', '11'], ['Group pass', '26']],
+    repair: ['price', 'reduced', 'The middle statement calculates the discount, but the last expression selects the value that leaves the block. Returning price loses the discount.'],
+    alternatives: ['(reduced)'],
+    hint: 'Which name contains the smaller amount? End the block with that expression.',
+    run(i, bad) {
+      const price = i ? 26 : 11;
+      const due = bad ? price : price - 2;
+      return trace(due,
+        [1, 'price = ' + price, 'Start with the listed price.'],
+        [3, 'reduced = ' + (price - 2), 'This name is available only inside the braces.'],
+        [4, String(due), bad ? 'Choose the original amount even though a lower amount exists.' : 'The final expression supplies the discounted value.'],
+        [2, 'due = ' + due, 'Keep the value outside the braces as due.'],
+        [6, String(due), 'Print the amount the customer owes.']);
+    },
+    interview: ['Why can the last line print due but not reduced?', 'The name reduced belongs to the inner block. That name goes out of scope at the closing brace. The block supplies a value that the outer name due can still use.'],
+    source: book + 'ch03-03-how-functions-work.html#statements-and-expressions',
+  }),
+  program({
+    id: 'stack-heap', title: 'Measure the text saved in a receipt', level: 'Beginner',
+    concepts: ['Stack and heap', 'String owner', 'Length in bytes', 'Releasing memory'],
+    explain: 'A running program needs memory for its work. Think of a stack as a pile of work trays, one tray for each active function call. The heap provides separate space for data that may grow, such as the text on a receipt.',
+    guide: [
+      'For a simple mental picture, put a small claim ticket on a function’s tray. The ticket tells you how to reach a larger storage space. Actual compilers may keep some values in fast storage called registers instead.',
+      'A local String owns its text. Its fixed-size record tracks a pointer to the bytes, the number used and the space available. In these nonempty examples the text bytes live on the heap.',
+      'String::from("BOX") starts with 3 bytes of text. After push_str("-2") adds 2 bytes, len() gives 5. It counts used text bytes, which can differ from the available space or the number of visible characters.',
+    ],
+    task: 'A printer has to send the complete receipt code including the two-byte suffix -2. Print the number of text bytes after appending the suffix.',
+    code: `let mut receipt = String::from(@input);
+let original = receipt.len();
+receipt.push_str("-2");
+let bytes = @edit;
+println!("{bytes}");`,
+    samples: [['Shop code', '"SHOP"'], ['Depot code', '"DEPOT"']],
+    repair: ['original', 'receipt.len()', 'The earlier number was a separate copy. Changing the text updates the length tracked by the String. Read that length again before printing.'],
+    alternatives: ['(receipt).len()'],
+    hint: 'Which value describes the text after push_str has finished?',
+    run(i, bad) {
+      const text = i ? 'DEPOT' : 'SHOP';
+      const len = bad ? text.length : text.length + 2;
+      return trace(len,
+        [1, 'receipt → ' + text, 'The local owner tracks a heap buffer containing this text.'],
+        [2, 'original = ' + text.length, 'Save a copy of the byte count.'],
+        [3, 'receipt → ' + text + '-2', 'The buffer now holds two more bytes. It may have moved to make room.'],
+        [4, 'bytes = ' + len, bad ? 'The earlier copy still gives the old length.' : 'Read the current byte count from the owner.'],
+        [5, String(len), 'Print the count. When main ends here, dropping the String releases its buffer.']);
+    },
+    interview: ['Does growing a String always require a new heap allocation?', 'No. When there is enough unused capacity the new bytes fit in the current buffer. If there is too little room Rust can grow the allocation, which may move it.'],
+    source: book + 'ch04-01-what-is-ownership.html#memory-and-allocation',
+  }),
+  program({
     id: 'vectors', title: 'Add a job to a growing list', level: 'Intermediate',
     concepts: ['Vec', 'push', 'insert', 'Order and capacity'],
     explain: 'A vector (Vec) is an ordered list that can grow. Each item has the same kind of value. Use a vector for a waiting list when you cannot know its final length in advance.',
@@ -502,6 +826,110 @@ match units(raw) {
     source: book + 'ch09-02-recoverable-errors-with-result.html',
   }),
   program({
+    id: 'recursion', title: 'Count the cases in a stepped display', level: 'Intermediate',
+    concepts: ['Recursion', 'Base case', 'Recursive call', 'Call stack'],
+    explain: 'Recursion means a function calls itself to solve a smaller version of the same problem. Each call waits for the smaller answer before finishing its own work. Use it when a problem naturally breaks into smaller copies.',
+    guide: [
+      'A shop display has one case on top, two in the next row and three at the bottom. To count three rows, count the bottom three cases and ask how many cases occupy the two rows above.',
+      'For a single row the answer is one. This stopping rule is the base case. For each larger display, pass the function one fewer row so it will eventually reach the stopping rule.',
+      'With three rows the pending additions are 3 + (2 + 1). The call for one row returns 1, the call for two returns 3, and the original call returns 6. Use a loop for a very tall display to avoid too many waiting calls.',
+    ],
+    task: 'The two displays each have at least one row. Complete the stopping rule so the count includes the top case.',
+    code: `fn cases(rows: u32) -> u32 {
+    if rows == 1 { return @edit; }
+    rows + cases(rows - 1)
+}
+let height = @input;
+println!("{}", cases(height));`,
+    samples: [['Window', '2'], ['Entrance', '4']],
+    repair: ['0', '1', 'The smallest display still has one case. Returning zero drops the top case from every total, including those calculated by the waiting calls.'],
+    alternatives: ['rows', '1u32'],
+    hint: 'How many cases are in the smallest allowed display?',
+    run(i, bad) {
+      const height = i ? 4 : 2;
+      const steps: Moment[] = [[5, 'height = ' + height, 'Read the number of rows.'], [6, 'cases(' + height + ')', 'Ask the function for a total before printing.']];
+      for (let n = height; n > 1; n--) {
+        steps.push([2, 'rows = ' + n, 'More than one row remains.'],
+          [3, n + ' + cases(' + (n - 1) + ')', 'Keep this row waiting while counting the rows above it.']);
+      }
+      let total = bad ? 0 : 1;
+      steps.push([2, 'cases(1) = ' + total, bad ? 'The stopping rule forgets the top row.' : 'One case is the smallest answer.']);
+      for (let n = 2; n <= height; n++) {
+        steps.push([3, n + ' + ' + total + ' = ' + (n + total), 'Finish the waiting call for ' + n + ' rows.']);
+        total += n;
+      }
+      return trace(total, ...steps, [6, String(total), 'Print the total from the outermost call.']);
+    },
+    interview: ['What if the shop also allows an empty display?', 'Use zero rows as the stopping rule and return zero there. That also prevents subtracting one from an unsigned zero. Large inputs still need a practical size limit.'],
+    source: 'https://google.github.io/comprehensive-rust/print.html#exercise-fibonacci',
+  }),
+  program({
+    id: 'step-debugging', title: 'Find the first wrong invoice total', level: 'Intermediate',
+    concepts: ['Debugging', 'Step over', 'Breakpoint', 'Watch a value', 'Expected and actual'],
+    explain: 'Debugging means finding the cause of a wrong result and checking the correction. A breakpoint asks a debugger to pause before a chosen line. Stepping runs one part at a time so you can compare the values in memory with your own calculation.',
+    guide: [
+      'An invoice starts at 20. A discount removes 4, then packing adds 2. Write down the expected values 20, 16 and 18 before inspecting the program.',
+      'The instruction due -= 4 means due = due - 4. Use += to add to the current amount. In the trace, stop after the discount. Watch due as you advance one step. If it is already 16 there, look at the packing line next. The first difference narrows your search.',
+      'In a local debugger, Step Over runs the current line and pauses at the next stopping point. Here each highlighted snapshot shows the value after that step. Try a second invoice after the repair to rule out a fixed answer.',
+    ],
+    task: 'Watch due after each line. Keep the four-unit discount and apply the two-unit packing charge once.',
+    code: `let price = @input;
+let mut due = price;
+due -= 4;
+due @edit;
+println!("{due}");`,
+    samples: [['Parcel', '25'], ['Crate', '42']],
+    repair: ['-= 2', '+= 2', 'The trace still matches after the discount. The packing line subtracts another two instead of adding a charge. Changing the discount would hide the first wrong step.'],
+    alternatives: ['= due + 2'],
+    hint: 'Watch the value immediately before packing. Which direction should it move next?',
+    run(i, bad) {
+      const price = i ? 42 : 25;
+      const due = price - 4 + (bad ? -2 : 2);
+      return trace(due,
+        [1, 'price = ' + price, 'Use the amount on this invoice.'],
+        [2, 'due = ' + price, 'Watch the amount due as it changes.'],
+        [3, 'due = ' + (price - 4), 'Subtract four. This matches the expected discount.'],
+        [4, 'due = ' + due, bad ? 'First mismatch. Expected ' + (price - 2) + ' after adding the packing fee.' : 'The amount rises by two as expected.'],
+        [5, String(due), 'The last line shows the value that was already in memory.']);
+    },
+    interview: ['Why inspect an earlier line if the printed total is wrong?', 'Printing may faithfully show a value calculated incorrectly earlier. Compare the first mismatching step with the rule, correct it and run both invoices again.'],
+    source: 'https://code.visualstudio.com/docs/debugtest/debugging',
+  }),
+  program({
+    id: 'copy-clone', title: 'Keep the original label when printing a copy', level: 'Intermediate',
+    concepts: ['Copy vs Clone', 'String ownership', 'Independent data', 'Move'],
+    explain: 'A copy lets you use a value in two places. For a type that implements Copy, such as a small whole number, a normal assignment can copy the value automatically. A String owns a text buffer. Call clone() to make an independent String you can edit.',
+    guide: [
+      'Think of copying a reference number onto a form and making a photocopy of a signed document. Copying the number takes a fixed amount of work. Duplicating all the text can take more time as the document grows.',
+      'For let id = 8; let saved = id; both names still give 8. With a String, writing let draft = original; transfers ownership, so the old name can no longer be used for that text.',
+      'If original holds "A", let mut draft = original.clone(); makes a separate String. Adding "-R" to draft leaves original at "A". Borrow the original instead if you only need to read it.',
+    ],
+    task: 'The reprint needs an -R suffix. Print the saved number, the original label and then the edited copy, separated by spaces.',
+    code: `let id: u32 = 7;
+let saved = id;
+let original = String::from(@input);
+let mut draft = original.clone();
+draft.push_str("-R");
+println!("{saved} {original} {}", @edit);`,
+    samples: [['Local', '"NORTH"'], ['Regional', '"WEST"']],
+    repair: ['original', 'draft', 'The suffix was added to the separate String named draft. Reading original again prints the unchanged text twice.'],
+    alternatives: ['&draft', 'draft.as_str()'],
+    hint: 'Which String received the push_str call?',
+    run(i, bad) {
+      const label = i ? 'WEST' : 'NORTH';
+      const display = '7 ' + label + ' ' + label + (bad ? '' : '-R');
+      return trace(display,
+        [1, 'id = 7', 'The integer type supports Copy.'],
+        [2, 'saved = 7, id = 7', 'Assignment copies this number. Both names are usable.'],
+        [3, 'original = ' + label, 'The String owns the original text.'],
+        [4, 'draft = ' + label, 'Clone the String into its own buffer.'],
+        [5, 'draft = ' + label + '-R', 'Editing the draft leaves the original unchanged.'],
+        [6, display, bad ? 'The last field reads the original again.' : 'The two labels now show different text.']);
+    },
+    interview: ['Does every clone make a separate copy of all underlying data?', 'It depends on the type. String clones its text. Cloning a shared pointer such as Rc gives another owner of the same allocation. Check what Clone means for the type you use.'],
+    source: book + 'ch04-01-what-is-ownership.html#variables-and-data-interacting-with-clone',
+  }),
+  program({
     id: 'generics', title: 'Share a limit across number types', level: 'Advanced',
     concepts: ['Generic functions', 'Type parameters', 'Ord', 'Trait bounds'],
     explain: 'A generic function lets you write one rule for several kinds of values. The letter T stands for a type you will choose when you call the function. That placeholder is called a type parameter.',
@@ -685,6 +1113,296 @@ println!("{}", @edit);`,
     source: book + 'ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html',
   }),
   program({
+    id: 'box', title: 'Count every batch on a linked delivery note', level: 'Advanced',
+    concepts: ['Box<T>', 'Heap allocation', 'Ownership', 'Recursive types', 'Option', 'as_deref'],
+    explain: 'A delivery note can list one batch and point to the next. A Box owns a value in a memory area called the heap. Keeping a pointer to the next batch gives each record a fixed size even when the chain can grow.',
+    guide: [
+      'A record that can lead to another record of its own kind has a recursive type. Putting a whole Batch directly inside each Batch would require room for another batch inside that one, with no fixed end. Box<Batch> stores a pointer in its place.',
+      'Box::new puts a batch in a box. The type Option<Box<Batch>> allows either Some with the next box or None at the end. The first batch owns the rest of the chain through these links.',
+      'Start with a batch of five units pointing to a batch of two. Some(&first) borrows the first record. The loop while let Some(batch) = current runs while there is a record to read. Add five to the total.',
+      'Calling batch.next.as_deref() borrows the record inside the next box if one exists. Add two on the next visit. The final link is None, so the loop ends with seven units. Each record stays with its owner.',
+    ],
+    alternatives: ['batch.next.as_ref().map(|next| next.as_ref())', 'batch.next.as_ref().map(|next| &**next)'],
+    task: 'Total the units on the first batch and every linked batch. Leave the delivery note intact so another reader can use it.',
+    code: `struct Batch { units: u32, next: Option<Box<Batch>> }
+let tail = Box::new(Batch { units: 3, next: None });
+let first = Batch { units: @input, next: Some(tail) };
+let mut current = Some(&first);
+let mut total = 0;
+while let Some(batch) = current {
+    total += batch.units;
+    current = @edit;
+}
+println!("{total}");`,
+    samples: [['Shop delivery', '4'], ['Depot delivery', '11']],
+    repair: ['None', 'batch.next.as_deref()', 'Setting current to None ends the walk after the first batch. Borrow the next boxed record from the current batch and let its link decide when to stop.'],
+    hint: 'Use the as_deref method on the next field of batch. Remember the parentheses.',
+    run(i, bad) {
+      const units = i ? 11 : 4;
+      const total = units + (bad ? 0 : 3);
+      const steps: Moment[] = [
+        [2, 'tail = 3 units, next = None', 'The box owns the last batch. Its link marks the end.'],
+        [3, 'first = ' + units + ' units', 'Move the box into the first record as its next link.'],
+        [4, 'current = Some(&first)', 'Borrow the first record to begin the walk.'],
+        [5, 'total = 0', 'No units have been counted.'],
+        [7, 'total = ' + units, 'The loop found the first record. Add its units.'],
+        [8, bad ? 'current = None' : 'current points to the last batch', bad ? 'The forced stop skips the linked batch.' : 'Borrow the batch inside the next box.'],
+      ];
+      if (!bad) steps.push([7, 'total = ' + total, 'Add the three units in the last batch.'],
+        [8, 'current = None', 'The last record has no next box.']);
+      return trace(total, ...steps,
+        [6, 'Loop finished', 'The current link contains no record to visit.'],
+        [10, String(total), 'Print the sum of the batches actually visited.']);
+    },
+    interview: ['Why does a box solve the size problem for a recursive record?', 'The compiler knows how much space a pointer to a Batch needs. The next batch occupies separate storage. The number of linked records can therefore change without changing the size of the first record.'],
+    source: book + 'ch15-01-box.html',
+  }),
+  program({
+    id: 'rc-arc', title: 'Share one route sheet with a dispatch worker', level: 'Advanced',
+    concepts: ['Rc vs Arc', 'Reference counting', 'Shared ownership', 'Atomic operations', 'Arc::ptr_eq'],
+    explain: 'Shared ownership lets several parts of a program keep the same data alive. Rust can count the owners. Use Rc within one thread of work. Arc uses atomic updates to its count so owners in different threads can safely share suitable data.',
+    guide: [
+      'A thread is one sequence of work in a running program. Two views on one thread can share a draft. Rc::new creates its first owner. Rc::clone(&draft) adds another owner of the same value. The value is dropped when its final strong owner goes away.',
+      'An atomic update to a count takes effect as one indivisible operation. Arc uses this for its ownership count. The data inside must also be safe to share across threads. Here it is a String that everyone reads.',
+      'Publish the draft East once with Arc::new(preview.to_string()). This copies the draft text into a separate published version. Now Arc::clone(&sheet) gives a courier a handle to that same published value.',
+      'Arc::ptr_eq compares where two handles point. Cloning the handle gives true. Creating a fresh Arc with another copy of East gives false even though the letters match. The exercise checks this before handing work to another thread.',
+    ],
+    alternatives: ['sheet.clone()', 'Clone::clone(&sheet)'],
+    task: 'Keep the preview on the local thread. Prepare a courier handle to the same published route sheet and print the route with the sharing check.',
+    code: `use std::rc::Rc;
+use std::sync::Arc;
+let draft = Rc::new(String::from(@input));
+let preview = Rc::clone(&draft);
+let sheet = Arc::new(preview.to_string());
+let courier = @edit;
+let shared = Arc::ptr_eq(&sheet, &courier);
+println!("{draft} shared={shared}");`,
+    samples: [['Coastal route', '"Bay"'], ['Inland route', '"Hill"']],
+    repair: ['Arc::new(sheet.to_string())', 'Arc::clone(&sheet)', 'Making another Arc around copied text creates a second published sheet. Clone the Arc handle to keep both owners on the same allocation.'],
+    hint: 'Follow the preview line, using the thread-safe owner type and a borrow of sheet.',
+    run(i, bad) {
+      const route = i ? 'Hill' : 'Bay';
+      const report = route + ' shared=' + !bad;
+      return trace(report,
+        [3, 'draft = ' + route, 'One local owner holds the draft text.'],
+        [4, 'draft and preview share one value', 'Cloning the Rc gives the preview a second local handle.'],
+        [5, 'sheet = ' + route, 'Copy the draft once into a published String owned by an Arc.'],
+        [6, bad ? 'Two published values' : 'Two owners of one published value', bad ? 'Copy the text again into a new allocation.' : 'Increase the ownership count of the existing sheet.'],
+        [7, 'shared = ' + !bad, 'Compare the addresses of the published allocations without comparing letters.'],
+        [8, report, 'Print the route name and whether both handles share the sheet.']);
+    },
+    interview: ['Does wrapping any value in Arc make it safe to change from several threads?', 'Arc protects the ownership count. The value inside must meet the thread safety requirements too. For shared updates, a suitable value inside a Mutex can provide exclusive access.'],
+    source: std + 'sync/struct.Arc.html',
+  }),
+  program({
+    id: 'refcell', title: 'Release a stock preview before a delivery', level: 'Advanced',
+    concepts: ['RefCell<T>', 'Interior mutability', 'Runtime borrowing', 'Borrow guards', 'try_borrow_mut', 'drop'],
+    explain: 'Interior mutability allows a value to change through a shared reference. RefCell checks the borrowing rules while the program runs. On one thread, an open stock preview can prevent the next update from getting exclusive access.',
+    guide: [
+      'A guard is a temporary value that keeps a borrow active. For a cell holding six units, let view = stock.borrow(); opens a read guard. The star in *view reads the number inside. Copying six leaves the guard active.',
+      'Several readers may coexist. A writer needs exclusive access. While view is alive, stock.try_borrow_mut() returns an error immediately. The ordinary borrow_mut method would panic on this conflict.',
+      'Calling drop(view) ends that particular read borrow. A new request for a write guard can now succeed. The pattern if let Ok(mut writer) runs the update only on success. With *writer += 2, six becomes eight.',
+      'At the closing brace the write guard goes away, so a final reader can see eight. This example handles a conflict by skipping the update. A stock system should also report or retry a missed delivery.',
+    ],
+    alternatives: ['std::mem::drop(view)', 'core::mem::drop(view)'],
+    task: 'Save the preview count, release the read guard and add two delivered units. Print the counts before and after the attempt.',
+    code: `use std::cell::RefCell;
+let stock = RefCell::new(@input);
+let view = stock.borrow();
+let before = *view;
+@edit;
+if let Ok(mut writer) = stock.try_borrow_mut() {
+    *writer += 2;
+}
+println!("{before} -> {}", stock.borrow());`,
+    samples: [['Small shelf', '5'], ['Large shelf', '14']],
+    repair: ['drop(stock.borrow())', 'drop(view)', 'The extra borrow opens a second preview and immediately closes only that one. Release the original guard so the writer can borrow the cell exclusively.'],
+    hint: 'Pass the original guard from the preview line to drop. The saved number is already independent.',
+    run(i, bad) {
+      const before = i ? 14 : 5;
+      const after = before + (bad ? 0 : 2);
+      const steps: Moment[] = [
+        [2, 'stock = ' + before, 'Create a cell for this stock count.'],
+        [3, 'One active reader', 'The view guard keeps a read borrow open.'],
+        [4, 'before = ' + before, 'Copy the count while the read guard is active.'],
+        [5, bad ? 'One reader remains' : 'No active readers', bad ? 'Only the new temporary reader closes. The original view remains.' : 'Release the original view. The saved number stays available.'],
+        [6, bad ? 'Write request refused' : 'Write guard acquired', bad ? 'An active reader blocks the write. The error skips the update.' : 'Exclusive access is available, so enter the update block.'],
+      ];
+      if (!bad) steps.push([7, 'stock = ' + after, 'Increase the stored count by two. The guard is released at the end of the block.']);
+      return trace(before + ' -> ' + after, ...steps,
+        [9, before + ' -> ' + after, 'Borrow for reading again and compare the stored count with the saved preview.']);
+    },
+    interview: ['Will try_borrow_mut wait for a reader to finish?', 'It returns a Result immediately. A conflicting borrow produces an error. The caller can release its own reader and try again, or report that the update could not proceed.'],
+    source: std + 'cell/struct.RefCell.html#method.try_borrow_mut',
+  }),
+  program({
+    id: 'mutex', title: 'Save a worker’s stock update under a lock', level: 'Advanced',
+    concepts: ['Mutex<T>', 'Arc<Mutex<T>>', 'Mutual exclusion', 'Lock guards', 'thread::spawn', 'join'],
+    explain: 'A mutex is a lock that grants one holder at a time access to a shared value. A warehouse worker can read a count, add a delivery and save the new count before anyone else gets the lock.',
+    guide: [
+      'Arc::new(Mutex::new(8)) gives shared ownership of a protected count of eight. Clone the Arc for a worker. The function thread::spawn starts the worker. The words move || give its instructions ownership of the cloned handle.',
+      'Calling lock() waits for access. Here unwrap() takes the guard from a successful result. A guard keeps the mutex locked while you use it. If a worker panics while holding the lock, a later lock can report a poisoned mutex. This short example assumes success.',
+      'The star in *count reads or writes the protected number. Starting from eight, let updated = old + 3; calculates eleven locally. Only *count = updated; saves eleven in the shared counter.',
+      'The final expression in the worker returns the planned count. Leaving the block releases its guard. The main thread waits with join(), then takes the lock to check what was actually saved.',
+    ],
+    alternatives: ['old + 3', '3 + old', '*count + 3'],
+    task: 'A worker receives three units. Make the saved count agree with the planned count. Keep the whole update inside the lock.',
+    code: `use std::sync::{Arc, Mutex};
+let stock = Arc::new(Mutex::new(@input));
+let desk = Arc::clone(&stock);
+let worker = std::thread::spawn(move || {
+    let mut count = desk.lock().unwrap();
+    let old = *count;
+    let updated = old + 3;
+    *count = @edit;
+    updated
+});
+let planned = worker.join().unwrap();
+let saved = *stock.lock().unwrap();
+println!("planned {planned} saved {saved}");`,
+    samples: [['Counter stock', '6'], ['Reserve stock', '18']],
+    repair: ['old', 'updated', 'Writing the old count leaves the stock unchanged even though the worker returns a higher number. Write the newly calculated count through the lock guard.'],
+    hint: 'Use the same variable that the worker returns on the next line.',
+    run(i, bad) {
+      const old = i ? 18 : 6;
+      const planned = old + 3;
+      const saved = bad ? old : planned;
+      const report = 'planned ' + planned + ' saved ' + saved;
+      return trace(report,
+        [2, 'stock = ' + old, 'Create the protected counter.'],
+        [3, 'Two handles, one lock', 'Both handles refer to the same stock.'],
+        [4, 'Worker started', 'Move the desk handle into the worker. Follow its calculation through completion.'],
+        [5, 'Worker holds the lock', 'The guard gives the worker exclusive access.'],
+        [6, 'old = ' + old, 'Copy the number from the guard.'],
+        [7, 'updated = ' + planned, 'Calculate the new count locally.'],
+        [8, 'protected count = ' + saved, bad ? 'Write the previous value back into the shared counter.' : 'Write the increased value through the guard.'],
+        [9, 'return ' + planned, 'Return the plan and release the lock as the worker exits.'],
+        [11, 'planned = ' + planned, 'The join finishes with the worker’s return value.'],
+        [12, 'saved = ' + saved, 'Take the lock in the main thread and copy the stored value.'],
+        [13, report, 'Show the returned plan beside the value actually saved.']);
+    },
+    interview: ['Why wait for the worker before taking the main thread’s read lock?', 'The final report needs the completed update. Reading earlier might show the old count. Holding the lock across join could also leave the worker waiting for a lock the main thread will never release.'],
+    source: book + 'ch16-03-shared-state.html',
+  }),
+  program({
+    id: 'send-sync', title: 'Split a two-depot stock check across threads', level: 'Advanced',
+    concepts: ['Send', 'Sync', 'Marker traits', 'Shared references', 'Scoped threads', 'move closures'],
+    explain: 'Send means ownership of a value can safely move to another thread. Sync means threads can safely share references to the same value. When two depots report together, one thread can read the first count while a worker reads the second from the same list.',
+    guide: [
+      'Send and Sync are marker traits. They describe safety properties checked by the compiler. In T: Send + Sync, the plus sign requires both properties. The empty check function verifies these bounds for the list at compile time.',
+      'For a value of type T, Sync means the shared reference &T is Send. A worker can receive that reference while the owner keeps the list. Here move gives the worker a copy of the shared reference. The original list stays in the main thread.',
+      'A scope sets a limit on how long worker threads can run. std::thread::scope waits for its workers before it ends. That lets a worker borrow a list that lives outside the scope. The join call also gives back the worker’s answer.',
+      'For the list [2, 9], position 0 holds two and position 1 holds nine. Give one position to each reader. The total is eleven. Thread safety alone cannot tell the readers which depot to select.',
+    ],
+    alternatives: ['shared.len() - 1', '1usize'],
+    task: 'The main thread counts the first depot. Have the worker read the second depot and add its answer exactly once.',
+    code: `fn check<T: Send + Sync>(_: &T) {}
+let counts = @input;
+check(&counts);
+let total = std::thread::scope(|scope| {
+    let shared = &counts;
+    let worker = scope.spawn(move || shared[@edit]);
+    counts[0] + worker.join().unwrap()
+});
+println!("{total}");`,
+    samples: [['Morning audit', 'vec![3u32, 8]'], ['Evening audit', 'vec![7u32, 9]']],
+    repair: ['0', '1', 'Both threads read position zero. The compiler permits the shared reads, but the second depot is missing. Use position one in the worker.'],
+    hint: 'List positions start at zero. Which position comes after the one the main thread reads?',
+    run(i, bad) {
+      const first = i ? 7 : 3;
+      const second = i ? 9 : 8;
+      const worker = bad ? first : second;
+      return trace(first + worker,
+        [2, 'counts = [' + first + ', ' + second + ']', 'The main thread owns a list of two unsigned counts.'],
+        [3, 'Vec<u32> meets Send and Sync', 'The compiler verifies the bounds. The check function changes no values.'],
+        [4, 'Enter the thread scope', 'The list lives long enough for the scoped worker to finish.'],
+        [5, 'shared = &counts', 'Borrow the same list for reading.'],
+        [6, 'worker result = ' + worker, bad ? 'The worker reads the first depot again.' : 'The worker reads the second depot through its shared reference.'],
+        [7, 'total = ' + first + ' + ' + worker, 'The two reads can happen in either order. Joining supplies the worker result before addition.'],
+        [9, String(first + worker), 'Print the sum after the scope ends.']);
+    },
+    interview: ['Does a Send value always support shared reads from several threads?', 'Send permits transferring ownership. Sharing a reference also requires Sync on the underlying type. For example, RefCell<u32> is Send but its runtime borrow counter makes it unsuitable for shared access across threads.'],
+    source: book + 'ch16-04-extensible-concurrency-sync-and-send.html',
+  }),
+  program({
+    id: 'trait-objects', title: 'Choose a ticket printer by waiting time', level: 'Advanced',
+    concepts: ['dyn Trait', 'Trait objects', 'Dynamic dispatch', 'Method tables', 'Borrowed trait objects'],
+    explain: 'A trait describes operations that different types can provide. A trait object lets a program choose a provider while it runs and call the same method on whichever one it gets. This is called dynamic dispatch. A help desk can select a ticket printer by the length of the wait.',
+    guide: [
+      'Suppose the Print trait requires a render method. Two types, Rush and Standard, each implement it. The input &self borrows the selected printer. The input id: &str borrows a ticket code. The result String owns the formatted label.',
+      'Read &dyn Print as a borrowed value that supports Print. It carries a pointer to the value and a pointer to a table of methods for that type. Calling printer.render(id) uses the selected implementation.',
+      'For a ticket waiting 20 minutes, the test minutes >= 15 is true. Choose the Rush printer. With code Q3 its format! expression builds Rush Q3. A wait of four minutes selects the Standard printer and gives Standard Q3.',
+    ],
+    alternatives: ['15 <= minutes', 'minutes > 14', 'minutes >= 15u32'],
+    task: 'At 15 whole minutes or more, print a Rush ticket. For a shorter wait, print a Standard ticket. Keep one shared call to render.',
+    code: `trait Print { fn render(&self, id: &str) -> String; }
+struct Rush;
+struct Standard;
+impl Print for Rush {
+    fn render(&self, id: &str) -> String { format!("Rush {id}") }
+}
+impl Print for Standard {
+    fn render(&self, id: &str) -> String { format!("Standard {id}") }
+}
+let (id, minutes) = @input;
+let printer: &dyn Print = if @edit { &Rush } else { &Standard };
+println!("{}", printer.render(id));`,
+    samples: [['At the threshold', '("T8", 15u32)'], ['Short wait', '("R5", 7u32)']],
+    repair: ['minutes < 15', 'minutes >= 15', 'The first branch selects Rush. Asking for a short wait reverses the two printers. Include the threshold and every longer wait in the first branch.'],
+    hint: 'Use the comparison that reads “minutes is at least fifteen”.',
+    run(i, bad) {
+      const id = i ? 'R5' : 'T8';
+      const minutes = i ? 7 : 15;
+      const rush = bad ? minutes < 15 : minutes >= 15;
+      const kind = rush ? 'Rush' : 'Standard';
+      const label = kind + ' ' + id;
+      return trace(label,
+        [1, 'Print requires render', 'The compiler checks that each printer provides the required method.'],
+        [10, 'id = ' + id + ', minutes = ' + minutes, 'Read this ticket and its whole minutes of waiting.'],
+        [11, 'condition = ' + rush + ', printer = ' + kind, 'A true comparison selects Rush. A false comparison selects Standard.'],
+        [12, 'printer.render(' + id + ')', 'Use the selected trait object to find the method for this printer.'],
+        [rush ? 5 : 8, 'return ' + label, 'The selected implementation builds a new label containing the ticket code.'],
+        [12, label, 'Print the returned label through the common call site.']);
+    },
+    interview: ['When would a borrowed trait object help a desk with several printers?', 'It lets a caller use one method when the selected printer type depends on a runtime choice. Each printer supplies that method. A new printer can share the calling code once the selection rule includes it.'],
+    source: book + 'ch18-02-trait-objects.html',
+  }),
+  program({
+    id: 'declarative-macros', title: 'Record a refund with the correct sign', level: 'Advanced',
+    concepts: ['Declarative macros', 'macro_rules!', 'Pattern matching', 'Expression fragments', 'Macro expansion'],
+    explain: 'A declarative macro matches a pattern in the source and generates Rust code during compilation. A ledger can use the words sale and refund to select different expressions while keeping each entry easy to read.',
+    guide: [
+      'The words macro_rules! introduce a macro definition. Each rule has a pattern on the left of => and the code to generate on the right. Rust tries the rules in order and uses the first match.',
+      'In (refund, $amount:expr), refund must appear exactly as written. The dollar sign introduces a name for the matched input. The word expr means an expression, such as 30 + 5, that produces a value.',
+      'The exclamation mark in entry!(refund, 30 + 5) invokes the macro. The refund rule expands to code equivalent to -(30 + 5). The minus sign reverses the sign, giving -35. The sale rule would give 35.',
+      'The rule is chosen from the written words during compilation. The generated expression can still use a value such as cents when the program runs.',
+    ],
+    alternatives: ['entry![refund, cents]', 'entry!{refund, cents}'],
+    task: 'A clerk enters a positive refund amount in cents. Use the refund rule to print its negative effect on the ledger.',
+    code: `macro_rules! entry {
+    (sale, $amount:expr) => { $amount };
+    (refund, $amount:expr) => { -($amount) };
+}
+let cents: i32 = @input;
+let change = @edit;
+println!("{change}");`,
+    samples: [['Postage refund', '125'], ['Item refund', '870']],
+    repair: ['entry!(sale, cents)', 'entry!(refund, cents)', 'The sale pattern keeps a positive amount. Use the refund pattern with the same cents value so the macro generates a negative entry.'],
+    hint: 'Keep the exclamation mark and both inputs. Replace the transaction word before the comma.',
+    run(i, bad) {
+      const cents = i ? 870 : 125;
+      const change = bad ? cents : -cents;
+      return trace(change,
+        [6, bad ? 'entry!(sale, cents)' : 'entry!(refund, cents)', 'During compilation Rust matches the word at the start of this invocation.'],
+        [bad ? 2 : 3, bad ? 'Expansion uses cents' : 'Expansion uses -(cents)', 'Substitute the matched expression for $amount in the selected rule.'],
+        [5, 'cents = ' + cents, 'At runtime the signed integer type i32 can represent either sign for this amount.'],
+        [6, 'change = ' + change, bad ? 'The sale expression keeps the amount positive.' : 'The generated minus sign makes the refund negative.'],
+        [7, String(change), 'Print the signed change in cents.']);
+    },
+    interview: ['Could the macro choose its sale or refund rule from text entered after launch?', 'The compiler matches source patterns before the program runs. A value typed later cannot change which rule was expanded. Use a runtime match on the entered value to choose a transaction.'],
+    source: book + 'ch20-05-macros.html',
+  }),
+  program({
     id: 'buffered-logs', title: 'Read a log one line at a time', level: 'Professional',
     concepts: ['BufRead', 'File input', 'Cursor', 'I/O errors'],
     explain: 'A log records events one line at a time. A buffered reader keeps some incoming data ready so you can process each line without loading an entire file first.',
@@ -821,10 +1539,238 @@ fn check_window() {
     interview: ['Why test day 14 even if days 2 and 15 pass?', 'Only the exact boundary distinguishes less than from less than or equal to. Keep cases below, at and above the cutoff.'],
     source: book + 'ch11-01-writing-tests.html',
   },
+  program({
+    id: 'async-await', title: 'Reserve two seats when availability arrives', level: 'Professional',
+    concepts: ['Async and await', 'Futures', 'Polling', 'Pinning', 'Context', 'Waker', 'Ready and Pending'],
+    explain: 'A future represents work that can finish later. An async block creates a future. It can pause at .await while waiting for a result, such as the number of free seats. That lets a program work on something else while it waits.',
+    guide: [
+      'Creating a future leaves its instructions waiting to run. Asking it to make progress is called polling. A poll can return Ready with a result or Pending if the work needs more time.',
+      'Suppose five seats are available. The helper ready(5) creates a future with the answer already available. Inside an async block, ready(5).await gives 5 on the first poll. Reserving two leaves three. No request leaves the computer.',
+      'The use lines bring names into scope. The pin! macro keeps the future in place while it is polled. as_mut gives poll temporary access to update it. The &mut in &mut cx lets poll use the context, which carries a way to ask for another poll.',
+      'A waker signals that work can resume. Waker::noop() ignores those signals. One manual poll works here because the inner future is already ready. For real waiting, use an executor, a tool that schedules polls when futures ask to wake up. This example would only print pending if the poll could not finish.',
+    ],
+    task: 'Read the available seats from the ready future. Reserve two and print the number left when the work finishes.',
+    code: `use std::future::{ready, Future};
+use std::task::{Context, Poll, Waker};
+let seats = @input;
+let mut booking = std::pin::pin!(async {
+    let available = ready(seats).await;
+    available @edit 2
+});
+let mut cx = Context::from_waker(Waker::noop());
+let answer = match booking.as_mut().poll(&mut cx) {
+    Poll::Ready(left) => left.to_string(),
+    Poll::Pending => "pending".to_string(),
+};
+println!("{answer}");`,
+    samples: [['Morning class', '12'], ['Evening class', '19']],
+    repair: ['+', '-', 'The future delivers the current capacity. Adding two increases it as if two customers cancelled. Subtract the seats being reserved before returning the result.'],
+    hint: 'Which operation leaves three seats after a reservation from five?',
+    run(i, bad) {
+      const seats = i ? 19 : 12;
+      const left = bad ? seats + 2 : seats - 2;
+      return trace(left,
+        [3, 'seats = ' + seats, 'Start with the local availability sample.'],
+        [4, 'booking created and pinned', 'The block describes work. Its seat calculation has yet to run.'],
+        [8, 'cx contains a no-op waker', 'Prepare a context for this single poll.'],
+        [9, 'Poll booking', 'Enter the async block and let it make progress.'],
+        [5, 'available = ' + seats, 'The inner future is ready immediately, so execution continues past await.'],
+        [6, 'return ' + left, bad ? 'Add two seats to the available count.' : 'Deduct two reserved seats from the available count.'],
+        [10, 'Ready(' + left + ')', 'The completed future returns ' + left + ' seats. The Ready branch converts the count to text.'],
+        [13, String(left), 'Print the result of the completed booking.']);
+    },
+    interview: ['Why would a single poll be unreliable with a network request?', 'The request might still be waiting when poll returns Pending. A real executor keeps the future and polls again after a wake-up. This example ends after its first poll.'],
+    source: std + 'future/trait.Future.html#tymethod.poll',
+  }),
+  program({
+    id: 'unsafe-rust', title: 'Read the correct counter from a packing station', level: 'Professional',
+    concepts: ['Unsafe Rust', 'Raw pointers', 'Shared references', 'Dereferencing', 'Safety conditions', 'Bounds checks'],
+    explain: 'A raw pointer holds a location in memory. Reading through one requires an unsafe block because the compiler cannot establish all the conditions for that read. The programmer must explain why the location is valid. Here a packing station gives us a small, local example to review.',
+    guide: [
+      'Suppose a station records [6, 22], with rejected packages first and sealed packages second. The expression &counts[1] checks the position and borrows the second count. You can read 22 through this reference in safe Rust.',
+      'For this review, convert the reference to *const u16, a raw pointer for reading a 16-bit unsigned number. The star in *ptr reads the value at the pointed-to location. This operation is called dereferencing.',
+      'Check the safety comment before the read. The pointer came from a valid reference. The array is still alive, correctly positioned in memory and unchanged. Both selectable positions hold initialised u16 values. The unsafe block adds no test of its own.',
+      'Keep the index lookup outside the unsafe block so ordinary bounds checks still apply. A normal packing report can just use counts[1]. The pointer here demonstrates how to review an existing low-level read.',
+    ],
+    task: 'A station supplies rejected packages first and sealed packages second. Select the sealed count before forming the pointer. Keep the safety conditions unchanged.',
+    code: `let counts: [u16; 2] = @input;
+let count = &counts[@edit];
+let ptr: *const u16 = count;
+// SAFETY: ptr comes from a live, aligned reference to an unchanged, initialised count.
+let sealed = unsafe { *ptr };
+println!("{sealed}");`,
+    samples: [['Line A', '[2, 31]'], ['Line B', '[5, 47]']],
+    repair: ['0', '1', 'Both positions are valid locations. Position zero holds rejections. Select position one before creating the pointer so the read retrieves the sealed count.'],
+    hint: 'Count from zero. Which index picks the second counter?',
+    run(i, bad) {
+      const counts = i ? [5, 47] : [2, 31];
+      const index = bad ? 0 : 1;
+      const value = counts[index]!;
+      return trace(value,
+        [1, 'counts = [' + counts.join(', ') + ']', 'Both counters have initial values and remain alive during the read.'],
+        [2, 'count → counts[' + index + ']', 'The checked lookup borrows the selected counter.'],
+        [3, 'ptr → counts[' + index + ']', 'The raw pointer refers to the same location as the shared reference.'],
+        [5, 'sealed = ' + value, bad ? 'The location is valid but contains ' + value + ' rejections.' : 'The pointer still refers to the sealed count, ' + value + '. Read it once.'],
+        [6, String(value), 'Print the copied number. A valid memory read can still select the wrong business field.']);
+    },
+    interview: ['Does writing unsafe make a raw pointer valid?', 'No. The pointer must already be valid for the operation. For this read it must point to live, aligned, initialised data with no conflicting access. Prefer the safe reference when one is available.'],
+    source: book + 'ch20-01-unsafe-rust.html#dereferencing-a-raw-pointer',
+  }),
+  program({
+    id: 'zero-cost-abstractions', title: 'Total the units on low-stock shelves', level: 'Professional',
+    concepts: ['Zero-cost abstractions', 'Iterators', 'Lazy evaluation', 'filter', 'sum', 'Optimisation'],
+    explain: 'A zero-cost abstraction lets you express a task at a higher level while giving the compiler a way to generate code as efficient as a direct implementation. An inventory report can describe which counts to keep and how to total them without creating another list.',
+    guide: [
+      'For shelves holding [3, 9, 1] units, counts below five are 3 and 1. A hand-written loop could check each shelf and add those two counts to a running total of 4.',
+      'into_iter supplies one count at a time. The test inside filter receives a reference to each count. The pattern |&n| copies that small number into n. A true test passes the count along. A false test skips it.',
+      'The filter is lazy, meaning it waits until someone asks for an item. The call to sum asks for the matching items and adds them as it goes. No temporary collection is needed. The u32 type keeps a nonnegative whole number.',
+      'Rust can combine these operations into a single loop in an optimised build. The work of reading and adding counts still has a cost. Use cargo build --release and measure realistic inputs before making a speed claim. A compiler could calculate this entire fixed example in advance.',
+    ],
+    alternatives: ['5 > n', 'n <= 4', '4 >= n'],
+    task: 'Total the units remaining on shelves with fewer than five units. A shelf with exactly five should stay out of the total.',
+    code: `let counts: [u32; 3] = @input;
+let total: u32 = counts.into_iter()
+    .filter(|&n| @edit)
+    .sum();
+println!("{total}");`,
+    samples: [['Front aisle', '[4, 2, 10]'], ['Back aisle', '[8, 1, 5]']],
+    repair: ['n >= 5', 'n < 5', 'At least five selects well-stocked shelves and includes the boundary. Use a strict less-than check to pass only counts below five to sum.'],
+    hint: 'Use n for the shelf count. Which comparison accepts four and rejects five?',
+    run(i, bad) {
+      const counts = i ? [8, 1, 5] : [4, 2, 10];
+      let total = 0;
+      const checks = counts.map((n): Moment => {
+        const keep = bad ? n >= 5 : n < 5;
+        if (keep) total += n;
+        return [3, 'n = ' + n + ' · running total = ' + total, keep ? 'The test passes. Give ' + n + ' to sum.' : 'The test fails. Skip this shelf.'];
+      });
+      return trace(total,
+        [1, 'counts = [' + counts.join(', ') + ']', 'Read the three shelf counts in order.'],
+        [2, 'Iterator ready', 'Set up a sequence that can supply each number once.'],
+        [4, 'sum starts at 0', 'Ask the filter for matching counts. This starts the work.'],
+        ...checks,
+        [4, 'total = ' + total, bad ? 'The selected shelves each have at least five units. Their combined count is ' + total + '.' : 'Only counts below five contribute to the total of ' + total + '.'],
+        [5, String(total), 'Print the number of units on the selected shelves.']);
+    },
+    interview: ['Does zero cost guarantee that every iterator is faster than a loop?', 'No. The goal is to avoid extra work for the abstraction itself. Compare equivalent code with the same inputs, release settings and measured results. Allocating an extra collection would still have a cost.'],
+    source: book + 'ch13-04-performance.html',
+  }),
+  program({
+    id: 'ffi', title: 'Report the size of a stock discrepancy', level: 'Professional',
+    concepts: ['FFI', 'Foreign function interface', 'C ABI', 'unsafe extern', 'c_int', 'Absolute value'],
+    explain: 'A foreign function interface, or FFI, lets a program call a function written for another language. Both sides must agree on how to pass values and receive a result. This stock report uses the C library on the computer to turn a signed difference into a positive count or zero.',
+    guide: [
+      'If a shelf should have 10 units and has 7, subtracting the expected count from the actual count gives -3. The absolute value of -3 is 3. An extra three units would also give a discrepancy of 3.',
+      'The C function abs accepts and returns a C int. Rust calls this type c_int. The extern "C" block declares the function and its calling rules, called an application binary interface or ABI. The linked C library provides the implementation.',
+      'The counts are u8 values from 0 to 255. Convert both to c_int before subtracting so a negative answer fits. Even the mistaken sum is at most 510. Both calculations stay well within the range of a C int and avoid its most negative value, whose absolute value cannot fit.',
+      'In Rust 2024 the extern block is marked unsafe. Check that the symbol, argument and return types match the real function. The separate unsafe call relies on this agreement and the range check above. Use a native system with a C library, such as Linux. Ordinary Rust code can use the integer method .abs() directly.',
+    ],
+    task: 'Each pair gives expected stock first and counted stock second. Pass their signed difference to the C library and print its magnitude for the audit.',
+    code: `use std::ffi::c_int;
+unsafe extern "C" {
+    fn abs(value: c_int) -> c_int;
+}
+let [expected, counted]: [u8; 2] = @input;
+let delta = c_int::from(counted) @edit c_int::from(expected);
+// SAFETY: the C signature matches abs and the small input has a representable magnitude.
+let gap = unsafe { abs(delta) };
+println!("{gap}");`,
+    samples: [['First shelf', '[12, 9]'], ['Second shelf', '[8, 14]']],
+    repair: ['+', '-', 'The sum combines both inventories. The absolute value of that sum still counts them together. Subtract expected stock from counted stock first so abs receives a surplus or shortage.'],
+    hint: 'Which arithmetic sign produces -3 when the counted value is 7 and the expected value is 10?',
+    run(i, bad) {
+      const expected = i ? 8 : 12;
+      const counted = i ? 14 : 9;
+      const delta = bad ? counted + expected : counted - expected;
+      const gap = Math.abs(delta);
+      return trace(gap,
+        [3, 'C abs takes and returns c_int', 'The declaration describes the library function that the native build links.'],
+        [5, 'expected = ' + expected + ' · counted = ' + counted, 'The first position is the audit target. The second is the shelf count.'],
+        [6, 'delta = ' + delta, bad ? 'Convert both values and add them together.' : 'Convert each count to a signed C integer before subtracting the target.'],
+        [8, 'abs(' + delta + ') = ' + gap, bad ? 'The C function receives a sum and returns that same positive sum.' : 'The C library returns the magnitude of the difference, ' + gap + '.'],
+        [9, String(gap), 'Print the number returned across the language boundary.']);
+    },
+    interview: ['Why convert both counts before doing the subtraction?', 'An unsigned count cannot represent a shortage below zero. Converting first lets the subtraction produce a signed value. Converting after the subtraction would be too late to prevent unsigned underflow.'],
+    source: book + 'ch20-01-unsafe-rust.html#using-extern-functions-to-call-external-code',
+  }),
+  program({
+    id: 'webassembly', title: 'Share a pack calculator with a web app', level: 'Professional',
+    concepts: ['WebAssembly', 'Wasm', 'Compilation targets', 'wasm32-unknown-unknown', 'Exported functions', 'Native testing'],
+    explain: 'WebAssembly, often called Wasm, is a portable instruction format. A browser or another host can load a Wasm file and call functions it shares. A shop can reuse a Rust pack calculator in a web app. The guided run checks the same calculation as a local program.',
+    guide: [
+      'Suppose each pack contains six units. Two packs give 12 units. The function accepts a u32, a nonnegative whole number. saturating_mul multiplies and stops at the largest u32 if the product would exceed it. Keep these examples to small counts.',
+      'An export is a function a host can call by name. The cfg_attr line applies no_mangle only when compiling for wasm32. It preserves the name tv_pack_count. Rust 2024 marks this attribute unsafe because the name must be unique among linked symbols. The extern "C" function uses a simple integer argument and result.',
+      'Save this program as packs.rs. A normal rustc --edition 2024 packs.rs build runs on your computer. Start the executable to check the sample. This checks the arithmetic. The separate Wasm build below checks the export.',
+      'With a rustup installation, run rustup target add wasm32-unknown-unknown once. From the source folder run rustc --edition 2024 --target wasm32-unknown-unknown -O packs.rs -o packs.wasm. The target selects Wasm and -O enables optimisation. This target has no ordinary terminal output for println!.',
+      'To try a host call with Node.js 22 or newer, save this line as check.mjs beside packs.wasm. Use import { readFileSync } from "node:fs"; const { instance } = await WebAssembly.instantiate(readFileSync("packs.wasm")); console.log(instance.exports.tv_pack_count(2)); then run node check.mjs in that folder. The host prints 12.',
+    ],
+    alternatives: ['6u32', '6_u32'],
+    task: 'The shop sells packs of six. Keep the exported name stable and print the total units for the supplied pack count in the local test.',
+    code: `#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
+pub extern "C" fn tv_pack_count(packs: u32) -> u32 {
+    packs.saturating_mul(@edit)
+}
+let packs: u32 = @input;
+println!("{}", tv_pack_count(packs));`,
+    samples: [['Counter order', '3'], ['Online order', '5']],
+    repair: ['12', '6', 'Twelve is the total for two packs. Using it as the size of every pack doubles the order. Multiply by the number of units in one pack.'],
+    hint: 'Two packs contain twelve units. How many units should the function use for a single pack?',
+    run(i, bad) {
+      const packs = i ? 5 : 3;
+      const size = bad ? 12 : 6;
+      const units = packs * size;
+      return trace(units,
+        [1, 'Native build', 'The wasm32 condition is false for the local test. This trace does not load a Wasm module.'],
+        [5, 'packs = ' + packs, 'Use the sample order in the local program.'],
+        [6, 'tv_pack_count(' + packs + ')', 'Call the same calculation that the Wasm build exports.'],
+        [3, packs + ' × ' + size + ' = ' + units, bad ? 'Each pack counts as twelve units, twice the required size.' : 'Count six units per pack. The product ' + units + ' fits in a u32.'],
+        [6, String(units), 'The local program prints the returned count. In a Wasm host, the caller displays the result.']);
+    },
+    interview: ['Why check both the local result and the Wasm export?', 'A local call can give the right answer even if the module exports a different name or no function at all. Load the built module and call the expected export from the host to verify the boundary.'],
+    source: 'https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html',
+  }),
+  program({
+    id: 'memory-layout', title: 'Budget memory for a tray of scanner tags', level: 'Professional',
+    concepts: ['Memory layout', 'Size', 'Alignment', 'Padding', 'repr(C)', 'size_of_val', 'Array stride'],
+    explain: 'Memory layout describes how values occupy bytes in memory. A record can take up more space than its data fields alone. When budgeting space for many scanner tags, include any extra bytes that keep each tag at a suitable starting address.',
+    guide: [
+      'A u8 uses one byte. The field [u8; 3] contains three bytes of data. The attribute repr(C, align(4)) gives this record C layout rules and requires it to start at a multiple of four bytes.',
+      'Imagine the first tag starts at address 0. Its data uses positions 0, 1 and 2. The next tag must start at 4. Position 3 is unused space called padding. The distance between consecutive array elements is called the stride.',
+      'The function size_of_val measures the size in bytes of the value behind a reference. For &tag.data it gives 3. For &tag it gives 4 because the final padding belongs to the record. Two tags in an array take 8 bytes.',
+      'These sizes follow from this particular layout. A different record can have different alignment. Measure the actual type you store. This exercise counts the array elements only and leaves out any separate container or allocation overhead.',
+    ],
+    task: 'Estimate the bytes occupied by an array of complete scanner tags. Include the padding after each tag, including the last one.',
+    code: `#[repr(C, align(4))]
+struct Tag { data: [u8; 3] }
+let tag = Tag { data: [1, 2, 3] };
+let count: usize = @input;
+let stride = std::mem::size_of_val(@edit);
+let bytes = count * stride;
+println!("{bytes}");`,
+    samples: [['Short tray', '3'], ['Long tray', '5']],
+    repair: ['&tag.data', '&tag', 'Measuring the byte array gives three bytes and misses the final padding in every record. Measure the whole Tag to get its four-byte stride.'],
+    hint: 'Which reference stops at the whole record before selecting a field?',
+    run(i, bad) {
+      const count = i ? 5 : 3;
+      const stride = bad ? 3 : 4;
+      const bytes = count * stride;
+      return trace(bytes,
+        [1, 'Alignment = 4 bytes', 'The layout requires each Tag in the array to start on a four-byte boundary.'],
+        [2, '3 data bytes + 1 padding byte', 'The compiler rounds this record up to the next multiple of four.'],
+        [3, 'tag.data = [1, 2, 3]', 'The three sample values fill the data field. Padding carries no tag data.'],
+        [4, 'count = ' + count, 'The tray holds this many complete records.'],
+        [5, 'stride = ' + stride, bad ? 'The field measurement leaves out padding.' : 'The complete record includes the padding byte.'],
+        [6, count + ' × ' + stride + ' = ' + bytes, bad ? 'The budget is short by ' + count + ' bytes, one for each tag.' : 'Allow four bytes for each of the ' + count + ' records, giving ' + bytes + ' bytes.'],
+        [7, String(bytes), 'Print the byte budget for the tray.']);
+    },
+    interview: ['Would you send the four raw bytes for each tag over a network?', 'Define a separate message format and write the three data bytes explicitly. Padding may be uninitialised and has no meaning for the receiver. A memory layout alone is a poor description of a wire format.'],
+    source: 'https://doc.rust-lang.org/reference/type-layout.html#size-and-alignment',
+  }),
 ];
 
 export default {
   topics,
+  projects: rustProjects,
   project: {
     title: 'Build a dispatch manifest checker',
     brief: 'A depot receives a list of shipments. Each line contains a three-letter depot code and a quantity, like HYD,2. Combine valid quantities for each depot, print the totals in alphabetical order, then report the number of rejected lines. Skip blank lines.',

@@ -3,6 +3,7 @@ import { addAssessment, emptyProgress, exportProgress, importProgress, markCheck
 import { CHECKPOINTS } from '../catalogue';
 import { codingList, codingTasks, languageStatus, phases } from '../progression';
 import { projectTests } from '../projectTests';
+import { acceptsRepair } from './repairs';
 import { trackKeys } from './engine';
 import typescript from './typescript';
 
@@ -31,6 +32,13 @@ describe('TypeScript workshops', () => {
       expect(t.code).toContain('@edit');
       for (const i of [0, 1]) expect(t.run(i, true).result, t.id).not.toBe(t.run(i, false).result);
     }
+  });
+
+  it('keeps comment delimiters intact while allowing spaces inside them', () => {
+    const topic = typescript.topics.find(t => t.id === 'first-comments')!;
+    expect(acceptsRepair(topic, 'typescript', '/*  - 5  */')).toBe(true);
+    expect(acceptsRepair(topic, 'typescript', '/ * - 5 */')).toBe(false);
+    expect(acceptsRepair(topic, 'typescript', '/* - 5 * /')).toBe(false);
   });
 
   it('requires both cases and repair credit before advancing through the new opening', () => {

@@ -58,7 +58,15 @@ const originalTypeScriptTopics = new Set([
   'strict-null', 'modules', 'promises', 'errors', 'runtime-validation',
   'testing',
 ]);
-const originalTopics: Partial<Record<LanguageId, ReadonlySet<string>>> = { python: originalPythonTopics, java: originalJavaTopics, javascript: originalJavaScriptTopics, typescript: originalTypeScriptTopics };
+const originalRustTopics = new Set([
+  'numeric-types', 'boolean-operators', 'string-methods', 'string-append', 'utf8-length',
+  'slices', 'arrays', 'grid-coordinates', 'loop-control', 'vectors',
+  'mutable-borrows', 'hash-maps', 'struct-methods', 'enum-match', 'option',
+  'result', 'generics', 'traits', 'lifetimes', 'closures',
+  'iterators', 'modules', 'buffered-logs', 'thread-join', 'channels',
+  'cargo-tests',
+]);
+const originalTopics: Partial<Record<LanguageId, ReadonlySet<string>>> = { python: originalPythonTopics, java: originalJavaTopics, javascript: originalJavaScriptTopics, typescript: originalTypeScriptTopics, rust: originalRustTopics };
 
 // The entire lesson text stays out of the home page, progress validator and dashboard.
 export function languageStatus(id: LanguageId, p: Progress) {

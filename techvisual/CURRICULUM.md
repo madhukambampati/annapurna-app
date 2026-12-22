@@ -13,6 +13,7 @@ Java starts with six guided workshops before the five original modules. Its four
 JavaScript starts with six guided workshops before the original cart module. Five optional practice projects follow the dispatch queue project.
 
 TypeScript starts with six workshops on writing, checking and running a program. Four optional projects follow the original intake project. Compile each starter with its own checks.ts file.
+Rust starts with six workshops on writing, compiling and running a program. Five optional projects follow the original manifest project. Each includes separate Cargo tests.
 ### [Python](/programming/python)
 
 - Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
@@ -281,6 +282,12 @@ TypeScript starts with six workshops on writing, checking and running a program.
 
 ### [Rust](/programming/rust)
 
+- Beginner · [Show a driver the loading bay](/programming/rust?unit=first-instructions) — Introduction, Programming, Instructions, Source code, fn main, Variables, let, println!, Output · [Reference](https://doc.rust-lang.org/book/ch01-02-hello-world.html)
+- Beginner · [Test a new workstation with Hello World](/programming/rust?unit=first-hello) — Get started, Install Rust, Setup, rustup, Terminal, Hello World, First program, rustc, Executable · [Reference](https://doc.rust-lang.org/book/ch01-01-installation.html)
+- Beginner · [Confirm a dispatch batch has started](/programming/rust?unit=first-tools) — Cargo vs rustc, Cargo project, cargo new, Cargo.toml, src/main.rs, cargo check, cargo build, cargo run · [Reference](https://doc.rust-lang.org/book/ch01-03-hello-cargo.html)
+- Beginner · [Trace a label order from code to screen](/programming/rust?unit=first-execution) — How code executes, Source code, Compiler, Executable, Machine code, Runtime, Execution order, Output · [Reference](https://doc.rust-lang.org/book/ch01-02-hello-world.html#compiling-and-running-are-separate-steps)
+- Beginner · [Pause extra lunches for visiting staff](/programming/rust?unit=first-comments) — Syntax, Statements, Comments, Single-line comments, Block comments, Semicolons · [Reference](https://doc.rust-lang.org/reference/comments.html)
+- Beginner · [Route a call to the requested team](/programming/rust?unit=first-input) — Reading input, Printing output, Command line arguments, std::env::args, nth(1), String, Option, unwrap_or, Fallback values · [Reference](https://doc.rust-lang.org/book/ch12-01-accepting-command-line-arguments.html)
 - Beginner · [Calculate a fractional average](/programming/rust?unit=numeric-types) — u32, f64, Division, Numeric conversion · [Reference](https://doc.rust-lang.org/book/ch03-02-data-types.html)
 - Beginner · [Combine two rules for dispatch](/programming/rust?unit=boolean-operators) — bool, Comparison, Logical AND and OR, Short-circuiting · [Reference](https://doc.rust-lang.org/reference/expressions/operator-expr.html#lazy-boolean-operators)
 - Beginner · [Clean a pasted tracking code](/programming/rust?unit=string-methods) — String, &str, trim, ASCII case conversion, format! · [Reference](https://doc.rust-lang.org/std/primitive.str.html#method.trim)
@@ -290,6 +297,11 @@ TypeScript starts with six workshops on writing, checking and running a program.
 - Beginner · [Read a fixed sequence of readings](/programming/rust?unit=arrays) — Arrays, Indexing, Length, Bounds · [Reference](https://doc.rust-lang.org/std/primitive.array.html)
 - Beginner · [Find a seat using a row and column](/programming/rust?unit=grid-coordinates) — Nested arrays, Tuples, Destructuring, Row and column order · [Reference](https://doc.rust-lang.org/book/ch03-02-data-types.html#compound-types)
 - Beginner · [Skip an invalid scan and continue](/programming/rust?unit=loop-control) — for, continue, break, Accumulator · [Reference](https://doc.rust-lang.org/book/ch03-05-control-flow.html)
+- Beginner · [Keep the number of seats per van fixed](/programming/rust?unit=constants) — Constants, const, Type annotation, Fixed rule · [Reference](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html#constants)
+- Beginner · [Charge delivery once per order](/programming/rust?unit=operator-precedence) — Operator precedence, Multiplication, Addition, Parentheses · [Reference](https://doc.rust-lang.org/reference/expressions.html#expression-precedence)
+- Beginner · [Read the weight on a parcel label](/programming/rust?unit=scalar-compound) — Scalar and compound types, Mixed tuple, Field position, Type checking · [Reference](https://doc.rust-lang.org/book/ch03-02-data-types.html)
+- Beginner · [Return the final price from a block](/programming/rust?unit=expressions-statements) — Expressions, Statements, Block value, Semicolons · [Reference](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html#statements-and-expressions)
+- Beginner · [Measure the text saved in a receipt](/programming/rust?unit=stack-heap) — Stack and heap, String owner, Length in bytes, Releasing memory · [Reference](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#memory-and-allocation)
 - Intermediate · [Add a job to a growing list](/programming/rust?unit=vectors) — Vec, push, insert, Order and capacity · [Reference](https://doc.rust-lang.org/book/ch08-01-vectors.html)
 - Intermediate · [Update the original stock count](/programming/rust?unit=mutable-borrows) — Copy, &mut, Dereferencing, Exclusive access · [Reference](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)
 - Intermediate · [Count incidents by service](/programming/rust?unit=hash-maps) — HashMap, Keys, entry, or_insert · [Reference](https://doc.rust-lang.org/book/ch08-03-hash-maps.html)
@@ -297,17 +309,43 @@ TypeScript starts with six workshops on writing, checking and running a program.
 - Intermediate · [Route an order by delivery mode](/programming/rust?unit=enum-match) — enum, Variants, Pattern matching, Exhaustiveness · [Reference](https://doc.rust-lang.org/book/ch06-02-match.html)
 - Intermediate · [Report a missing rack safely](/programming/rust?unit=option) — Option, Some, None, get, unwrap_or · [Reference](https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or)
 - Intermediate · [Reject invalid import quantities](/programming/rust?unit=result) — Result, Ok, Err, parse, ? propagation · [Reference](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html)
+- Intermediate · [Count the cases in a stepped display](/programming/rust?unit=recursion) — Recursion, Base case, Recursive call, Call stack · [Reference](https://google.github.io/comprehensive-rust/print.html#exercise-fibonacci)
+- Intermediate · [Find the first wrong invoice total](/programming/rust?unit=step-debugging) — Debugging, Step over, Breakpoint, Watch a value, Expected and actual · [Reference](https://code.visualstudio.com/docs/debugtest/debugging)
+- Intermediate · [Keep the original label when printing a copy](/programming/rust?unit=copy-clone) — Copy vs Clone, String ownership, Independent data, Move · [Reference](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#variables-and-data-interacting-with-clone)
 - Advanced · [Share a limit across number types](/programming/rust?unit=generics) — Generic functions, Type parameters, Ord, Trait bounds · [Reference](https://doc.rust-lang.org/book/ch10-01-syntax.html)
 - Advanced · [Override a default shipping rule](/programming/rust?unit=traits) — trait, Default methods, impl Trait for Type, Composition · [Reference](https://doc.rust-lang.org/book/ch10-02-traits.html)
 - Advanced · [Borrow the shorter label safely](/programming/rust?unit=lifetimes) — Lifetime annotations, Input and output references, Borrow checker · [Reference](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)
 - Advanced · [Capture a threshold in a predicate](/programming/rust?unit=closures) — Closures, Captures, filter, count · [Reference](https://doc.rust-lang.org/book/ch13-01-closures.html)
 - Advanced · [Transform only the requested batch](/programming/rust?unit=iterators) — Iterator, map, take, skip, collect · [Reference](https://doc.rust-lang.org/book/ch13-02-iterators.html)
 - Advanced · [Expose a single billing operation](/programming/rust?unit=modules) — mod, pub, Paths, Privacy · [Reference](https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html)
+- Advanced · [Count every batch on a linked delivery note](/programming/rust?unit=box) — Box<T>, Heap allocation, Ownership, Recursive types, Option, as_deref · [Reference](https://doc.rust-lang.org/book/ch15-01-box.html)
+- Advanced · [Share one route sheet with a dispatch worker](/programming/rust?unit=rc-arc) — Rc vs Arc, Reference counting, Shared ownership, Atomic operations, Arc::ptr_eq · [Reference](https://doc.rust-lang.org/std/sync/struct.Arc.html)
+- Advanced · [Release a stock preview before a delivery](/programming/rust?unit=refcell) — RefCell<T>, Interior mutability, Runtime borrowing, Borrow guards, try_borrow_mut, drop · [Reference](https://doc.rust-lang.org/std/cell/struct.RefCell.html#method.try_borrow_mut)
+- Advanced · [Save a worker’s stock update under a lock](/programming/rust?unit=mutex) — Mutex<T>, Arc<Mutex<T>>, Mutual exclusion, Lock guards, thread::spawn, join · [Reference](https://doc.rust-lang.org/book/ch16-03-shared-state.html)
+- Advanced · [Split a two-depot stock check across threads](/programming/rust?unit=send-sync) — Send, Sync, Marker traits, Shared references, Scoped threads, move closures · [Reference](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html)
+- Advanced · [Choose a ticket printer by waiting time](/programming/rust?unit=trait-objects) — dyn Trait, Trait objects, Dynamic dispatch, Method tables, Borrowed trait objects · [Reference](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)
+- Advanced · [Record a refund with the correct sign](/programming/rust?unit=declarative-macros) — Declarative macros, macro_rules!, Pattern matching, Expression fragments, Macro expansion · [Reference](https://doc.rust-lang.org/book/ch20-05-macros.html)
 - Professional · [Read a log one line at a time](/programming/rust?unit=buffered-logs) — BufRead, File input, Cursor, I/O errors · [Reference](https://doc.rust-lang.org/std/io/trait.BufRead.html#method.lines)
 - Professional · [Wait for a background calculation](/programming/rust?unit=thread-join) — Threads, spawn, move closures, join · [Reference](https://doc.rust-lang.org/book/ch16-01-threads.html)
 - Professional · [Collect messages until a sender closes](/programming/rust?unit=channels) — mpsc, Channels, Senders, Blocking receives · [Reference](https://doc.rust-lang.org/book/ch16-02-message-passing.html)
 - Professional · [Test a refund boundary with Cargo](/programming/rust?unit=cargo-tests) — Cargo, #[test], assert_eq!, Boundary values · [Reference](https://doc.rust-lang.org/book/ch11-01-writing-tests.html)
+- Professional · [Reserve two seats when availability arrives](/programming/rust?unit=async-await) — Async and await, Futures, Polling, Pinning, Context, Waker, Ready and Pending · [Reference](https://doc.rust-lang.org/std/future/trait.Future.html#tymethod.poll)
+- Professional · [Read the correct counter from a packing station](/programming/rust?unit=unsafe-rust) — Unsafe Rust, Raw pointers, Shared references, Dereferencing, Safety conditions, Bounds checks · [Reference](https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html#dereferencing-a-raw-pointer)
+- Professional · [Total the units on low-stock shelves](/programming/rust?unit=zero-cost-abstractions) — Zero-cost abstractions, Iterators, Lazy evaluation, filter, sum, Optimisation · [Reference](https://doc.rust-lang.org/book/ch13-04-performance.html)
+- Professional · [Report the size of a stock discrepancy](/programming/rust?unit=ffi) — FFI, Foreign function interface, C ABI, unsafe extern, c_int, Absolute value · [Reference](https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html#using-extern-functions-to-call-external-code)
+- Professional · [Share a pack calculator with a web app](/programming/rust?unit=webassembly) — WebAssembly, Wasm, Compilation targets, wasm32-unknown-unknown, Exported functions, Native testing · [Reference](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
+- Professional · [Budget memory for a tray of scanner tags](/programming/rust?unit=memory-layout) — Memory layout, Size, Alignment, Padding, repr(C), size_of_val, Array stride · [Reference](https://doc.rust-lang.org/reference/type-layout.html#size-and-alignment)
 - [Project · Build a dispatch manifest checker](/programming/rust?unit=project)
+
+- [Practice · Build a command-line calculator](/programming/rust?unit=project-cli-calculator)
+
+- [Practice · Build a three-try guessing game](/programming/rust?unit=project-guessing-game)
+
+- [Practice · Build a file reader for a shift handover](/programming/rust?unit=project-file-reader)
+
+- [Practice · Build a contact manager for office desks](/programming/rust?unit=project-contact-manager)
+
+- [Practice · Build a multithreaded task processor](/programming/rust?unit=project-task-processor)
 
 ## Foundations
 
