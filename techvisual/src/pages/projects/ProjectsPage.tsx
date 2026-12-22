@@ -18,6 +18,7 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHeader title={PROJECTS_PAGE.title} intro={<p>{PROJECTS_PAGE.intro}</p>} crumbs={crumbs} />
+      <p><Link to="/engineering#projects">Browse engineering capstones</Link></p>
       <ul className="card-grid" data-testid="project-list">
         {PROJECTS.map((p) => {
           const done = progress.checklists[projectListId(p.id)]?.length ?? 0;

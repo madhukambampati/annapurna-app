@@ -35,7 +35,7 @@ Verify the unique deployment and the alias.
 - Check Cloudflare's `X-Robots-Tag: noindex` response header on a preview
   page and a single matching `noindex` meta tag in both the original
   HTML and the live head after clicking an internal link.
-- Confirm the sitemap contains 388 public URLs on the preview origin.
+- Confirm the sitemap contains 471 public URLs on the preview origin.
   Do not submit a preview sitemap to a search service.
 
 ## How the indexing decision works

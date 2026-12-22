@@ -9,6 +9,8 @@ import { useDocumentHead } from '../../lib/useDocumentHead';
 import { MAX_QUERY_LENGTH, search } from '../../platform/search/search';
 import { pageTitle } from '../../seo/meta';
 import { CAREER_PAGE } from '../../data/pages';
+import { tracks } from '../../studio/paths';
+import { bridges } from '../../studio/paths/bridges';
 import './career-finder.css';
 
 const interests = [
@@ -27,6 +29,11 @@ const roles = CAREER_PATHS.map(path => ({
   key: `path:${path.id}` as const, kind: 'path' as const,
   title: path.title, summary: path.summary, tags: [path.id, ...path.tools, ...pathTags(path)],
   url: '/career-paths/' + path.id,
+}));
+
+const specialties = tracks.map(track => ({
+  key: `studio:track-${track.id}` as const, kind: 'studio' as const, title: track.title,
+  summary: track.summary, tags: [track.id, ...track.modules], url: '/specializations/' + track.id,
 }));
 
 /** One illuminated mark per visible path. The result heading is the text alternative. */
@@ -77,6 +84,12 @@ export default function CareerPathsPage() {
   const matches = query.trim()
     ? search(roles, query, {}, roles.length).flatMap(({ doc }) => choices.filter(p => doc.key === `path:${p.id}`))
     : choices;
+  const extra = query.trim()
+    ? search(specialties, query, {}, specialties.length).map(result => result.doc)
+    : specialties;
+  const related = tracks.filter(track => choices.some(path =>
+    path.id === track.base || bridges[path.id]?.track === track.id));
+  const foundTracks = extra.filter(doc => related.some(track => doc.key === 'studio:track-' + track.id));
   function clearSearch() {
     setQuery('');
     input.current?.focus();
@@ -89,7 +102,8 @@ export default function CareerPathsPage() {
           <li><span aria-current="page">{t('nav.careerPaths')}</span></li>
         </ol>
       </nav>
-      <PageHeader title={CAREER_PAGE.title} intro={<p>Choose a role or a Computer Science course. Try a sample task and follow a step-by-step roadmap.</p>}>
+      <PageHeader title={CAREER_PAGE.title} intro={<p>Choose a role or a Computer Science course. Try a sample task and follow a step-by-step roadmap.
+        {foundTracks.length > 0 && <> <a href="#engineering-specializations">Explore {foundTracks.length} {foundTracks.length === 1 ? 'specialization' : 'specializations'}</a></>}</p>}>
         <div className="finder-search">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
@@ -118,12 +132,20 @@ export default function CareerPathsPage() {
         </div>
         {matches.length ? <ul className="path-grid">
           {matches.map(path => <PathCard key={path.id} path={path}/>)}
-        </ul> : <div className="finder-empty">
+        </ul> : foundTracks.length ? <p>See the matching specializations below.</p> : <div className="finder-empty">
           <Icon name="path"/>
           <h3>No matching career paths</h3>
           <p>{group ? 'Choose All paths to search across every interest, or try a different role.' : 'Try a role like “Cloud Engineer” or a tool like “Playwright”.'}</p>
         </div>}
       </section>
+      {foundTracks.length > 0 && <section className="finder-specialties" aria-labelledby="engineering-specializations">
+        <h2 id="engineering-specializations">Engineering specializations ({foundTracks.length})</h2>
+        <p>Go further with a guided set of labs, a workplace investigation and a capstone. These routes build on existing career paths and share completed activities.</p>
+        <ul>{foundTracks.map(track => <li key={track.url}>
+          <Link to={track.url}>{track.title} specialization</Link>
+          <p>{track.summary}</p>
+        </li>)}</ul>
+      </section>}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { findStudyLink } from '../../data/studyLinks';
 import { roadmapListId } from '../../data/guidedRoadmaps';
 import { emptyProgress, SECTION_IDS } from '../../platform/progress/model';
 import { progressStore } from '../../platform/progress/store';
+import { bridges } from '../../studio/paths/bridges';
 import CareerPathPage from './CareerPathPage';
 
 afterEach(() => {
@@ -52,6 +53,15 @@ describe('career roadmap guidance', () => {
     }
 
     expectSuggestion(findStudyLink(steps[0]!.resources[0]!)!.url);
+    const extra = screen.getByRole('region', {name: 'Apply this skill to a new problem'});
+    const bridge = bridges[id]!;
+    expect(extra.querySelector('a')).toHaveAttribute('href', '/engineering/' + bridge.module);
+    expect(extra.querySelector('a[href$="#check"]')).toBeInTheDocument();
+    if (bridge.track) {
+      expect(extra.querySelector('a[href^="/specializations/"]')).toHaveAttribute('href', '/specializations/' + bridge.track);
+      expect(extra.querySelector('a[href^="/engineering/cases/"]')).toHaveAttribute('href', '/engineering/cases/' + (bridge.incident ?? bridge.track));
+      expect(extra.querySelector('a[href^="/engineering/projects/"]')).toHaveAttribute('href', '/engineering/projects/' + bridge.track);
+    }
   });
 
   it('explains the independent follow and bookmark actions on a path already being studied', () => {

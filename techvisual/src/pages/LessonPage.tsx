@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import modules from '../studio/bridges.json' with { type:'json' };
+import { Link, useParams } from 'react-router-dom';
 import { loadContent } from '../content/loader';
 import { LoadError } from '../components/LoadError';
 import type { LessonContent } from '../content/schema';
@@ -62,5 +63,11 @@ function PublishedLesson({ lesson }: { lesson: LessonEntry }) {
       <p>{t('loading')}</p>
     </div>
   );
-  return <loaded.Module content={loaded.content} />;
+  const practice = modules.filter(m => m.lessons.includes(lesson.id));
+  return <>
+    <loaded.Module content={loaded.content} />
+    {practice.length > 0 && <section className="journey-box"><h2>Apply this in the engineering studio</h2>
+      <ul>{practice.map(m => <li key={m.id}><Link to={'/engineering/' + m.id}>{m.title}</Link> · {m.minutes} min</li>)}</ul>
+    </section>}
+  </>;
 }

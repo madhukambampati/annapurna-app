@@ -31,6 +31,7 @@ export default function AssessmentsPage() {
   return (
     <>
       <PageHeader title={ASSESSMENTS_PAGE.title} intro={<p>{ASSESSMENTS_PAGE.intro}</p>} crumbs={crumbs} />
+      <p><Link to="/engineering#experiments">Try simulation-based knowledge checks</Link></p>
       <div className="button-row">
         <div className="field">
           <label htmlFor="assessment-level">Difficulty</label>

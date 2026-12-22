@@ -21,6 +21,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { path: '/', label: 'nav.home' },
       { path: '/career-paths', label: 'nav.careerPaths', primary: true },
       { path: '/learn', label: 'nav.learn', short: 'nav.learnShort', primary: true },
+      { path: '/engineering', label: 'nav.studio' },
       { path: '/programming', label: 'nav.programming' },
       { path: '/visual-learning', label: 'nav.visual' },
       { path: '/compare', label: 'nav.compare' },

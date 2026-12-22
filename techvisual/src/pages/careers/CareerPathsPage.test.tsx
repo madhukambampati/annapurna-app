@@ -48,3 +48,13 @@ describe('career discovery', () => {
     expect(screen.queryByRole('link', { name: 'AI Engineer' })).toBeNull();
   });
 });
+
+it('finds a specialization by role name without replacing the original career', () => {
+  const input = openDirectory();
+  fireEvent.change(input, { target: { value: 'LLMOps' } });
+  expect(screen.getByRole('link', { name: 'LLMOps Engineer specialization' })).toHaveAttribute('href', '/specializations/llmops');
+  expect(screen.queryByText('No matching career paths')).toBeNull();
+  fireEvent.change(input, { target: { value: 'Site Reliability Engineer' } });
+  expect(screen.getByRole('link', {name: 'Site Reliability Engineer'})).toHaveAttribute('href', '/career-paths/sre');
+  expect(screen.getByRole('link', {name: 'Site Reliability Engineer specialization'})).toHaveAttribute('href', '/specializations/sre');
+});

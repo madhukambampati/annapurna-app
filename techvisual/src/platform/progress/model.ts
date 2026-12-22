@@ -6,6 +6,7 @@
  * this data (see gamification.ts), never stored.
  */
 
+import labIds from '../../studio/ids.json' with { type:'json' };
 import { assessmentSpec, checklistIds, hintCount, labTasks, lessonSpec, publishedKey } from './catalogue';
 import { hasCommandPractice, type CommandLab, type ManualMode } from '../../data/commandLabs';
 import { parseItemKey, type ItemKey } from '../../data/types';
@@ -74,12 +75,15 @@ export interface Progress {
   careerPath?: string;
   studyPath?: string;
   studyTopic?: string;
+  /** Additive, optional so pre-studio exports round-trip unchanged. */
+  studio?: string[];
 }
 
 export const MAX_RECENT = 12;
 export const MAX_ACTIVITY_DAYS = 400;
 export const MAX_ASSESSMENTS = 100;
 const MAX_ID = 80;
+const studioKeys = new Set(labIds);
 
 export const emptyProgress = (): Progress => ({
   version: 2,
@@ -223,6 +227,9 @@ export function parseProgress(data: unknown, now?: Date): Progress {
     labs: record(data.labs, (v, id) => parseLab(v, id, now)),
     scenarios: record(data.scenarios, (v, id) => parseScenario(v, id, now)),
     checklists: record(data.checklists, parseChecklist),
+    ...(Array.isArray(data.studio) ? {
+      studio: uniq(data.studio.filter((k): k is string => typeof k === 'string' && studioKeys.has(k))),
+    } : {}),
     ...history(attempts(data.assessments, now), attempts(data.assessmentBests, now)),
     bookmarks: Array.isArray(data.bookmarks) ? uniq(data.bookmarks.filter(isKey)) : [],
     recent: recent.slice(0, MAX_RECENT),

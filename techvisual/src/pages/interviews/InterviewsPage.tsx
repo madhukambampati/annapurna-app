@@ -18,6 +18,7 @@ export default function InterviewsPage() {
   return (
     <>
       <PageHeader title={INTERVIEWS_PAGE.title} intro={<p>{INTERVIEWS_PAGE.intro}</p>} crumbs={crumbs} />
+      <p><Link to="/engineering#experiments">Practise explaining a decision in the engineering studio</Link></p>
       <ul className="card-grid" data-testid="interview-sets">
         {INTERVIEW_SETS.map((s) => {
           const p = findPath(s.pathId)!;

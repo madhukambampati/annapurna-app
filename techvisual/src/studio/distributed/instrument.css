@@ -1,0 +1,65 @@
+.ds-instrument {
+  margin: .9rem 0;
+  border: 1px solid #416184;
+  border-radius: .8rem;
+  background: #0a172e;
+  color: #f1f7ff;
+  overflow: hidden;
+  font-size: .94rem;
+  font-variant-numeric: tabular-nums;
+}
+.ds-instrument table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+.ds-instrument :is(caption, figcaption) {
+  padding: .62rem .75rem;
+  background: #1d385c;
+  text-align: start;
+  font-weight: 700;
+}
+.ds-instrument :is(th, td) {
+  text-align: start;
+  padding: .4rem clamp(.2rem, 1vw, .75rem);
+  border-bottom: 1px solid #324962;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.ds-instrument thead { color: #bed9ef; }
+.ds-instrument tbody tr:last-child > * { border-bottom: 0; }
+.ds-instrument tfoot :is(td, th) {
+  border-top: 1px dashed #95b1c9;
+  border-bottom: 0;
+  font-weight: 700;
+}
+.ds-instrument [data-mark="warn"] { color: #ffca7d; }
+.ds-instrument [data-mark="ok"] { color: #5ae4d6; }
+.ds-instrument [data-focused="true"] {
+  color: #fff;
+  background: #174957;
+  box-shadow: inset .2rem 0 #5ae4d6;
+}
+.ds-instrument svg {
+  display: block;
+  margin: .75rem auto .25rem;
+  width: calc(100% - 1.5rem);
+  height: 1.35rem;
+}
+.ds-instrument .ds-axis {
+  display: flex;
+  justify-content: space-between;
+  color: #cee7ff;
+  margin-inline: .75rem;
+  font-size: .85rem;
+}
+.ds-instrument .ds-status {
+  display: block;
+  margin: .55rem .75rem;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ds-instrument tbody tr { transition: background-color .18s ease-in; }
+}

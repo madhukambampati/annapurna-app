@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Card, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { TROUBLESHOOTING_PAGE } from '../../data/pages';
 import { SCENARIOS, scenarioPath } from '../../data/scenarios';
@@ -23,6 +24,7 @@ export default function TroubleshootingPage() {
           {solved} of {SCENARIOS.length} scenarios solved
         </p>
       </PageHeader>
+      <p><Link to="/engineering#cases">Investigate an engineering incident</Link></p>
       <nav aria-label="Scenario topics" className="chip-list chip-list--links">
         {SCENARIO_TOPICS.map((tp) => (
           <a key={tp.id} href={`#topic-${tp.id}`}>

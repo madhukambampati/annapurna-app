@@ -457,3 +457,9 @@ The eight-question check includes two foundation questions, a rotating example f
 Each participating lab loads its own `commandPlan.ts` and `CommandScene.tsx` through the existing lazy route. The plan supplies plain-language goals and predicates over the simulated operation. The shared player, terminal and visual state are driven by one transition. React Activity suspends the full lab's effects, including the cluster timer, while keeping its state intact. The two manual sessions survive switching modes in the same lab. The full lab's confirmed start-over clears both.
 
 `LabRecord.practice` is an optional, validated list of completed manual modes. The dashboard reads those flags. No new storage keys, services or package dependencies are required.
+
+## Engineering studio
+
+The studio uses shared React routes under /engineering and /specializations. Five subject packs export deterministic Experiment definitions. Controls select immutable run inputs. The existing timeline reducer displays an ordered sequence of snapshots, so moving backwards never replays side effects. Instruments and term explanations load on the relevant route only. The build-only inventory combines audited source mappings, experiment definitions and the shared prerequisite graph. Run npm run docs:studio to update the search, lesson and activity projections, then npm run docs:catalogue for the original lessons. Inventory tests compare the checked-in projections against the definitions.
+
+Progress v2 accepts an optional studio list of validated activity keys. Old backups need no rewriting. Completed labs, assessments, cases and project reviews use separate keys and share credit across specializations. Only known IDs are accepted. The site never persists private explanations or transmits project submissions. No new worker, service, D1 table, telemetry or external model was introduced.

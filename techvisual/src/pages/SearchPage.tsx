@@ -12,7 +12,7 @@ import { pageTitle } from '../seo/meta';
 import { SEARCH_PAGE } from '../data/pages';
 
 const PAGE_SIZE = 30;
-const KINDS: readonly SearchKind[] = ['lesson', 'topic', 'programming', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
+const KINDS: readonly SearchKind[] = ['lesson', 'topic', 'programming', 'studio', 'path', 'lab', 'scenario', 'project', 'compare', 'interview', 'assessment', 'workplace'];
 
 declare global {
   interface Window {

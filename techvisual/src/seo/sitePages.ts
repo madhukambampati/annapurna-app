@@ -21,6 +21,12 @@ import { tracks } from '../programming/courses/all';
 import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 import type { LanguageCourse } from '../programming/types';
 import { programmingHead } from './programming';
+import { modules, studioHead } from '../studio/catalog';
+import { experiments } from '../studio/inventory';
+import { applied, activityHead } from '../studio/titles';
+import { tracks as specializations, trackHead } from '../studio/paths';
+import { incidents } from '../studio/cases';
+import { projects as builds } from '../studio/projects';
 import { EXTRA_PAGES } from './extraPages';
 import { homeTitle, lessonOgImage, pageTitle, type Breadcrumb, type HeadData } from './meta';
 
@@ -218,12 +224,37 @@ function simplePage(path: string, title: string, description: string, intro: str
   return { head: { title: pageTitle(title, SITE), description, path, breadcrumbs: crumbs, noindex }, noscript: wrap(crumbs, h.h1(title) + h.p(intro)) };
 }
 
+function engineeringPages(): SitePage[] {
+  const detail = (head:HeadData,body:string):SitePage => ({
+    head, noscript:wrap(head.breadcrumbs??[], h.h1(head.title.replace(/ – TechVisual$/, ''))+h.p(head.description)+body),
+  });
+  const links=(ids:string[])=>h.links(ids.map(id=>({href:'/engineering/'+id,text:modules.find(m=>m.id===id)!.title})));
+  return [
+    detail(studioHead(),links(modules.map(m=>m.id))+h.links(specializations.map(t=>({href:trackHead(t).path,text:t.title})))+
+      h.links(applied.map(a=>({href:a.path,text:a.title})))),
+    ...modules.map(m=>{
+      const e=experiments.find(x=>x.id===m.id)!;
+      return detail(studioHead(m),h.p(e.purpose)+h.p(e.analogy)+h.h2('How it works')+h.ul(e.mechanics)+h.p(e.example)+
+        h.h2('Try it')+h.p(e.task)+h.p(e.tradeoff)+h.h2('Sources')+h.links(e.sources.map(([text,href])=>({text,href}))));
+    }),
+    ...specializations.map(t=>detail(trackHead(t),t.stages.map(s=>h.p(s.goal)+links(s.modules)).join('')+
+      h.links(applied.filter(a=>a.id===t.id).map(a=>({href:a.path,text:a.title}))))),
+    ...applied.map(a=>{
+      const p=builds[a.id]!;
+      const c=incidents[a.id]!;
+      return detail(activityHead(a),a.kind==='case'?h.p(c.ticket)+h.ul(c.system)+h.p(c.metrics):
+        h.p(p.rule)+h.p(p.limit)+h.ul(p.build)+h.p(p.extension)+links(p.modules));
+    }),
+  ];
+}
+
 /** Every route the app serves. */
 export function sitePages(): SitePage[] {
   return [
     homePage(),
     learnPage(),
     ...programmingPages(),
+    ...engineeringPages(),
     ...topicPages(),
     ...lessonPages(),
     ...careerPages(),

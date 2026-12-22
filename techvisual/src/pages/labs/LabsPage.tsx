@@ -35,6 +35,7 @@ export default function LabsPage() {
           <Link className="btn" to="/labs/linux-server#guided">Try guided practice</Link>
         </div>
       </section>
+      <p className="notice">Practise payment failures, agent evaluations and incident response in the <Link to="/engineering">engineering studio</Link>.</p>
       <h2 id="labs-available">Available labs</h2>
       <div className="button-row">
         <div className="field">

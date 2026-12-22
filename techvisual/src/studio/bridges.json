@@ -1,0 +1,465 @@
+[
+  {
+    "id": "model-selection",
+    "title": "Choosing and adapting an AI model",
+    "minutes": 14,
+    "lessons": [
+      "attention-transformers",
+      "how-llms-work",
+      "llm-inference-serving",
+      "llm-production-cost-latency",
+      "ml-training-overfitting",
+      "neural-networks-gradient-descent",
+      "rag",
+      "tokenization-embeddings"
+    ]
+  },
+  {
+    "id": "hybrid-search",
+    "title": "Find the right passage with hybrid search",
+    "minutes": 12,
+    "lessons": [
+      "rag",
+      "testing-llm-rag",
+      "tokenization-embeddings"
+    ]
+  },
+  {
+    "id": "rag-diagnosis",
+    "title": "Diagnose a wrong RAG answer",
+    "minutes": 14,
+    "lessons": [
+      "llm-evaluation",
+      "rag",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "hallucinations",
+    "title": "Check every claim in an AI reply",
+    "minutes": 12,
+    "lessons": [
+      "how-llms-work",
+      "rag",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "agent-execution",
+    "title": "Follow an AI agent from goal to result",
+    "minutes": 11,
+    "lessons": [
+      "ai-agent-loop",
+      "how-llms-work"
+    ]
+  },
+  {
+    "id": "tool-calling",
+    "title": "Validate an AI tool call before it runs",
+    "minutes": 12,
+    "lessons": [
+      "ai-agent-loop",
+      "ai-guardrails",
+      "model-context-protocol",
+      "structured-output"
+    ]
+  },
+  {
+    "id": "approval-gates",
+    "title": "Keep approval tied to one action",
+    "minutes": 10,
+    "lessons": [
+      "ai-guardrails",
+      "model-context-protocol"
+    ]
+  },
+  {
+    "id": "state-verification",
+    "title": "Did the agent really finish?",
+    "minutes": 16,
+    "lessons": [
+      "ai-agent-loop"
+    ]
+  },
+  {
+    "id": "loop-recovery",
+    "title": "Detect an agent loop and recover",
+    "minutes": 11,
+    "lessons": [
+      "ai-agent-loop"
+    ]
+  },
+  {
+    "id": "execution-coverage",
+    "title": "Zero failures, forty missing results",
+    "minutes": 15,
+    "lessons": [
+      "llm-evaluation"
+    ]
+  },
+  {
+    "id": "golden-dataset",
+    "title": "Build a golden evaluation set",
+    "minutes": 14,
+    "lessons": [
+      "llm-evaluation",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "evaluation-pipeline",
+    "title": "Did the support agent finish the job?",
+    "minutes": 24,
+    "lessons": [
+      "ai-agent-loop",
+      "ai-guardrails",
+      "llm-evaluation"
+    ]
+  },
+  {
+    "id": "judge-calibration",
+    "title": "Can you trust a model as a judge?",
+    "minutes": 16,
+    "lessons": [
+      "ai-guardrails",
+      "llm-evaluation"
+    ]
+  },
+  {
+    "id": "model-drift",
+    "title": "Did the model change or did the world change?",
+    "minutes": 17,
+    "lessons": [
+      "mlops-model-drift",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "release-gate",
+    "title": "Which checks must run every time?",
+    "minutes": 18,
+    "lessons": [
+      "llm-production-cost-latency",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "canary",
+    "title": "Roll out an assistant without risking every order",
+    "minutes": 18,
+    "lessons": [
+      "ab-testing",
+      "canary-releases",
+      "mlops-model-drift"
+    ]
+  },
+  {
+    "id": "requirements-versioning",
+    "title": "When the refund rule changes",
+    "minutes": 19,
+    "lessons": [
+      "llm-evaluation",
+      "llm-production-cost-latency",
+      "mlops-model-drift"
+    ]
+  },
+  {
+    "id": "sql-counts",
+    "title": "What does SQL count when data is missing?",
+    "minutes": 13,
+    "lessons": [
+      "sql-tables-joins"
+    ]
+  },
+  {
+    "id": "duplicate-payment",
+    "title": "Why one checkout can charge twice",
+    "minutes": 15,
+    "lessons": [
+      "open-a-website",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "idempotency",
+    "title": "When does a repeat count as the same request?",
+    "minutes": 14,
+    "lessons": [
+      "api-testing",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "retry-timeout",
+    "title": "Fit retries inside one deadline",
+    "minutes": 14,
+    "lessons": [
+      "http-methods-status-codes",
+      "rate-limiting",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "circuit-breaker",
+    "title": "Protect a shop during an outage",
+    "minutes": 13,
+    "lessons": [
+      "caching-cdns",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "race-condition",
+    "title": "Two buyers, one remaining ticket",
+    "minutes": 15,
+    "lessons": [
+      "concurrency-threads",
+      "sql-locks-deadlocks",
+      "sql-transactions-acid"
+    ]
+  },
+  {
+    "id": "transactions",
+    "title": "Save a transfer and its notification",
+    "minutes": 17,
+    "lessons": [
+      "async-programming",
+      "message-queues",
+      "sql-transactions-acid"
+    ]
+  },
+  {
+    "id": "eventual-consistency",
+    "title": "Why a paid order still says pending",
+    "minutes": 16,
+    "lessons": [
+      "ha-disaster-recovery",
+      "load-balancing",
+      "replication-consistency"
+    ]
+  },
+  {
+    "id": "refund-reconciliation",
+    "title": "Did the refund actually happen?",
+    "minutes": 18,
+    "lessons": [
+      "message-queues",
+      "webhooks-integrations"
+    ]
+  },
+  {
+    "id": "kafka-duplicates",
+    "title": "Replay a Kafka record without paying twice",
+    "minutes": 17,
+    "lessons": [
+      "kafka-delivery-guarantees",
+      "kafka-topics-partitions",
+      "message-queues",
+      "webhooks-integrations"
+    ]
+  },
+  {
+    "id": "execution-scope",
+    "title": "Follow a name from memory to output",
+    "minutes": 14,
+    "lessons": [
+      "control-flow-functions",
+      "variables-types-memory"
+    ]
+  },
+  {
+    "id": "search-cases",
+    "title": "When does the faster search lose?",
+    "minutes": 13,
+    "lessons": [
+      "search-complexity"
+    ]
+  },
+  {
+    "id": "pass-at-k",
+    "title": "Can you trust three good runs?",
+    "minutes": 14,
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "id": "consecutive-success",
+    "title": "When failures travel together",
+    "minutes": 13,
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "id": "sample-uncertainty",
+    "title": "How much evidence is enough?",
+    "minutes": 13,
+    "lessons": [
+      "ab-testing",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "confusion-matrix",
+    "title": "Where did the duplicate orders go?",
+    "minutes": 12,
+    "lessons": [
+      "churn-thresholds",
+      "ml-training-overfitting"
+    ]
+  },
+  {
+    "id": "precision-recall",
+    "title": "How many alerts can a reviewer handle?",
+    "minutes": 12,
+    "lessons": [
+      "churn-thresholds"
+    ]
+  },
+  {
+    "id": "service-budgets",
+    "title": "How much downtime can users afford?",
+    "minutes": 13,
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "id": "observability-dashboard",
+    "title": "Spot the missing slow requests",
+    "minutes": 15,
+    "lessons": [
+      "linux-services-logs",
+      "performance-load-testing",
+      "sampling-and-averages"
+    ]
+  },
+  {
+    "id": "distributed-trace",
+    "title": "Follow one checkout across services",
+    "minutes": 14,
+    "lessons": [
+      "linux-services-logs"
+    ]
+  },
+  {
+    "id": "agent-trace",
+    "title": "Did the assistant really rebook the parcel?",
+    "minutes": 15,
+    "lessons": [
+      "ai-agent-loop",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "id": "token-cost",
+    "title": "Where did the token budget go?",
+    "minutes": 11,
+    "lessons": [
+      "llm-production-cost-latency"
+    ]
+  },
+  {
+    "id": "fault-injection",
+    "title": "Can the monitor detect a stalled worker?",
+    "minutes": 16,
+    "lessons": [
+      "kubernetes-node-failure",
+      "probes-requests-limits",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "incident-investigation",
+    "title": "Why did one in five orders charge twice?",
+    "minutes": 18,
+    "lessons": [
+      "linux-services-logs",
+      "llm-production-cost-latency",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "id": "onboarding",
+    "title": "Design the first useful minute",
+    "minutes": 16,
+    "lessons": [
+      "requirements-acceptance-criteria",
+      "testing-llm-rag",
+      "web-accessibility-testing"
+    ]
+  },
+  {
+    "id": "conversion-funnel",
+    "title": "Did more people reach a useful result?",
+    "minutes": 20,
+    "lessons": [
+      "ab-testing",
+      "churn-thresholds"
+    ]
+  },
+  {
+    "id": "local-processing",
+    "title": "Follow a project through the browser",
+    "minutes": 15,
+    "lessons": [
+      "ab-testing",
+      "ai-guardrails",
+      "churn-thresholds",
+      "how-browsers-render"
+    ]
+  },
+  {
+    "id": "test-design",
+    "title": "Would your tests catch the wrong price?",
+    "minutes": 19,
+    "lessons": [
+      "api-testing",
+      "test-design-techniques"
+    ]
+  },
+  {
+    "id": "test-doubles",
+    "title": "Prove a checkout saved one receipt",
+    "minutes": 18,
+    "lessons": [
+      "api-testing",
+      "ci-pipelines",
+      "cypress",
+      "defect-lifecycle",
+      "flaky-tests",
+      "sql-transactions-acid",
+      "test-design-techniques"
+    ]
+  },
+  {
+    "id": "access-policy",
+    "title": "Who may approve an AI action?",
+    "minutes": 17,
+    "lessons": [
+      "ai-guardrails",
+      "api-auth",
+      "api-testing",
+      "authn-vs-authz",
+      "http-methods-status-codes",
+      "identity-access-management",
+      "test-design-techniques",
+      "tls-https",
+      "web-vulnerabilities"
+    ]
+  },
+  {
+    "id": "security-scan",
+    "title": "Can we release the generated app?",
+    "minutes": 21,
+    "lessons": [
+      "canary-releases",
+      "ci-pipelines",
+      "container-security",
+      "pipeline-security",
+      "secrets-management",
+      "supply-chain-security"
+    ]
+  }
+]

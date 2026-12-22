@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "og-images": "node scripts/og-images.mjs",
     "check:lesson-links": "node scripts/check-lesson-links.mjs",
+    "docs:studio": "node scripts/studio.mjs",
     "docs:catalogue": "node scripts/gen-docs.mjs"
   },
   "dependencies": {

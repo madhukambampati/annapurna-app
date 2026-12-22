@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Card, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { WORKPLACE_PAGE } from '../../data/pages';
 import { TICKETS, ticketListId, ticketPath } from '../../data/workplace';
@@ -14,6 +15,7 @@ export default function WorkplacePage() {
   return (
     <>
       <PageHeader title={WORKPLACE_PAGE.title} intro={<p>{WORKPLACE_PAGE.intro}</p>} crumbs={crumbs} />
+      <p><Link to="/engineering#cases">Join a simulated on-call investigation</Link></p>
       <ul className="card-grid" data-testid="ticket-list">
         {TICKETS.map((tk) => {
           const done = progress.checklists[ticketListId(tk.id)]?.length ?? 0;

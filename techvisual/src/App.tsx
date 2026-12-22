@@ -4,6 +4,10 @@ import { useDocumentHead } from './lib/useDocumentHead';
 import { learningHead, learningIntro, learningStatus } from './seo/myLearning';
 import RootLayout from './pages/RootLayout';
 import HomePage from './pages/HomePage';
+const Engineering = lazy(() => import('./studio/EngineeringPage'));
+const Workbench = lazy(() => import('./studio/WorkbenchPage'));
+const Track = lazy(() => import('./studio/paths/TrackPage'));
+const Applied = lazy(() => import('./studio/AppliedPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Every section is its own chunk: the home page loads none of them.
@@ -55,6 +59,11 @@ export default function App() {
       <Routes>
         <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="engineering" element={<Engineering />} />
+          <Route path="engineering/:id" element={<Workbench />} />
+          <Route path="engineering/cases/:id" element={<Applied kind="case" />} />
+          <Route path="engineering/projects/:id" element={<Applied kind="project" />} />
+          <Route path="specializations/:id" element={<Track />} />
           <Route path="programming" element={<ProgrammingPage />} />
           <Route path="programming/:languageId" element={<ProgrammingPage />} />
           <Route path="learn" element={<LearnPage />} />

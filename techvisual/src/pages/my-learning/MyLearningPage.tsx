@@ -71,7 +71,7 @@ export default function MyLearningPage() {
   const bookmarks = p.bookmarks.map((k) => findStudyLink(k)).filter((d) => d !== undefined);
   const quizzes = Object.keys(p.quizzes).length;
   const savedAttempts = p.assessments.length + (p.assessmentBests?.length ?? 0);
-  const empty = xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
+  const empty = !p.studio?.length && xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
 
   return (
     <article className="my-learning" data-testid="my-learning">
@@ -96,6 +96,11 @@ export default function MyLearningPage() {
       )}
 
       <ContinueLearning showDrafts />
+      {!!p.studio?.length && <section className="journey-box">
+        <h2>Engineering studio</h2>
+        <p>{p.studio.filter(k=>k.startsWith('lab:')).length} labs validated · {p.studio.filter(k=>k.startsWith('check:')).length} checks passed · {p.studio.filter(k=>k.startsWith('case:')).length} investigations solved · {p.studio.filter(k=>k.startsWith('project:')).length} portfolios reviewed</p>
+        <Link to="/engineering">Review studio progress</Link>
+      </section>}
       <div className="dashboard-pair">
         <section className="journey-box">
           <h2>Last seven days</h2>

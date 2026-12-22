@@ -56,6 +56,10 @@ const details = new Map([
 ]);
 
 export function entriesForPath(path: string): string[] {
+  if (path === '/engineering') return ['src/studio/EngineeringPage.tsx'];
+  if (path.startsWith('/specializations/')) return ['src/studio/paths/TrackPage.tsx'];
+  if (/^\/engineering\/(projects|cases)\//.test(path)) return ['src/studio/AppliedPage.tsx'];
+  if (path.startsWith('/engineering/')) return ['src/studio/WorkbenchPage.tsx'];
   const detail = /^\/([^/]+)\/[^/]+$/.exec(path);
   const entry = detail ? details.get(detail[1]!) : sections.get(path);
   if (entry) return ['src/pages/' + entry + '.tsx'];

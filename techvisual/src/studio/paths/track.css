@@ -1,0 +1,74 @@
+.specialty { overflow-wrap: anywhere; }
+.specialty-grid { display: grid; gap: clamp(1rem, 3vw, 2.25rem); align-items: start; }
+.specialty-grid > * { min-width: 0; }
+.specialty-next, .specialty-stages details, .specialty-discussion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(.875rem, 2vw, 1.5rem);
+}
+.specialty-next { border-top: .25rem solid var(--accent); }
+.specialty-next h2, .specialty-discussion h2 { margin: .5rem 0 1rem; }
+.specialty-next .btn, .specialty-discussion .btn {
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+  min-height: 44px;
+}
+.specialty-next .btn { margin-block-start: 1rem; width: 100%; }
+.specialty-stages, .specialty-stages ul { padding: 0; list-style: none; }
+.specialty-stages > li {
+  position: relative;
+  margin: 0 0 1rem;
+}
+.specialty-stages > li:not(:last-child)::after {
+  content: '';
+  display: block;
+  height: 1rem;
+  border-inline-start: 2px solid var(--accent);
+  position: absolute;
+  left: 1.5rem;
+}
+.specialty-stages [data-current="true"] details { border-color: var(--accent); }
+.specialty-next summary, .specialty-stages summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+  padding-block: .35rem;
+}
+.specialty-stages summary { font-size: 1.125rem; }
+.specialty-stages summary .small { display: block; color: var(--text-muted); font-weight: 500; }
+.specialty-task {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 .75rem;
+  padding-block-start: .75rem;
+  border-top: 1px solid var(--border);
+}
+.specialty-task > :first-child { flex: 1 1 14rem; }
+.specialty-check { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.specialty-task a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.35;
+}
+.specialty-task [aria-current] { font-weight: 700; }
+.specialty-discussion textarea {
+  display: block;
+  padding: .75rem;
+  margin-top: .75rem;
+  width: 100%;
+  background: var(--bg);
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  resize: vertical;
+}
+@media (min-width: 56rem) {
+  .specialty-grid { grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr); }
+  .specialty-grid > :last-child > :first-child { margin-top: 0; }
+}

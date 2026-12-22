@@ -19,6 +19,7 @@ import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { learningOrder, recommendNext, type SkillStatus } from '../../platform/roadmap/roadmap';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+import { EngineeringLinks, PathEstimate } from './EngineeringLinks';
 import { GuidedRoadmap } from './GuidedRoadmap';
 
 const STATUS_TEXT: Record<SkillStatus, string> = {
@@ -226,6 +227,7 @@ function PathView({ path }: { path: CareerPath }) {
       {criteria.length > 0 && (
         <section aria-labelledby="completion-heading">
           <h2 id="completion-heading">Completion criteria</h2>
+          <PathEstimate path={path}/>
           <p>Finish every roadmap step and meet these criteria to complete the path. Project and workplace checklists record your own practice. Checking a step alone won’t pass a quiz, lab or assessment.</p>
           <ul className="path-criteria" data-testid="path-criteria">
             {criteria.map(({ text, met, items }) => (
@@ -251,6 +253,8 @@ function PathView({ path }: { path: CareerPath }) {
           </ul>
         </section>
       )}
+
+      <EngineeringLinks id={path.id}/>
 
       {path.portfolio.length > 0 && (
         <section aria-labelledby="portfolio-heading">

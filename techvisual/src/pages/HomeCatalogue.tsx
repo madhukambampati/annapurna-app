@@ -79,6 +79,16 @@ export default function HomeCatalogue() {
           </ul>
         </section>
 
+        <section className="callout" aria-labelledby="studio-heading">
+          <div>
+            <h2 id="studio-heading">{t('nav.studio')}</h2>
+            <p>{te ? 'ఒక్కసారి చెల్లిస్తే రెండుసార్లు డబ్బులు ఎందుకు కట్ అయ్యాయి? సమాధానం రానప్పుడు మళ్లీ ప్రయత్నించే ముందు ఏమి చూడాలో నేర్చుకోండి.' : 'Why was a customer charged twice? Step through the payment, lose the reply and make the retry safe.'}</p>
+          </div>
+          <div className="button-row">
+            <Link className="btn btn--primary" to="/engineering/duplicate-payment">{te ? 'రెండుసార్లు చెల్లింపు ఎలా జరిగిందో చూడండి' : 'Trace a duplicate payment'}</Link>
+            <Link className="btn" to="/engineering">{te ? 'ఇంజినీరింగ్ ప్రయోగాలు చూడండి' : 'Explore engineering experiments'}</Link>
+          </div>
+        </section>
         <section aria-labelledby="how-heading">
           <h2 id="how-heading">{t('home.how')}</h2>
           <ul className="card-grid card-grid--four">

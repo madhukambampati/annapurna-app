@@ -162,3 +162,22 @@
   .career-finder .interests .btn:hover .tv-icon { transform: translateY(-2px); }
   @keyframes finder-result { from { opacity: 0; translate: 0 .3rem; } }
 }
+
+.career-finder .page-header__intro a { color: #a9f8ed; }
+#engineering-specializations { scroll-margin-top: 6rem; }
+.finder-specialties ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.finder-specialties li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.finder-specialties a { display: flex; align-items: center; min-height: 44px; font-weight: 700; }
+.finder-specialties li p { color: var(--text-muted); margin: .5rem 0; }

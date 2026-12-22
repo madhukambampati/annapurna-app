@@ -1,0 +1,1582 @@
+[
+  {
+    "group": "agents",
+    "id": "model-selection",
+    "title": "Choosing and adapting an AI model",
+    "minutes": 14,
+    "summary": "Artificial intelligence (AI) is software doing tasks such as recognising a request. Machine learning is one way to build it. A model learns a rule from examples, then uses it on new inputs.",
+    "level": "Beginner",
+    "sim": 0,
+    "concepts": [
+      "Artificial intelligence",
+      "Machine learning",
+      "Deep learning",
+      "Generative AI",
+      "Training vs inference",
+      "Fine-tuning",
+      "Model selection",
+      "Model limitations",
+      "Latency and cost"
+    ],
+    "study": {
+      "Artificial Intelligence": "agents",
+      "Machine Learning": "agents",
+      "Deep Learning": "agents",
+      "Generative AI": "agents",
+      "Tokens and tokenization": "agents",
+      "Transformers": "agents",
+      "Attention": "agents",
+      "Temperature": "agents",
+      "Sampling": "agents",
+      "Inference": "agents",
+      "Training vs inference": "agents",
+      "Fine-tuning": "agents",
+      "Model selection": "agents",
+      "Latency and cost": "agents"
+    },
+    "lessons": [
+      "attention-transformers",
+      "how-llms-work",
+      "llm-inference-serving",
+      "llm-production-cost-latency",
+      "ml-training-overfitting",
+      "neural-networks-gradient-descent",
+      "rag",
+      "tokenization-embeddings"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "hybrid-search",
+    "title": "Find the right passage with hybrid search",
+    "minutes": 12,
+    "summary": "Hybrid search combines exact word matches with matches by meaning. A passage, also called a chunk, is a short piece of a document that search can return.",
+    "level": "Intermediate",
+    "sim": 0,
+    "concepts": [
+      "Document ingestion",
+      "Chunking strategies",
+      "Embedding generation",
+      "Vector databases",
+      "Semantic search",
+      "Keyword search",
+      "Hybrid search",
+      "Reranking",
+      "Context precision",
+      "Context recall"
+    ],
+    "study": {
+      "Embeddings": "agents",
+      "Vector similarity": "agents",
+      "Document ingestion": "agents",
+      "Chunking strategies": "agents",
+      "Embedding generation": "agents",
+      "Vector databases": "agents",
+      "Semantic search": "agents",
+      "Keyword search": "agents",
+      "Hybrid search": "agents",
+      "Retrieval": "agents",
+      "Reranking": "agents",
+      "Context precision": "agents",
+      "Context recall": "agents"
+    },
+    "lessons": [
+      "rag",
+      "testing-llm-rag",
+      "tokenization-embeddings"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "rag-diagnosis",
+    "title": "Diagnose a wrong RAG answer",
+    "minutes": 14,
+    "summary": "Retrieval-augmented generation (RAG) finds source passages and gives them to a writer. Diagnose an incorrect answer by finding the first step where the evidence went missing or changed.",
+    "level": "Intermediate",
+    "sim": 22,
+    "concepts": [
+      "RAG architecture",
+      "Retrieval failures",
+      "Generation failures",
+      "Context construction",
+      "Knowledge freshness",
+      "Conflicting documents",
+      "Human review",
+      "Incorrect refusal"
+    ],
+    "study": {
+      "RAG architecture": "agents",
+      "Context construction": "agents",
+      "Knowledge freshness": "agents",
+      "Retrieval failures": "agents",
+      "Generation failures": "agents",
+      "Human review": "agents"
+    },
+    "lessons": [
+      "llm-evaluation",
+      "rag",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "hallucinations",
+    "title": "Check every claim in an AI reply",
+    "minutes": 12,
+    "summary": "Grounding means tying claims to evidence. A hallucination is a plausible but invented or false statement. A claim without evidence in the supplied text may still be true, so check support and truth separately.",
+    "level": "Intermediate",
+    "sim": 23,
+    "concepts": [
+      "Hallucination detection",
+      "Grounding",
+      "Citations",
+      "Faithfulness",
+      "Answer correctness",
+      "Unsupported claims",
+      "Correct abstention",
+      "RAG evaluation"
+    ],
+    "study": {
+      "Hallucinations": "agents",
+      "Model limitations": "agents",
+      "Grounding": "agents",
+      "Citations": "agents",
+      "Faithfulness": "agents",
+      "Answer correctness": "agents",
+      "RAG evaluation": "agents",
+      "Abstention": "agents"
+    },
+    "lessons": [
+      "how-llms-work",
+      "rag",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "agent-execution",
+    "title": "Follow an AI agent from goal to result",
+    "minutes": 11,
+    "summary": "An AI agent is software that can choose a next action using a goal and the results so far. Its application runs approved actions through tools, small functions that read or change something.",
+    "level": "Beginner",
+    "sim": 1,
+    "concepts": [
+      "AI agents vs chatbots",
+      "Agents vs deterministic workflows",
+      "Agent architecture",
+      "Planning",
+      "Agent execution loops",
+      "Reasoning and action cycles",
+      "Agent memory",
+      "Short-term and long-term memory",
+      "Context management"
+    ],
+    "study": {
+      "Large Language Models": "agents",
+      "Context windows": "agents",
+      "AI agents vs chatbots": "agents",
+      "Agents vs deterministic workflows": "agents",
+      "Agent architecture": "agents",
+      "Planning": "agents",
+      "Reasoning and action cycles": "agents",
+      "Agent memory": "agents",
+      "Short-term and long-term memory": "agents",
+      "Context management": "agents"
+    },
+    "lessons": [
+      "ai-agent-loop",
+      "how-llms-work"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "tool-calling",
+    "title": "Validate an AI tool call before it runs",
+    "minutes": 12,
+    "summary": "Function calling lets a model propose a named action with inputs, called arguments. The application decides whether to run it. A schema describes the allowed fields, types and ranges.",
+    "level": "Intermediate",
+    "sim": 2,
+    "concepts": [
+      "Function calling",
+      "Tool calling",
+      "Tool schemas",
+      "Model Context Protocol",
+      "MCP",
+      "Structured outputs",
+      "Prompt engineering",
+      "Tool permissions"
+    ],
+    "study": {
+      "Prompt engineering": "agents",
+      "Structured outputs": "agents",
+      "Function calling": "agents",
+      "Tool calling": "agents",
+      "Tool schemas": "agents",
+      "MCP": "agents",
+      "Tool permissions": "agents"
+    },
+    "lessons": [
+      "ai-agent-loop",
+      "ai-guardrails",
+      "model-context-protocol",
+      "structured-output"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "approval-gates",
+    "title": "Keep approval tied to one action",
+    "minutes": 10,
+    "summary": "An approval gate pauses a consequential operation until an authorised person accepts its exact effects. The service also checks whether the caller is allowed to act.",
+    "level": "Advanced",
+    "sim": 6,
+    "concepts": [
+      "Human-in-the-loop",
+      "Approval gates",
+      "Tool permissions",
+      "Least privilege",
+      "Stale approval"
+    ],
+    "study": {
+      "Human-in-the-loop": "agents",
+      "Approval gates": "agents"
+    },
+    "lessons": [
+      "ai-guardrails",
+      "model-context-protocol"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "state-verification",
+    "title": "Did the agent really finish?",
+    "minutes": 16,
+    "summary": "State is the information a system keeps. Outcome verification compares the actual changes with the user’s intended result. A side effect is a change such as a delivered notice outside the main record.",
+    "level": "Production",
+    "sim": 3,
+    "concepts": [
+      "Agent state verification",
+      "State management",
+      "Business outcomes",
+      "Side-effect verification",
+      "Ambiguous outcomes",
+      "Reconciliation",
+      "Safe retries",
+      "Agent failure modes"
+    ],
+    "study": {
+      "State management": "agents",
+      "Agent failure modes": "agents"
+    },
+    "lessons": [
+      "ai-agent-loop"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "loop-recovery",
+    "title": "Detect an agent loop and recover",
+    "minutes": 11,
+    "summary": "An agent loop gets stuck when it keeps trying an action without getting closer to its goal. A trace is an ordered record of requests, observations and decisions.",
+    "level": "Intermediate",
+    "sim": 5,
+    "concepts": [
+      "Loop detection",
+      "Step limits",
+      "Execution budgets",
+      "Recovery mechanisms",
+      "Agent tracing",
+      "Agent failure modes"
+    ],
+    "study": {
+      "Agent execution loops": "agents",
+      "Step limits": "agents",
+      "Execution budgets": "agents",
+      "Loop detection": "agents",
+      "Recovery mechanisms": "agents",
+      "Agent tracing": "agents"
+    },
+    "lessons": [
+      "ai-agent-loop"
+    ]
+  },
+  {
+    "group": "agents",
+    "id": "orchestration",
+    "title": "Coordinate two agents across a restart",
+    "minutes": 14,
+    "summary": "Orchestration is deciding who does each task, when results are ready and who can take the final action. A multi-agent system delegates parts of the job to several agents.",
+    "level": "Advanced",
+    "sim": 4,
+    "concepts": [
+      "Multi-agent systems",
+      "Orchestration",
+      "Delegation",
+      "Agent handoffs",
+      "Workflow coordination",
+      "Long-running asynchronous agents",
+      "State management",
+      "Recovery mechanisms"
+    ],
+    "study": {
+      "Multi-agent systems": "agents",
+      "Orchestration": "agents",
+      "Delegation": "agents",
+      "Agent handoffs": "agents",
+      "Workflow coordination": "agents",
+      "Long-running asynchronous agents": "agents"
+    },
+    "lessons": []
+  },
+  {
+    "group": "evals",
+    "id": "silent-failures",
+    "title": "Is the checker awake?",
+    "minutes": 14,
+    "summary": "A silent failure is a problem that leaves no visible alarm. An assertion compares a result with a rule. Starting the program does not prove the comparison happened.",
+    "level": "Intermediate",
+    "sim": 16,
+    "concepts": [
+      "Silent failures",
+      "Positive and negative controls",
+      "Canary checks",
+      "Fault injection",
+      "Assertion execution",
+      "Trigger conditions",
+      "Broken monitoring"
+    ],
+    "study": {},
+    "lessons": []
+  },
+  {
+    "group": "evals",
+    "id": "execution-coverage",
+    "title": "Zero failures, forty missing results",
+    "minutes": 15,
+    "summary": "Execution coverage tells you how many planned checks actually ran. The pass rate tells you how many of those succeeded. They answer different questions.",
+    "level": "Beginner",
+    "sim": 18,
+    "concepts": [
+      "Evaluation coverage",
+      "Expected vs executed checks",
+      "Missing telemetry",
+      "Critical missing checks",
+      "Evaluation dashboards"
+    ],
+    "study": {
+      "Evaluation coverage": "evals",
+      "Evaluation dashboards": "evals"
+    },
+    "lessons": [
+      "llm-evaluation"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "golden-dataset",
+    "title": "Build a golden evaluation set",
+    "minutes": 14,
+    "summary": "An evaluation checks how well a system performs a task. A golden dataset is a reviewed set of tasks with the evidence and rules needed to judge each result.",
+    "level": "Beginner",
+    "sim": 19,
+    "concepts": [
+      "What an evaluation is",
+      "Traditional testing vs AI evaluation",
+      "Evaluation datasets",
+      "Golden datasets",
+      "Ground truth",
+      "Reference answers",
+      "Deterministic graders",
+      "Offline evaluation",
+      "Dataset contamination",
+      "Evaluation reproducibility"
+    ],
+    "study": {
+      "What an evaluation is": "evals",
+      "Traditional testing vs AI evaluation": "evals",
+      "Evaluation datasets": "evals",
+      "Golden datasets": "evals",
+      "Ground truth": "evals",
+      "Reference answers": "evals",
+      "Deterministic graders": "evals",
+      "Offline evaluation": "evals",
+      "Dataset contamination": "evals",
+      "Evaluation reproducibility": "evals"
+    },
+    "lessons": [
+      "llm-evaluation",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "evaluation-pipeline",
+    "title": "Did the support agent finish the job?",
+    "minutes": 24,
+    "summary": "An evaluation pipeline runs a task, records what the assistant did and grades the result against an agreed target. A tool is a function the assistant asks to run.",
+    "level": "Intermediate",
+    "sim": 20,
+    "concepts": [
+      "AI evaluation pipeline",
+      "Evaluation architecture",
+      "Task success rate",
+      "Tool selection accuracy",
+      "Argument correctness",
+      "Trajectory evaluation",
+      "Outcome-based evaluation",
+      "State-based evaluation",
+      "Agent behavior evaluation",
+      "Side-effect verification",
+      "Safety evaluation",
+      "Evaluation dashboards"
+    ],
+    "study": {
+      "Evaluation architecture": "evals",
+      "Task success rate": "evals",
+      "Tool selection accuracy": "evals",
+      "Argument correctness": "evals",
+      "Trajectory evaluation": "evals",
+      "Outcome-based evaluation": "evals",
+      "State-based evaluation": "evals",
+      "Agent behavior evaluation": "evals",
+      "Side-effect verification": "evals",
+      "Safety evaluation": "evals"
+    },
+    "lessons": [
+      "ai-agent-loop",
+      "ai-guardrails",
+      "llm-evaluation"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "judge-calibration",
+    "title": "Can you trust a model as a judge?",
+    "minutes": 16,
+    "summary": "A model-based grader uses a language model to judge an answer. Calibration checks its decisions against human decisions on examples with known evidence.",
+    "level": "Advanced",
+    "sim": 21,
+    "concepts": [
+      "Evaluation rubrics",
+      "Model-based graders",
+      "LLM-as-a-Judge",
+      "Human evaluation",
+      "Judge calibration",
+      "Judge bias",
+      "Inter-rater agreement",
+      "Pairwise evaluation",
+      "False positives",
+      "False negatives",
+      "Evaluation drift"
+    ],
+    "study": {
+      "Evaluation rubrics": "evals",
+      "Model-based graders": "evals",
+      "LLM-as-a-Judge": "evals",
+      "Human evaluation": "evals",
+      "Judge calibration": "evals",
+      "Judge bias": "evals",
+      "Inter-rater agreement": "evals",
+      "Pairwise evaluation": "evals",
+      "False positives": "evals",
+      "False negatives": "evals",
+      "Evaluation drift": "evals"
+    },
+    "lessons": [
+      "ai-guardrails",
+      "llm-evaluation"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "model-drift",
+    "title": "Did the model change or did the world change?",
+    "minutes": 17,
+    "summary": "Drift means a pattern changes over time. Data drift changes which inputs arrive. Concept drift changes the right prediction for similar inputs. Model monitoring checks how well the deployed system still works.",
+    "level": "Advanced",
+    "sim": 32,
+    "concepts": [
+      "ML lifecycle",
+      "Model drift",
+      "Data drift",
+      "Concept drift",
+      "Model monitoring",
+      "Online evaluation",
+      "Evaluation drift",
+      "Continuous improvement"
+    ],
+    "study": {
+      "Online evaluation": "evals",
+      "ML lifecycle": "evals",
+      "Model drift": "evals",
+      "Data drift": "evals",
+      "Concept drift": "evals",
+      "Model monitoring": "evals",
+      "Continuous improvement": "evals"
+    },
+    "lessons": [
+      "mlops-model-drift",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "release-gate",
+    "title": "Which checks must run every time?",
+    "minutes": 18,
+    "summary": "A release gate is a decision rule for whether a change may advance. A regression is a behaviour that worked before and breaks after a change.",
+    "level": "Production",
+    "sim": 33,
+    "concepts": [
+      "Continuous evaluation",
+      "Evaluation pipelines",
+      "Regression evaluation",
+      "Release gates",
+      "Evaluation cost optimization",
+      "Smoke evaluations",
+      "Critical regressions",
+      "Scheduled evaluations",
+      "CI/CD AI release gate",
+      "Cost management"
+    ],
+    "study": {
+      "Continuous evaluation": "evals",
+      "Regression evaluation": "evals",
+      "Release gates": "evals",
+      "Evaluation cost optimization": "evals",
+      "Evaluation pipelines": "evals",
+      "Cost management": "evals"
+    },
+    "lessons": [
+      "llm-production-cost-latency",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "canary",
+    "title": "Roll out an assistant without risking every order",
+    "minutes": 18,
+    "summary": "A deployment makes a version available to serve requests. A canary exposes a small group first so a team can compare its outcomes with the stable version.",
+    "level": "Production",
+    "sim": 34,
+    "concepts": [
+      "Model deployment",
+      "Feature flags",
+      "Canary deployments",
+      "Shadow testing",
+      "A/B testing",
+      "Rollback strategies",
+      "Production incident management",
+      "Online evaluation"
+    ],
+    "study": {
+      "Model deployment": "evals",
+      "Feature flags": "evals",
+      "Canary deployments": "evals",
+      "Shadow testing": "evals",
+      "A/B testing": "evals",
+      "Rollback strategies": "evals",
+      "Production incident management": "evals"
+    },
+    "lessons": [
+      "ab-testing",
+      "canary-releases",
+      "mlops-model-drift"
+    ]
+  },
+  {
+    "group": "evals",
+    "id": "requirements-versioning",
+    "title": "When the refund rule changes",
+    "minutes": 19,
+    "summary": "Versioning keeps a named copy of each rule, dataset and program revision. Traceability links a decision back to the exact rule and evidence that justified it.",
+    "level": "Advanced",
+    "sim": 35,
+    "concepts": [
+      "Requirement versioning",
+      "Evaluation versioning",
+      "Dataset versioning",
+      "Model versioning",
+      "Prompt versioning",
+      "Evaluation pipelines",
+      "Traceability",
+      "Backward compatibility",
+      "Model governance",
+      "Continuous improvement"
+    ],
+    "study": {
+      "Evaluation versioning": "evals",
+      "Model versioning": "evals",
+      "Prompt versioning": "evals",
+      "Dataset versioning": "evals",
+      "Model governance": "evals"
+    },
+    "lessons": [
+      "llm-evaluation",
+      "llm-production-cost-latency",
+      "mlops-model-drift"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "sql-counts",
+    "title": "What does SQL count when data is missing?",
+    "minutes": 13,
+    "summary": "SQL is a language for asking questions about tables. Each row describes an item. A column holds one kind of detail. COUNT returns the number of items that fit a counting rule.",
+    "level": "Beginner",
+    "sim": 0,
+    "concepts": [
+      "SQL NULL vs empty strings",
+      "COUNT(*) vs COUNT(column)",
+      "COUNT(DISTINCT column)",
+      "Data quality",
+      "NULLIF"
+    ],
+    "study": {
+      "SQL NULL vs empty strings": "distributed",
+      "COUNT(*) vs COUNT(column)": "distributed",
+      "COUNT(DISTINCT column)": "distributed"
+    },
+    "lessons": [
+      "sql-tables-joins"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "duplicate-payment",
+    "title": "Why one checkout can charge twice",
+    "minutes": 15,
+    "summary": "A duplicate payment means one intended purchase created two charges. An intermittent defect is a real problem that appears on some runs.",
+    "level": "Beginner",
+    "sim": 7,
+    "concepts": [
+      "Duplicate payment",
+      "Intermittent failures",
+      "Flaky tests",
+      "Severity",
+      "Client-server architecture",
+      "Idempotency"
+    ],
+    "study": {
+      "Client-server architecture": "distributed",
+      "Idempotency": "distributed"
+    },
+    "lessons": [
+      "open-a-website",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "idempotency",
+    "title": "When does a repeat count as the same request?",
+    "minutes": 14,
+    "summary": "Idempotency means repeating a request has the same intended effect as doing it once. A key is a unique label that helps a service recognise one operation.",
+    "level": "Intermediate",
+    "sim": 8,
+    "concepts": [
+      "API contracts",
+      "Idempotency keys",
+      "Deduplication",
+      "Payload conflicts",
+      "Key retention"
+    ],
+    "study": {
+      "API contracts": "distributed",
+      "Idempotency keys": "distributed"
+    },
+    "lessons": [
+      "api-testing",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "retry-timeout",
+    "title": "Fit retries inside one deadline",
+    "minutes": 14,
+    "summary": "A timeout limits how long a caller waits for one reply. A retry sends another request. A deadline limits the entire operation, including every pause.",
+    "level": "Intermediate",
+    "sim": 10,
+    "concepts": [
+      "Timeout management",
+      "Exponential backoff",
+      "Jitter",
+      "Rate limiting",
+      "Retry strategies",
+      "HTTP and REST"
+    ],
+    "study": {
+      "HTTP and REST": "distributed",
+      "Rate limiting": "distributed",
+      "Timeout management": "reliability",
+      "Retry strategies": "reliability",
+      "Exponential backoff": "reliability",
+      "Jitter": "reliability"
+    },
+    "lessons": [
+      "http-methods-status-codes",
+      "rate-limiting",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "circuit-breaker",
+    "title": "Protect a shop during an outage",
+    "minutes": 13,
+    "summary": "A circuit breaker temporarily stops calls to a failing dependency. A fallback gives the user a safe alternative while the service recovers.",
+    "level": "Intermediate",
+    "sim": 11,
+    "concepts": [
+      "Circuit breakers",
+      "Graceful degradation",
+      "Fallback strategies",
+      "Caching",
+      "Cascading failures"
+    ],
+    "study": {
+      "Caching": "distributed",
+      "Cascading failures": "reliability",
+      "Circuit breakers": "reliability"
+    },
+    "lessons": [
+      "caching-cdns",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "race-condition",
+    "title": "Two buyers, one remaining ticket",
+    "minutes": 15,
+    "summary": "Concurrent operations overlap in time. A race condition occurs when their timing changes whether the result is correct.",
+    "level": "Intermediate",
+    "sim": 12,
+    "concepts": [
+      "Race conditions",
+      "Concurrency",
+      "Optimistic locking",
+      "Pessimistic locking",
+      "Isolation levels",
+      "Deadlocks"
+    ],
+    "study": {
+      "Isolation levels": "distributed",
+      "Race conditions": "distributed",
+      "Concurrency": "distributed",
+      "Deadlocks": "distributed",
+      "Optimistic locking": "distributed",
+      "Pessimistic locking": "distributed"
+    },
+    "lessons": [
+      "concurrency-threads",
+      "sql-locks-deadlocks",
+      "sql-transactions-acid"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "transactions",
+    "title": "Save a transfer and its notification",
+    "minutes": 17,
+    "summary": "A database transaction groups related changes so they all become permanent together or none do. A commit saves the group. A rollback discards unfinished changes.",
+    "level": "Intermediate",
+    "sim": 13,
+    "concepts": [
+      "Database transactions",
+      "ACID",
+      "Data consistency",
+      "Transactional outbox",
+      "Event-driven architecture",
+      "Message queues"
+    ],
+    "study": {
+      "Synchronous vs asynchronous execution": "distributed",
+      "Event-driven architecture": "distributed",
+      "Message queues": "distributed",
+      "Database transactions": "distributed",
+      "ACID": "distributed",
+      "Transactional outbox": "distributed",
+      "Data consistency": "distributed"
+    },
+    "lessons": [
+      "async-programming",
+      "message-queues",
+      "sql-transactions-acid"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "eventual-consistency",
+    "title": "Why a paid order still says pending",
+    "minutes": 16,
+    "summary": "A replica is a copy of data. Eventual consistency means the copies converge when updates stop and communication and repair can continue.",
+    "level": "Advanced",
+    "sim": 14,
+    "concepts": [
+      "Eventual consistency",
+      "Strong consistency",
+      "Read-your-writes",
+      "CAP theorem",
+      "High availability",
+      "Load balancing",
+      "Scalability"
+    ],
+    "study": {
+      "Strong consistency": "distributed",
+      "Eventual consistency": "distributed",
+      "Load balancing": "distributed",
+      "High availability": "distributed",
+      "Scalability": "distributed",
+      "CAP theorem": "distributed"
+    },
+    "lessons": [
+      "ha-disaster-recovery",
+      "load-balancing",
+      "replication-consistency"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "refund-reconciliation",
+    "title": "Did the refund actually happen?",
+    "minutes": 18,
+    "summary": "Reconciliation means comparing records of the same action until you know what happened and can explain or correct any difference.",
+    "level": "Production",
+    "sim": 9,
+    "concepts": [
+      "State reconciliation",
+      "Ambiguous outcomes",
+      "Distributed transactions",
+      "Saga pattern",
+      "Compensation",
+      "Audit trails",
+      "Human escalation"
+    ],
+    "study": {
+      "Webhooks": "distributed",
+      "Polling": "distributed",
+      "Distributed transactions": "distributed",
+      "Saga pattern": "distributed",
+      "Compensation": "distributed",
+      "State reconciliation": "distributed"
+    },
+    "lessons": [
+      "message-queues",
+      "webhooks-integrations"
+    ]
+  },
+  {
+    "group": "distributed",
+    "id": "kafka-duplicates",
+    "title": "Replay a Kafka record without paying twice",
+    "minutes": 17,
+    "summary": "Kafka stores an ordered stream of records in each partition. A producer writes a record. A consumer reads it and can save a position called an offset for its group to resume from.",
+    "level": "Advanced",
+    "sim": 15,
+    "concepts": [
+      "Kafka fundamentals",
+      "Producers and consumers",
+      "Duplicate messages",
+      "Deduplication",
+      "At-most-once delivery",
+      "At-least-once delivery",
+      "Exactly-once processing limitations",
+      "Dead-letter queues"
+    ],
+    "study": {
+      "Kafka fundamentals": "distributed",
+      "Producers and consumers": "distributed",
+      "Dead-letter queues": "distributed",
+      "Duplicate messages": "distributed",
+      "Deduplication": "distributed",
+      "At-most-once delivery": "distributed",
+      "At-least-once delivery": "distributed",
+      "Exactly-once processing limitations": "distributed"
+    },
+    "lessons": [
+      "kafka-delivery-guarantees",
+      "kafka-topics-partitions",
+      "message-queues",
+      "webhooks-integrations"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "execution-scope",
+    "title": "Follow a name from memory to output",
+    "minutes": 14,
+    "summary": "A variable is a name referring to a value in memory. Assigning a value changes what that name refers to. Printing shows a value on screen. A later assignment does not rewrite earlier output.",
+    "level": "Beginner",
+    "sim": 0,
+    "concepts": [
+      "Variables and memory",
+      "Stored value vs printed output",
+      "Execution order",
+      "Loops and conditions",
+      "Functions and return values",
+      "Scope"
+    ],
+    "study": {
+      "Variables and memory": "reliability",
+      "Stored value vs printed output": "reliability",
+      "Execution order": "reliability",
+      "Loops and conditions": "reliability",
+      "Functions and return values": "reliability",
+      "Scope": "reliability"
+    },
+    "lessons": [
+      "control-flow-functions",
+      "variables-types-memory"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "search-cases",
+    "title": "When does the faster search lose?",
+    "minutes": 13,
+    "summary": "Search finds a requested value. Linear search checks one slot after another. Binary search checks a middle slot and discards half of an ordered range after each miss.",
+    "level": "Beginner",
+    "sim": 0,
+    "concepts": [
+      "Linear search vs binary search",
+      "Algorithm complexity",
+      "Best, average and worst cases"
+    ],
+    "study": {
+      "Linear search vs binary search": "reliability",
+      "Algorithm complexity": "reliability",
+      "Best, average and worst cases": "reliability"
+    },
+    "lessons": [
+      "search-complexity"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "pass-at-k",
+    "title": "Can you trust three good runs?",
+    "minutes": 14,
+    "summary": "Probability describes how likely something is. A 75% chance means about 75 successes per 100 attempts over many similar batches. It does not promise three successes in every four.",
+    "level": "Beginner",
+    "sim": 24,
+    "concepts": [
+      "Pass@k",
+      "Pass^k",
+      "Probability fundamentals",
+      "Independent events",
+      "Consecutive success probability"
+    ],
+    "study": {
+      "Probability fundamentals": "reliability",
+      "Independent events": "reliability",
+      "Consecutive success probability": "reliability",
+      "Pass@k": "reliability",
+      "Pass^k": "reliability"
+    },
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "consecutive-success",
+    "title": "When failures travel together",
+    "minutes": 13,
+    "summary": "Conditional probability is the chance of an outcome once you know something else. When one failure makes another more likely, failures are positively correlated.",
+    "level": "Intermediate",
+    "sim": 25,
+    "concepts": [
+      "Conditional probability",
+      "Correlated failures",
+      "Consecutive success probability",
+      "Workflow reliability"
+    ],
+    "study": {
+      "Conditional probability": "reliability",
+      "Correlated failures": "reliability"
+    },
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "sample-uncertainty",
+    "title": "How much evidence is enough?",
+    "minutes": 13,
+    "summary": "A sample is a set of observations. Its success rate counts successes divided by all observed attempts. A confidence interval shows how uncertain that estimate is under stated assumptions.",
+    "level": "Advanced",
+    "sim": 0,
+    "concepts": [
+      "Sample size",
+      "Confidence intervals",
+      "Statistical significance",
+      "Success rate",
+      "Failure rate"
+    ],
+    "study": {
+      "Sample size": "reliability",
+      "Confidence intervals": "reliability",
+      "Statistical significance": "reliability",
+      "Success rate": "reliability",
+      "Failure rate": "reliability"
+    },
+    "lessons": [
+      "ab-testing",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "confusion-matrix",
+    "title": "Where did the duplicate orders go?",
+    "minutes": 12,
+    "summary": "A confusion matrix counts decisions in four groups by comparing what a system predicted with what actually happened. Here “positive” means a duplicate order was flagged.",
+    "level": "Beginner",
+    "sim": 26,
+    "concepts": [
+      "Confusion matrix",
+      "Accuracy",
+      "Precision",
+      "Recall",
+      "F1 score"
+    ],
+    "study": {
+      "Accuracy": "reliability",
+      "Confusion matrix": "reliability",
+      "F1 score": "reliability"
+    },
+    "lessons": [
+      "churn-thresholds",
+      "ml-training-overfitting"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "precision-recall",
+    "title": "How many alerts can a reviewer handle?",
+    "minutes": 12,
+    "summary": "A threshold is a boundary for action. Requests with risk scores at or above it go to review. Lowering the boundary can catch more duplicates and also send more valid orders for review.",
+    "level": "Intermediate",
+    "sim": 27,
+    "concepts": [
+      "Precision",
+      "Recall",
+      "Risk-based evaluation",
+      "Severity-weighted metrics"
+    ],
+    "study": {
+      "Precision": "reliability",
+      "Recall": "reliability",
+      "Severity-weighted metrics": "reliability",
+      "Risk-based evaluation": "reliability"
+    },
+    "lessons": [
+      "churn-thresholds"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "service-budgets",
+    "title": "How much downtime can users afford?",
+    "minutes": 13,
+    "summary": "Availability measures how often a service is usable. A reliability target states how much service users should get over a particular window. An error budget is the shortfall that target allows.",
+    "level": "Intermediate",
+    "sim": 0,
+    "concepts": [
+      "Reliability engineering",
+      "Availability",
+      "Error budgets",
+      "SLI, SLO and SLA",
+      "MTTR and MTBF",
+      "Disaster recovery"
+    ],
+    "study": {
+      "Error budgets": "reliability",
+      "SLI, SLO and SLA": "reliability",
+      "Reliability engineering": "reliability",
+      "Availability": "reliability",
+      "Disaster recovery": "reliability",
+      "MTTR and MTBF": "reliability"
+    },
+    "lessons": [
+      "ha-disaster-recovery"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "observability-dashboard",
+    "title": "Spot the missing slow requests",
+    "minutes": 15,
+    "summary": "A metric summarizes measured events. An observability dashboard puts several metrics side by side so you can see whether a service is doing useful work and whether the measurements are complete.",
+    "level": "Intermediate",
+    "sim": 28,
+    "concepts": [
+      "Metrics",
+      "Dashboards",
+      "Alerts",
+      "Alert fatigue",
+      "Missing telemetry",
+      "Latency monitoring",
+      "Variance",
+      "Outliers",
+      "Averages vs percentiles",
+      "P50, P95 and P99"
+    ],
+    "study": {
+      "Outliers": "reliability",
+      "Variance": "reliability",
+      "Averages vs percentiles": "reliability",
+      "P50, P95 and P99": "reliability",
+      "Metrics": "reliability",
+      "Dashboards": "reliability",
+      "Latency monitoring": "reliability",
+      "Alerts": "reliability",
+      "Error monitoring": "reliability",
+      "Alert fatigue": "reliability",
+      "Missing telemetry": "reliability",
+      "Silent monitoring failures": "reliability"
+    },
+    "lessons": [
+      "linux-services-logs",
+      "performance-load-testing",
+      "sampling-and-averages"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "distributed-trace",
+    "title": "Follow one checkout across services",
+    "minutes": 14,
+    "summary": "A trace follows one request across services. Each timed operation is a span. A log records one event. Structured logs give events named fields so you can find related work.",
+    "level": "Intermediate",
+    "sim": 29,
+    "concepts": [
+      "Distributed tracing",
+      "OpenTelemetry fundamentals",
+      "Trace IDs",
+      "Correlation IDs",
+      "Spans",
+      "Structured logging",
+      "Logging",
+      "Error monitoring"
+    ],
+    "study": {
+      "Logging": "reliability",
+      "Trace IDs": "reliability",
+      "Distributed tracing": "reliability",
+      "Spans": "reliability",
+      "Structured logging": "reliability",
+      "Correlation IDs": "reliability",
+      "OpenTelemetry fundamentals": "reliability"
+    },
+    "lessons": [
+      "linux-services-logs"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "agent-trace",
+    "title": "Did the assistant really rebook the parcel?",
+    "minutes": 15,
+    "summary": "An agent trace records decisions, tool requests, results and checks in order. An outcome check compares what the agent promised with independent evidence of what actually changed.",
+    "level": "Advanced",
+    "sim": 30,
+    "concepts": [
+      "Agent execution traces",
+      "Tool call traces",
+      "Business outcome monitoring",
+      "Evaluation execution tracking",
+      "Expected vs executed checks"
+    ],
+    "study": {
+      "Agent execution traces": "reliability",
+      "Tool call traces": "reliability",
+      "Business outcome monitoring": "reliability",
+      "Evaluation execution tracking": "reliability",
+      "Expected vs executed checks": "reliability"
+    },
+    "lessons": [
+      "ai-agent-loop",
+      "testing-llm-rag"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "token-cost",
+    "title": "Where did the token budget go?",
+    "minutes": 11,
+    "summary": "A token is a piece of text processed by a language model. Usage counts input pieces read and output pieces generated. Latency is the elapsed time before a response arrives.",
+    "level": "Beginner",
+    "sim": 31,
+    "concepts": [
+      "Token usage monitoring",
+      "Cost monitoring",
+      "Latency monitoring",
+      "Inference"
+    ],
+    "study": {
+      "Token usage monitoring": "reliability",
+      "Cost monitoring": "reliability"
+    },
+    "lessons": [
+      "llm-production-cost-latency"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "fault-injection",
+    "title": "Can the monitor detect a stalled worker?",
+    "minutes": 16,
+    "summary": "Fault injection deliberately creates a limited failure to test a safeguard. A watchdog is an independent timer that notices when expected signs of progress stop arriving.",
+    "level": "Advanced",
+    "sim": 17,
+    "concepts": [
+      "Fault injection",
+      "Chaos engineering fundamentals",
+      "Positive and negative controls",
+      "Synthetic monitoring",
+      "Canary checks",
+      "Health checks",
+      "Heartbeats",
+      "Watchdog mechanisms",
+      "Silent failures",
+      "Resilience",
+      "Fault tolerance"
+    ],
+    "study": {
+      "Resilience": "reliability",
+      "Fault tolerance": "reliability",
+      "Heartbeats": "reliability",
+      "Health checks": "reliability",
+      "Fault injection": "reliability",
+      "Chaos engineering fundamentals": "reliability",
+      "Positive and negative controls": "reliability",
+      "Canary checks": "reliability",
+      "Synthetic monitoring": "reliability",
+      "Silent failures": "reliability",
+      "Watchdog mechanisms": "reliability"
+    },
+    "lessons": [
+      "kubernetes-node-failure",
+      "probes-requests-limits",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "reliability",
+    "id": "incident-investigation",
+    "title": "Why did one in five orders charge twice?",
+    "minutes": 18,
+    "summary": "An intermittent defect appears on some attempts and vanishes on others. Investigating an incident means limiting harm, preserving evidence and testing a proposed cause against the original failure conditions.",
+    "level": "Production",
+    "sim": 40,
+    "concepts": [
+      "Incident response",
+      "Root cause analysis",
+      "Blameless postmortems",
+      "Intermittent failures",
+      "Partial failures",
+      "Cascading failures",
+      "Graceful degradation",
+      "Fallback strategies",
+      "Recovery mechanisms",
+      "Failure modes"
+    ],
+    "study": {
+      "Failure modes": "reliability",
+      "Partial failures": "reliability",
+      "Intermittent failures": "reliability",
+      "Graceful degradation": "reliability",
+      "Fallback strategies": "reliability",
+      "Recovery mechanisms": "reliability",
+      "Incident response": "reliability",
+      "Root cause analysis": "reliability",
+      "Blameless postmortems": "reliability"
+    },
+    "lessons": [
+      "linux-services-logs",
+      "llm-production-cost-latency",
+      "retries-circuit-breakers"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "onboarding",
+    "title": "Design the first useful minute",
+    "minutes": 16,
+    "summary": "Onboarding helps someone understand a product and complete a first useful task. A call to action (CTA) is the wording that invites the next step.",
+    "level": "Beginner",
+    "sim": 37,
+    "concepts": [
+      "Product discovery",
+      "User research",
+      "Problem validation",
+      "MVP",
+      "Onboarding",
+      "CTA wording",
+      "UX writing",
+      "Product-led growth",
+      "Accessibility",
+      "Feedback analysis"
+    ],
+    "study": {
+      "Product discovery": "product",
+      "Problem validation": "product",
+      "User research": "product",
+      "User journeys": "product",
+      "MVP development": "product",
+      "Product onboarding": "product",
+      "UX writing": "product",
+      "CTA optimization": "product",
+      "Product-led growth": "product",
+      "Feedback analysis": "product",
+      "Accessibility": "product",
+      "Responsive design": "product"
+    },
+    "lessons": [
+      "requirements-acceptance-criteria",
+      "testing-llm-rag",
+      "web-accessibility-testing"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "conversion-funnel",
+    "title": "Did more people reach a useful result?",
+    "minutes": 20,
+    "summary": "A funnel counts how many people move through a series of steps. Conversion is the fraction who reach a chosen outcome.",
+    "level": "Intermediate",
+    "sim": 38,
+    "concepts": [
+      "Product analytics",
+      "Conversion funnels",
+      "Activation",
+      "User engagement",
+      "Day seven retention",
+      "A/B experimentation",
+      "Guardrails"
+    ],
+    "study": {
+      "Conversion funnels": "product",
+      "Activation": "product",
+      "Retention": "product",
+      "User engagement": "product",
+      "Product analytics": "product",
+      "A/B experimentation": "product"
+    },
+    "lessons": [
+      "ab-testing",
+      "churn-thresholds"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "local-processing",
+    "title": "Follow a project through the browser",
+    "minutes": 15,
+    "summary": "Browser-local processing means the page works on information on your device. Whether it also sends or keeps a copy depends on the rest of the design.",
+    "level": "Beginner",
+    "sim": 39,
+    "concepts": [
+      "Browser-local processing",
+      "Data privacy",
+      "Trust signals",
+      "Privacy-first product development",
+      "Security scanning limitations",
+      "Performance optimization",
+      "Scan coverage",
+      "Responsible reporting"
+    ],
+    "study": {
+      "Data privacy": "product",
+      "Browser-local processing": "product",
+      "Privacy-first product development": "product",
+      "Performance optimization": "product",
+      "Trust signals": "product",
+      "Communicating product limitations": "product",
+      "Designing understandable scores and reports": "product"
+    },
+    "lessons": [
+      "ab-testing",
+      "ai-guardrails",
+      "churn-thresholds",
+      "how-browsers-render"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "test-design",
+    "title": "Would your tests catch the wrong price?",
+    "minutes": 19,
+    "summary": "Test design means choosing situations that could expose a wrong result. Mutation testing changes one rule on purpose to see whether those tests notice.",
+    "level": "Intermediate",
+    "sim": 0,
+    "concepts": [
+      "Test design",
+      "Decision tables",
+      "Boundary value analysis",
+      "Equivalence partitioning",
+      "Mutation testing",
+      "Metamorphic testing",
+      "Property-based testing",
+      "Risk-based testing",
+      "AI-generated code validation"
+    ],
+    "study": {
+      "Test design": "product",
+      "Boundary value analysis": "product",
+      "Equivalence partitioning": "product",
+      "Decision tables": "product",
+      "Assertions": "product",
+      "Test coverage": "product",
+      "Mutation testing": "product",
+      "Property-based testing": "product",
+      "Metamorphic testing": "product",
+      "Risk-based testing": "product",
+      "AI-generated code validation": "product"
+    },
+    "lessons": [
+      "api-testing",
+      "test-design-techniques"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "test-doubles",
+    "title": "Prove a checkout saved one receipt",
+    "minutes": 18,
+    "summary": "A test double stands in for a real component. A stub supplies an answer. A mock can check which calls were made and with what arguments.",
+    "level": "Intermediate",
+    "sim": 0,
+    "concepts": [
+      "Test doubles",
+      "Mocking",
+      "Stubbing",
+      "State transition testing",
+      "Contract testing",
+      "Integration testing",
+      "End-to-end testing",
+      "Database validation",
+      "Regression testing",
+      "Test data management",
+      "Exploratory testing"
+    ],
+    "study": {
+      "State transition testing": "product",
+      "Exploratory testing": "product",
+      "Regression testing": "product",
+      "Contract testing": "product",
+      "Integration testing": "product",
+      "End-to-end testing": "product",
+      "API testing": "product",
+      "Database validation": "product",
+      "Test doubles": "product",
+      "Mocking": "product",
+      "Stubbing": "product",
+      "Flaky test diagnosis": "product",
+      "Test data management": "product"
+    },
+    "lessons": [
+      "api-testing",
+      "ci-pipelines",
+      "cypress",
+      "defect-lifecycle",
+      "flaky-tests",
+      "sql-transactions-acid",
+      "test-design-techniques"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "access-policy",
+    "title": "Who may approve an AI action?",
+    "minutes": 17,
+    "summary": "An access policy is the rule a service uses to decide who can do what to each record.",
+    "level": "Advanced",
+    "sim": 0,
+    "concepts": [
+      "Secure API design",
+      "Authentication",
+      "Authorization",
+      "OAuth",
+      "JWT",
+      "RBAC",
+      "Least privilege",
+      "Human approval",
+      "AI application security",
+      "OWASP"
+    ],
+    "study": {
+      "OWASP fundamentals": "product",
+      "Secure coding": "product",
+      "Security headers": "product",
+      "CORS": "product",
+      "HTTPS": "product",
+      "Authentication": "product",
+      "Authorization": "product",
+      "OAuth and JWT fundamentals": "product",
+      "Role-based access control": "product",
+      "Least privilege": "product",
+      "Input validation": "product",
+      "Secure API design": "product",
+      "AI application security": "product",
+      "Human approval for high-impact agent actions": "product"
+    },
+    "lessons": [
+      "ai-guardrails",
+      "api-auth",
+      "api-testing",
+      "authn-vs-authz",
+      "http-methods-status-codes",
+      "identity-access-management",
+      "test-design-techniques",
+      "tls-https",
+      "web-vulnerabilities"
+    ]
+  },
+  {
+    "group": "product",
+    "id": "security-scan",
+    "title": "Can we release the generated app?",
+    "minutes": 21,
+    "summary": "A security review checks what a build could expose or let someone change. Coverage tells you which parts you examined.",
+    "level": "Production",
+    "sim": 36,
+    "concepts": [
+      "AI-generated code validation",
+      "Security scan coverage",
+      "Software composition analysis",
+      "Static application security testing",
+      "SBOM",
+      "CVE and CVSS",
+      "Secure deployment",
+      "DevSecOps"
+    ],
+    "study": {
+      "CI/CD quality gates": "product",
+      "Production validation": "product",
+      "Secret management": "product",
+      "Dependency management": "product",
+      "Software supply chain security fundamentals": "product",
+      "SBOM": "product",
+      "Security advisory interpretation": "product",
+      "CVE and CVSS fundamentals": "product",
+      "Static application security testing": "product",
+      "Software composition analysis": "product",
+      "Security scanning limitations": "product",
+      "Secure CI/CD": "product"
+    },
+    "lessons": [
+      "canary-releases",
+      "ci-pipelines",
+      "container-security",
+      "pipeline-security",
+      "secrets-management",
+      "supply-chain-security"
+    ]
+  }
+]

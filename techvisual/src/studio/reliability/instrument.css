@@ -1,0 +1,6 @@
+.eng .reliability-chart {
+  display: block;
+  max-width: 30rem;
+  margin: .9rem auto;
+  font-variant-numeric: tabular-nums;
+}

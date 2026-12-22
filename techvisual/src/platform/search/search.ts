@@ -8,7 +8,7 @@ import type { ItemKind, Level } from '../../data/types';
 
 // A programming course is searchable but is not a lesson or career path.
 // Preserve the narrower ItemKind for callers using only the activity catalogue.
-export type SearchKind = ItemKind | 'programming';
+export type SearchKind = ItemKind | 'programming' | 'studio';
 
 export interface SearchDoc<K extends SearchKind = ItemKind> {
   key: `${K}:${string}`;
