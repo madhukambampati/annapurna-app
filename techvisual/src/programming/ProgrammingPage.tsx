@@ -19,6 +19,7 @@ import { Studio } from './Studio';
 import type { LanguageCourse, LanguageId } from './types';
 import './programming.css';
 
+const Build = lazy(() => import('./independent/Build'));
 const CodePractice = lazy(() => import('./CodePractice'));
 const workshops = import.meta.glob<Track>('./courses/{python,javascript,typescript,java,rust}.ts', { import: 'default' });
 const sources = {
@@ -48,10 +49,12 @@ const details: Record<LanguageId, { mark: string; goal: string; start: string; p
 
 export default function ProgrammingPage() {
   const { languageId } = useParams();
+  const [params] = useSearchParams();
   const entry = pages.find(row => row.info.id === languageId);
   if (!languageId) return <Directory />;
   if (!entry) return <NotFoundPage />;
-  return <Suspense fallback={<p role="status">Loading {entry.info.name} practice…</p>}><entry.View /></Suspense>;
+  return <Suspense fallback={<p role="status">Loading {entry.info.name} practice…</p>}>{languageId === 'python' && params.get('unit') === 'build'
+    ? <Build key={params.toString()} head={programmingHead(entry.info)} /> : <entry.View />}</Suspense>;
 }
 
 function Directory() {
@@ -264,6 +267,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
       </div>
       <div className="course-shortcuts">
         <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>
+        {id === 'python' && <Link to={unitLink(id, 'build')}>{progress.pythonBuild ? 'Resume checkout' : 'Build a checkout'}</Link>}
         <Link to={unitLink(id, 'project')}>Project</Link>
         <Link to={unitLink(id, 'assessment')}>Assessment</Link>
         <Link to="/help" state={{ programmingCourse: id }}>Ask about {info.name}</Link>
@@ -320,6 +324,14 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         </Suspense>}
         {project && <Portfolio key={unit} project={project} language={id} next={projects[practiceIndex + 1]} />}
         {unit === 'assessment' && <CourseAssessment track={track} course={course} />}
+        {id === 'python' && (foundation || ['first-greeting', 'division', 'error-messages', 'boundary-tests', 'project', 'assessment'].includes(unit)) &&
+          <aside className="writing-invite" aria-label="Shop challenge">
+            <strong>Apply it in a grocery store</strong>
+            <p>Write your own Python. Check it against different orders, then try a new problem tomorrow. This practice is optional.</p>
+            <Link className="study-link" to={unitLink(id, 'build') + '&task=' + (foundation
+              ? ['stock', 'discount', 'basket', 'tax', 'basket'][index]
+              : unit === 'first-greeting' ? 'print' : unit === 'division' ? 'tax' : unit === 'error-messages' ? 'audit' : 'checkout')}>Try the shop challenge →</Link>
+          </aside>}
         {report.legacyOnly && <p className="coding-feedback">Course complete · Original syllabus. Your earlier work still counts. <Link to={unitLink(id, report.next)}>Explore the added workshops →</Link></p>}
         {report.complete && !report.legacyOnly && <p className="coding-feedback">Course complete. You finished the exercises, checked your project and passed the assessment.</p>}
         <details className="course-detail">

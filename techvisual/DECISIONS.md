@@ -487,3 +487,12 @@ A learner meeting all original Python requirements still has credit for the orig
 A roadmap milestone can expand into a long prerequisite chain. Split its existing ordered list into adjacent subject groups of up to three items for navigation. Only earned activities and existing milestone confirmations affect progress. Showing a different topic, writing a first line or visiting optional programming practice cannot award milestone credit. Practice links set the current study context without changing which path the learner follows.
 
 The training lab explains its own final drift exercise. An entire deployment pipeline is unnecessary preparation for fitting a first model. Keep that deeper study later in both affected paths. Keep original milestone IDs, all unique resources and the original workshop IDs while allowing their presentation order to change.
+
+## D-049 Check independent Python practice separately
+
+On 2026-12-22 we added an optional checkout sequence to the Python course.
+Record the first set of passing results and any earlier in-task help. Offer
+a different problem a day later so copying a remembered answer is less useful.
+Preserve earlier course credit and keep the draft out of backups. The separate
+downloadable project can exercise SQLite persistence using real Python without
+hosting a code execution service or processing anyone’s files on a server.

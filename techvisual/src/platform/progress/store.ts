@@ -70,7 +70,7 @@ export function createProgressStore(store: SafeStorage, win?: Window): ProgressS
       const legacyCleared = store.remove(STORAGE_KEYS.progressV1);
       // Attempt every removal, even when one key is blocked.
       const workspacesCleared = Object.values(LAB_STORAGE_KEYS).map(key => store.remove(key)).every(Boolean);
-      const draftsCleared = store.remove(STORAGE_KEYS.lessonDrafts);
+      const draftsCleared = [STORAGE_KEYS.lessonDrafts, STORAGE_KEYS.pythonDrafts].map(key => store.remove(key)).every(Boolean);
       publish({ ...state, progress: p, saved: true, recovery: null, pending: null });
       return legacyCleared && workspacesCleared && draftsCleared ? 'restored' : 'cleanupFailed';
     },

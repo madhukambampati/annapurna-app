@@ -81,6 +81,7 @@ export const STORAGE_KEYS = {
   /** Most recent damaged progress, saved verbatim before repair. Never imported as progress. */
   damagedProgress: 'techvisual.progress.damaged.v2',
   lessonDrafts: 'techvisual.lesson-drafts.v1',
+  pythonDrafts: 'techvisual.python-drafts.v1',
   /** Old format, migrated to v2 on first read and then removed. */
   progressV1: 'techvisual.progress.v1',
   /** Old narration setting; deleted on start-up (src/lib/legacyAudio.ts). */

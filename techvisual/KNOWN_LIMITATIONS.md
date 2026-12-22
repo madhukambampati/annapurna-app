@@ -1,5 +1,18 @@
 # TechVisual — Known limitations
 
+## Python checkout trial
+
+The shop exercises check printed results on finite cases. They cannot prove
+how the learner solved a problem, whether they relied on outside help or
+whether their code works for every input. “Without hints” counts only
+the in-task hint and worked-example controls before the first pass. A device
+clock controls the 24-hour delay. Written explanations are for self-review.
+The local SQLite project requires Python 3.12+ and reports results only in
+the learner’s terminal. Its fictional tax and rounding rules are for practice.
+The independent exercises are currently in Python only. See
+[the evaluation protocol](INDEPENDENT_LEARNING_REVIEW.md) before extending
+the approach to other subjects. No study with first-time learners has run.
+
 ## First-time programming study
 
 Learning Help provides curated examples in English, Telugu, Hindi and

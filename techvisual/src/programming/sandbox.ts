@@ -67,7 +67,7 @@ const braces = 'Put { at the end of a block header, } else { between branches an
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
 const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${limits} Use : then indent with spaces. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
+  python: `${limits} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -712,8 +712,9 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     for (const i of [...nonempty.slice(0, depth), ...nonempty.slice(-depth)]) lines[i] = '';
   }
   let branch: Block | undefined;
-  // Within a loop, allow a conditional guard such as "if done: break".
-  let outer: { loop: Branch | Each; width: number } | undefined;
+  // Keep the parent arm while parsing nested Python conditions. The line
+  // limit also bounds depth. Loops and helpers remain top-level only.
+  const parents: { block: Branch | Each; width: number; otherwise: boolean }[] = [];
   let otherwise = false;
   let width = 0;
   function close() {
@@ -731,14 +732,17 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     const structure = tokens.join(' ');
     const elif = python && tokens[0] === 'elif';
     const fallback = structure === (python ? 'else :' : '} else {');
-    if (outer && (indent < outer.width || (indent === outer.width && !elif && !fallback))) {
+    while (parents.length) {
+      const parent = parents.at(-1)!;
+      if (indent > parent.width || (indent === parent.width && (elif || fallback))) break;
       close();
-      branch = outer.loop;
-      width = outer.width;
-      outer = undefined;
+      branch = parent.block;
+      width = parent.width;
+      otherwise = parent.otherwise;
+      parents.pop();
     }
     if (elif || fallback) {
-      if (indent !== (outer?.width ?? 0) || branch?.kind !== 'if' || otherwise || !branch.yes.length) {
+      if (indent !== (parents.at(-1)?.width ?? 0) || branch?.kind !== 'if' || otherwise || !branch.yes.length) {
         stop(`Place ${elif ? 'elif' : 'else'} after a non-empty if block.`);
       }
       if (elif) {
@@ -759,7 +763,7 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     if (python) checkPythonSpelling(tokens, definitions);
     else checkStatementSpelling(lang, tokens, branch?.kind === 'helper');
     if (indent && (!branch || (width && indent !== width))) stop('Indent lines evenly inside a block.');
-    if (outer && indent <= outer.width) stop('Indent the instructions inside the condition.');
+    if (parents.length && indent <= parents.at(-1)!.width) stop('Indent the instructions inside the condition.');
     width = inline ? -1 : indent;
     // Parsing the entire source first rules out hidden operations, even in a
     // skipped branch. Helpers cannot call other helpers or call themselves.
@@ -768,15 +772,16 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     const helper = first === keyword || (lang === 'java' && first === 'int' && tokens[2] === '(');
     if (helper && wrappedJava) stop('Methods belong outside main. Use separate snippets for this helper and the code calling it.');
     if (helper || ['while', 'if', 'for'].includes(first)) {
-      if (python && first === 'if' && !inline && (branch?.kind === 'while' || branch?.kind === 'for')) {
-        outer = { loop: branch, width };
+      if (python && first === 'if' && !inline && branch && branch.kind !== 'helper') {
+        parents.push({ block: branch, width, otherwise });
         const guard = instruction.condition();
-        branch.yes.push(guard);
+        (otherwise && branch.kind === 'if' ? branch.no : branch.yes).push(guard);
         branch = guard;
+        otherwise = false;
         width = 0;
         continue;
       }
-      if (branch) stop(python ? 'Use one loop at a time. You can put an if inside a loop.'
+      if (branch) stop(python ? 'This practice editor supports loops and function definitions only at the left margin. You can nest if statements.'
         : 'Only one level of blocks is supported. Move this block outside the first one.');
       branch = helper ? instruction.helper() : first === 'for' ? instruction.each() : instruction.condition();
       result.push(branch);
@@ -784,7 +789,7 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     }
     if (python && (first === 'break' || first === 'pass')) {
       if (tokens.length !== 1) stop(`Put ${first} on its own line.`);
-      if (first === 'break' && !outer && branch?.kind !== 'while' && branch?.kind !== 'for') {
+      if (first === 'break' && !parents.some(p => p.block.kind !== 'if') && branch?.kind !== 'while' && branch?.kind !== 'for') {
         stop('Use break inside a while or for loop.');
       }
       if (!branch || branch.kind === 'helper') stop('Use pass as an empty loop or condition body in this editor.');

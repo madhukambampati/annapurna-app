@@ -6,6 +6,7 @@
  * this data (see gamification.ts), never stored.
  */
 
+import { parseBuild, type PythonBuild } from './pythonBuild';
 import labIds from '../../studio/ids.json' with { type:'json' };
 import { assessmentSpec, checklistIds, hintCount, labTasks, lessonSpec, publishedKey } from './catalogue';
 import { hasCommandPractice, type CommandLab, type ManualMode } from '../../data/commandLabs';
@@ -77,6 +78,7 @@ export interface Progress {
   studyTopic?: string;
   /** Additive, optional so pre-studio exports round-trip unchanged. */
   studio?: string[];
+  pythonBuild?: PythonBuild;
 }
 
 export const MAX_RECENT = 12;
@@ -214,6 +216,7 @@ function history(all: AssessmentAttempt[], archived: AssessmentAttempt[]) {
 
 export function parseProgress(data: unknown, now?: Date): Progress {
   if (!isObj(data) || data.version !== 2) return emptyProgress();
+  const pythonBuild = parseBuild(data.pythonBuild, (s): s is string => isIso(s, now));
   const recent = Array.isArray(data.recent)
     ? data.recent.filter((r): r is RecentItem => isObj(r) && isKey(r.key) && isIso(r.at, now)).map((r) => ({ key: r.key, at: r.at }))
     : [];
@@ -227,6 +230,7 @@ export function parseProgress(data: unknown, now?: Date): Progress {
     labs: record(data.labs, (v, id) => parseLab(v, id, now)),
     scenarios: record(data.scenarios, (v, id) => parseScenario(v, id, now)),
     checklists: record(data.checklists, parseChecklist),
+    ...(pythonBuild ? { pythonBuild } : {}),
     ...(Array.isArray(data.studio) ? {
       studio: uniq(data.studio.filter((k): k is string => typeof k === 'string' && studioKeys.has(k))),
     } : {}),

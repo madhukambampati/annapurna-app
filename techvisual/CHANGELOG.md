@@ -1,6 +1,15 @@
 # TechVisual — Changelog
 
-## 2026-12-22 · Python practice and Help · preview only
+## 2026-12-22 · Python checkout practice · preview candidate
+
+- Start **Build a checkout** from Python. Write code for eight shop problems, test different orders, step through a failed run and compare your explanation with a worked answer. Try another version after 24 hours.
+- Check **My Learning** for first passes, use of hints or examples, and follow-ups. Use **Save draft** to resume code on this device. Existing grades and course requirements stay the same.
+- Run your own sales through a simulated register, investigate a missing confirmation and download an optional Python and SQLite portfolio assignment with ten tests.
+- Use nested Python conditions for checks such as applying a coupon only after confirming stock. The phone editor has an indentation button in exercises that need it.
+
+## 2026-12-22 · Python practice and Help
+
+Released [9d5a511](https://github.com/madhukambampati/annapurna-app/commit/9d5a51170dedc217f2462bb3f99145e760fe139a) to [TechVisual](https://techvisual.pages.dev/programming/python?unit=editor) in Cloudflare production deployment 0f2aede7. All six live Python tests passed. Desktop and phone-size checks matched the preview for 52 editor cases and 17 Help responses.
 
 - Run conditions with True, False and None, stop a loop with break and see why an endless loop stops after 160 steps. Python accepts lowercase names that you defined yourself. For an unknown name, the editor now checks capitalization and nearby names before suggesting quotes.
 - Ask “whats a dictonary”, “what is a fuction” or “what is a typeerror”. Help opens the matching exercise. The new TypeError answer explains how to add two tickets to a count received as text in English, Telugu, Hindi and Tenglish.

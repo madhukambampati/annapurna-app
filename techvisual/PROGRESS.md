@@ -4,6 +4,24 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Independent Python practice · preview candidate · 2026-12-22
+
+- Compared the [30 existing paths and five language courses](INDEPENDENT_LEARNING_REVIEW.md) with independent practice goals. Added an observer sheet for future sessions with beginners. No learner study has taken place.
+- Added optional Python shop practice on the course route. Eight problems and eight delayed variations have 99 cases. The shop applies whole-rupee fictional rules. Examples and hints are optional. Compare first-pass evidence in My Learning. All earlier course credit remains valid.
+- Added an inventory and invoice simulator, a local SQLite starter, ten tests and a portfolio brief. Fixed a valid nested Python condition that the first browser test incorrectly rejected. Added mobile indentation and reduced the opt-in offline download by using one size of the home illustration offline.
+- Focused checks passed 405/405. Compared 121 example, test and custom outputs plus 15 nested alternatives with Python 3.12.14. Downloaded all three project files from the UI, confirmed the two unfinished functions cause nine expected errors and passed all ten tests after implementing those functions in a separate local copy. The repeated ticket returned ₹472 and left three units both times. A new sale left one.
+- Chromium walked through all eight exercises and eight follow-ups at 320 px in dark mode and 1440 px in light mode. Both restored progress, opened downloads and had no page overflow, console errors, cookies, third-party requests or non-GET requests. The separate exercises use a test fixture with earlier completion times to simulate a return visit.
+- Local lint and typecheck passed. Fixed a missing prerender manifest entry by passing the existing course metadata to its lazy child. Focused lint and 71 checks passed afterwards. The build wrote 475 pages and 471 sitemap entries. Offline files total 8,296,853 bytes, down from 8,366,703 on the prior preview. Built-site Playwright passed 11 checks including the offline test, editor, Help, checkout and axe. The redundant mobile offline run was skipped by design. Full regression results are recorded by [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps).
+- Next step after preview verification is to observe real beginners using the immediate and delayed tasks. Keep other courses unchanged until we have that feedback. Production still needs separate approval.
+
+### Python editor and Help production release · 2026-12-22
+
+- With owner approval, rebuilt [9d5a511](https://github.com/madhukambampati/annapurna-app/commit/9d5a51170dedc217f2462bb3f99145e760fe139a) from approved preview 53c9233e for the canonical host. Cloudflare confirmed [0f2aede7](https://0f2aede7.techvisual.pages.dev) active on [TechVisual](https://techvisual.pages.dev/programming/python?unit=editor), replacing 07410509. No project configuration or visitor binding changes.
+- [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/51144543535) passed all seven jobs with 4,949 unit and component tests and 3,481 browser tests passed, 169 browser tests skipped. The production build passed 229 focused tests, the catalogue comparison and local checks on 36 pages.
+- All 1,020 live checks passed. Six URLs needed retries. Those six and 15 controls passed again without retries. Confirmed public indexing, private and preview exclusions, security headers, and read-only visitor counts. The release script initially used an invalid relative URL for search. With the correct host the walk passed 37 pages, including an incident, dark mode, search and all five course checklists.
+- Six live Python Playwright tests passed. After one initial mobile timeout, all 52 editor cases and 17 Help responses matched the approved preview at 375 and 1440 px. Three further fresh phone-size contexts opened the editor and printed a on the first attempt. Checked 436 other course answers per width at 360 and 1440 px. The 705 XP backup survived import, reload and export.
+- Next validation is a physical phone walkthrough with a first-time learner. Browser checks used Chromium emulation.
+
 ### Python literals, variable hints and Help · preview only · 2026-12-22
 
 - Started from ad57db5. Python now distinguishes a missing name from a stored None. Conditions, short-circuit expressions, helper calls, returns, collections and loop exits accept Python values. Assignments to True, False and None are syntax errors. A spelling hint requires one unambiguous, already available name. The editor still limits a run to 160 steps.

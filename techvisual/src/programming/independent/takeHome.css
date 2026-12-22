@@ -1,0 +1,15 @@
+.take-home { overflow-wrap: anywhere; line-height: 1.6; }
+.take-home summary { font-weight: 650; }
+.take-home details { border-top: 1px solid var(--border); }
+.take-home pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 21rem; overflow: auto; font-size: .9rem; }
+.take-home-file { margin: .65rem 0; }
+.take-home .take-home-file details { border: none; }
+.take-home-file .btn { max-width: 100%; flex-wrap: wrap; white-space: normal; }
+.take-home-counter { padding: .9rem; border-radius: .7rem; background: var(--surface-2); }
+.take-home-counter label { display: grid; gap: .25rem; }
+.take-home-counter select { min-height: 44px; }
+.take-home-counter dl { display: flex; gap: .5rem; flex-wrap: wrap; }
+.take-home-counter dl > div { flex: 1 1 8rem; border-radius: .5rem; padding: .6rem; background: var(--surface); }
+.take-home-counter dt { font-size: .9rem; }
+.take-home-counter dd { margin: 0; font-weight: 700; font-size: 1.25rem; color: var(--accent-strong); }
+.take-home-counter p:last-child { margin-bottom: 0; }

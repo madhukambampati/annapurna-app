@@ -197,12 +197,31 @@ component may import them.
   from lesson and UI text by `npm run og-images` (Playwright Chromium, Noto Sans
   Telugu) and committed. Re-run after changing a title or summary.
 
+## Python checkout practice
+
+`/programming/python?unit=build` lazy-loads a sequence of small shop tasks.
+A fixed task key selects a case set. A second set uses a different business
+rule and opens 24 hours after the first pass. Each run uses the course's
+bounded interpreter with a fresh environment and supplied input. A pass
+requires every case to finish without error with the right output and line
+count. The custom receipt is a separate experiment. A manual explanation
+and a downloadable Python/SQLite assignment remain ungraded.
+
+Optional `pythonBuild` data in progress v2 preserves first-pass evidence
+for each base and review task. The progress parser admits only known IDs,
+a bounded count, a help flag and valid times. Import rejects a malformed
+backup. The existing course and roadmap completion formulas are unchanged.
+Only explicit local saves of shop code enter `techvisual.python-drafts.v1`.
+Restoring a backup clears these drafts alongside other local workspaces.
+
 ## Offline download (opt-in)
 
 `scripts/write-offline.mjs` runs at the end of prerender and writes
 `dist/techvisual-offline.js` from `scripts/offline-worker.js`, prepending a
 content-hashed cache name and the list of files to cache: the app shell
 (`/`), learning assets, `favicon.svg`, `theme-init.js` and `starters/`.
+The two home illustration sizes share one offline copy. The worker falls
+back to the compact image if it cannot reach the full-resolution URL.
 The opt-in AI runtime and model are handled separately. The build fails if
 the offline snapshot exceeds 8 MiB. Nothing is registered
 until the learner presses "Download offline lessons" on My Learning

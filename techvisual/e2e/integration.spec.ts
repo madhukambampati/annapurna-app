@@ -185,6 +185,14 @@ test.describe('Offline download', () => {
     expect(saved(await progress(page))).toEqual(['local']);
 
     await context.setOffline(true);
+    await page.goto('/programming/python?unit=build');
+    await page.getByLabel(/Your Python from line/).fill('print(qty)');
+    await page.getByRole('button', { name: 'Check all 5 cases' }).click();
+    await expect(page.getByText('5 of 5 cases passed.')).toBeVisible();
+    await page.goto('/');
+    const artwork = page.locator('img[src*="web-stack"]').first();
+    await artwork.scrollIntoViewIfNeeded();
+    await expect.poll(() => artwork.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await page.goto('/labs/docker#guided');
     const command = page.getByTestId('practice-terminal-input');
     await command.fill('docker images');

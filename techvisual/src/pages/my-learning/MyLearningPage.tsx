@@ -19,6 +19,7 @@ import { importProgress, isLabComplete, finishedStudy, localDay, MAX_IMPORT_BYTE
 import { progressStore, useProgress, useProgressRecovery, useRawBackup } from '../../platform/progress/store';
 import { learningHead, learningIntro } from '../../seo/myLearning';
 import { OfflinePanel } from '../../platform/offline/OfflinePanel';
+import { buildSummary, taskIds } from '../../platform/progress/pythonBuild';
 import { codingTasks, languageStatus, unitLink } from '../../programming/progression';
 import { LANGUAGE_COURSES, MODULE_COUNT, STAGES } from '../../programming/catalogue';
 import { AssessmentResults } from './AssessmentResults';
@@ -71,7 +72,8 @@ export default function MyLearningPage() {
   const bookmarks = p.bookmarks.map((k) => findStudyLink(k)).filter((d) => d !== undefined);
   const quizzes = Object.keys(p.quizzes).length;
   const savedAttempts = p.assessments.length + (p.assessmentBests?.length ?? 0);
-  const empty = !p.studio?.length && xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
+  const shop = p.pythonBuild && buildSummary(p.pythonBuild, now.getTime());
+  const empty = !shop && !p.studio?.length && xp.total === 0 && savedAttempts === 0 && p.bookmarks.length === 0 && !tracked.length && !languages.length && p.recent.length === 0;
 
   return (
     <article className="my-learning" data-testid="my-learning">
@@ -113,6 +115,14 @@ export default function MyLearningPage() {
           <Link className="study-link" to={lessonPath(short)}>{short.title} →</Link>
         </section>}
       </div>
+      {shop && <section className="journey-box">
+        <h2>Python · Build a checkout</h2>
+        <p>{shop.done} of {taskIds.length} shop problems passed ({shop.solo} without opening hints or examples).
+          {' '}{shop.reviewed} {shop.reviewed === 1 ? 'follow-up' : 'follow-ups'} passed ({shop.recalled} without help here).</p>
+        {shop.ready.length > 0 && <p><Link className="study-link" to={unitLink('python', 'build') + '&task=' + shop.ready[0] + '&review=1'}>
+          Try a different problem from memory · {shop.ready.length} ready →</Link></p>}
+        <Link to={unitLink('python', 'build')}>{shop.next ? 'Continue checkout practice' : 'Revisit checkout practice'}</Link>
+      </section>}
       {languages.length > 0 && <section aria-labelledby="coding-heading">
         <h2 id="coding-heading">Programming foundations</h2>
         <ul className="link-list">{languages.map(c => {
@@ -292,7 +302,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
     <section aria-labelledby="data-heading" className="data-controls">
       <h2 id="data-heading">Your data</h2>
       {rawBackup !== null && !inNotice && <RawBackup raw={rawBackup} />}
-      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson drafts, preferences and saved lab workspaces and terminal histories. Save a separate copy of any code you want to keep.</p>
+      <p>Progress does not sync across devices. Export a backup before clearing site data. It includes task credit but leaves out lesson and Python checkout drafts, preferences and saved lab workspaces and terminal histories. Save a separate copy of any code you want to keep.</p>
       <div className="button-row">
         <button type="button" className="btn" onClick={download} data-testid="export-progress">
           Export progress
@@ -305,7 +315,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
       {pending && (
         <div className="notice" role="alertdialog" aria-labelledby="import-confirm" data-testid="import-confirm">
           <p id="import-confirm">
-            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser, clear lesson drafts and reset saved lab workspaces and terminal histories?
+            This file has {Object.keys(pending.lessons).length} lessons, {Object.keys(pending.quizzes).length} quiz scores, {Object.keys(pending.labs).length} labs, {Object.keys(pending.scenarios).length} incidents and {pending.bookmarks.length} bookmarks. Replace your progress in this browser, clear lesson drafts and Python checkout drafts and reset saved lab workspaces and terminal histories?
           </p>
           <button
             type="button"
@@ -341,7 +351,7 @@ function DataControls({ p, rawBackup, inNotice }: { p: Progress; rawBackup: stri
         </button>
       ) : (
         <div className="notice" role="alertdialog" aria-labelledby="reset-confirm" data-testid="reset-confirm">
-          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, this tab’s search, the lab workspaces, the visitor ID, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
+          <p id="reset-confirm">Delete progress, bookmarks, badges, lesson drafts, Python checkout drafts, this tab’s search, the lab workspaces, the visitor ID, and saved theme, homepage language and Read aloud settings in this browser? Only exported progress can be restored.</p>
           {rawBackup !== null && <p>This also deletes the original damaged save. You can <a href="#raw-backup">download the raw backup</a> first.</p>}
           <button
             type="button"

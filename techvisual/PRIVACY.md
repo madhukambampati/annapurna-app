@@ -54,6 +54,7 @@ choose to share with them, including payments and messages.
 | Key | Contents | Written by |
 |---|---|---|
 | `techvisual.visitor.v1` | random browser ID and last activity timestamp, shared across tabs and excluded from progress backups | `src/lib/visitors.ts` |
+| `techvisual.python-drafts.v1` | up to 16 optional Python shop drafts, each up to 2,200 characters. Save draft writes one to this browser profile. Remove saved draft deletes that copy. A successful progress import or deletion clears them. |
 | `techvisual.lesson-drafts.v1` | up to 24 recent lesson drafts, including workshop steps, predictions, example code and its visible output, simulation settings and sample inputs, diagram position and unsubmitted lesson quiz selections | `src/lib/lessonDrafts.ts` |
 | `techvisual.search.v1` (sessionStorage) | most recent query and random entry ID within the tab | `src/lib/searchSession.ts` |
 | `techvisual.progress.damaged.v2` | most recent damaged v2 value before repair, never included in ordinary exports | `src/platform/progress/store.ts` |
@@ -124,7 +125,12 @@ audio, playback or a quiz submission. Timed assessments remain session-only.
 Workshop captions can be read with an installed local voice after the learner
 starts them. The workshop preference is kept for the page session only.
 The Python workspace interprets a small supported language subset inside the
-browser. Code entered in that workspace is neither uploaded nor saved.
+browser. The site never uploads Python code. In checkout practice, only the
+Save draft button stores code between visits. People sharing a browser profile
+can see those drafts. The progress backup includes full check counts, help
+use and time of first pass for each shop exercise. It excludes code, output
+and written explanations. Downloadable scripts use invented data on the
+learner’s machine. TechVisual does not receive their test results.
 
 Read aloud is off by default (DECISIONS.md D-020). When a learner turns it on,
 diagram captions are spoken by the browser's built-in speech engine
