@@ -47,6 +47,7 @@ test('manual QA is first and finishing Software QA carries into SDET', async ({ 
     const step = guide.locator(`[data-step="${stepId}"]`);
     if (await step.locator('details').getAttribute('open') === null) await step.locator('summary').click();
     if (stepId === 'defects') {
+      await step.getByRole('button', { name: 'Show all', exact: true }).click();
       await step.getByRole('link', { name: /checkout.*automation|playwright/i }).click();
       await expect(page).toHaveURL(/\/projects\/checkout-browser-automation$/);
       const fixture = page.getByTestId('workbench');
@@ -67,4 +68,41 @@ test('manual QA is first and finishing Software QA carries into SDET', async ({ 
   await expect(guide.getByText('1 of 4 steps complete')).toBeVisible();
   await guide.locator('[data-step="manual-qa"] summary').click();
   await expect(guide.getByTestId('roadmap-foundation-complete')).toBeVisible();
+});
+
+test('a first-time programmer can return from the language course and start ML without deployment detours', async ({ page }) => {
+  await page.goto('/career-paths/ai-engineer');
+  await page.getByTestId('path-coding').getByRole('link', { name: /Python course/ }).click();
+  await expect(page.locator('#program-heading')).toContainText('What is programming?');
+  await page.getByRole('link', { name: /Back to AI Engineer/ }).click();
+  await expect(page).toHaveURL(/ai-engineer#milestone-python$/);
+  await expect(page.getByTestId('follow-path')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('checkbox', { name: 'Mark Step 1 complete' }).check();
+  const activity = page.locator('#milestone-ml .study-link');
+  await expect(activity).toHaveCount(2);
+  await expect(activity.nth(1)).toHaveAttribute('href', '/labs/ml-training');
+  await page.reload();
+  await expect(activity.first()).toBeVisible();
+});
+
+test('long milestones open on one subject and allow browsing without claiming credit', async ({ page }) => {
+  await page.goto('/career-paths/devops');
+  const step = page.locator('#milestone-shell-git');
+  const sessions = step.getByLabel('Study one topic at a time');
+  const visible = step.locator('.study-link:visible');
+  await expect(visible).toHaveCount(3);
+  await expect(visible.first()).toHaveAttribute('href', /filesystem-and-paths$/);
+  await step.getByRole('button', { name: 'Next topic' }).click();
+  await expect(sessions).toHaveValue('1');
+  await expect(visible.first()).toHaveAttribute('href', /services-and-system-logs$/);
+  await step.getByRole('button', { name: 'Previous', exact: true }).click();
+  await expect(sessions).toHaveValue('0');
+  await sessions.selectOption('2');
+  await expect(visible.first()).toHaveAttribute('href', /commits-and-history$/);
+  await step.getByRole('button', { name: 'Show all', exact: true }).click();
+  await expect(visible).toHaveCount(12);
+  await step.getByRole('button', { name: 'One topic' }).click();
+  await expect(visible).toHaveCount(3);
+  await expect(step.getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByTestId('guided-roadmap').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
 });

@@ -5,14 +5,16 @@ import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { caseLabel, challenges, readingTip, sampleAnswer, seed, verifyProgram } from './challenges';
 import { Playback } from './Playback';
 import { codingList, codingTasks, extraTasks, type WritingTask, unitLink } from './progression';
-import { examples, execute, syntax } from './sandbox';
+import { examples, execute, firstLine, syntax } from './sandbox';
 import type { LanguageId, Trace } from './types';
 
 type Mode = 'free' | WritingTask;
 
-export default function CodePractice({ language, initialTask, returnTo, example = examples[language] }: {
+export default function CodePractice({ language, initialTask, returnTo, example: source }: {
   language: LanguageId; initialTask?: WritingTask; returnTo?: { id: string; title: string }; example?: string;
 }) {
+  const introductory = returnTo?.id.startsWith('first-');
+  const example = source ?? (introductory ? firstLine[language] : examples[language]);
   const list = codingList(language);
   const saved = useProgress().checklists[list] ?? [];
   const update = useProgressUpdate();
@@ -73,6 +75,10 @@ export default function CodePractice({ language, initialTask, returnTo, example 
       <p className="small">Line 1 is supplied for every test. Below is the first case.</p>
       <pre className="coding-seed">{seed(language, task.inputs[0]!, mode)}</pre>
     </>}
+    {mode === 'free' && introductory && <p className="read-code">
+      Run this line to see <strong>Hello</strong>. Replace just the word inside the quotes with <strong>Open</strong>.
+      Run it again. The output should now say <strong>Open</strong>.
+    </p>}
     <label className="coding-label">{task ? 'Your code from line 2' : 'Your code'}
       <textarea rows={task ? 6 : 10} maxLength={task ? 2350 : 2400} spellCheck={false} autoCapitalize="off"
         autoComplete="off" autoCorrect="off" value={drafts[mode]} onChange={event => edit(event.target.value)} />

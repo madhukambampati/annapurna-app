@@ -24,7 +24,12 @@ export function walkthrough(topic: Topic, sample: number, broken: boolean): Trac
   return {
     lines: listing(topic, sample, broken),
     frames: steps.map(([line, state, note], i) => ({
-      line, vars: { State: state }, note, output: i === steps.length - 1 ? result : '',
+      line, vars: { State: state }, note,
+      // This workshop deliberately stops before print(). Keep the diagnostic
+      // visible without implying the program printed a value.
+      ...(i === steps.length - 1 && broken && topic.id === 'error-messages'
+        ? { error: result, output: '' }
+        : { output: i === steps.length - 1 ? result : '' }),
     })),
   };
 }

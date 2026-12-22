@@ -30,8 +30,11 @@ export default function HomePage() {
           <h1 id="home-title">{t('home.title')} <em>{t('home.emphasis')}</em></h1>
           <p>{t('home.blurb')}</p>
           <div className="hero__actions">
-            <Link to="/career-paths" className="btn btn--primary" data-testid="cta-paths">{t('home.choose')} <Icon name="arrow"/></Link>
-            <Link to="/learn" className="btn" data-testid="cta-learn"><Icon name="learn"/>{t('home.explore')}</Link>
+            <Link to="/programming/python?unit=first-greeting" className="btn btn--primary" data-testid="cta-start">{t('home.start')} <Icon name="arrow"/></Link>
+            <div className="hero__actions">
+              <Link to="/career-paths" className="btn" data-testid="cta-paths">{t('home.choose')}</Link>
+              <Link to="/learn" className="btn" data-testid="cta-learn"><Icon name="learn"/>{t('home.explore')}</Link>
+            </div>
           </div>
           {lang === 'te' && <div className="home-language-note">
             {t('home.scope')} <Link to="/help" state={{ answerLanguage: 'te' }}>{t('home.getHelp')}</Link>

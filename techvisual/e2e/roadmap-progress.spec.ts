@@ -62,6 +62,7 @@ test('all linked work completes ETL steps and the live lab percentage matches th
   await expectNoA11yViolations(page);
   // Starting a linked lab over removes earned step and path credit.
   await guide.locator('.milestone-map button').first().click();
+  await guide.getByRole('button', { name: 'Show all', exact: true }).click();
   await guide.locator('a[href="/labs/map-refunds"]').click();
   await page.getByTestId('lab-start-over').click();
   await page.getByTestId('lab-start-over-confirm').click();

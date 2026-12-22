@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { findStudyLink } from '../../data/studyLinks';
-import { isItemDone } from '../../data/completion';
-import { useI18n } from '../../i18n/useI18n';
+import { SessionList } from './SessionList';
+import { codingPractice } from '../../data/pathProgramming';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import { CAREER_READINESS } from '../../data/careerReadiness';
 import { roadmapListId, type GuidedRoadmap as Roadmap } from '../../data/guidedRoadmaps';
 import { duration } from '../../data/journey';
@@ -15,13 +16,12 @@ import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
 import { TicketCounter } from './TicketCounter';
 import { RoadmapTrack } from './RoadmapTrack';
 import { startRoadmap, toggleChecklistItem } from '../../platform/progress/model';
-import { useProgress, useProgressUpdate } from '../../platform/progress/store';
+import { useProgressUpdate } from '../../platform/progress/store';
 
 export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnType<typeof pathStudy>>; roadmap: Roadmap }) {
   const { path, plan, next: first } = study;
   const pathId = path.id;
-  const { t } = useI18n();
-  const progress = useProgress();
+  const coding = codingPractice(pathId);
   const update = useProgressUpdate();
   const listId = roadmapListId(pathId);
   const { steps, done, current, percent, minutes } = plan;
@@ -94,26 +94,20 @@ export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnTyp
                 <div className="guided-roadmap__content">
                   <div className="milestone-material">
                     <p><strong>Learn</strong> {step.learn}</p>
-                    <ol className="study-order">
-                      {step.resources.map((key, i) => {
-                        const resource = findStudyLink(key)!;
-                        const completed = isItemDone(progress, key) || (resource.kind === 'path' && step.inherited);
-                        const next = current === step && first?.key === key;
-                        return <li key={key} data-next={next} data-completed={completed}>
-                          <span className="resource-index" aria-hidden="true">{completed ? '✓' : i + 1}</span>
-                          <span>
-                            <small id={`kind-${step.id}-${i}`}>
-                              {t(`kind.${resource.kind}`)}
-                              {!roadmap.steps[index]!.resources.includes(key) && ' · Foundation'}
-                              {completed ? ' · Complete' : next ? ' · Up next' : ''}
-                            </small>
-                            <Link className="study-link" to={resource.url} onClick={begin}
-                              aria-describedby={`kind-${step.id}-${i}`}>{resource.title}</Link>
-                          </span>
-                          <Icon name="arrow"/>
-                        </li>;
-                      })}
-                    </ol>
+                    {coding?.step === step.id && (
+                      <div className="path-coding" data-testid="path-coding">
+                        <strong>New to coding? Try this first</strong>
+                        <p>{coding.goal}</p>
+                        {coding.languages.map((lang, n) => (
+                          <Link key={lang} to={`/programming/${lang}`} onClick={begin}>
+                            {LANGUAGE_COURSES.find(course => course.id === lang)!.name} course{n === 0 && ' · Start or resume'}
+                          </Link>
+                        ))}
+                        <small>Optional practice · Course time and progress are separate. Use the back link in the course to return here.</small>
+                      </div>
+                    )}
+                    <SessionList key={pathId + step.id} step={step} original={roadmap.steps[index]!.resources}
+                      next={current === step ? first?.key : undefined} begin={begin}/>
                   </div>
                   <div className="milestone-practice">
                     <p><strong>Practice</strong> {step.practice}</p>

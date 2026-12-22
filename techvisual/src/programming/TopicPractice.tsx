@@ -8,10 +8,11 @@ import { predict, walkthrough } from './courses/engine';
 import { acceptsRepair } from './courses/repairs';
 import type { Topic } from './courses/model';
 import { Playback } from './Playback';
+import { StepTitle } from './StepTitle';
 import { TraceView } from './TraceView';
 import type { LanguageId } from './types';
 
-export function TopicPractice({ topic, language, next }: { topic: Topic; language: LanguageId; next: string }) {
+export function TopicPractice({ label, topic, language, next }: { label: string; topic: Topic; language: LanguageId; next: string }) {
   const list = codingList(language);
   const saved = useProgress().checklists[list] ?? [];
   const update = useProgressUpdate();
@@ -28,7 +29,7 @@ export function TopicPractice({ topic, language, next }: { topic: Topic; languag
   }
   return <section aria-labelledby="program-heading">
     <p className="eyebrow">{topic.level} · {first === -1 ? 'Workshop complete' : 'Topic workshop'}</p>
-    <h2 id="program-heading" tabIndex={-1}>{topic.title}</h2>
+    <h2 id="program-heading" tabIndex={-1}><StepTitle label={label} title={topic.title} /></h2>
     <p className="coding-concept">{topic.explain}</p>
     {stage === 0 ? <WorkedExample steps={topic.guide} /> :
       <details className="course-detail"><summary>Review the example</summary><WorkedExample steps={topic.guide} /></details>}

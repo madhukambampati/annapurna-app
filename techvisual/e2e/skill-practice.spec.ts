@@ -92,6 +92,7 @@ for (const [path, lab, runs] of [
     const guide = page.getByTestId('guided-roadmap');
     const link = guide.locator('a[href="/labs/' + lab + '"]').first();
     await guide.locator('.milestone-map button').nth(1).click();
+    if (path !== 'etl-testing') await guide.locator('.skill > details[open]').getByRole('button', { name: 'Show all', exact: true }).click();
     await link.click();
     for (const values of runs) {
       for (const [i,v] of values.entries()) await page.locator('.bench select').nth(i).selectOption(String(v));

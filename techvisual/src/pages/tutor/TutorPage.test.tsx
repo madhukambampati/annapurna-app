@@ -64,6 +64,16 @@ it('answers an English fresher question in Tenglish with local advice', () => {
   expect(screen.queryByTestId('closest-matches')).toBeNull();
 });
 
+it('answers a Tenglish programming question locally and opens the relevant exercise', () => {
+  fireEvent.change(screen.getByLabelText('Answer language'), { target: { value: 'te-Latn' } });
+  fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'python lo loop ante enti' } });
+  click('Ask');
+  const log = screen.getByRole('log');
+  expect(log.querySelector('p[lang="te-Latn"]')).toHaveTextContent('Loop ante oka panini malli malli cheyadam');
+  expect(screen.getByRole('link', { name: 'Python lo practice cheyandi' })).toHaveAttribute('href', '/programming/python?unit=start-3');
+  expect(log.querySelector('a[href="/career-paths/ai-engineer"]')).toBeNull();
+});
+
 it('distinguishes an empty cache from a successfully removed model', () => {
   click('Remove downloaded model');
   expect(worker.postMessage).toHaveBeenCalledExactlyOnceWith({ type: 'remove' });

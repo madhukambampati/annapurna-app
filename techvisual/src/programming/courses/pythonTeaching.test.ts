@@ -3,14 +3,14 @@ import { addAssessment, emptyProgress, exportProgress, importProgress, markCheck
 import { CHECKPOINTS } from '../catalogue';
 import { codingList, codingTasks, languageStatus, originalPythonTopics, phases } from '../progression';
 import { projectTests } from '../projectTests';
-import { predict, trackKeys } from './engine';
+import { predict, trackKeys, walkthrough } from './engine';
 import python from './python';
 
 const now = new Date('2026-12-22T00:00:00.000Z');
 const id = codingList('python');
 const beginnings = ['first-greeting', 'first-execution', 'first-comments', 'first-input'];
 const additions = {
-  Beginner: ['constants', 'enumerate'],
+  Beginner: ['constants', 'enumerate', 'list-copy', 'tuple-unpacking', 'sets'],
   Intermediate: ['recursion', 'lambda', 'map', 'filter', 'reduce', 'csv-files', 'virtual-environments', 'pip', 'api-requests', 'regular-expressions'],
   Advanced: ['multiprocessing'],
   Professional: ['garbage-collection', 'gil', 'bytecode', 'cache-misses', 'package-version'],
@@ -31,6 +31,37 @@ describe('Python additions', () => {
       expect(topic.source).toMatch(/^https:\/\/docs.python.org\/3\.12\//);
       expect(topic.title).not.toMatch(/^Beginner ·/);
     }
+  });
+
+  it('stops at the undefined name, then reaches print after repair for either delivery', () => {
+    const i = python.topics.findIndex(t => t.id === 'error-messages');
+    expect(python.topics[i - 1]?.id).toBe('type-conversion');
+    const topic = python.topics[i]!;
+    expect(topic.level).toBe('Beginner');
+    for (const [sample, expected] of ['5', '8'].entries()) {
+      const failed = walkthrough(topic, sample, true);
+      expect(failed.frames.map(frame => frame.line)).toEqual([1, 2, 3]);
+      expect(failed.frames.at(-1)?.output).toBe('');
+      expect(failed.frames.at(-1)?.error).toBe("NameError: name 'stock' is not defined");
+      const repaired = walkthrough(topic, sample, false);
+      expect(repaired.frames.map(frame => frame.line)).toEqual([1, 2, 3, 4]);
+      expect(repaired.frames.at(-1)?.output).toBe(expected);
+    }
+  });
+
+  it('traces only the winning branch and catches both priority and boundary errors', () => {
+    const i = python.topics.findIndex(t => t.id === 'elif');
+    expect(python.topics[i - 1]?.id).toBe('truth');
+    const topic = python.topics[i]!;
+    expect(topic.level).toBe('Beginner');
+    const trace = (sample: number, broken: boolean) => {
+      const run = topic.run(sample, broken);
+      return [run.result, run.steps.map(([line]) => line)];
+    };
+    expect(trace(0, true)).toEqual(['Review', [1, 2, 3, 4, 5, 8]]);
+    expect(trace(0, false)).toEqual(['Manager', [1, 2, 3, 8]]);
+    expect(trace(1, true)).toEqual(['Normal', [1, 2, 4, 7, 8]]);
+    expect(trace(1, false)).toEqual(['Review', [1, 2, 4, 5, 8]]);
   });
 
   it('only verified prediction, trace and repair advance a first lesson, before start-1', () => {

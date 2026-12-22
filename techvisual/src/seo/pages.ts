@@ -100,8 +100,9 @@ function firstRead(page: PrerenderPage, art?: HeroArt) {
     <div class="free-note">${escapeHtml(ui['home.free'])}</div>
     <h1>${escapeHtml(ui['home.title'])} <em>${escapeHtml(ui['home.emphasis'])}</em></h1>
     <p>${escapeHtml(ui['home.blurb'])}</p>
-    <div class="hero__actions"><a class="btn btn--primary" href="/career-paths">${escapeHtml(ui['home.choose'])}</a>
-    <a class="btn" href="/learn">${escapeHtml(ui['home.explore'])}</a></div>
+    <div class="hero__actions"><a class="btn btn--primary" href="/programming/python?unit=first-greeting">${escapeHtml(ui['home.start'])}</a>
+    <div class="hero__actions"><a class="btn" href="/career-paths">${escapeHtml(ui['home.choose'])}</a>
+    <a class="btn" href="/learn">${escapeHtml(ui['home.explore'])}</a></div></div>
     </div>`;
   };
   const intro = home ? `<div class="welcome">${homeCopy('en')}${homeCopy('te')}

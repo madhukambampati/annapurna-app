@@ -60,7 +60,7 @@ for (const { id, name } of LANGUAGE_COURSES) describe(name + ' course', () => {
           expect(lines[frame.line - 1]?.trim(), String(frame.line)).toBeTruthy();
           expect(frame.note.trim()).toBeTruthy();
         }
-        expect(frames.at(-1)?.output).toEqual(topic.run(sample, broken).result);
+        expect(frames.at(-1)?.error ?? frames.at(-1)?.output).toEqual(topic.run(sample, broken).result);
       }
     }
   });

@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### First-time coding and roadmap clarity · 2026-12-22 · preview candidate
+
+All five language outlines and lesson headings now put the step number and concept before the task. A learner can edit and run a greeting in the opening activity. Python adds branching with elif and reading a NameError, with list append/copy, tuple unpacking and set membership in the beginner goal. Home starts at the first Python activity in either UI language. Help now answers specific programming questions before generic language introductions.
+
+All 30 paths link to optional language practice with a return link. Long steps start with one short topic. ML training now comes before deployment, web and mobile UI study follows variables and functions, and security moves pipeline study after access basics. Snapshot comparison with 9046a1c found identical ordered milestone IDs and identical sets of activities for each path. Existing checklist keys are retained with six additional Python keys.
+
+Local checks passed for lint, type checking and a focused 416-test rerun including all paths after correcting the mobile order. Fifty Python sample runs matched the teaching examples. Vite and prerender produced 475 pages including 471 sitemap entries after separating the first-line example from the route entry. Playwright passed the four desktop/mobile home and topic navigation checks and seven mobile programming entry, beginner goal and return checks after correcting the selectors. Next gates are the full CI suite and Cloudflare preview verification. Hold production for owner review.
+
 ### Rust and combined programming release candidate · 2026-12-22
 
 Rust now has 66 activities. Six introductory workshops precede the original five modules. Five further Beginner workshops, three Intermediate, seven Advanced and six Professional workshops follow the original activities in their respective levels. The five optional projects use the original Cargo setup and accept the two starter rows before the learner tries the project commands. Each has five downloadable integration checks. Tuples, moves and error propagation already have worked examples in the existing course.

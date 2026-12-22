@@ -765,7 +765,7 @@ export const LABS: readonly Lab[] = [
       'The product team wants to know which customers are likely to cancel. You have 5,000 customer rows, split into training, validation and test sets. Training is simulated: scores come from fixed formulas, so every run gives the same numbers.',
       'The lab walks through the mistakes that most often make a model look good in a notebook and fail in production: missing values, a feature that is only known after the event, a model that memorises its training data, and data that changes after launch.',
     ],
-    prerequisites: ['ml-training-overfitting', 'mlops-model-drift'],
+    prerequisites: ['ml-training-overfitting'],
     tasks: [
       {
         id: 'explore',
@@ -794,7 +794,7 @@ export const LABS: readonly Lab[] = [
       {
         id: 'drift',
         title: 'Monitor and retrain',
-        detail: 'Deploy the model, watch it for a few weeks, find the drift, retrain on recent data and check again.',
+        detail: 'Deploy means putting the model to work. Drift means the new customers differ from the ones it learned from. Check week 8 for a change in plan types and accuracy, retrain on recent data and check again.',
         hints: ['deploy, then monitor --week 8.', 'A new plan type appeared after launch. retrain --include-recent, then monitor --week 8 again.'],
       },
     ],

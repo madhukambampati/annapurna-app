@@ -118,6 +118,35 @@ const topics: Topic[] = [
     interview: ['What if the input is "2.5"?', 'int("2.5") raises ValueError. Ask for a whole count instead of silently rounding someone’s order.'],
     source: 'library/functions.html#int',
   }),
+  lesson(['Morning delivery', 4], ['Evening delivery', 7], {
+    id: 'error-messages', level: 'Beginner', title: 'Find the line that stopped a packing slip',
+    concepts: ['Reading error messages', 'traceback', 'NameError', 'debugging'],
+    explain: 'An error message tells you what went wrong. When a running program stops with an error, Python usually shows the steps that led there. That report is called a traceback. Read it from the bottom up.',
+    guide: [
+      'Imagine bill.py has three lines. The first sets cost = 8, the second sets fee = 2 and the third says print(amount + fee).',
+      'Start at the bottom of the report. “NameError: name \'amount\' is not defined” means Python could not find a value for amount. Look up to the last file entry, “File "bill.py", line 3”. That is where Python tried to use the missing name.',
+      'Check earlier lines. The price already has a name, cost. Change line 3 to print(cost + fee) and run it again. It prints 10. Finding a cause, making a change and checking the result is called debugging.',
+      'The walkthrough shows just the line number and the final error message. An error can stop the program before it prints anything.',
+    ],
+    alternatives: ['extra + received', '(received + extra)'],
+    task: 'A packing slip should show the number of parcels received plus one spare. In the broken version, find the unknown name and repair the calculation for both deliveries.',
+    code: 'received = @input\nextra = 1\npacked = @edit\nprint(packed)',
+    repair: ['stock + extra', 'received + extra', 'Line 3 asks for stock, but line 1 named the delivery count received. Use that name so the total follows the delivery size.'],
+    hint: 'Which name on line 1 already holds the delivery count? Add the spare to that value.',
+    run(received, bad) {
+      const steps: Moment[] = [
+        [1, 'received = ' + received, 'Remember the delivery count under the name received.'],
+        [2, 'extra = 1', 'One spare parcel goes on the slip.'],
+      ];
+      if (bad) return trace("NameError: name 'stock' is not defined", ...steps,
+        [3, 'Line 3 · NameError', 'Python cannot find stock. It stops here, so packed gets no value and line 4 never prints.']);
+      return trace(received + 1, ...steps,
+        [3, 'packed = ' + (received + 1), 'Both names are available. Add one spare to the delivery count.'],
+        [4, 'print(packed)', 'The slip now shows the total. Check it again with a different delivery size.']);
+    },
+    interview: ['Why check earlier lines if the traceback points to line 3?', 'Line 3 is where Python noticed the problem. A spelling mistake or a skipped assignment earlier can also leave a name without a value.'],
+    source: 'tutorial/errors.html#exceptions',
+  }),
   lesson(['Morning load', 15], ['Late load', 23], {
     id: 'division', level: 'Beginner', title: 'Separate full boxes from leftovers',
     concepts: ['/', '//', '%', 'precedence'],
@@ -164,6 +193,45 @@ const topics: Topic[] = [
     },
     interview: ['Will a field of three spaces count as empty?', 'No. It contains three characters. Strip whitespace before testing the field.'],
     source: 'library/stdtypes.html#truth-value-testing',
+  }),
+  lesson(['First ticket', 60], ['Second ticket', 30], {
+    id: 'elif', level: 'Beginner', title: 'Choose one queue for a waiting customer',
+    concepts: ['elif', 'if elif else', 'first matching condition'],
+    explain: 'The word elif means “else if”. Use it when several rules could apply but you want just one result. Python checks the rules in order and stops at the first match. An else at the end handles everything left over.',
+    guide: [
+      'A desk sends waits of 60 minutes or more to a manager, 30 to 59 minutes to a reviewer and shorter waits to the normal queue. Put the longest wait first because a 60-minute wait also reaches 30.',
+      'For a 35-minute wait, if minutes >= 60: asks “at least 60?” The answer is no. Next, elif minutes >= 30: asks “at least 30?” The answer is yes. Only the indented line under that rule runs.',
+      'The colon starts the instructions for a rule. Line up if, elif and else at the same left edge. At 12 minutes both tests fail, so Python runs the indented line under else.',
+    ],
+    alternatives: ['elif 30 <= minutes', 'elif minutes > 29'],
+    task: 'Route waits of 60 minutes or more to Manager, 30 to 59 minutes to Review and shorter waits to Normal. All waits are in whole minutes.',
+    code: 'minutes = @input\nif minutes >= 60:\n    queue = "Manager"\n@edit:\n    queue = "Review"\nelse:\n    queue = "Normal"\nprint(queue)',
+    repair: ['if minutes > 30', 'elif minutes >= 30', 'A second if starts a new decision and can overwrite Manager with Review. Use elif to keep the first match and >= to include exactly 30.'],
+    hint: 'Continue the first decision and include exactly 30. Replace only the words and comparison before the colon.',
+    run(minutes, bad) {
+      const manager = minutes >= 60;
+      const steps: Moment[] = [
+        [1, 'minutes = ' + minutes, 'Read the whole number of minutes this ticket has waited.'],
+        [2, 'minutes >= 60 → ' + (manager ? 'True' : 'False'), manager ? 'This wait reaches the manager rule.' : 'The first rule does not apply. Try the next one.'],
+      ];
+      let queue = 'Manager';
+      if (manager) steps.push([3, 'queue = "Manager"', bad ? 'A separate if comes next, so the choice could still change.' : 'The first rule matched. Skip the rest of this decision.']);
+      if (bad || !manager) {
+        const review = bad ? minutes > 30 : minutes >= 30;
+        steps.push([4, 'minutes ' + (bad ? '>' : '>=') + ' 30 → ' + (review ? 'True' : 'False'),
+          bad ? 'A new if checks even a ticket already assigned to a manager. It excludes exactly 30.' : 'This rule includes a wait of exactly 30 minutes.']);
+        if (review) {
+          queue = 'Review';
+          steps.push([5, 'queue = "Review"', manager ? 'The second decision replaced the earlier choice.' : 'The review rule matches, so skip else.']);
+        } else {
+          queue = 'Normal';
+          steps.push([7, 'queue = "Normal"', 'The last test failed, so Python uses its else branch.']);
+        }
+      }
+      return trace(queue, ...steps, [8, 'print(queue)', 'Show the final queue on the ticket.']);
+    },
+    interview: ['What if you put the 30-minute rule first and the 60-minute rule under elif?', 'A 70-minute ticket would go to Review. The first rule would already be true, so Python would skip the manager rule. Test overlapping rules in the intended priority order.'],
+    source: 'tutorial/controlflow.html#if-statements',
   }),
   lesson(['Warehouse', 'DEL-204'], ['Storefront', 'PUN-75'], {
     id: 'string-slices', level: 'Beginner', title: 'Read a character or a slice of text',
@@ -335,7 +403,7 @@ const topics: Topic[] = [
     source: 'library/functions.html#enumerate',
   }),
   lesson(['Pickup', ['M3', 'N6']], ['Dispatch', ['X9', 'X4', 'N2']], {
-    id: 'list-copy', level: 'Intermediate', title: 'Edit a list without losing the original',
+    id: 'list-copy', level: 'Beginner', title: 'Edit a list without losing the original',
     concepts: ['lists', 'append', 'shallow copy', 'aliasing', 'identity'],
     explain: 'When you need to edit a list but keep an earlier version, make a separate list first. A second name alone still points to the same list.',
     guide: [
@@ -358,7 +426,7 @@ const topics: Topic[] = [
     source: 'tutorial/datastructures.html#more-on-lists',
   }),
   lesson(['Dock scan', ['Q1', 'open']], ['Desk scan', ['P6', 'closed']], {
-    id: 'tuple-unpacking', level: 'Intermediate', title: 'Give each field of a pair a name',
+    id: 'tuple-unpacking', level: 'Beginner', title: 'Give each field of a pair a name',
     concepts: ['tuples', 'unpacking', 'positional order'],
     explain: 'A tuple keeps related values together in a fixed order. You can read the items by position and give each one a name.',
     guide: [
@@ -379,7 +447,7 @@ const topics: Topic[] = [
     source: 'tutorial/datastructures.html#tuples-and-sequences',
   }),
   lesson(['Retry log', ['k', 'k', 'v']], ['Night log', ['x', 'x', 'y', 'z']], {
-    id: 'sets', level: 'Intermediate', title: 'Count distinct requests',
+    id: 'sets', level: 'Beginner', title: 'Count distinct requests',
     concepts: ['sets', 'duplicates', 'membership', 'hashable values'],
     explain: 'A set keeps one copy of each distinct value. It lets you count unique IDs even when a request appears in the log several times.',
     guide: [

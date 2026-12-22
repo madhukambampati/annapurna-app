@@ -10,8 +10,9 @@ import { useI18n } from '../../i18n/useI18n';
 import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
+import { unitLink } from '../../programming/progression';
 import { definitionSource } from '../../platform/tutor/definitions';
-import { CAREER_QUESTIONS, LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
+import { CAREER_QUESTIONS, LANGUAGES, MAX_QUESTION, STUDY_NOTES, asksForRecap, echoesQuestion, findStudyNote, studyExercise, usesAnswerScript, type TutorLanguage } from '../../platform/tutor/studyNotes';
 import { MODEL_NAME, MAX_CONTEXT, type TutorRequest, type TutorResponse } from '../../platform/tutor/protocol';
 import type { ItemKey } from '../../data/types';
 
@@ -36,6 +37,13 @@ const STARTERS: Record<TutorLanguage, string> = {
   'te-Latn': 'Mee question ki match ayye topic dorakaledu. “DNS ante enti?” laanti chinna question adagandi leda ee moodu lessons lo okati enchukondi.',
 };
 
+const practiceLabels: Record<TutorLanguage, (course: string) => string> = {
+  en: name => 'Try the ' + name + ' exercise',
+  te: name => name + 'లో సాధన చేయండి',
+  hi: name => name + ' में अभ्यास करें',
+  'te-Latn': name => name + ' lo practice cheyandi',
+};
+
 interface Entry {
   id: number;
   question: string;
@@ -43,6 +51,7 @@ interface Entry {
   language: TutorLanguage;
   source?: ItemKey;
   related?: readonly ItemKey[];
+  exercise?: ReturnType<typeof studyExercise>;
   kind: 'note' | 'no-match' | 'generated';
   studyNote?: string;
   matches?: ReturnType<typeof closestMaterials>;
@@ -244,7 +253,7 @@ export default function TutorPage() {
     const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
     const matched = definition ?? note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? messages.at(-1)?.source;
-    const start = { id: ++entryCount.current, question: text, language, source, related: note?.related };
+    const start = { id: ++entryCount.current, question: text, language, source, related: note?.related, exercise: studyExercise(note, text) };
     const topicDefinition = definition?.startsWith('topic:') ? findDoc(definition)?.summary : undefined;
     if (model !== 'ready' || !useModel || !source || !workerRef.current || topicDefinition) {
       let answer = topicDefinition ?? note?.answers[language];
@@ -335,6 +344,11 @@ export default function TutorPage() {
                     ))}
                   </ul>
                 </>}
+                {entry.exercise && <p>
+                  <Link className="btn" lang={LANGUAGES[entry.language].tag} to={unitLink(entry.exercise.course.id, entry.exercise.unit)}>
+                    {practiceLabels[entry.language](entry.exercise.course.name)}
+                  </Link>
+                </p>}
                 {source && (entry.related ? (
                   <ul className="link-list">
                     <li><Link className="btn" to={source.url}>{source.title}</Link></li>

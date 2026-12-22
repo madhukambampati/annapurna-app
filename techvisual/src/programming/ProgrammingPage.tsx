@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader, ProgressBar } from '../components/ui';
+import { codingPractice } from '../data/pathProgramming';
+import { findStudyLink } from '../data/studyLinks';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import NotFoundPage from '../pages/NotFoundPage';
 import { PASS_RATIO } from '../platform/progress/gamification';
@@ -9,6 +11,8 @@ import { programmingHead } from '../seo/programming';
 import { LANGUAGE_COURSES, PROGRAMMING, STAGES } from './catalogue';
 import { levels, type Level, type Topic, type Track } from './courses/model';
 import { codingTasks, editableModules, examSize, languageStatus, phases, practiceLink, unitLink, writingTasks, type WritingTask } from './progression';
+import { foundationConcept, workshopConcept } from './lessonConcepts';
+import { StepTitle } from './StepTitle';
 import { TopicPractice } from './TopicPractice';
 import { Portfolio, CourseAssessment } from './FinishCourse';
 import { Studio } from './Studio';
@@ -70,7 +74,7 @@ function Directory() {
             <h3><Link to={'/programming/' + info.id}>{info.name}</Link></h3>
             <p>{info.summary}</p>
             <p className="small muted">5 foundations · {report.total} workshops · Project &amp; assessment</p>
-            <span className="coding-action">{report.complete ? 'Review course' : !report.started ? 'Start with module 1'
+            <span className="coding-action">{report.complete ? 'Review course' : !report.started ? 'Start with step 1'
               : report.saved.length || status.finished ? 'Resume course' : 'Resume module ' + (status.step + 1) + ' · ' + STAGES[status.stage]} <span aria-hidden="true">→</span></span>
           </li>;
         })}
@@ -88,6 +92,7 @@ function Directory() {
 interface Unit {
   id: string;
   title: string;
+  label?: string;
   keywords: string;
   concepts?: string[];
   done: boolean;
@@ -121,11 +126,11 @@ function Outline({ groups, current, language }: { groups: Group[]; current: stri
     const terms = unit.concepts;
     if (!term || !terms?.length) return null;
     const primary = terms.find(item => item.toLowerCase().includes(term));
-    if (!primary || unit.title.toLowerCase().includes(primary.toLowerCase())) return null;
+    if (!primary || (unit.title + ' ' + (unit.label ?? '')).toLowerCase().includes(primary.toLowerCase())) return null;
     return <small>{primary}</small>;
   }
   const matching = groups.map(group => ({
-    ...group, units: group.units.filter(u => (u.title + ' ' + u.keywords).toLowerCase().includes(term)),
+    ...group, units: group.units.filter(u => [u.label, u.title, u.keywords].join(' ').toLowerCase().includes(term)),
   })).filter(group => group.units.length);
   const count = matching.reduce((sum, group) => sum + group.units.length, 0);
   return <nav className="course-outline" aria-label="Course outline">
@@ -143,7 +148,8 @@ function Outline({ groups, current, language }: { groups: Group[]; current: stri
       <ol>{units.map(u => <li key={u.id}>
         <Link aria-current={u.id === current ? 'step' : undefined} to={unitLink(language, u.id)}>
           <span aria-hidden="true">{u.done ? '✓' : '○'}</span>
-          <span>{u.done && <span className="visually-hidden">Complete · </span>}{u.title}
+          <span>{u.done && <span className="visually-hidden">Complete · </span>}
+            {u.label ? <StepTitle label={u.label} title={u.title} /> : u.title}
             {subtitle(u)}
           </span>
         </Link>
@@ -158,25 +164,34 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const info = LANGUAGE_COURSES.find(row => row.id === id)!;
   const head = programmingHead(info);
   useDocumentHead(head);
-  const report = languageStatus(id, useProgress());
+  const progress = useProgress();
+  const report = languageStatus(id, progress);
+  const practice = progress.studyPath ? codingPractice(progress.studyPath) : undefined;
+  const roadmap = practice?.languages.includes(id) ? findStudyLink('path:' + progress.studyPath) : undefined;
   const [params, setParams] = useSearchParams();
   const [initial] = useState(report.next);
   const [show, setShow] = useState(false);
   // Keep the five positional start-N ids and module-N checkpoints intact.
   const first = track.topics.filter(t => t.id.startsWith('first-'));
   const workshops = track.topics.filter(t => !t.id.startsWith('first-'));
+  // Number only lessons, in the same order as the unfiltered outline.
+  // Optional projects and the editor never interrupt the step sequence.
+  let number = 0;
+  const stepLabel = (concept: string) => 'Step ' + (++number) + ' · ' + concept;
   function workshop(t: Topic): Unit {
     return {
-      id: t.id, title: t.title, concepts: t.concepts, keywords: [t.id, ...t.concepts].join(' '),
+      id: t.id, title: t.title, label: stepLabel(workshopConcept(id, t)),
+      concepts: t.concepts, keywords: [t.id, ...t.concepts].join(' '),
       done: phases.every(phase => report.saved.includes(phase + '-' + t.id)),
     };
   }
   const projects = track.projects ?? [];
   const groups: Group[] = [
     { label: 'Start here', units: [
-      ...first.map(t => ({ ...workshop(t), title: t.level + ' · ' + t.title })),
+      ...first.map(workshop),
       ...steps.map((step, i) => ({
-        id: 'start-' + (i + 1), title: step.title, keywords: step.concept, done: !!report.foundations.done[i],
+        id: 'start-' + (i + 1), title: step.title, label: stepLabel(foundationConcept(id, i)),
+        keywords: step.concept, done: !!report.foundations.done[i],
       })),
     ] },
     { label: 'Write from scratch', units: [
@@ -196,6 +211,8 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   ];
   const all = groups.flatMap(group => group.units);
   const unit = all.find(u => u.id === params.get('unit'))?.id ?? initial;
+  const label = all.find(u => u.id === unit)?.label;
+  const suggested = all.find(u => u.id === report.next);
   const index = steps.findIndex((_, i) => unit === 'start-' + (i + 1));
   const topic = track.topics.find(t => t.id === unit);
   const beginner = groups.find(g => g.label === 'Beginner')!.units;
@@ -232,6 +249,9 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
       intro={<p>{foundation ? start : info.summary} {id === 'typescript'
         ? <>Start with <Link to="/programming/javascript">JavaScript foundations</Link>.</>
         : 'No prior coding experience required.'}</p>} />
+    {roadmap && practice && <p className="small">
+      <Link to={roadmap.url + '#milestone-' + practice.step}>← Back to {roadmap.title}</Link>
+    </p>}
     <div className="course-overview">
       <div><strong>Full course</strong>
         <ProgressBar value={completed / required.length} label={info.name + ' course'}
@@ -239,7 +259,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         {projects.length > 0 && <span className="small">{all.filter(u => u.id.startsWith('project-') && u.done).length} of {projects.length} optional practice projects complete</span>}
       </div>
       <div className="course-shortcuts">
-        <Link to={unitLink(id, 'editor')}>Write code</Link>
+        <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>
         <Link to={unitLink(id, 'project')}>Project</Link>
         <Link to={unitLink(id, 'assessment')}>Assessment</Link>
       </div>
@@ -251,8 +271,8 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         <Link to="/my-learning">View My Learning →</Link>
       </> : <>
         <strong>First goal · {firstGoal.filter(u => u.done).length} of {firstGoal.length}</strong>
-        <span> Finish the five foundations and {first.length + beginner.length} beginner workshops. You can pause there or go further.</span>
-        {unit !== firstMissing.id && <Link to={unitLink(id, firstMissing.id)}>Next for beginners · {firstMissing.title} →</Link>}
+        <span> Complete {first.length} first steps, then {steps.length} foundations and {beginner.length} beginner workshops. You can pause there or go further.</span>
+        {unit !== firstMissing.id && <Link to={unitLink(id, firstMissing.id)}>Next for beginners · {firstMissing.label ?? firstMissing.title} →</Link>}
       </>}
     </div>
     <div className="course-shell" id="course-work">
@@ -267,12 +287,17 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
       </div>
       <div className="course-content">
         {!report.complete && unit !== report.next && (atGoal || report.next !== firstMissing.id) && <Link className="small" to={unitLink(id, report.next)}>
-          Next unfinished · {all.find(u => u.id === report.next)?.title} →
+          Next unfinished · {suggested?.label ?? suggested?.title} →
         </Link>}
-        {foundation && <Studio key={unit} course={course} index={index} onOpen={i => setParams({ unit: 'start-' + (i + 1) })} />}
+        {foundation && <Studio key={unit} label={label!} course={course} index={index} onOpen={i => setParams({ unit: 'start-' + (i + 1) })} />}
         {foundation && report.foundations.finished && <Link className="study-link" to={unitLink(id, workshops[0]!.id)}>Explore the topic workshops →</Link>}
-        {topic && <TopicPractice key={unit} topic={topic} language={id}
+        {topic && <TopicPractice key={unit} label={label!} topic={topic} language={id}
           next={nextTopic ?? (report.exercises === codingTasks.length ? 'project' : 'editor')} />}
+        {unit === first[0]?.id && <aside className="writing-invite" aria-label="First writing practice">
+          <h3>Try your first line · optional</h3>
+          <p>Change a greeting and run it here. You can come back to this step without losing completed activities.</p>
+          <Link className="btn" to={editLink}>Write your first line →</Link>
+        </aside>}
         {(writing || foundation) && <aside className="writing-invite" aria-label="Independent practice">
           {endOfLevel && topic?.level === 'Beginner' && atGoal && <strong>You can stop here. Your beginner goal is complete.</strong>}
           <h3>{topic ? topic.level : 'First steps'} · Write it yourself</h3>

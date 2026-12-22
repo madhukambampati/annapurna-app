@@ -4,12 +4,13 @@ import { RangeEndpoints } from '../components/RangeEndpoints';
 import { markChecklistItem } from '../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../platform/progress/store';
 import { checkpoint, courseStatus, listFor, STAGES } from './catalogue';
+import { StepTitle } from './StepTitle';
 import { TraceView } from './TraceView';
 import type { Exercise, LanguageCourse } from './types';
 
-type StudioProps = { course: LanguageCourse; index: number; onOpen: (index: number) => void };
+type StudioProps = { label: string; course: LanguageCourse; index: number; onOpen: (index: number) => void };
 
-export function Studio({ course, index, onOpen }: StudioProps) {
+export function Studio({ label, course, index, onOpen }: StudioProps) {
   const list = listFor(course.id);
   const saved = useProgress().checklists[list] ?? [];
   const status = courseStatus(saved);
@@ -22,7 +23,8 @@ export function Studio({ course, index, onOpen }: StudioProps) {
   };
   const nextStep = status.done.findIndex((done, i) => !done && i > index);
   return <section aria-labelledby="program-heading">
-    <h2 id="program-heading" tabIndex={-1}>Module {index + 1}. {step.title}</h2>
+    <p className="eyebrow">Foundation module {index + 1} of {course.steps.length}</p>
+    <h2 id="program-heading" tabIndex={-1}><StepTitle label={label} title={step.title} /></h2>
     <p className="coding-concept">{step.concept}</p>
     <p className="coding-analogy">{step.analogy}</p>
     <div className="read-code"><strong>How to read the code</strong><p>{step.syntaxHelp}</p></div>

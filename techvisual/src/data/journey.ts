@@ -20,7 +20,7 @@ export function duration(minutes: number) {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-function estimate(key: ItemKey): number {
+export function guidedMinutes(key: ItemKey): number {
   const [kind, id] = key.split(':');
   if (kind === 'lesson') return findLesson(id!)!.minutes;
   if (kind === 'lab') return findLabEntry(id)!.minutes;
@@ -34,7 +34,7 @@ function plan(id: string) {
     const resources = withPrerequisites(step.resources, seen);
     // A repeated lab can be used for a different task later in the roadmap.
     for (const key of step.resources) if (!resources.includes(key)) resources.push(key);
-    return { ...step, resources, minutes: resources.reduce((sum, key) => sum + estimate(key), 0) };
+    return { ...step, resources, minutes: resources.reduce((sum, key) => sum + guidedMinutes(key), 0) };
   });
 }
 

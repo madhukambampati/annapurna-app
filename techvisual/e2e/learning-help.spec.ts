@@ -141,3 +141,16 @@ test('basic technology questions work offline without optional inference', async
     await expect(page.locator('.tutor__answer').last()).toContainText(topic.replace(/^an? /, ''), { ignoreCase: true });
   }
 });
+
+test('a Tenglish question about loops goes directly to the Python exercise', async ({ page }) => {
+  await page.goto('/help');
+  await page.getByLabel('Answer language').selectOption('te-Latn');
+  await page.getByLabel('Your question').fill('python lo loop ante enti');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  const answers = page.getByRole('log');
+  await expect(answers.locator('.tutor__answer')).toContainText('Loop ante oka panini malli malli cheyadam');
+  await answers.getByRole('link', { name: 'Python lo practice cheyandi' }).click();
+  await expect(page).toHaveURL('/programming/python?unit=start-3');
+  await expect(page.locator('#program-heading')).toContainText('Repeat a packing task with a loop');
+  await expect(page.getByRole('button', { name: 'Predict', exact: true })).toBeVisible();
+});

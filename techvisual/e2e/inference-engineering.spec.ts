@@ -12,6 +12,7 @@ test('find the specialization from AI and ML and follow its saved roadmap', asyn
   await expect(page).toHaveURL(path);
   await expect(page.getByRole('heading', { name: 'Inference Engineering', exact: true })).toBeVisible();
   const guide = page.getByTestId('guided-roadmap');
+  await guide.getByRole('button', { name: 'Show all', exact: true }).click();
   await expect(guide.getByRole('link', { name: 'LLM inference serving and GPU capacity', exact: true })).toBeVisible();
   await guide.getByRole('checkbox', { name: 'Mark Step 1 complete' }).check();
   await expect(guide.getByText('1 of 4 steps complete')).toBeVisible();

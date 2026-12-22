@@ -23,9 +23,9 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
     operate: ['lab:managed-recovery', 'lab:request-dashboard', 'lab:blameless-review'],
   },
   'ai-engineer': {
-    ml: ['lesson:stack-and-queue'],
+    agent: ['lesson:stack-and-queue'],
     'llm-api': ['lesson:sql-tables-joins', 'lab:rest-orders', 'lab:prompt-contract'],
-    retrieval: ['lab:test-pyramid'], portfolio: ['lab:request-dashboard'],
+    retrieval: ['lab:test-pyramid'], portfolio: ['lesson:mlops-model-drift', 'lab:request-dashboard'],
   },
   'inference-engineering': {
     serve: ['lesson:variables-types-memory', 'lesson:docker-image-vs-container'],

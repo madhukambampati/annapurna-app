@@ -55,7 +55,7 @@ const aiGuide: GuidedRoadmap = {
     {
       id: 'ml', title: 'Understand machine learning and model evaluation',
       learn: 'Machine learning teaches a model to spot patterns in examples. Training builds these patterns. Inference uses them to predict. Strong training results and poor results on fresh examples suggest overfitting. Prevent data leakage by keeping test examples and their answers out of training.',
-      practice: 'In the ML lab, compare a simple model with a more complex one. Record their training and test results and explain which one you would choose.',
+      practice: 'In the ML lab, compare a simple model with a more complex one. Compare training and validation scores. Choose a model using validation, then use the test set for a final check.',
       doneWhen: 'You can explain training, inference, and a held-out test set using your own lab results.',
       resources: ['lesson:ml-training-overfitting', 'lab:ml-training'],
       references: [{ label: 'scikit-learn model selection and evaluation', href: 'https://scikit-learn.org/stable/model_selection.html' }],
@@ -73,7 +73,7 @@ const aiGuide: GuidedRoadmap = {
       learn: 'Retrieval means finding information that helps answer a question. Split documents into short passages called chunks. Search for relevant chunks and give them to a model before it writes an answer. This is retrieval-augmented generation (RAG). Showing the source helps a reader check the result.',
       practice: 'Use a few public or synthetic help articles. Start with keyword retrieval. Return the source article with each answer and handle questions your articles cannot answer.',
       doneWhen: 'You can show one supported answer with its source and one question that correctly returns “I don’t know.”',
-      resources: ['lesson:rag', 'lesson:tokenization-embeddings', 'project:rag-assistant'],
+      resources: ['lesson:tokenization-embeddings', 'lesson:rag', 'project:rag-assistant'],
       references: [{ label: 'Retrieval-Augmented Generation research paper', href: 'https://arxiv.org/abs/2005.11401' }],
     },
     {

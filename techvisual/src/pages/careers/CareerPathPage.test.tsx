@@ -10,6 +10,9 @@ import { roadmapListId } from '../../data/guidedRoadmaps';
 import { emptyProgress, SECTION_IDS } from '../../platform/progress/model';
 import { progressStore } from '../../platform/progress/store';
 import { bridges } from '../../studio/paths/bridges';
+import { codingPractice } from '../../data/pathProgramming';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
+import { studySessions } from './studySessions';
 import CareerPathPage from './CareerPathPage';
 
 afterEach(() => {
@@ -41,6 +44,17 @@ describe('career roadmap guidance', () => {
     const { minutes, steps } = journey(id, emptyProgress());
     expect(screen.getByTestId('path-overview')).toHaveTextContent(`${steps.length} steps · about ${duration(minutes)} of guided practice · 0% of roadmap complete`);
     expect(screen.getByTestId('path-coverage')).toHaveTextContent('skills with material here');
+    const coding = codingPractice(id)!;
+    const courses = screen.getByTestId('path-coding');
+    expect(courses.closest('[data-step]')).toHaveAttribute('data-step', coding.step);
+    expect([...courses.querySelectorAll('a')].map(link => link.getAttribute('href')))
+      .toEqual(coding.languages.map(lang => '/programming/' + lang));
+    for (const lang of coding.languages) expect(LANGUAGE_COURSES.some(c => c.id === lang)).toBe(true);
+    for (const step of journey(id, emptyProgress()).steps) {
+      const parts = studySessions(step.resources);
+      expect(parts.flatMap(p => p.items)).toEqual(step.resources);
+      expect(parts.every(p => p.title && p.items.length >= 1 && p.items.length <= 3)).toBe(true);
+    }
     const overview = screen.getByTestId('guided-roadmap').querySelector('.roadmap-overview')!;
     expect(overview).toHaveTextContent(duration(minutes) + ' guided time');
     const projects = new Set(steps.flatMap(s => s.resources).filter(key => key.startsWith('project:')));

@@ -16,7 +16,7 @@ test('programming is discoverable on Home and offers a JavaScript prerequisite',
   await expectNoA11yViolations(page);
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
   await page.getByRole('link', { name: 'JavaScript foundations' }).click();
-  await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
+  await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Tell a checkout screen what to show');
   const toggle = page.getByRole('button', { name: /Browse course outline/ });
   if (await toggle.isVisible()) await toggle.click();
   await page.locator('#units a[href$="unit=start-1"]').click();
@@ -37,23 +37,23 @@ for (const course of [python, javascript, typescript, java, rust]) {
       activity.getByRole('group', { name: group }).getByRole('button').nth(answer).click();
     await page.goto(path);
     if (course.id === 'typescript') {
-      await expect(page.locator('#program-heading')).toHaveText('Show visitors where to check in');
+      await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Show visitors where to check in');
       await page.goto(path + '?unit=start-1');
     }
     if (course.id === 'rust') {
-      await expect(page.locator('#program-heading')).toHaveText('Show a driver the loading bay');
+      await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Show a driver the loading bay');
       await page.goto(path + '?unit=start-1');
     }
     if (course.id === 'javascript') {
-      await expect(page.locator('#program-heading')).toHaveText('Tell a checkout screen what to show');
+      await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Tell a checkout screen what to show');
       await page.goto(path + '?unit=start-1');
     }
     if (course.id === 'java') {
-      await expect(page.locator('#program-heading')).toHaveText('Tell a ticket desk what to display');
+      await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Tell a ticket desk what to display');
       await page.goto(path + '?unit=start-1');
     }
     if (course.id === 'python') {
-      await expect(page.locator('#program-heading')).toHaveText('Run a welcome message at the counter');
+      await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Run a welcome message at the counter');
       await page.goto(path + '?unit=start-1');
     }
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name + ' foundations');

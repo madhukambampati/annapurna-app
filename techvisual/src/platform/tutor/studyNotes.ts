@@ -1,4 +1,6 @@
 import type { ItemKey } from '../../data/types';
+import { LANGUAGE_COURSES } from '../../programming/catalogue';
+import type { LanguageId } from '../../programming/types';
 import { spellingDistance } from '../search/spelling';
 
 export const LANGUAGES = {
@@ -13,7 +15,8 @@ interface StudyNote {
   terms: readonly string[];
   source: ItemKey;
   related?: readonly ItemKey[];
-  general?: boolean;
+  scope?: 'concept' | 'language' | 'career';
+  exercise?: Partial<Record<LanguageId, string>>;
   answers: Record<TutorLanguage, string>;
 }
 
@@ -43,7 +46,7 @@ export const STUDY_NOTES: readonly StudyNote[] = [
       'ye career', 'e career', 'ye path', 'e path', 'ekkada start cheyali', 'ekkada start cheyyali',
       'ye course tho start', 'e course tho start', 'career ela start',
     ],
-    general: true,
+    scope: 'career',
     source: 'lesson:requirements-acceptance-criteria',
     related: ['path:qa-engineer', 'path:business-analyst'],
     answers: {
@@ -165,6 +168,7 @@ export const STUDY_NOTES: readonly StudyNote[] = [
     terms: [...pythonVariableTerms, 'variable ante', 'variables ante',
       'వేరియబుల్', 'వేరియబుల్స్', 'చరరాశి', 'वेरिएबल', 'वैरिएबल', 'चर क्या है'],
     source: 'lesson:variables-types-memory',
+    exercise: { python: 'start-1', javascript: 'start-1', java: 'start-1', typescript: 'start-1', rust: 'start-1' },
     answers: {
       en: 'A variable is a name for a value so you can use it again. In Python, tickets = 2 makes the name tickets refer to 2 open requests. When another request arrives, tickets = tickets + 1 makes the same name refer to 3.',
       te: 'ఒక విలువను మళ్లీ వాడేందుకు దానికి పెట్టే పేరే వేరియబుల్. పైథాన్‌లో tickets = 2 అని రాస్తే tickets అనే పేరు పెండింగ్‌లో ఉన్న 2 అభ్యర్థనల సంఖ్యను సూచిస్తుంది. మరొక అభ్యర్థన వచ్చినప్పుడు tickets = tickets + 1 అని రాస్తే అదే పేరు ఇప్పుడు 3ని సూచిస్తుంది.',
@@ -218,12 +222,46 @@ export const STUDY_NOTES: readonly StudyNote[] = [
     },
   },
   {
-    terms: ['python', 'పైథాన్', 'पायथन', 'పైథాన్'], source: 'path:ai-engineer',
+    terms: ['loop', 'loops', 'లూప్', 'లూపులు', 'లూప్‌లు', 'लूप'],
+    source: 'lesson:control-flow-functions', scope: 'concept',
+    exercise: { python: 'start-3', javascript: 'start-3', java: 'start-3', typescript: 'start-4', rust: 'start-3' },
     answers: {
-      en: 'Start by writing a small Python function that reads ticket records and counts them by priority. Learn lists, dictionaries, loops, and functions as you need them. Then try empty input and a missing priority.',
-      te: 'ముందుగా టికెట్‌లను ప్రాధాన్యత ప్రకారం లెక్కించే చిన్న Python ఫంక్షన్ రాయండి. అవసరమైనప్పుడు లిస్టులు, డిక్షనరీలు, లూప్‌లు, ఫంక్షన్‌లు నేర్చుకోండి. తర్వాత ఖాళీ లిస్టుతో, ప్రాధాన్యత లేని టికెట్‌తో పరీక్షించండి.',
-      hi: 'पहले एक छोटा Python फ़ंक्शन लिखें जो टिकटों को उनकी प्राथमिकता के अनुसार गिने। इसी अभ्यास से लिस्ट, डिक्शनरी, लूप और फ़ंक्शन सीखें। फिर खाली लिस्ट और बिना प्राथमिकता वाले टिकट से जाँचें।',
-      'te-Latn': 'Munduga tickets ni priority batti count chese chinna Python function rayandi. Aa exercise lone lists, dictionaries, loops, functions nerchukondi. Tarvata empty list tho, priority leni ticket tho test cheyandi.',
+      en: 'A loop repeats instructions. Imagine packing three parcels with two labels each. Start at zero and add two for each parcel. The total goes from 2 to 4 to 6. The loop stops when there are no parcels left. What would the total be after a fourth parcel?',
+      te: 'ఒకే పనిని మళ్లీ మళ్లీ చేయించే సూచనను లూప్ అంటారు. మూడు పార్సిళ్లకు ఒక్కోదానికి రెండు లేబుళ్లు వేయాలి. సున్నా నుంచి మొదలుపెట్టి ప్రతిసారీ రెండు కలిపితే మొత్తం వరుసగా 2, 4, 6 అవుతుంది. పార్సిళ్లు అయిపోతే లూప్ ఆగుతుంది. నాలుగో పార్సిల్ వస్తే మొత్తం ఎన్ని లేబుళ్లు కావాలి?',
+      hi: 'लूप एक ही काम को दोहराता है। तीन पार्सल हैं और हर एक पर दो लेबल लगाने हैं। शून्य से शुरू करके हर बार दो जोड़ें। कुल लेबल क्रम से 2, 4 और 6 हो जाते हैं। पार्सल खत्म होने पर लूप रुकता है। चौथे पार्सल के बाद कुल कितने लेबल होंगे?',
+      'te-Latn': 'Loop ante oka panini malli malli cheyadam. Moodu parcels unnayi. Okko parcel ki rendu labels kavali. Zero nunchi start chesi prathi sari rendu kalipithe total 2, 4, 6 avutundi. Parcels ayipothe loop aagutundi. Inko parcel vaste total enni labels kavali?',
+    },
+  },
+  {
+    terms: ['function', 'functions', 'ఫంక్షన్', 'ఫంక్షన్లు', 'फ़ंक्शन', 'फंक्शन'],
+    source: 'lesson:control-flow-functions', scope: 'concept',
+    exercise: { python: 'start-4', javascript: 'start-4', java: 'start-4', typescript: 'start-2', rust: 'start-4' },
+    answers: {
+      en: 'A function is a set of instructions you can reuse. Calling it means asking it to run. A pricing function can take a quantity, multiply it by 5 per item and return the total to the caller. Give it 3 and it returns 15. Returning a number does not display it automatically.',
+      te: 'మళ్లీ వాడగలిగే సూచనల సమూహమే ఫంక్షన్. దాన్ని పిలిస్తే ఆ పని జరుగుతుంది. ఒక్కో వస్తువు ధర 5 అనుకోండి. ధర లెక్కించే ఫంక్షన్‌కు వస్తువుల సంఖ్య 3 ఇస్తే అది 5తో గుణించి 15ని తిరిగి ఇస్తుంది. ఆ ఫలితాన్ని తెరపై చూపాలంటే వేరుగా చెప్పాలి.',
+      hi: 'फ़ंक्शन निर्देशों का एक ऐसा समूह है जिसे बार बार इस्तेमाल कर सकते हैं। इसे बुलाने पर यह काम करता है। मान लें एक चीज़ की कीमत 5 है। दाम निकालने वाले फ़ंक्शन को 3 चीज़ों की गिनती दें। यह 5 से गुणा करके 15 लौटाता है। इसे स्क्रीन पर दिखाना अलग काम है।',
+      'te-Latn': 'Function ante malli vadagalige instructions group. Daanini call chesthe aa pani chestundi. Oka item dhara 5 anukondi. Price function ki 3 items ani isthe, 5 tho guninchi 15 return chestundi. Aa result screen meeda chupinchalante vidiga cheppali.',
+    },
+  },
+  {
+    terms: ['if else', 'if and else', 'if statement', 'condition ante', 'conditions ante', 'షరతు', 'कंडीशन'],
+    source: 'lesson:control-flow-functions', scope: 'concept',
+    exercise: { python: 'start-2', javascript: 'start-2', java: 'start-2', typescript: 'start-5', rust: 'start-2' },
+    answers: {
+      en: 'A condition is a question with a yes or no answer. If the order total is at least 50, delivery is free. Otherwise, add a fee. The if branch runs for yes and the else branch runs for no. An order of exactly 50 qualifies. What happens at 49?',
+      te: 'షరతు అంటే అవును లేదా కాదు అని జవాబు చెప్పగల ప్రశ్న. ఆర్డర్ విలువ కనీసం 50 ఉంటే డెలివరీ ఉచితం. లేదంటే రుసుము కలపాలి. అవును అయితే if భాగం, కాదు అయితే else భాగం నడుస్తుంది. సరిగ్గా 50 అయితే ఉచితం. మరి 49 అయితే?',
+      hi: 'शर्त एक सवाल है जिसका जवाब हाँ या नहीं होता है। ऑर्डर कम से कम 50 का है तो डिलीवरी मुफ़्त है। वरना शुल्क जोड़ें। हाँ होने पर if वाला हिस्सा चलता है और नहीं होने पर else वाला। ठीक 50 पर डिलीवरी मुफ़्त है। 49 पर क्या होगा?',
+      'te-Latn': 'Condition ante avunu leda kaadu ani cheppagalige prashna. Order total kanisam 50 unte delivery free. Lekapothe fee kalapali. Avunu ayithe if bhagam, kaadu ayithe else bhagam nadustundi. Sarigga 50 ayithe free. Mari 49 ayithe?',
+    },
+  },
+  {
+    terms: ['python', 'పైథాన్', 'पायथन', 'పైథాన్'], source: 'path:ai-engineer', scope: 'language',
+    exercise: { python: 'first-greeting' },
+    answers: {
+      en: 'Python is a language for giving instructions to a computer. Try one instruction first. In print("Welcome"), the quotes mark the text and print shows Welcome on screen. Change the greeting and predict what the customer will see.',
+      te: 'కంప్యూటర్‌కు సూచనలు ఇచ్చే భాష పైథాన్. ఒక్క సూచనతో మొదలుపెట్టండి. print("Welcome") లో కొటేషన్ గుర్తుల మధ్య ఉన్నది సందేశం. print దాన్ని తెరపై Welcome అని చూపిస్తుంది. సందేశం మార్చి కస్టమర్‌కు ఏమి కనిపిస్తుందో ఊహించండి.',
+      hi: 'Python कंप्यूटर को निर्देश देने की एक भाषा है। एक निर्देश से शुरू करें। print("Welcome") में उद्धरण चिह्नों के बीच संदेश है। print स्क्रीन पर Welcome दिखाता है। संदेश बदलें और सोचें कि ग्राहक को क्या दिखाई देगा।',
+      'te-Latn': 'Python ante computer ki instructions iche bhasha. Oka instruction tho start cheyandi. print("Welcome") lo quotes madhya unnadi message. Print chesthe screen meeda Welcome kanipistundi. Message marchi customer ki em kanipistundo oohinchandi.',
     },
   },
   {
@@ -372,6 +410,18 @@ function pythonVariableAlias(phrase: string): string | undefined {
   return pythonVariableTerms.find(term => corrected.includes(` ${term} `));
 }
 
+// A short, specific term like "loop" or "API" beats "Python". Keep domain
+// questions such as "agent loop" ahead of general programming vocabulary.
+const priority = { topic: 0, concept: 1, language: 2, career: 3 };
+
+export function studyExercise(note: StudyNote | undefined, question: string) {
+  if (!note?.exercise) return;
+  const words = normalized(question.slice(0, MAX_QUESTION)).split(' ');
+  const course = LANGUAGE_COURSES.find(({ id }) => words.includes(id)) ?? LANGUAGE_COURSES.find(c => c.id === 'python')!;
+  const unit = note.exercise[course.id];
+  return unit ? { course, unit } : undefined;
+}
+
 export function findStudyNote(question: string, lesson?: string): StudyNote | undefined {
   const phrase = ` ${normalized(question.slice(0, MAX_QUESTION))} `;
   const alias = pythonVariableAlias(phrase);
@@ -383,8 +433,7 @@ export function findStudyNote(question: string, lesson?: string): StudyNote | un
         .map(term => term.length)),
     }))
     .filter((hit) => hit.score > 0)
-    // A named topic takes priority over a general question like “Where do I start?”.
-    .sort((a, b) => Number(!!a.note.general) - Number(!!b.note.general) || b.score - a.score)[0]?.note
+    .sort((a, b) => priority[a.note.scope ?? 'topic'] - priority[b.note.scope ?? 'topic'] || b.score - a.score)[0]?.note
     ?? (lesson && asksForRecap(question) ? STUDY_NOTES.find((note) => note.source === `lesson:${lesson}`) : undefined);
 }
 

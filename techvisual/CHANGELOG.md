@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Starting to code and finding the next topic
+
+- Start from the homepage in English or Telugu. Follow numbered concept labels in all five programming courses, then try changing a line in the editor from the opening activity.
+- Try two new Python workshops on reading errors and choosing the first matching branch with `elif`. Lists, tuples and sets are now part of the beginner goal.
+- Each career path links to relevant optional coding practice with a way back to its milestone. Browse long milestones one subject at a time, or show the full list. AI engineering now introduces machine learning before deployment. UI paths teach programming before components.
+- Learning Help distinguishes loops, functions and conditions from the language name and links to matching practice.
+
 ## 2026-12-22 · Rust and programming practice
 
 - Learn installation, Cargo, compilation and input before the original Rust modules. Try 27 new workshops including ownership, shared state, native interfaces and WebAssembly.

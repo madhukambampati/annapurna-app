@@ -99,3 +99,71 @@ for (const { id, name } of LANGUAGE_COURSES) {
     await expect(page.getByText(/Apply it · /)).toHaveCount(2);
   });
 }
+
+for (const { id, name } of LANGUAGE_COURSES) {
+  test(name + ' offers a one-line experiment from step one without skipping the trace', async ({ page }) => {
+    const opening = tracks[id].topics[0]!;
+    await page.goto('/programming/' + id);
+    const heading = page.locator('#program-heading');
+    await expect(heading).toHaveText('Step 1 · What is programming? ' + opening.title);
+    await page.getByTestId('prediction-0').click();
+    await page.getByRole('link', { name: 'Write your first line →' }).click();
+    const code = page.getByRole('textbox', { name: 'Your code', exact: true });
+    await expect(code).toHaveValue(/^[^\n]*"Hello"[^\n]*$/);
+    await code.fill((await code.inputValue()).replace('Hello', 'Open'));
+    await page.getByRole('button', { name: 'Run code', exact: true }).click();
+    await expect(page.locator('pre.coding-feedback')).toHaveText('Output Open');
+    await expect(page.locator('.eyebrow').filter({ hasText: 'Practice interpreter' })).toContainText('0 of 4 tasks passed');
+    await page.getByRole('link', { name: /^Return to / }).click();
+    await expect(page).toHaveURL(unitLink(id, opening.id));
+    await expect(page.locator('.topic-tabs [aria-current=step]')).toHaveText('Trace & compare');
+    await page.reload();
+    await expect(page.locator('.topic-tabs [aria-current=step]')).toHaveText('Trace & compare');
+    const browse = page.getByRole('button', { name: /Browse course outline/ });
+    if (await browse.isVisible()) await browse.click();
+    const outline = page.getByRole('navigation', { name: 'Course outline' });
+    const numbered = await outline.locator('a:has(.course-task)').allTextContents();
+    expect(numbered).toHaveLength(tracks[id].topics.length + 5);
+    numbered.forEach((item, i) => expect(item).toContain('Step ' + (i + 1) + ' · '));
+    await outline.getByRole('searchbox').fill('comments');
+    const comments = tracks[id].topics.find(t => t.id === 'first-comments')!;
+    const caption = 'Step ' + (tracks[id].topics.indexOf(comments) + 1) + ' · Comments and syntax ' + comments.title;
+    const link = outline.locator('a[href$="unit=first-comments"]');
+    await expect(link).toContainText(caption);
+    await link.click();
+    await expect(heading).toHaveText(caption);
+    await expectNoHorizontalOverflow(page);
+  });
+}
+
+test('Python requires list, tuple and set practice before the beginner stopping point', async ({ page }) => {
+  const p = emptyProgress();
+  p.checklists[listFor('python')] = [...CHECKPOINTS];
+  const core = ['list-copy', 'tuple-unpacking', 'sets'];
+  const beginner = tracks.python.topics.filter(t => t.level === 'Beginner');
+  expect(beginner.map(t => t.id)).toEqual(expect.arrayContaining([...core, 'elif', 'error-messages']));
+  p.checklists[codingList('python')] = beginner.filter(t => !core.includes(t.id)).flatMap(t => phases.map(phase => phase + '-' + t.id));
+  await page.goto('/programming');
+  await page.evaluate(data => localStorage.setItem('techvisual.progress.v2', JSON.stringify(data)), p);
+  await page.goto(unitLink('python', 'enumerate'));
+  const goal = page.getByTestId('beginner-goal');
+  await expect(goal).not.toContainText('You can stop here');
+  await goal.getByRole('link', { name: /Lists, append and copying/ }).click();
+  await expect(page).toHaveURL(unitLink('python', 'list-copy'));
+  await expect(page.locator('#program-heading')).toContainText('Lists, append and copying');
+});
+
+test('the current programming course links back to the relevant study step without following it', async ({ page }) => {
+  await page.goto('/programming');
+  const p = { ...emptyProgress(), studyPath: 'ai-engineer', careerPath: 'qa-engineer' };
+  await page.evaluate(data => localStorage.setItem('techvisual.progress.v2', JSON.stringify(data)), p);
+  const back = page.getByRole('link', { name: /Back to AI Engineer/ });
+  await page.goto('/programming/rust');
+  await expect(page.locator('#program-heading')).toBeVisible();
+  await expect(back).toHaveCount(0);
+  await page.goto('/programming/python');
+  await expect(back).toHaveAttribute('href', '/career-paths/ai-engineer#milestone-python');
+  await back.click();
+  await expect(page.getByTestId('follow-path')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('techvisual.progress.v2')!).careerPath)).toBe('qa-engineer');
+});

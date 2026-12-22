@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 import { tracks } from '../src/programming/courses/all';
-import { LANGUAGE_COURSES } from '../src/programming/catalogue';
+import { LANGUAGE_COURSES, MODULE_COUNT } from '../src/programming/catalogue';
+import { workshopConcept } from '../src/programming/lessonConcepts';
 import { challenges, sampleAnswer } from '../src/programming/challenges';
 import { codingTasks, unitLink } from '../src/programming/progression';
 
@@ -11,8 +12,10 @@ for (const { id, name } of LANGUAGE_COURSES) {
     test.setTimeout(90_000);
     const topic = track.topics.find(t => t.id.includes('string'))!;
     const target = unitLink(id, topic.id);
+    const step = track.topics.indexOf(topic) + MODULE_COUNT + 1;
+    const heading = 'Step ' + step + ' · ' + workshopConcept(id, topic) + ' ' + topic.title;
     await page.goto(target);
-    await expect(page.locator('#program-heading')).toHaveText(topic.title);
+    await expect(page.locator('#program-heading')).toHaveText(heading);
     await expectNoHorizontalOverflow(page);
     const activities = page.getByTestId('topic-practice');
     const button = (text: string) => activities.getByRole('button', { name: text, exact: true });
@@ -43,7 +46,7 @@ for (const { id, name } of LANGUAGE_COURSES) {
     await activities.getByRole('link', { name: /Continue to the next/ }).click();
     await expect(page).not.toHaveURL(target);
     await page.goBack();
-    await expect(page.locator('#program-heading')).toHaveText(topic.title);
+    await expect(page.locator('#program-heading')).toHaveText(heading);
     await expect(page.getByText(/Workshop complete/)).toBeVisible();
     await page.goto('/my-learning');
     await expect(page.locator('#coding-heading + ul')).toContainText('1 of ' + track.topics.length + ' topic workshops');

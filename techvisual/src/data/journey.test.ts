@@ -36,6 +36,22 @@ describe('guided study from either entry point', () => {
     }
   });
 
+  it('keeps the first ML exercise focused on training and reserves deployment for later', () => {
+    const ai = journey('ai-engineer', emptyProgress()).steps;
+    expect(ai[1]!.resources).toEqual(['lesson:ml-training-overfitting', 'lab:ml-training']);
+    expect(ai.at(-1)!.resources).toContain('lesson:mlops-model-drift');
+    expect(journey('security', emptyProgress()).steps[0]!.resources).not.toContain('lesson:ci-pipelines');
+  });
+
+  it.each(['frontend', 'fullstack', 'mobile'])('teaches variables and functions before components on %s', id => {
+    const order = journey(id, emptyProgress()).steps.flatMap(s => s.resources);
+    const variables = order.indexOf('lesson:variables-types-memory');
+    const functions = order.indexOf('lesson:control-flow-functions');
+    expect(variables).toBeGreaterThanOrEqual(0);
+    expect(variables).toBeLessThan(functions);
+    expect(functions).toBeLessThan(order.indexOf('lesson:components-and-state'));
+  });
+
   it('covers every published lesson and resumes a topic in prerequisite order', () => {
     const covered = new Set<string>();
     for (const topic of TOPICS) {

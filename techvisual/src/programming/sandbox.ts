@@ -9,6 +9,15 @@ import {
  * only read variables and small, flat collections in the current run. Parse every
  * branch before stepping, including the bodies of loops with zero turns.
  */
+// One statement supported by the local practice interpreter in every language.
+export const firstLine: Record<LanguageId, string> = {
+  python: 'print("Hello")',
+  javascript: 'console.log("Hello");',
+  typescript: 'console.log("Hello");',
+  java: 'System.out.println("Hello");',
+  rust: 'println!("Hello");',
+};
+
 export const examples: Record<LanguageId, string> = {
   python: `orders = 3
 total = 0

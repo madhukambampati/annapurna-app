@@ -1,5 +1,9 @@
 # TechVisual — Known limitations
 
+## First-time programming study
+
+The early editor supports the browser interpreter’s documented subset. Its opening one-line experiment is ungraded. The updated Python beginner goal includes five more activities than the earlier goal. Saved work and original course completion credit remain valid. The displayed beginner fraction can change, as can partial roadmap percentages when activities move between milestones. Optional language course time is extra. This design still needs observation with unaided first-time learners.
+
 ## Engineering curriculum preview
 
 The [coverage matrix](CURRICULUM_COVERAGE.json) rates 124 entries as partial. These have decision practice and a changed situation to explain. Additional independent implementation exercises and novice observation are needed to judge transfer. The 21 support tickets and their traces use fictional fixtures. An exercise cannot predict a production model’s reliability. Project checks cover selected cases. Learners run their own implementation locally.

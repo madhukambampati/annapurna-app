@@ -11,7 +11,7 @@ const languageTerms = {
     'constants', 'precedence', 'primitive types', 'reference types', 'casting', 'wrapper classes', 'recursion', 'access modifiers', 'stack', 'heap',
     'garbage collection', 'class loaders', 'reflection', 'annotations', 'synchronized', 'deadlocks', 'executor framework', 'virtual threads', 'sealed classes',
     'performance', 'design patterns', 'memory leaks', 'student management', 'ATM simulator', 'banking', 'library management', 'strings', 'StringBuilder', 'arrays', 'constructors', 'interfaces', 'generics', 'OOP', 'method overloading', 'method overriding', 'streams', 'JDBC'],
-  python: ['slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance', 'Hello World', 'install Python', 'interpreter', 'syntax', 'comments', 'keyboard input',
+  python: ['elif', 'if elif else', 'debugging', 'error messages', 'traceback', 'NameError', 'append', 'sets', 'slicing', 'string formatting', 'dictionaries', 'tuples', 'lists', 'decorators', 'generators', 'asyncio', 'classes', 'inheritance', 'Hello World', 'install Python', 'interpreter', 'syntax', 'comments', 'keyboard input',
     'constants', 'enumerate', 'recursion', 'lambda', 'map', 'filter', 'reduce', 'CSV', 'pip', 'venv', 'API requests', 'regular expressions', 'regex',
     'multiprocessing', 'garbage collection', 'GIL', 'bytecode', 'performance', 'packaging', 'calculator', 'guessing game', 'expense tracker', 'file organiser', 'weather API'],
   javascript: ['get started', 'Hello World', 'Node.js', 'browser', 'execution', 'syntax', 'comments', 'input', 'output', 'constants', 'let', 'var',

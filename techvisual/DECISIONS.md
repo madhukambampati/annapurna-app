@@ -481,3 +481,9 @@ Use a small search catalogue and lazy subject packs. Guided runs demonstrate a f
 Start the four new first-* workshops in the existing Start here list using the same topic renderer. Keep the five original positional start-N identities for the interactive foundation exercises and select them by their original IDs. Place remaining workshops at the end of the corresponding level. The optional practice projects have individual filenames, tests, links and practice-* keys. The original project retains its existing keys and assessment link.
 
 A learner meeting all original Python requirements still has credit for the original syllabus. A separate result reflects the expanded requirements. No new workshop is checked until its own phases have been attempted successfully. The original assessment size and v2 backup format stay intact. No runtime dependency is added.
+
+## D-048 Keep saved milestones while presenting short study sessions
+
+A roadmap milestone can expand into a long prerequisite chain. Split its existing ordered list into adjacent subject groups of up to three items for navigation. Only earned activities and existing milestone confirmations affect progress. Showing a different topic, writing a first line or visiting optional programming practice cannot award milestone credit. Practice links set the current study context without changing which path the learner follows.
+
+The training lab explains its own final drift exercise. An entire deployment pipeline is unnecessary preparation for fitting a first model. Keep that deeper study later in both affected paths. Keep original milestone IDs, all unique resources and the original workshop IDs while allowing their presentation order to change.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findDoc } from '../../data/catalog';
-import { echoesQuestion, findStudyNote, LANGUAGES, STUDY_NOTES, usesAnswerScript } from './studyNotes';
+import { echoesQuestion, findStudyNote, LANGUAGES, STUDY_NOTES, studyExercise, usesAnswerScript } from './studyNotes';
 
 describe('local TechVisual study notes', () => {
   it.each(['What is DNS?', 'డీఎన్‌ఎస్ ఏంటి?', 'डीएनएस क्या है?', 'DNS em chestundi?'])('recognizes %s', (question) => {
@@ -53,6 +53,34 @@ describe('local TechVisual study notes', () => {
   it('prefers a specific study topic over general career guidance', () => {
     expect(findStudyNote('Where do I start with Python?')?.source).toBe('path:ai-engineer');
     expect(findStudyNote('Coding raadu. DNS ante enti?')?.source).toBe('lesson:open-a-website');
+  });
+
+  it.each([
+    'python lo loop ante enti', 'What is a loop in Python?', 'Python loops', 'పైథాన్‌లో లూప్ అంటే ఏమిటి?', 'Python में लूप क्या है?',
+  ])('answers the actual loop question in %s before recommending a course', question => {
+    const note = findStudyNote(question);
+    expect(note?.source).toBe('lesson:control-flow-functions');
+    expect(note?.answers['te-Latn']).toMatch(/^Loop ante .*2, 4, 6/);
+    expect(studyExercise(note, question)).toMatchObject({ course: { id: 'python' }, unit: 'start-3' });
+  });
+
+  it.each([
+    ['Python lo function ante enti?', 'python', 'start-4'],
+    ['JavaScript loop', 'javascript', 'start-3'],
+    ['What is a loop in TypeScript?', 'typescript', 'start-4'],
+    ['Java if else', 'java', 'start-2'],
+    ['Rust lo functions ante enti?', 'rust', 'start-4'],
+    ['How do I start with Python?', 'python', 'first-greeting'],
+  ])('points %s to its own course exercise', (question, id, unit) => {
+    expect(studyExercise(findStudyNote(question), question)).toMatchObject({ course: { id }, unit });
+  });
+
+  it.each([
+    ['How does an agent loop work in Python?', 'lesson:ai-agent-loop'],
+    ['Python lo API ante enti?', 'lesson:http-methods-status-codes'],
+    ['DNS function in Python', 'lesson:open-a-website'],
+  ])('keeps the more specific topic for %s', (question, source) => {
+    expect(findStudyNote(question)?.source).toBe(source);
   });
 
   it('requires a complete term and preserves known lesson context', () => {

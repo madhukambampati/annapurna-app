@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
+test('the first coding action opens the Python greeting in either home language', async ({ page }) => {
+  await page.goto('/');
+  const start = page.getByTestId('cta-start');
+  await expect(start).toHaveAccessibleName('New to coding? Start here');
+  await expect(start).toHaveAttribute('href', '/programming/python?unit=first-greeting');
+  await page.getByTestId('home-language').click();
+  await expect(start).toHaveAccessibleName('కోడింగ్ కొత్తా? ఇక్కడ మొదలుపెట్టండి');
+  await start.click();
+  await expect(page).toHaveURL('/programming/python?unit=first-greeting');
+  await expect(page.locator('#program-heading')).toContainText('Run a welcome message at the counter');
+});
+
 test('switch the home and its live web request to Telugu without losing the step', async ({ page }) => {
   await page.goto('/');
   await page.locator('.sim-step').click();
