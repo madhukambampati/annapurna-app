@@ -65,6 +65,7 @@ test('AI Engineer step one runs from start to saved work and next step without t
   await page.getByTestId('cta-paths').click();
   await page.getByRole('button', { name: 'Work with AI' }).click();
   await page.getByTestId('path-ai-engineer').getByRole('link').click();
+  await page.getByTestId('path-more').locator('summary').first().click();
   await page.getByRole('button', { name: 'A blank message' }).click();
   await expect(page.getByTestId('workshop-answer')).toContainText('Not quite');
   await expectNoA11yViolations(page);
@@ -92,7 +93,7 @@ test('AI Engineer step one runs from start to saved work and next step without t
   const pct = await page.getByRole('progressbar', { name: 'Roadmap checklist progress' }).getAttribute('aria-valuenow');
   expect(Number(pct)).toBeGreaterThan(0);
   await start.click();
-  await expect(page.getByTestId('path-banner')).toContainText(`Step 2 of 6`);
+  await expect(page.getByTestId('path-banner')).toContainText('Step 2 of 12');
   await expect(page.getByTestId('path-banner')).toContainText(`${pct}%`);
   for (const route of ['/', '/my-learning']) {
     await page.goto(route);
@@ -130,8 +131,10 @@ test('interest filters cover every career once and each starting action leads to
   for (const path of paths) {
     await page.goto(path);
     const guide = page.getByTestId('guided-roadmap');
-    await guide.locator('.first-decision button').first().click();
-    await expect(guide.getByTestId('workshop-answer')).toBeVisible();
+    const more = page.getByTestId('path-more');
+    await more.locator('summary').first().click();
+    await more.locator('.first-decision button').first().click();
+    await expect(more.getByTestId('workshop-answer')).toBeVisible();
     await expectNoHorizontalOverflow(page);
     const first = guide.getByTestId('start-journey');
     const url = await first.getAttribute('href');

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import type { CareerPath } from '../../data/careers';
-import { duration } from '../../data/journey';
 import { findStudyLink } from '../../data/studyLinks';
 import { modules } from '../../studio/catalog';
 import { applied } from '../../studio/titles';
@@ -10,22 +9,20 @@ import { pathWorkload } from '../../studio/paths/workload';
 import { useProgress } from '../../platform/progress/store';
 
 export function PathEstimate({ path }: { path: CareerPath }) {
-  const { minutes, supplementary, projects } = pathWorkload(path);
+  const { supplementary, projects } = pathWorkload(path);
   return (
     <details className="roadmap-prep">
-      <summary>Plan for about {duration(minutes)} across the steps and completion criteria</summary>
-      <p>This first-pass estimate counts shared activities once, including prerequisites.
-        It uses published lesson, lab, incident and workplace times, with 90 minutes per guided project and 30 minutes per assessment or interview.
-        The step schedule above includes repeats and uses 30-minute blocks for incidents and workplace tasks.</p>
+      <summary>{supplementary.length ? `Plan extra time for ${supplementary.length} ${supplementary.length === 1 ? 'activity' : 'activities'} outside the steps` : 'Plan your project time'}</summary>
+      <p>The time at the top of this page covers the numbered steps only.</p>
       {supplementary.length > 0 && <>
-        <p><strong>Beyond the scheduled steps</strong> · Work through these in order, including any prerequisites. See the criteria below for required scores.</p>
+        <p><strong>Outside the steps</strong> · Work through these in order, including any prerequisites. See the criteria below for required scores.</p>
         <ol className="link-list">{supplementary.map(key => {
           const entry = findStudyLink(key)!;
           return <li key={key}><Link to={entry.url}>{entry.title}</Link></li>;
         })}</ol>
       </>}
       {projects.length > 0 && <>
-        <p>Budget additional time if you build these projects independently.</p>
+        <p>Allow more time if you build these projects independently.</p>
         <ul>{projects.map(project => <li key={project.id}>{project.title} · {project.hours}</li>)}</ul>
       </>}
     </details>

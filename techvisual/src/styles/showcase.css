@@ -1,6 +1,6 @@
 /* A dark stage for the optics of the interactive stack. All art is local. */
 .site-main[data-home] { isolation:isolate; padding-block:0; }
-.site-main[data-home] > .path-section, .site-main[data-home] .science-courses, .welcome, .totals, .site-main[data-home] > .resume {
+.site-main[data-home] > .path-section, .site-main[data-home] .science-courses, .welcome, .totals, .home-begin, .site-main[data-home] > .resume {
   --text:#f5fbff; --text-muted:#bdd0e6; --surface:#152b4c; --border:#334e70;
   --accent:var(--mint); --accent-text:var(--navy); --accent-strong:#bdf9f2; --accent-soft:#113e49;
   color:var(--text);
@@ -384,3 +384,17 @@ html[lang="te"] .welcome__copy > p { line-height:1.75; }
 .home-languages a { display: inline-flex; min-height: 44px; gap: .6rem; align-items: center; color: #89f3df; font-weight: 700; }
 .home-languages a span { font: bold 1.05rem monospace; }
 .home-languages > span { font-size: .94rem; line-height: 1.75; }
+
+/* First visit: one clear order. Returning learners see Continue learning instead. */
+.home-begin { padding: clamp(1.1rem, 3vw, 1.8rem); margin-block: 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1.2rem; }
+.home-begin h2 { margin: 0 0 1rem; font-size: clamp(1.3rem, 3vw, 1.75rem); }
+.home-begin ol { list-style: none; counter-reset: begin; display: grid; gap: 1.1rem; margin: 0; padding: 0; }
+.home-begin li { counter-increment: begin; position: relative; padding-left: 3.1rem; }
+.home-begin li::before {
+  content: counter(begin); position: absolute; left: 0; top: .2rem; display: grid; place-items: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 750;
+}
+.home-begin h3 { margin: 0; font-size: 1.08rem; min-height: 44px; display: flex; align-items: center; }
+.home-begin h3 a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+.home-begin p { margin: 0; color: var(--text-muted); line-height: 1.5; }
+@media (min-width: 900px) { .home-begin ol { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; } }

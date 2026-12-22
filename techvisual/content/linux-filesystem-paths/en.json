@@ -14,10 +14,12 @@
     "answer": "Jazz comes next because it contains the song."
   },
   "vocabulary": {
-    "Path": "The address of a file or folder.",
-    "Current folder": "Where relative paths start.",
-    "Root": "The top folder in a Linux filesystem, written as /.",
-    "Fixture": "Known starting data or equipment used to make a test repeatable."
+    "File and folder": "A file is one saved item, such as a photo. A folder holds files and other folders.",
+    "Terminal": "A window where you type commands. A command is one instruction for the computer.",
+    "Shell": "The program that reads each command you type and runs it.",
+    "pwd, ls and cd": "pwd shows the folder you are in now. ls lists what is inside it. cd moves you to another folder.",
+    "Path": "The address of a file or folder. A relative path starts from the folder you are in now.",
+    "Root": "The top folder in a Linux filesystem, written as /."
   },
   "metaDescription": "Start Linux here: one directory tree from /, your home directory, the current directory, and how absolute and relative paths are resolved.",
   "objectives": [

@@ -16,7 +16,7 @@ const covers = ['ai-engineer', 'qa-automation', 'devops', 'cloud', 'qa-engineer'
 export function PathCard({ path, description }: { path: CareerPath; description?: string }) {
   const { t, lang } = useI18n();
   const p = useProgress();
-  const { steps, minutes, percent } = journey(path.id, p);
+  const { topics: steps, minutes, percent } = journey(path.id, p);
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
   const time = lang === 'te'

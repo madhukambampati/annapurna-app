@@ -5,16 +5,25 @@ import './roadmap-track.css';
 type Stop = { id: string; title: string; minutes: number; done: boolean };
 type Point = { x: number; y: number };
 const width = 540;
-const height = 224;
+const rowsFor = (count: number) => Math.ceil(count / 6);
 
 // The controls and projected artwork share one coordinate system. Keep a
 // complete touch target on each side of the route, including on small phones.
+// A longer route turns back on itself, so its numbers still read in order.
 function position(i: number, count: number): Point {
+  const rows = rowsFor(count);
+  if (rows > 1) {
+    const perRow = Math.ceil(count / rows);
+    const row = Math.floor(i / perRow);
+    const along = (i % perRow) / (perRow - 1);
+    return { x: 54 + (row % 2 ? 1 - along : along) * 432, y: 92 + row * 104 + (i % perRow % 2 === 0 ? 10 : -14) };
+  }
   const t = count === 1 ? 0.5 : i / (count - 1);
   return { x: 54 + t * 432, y: 150 - t * 62 + (i % 2 === 0 ? 18 : -26) };
 }
 
 function bridge(from: Point, to: Point) {
+  if (Math.abs(from.x - to.x) < 1) return `M${from.x} ${from.y} V${to.y}`;
   const mid = (from.x + to.x) / 2;
   return `M${from.x} ${from.y} C${mid} ${from.y} ${mid} ${to.y} ${to.x} ${to.y}`;
 }
@@ -25,12 +34,13 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
   const [peek, setPeek] = useState<number>();
   const preview = peek === undefined ? undefined : steps[peek];
   const points = steps.map((_, i) => position(i, steps.length));
+  const height = rowsFor(steps.length) > 1 ? 38 + rowsFor(steps.length) * 104 : 224;
   const current = steps.findIndex(s => !s.done);
   const state = (i: number) => steps[i]?.done ? 'done' : i === current ? 'current' : 'ahead';
 
   return (
     <div className="roadmap-track">
-      <div className="roadmap-track__canvas">
+      <div className="roadmap-track__canvas" style={{ aspectRatio: `${width} / ${height}` }}>
         <svg viewBox={`0 0 ${width} ${height}`} fill="none" aria-hidden="true" className="roadmap-track__world">
           <defs>
             <pattern id={unique + 'grid'} width="58" height="29" patternUnits="userSpaceOnUse">
@@ -38,7 +48,7 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
               <circle cx="29" cy="14.5" r="1.3" fill="#6ad5ee" fillOpacity=".5"/>
             </pattern>
             <radialGradient id={unique + 'fade'}><stop offset=".48" stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
-            <mask id={unique + 'field'}><ellipse cx="270" cy="135" rx="329" ry="117" fill={`url(#${unique}fade)`}/></mask>
+            <mask id={unique + 'field'}><ellipse cx="270" cy={height * 0.6} rx="329" ry={height * 0.52} fill={`url(#${unique}fade)`}/></mask>
             <linearGradient id={unique + 'side'}>
               <stop stopColor="#287d95"/><stop offset=".5" stopColor="#0b3446"/>
               <stop offset=".5" stopColor="#12577b"/><stop offset="1" stopColor="#102945"/>
@@ -82,7 +92,7 @@ export function RoadmapTrack({ steps, onVisit }: { steps: readonly Stop[]; onVis
                 <path d="M-23 4H23L35-72H-35Z" fill={`url(#${unique}beam)`}/>
                 <ellipse rx="31" ry="15" cy="5" stroke="currentColor" strokeOpacity=".7" className="roadmap-track__ripple"/>
               </>}
-              {i === points.length - 1 && <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              {i === points.length - 1 && <g transform={rowsFor(steps.length) > 1 ? 'translate(0 -6) scale(.62)' : undefined} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
                 <path d="M0-9V-53"/>
                 <path d="M0-53q8-4 15 0t13-1v14q-7 5-14 1t-14 0Z" fill="currentColor" fillOpacity=".7"/>
               </g>}

@@ -9,6 +9,7 @@ import { CAREER_READINESS } from '../data/careerReadiness';
 import { findDoc } from '../data/catalog';
 import { CAREER_PATHS, pathSkills } from '../data/careers';
 import { guidedRoadmap } from '../data/guidedRoadmaps';
+import { journey } from '../data/journey';
 import { LEARN_PAGE, VISUAL_PAGE, CAREER_PAGE, SEARCH_PAGE, HOME } from '../data/pages';
 import { orderedTopicLessons } from '../data/sequence';
 import { findSkill } from '../data/skills';
@@ -18,6 +19,7 @@ import { DOMAINS, TOPICS } from '../data/topics';
 import { UI_MESSAGES } from '../i18n/messages';
 import { findLesson, LESSONS, lessonPath } from '../lessons/registry';
 import { tracks } from '../programming/courses/all';
+import { emptyProgress } from '../platform/progress/model';
 import { LANGUAGE_COURSES, PROGRAMMING } from '../programming/catalogue';
 import type { LanguageCourse } from '../programming/types';
 import { programmingHead } from './programming';
@@ -202,7 +204,13 @@ function careerPages(): SitePage[] {
         return { href: resource.url, text: resource.title };
       })) : '';
       const steps = guide ? h.h2('Step-by-step roadmap') + h.p(guide.start)
-        + `<ol>${guide.steps.map((step) => `<li><strong>${e(step.title)}</strong>${h.ps([step.learn, step.practice, step.doneWhen])}${h.links(step.resources.map(key => { const item = findDoc(key)!; return { href: item.url, text: item.title }; }))}</li>`).join('')}</ol>`
+        + `<ol>${journey(p.id, emptyProgress()).topics.map((topic) => {
+          const step = guide.steps.find(s => s.id === topic.milestone)!;
+          const links = (keys: readonly string[]) => h.links(keys.map(key => { const item = findDoc(key)!; return { href: item.url, text: item.title }; }));
+          return `<li><strong>${e(topic.title)}</strong>${h.p(topic.about)}${topic.first ? h.p(step.learn) : ''}${links(topic.resources)}`
+            + (topic.extra.length ? h.p('Extra lessons and labs') + links(topic.extra) : '')
+            + (topic.last ? h.ps([step.practice, step.doneWhen]) : '') + '</li>';
+        }).join('')}</ol>`
         : '';
       return {
         head: {

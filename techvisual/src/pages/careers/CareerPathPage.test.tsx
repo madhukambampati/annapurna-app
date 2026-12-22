@@ -12,17 +12,18 @@ import { progressStore } from '../../platform/progress/store';
 import { bridges } from '../../studio/paths/bridges';
 import { codingPractice } from '../../data/pathProgramming';
 import { LANGUAGE_COURSES } from '../../programming/catalogue';
-import { studySessions } from './studySessions';
-import { sessionPlans } from './sessionPlans';
 import CareerPathPage from './CareerPathPage';
+
+// jsdom has no layout, so it does not implement scrolling.
+Element.prototype.scrollIntoView ??= () => {};
 
 afterEach(() => {
   cleanup();
   progressStore.clearAll();
 });
 
-function renderPath(id: string) {
-  render(<MemoryRouter initialEntries={['/career-paths/' + id]}>
+function renderPath(id: string, hash = '') {
+  render(<MemoryRouter initialEntries={['/career-paths/' + id + hash]}>
     <I18nProvider lang="en">
       <Routes>
         <Route path="/career-paths/:pathId" element={<CareerPathPage />} />
@@ -42,39 +43,43 @@ describe('career roadmap guidance', () => {
   it.each(CAREER_PATHS)('aligns both starts with the first activity and lists project estimates once on $id', ({ id }) => {
     renderPath(id);
 
-    const { minutes, steps } = journey(id, emptyProgress());
-    expect(screen.getByTestId('path-overview')).toHaveTextContent(`${steps.length} steps · about ${duration(minutes)} of guided practice · 0% of roadmap complete`);
-    expect(screen.getByTestId('path-coverage')).toHaveTextContent('skills with material here');
+    const { minutes, steps, topics } = journey(id, emptyProgress());
+    expect(screen.getByTestId('path-overview')).toHaveTextContent(`${topics.length} steps · about ${duration(minutes)}`);
+    const more = screen.getByTestId('path-more');
+    expect(more).not.toHaveAttribute('open');
+    expect(more).toContainElement(screen.getByTestId('path-coverage'));
+    const guide = screen.getByTestId('guided-roadmap');
+    expect(guide).not.toContainElement(more);
     const coding = codingPractice(id)!;
     const courses = screen.getByTestId('path-coding');
-    expect(courses.closest('[data-step]')).toHaveAttribute('data-step', coding.step);
+    const beside = topics.find(t => t.id === courses.closest('[data-step]')!.getAttribute('data-step'))!;
+    expect(beside.milestone).toBe(coding.step);
     expect([...courses.querySelectorAll('a')].map(link => link.getAttribute('href')))
       .toEqual(coding.languages.map(lang => '/programming/' + lang));
     for (const lang of coding.languages) expect(LANGUAGE_COURSES.some(c => c.id === lang)).toBe(true);
-    for (const step of journey(id, emptyProgress()).steps) {
-      const parts = studySessions(step.resources, id, step.id);
-      expect(parts.flatMap(p => p.items)).toEqual(step.resources);
-      const plan = sessionPlans[id + '/' + step.id];
-      if (step.resources.length > 8) {
-        expect(plan, id + '/' + step.id).toBeDefined();
-        expect(parts.map(p => p.title)).toEqual(plan!.map(([title]) => title));
-        expect(new Set(parts.map(p => p.title)).size).toBe(parts.length);
-        expect(parts.every(p => p.title.length <= 32 && p.items.length >= 2 && p.items.length <= 5)).toBe(true);
-        expect(parts.some(p => p.later)).toBe(true);
-      } else {
-        expect(plan).toBeUndefined();
-        expect(parts.every(p => p.title && p.items.length >= 1 && p.items.length <= 3)).toBe(true);
-      }
+
+    // Every numbered step shows its own activities in order, and each
+    // milestone keeps one practice task, one goal and one tick box.
+    const cards = [...guide.querySelectorAll('[data-step]')];
+    expect(cards.map(card => card.getAttribute('data-step'))).toEqual(topics.map(t => t.id));
+    cards.forEach((card, i) => {
+      expect(card.querySelector('summary')).toHaveTextContent(`Step ${i + 1}. ${topics[i]!.title}`);
+      expect([...card.querySelectorAll('.study-order .study-link')].map(a => a.getAttribute('href')))
+        .toEqual(topics[i]!.resources.map(key => findStudyLink(key)!.url));
+      expect([...card.querySelectorAll('[data-testid="step-extra"] a')].map(a => a.getAttribute('href')))
+        .toEqual(topics[i]!.extra.map(key => findStudyLink(key)!.url));
+    });
+    for (const step of steps) {
+      expect(guide).toHaveTextContent(step.learn);
+      expect(guide).toHaveTextContent(step.practice);
+      expect(guide).toHaveTextContent(step.doneWhen);
     }
-    const overview = screen.getByTestId('guided-roadmap').querySelector('.roadmap-overview')!;
-    expect(overview).toHaveTextContent(duration(minutes) + ' guided time');
+    expect(guide.querySelectorAll('.milestone-practice input[type="checkbox"]')).toHaveLength(steps.length);
     const projects = new Set(steps.flatMap(s => s.resources).filter(key => key.startsWith('project:')));
-    const estimates = overview.querySelectorAll('details li');
-    expect(estimates).toHaveLength(projects.size);
+    expect(more.querySelectorAll('[data-testid="project-time"] li')).toHaveLength(projects.size);
     for (const key of projects) {
       const project = findProject(key.slice(8))!;
-      expect(overview).toHaveTextContent('Independent project time is extra');
-      expect(overview).toHaveTextContent(project.title + ' · ' + project.hours);
+      expect(more).toHaveTextContent(project.title + ' · ' + project.hours);
     }
 
     expectSuggestion(findStudyLink(steps[0]!.resources[0]!)!.url);
@@ -99,15 +104,27 @@ describe('career roadmap guidance', () => {
     renderPath('devops');
     const next = findStudyLink('lesson:docker-volumes-networking')!;
     expectSuggestion(next.url);
-    const group = document.querySelector('#milestone-delivery')!;
-    expect(group.querySelector('select')).toHaveDisplayValue('2. Containers · Up next');
-    expect(group.querySelector('.session-controls')).toHaveTextContent('Next topic · CI/CD with Jenkins');
-    expect(group.querySelector('[data-next=true]')).toBeVisible();
-    fireEvent.change(group.querySelector('select')!, { target: { value: '0' } });
-    expect(group.querySelector('.session-controls')).toHaveTextContent('Up next for you · Containers');
-    expect(group.querySelector('[data-next=true]')).not.toBeVisible();
-    expectSuggestion(next.url);
+    const docker = document.querySelector('#milestone-delivery-2')!;
+    expect(docker).toHaveAttribute('open');
+    expect(docker.querySelector('summary')).toHaveTextContent('Step 5. Docker');
+    expect(docker.querySelector('summary')).toHaveTextContent('You are here');
+    expect(document.querySelector('[data-step="delivery-1"]')).toHaveAttribute('data-state', 'done');
+    expect(screen.getByTestId('guided-roadmap')).toHaveTextContent('4 of 12 steps complete');
     expect(progressStore.get().checklists).toEqual(p.checklists);
+  });
+
+  it.each([
+    ['devops', 'delivery', 'delivery-1'],
+    ['devops', 'delivery-6', 'delivery-6'],
+    ['ai-engineer', 'python', 'python'],
+  ])('opens %s link #milestone-%s at step %s', (path, anchor, step) => {
+    renderPath(path, '#milestone-' + anchor);
+    expect(document.getElementById('milestone-' + step)).toHaveAttribute('open');
+  });
+
+  it('opens the closed details section for a link into it', () => {
+    renderPath('ai-engineer', '#roadmap-badge');
+    expect(screen.getByTestId('path-more')).toHaveAttribute('open');
   });
 
   it('explains the independent follow and bookmark actions on a path already being studied', () => {

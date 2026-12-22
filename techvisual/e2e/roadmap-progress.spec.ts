@@ -31,7 +31,7 @@ test('all linked work completes ETL steps and the live lab percentage matches th
   const criteria = page.getByTestId('path-criteria');
   const complete = page.getByTestId('path-complete');
   const bar = guide.getByRole('progressbar');
-  await expect(guide).toContainText('2 of 3 steps complete');
+  await expect(guide).toContainText('3 of 4 steps complete');
   await expect(page.getByTestId('path-coverage')).toContainText('1 resource list completed');
   await expect(criteria.locator('li[data-met=true]')).toHaveCount(2);
   await expect(complete).toHaveCount(0);
@@ -56,19 +56,18 @@ test('all linked work completes ETL steps and the live lab percentage matches th
   await expect(bar).toHaveAttribute('aria-valuenow', '100');
   await expect(page.getByTestId('follow-path')).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
-  await expect(guide).toContainText('3 of 3 steps complete');
+  await expect(guide).toContainText('4 of 4 steps complete');
   await expect(complete).toContainText('Path complete');
   await expectNoHorizontalOverflow(page);
   await expectNoA11yViolations(page);
   // Starting a linked lab over removes earned step and path credit.
   await guide.locator('.milestone-map button').first().click();
-  await guide.getByRole('button', { name: 'Show all', exact: true }).click();
   await guide.locator('a[href="/labs/map-refunds"]').click();
   await page.getByTestId('lab-start-over').click();
   await page.getByTestId('lab-start-over-confirm').click();
   await expect(banner).not.toContainText('100%');
   await banner.getByRole('link').click();
-  await expect(guide).toContainText('2 of 3 steps complete');
+  await expect(guide).toContainText('3 of 4 steps complete');
   await expect(complete).toHaveCount(0);
 });
 
@@ -78,7 +77,8 @@ test('unfollowing survives manual checks, starting labs, View path and Back to y
   await follow.click();
   await expect(follow).toHaveAttribute('aria-pressed', 'true');
   await follow.click();
-  await page.getByRole('checkbox', { name: 'Mark Step 1 complete' }).check();
+  await page.locator('#milestone-mapping-2 summary').click();
+  await page.getByRole('checkbox', { name: 'Mark Steps 1–2 complete' }).check();
   await expect(follow).toHaveAttribute('aria-pressed', 'false');
   const link = page.getByTestId('guided-roadmap').locator('a[href="/labs/etl-reconciliation"]');
   await link.click();

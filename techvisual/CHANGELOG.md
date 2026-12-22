@@ -1,5 +1,13 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Clear steps on every career path · preview candidate
+
+- Every career path lists its topics as numbered steps, such as Linux, Git, Docker and Kubernetes for DevOps. Each step shows what you will do, how many activities it has and how long they take.
+- Lessons that were hidden in the skill map appear as extras in the matching step.
+- The rest of the page, including the job, badge, tools, portfolio and interviews, is in **More about this path** below the steps.
+- Home shows new visitors where to start. The first Linux lesson explains the terminal and its basic commands.
+- Your saved progress, links and percentages stay the same.
+
 ## 2026-12-22 · Safer progress and f-strings · preview candidate
 
 - Python checkout practice stays saved when an older copy of TechVisual is open in another tab, or is opened later from an offline download. Practice that an older tab removed comes back if the browser still holds the recovery copy.

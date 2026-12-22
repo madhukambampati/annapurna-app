@@ -26,9 +26,9 @@ export function StudyBanner() {
   }
   const ctx = currentPath(p, doc.key);
   if (!ctx) return null;
-  const { path, url, step, plan, index } = ctx;
+  const { path, url, topic: step, plan, index } = ctx;
   return <aside className="study-banner" data-testid="path-banner">
-    <div><strong>{path.title}</strong> · Step {index + 1} of {plan.steps.length}
+    <div><strong>{path.title}</strong> · Step {index + 1} of {plan.topics.length}
       <span> · {step.title}</span> · {plan.percent}%
     </div>
     <Link to={url}>View path</Link>
@@ -45,7 +45,7 @@ export function NextStudy({ item, recap }: { item: string; recap?: string }) {
   const ctx = goal ? undefined : currentPath(p, item);
   let next: StudyTarget;
   if (ctx) {
-    next = ctx.next ?? { url: ctx.checkUrl, title: ctx.step.done ? 'Review your roadmap' : `Check your work for step ${ctx.index + 1}` };
+    next = ctx.next ?? { url: ctx.checkUrl, title: ctx.step.done ? 'Review your roadmap' : `Check your work for step ${ctx.check + 1}` };
   } else if (lesson) {
     next = goal ? afterLesson(lesson, p, p.studyTopic, sequence) : afterLesson(lesson, p);
   } else if (lab) {
@@ -55,7 +55,7 @@ export function NextStudy({ item, recap }: { item: string; recap?: string }) {
   return <aside className="resume finished" aria-label="Next learning activity" data-testid="study-next">
     <div>
       <strong className="ok-text">✓ {lesson ? 'Lesson' : 'Lab'} complete</strong>
-      {ctx && <div>{ctx.path.title} · Step {ctx.index + 1} of {ctx.plan.steps.length} · {ctx.plan.percent}%</div>}
+      {ctx && <div>{ctx.path.title} · Step {ctx.index + 1} of {ctx.plan.topics.length} · {ctx.plan.percent}%</div>}
       <p className="study-recap">{recap}</p>
       <h3>Next · {next.title}</h3>
       {ctx && <Link to={ctx.url}>Back to your path</Link>}

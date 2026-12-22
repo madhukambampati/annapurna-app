@@ -36,13 +36,17 @@ export function pathStudy(path: CareerPath, p: Progress, key?: string) {
     ? plan.steps.find(s => s.resources.some(k => k === key)) : plan.current;
   if (key && !step) return;
   const active = step ?? plan.steps.at(-1)!;
-  const index = plan.steps.indexOf(active);
+  const topics = plan.topics.filter(topic => topic.milestone === active.id);
+  const topic = (key ? topics.find(t => t.resources.some(k => k === key)) : topics.find(t => !t.done)) ?? topics.at(-1)!;
+  const index = plan.topics.indexOf(topic);
+  // A milestone's practice and check belong to its last numbered step.
+  const check = plan.topics.indexOf(topics.at(-1)!);
   const url = `/career-paths/${path.id}`;
-  const checkUrl = active.done ? url : `${url}#milestone-${active.id}`;
+  const checkUrl = active.done ? url : `${url}#milestone-${plan.topics[check]!.id}`;
   // On a lesson or lab, move forward within this step. On the roadmap, resume the first unfinished item.
   const start = key ? active.resources.findIndex(resource => resource === key) + 1 : 0;
   const next = active.done ? undefined : nextResource(active.resources.slice(start), p);
-  return { path, plan, step: active, index, url, checkUrl, next };
+  return { path, plan, step: active, topic, index, check, url, checkUrl, next };
 }
 
 export function topicTarget(p: Progress, fallbackId?: string) {
@@ -59,10 +63,10 @@ export function resumeTarget(p: Progress) {
   if (topic) return { ...topic, label: topic.topic.name };
   const context = currentPath(p);
   if (context) {
-    const { plan, path, next, checkUrl, step, index } = context;
+    const { plan, path, next, checkUrl, topic, index } = context;
     return {
       label: path.title, percent: plan.percent,
-      detail: plan.current ? `Step ${index + 1} of ${plan.steps.length} · ${step.title}` : 'Roadmap checklist complete',
+      detail: plan.current ? `Step ${index + 1} of ${plan.topics.length} · ${topic.title}` : 'Roadmap checklist complete',
       title: next?.title ?? (plan.current ? 'Check your work for this step' : 'Review your portfolio checklist'),
       url: next?.url ?? checkUrl,
     };

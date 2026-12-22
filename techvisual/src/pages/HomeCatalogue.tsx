@@ -32,6 +32,25 @@ export default function HomeCatalogue() {
   const hasHistory = progress.recent.length > 0 || !!progress.careerPath || !!progress.studyPath || !!progress.studyTopic;
   return (
     <>
+      {hasHistory ? <Suspense fallback={null}><ContinueLearning /></Suspense> : (
+        <section className="home-begin" aria-labelledby="begin-heading" data-testid="home-begin">
+          <h2 id="begin-heading">{t('home.beginTitle')}</h2>
+          <ol>
+            <li>
+              <h3><Link to="/programming/python?unit=first-greeting">{t('home.beginCode')} <Icon name="arrow"/></Link></h3>
+              <p>{t('home.beginCodeText')}</p>
+            </li>
+            <li>
+              <h3><Link to="/career-paths">{t('home.beginPath')} <Icon name="arrow"/></Link></h3>
+              <p>{t('home.beginPathText')}</p>
+            </li>
+            <li>
+              <h3>{t('home.beginSteps')}</h3>
+              <p>{t('home.beginStepsText')}</p>
+            </li>
+          </ol>
+        </section>
+      )}
       <ul className="totals">
         {([
           ['path', CAREER_PATHS.length, t('home.paths'), '/career-paths'],
@@ -42,7 +61,6 @@ export default function HomeCatalogue() {
           <Icon name={icon}/><span><strong>{count}</strong>{label}</span>
         </Link></li>)}
       </ul>
-      {hasHistory && <Suspense fallback={null}><ContinueLearning /></Suspense>}
       <div className="home-languages">
         <Link to="/programming"><span aria-hidden="true">&lt;/&gt;</span> {te ? 'ప్రోగ్రామింగ్ నేర్చుకోండి' : 'Learn programming'} <Icon name="arrow"/></Link>
         {inProgress.length === 0 ? <span>Python · JavaScript · TypeScript · Java · Rust</span> :

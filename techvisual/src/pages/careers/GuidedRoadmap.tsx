@@ -2,37 +2,50 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { findStudyLink } from '../../data/studyLinks';
-import { SessionList } from './SessionList';
+import { StepActivities } from './StepActivities';
 import { codingPractice } from '../../data/pathProgramming';
 import { LANGUAGE_COURSES } from '../../programming/catalogue';
-import { CAREER_READINESS } from '../../data/careerReadiness';
 import { roadmapListId, type GuidedRoadmap as Roadmap } from '../../data/guidedRoadmaps';
 import { duration } from '../../data/journey';
-import { introductions } from '../../data/firstSteps';
 import type { pathStudy } from '../../data/nextStudy';
-import { findProject } from '../../data/projects';
 import { Icon } from '../../components/Icons';
-import { AnswerCheck } from '../../lesson-kit/beginner/AnswerCheck';
 import { TicketCounter } from './TicketCounter';
 import { RoadmapTrack } from './RoadmapTrack';
+import type { ItemKey } from '../../data/types';
 import { startRoadmap, toggleChecklistItem } from '../../platform/progress/model';
 import { useProgressUpdate } from '../../platform/progress/store';
 
-export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnType<typeof pathStudy>>; roadmap: Roadmap }) {
+/** "Step 3", or "Steps 4–9" when several steps share one practice task. */
+const stepRange = (from: number, to: number) => from === to ? `Step ${to}` : `Steps ${from}–${to}`;
+
+export function GuidedRoadmap({ study, roadmap, required }: {
+  study: NonNullable<ReturnType<typeof pathStudy>>;
+  roadmap: Roadmap;
+  required: ReadonlySet<ItemKey>;
+}) {
   const { path, plan, next: first } = study;
   const pathId = path.id;
   const coding = codingPractice(pathId);
   const update = useProgressUpdate();
   const listId = roadmapListId(pathId);
-  const { steps, done, current, percent, minutes } = plan;
+  const { steps: milestones, topics, percent } = plan;
+  const current = plan.current && study.topic;
   const { hash } = useLocation();
   const [selected, setSelected] = useState<string>();
+  // Language practice sits beside the first coding lesson of its milestone.
+  const codingTopics = topics.filter(t => t.milestone === coding?.step);
+  const codingId = (codingTopics.find(t => t.resources.includes('lesson:variables-types-memory')) ?? codingTopics[0])?.id;
+  // Links saved before the steps were split still name a whole milestone.
+  const anchor = hash.startsWith('#milestone-') ? hash.slice('#milestone-'.length) : undefined;
+  const linked = anchor && (topics.find(t => t.id === anchor)?.id
+    ?? (anchor === coding?.step ? codingId : undefined)
+    ?? (current?.milestone === anchor ? current.id : topics.find(t => t.milestone === anchor)?.id));
   useEffect(() => {
-    if (!hash.startsWith('#milestone-') && hash !== '#roadmap-badge') return;
-    const el = document.getElementById(hash.slice(1));
-    if (el instanceof HTMLDetailsElement) el.open = true;
-    el?.scrollIntoView({ block: 'start' });
-  }, [hash]);
+    const el = linked && document.getElementById('milestone-' + linked);
+    if (!(el instanceof HTMLDetailsElement)) return;
+    el.open = true;
+    el.scrollIntoView({ block: 'start' });
+  }, [linked]);
   const visible = selected ?? current?.id;
   function visit(id: string) {
     setSelected(id);
@@ -43,155 +56,107 @@ export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnTyp
     // The previous step may collapse while React commits the selection.
     requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
-  const intro = introductions[pathId]!;
   const begin = () => update(p => startRoadmap(p, pathId));
-  const readiness = CAREER_READINESS[pathId];
-  const sources = Array.from(new Map(roadmap.steps.flatMap((step) =>
-    (step.references ?? []).map((ref) => [ref.href, ref] as const),
-  )).values());
-  const resources = [...new Set(steps.flatMap(step => step.resources))];
-  const lessonIds = resources.filter(key => key.startsWith('lesson:'));
-  const projects = resources.filter(key => key.startsWith('project:')).map(key => findProject(key.slice(8))!);
 
   return (
     <section aria-labelledby="guided-roadmap-heading" className="guided-roadmap" data-testid="guided-roadmap">
       <div className="journey-head journey-box">
         <div className="roadmap-overview">
-          <div className="eyebrow"><Icon name="path"/> Your roadmap</div>
-          <h2 id="guided-roadmap-heading">{current ? `Step ${steps.indexOf(current) + 1} · ${current.title}` : 'Checklist complete'}</h2>
-          <p><span>{done} of {steps.length} steps complete</span> · ≈ {duration(minutes)} guided time</p>
-          {projects.length > 0 && <details>
-            <summary>Independent project time is extra</summary>
-            <ul>{projects.map(project => (
-              <li key={project.id}>{project.title} · {project.hours}</li>
-            ))}</ul>
-          </details>}
+          <div className="eyebrow"><Icon name="path"/> {percent ? 'Up next' : 'Start here'}</div>
+          <h2 id="guided-roadmap-heading">{current ? `Step ${topics.indexOf(current) + 1} · ${current.title}` : 'Checklist complete'}</h2>
+          <p><span>{topics.filter(t => t.done).length} of {topics.length} steps complete</span></p>
           <ProgressBar value={percent / 100} label="Roadmap checklist progress" text={`${percent}%`} />
           {first ? <Link className="btn btn--primary" data-testid="start-journey" to={first.url} onClick={begin}>
             {percent ? 'Continue' : path.course ? 'Start' : 'Start with'} {path.course && '· '}{first.title} <Icon name="arrow"/>
-          </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>{current.confirm ? 'Confirm your practice' : 'Check your work'}</a> :
+          </Link> : current ? <a className="btn btn--primary" href={`#milestone-${current.id}`} onClick={() => visit(current.id)}>{study.step.confirm ? 'Confirm your practice' : 'Check your work'}</a> :
             <Link className="btn" to="#roadmap-badge">View checklist badge</Link>}
         </div>
-        <RoadmapTrack steps={steps} onVisit={visit} />
+        <RoadmapTrack steps={topics} onVisit={visit} />
       </div>
-      {done === 0 && <div className="first-decision journey-box">
-        <p className="eyebrow"><Icon name="play"/> {path.course ? 'Try the concept' : 'Try the job'} · 30 seconds</p>
-        <p>Take a guess or skip ahead to Step 1. This question is just for practice and won’t affect your progress.</p>
-        <AnswerCheck question={{ question: intro.situation, options: intro.choices, correct: intro.answer, reason: intro.why }} reveal />
-      </div>}
+      <h2 className="steps-heading">All {topics.length} steps, in order</h2>
       <div className="journey-layout">
         <ol className="guided-roadmap__steps">
-          {steps.map((step, index) => (
-            <li key={step.id} className="skill" data-step={step.id} data-state={step.done ? 'done' : current === step ? 'current' : 'ahead'}>
-              <details id={`milestone-${step.id}`} open={visible === step.id}>
-                <summary>
-                  <span>Step {index + 1}. {step.title}</span>
-                  <span className="milestone-meta">
-                    {step.done ? <span className="badge badge--status-done">Complete</span> : current === step ? <span className="milestone-current">You are here</span> : null}
-                    {duration(step.minutes)} guided
-                  </span>
-                </summary>
-                <div className="guided-roadmap__content">
-                  <div className="milestone-material">
-                    <p><strong>Learn</strong> {step.learn}</p>
-                    {coding?.step === step.id && (
-                      <div className="path-coding" data-testid="path-coding">
-                        <strong>{pathId === 'devops' ? 'Optional Python practice after Linux and Git' : 'New to coding? Try this first'}</strong>
-                        <p>{coding.goal}</p>
-                        {coding.languages.map((lang, n) => (
-                          <Link key={lang} to={`/programming/${lang}`} onClick={begin}>
-                            {LANGUAGE_COURSES.find(course => course.id === lang)!.name} course{n === 0 && ' · Start or resume'}
-                          </Link>
-                        ))}
-                        <small>Optional practice · Course time and progress are separate. Use the back link in the course to return here.</small>
-                      </div>
-                    )}
-                    <SessionList key={pathId + step.id} pathId={pathId} step={step} original={roadmap.steps[index]!.resources}
-                      next={current === step ? first?.key : undefined} begin={begin}/>
+          {topics.map((topic, index) => {
+            const milestone = milestones.findIndex(step => step.id === topic.milestone);
+            const step = milestones[milestone]!;
+            const group = topics.filter(t => t.milestone === step.id);
+            const from = topics.indexOf(group[0]!) + 1;
+            const range = stepRange(from, from + group.length - 1);
+            const count = topic.resources.length;
+            return (
+              <li key={topic.id} className="skill" data-step={topic.id} data-state={topic.done ? 'done' : current === topic ? 'current' : 'ahead'}>
+                <details id={`milestone-${topic.id}`} open={visible === topic.id}>
+                  <summary>
+                    <span className="step-name">
+                      <span>Step {index + 1}. {topic.title}</span>
+                      <small>{topic.about}</small>
+                    </span>
+                    <span className="milestone-meta">
+                      {topic.done ? <span className="badge badge--status-done">Complete</span> : current === topic ? <span className="milestone-current">You are here</span> : null}
+                      <span>{topic.finished && !topic.done ? `${topic.finished} of ${count} done` : `${count} ${count === 1 ? 'activity' : 'activities'}`} · {duration(topic.minutes)}{topic.extra.length > 0 && ` · +${topic.extra.length} extra`}</span>
+                    </span>
+                  </summary>
+                  <div className="guided-roadmap__content">
+                    <div className="milestone-material">
+                      {topic.first && <p><strong>{group.length > 1 ? step.title : 'Learn'}</strong> {step.learn}</p>}
+                      {coding && codingId === topic.id && (
+                        <div className="path-coding" data-testid="path-coding">
+                          <strong>{pathId === 'devops' ? 'Optional Python practice after Linux and Git' : 'New to coding? Try this first'}</strong>
+                          <p>{coding.goal}</p>
+                          {coding.languages.map((lang, n) => (
+                            <Link key={lang} to={`/programming/${lang}`} onClick={begin}>
+                              {LANGUAGE_COURSES.find(course => course.id === lang)!.name} course{n === 0 && ' · Start or resume'}
+                            </Link>
+                          ))}
+                          <small>Optional practice · Course time and progress are separate. Use the back link in the course to return here.</small>
+                        </div>
+                      )}
+                      <StepActivities topic={topic} inherited={step.inherited} required={required}
+                        next={current === topic ? first?.key : undefined} begin={begin}/>
+                    </div>
+                    {topic.last ? <div className="milestone-practice">
+                      {group.length > 1 && <h3>Put {range} together</h3>}
+                      <p><strong>Practice</strong> {step.practice}</p>
+                      {pathId === 'ai-engineer' && step.id === 'python' && <TicketCounter/>}
+                      <p><strong>Done when</strong> {step.doneWhen}</p>
+                      {(step.download || step.references) && <ul className="link-list">
+                        {step.download && <li><a href={step.download.href} download>{step.download.label}</a></li>}
+                        {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
+                      </ul>}
+                      {step.confirm && <p className="notice" role="status">
+                        <strong>All linked activities complete.</strong> Finish the practice above, then confirm below.
+                      </p>}
+                      {step.inherited ? (
+                        <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
+                      ) : step.automatic ? (
+                        <p className="ok-text">✓ {range} complete · All linked activities finished.</p>
+                      ) : (
+                        <label className="quiz__opt" data-confirm={step.confirm}>
+                          <input type="checkbox" checked={step.done} onChange={() => {
+                            update(p => toggleChecklistItem(p, listId, step.id, new Date()));
+                            setSelected(undefined);
+                          }} />
+                          <span>Mark {range} complete</span>
+                        </label>
+                      )}
+                    </div> : <div className="milestone-practice">
+                      <p><strong>Done when</strong> You finish {count === 1 ? 'the activity' : `all ${count} activities`} in this step.</p>
+                      <p>Next is <strong className="step-next">Step {index + 2}. {topics[index + 1]!.title}</strong>.
+                        You’ll use what you learn here in the practice task in Step {from + group.length - 1}.</p>
+                    </div>}
                   </div>
-                  <div className="milestone-practice">
-                    <p><strong>Practice</strong> {step.practice}</p>
-                    {pathId === 'ai-engineer' && step.id === 'python' && <TicketCounter/>}
-                    <p><strong>Done when</strong> {step.doneWhen}</p>
-                    {(step.download || step.references) && <ul className="link-list">
-                      {step.download && <li><a href={step.download.href} download>{step.download.label}</a></li>}
-                      {step.references?.map(ref => <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>)}
-                    </ul>}
-                    {step.confirm && <p className="notice" role="status">
-                      <strong>All linked activities complete.</strong> Finish the practice above, then confirm this step below.
-                    </p>}
-                    {step.inherited ? (
-                      <p className="small" data-testid="roadmap-foundation-complete">Complete from your {findStudyLink(`path:${step.completedByPath}`)!.title} checklist.</p>
-                    ) : step.automatic ? (
-                      <p className="ok-text">✓ Step {index + 1} complete · All linked activities finished.</p>
-                    ) : (
-                      <label className="quiz__opt" data-confirm={step.confirm}>
-                        <input type="checkbox" checked={step.done} onChange={() => {
-                          update(p => toggleChecklistItem(p, listId, step.id, new Date()));
-                          setSelected(undefined);
-                        }} />
-                        <span>Mark Step {index + 1} complete</span>
-                      </label>
-                    )}
-                  </div>
-                </div>
-              </details>
-            </li>
-          ))}
+                </details>
+              </li>
+            );
+          })}
         </ol>
       </div>
-      <div className="badge-preview" id="roadmap-badge">
-        <Icon name="medal"/>
-        <div><strong>{current ? 'Earn your' : 'Earned'} {path.title} checklist badge</strong>
-          <p>Finish every step to earn this badge. Check the completion criteria below for the full path.</p>
-          <details open={hash === '#roadmap-badge'}>
-            <summary>Badge criteria</summary>
-            <ol>{steps.map(step => <li key={step.id}><strong>{step.title}</strong> · {step.doneWhen}</li>)}</ol>
-            <p>The checklist combines saved activity with your own confirmations. Sharing this link shows the criteria only. Progress stays in this browser.</p>
-          </details>
-        </div>
-      </div>
-      <details className="roadmap-prep" open={pathId === 'qa-automation'}>
-        <summary>Background and prerequisites</summary>
-        <p>{roadmap.start}</p>
-        <p>Guided time includes lessons, labs, about 90 minutes for each guided project session and 30 minutes for each other activity. Full independent builds are separate. If a project comes up twice, keep working on the same build.</p>
-      {readiness && (
-        <section aria-labelledby="career-readiness-heading" className="next-step" data-testid="career-readiness">
-          <h3 id="career-readiness-heading">Before you start</h3>
-          <p>{readiness.instruction}</p>
-          <ul className="link-list">{readiness.resources.map((key) => {
-            const resource = findStudyLink(key)!;
-            return <li key={key}><Link to={resource.url}>{resource.title}</Link></li>;
-          })}</ul>
-        </section>
-      )}
-      {roadmap.preparation && (
-        <details className="roadmap-prep">
-          <summary>Optional prep if you are new to computers and the web</summary>
-          <ul>{roadmap.preparation.map((key) => {
-            const resource = findStudyLink(key)!;
-            return <li key={key}><Link to={resource.url}>{resource.title}</Link></li>;
-          })}</ul>
-        </details>
-      )}
-      </details>
-      <p><Link to="/help">Ask a question about what you’re learning</Link></p>
       {roadmap.connections && (
         <ul className="link-list">{roadmap.connections.map((route) =>
           <li key={route.href}><Link to={route.href}>{route.label}</Link></li>,
         )}</ul>
       )}
-      <details id="roadmap-sources" className="roadmap-prep">
-        <summary>Sources and further reading</summary>
-        {sources.length > 0 && <ul className="link-list">{sources.map((ref) =>
-          <li key={ref.href}><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label}</a></li>,
-        )}</ul>}
-        <p className="muted">See the references at the end of each linked lesson.</p>
-        <ul className="link-list">{lessonIds.map((key) => {
-          const lesson = findStudyLink(key)!;
-          return <li key={key}><Link to={`${lesson.url}#references`}>{lesson.title} references</Link></li>;
-        })}</ul>
-      </details>
+      <p><Link to="/help">Ask a question about what you’re learning</Link></p>
     </section>
   );
 }

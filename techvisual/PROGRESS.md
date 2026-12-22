@@ -4,6 +4,17 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Numbered topic steps on all 30 paths · preview candidate · 2026-12-22
+
+- Compared path clarity with a public roadmap site at the owner's request. Used the idea of one topic per step only. No text, design or code was copied.
+- All 30 career paths now show 4 to 12 numbered topic steps (239 in total) with a one-line summary, activity count and time. Before this, 21 paths showed three broad steps. Saved step ids, activity order, percentages and total time are unchanged. See D-051.
+- Lessons and labs that were only in the skill map now appear as **Extra** in the matching step. They do not change step progress. A star marks the ones that count toward the completion criteria.
+- Job details, badge, criteria, skill map, tools, portfolio, interviews and sources moved below the steps into **More about this path**. The page shows one time estimate.
+- The first Linux lesson explains file, folder, terminal, shell, `pwd`, `ls`, `cd`, path and root before they are used. A first visit to Home shows a three-step **Start here** in English and Telugu.
+- `src/data/pathTopics.test.ts` checks that every activity appears once in its original order and that each extra comes after its prerequisites. Local lint and typecheck passed, with 5,315 unit and component tests in 439 files. The affected roadmap, Home, offline and old-tab browser tests passed on desktop and phone sizes. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps).
+- Behaviour change: the "Later" label and the topic dropdown inside long steps are gone. The step order replaces them.
+- Not checked: physical phones, Safari and real beginners. Production needs separate approval. Lessons for Bash scripting, Docker Compose, Helm and Prometheus do not exist yet.
+
 ### Safer progress and f-strings · preview candidate · 2026-12-22
 
 - Reproduced lost progress with real 9d5a511 and 169a9a9 builds on one origin. An idle old tab removed Python checkout practice saved in a new tab, and a second pass overwrote the recovery copy. With the fix, practice stayed at 1 of 8 when the old tab was idle, clicked, or the last build opened, without a repair notice.

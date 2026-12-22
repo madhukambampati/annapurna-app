@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
 import { CAREER_PATHS, findPath, pathSkills, type CareerPath } from '../../data/careers';
 import { STUDY_LINKS, findStudyLink } from '../../data/studyLinks';
@@ -21,6 +22,7 @@ import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
 import { EngineeringLinks, PathEstimate } from './EngineeringLinks';
 import { GuidedRoadmap } from './GuidedRoadmap';
+import { ChecklistBadge, RoadmapBackground, RoadmapSources, TryTheJob } from './RoadmapDetails';
 
 const STATUS_TEXT: Record<SkillStatus, string> = {
   done: 'Linked activities complete',
@@ -80,6 +82,16 @@ function PathView({ path }: { path: CareerPath }) {
   const suggestion = study?.next ?? (extraSkill && nextSkillResource(extraSkill.id, progress));
   const complete = stepsDone && criteria.length > 0 && met === criteria.length;
   const begin = () => update(p => startRoadmap(p, path.id));
+  const required = new Set(criteria.flatMap(c => c.items.map(item => item.key)));
+  const location = useLocation();
+  useEffect(() => {
+    // The router does not open closed sections for a link into them.
+    const target = location.hash.length > 1 && !location.hash.startsWith('#milestone-')
+      ? document.getElementById(location.hash.slice(1)) : null;
+    if (!target) return;
+    for (let el: Element | null = target; el; el = el.parentElement) if (el instanceof HTMLDetailsElement) el.open = true;
+    target.scrollIntoView({ block: 'start' });
+  }, [location]);
 
   const stages: [string, string[]][] = [
     ['Foundations', path.foundations],
@@ -94,21 +106,13 @@ function PathView({ path }: { path: CareerPath }) {
         <div className="lesson__meta">
           {courseSummary && <span className="meta-chip">{courseSummary}</span>}
           {study && <span className="meta-chip" data-testid="path-overview">
-            {study.plan.steps.length} steps · about {duration(study.plan.minutes)} of guided practice · {study.plan.percent}% of roadmap complete
+            {study.plan.topics.length} steps · about {duration(study.plan.minutes)}
           </span>}
           <button type="button" className="btn" onClick={() => update((p) => setCareerPath(p, chosen ? undefined : path.id))} aria-pressed={chosen} data-testid="follow-path">
             {chosen ? 'Following this path (stop)' : 'Follow this path'}
           </button>
           <BookmarkButton itemKey={itemKey('path', path.id)} label={path.title} />
-          <span className="small muted">
-            {progress.studyPath === path.id && !chosen && <strong>You’re studying this path. </strong>}
-            Progress saves as you learn. <strong>Follow</strong> sets your main path in My Learning. <strong>Bookmark</strong> saves a link for later.
-          </span>
         </div>
-        <p className="small">
-          Steps update as you finish activities. Tick the box yourself for independent practice.
-          {criteria.length > 0 && <> <Link to="#completion-heading">What counts toward finishing this path? ({met} of {criteria.length} checks passed)</Link></>}
-        </p>
       </PageHeader>
 
       {complete && (
@@ -125,10 +129,28 @@ function PathView({ path }: { path: CareerPath }) {
         </p>
       )}
 
-      {guide && study && <GuidedRoadmap study={study} roadmap={guide} />}
+      {guide && study && <GuidedRoadmap study={study} roadmap={guide} required={required} />}
 
       {path.id === 'data-scientist' && <p><Link to="/learn/data-science">Browse Data Science lessons and practice</Link></p>}
       {path.course && <p><Link to={`/learn/${path.id}`}>Browse all {path.title} lessons</Link></p>}
+      <details className="path-more" id="more" data-testid="path-more">
+        <summary>
+          <span>More about this path</span>
+          <small>{path.course ? 'What you will learn, how completion works, projects and sources' : 'The job, how completion works, tools, portfolio, interviews and sources'}</small>
+        </summary>
+      <section aria-labelledby="progress-heading">
+        <h2 id="progress-heading">How progress works</h2>
+        <p>
+          {progress.studyPath === path.id && !chosen && <strong>You’re studying this path. </strong>}
+          Progress saves as you learn. <strong>Follow</strong> sets your main path in My Learning. <strong>Bookmark</strong> saves a link for later.
+        </p>
+        <p>
+          Steps update as you finish activities. Tick the box yourself for independent practice.
+          {criteria.length > 0 && <> <Link to="#completion-heading">What counts toward finishing this path? ({met} of {criteria.length} checks passed)</Link></>}
+        </p>
+      </section>
+      <TryTheJob path={path}/>
+      {guide && study && <RoadmapBackground path={path} plan={study.plan} roadmap={guide}/>}
       <section aria-labelledby="intro-heading">
         <h2 id="intro-heading">{path.course ? 'What you will learn' : 'What this job is'}</h2>
         <p>{path.summary}</p>
@@ -154,7 +176,7 @@ function PathView({ path }: { path: CareerPath }) {
           <section className="next-step" aria-labelledby="next-skill-heading" data-testid="next-skill">
             <h3 id="next-skill-heading">{extraSkill ? 'Optional practice from the skill map' : 'Suggested resource for your current step'}</h3>
             {extraSkill ? <p><strong>{extraSkill.name}</strong> — {extraSkill.summary}</p>
-              : study && <p>Step {study.index + 1} · {study.step.title}</p>}
+              : study && <p>Step {study.index + 1} · {study.topic.title}</p>}
             <p>
               <Link to={suggestion.url} onClick={extraSkill ? undefined : begin} className="btn btn--primary" data-testid="next-resource">
                 {extraSkill ? 'Practise' : study?.plan.percent ? 'Continue' : 'Start'}: {suggestion.title} →
@@ -224,6 +246,7 @@ function PathView({ path }: { path: CareerPath }) {
         <ul className="chip-list">{path.tools.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
+      {study && <ChecklistBadge path={path} plan={study.plan}/>}
       {criteria.length > 0 && (
         <section aria-labelledby="completion-heading">
           <h2 id="completion-heading">Completion criteria</h2>
@@ -286,6 +309,8 @@ function PathView({ path }: { path: CareerPath }) {
           </ul>
         </section>
       )}
+      {guide && study && <RoadmapSources plan={study.plan} roadmap={guide}/>}
+      </details>
     </article>
   );
 }

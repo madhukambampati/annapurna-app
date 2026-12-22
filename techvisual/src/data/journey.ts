@@ -3,6 +3,7 @@ import { finishedStudy, isLabComplete, lessonRatio, type Progress } from '../pla
 import { isItemDone } from './completion';
 import { guidedRoadmap, roadmapListId } from './guidedRoadmaps';
 import { findLabEntry } from './labIndex';
+import { PATH_TOPICS } from './pathTopics';
 import { orderedTopicLessons, withPrerequisites } from './sequence';
 import { TOPIC_START } from './topicStart';
 import type { ItemKey } from './types';
@@ -40,6 +41,28 @@ function plan(id: string) {
   });
 }
 
+/**
+ * The numbered steps shown to learners: runs of adjacent activities within a
+ * saved milestone. A milestone's own practice and check sit in its last step.
+ */
+function topicsOf(pathId: string, step: ReturnType<typeof plan>[number]) {
+  const plans = PATH_TOPICS[pathId]?.[step.id] ?? [{ title: step.title, extra: [] }];
+  let start = 0;
+  return plans.map((topic, i) => {
+    const last = i === plans.length - 1;
+    // An outdated boundary may move an activity to the last step, never hide it.
+    const end = last || !topic.through ? step.resources.length : step.resources.indexOf(topic.through, start) + 1 || start;
+    const resources = step.resources.slice(start, end);
+    start = end;
+    return {
+      id: plans.length === 1 ? step.id : `${step.id}-${i + 1}`,
+      milestone: step.id, first: i === 0, last,
+      title: topic.title, about: topic.about ?? step.title, extra: topic.extra, resources,
+      minutes: resources.reduce((sum, key) => sum + guidedMinutes(key), 0),
+    };
+  });
+}
+
 function credit(p: Progress, key: ItemKey): number {
   const [kind, id] = key.split(':');
   if (kind === 'lesson') return finishedStudy(p, id!) ? 1 : lessonRatio(p, id!);
@@ -72,10 +95,18 @@ export function journey(pathId: string, p: Progress) {
   });
   const done = steps.filter(step => step.done).length;
   const current = steps.find(step => !step.done);
+  const topics = steps.flatMap(step => topicsOf(pathId, step).map(topic => {
+    const finished = topic.resources.filter(key => isItemDone(p, key) || (key.startsWith('path:') && step.inherited)).length;
+    return {
+      ...topic, finished,
+      // Practice that needs the learner's own confirmation keeps its step open.
+      done: step.done || (finished === topic.resources.length && !(topic.last && step.requiresConfirmation)),
+    };
+  }));
   // Every step has the same weight. Work done out of order counts immediately.
   const percent = Math.round(100 * steps.reduce((sum, step) => sum + step.fraction, 0) / steps.length);
   return {
-    steps, current, done,
+    steps, current, done, topics,
     percent: current ? Math.min(99, percent) : 100,
     minutes: steps.reduce((sum, step) => sum + step.minutes, 0),
   };

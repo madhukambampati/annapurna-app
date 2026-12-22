@@ -298,7 +298,10 @@ unit and E2E tests on every push/PR touching `techvisual/`.
 ## Guided career roadmaps and Learning Help
 
 The first section of each career page uses typed, ordered milestones with a
-task, a finish condition, and links to existing material. The skill graph
+task, a finish condition, and links to existing material. `pathTopics.ts`
+divides them into the numbered topic steps learners see (D-051), and
+`journey()` returns both. Progress belongs to milestones. Topics only present
+it. Other details sit in one closed section below the steps. The skill graph
 remains the detailed prerequisites view. Milestone completion is
 self-reported and uses the existing version-two checklist model and backup.
 

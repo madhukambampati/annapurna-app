@@ -88,11 +88,13 @@ for (const [path, lab, runs] of [
 ] as const) {
   test(path + ' guides from a career milestone into its own lab', async ({ page }) => {
     await page.goto('/career-paths/' + path);
-    await expect(page.getByText(/skills with material here/)).toBeVisible();
+    await expect(page.getByTestId('path-coverage')).toContainText(/skills with material here/);
     const guide = page.getByTestId('guided-roadmap');
     const link = guide.locator('a[href="/labs/' + lab + '"]').first();
-    await guide.locator('.milestone-map button').nth(1).click();
-    if (path !== 'etl-testing') await guide.locator('.skill > details[open]').getByRole('button', { name: 'Show all', exact: true }).click();
+    // The map opens the numbered step that holds this lab.
+    const step = await guide.locator('[data-step]').filter({ has: page.locator('a[href="/labs/' + lab + '"]') }).first().getAttribute('data-step');
+    const order = await guide.locator('[data-step]').evaluateAll(steps => steps.map(s => s.getAttribute('data-step')));
+    await guide.locator('.milestone-map button').nth(order.indexOf(step)).click();
     await link.click();
     for (const values of runs) {
       for (const [i,v] of values.entries()) await page.locator('.bench select').nth(i).selectOption(String(v));

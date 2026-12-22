@@ -160,7 +160,7 @@ test('the learner reviews the starter and runs a simulation and the roadmap open
   await expect(page.getByTestId('inference-results')).toContainText('12 of 12');
   await page.goto('/career-paths/inference-engineering');
   const milestones = page.getByTestId('milestone-map');
-  await milestones.getByRole('button', { name: /Fit a model/ }).click();
+  await milestones.getByRole('button', { name: /GPU memory/ }).click();
   await expect(page.locator('#milestone-memory summary')).toBeFocused();
   await expect(page.locator('#milestone-memory')).toHaveAttribute('open', '');
   await expectNoHorizontalOverflow(page);

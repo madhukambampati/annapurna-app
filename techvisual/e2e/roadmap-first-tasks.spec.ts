@@ -12,7 +12,7 @@ for (const [path, task, first, question] of [
     const step = page.locator('[data-step][data-state="current"]');
     await expect(step.getByText(task, { exact: false })).toBeVisible();
     if (path === 'devops') {
-      await expect(step.getByTestId('path-coding')).toContainText('after Linux and Git');
+      await expect(page.locator('[data-step="shell-git-3"]').getByTestId('path-coding')).toContainText('after Linux and Git');
     }
     const start = page.getByTestId('start-journey');
     const url = lessonUrl(first);

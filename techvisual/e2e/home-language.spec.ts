@@ -13,6 +13,24 @@ test('the first coding action opens the Python greeting in either home language'
   await expect(page.locator('#program-heading')).toContainText('Run a welcome message at the counter');
 });
 
+test('a first visit shows one order to follow, and saved work replaces it', async ({ page }) => {
+  await page.goto('/');
+  const begin = page.getByTestId('home-begin');
+  await expect(begin.getByRole('heading', { level: 2 })).toHaveText('Start here');
+  await expect(begin.getByRole('listitem')).toHaveCount(3);
+  await page.getByTestId('home-language').click();
+  await expect(begin.getByRole('heading', { level: 2 })).toHaveText('ఇక్కడ మొదలుపెట్టండి');
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+  await begin.getByRole('link').nth(1).click();
+  await expect(page).toHaveURL('/career-paths');
+  await page.getByTestId('path-devops').getByRole('link').click();
+  await page.getByTestId('start-journey').click();
+  await page.goto('/');
+  await expect(page.getByTestId('continue-learning')).toBeVisible();
+  await expect(begin).toHaveCount(0);
+});
+
 test('switch the home and its live web request to Telugu without losing the step', async ({ page }) => {
   await page.goto('/');
   await page.locator('.sim-step').click();

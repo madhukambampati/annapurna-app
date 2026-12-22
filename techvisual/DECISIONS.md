@@ -506,3 +506,17 @@ under `techvisual.progress.more.v1`. From this release on, a build carries
 unknown entries along instead of repairing them. An import still has to match
 the current version in full, because it replaces existing work. Consequence: a
 newer backup can be rejected by an older open tab until that tab is reloaded.
+
+## D-051 Show numbered topics over the saved milestones
+
+Most paths showed three broad milestones with up to 20 activities, so a
+beginner could not see the order of topics. **Decision:** `src/data/pathTopics.ts`
+splits each milestone into named runs of neighbouring activities, and pages
+number those topics. Milestone ids, checklist keys, activity order, percentages
+and time totals stay as they are, so saved progress needs no migration. The
+last topic of a milestone holds its practice task, finish condition and tick
+box. A topic is complete when its activities are, or when its milestone is.
+Skill-map lessons and labs outside the milestones are listed as extras and
+never change step progress. Old `#milestone-<id>` links open the matching
+topic. Consequence: a new activity or skill needs a place in `pathTopics.ts`,
+and its test fails until it has one. The per-step topic dropdown is removed.
