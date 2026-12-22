@@ -102,7 +102,8 @@ test('long milestones open on one subject and allow browsing without claiming cr
   await step.getByRole('button', { name: 'Show all', exact: true }).click();
   await expect(visible).toHaveCount(12);
   await step.getByRole('button', { name: 'One topic' }).click();
-  await expect(visible).toHaveCount(3);
+  await expect(visible).toHaveCount(4);
+  await expect(visible.last()).toHaveAttribute('href', '/labs/git');
   await expect(step.getByRole('checkbox')).not.toBeChecked();
   await expect(page.getByTestId('guided-roadmap').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
 });

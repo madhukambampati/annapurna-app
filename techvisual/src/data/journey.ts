@@ -31,9 +31,11 @@ export function guidedMinutes(key: ItemKey): number {
 function plan(id: string) {
   const seen = new Set<ItemKey>();
   return guidedRoadmap(id)!.steps.map(step => {
+    // Explicit reviews belong in this step too. Let the prerequisite walk
+    // place them before the activity that uses them, without repeating the
+    // rest of the foundations already covered in earlier steps.
+    for (const key of step.resources) seen.delete(key);
     const resources = withPrerequisites(step.resources, seen);
-    // A repeated lab can be used for a different task later in the roadmap.
-    for (const key of step.resources) if (!resources.includes(key)) resources.push(key);
     return { ...step, resources, minutes: resources.reduce((sum, key) => sum + guidedMinutes(key), 0) };
   });
 }

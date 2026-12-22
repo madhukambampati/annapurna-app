@@ -4,7 +4,7 @@
 
 The early editor supports the browser interpreter’s documented subset. Its opening one-line experiment is ungraded. The updated Python beginner goal includes five more activities than the earlier goal. Saved work and original course completion credit remain valid. The displayed beginner fraction can change, as can partial roadmap percentages when activities move between milestones. Optional language course time is extra. This design still needs observation with unaided first-time learners.
 
-Help matches common question forms to local study notes. It cannot inspect a learner’s traceback or diagnose arbitrary code. Indentation links to the Python condition exercise. The frontend checkout lab supplies a JavaScript preview before the learner writes their own logic. The short opening tasks do not shorten the full milestones, particularly security controls (20 activities), DevOps delivery (17) and the AI portfolio (16).
+Help matches common question forms to local study notes. It cannot inspect a learner’s traceback or diagnose arbitrary code. Indentation links to the Python condition exercise. The frontend checkout lab supplies a JavaScript preview before the learner writes their own logic. Long steps use groups of two to five activities. Later lets a learner defer work, but the full step still counts every activity, including all 20 for security controls, 17 for DevOps delivery and 16 for the AI portfolio. The activity order was checked against declared prerequisites and selected practical dependencies. These checks cannot establish how much prior knowledge each learner brings.
 
 ## Engineering curriculum preview
 

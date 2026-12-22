@@ -1,5 +1,6 @@
 import type { ItemKey } from '../../data/types';
 import { findStudyLink } from '../../data/studyLinks';
+import { sessionPlans } from './sessionPlans';
 
 // Adjacent activities only. Never sort the prerequisite chain by subject.
 // A lab and its namesake lesson can share a topic without sharing credit.
@@ -44,8 +45,30 @@ topic('Find relevant text', 'tokenization-embeddings rag');
 topic('Control agent actions', 'ai-agent-loop model-context-protocol ai-guardrails');
 topic('Check AI answers', 'testing-llm-rag llm-evaluation ai-evaluation');
 
-export function studySessions(resources: readonly ItemKey[]) {
-  const sessions: { title: string; items: ItemKey[] }[] = [];
+interface Session {
+  title: string;
+  items: ItemKey[];
+  later?: boolean;
+}
+
+// A milestone is never reordered here. Continue, saved credit and the links on
+// other pages all use the same flat list from journey().
+export function studySessions(resources: readonly ItemKey[], pathId: string, stepId: string): Session[] {
+  const sessions: Session[] = [];
+  if (resources.length > 8) {
+    const plan = sessionPlans[pathId + '/' + stepId];
+    let start = 0;
+    for (const [title, through, later] of plan ?? []) {
+      const end = resources.indexOf(through, start) + 1;
+      if (end - start < 2 || end - start > 5) break;
+      sessions.push({ title, items: resources.slice(start, end), later });
+      start = end;
+    }
+    if (start === resources.length) return sessions;
+    // If a future edit invalidates a boundary, keep every activity visible
+    // via the adjacent-topic grouping. The catalogue tests flag the mismatch.
+    sessions.length = 0;
+  }
   for (const key of resources) {
     const [kind, id] = key.split(':');
     const title = (kind === 'lesson' || kind === 'lab' ? topics.get(id!) : undefined)

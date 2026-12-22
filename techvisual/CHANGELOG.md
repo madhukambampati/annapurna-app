@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Part B · Roadmaps in smaller topics
+
+- Learn web requests and IP addresses before container networking in DevOps. In AI Engineer the test pyramid now follows test design in Step 3. Step 4 keeps retrieval and its project together.
+- Moved prerequisites and explicit reviews before practice on 18 paths. Long steps show short groups, the next topic and what can wait for a second pass. Show all keeps the same headings. All original tasks and saved keys remain available.
+- Checked all 30 paths, 110 steps and 739 activity placements at 375 and 1440 px and restored a 2c95d5d backup in both layouts. Lint, type checking, 204 focused tests and build passed. Local Playwright results were 196 passed. Part A passed all seven CI jobs.
+
 ## 2026-12-22 · Part A · Help when code gets stuck
 
 - Ask how to read an error, append to a list, compare a list with a tuple, create a Python object or check the text of a Java String. Help accounts for word order, common spelling mistakes and the language named in a question.

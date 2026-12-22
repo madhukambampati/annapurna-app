@@ -36,6 +36,47 @@ describe('guided study from either entry point', () => {
     }
   });
 
+  it.each([
+    ['devops', 'delivery', ['lesson:open-a-website', 'lesson:ip-subnets', 'lesson:docker-volumes-networking', 'lab:docker']],
+    ['platform', 'workload', ['lesson:open-a-website', 'lesson:ip-subnets', 'lesson:docker-volumes-networking', 'lab:docker']],
+    ['devops', 'operate', ['lesson:probes-requests-limits', 'lesson:rolling-updates', 'lab:kubernetes-cluster']],
+    ['platform', 'workload', ['lesson:probes-requests-limits', 'lab:kubernetes-cluster']],
+    ['qa-automation', 'api-ui', ['lesson:playwright-page-objects', 'lesson:flaky-tests', 'project:checkout-browser-automation']],
+    ['agentic-ai', 'tool', ['lesson:api-auth', 'lab:api-roles', 'lab:rest-orders']],
+    ['backend', 'http', ['lesson:api-auth', 'lab:api-roles', 'lab:rest-orders']],
+    ['fullstack', 'persist', ['lesson:api-auth', 'lab:api-roles', 'lab:rest-orders']],
+    ['backend', 'sql', ['lesson:sql-tables-joins', 'lesson:sql-indexes-query-plans', 'lab:database']],
+    ['data-engineer', 'sql', ['lesson:sql-tables-joins', 'lesson:sql-indexes-query-plans', 'lab:database']],
+    ['database-engineer', 'schema', ['lesson:sql-tables-joins', 'lesson:sql-indexes-query-plans', 'lab:database']],
+    ['data-engineer', 'operations', ['lesson:kafka-consumer-groups', 'lesson:kafka-consumer-lag', 'lab:kafka']],
+    ['inference-engineering', 'memory', ['lesson:attention-transformers', 'lab:inference-serving']],
+    ['sre', 'incident', ['lesson:rolling-updates', 'lab:incident-response', 'lab:blameless-review']],
+  ] as const)('orders concepts before practice in %s / %s', (path, milestone, expected) => {
+    const step = journey(path, emptyProgress()).steps.find(s => s.id === milestone)!;
+    expect(step.resources.filter(key => expected.some(item => item === key))).toEqual(expected);
+  });
+
+  it('keeps RAG focused on retrieval and the test pyramid with test design', () => {
+    const ai = journey('ai-engineer', emptyProgress()).steps;
+    expect(ai.find(s => s.id === 'retrieval')!.resources).toEqual([
+      'lesson:tokenization-embeddings', 'lesson:rag', 'project:rag-assistant',
+    ]);
+    expect(ai.find(s => s.id === 'llm-api')!.resources.slice(0, 3)).toEqual([
+      'lesson:how-llms-work', 'lesson:structured-output', 'lab:prompt-contract',
+    ]);
+  });
+
+  it('retains an explicit review and recognises saved credit in every placement', () => {
+    const p = startRoadmap(emptyProgress(), 'network-engineer');
+    const tasks = labTasks('networking')!;
+    const completed = tasks.reduce((state, task) => completeLabTask(state, 'networking', task, tasks, now), p);
+    const restored = importProgress(exportProgress(completed, now), now);
+    if (!restored.ok) throw Error('Restore failed');
+    const steps = journey('network-engineer', restored.progress).steps;
+    expect(steps.filter(s => s.resources.includes('lab:networking'))).toHaveLength(5);
+    expect(steps.every(s => s.fraction > 0 && !s.done)).toBe(true);
+  });
+
   it('keeps the first ML exercise focused on training and reserves deployment for later', () => {
     const ai = journey('ai-engineer', emptyProgress()).steps;
     expect(ai[1]!.resources).toEqual(['lesson:ml-training-overfitting', 'lab:ml-training']);
@@ -45,6 +86,8 @@ describe('guided study from either entry point', () => {
 
   it.each([
     ['ai-engineer', 'llm-api', 'structured-output', 'prompt-contract'],
+    ['ai-engineer', 'llm-api', 'test-design-techniques', 'test-pyramid'],
+    ['data-engineer', 'operations', 'kafka-consumer-lag', 'kafka'],
     ['security', 'access', 'authn-vs-authz', 'role-review'],
     ['security', 'controls', 'web-vulnerabilities', 'web-security'],
     ['frontend', 'states', 'components-and-state', 'detail-route'],

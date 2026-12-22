@@ -10,12 +10,12 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   'qa-automation': {
     cases: ['lab:map-refunds', 'lab:test-pyramid', 'lesson:sql-tables-joins'],
-    'api-ui': ['lesson:selenium', 'lab:selenium', 'lesson:cypress', 'lab:cypress', 'lesson:api-testing', 'lesson:web-accessibility-testing', 'lesson:performance-load-testing'],
+    'api-ui': ['lesson:selenium', 'lab:selenium', 'lesson:cypress', 'lab:cypress', 'lesson:api-testing', 'lesson:web-accessibility-testing', 'lesson:performance-load-testing', 'lesson:flaky-tests'],
     ci: ['lesson:jenkins', 'lab:jenkins', 'lab:parallel-runs', 'lab:request-dashboard', 'lesson:llm-evaluation'],
   },
   devops: {
     'shell-git': ['lesson:control-flow-functions'],
-    delivery: ['lesson:jenkins', 'lab:jenkins', 'lesson:authn-vs-authz', 'lesson:terraform-plan-apply', 'lab:private-network'],
+    delivery: ['lesson:jenkins', 'lab:jenkins', 'lesson:authn-vs-authz', 'lab:private-network', 'lesson:terraform-plan-apply'],
     operate: ['lab:request-dashboard', 'lab:blameless-review'],
   },
   cloud: {
@@ -25,7 +25,7 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   'ai-engineer': {
     agent: ['lesson:stack-and-queue'],
     'llm-api': ['lesson:sql-tables-joins', 'lab:rest-orders'],
-    retrieval: ['lab:test-pyramid'], portfolio: ['lesson:mlops-model-drift', 'lab:request-dashboard'],
+    portfolio: ['lesson:mlops-model-drift', 'lab:request-dashboard'],
   },
   'inference-engineering': {
     serve: ['lesson:variables-types-memory', 'lesson:docker-image-vs-container'],
@@ -33,7 +33,7 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   'agentic-ai': {
     model: ['lesson:control-flow-functions', 'lab:prompt-contract'],
-    tool: ['lab:rest-orders', 'lab:api-roles', 'lab:service-boundaries'],
+    tool: ['lab:api-roles', 'lab:rest-orders', 'lab:service-boundaries'],
     evaluate: ['lesson:llm-production-cost-latency'],
   },
   'ai-quality': {
@@ -50,17 +50,17 @@ const practice: Record<string, Record<string, ItemKey[]>> = {
   },
   frontend: { page: ['lab:responsive-checkout'], states: ['lab:detail-route'], portfolio: ['lesson:git-commits-history'] },
   backend: {
-    http: ['lab:rest-orders', 'lab:api-roles'],
-    sql: ['lesson:data-modelling-normalisation', 'lesson:sql-indexes-query-plans'],
+    http: ['lab:api-roles', 'lab:rest-orders'],
+    sql: ['lesson:data-modelling-normalisation', 'lesson:sql-indexes-query-plans', 'lab:database'],
     reliability: ['lab:service-boundaries', 'lesson:kafka-topics-partitions', 'lesson:git-commits-history', 'lesson:docker-image-vs-container'],
   },
   fullstack: {
     interface: ['lab:responsive-checkout', 'lab:detail-route'],
-    persist: ['lab:rest-orders', 'lab:api-roles'],
+    persist: ['lab:api-roles', 'lab:rest-orders'],
     package: ['lesson:load-balancing', 'lesson:git-commits-history', 'lesson:docker-image-vs-container', 'lesson:ci-pipelines'],
   },
   'data-engineer': {
-    sql: ['lesson:data-modelling-normalisation', 'lesson:sql-indexes-query-plans', 'lab:sales-analysis'],
+    sql: ['lesson:data-modelling-normalisation', 'lesson:sql-indexes-query-plans', 'lab:database', 'lab:sales-analysis'],
     pipeline: ['lab:pipeline-replay', 'lesson:spark', 'lab:spark'], operations: ['lesson:regions-availability-zones', 'lesson:terraform-plan-apply', 'lab:request-dashboard'],
   },
   'data-analyst': {

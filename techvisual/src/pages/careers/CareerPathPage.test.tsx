@@ -13,6 +13,7 @@ import { bridges } from '../../studio/paths/bridges';
 import { codingPractice } from '../../data/pathProgramming';
 import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import { studySessions } from './studySessions';
+import { sessionPlans } from './sessionPlans';
 import CareerPathPage from './CareerPathPage';
 
 afterEach(() => {
@@ -51,9 +52,19 @@ describe('career roadmap guidance', () => {
       .toEqual(coding.languages.map(lang => '/programming/' + lang));
     for (const lang of coding.languages) expect(LANGUAGE_COURSES.some(c => c.id === lang)).toBe(true);
     for (const step of journey(id, emptyProgress()).steps) {
-      const parts = studySessions(step.resources);
+      const parts = studySessions(step.resources, id, step.id);
       expect(parts.flatMap(p => p.items)).toEqual(step.resources);
-      expect(parts.every(p => p.title && p.items.length >= 1 && p.items.length <= 3)).toBe(true);
+      const plan = sessionPlans[id + '/' + step.id];
+      if (step.resources.length > 8) {
+        expect(plan, id + '/' + step.id).toBeDefined();
+        expect(parts.map(p => p.title)).toEqual(plan!.map(([title]) => title));
+        expect(new Set(parts.map(p => p.title)).size).toBe(parts.length);
+        expect(parts.every(p => p.title.length <= 32 && p.items.length >= 2 && p.items.length <= 5)).toBe(true);
+        expect(parts.some(p => p.later)).toBe(true);
+      } else {
+        expect(plan).toBeUndefined();
+        expect(parts.every(p => p.title && p.items.length >= 1 && p.items.length <= 3)).toBe(true);
+      }
     }
     const overview = screen.getByTestId('guided-roadmap').querySelector('.roadmap-overview')!;
     expect(overview).toHaveTextContent(duration(minutes) + ' guided time');
@@ -76,6 +87,27 @@ describe('career roadmap guidance', () => {
       expect(extra.querySelector('a[href^="/engineering/cases/"]')).toHaveAttribute('href', '/engineering/cases/' + (bridge.incident ?? bridge.track));
       expect(extra.querySelector('a[href^="/engineering/projects/"]')).toHaveAttribute('href', '/engineering/projects/' + bridge.track);
     }
+  });
+
+  it('resumes the right delivery topic and starts at the next unfinished activity', () => {
+    const p = emptyProgress();
+    p.checklists[roadmapListId('devops')] = ['shell-git'];
+    for (const id of ['open-a-website', 'ip-subnets', 'http-methods-status-codes', 'docker-image-vs-container']) {
+      p.lessons[id] = { sections: [...SECTION_IDS] };
+    }
+    progressStore.replace(p);
+    renderPath('devops');
+    const next = findStudyLink('lesson:docker-volumes-networking')!;
+    expectSuggestion(next.url);
+    const group = document.querySelector('#milestone-delivery')!;
+    expect(group.querySelector('select')).toHaveDisplayValue('2. Containers · Up next');
+    expect(group.querySelector('.session-controls')).toHaveTextContent('Next topic · CI/CD with Jenkins');
+    expect(group.querySelector('[data-next=true]')).toBeVisible();
+    fireEvent.change(group.querySelector('select')!, { target: { value: '0' } });
+    expect(group.querySelector('.session-controls')).toHaveTextContent('Up next for you · Containers');
+    expect(group.querySelector('[data-next=true]')).not.toBeVisible();
+    expectSuggestion(next.url);
+    expect(progressStore.get().checklists).toEqual(p.checklists);
   });
 
   it('explains the independent follow and bookmark actions on a path already being studied', () => {

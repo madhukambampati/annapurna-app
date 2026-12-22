@@ -1,0 +1,306 @@
+{
+  "roadmap-agentic-ai": {
+    "steps": ["model", "tool", "evaluate"],
+    "lab": ["ai-evaluation", "api-roles", "api-testing", "prompt-contract", "rest-orders", "service-boundaries"],
+    "lesson": ["ai-agent-loop", "ai-guardrails", "api-auth", "api-testing", "control-flow-functions",
+      "how-llms-work", "http-methods-status-codes", "llm-evaluation", "llm-production-cost-latency",
+      "load-balancing", "model-context-protocol", "open-a-website", "rag", "requirements-acceptance-criteria",
+      "retries-circuit-breakers", "structured-output", "test-design-techniques", "variables-types-memory"],
+    "project": ["tool-using-agent"]
+  },
+  "roadmap-ai-engineer": {
+    "steps": ["python", "ml", "llm-api", "retrieval", "agent", "portfolio"],
+    "lab": ["ai-evaluation", "api-testing", "git", "ml-training", "prompt-contract", "request-dashboard",
+      "rest-orders", "test-pyramid"],
+    "lesson": ["ai-agent-loop", "ai-guardrails", "api-testing", "ci-pipelines", "control-flow-functions",
+      "docker-image-vs-container", "git-branches-merging", "git-commits-history", "git-merge-conflicts",
+      "how-llms-work", "http-methods-status-codes", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "llm-evaluation", "llm-production-cost-latency",
+      "ml-training-overfitting", "mlops-model-drift", "open-a-website", "rag", "requirements-acceptance-criteria",
+      "sql-tables-joins", "stack-and-queue", "structured-output", "test-design-techniques",
+      "tokenization-embeddings", "variables-types-memory"],
+    "project": ["rag-assistant", "rag-assistant", "tool-using-agent"]
+  },
+  "roadmap-ai-quality": {
+    "steps": ["rubric", "retrieval", "regression"],
+    "lab": ["ai-evaluation", "parallel-runs", "test-pyramid"],
+    "lesson": ["ai-agent-loop", "ai-guardrails", "api-testing", "control-flow-functions", "how-llms-work",
+      "http-methods-status-codes", "llm-evaluation", "llm-evaluation", "open-a-website", "playwright-page-objects",
+      "rag", "requirements-acceptance-criteria", "structured-output", "test-design-techniques", "testing-llm-rag",
+      "variables-types-memory"],
+    "project": ["rag-assistant"]
+  },
+  "roadmap-algorithms": {
+    "steps": ["search", "sort", "reuse", "routes", "audit"],
+    "assessment": ["algorithms"],
+    "interview": ["algorithms"],
+    "lab": ["algorithm-race"],
+    "lesson": ["dynamic-programming", "graph-traversal", "recursion-backtracking", "search-complexity",
+      "sliding-windows", "sorting-algorithms"],
+    "project": ["search-audit"]
+  },
+  "roadmap-aws": {
+    "steps": ["objects", "role", "resilience"],
+    "lab": ["aws-s3-access", "managed-recovery", "private-network", "role-review"],
+    "lesson": ["api-auth", "authn-vs-authz", "cloud-storage-types", "ha-disaster-recovery",
+      "http-methods-status-codes", "identity-access-management", "ip-subnets", "load-balancing", "open-a-website",
+      "regions-availability-zones", "replication-consistency", "sql-replication-sharding", "sql-tables-joins",
+      "sql-transactions-acid", "vpc-subnets-security-groups"],
+    "project": ["terraform-cloud-network"]
+  },
+  "roadmap-azure": {
+    "steps": ["blob", "identity", "recovery"],
+    "lab": ["azure-blob-access", "managed-recovery", "private-network", "role-review"],
+    "lesson": ["api-auth", "authn-vs-authz", "cloud-storage-types", "ha-disaster-recovery",
+      "http-methods-status-codes", "identity-access-management", "ip-subnets", "load-balancing", "open-a-website",
+      "regions-availability-zones", "replication-consistency", "sql-replication-sharding", "sql-tables-joins",
+      "sql-transactions-acid", "vpc-subnets-security-groups"],
+    "project": ["terraform-cloud-network"]
+  },
+  "roadmap-backend": {
+    "steps": ["http", "sql", "reliability"],
+    "lab": ["api-roles", "api-testing", "database", "rest-orders", "service-boundaries"],
+    "lesson": ["api-auth", "api-auth", "api-testing", "async-programming", "control-flow-functions",
+      "data-modelling-normalisation", "docker-image-vs-container", "git-commits-history", "hashing",
+      "http-methods-status-codes", "kafka-topics-partitions", "linux-filesystem-paths", "load-balancing",
+      "message-queues", "open-a-website", "requirements-acceptance-criteria", "retries-circuit-breakers",
+      "sql-indexes-query-plans", "sql-tables-joins", "sql-transactions-acid", "test-design-techniques",
+      "variables-types-memory"],
+    "project": ["cicd-container-pipeline"]
+  },
+  "roadmap-business-analyst": {
+    "steps": ["discovery", "flows", "handoff"],
+    "lab": ["api-testing", "map-refunds", "sales-analysis", "test-pyramid"],
+    "lesson": ["api-testing", "async-programming", "control-flow-functions", "data-modelling-normalisation",
+      "defect-lifecycle", "http-methods-status-codes", "load-balancing", "message-queues", "open-a-website",
+      "requirements-acceptance-criteria", "sql-tables-joins", "test-design-techniques", "variables-types-memory"]
+  },
+  "roadmap-cloud": {
+    "steps": ["systems", "provider", "network-iam", "terraform", "operate"],
+    "lab": ["blameless-review", "incident-response", "linux-server", "managed-recovery", "networking",
+      "private-network", "request-dashboard", "role-review", "terraform"],
+    "lesson": ["api-auth", "authn-vs-authz", "cloud-cost-optimisation", "cloud-storage-types",
+      "docker-image-vs-container", "ha-disaster-recovery", "http-methods-status-codes",
+      "identity-access-management", "infrastructure-drift", "ip-subnets", "kubernetes-node-failure",
+      "linux-filesystem-paths", "linux-processes-signals", "linux-resource-troubleshooting", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "open-a-website", "pods-deployments", "probes-requests-limits",
+      "regions-availability-zones", "replication-consistency", "rolling-updates", "sql-replication-sharding",
+      "sql-tables-joins", "sql-transactions-acid", "terraform-plan-apply", "terraform-state-locking",
+      "vpc-subnets-security-groups"],
+    "scenario": ["s3-access-denied"]
+  },
+  "roadmap-data-analyst": {
+    "steps": ["question", "query", "report"],
+    "lab": ["database", "pipeline-replay", "power-bi", "sales-analysis"],
+    "lesson": ["control-flow-functions", "data-modelling-normalisation", "data-quality-lineage", "etl-vs-elt",
+      "hashing", "ml-training-overfitting", "open-a-website", "power-bi", "requirements-acceptance-criteria",
+      "sql-tables-joins", "sql-tables-joins", "variables-types-memory"],
+    "project": ["sql-performance-report"]
+  },
+  "roadmap-data-engineer": {
+    "steps": ["sql", "pipeline", "operations"],
+    "lab": ["database", "kafka", "pipeline-replay", "request-dashboard", "sales-analysis", "spark"],
+    "lesson": ["async-programming", "batch-vs-stream", "control-flow-functions", "data-modelling-normalisation",
+      "data-quality-lineage", "etl-vs-elt", "hashing", "kafka-consumer-groups", "kafka-consumer-lag",
+      "kafka-topics-partitions", "linux-filesystem-paths", "linux-processes-signals", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "message-queues", "open-a-website",
+      "regions-availability-zones", "spark", "sql-indexes-query-plans", "sql-tables-joins", "terraform-plan-apply",
+      "variables-types-memory"],
+    "project": ["event-pipeline"]
+  },
+  "roadmap-data-scientist": {
+    "steps": ["python", "sql", "samples", "clean", "chart", "predict", "experiment", "decision"],
+    "lab": ["checkout-experiment", "sales-analysis"],
+    "lesson": ["ab-testing", "churn-thresholds", "cleaning-order-data", "control-flow-functions",
+      "ml-training-overfitting", "sampling-and-averages", "sql-tables-joins", "variables-types-memory"],
+    "project": ["checkout-decision"]
+  },
+  "roadmap-data-structures": {
+    "steps": ["positions", "order", "lookup", "relationships", "triage"],
+    "assessment": ["data-structures"],
+    "interview": ["data-structures"],
+    "lab": ["structure-workbench"],
+    "lesson": ["array-operations", "binary-search-trees", "graph-representations", "hashing", "linked-list",
+      "priority-heaps", "stack-and-queue"],
+    "project": ["ticket-priority"]
+  },
+  "roadmap-database-engineer": {
+    "steps": ["schema", "performance", "recovery"],
+    "lab": ["database", "database"],
+    "lesson": ["data-modelling-normalisation", "hashing", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "load-balancing", "open-a-website",
+      "regions-availability-zones", "replication-consistency", "sql-indexes-query-plans", "sql-locks-deadlocks",
+      "sql-replication-sharding", "sql-tables-joins", "sql-transactions-acid", "variables-types-memory"],
+    "project": ["sql-performance-report"]
+  },
+  "roadmap-devops": {
+    "steps": ["shell-git", "delivery", "operate"],
+    "lab": ["blameless-review", "docker", "git", "incident-response", "jenkins", "kubernetes-cluster",
+      "linux-server", "private-network", "request-dashboard"],
+    "lesson": ["api-auth", "authn-vs-authz", "canary-releases", "ci-pipelines", "control-flow-functions",
+      "docker-image-vs-container", "docker-volumes-networking", "git-branches-merging", "git-commits-history",
+      "git-merge-conflicts", "http-methods-status-codes", "ip-subnets", "jenkins", "kubernetes-node-failure",
+      "linux-filesystem-paths", "linux-processes-signals", "linux-resource-troubleshooting", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "open-a-website", "pods-deployments", "probes-requests-limits",
+      "regions-availability-zones", "rolling-updates", "terraform-plan-apply", "variables-types-memory",
+      "vpc-subnets-security-groups"],
+    "project": ["cicd-container-pipeline"]
+  },
+  "roadmap-etl-testing": {
+    "steps": ["mapping", "reconcile", "rerun"],
+    "lab": ["etl-reconciliation", "map-refunds", "pipeline-replay", "test-pyramid"],
+    "lesson": ["data-quality-lineage", "etl-vs-elt", "requirements-acceptance-criteria", "sql-indexes-query-plans",
+      "sql-tables-joins", "test-design-techniques"],
+    "project": ["sql-performance-report"]
+  },
+  "roadmap-fde": {
+    "steps": ["scope", "integration", "handoff"],
+    "lab": ["api-testing", "blameless-review", "incident-response", "rest-orders"],
+    "lesson": ["ai-agent-loop", "api-testing", "architecture-decisions", "async-programming",
+      "control-flow-functions", "docker-image-vs-container", "git-commits-history", "how-llms-work",
+      "http-methods-status-codes", "kubernetes-node-failure", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "load-balancing", "message-queues", "open-a-website",
+      "pods-deployments", "probes-requests-limits", "regions-availability-zones",
+      "requirements-acceptance-criteria", "rest-graphql-grpc", "retries-circuit-breakers", "rolling-updates",
+      "sql-tables-joins", "test-design-techniques", "variables-types-memory", "webhooks-integrations"]
+  },
+  "roadmap-frontend": {
+    "steps": ["page", "states", "portfolio"],
+    "lab": ["detail-route", "responsive-checkout", "ui-automation"],
+    "lesson": ["api-testing", "components-and-state", "control-flow-functions", "flaky-tests",
+      "git-commits-history", "how-browsers-render", "http-methods-status-codes", "load-balancing",
+      "open-a-website", "performance-load-testing", "playwright-page-objects", "requirements-acceptance-criteria",
+      "test-design-techniques", "variables-types-memory", "web-accessibility-testing"]
+  },
+  "roadmap-fullstack": {
+    "steps": ["interface", "persist", "package"],
+    "lab": ["api-roles", "api-testing", "detail-route", "responsive-checkout", "rest-orders", "ui-automation"],
+    "lesson": ["api-auth", "api-testing", "ci-pipelines", "components-and-state", "control-flow-functions",
+      "docker-image-vs-container", "flaky-tests", "git-commits-history", "how-browsers-render",
+      "http-methods-status-codes", "linux-filesystem-paths", "load-balancing", "open-a-website",
+      "playwright-page-objects", "requirements-acceptance-criteria", "sql-tables-joins", "test-design-techniques",
+      "variables-types-memory", "web-accessibility-testing"],
+    "project": ["cicd-container-pipeline"]
+  },
+  "roadmap-inference-engineering": {
+    "steps": ["serve", "memory", "measure", "portfolio"],
+    "assessment": ["inference-engineering"],
+    "interview": ["inference-engineering"],
+    "lab": ["inference-serving", "inference-serving", "request-dashboard"],
+    "lesson": ["api-testing", "attention-transformers", "attention-transformers", "docker-image-vs-container",
+      "how-llms-work", "http-methods-status-codes", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "llm-inference-serving", "load-balancing",
+      "open-a-website", "performance-load-testing", "requirements-acceptance-criteria", "test-design-techniques",
+      "tokenization-embeddings", "variables-types-memory"],
+    "project": ["inference-serving-benchmark"]
+  },
+  "roadmap-ml-engineer": {
+    "steps": ["data", "baseline", "drift"],
+    "lab": ["gradient-loop", "ml-training", "ml-training", "pipeline-replay", "request-dashboard",
+      "sales-analysis"],
+    "lesson": ["ci-pipelines", "control-flow-functions", "data-quality-lineage", "docker-image-vs-container",
+      "etl-vs-elt", "git-commits-history", "how-llms-work", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "ml-training-overfitting", "mlops-model-drift",
+      "neural-networks-gradient-descent", "sql-tables-joins", "stack-and-queue", "variables-types-memory"]
+  },
+  "roadmap-mobile": {
+    "steps": ["screen", "data", "test"],
+    "lab": ["mobile-release", "rest-orders", "ui-automation"],
+    "lesson": ["async-programming", "components-and-state", "control-flow-functions", "flaky-tests",
+      "git-commits-history", "how-browsers-render", "http-methods-status-codes", "http-methods-status-codes",
+      "mobile-app-lifecycle", "open-a-website", "playwright-page-objects", "requirements-acceptance-criteria",
+      "stack-and-queue", "test-design-techniques", "variables-types-memory", "web-accessibility-testing"]
+  },
+  "roadmap-network-engineer": {
+    "steps": ["request", "addressing", "transport", "routing", "network-portfolio"],
+    "lab": ["linux-server", "networking", "networking", "networking", "networking", "networking",
+      "private-network", "request-dashboard", "vpn-monitor"],
+    "lesson": ["certificates-tls", "hashing-vs-encryption", "ip-subnets", "linux-filesystem-paths",
+      "linux-processes-signals", "linux-resource-troubleshooting", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "network-troubleshooting", "open-a-website",
+      "regions-availability-zones", "reverse-proxy-nat", "routing-vlans", "tcp-udp", "tls-https",
+      "vpc-subnets-security-groups"]
+  },
+  "roadmap-platform": {
+    "steps": ["workload", "templates", "handoff"],
+    "lab": ["docker", "kubernetes-cluster", "request-dashboard", "role-review", "terraform"],
+    "lesson": ["api-auth", "artifacts-registries", "authn-vs-authz", "ci-pipelines", "docker-image-vs-container",
+      "docker-volumes-networking", "dockerfile-layers", "git-commits-history", "gitops-argocd",
+      "http-methods-status-codes", "identity-access-management", "infrastructure-drift", "ip-subnets",
+      "kubernetes-node-failure", "linux-filesystem-paths", "linux-processes-signals", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "open-a-website", "pods-deployments", "probes-requests-limits",
+      "rbac-network-policies", "regions-availability-zones", "services-ingress", "terraform-plan-apply",
+      "terraform-state-locking", "vpc-subnets-security-groups"],
+    "project": ["kubernetes-app-deploy"]
+  },
+  "roadmap-qa-automation": {
+    "steps": ["manual-qa", "cases", "api-ui", "ci"],
+    "lab": ["cypress", "jenkins", "map-refunds", "parallel-runs", "request-dashboard", "selenium", "test-pyramid"],
+    "lesson": ["api-testing", "ci-pipelines", "control-flow-functions", "cypress", "docker-image-vs-container",
+      "flaky-tests", "git-commits-history", "how-browsers-render", "how-llms-work", "http-methods-status-codes",
+      "jenkins", "linux-filesystem-paths", "linux-processes-signals", "linux-services-logs",
+      "linux-users-permissions", "llm-evaluation", "load-balancing", "open-a-website", "performance-load-testing",
+      "playwright-page-objects", "rag", "requirements-acceptance-criteria", "selenium", "sql-tables-joins",
+      "structured-output", "test-design-techniques", "variables-types-memory", "web-accessibility-testing"],
+    "path": ["qa-engineer"],
+    "project": ["checkout-api-contract", "checkout-browser-automation", "checkout-release-evidence",
+      "ui-e2e-suite"]
+  },
+  "roadmap-qa-engineer": {
+    "steps": ["requirements", "defects", "release"],
+    "lab": ["map-refunds", "test-pyramid"],
+    "lesson": ["api-testing", "defect-lifecycle", "git-commits-history", "how-browsers-render",
+      "http-methods-status-codes", "load-balancing", "open-a-website", "performance-load-testing",
+      "requirements-acceptance-criteria", "sql-tables-joins", "test-design-techniques", "test-design-techniques",
+      "web-accessibility-testing"],
+    "project": ["checkout-browser-automation"],
+    "workplace": ["test-plan-discount-codes", "test-plan-discount-codes"]
+  },
+  "roadmap-quantum-computing": {
+    "steps": ["chance", "circuit", "pairs", "noise", "evidence"],
+    "assessment": ["quantum-computing"],
+    "interview": ["quantum-computing"],
+    "lab": ["quantum-circuits"],
+    "lesson": ["bits-and-qubits", "quantum-algorithms", "quantum-entanglement", "quantum-gates",
+      "quantum-interference", "quantum-noise"],
+    "project": ["quantum-evidence"]
+  },
+  "roadmap-security": {
+    "steps": ["access", "controls", "response"],
+    "lab": ["blameless-review", "incident-response", "private-network", "role-review", "web-security"],
+    "lesson": ["ai-agent-loop", "ai-guardrails", "api-auth", "artifacts-registries", "authn-vs-authz",
+      "certificates-tls", "ci-pipelines", "docker-image-vs-container", "dockerfile-layers", "git-commits-history",
+      "hashing-vs-encryption", "how-llms-work", "http-methods-status-codes", "identity-access-management",
+      "ip-subnets", "kubernetes-node-failure", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "load-balancing", "open-a-website", "pipeline-security",
+      "pods-deployments", "probes-requests-limits", "regions-availability-zones", "rolling-updates",
+      "secrets-management", "supply-chain-security", "tcp-udp", "threat-detection-siem", "tls-https",
+      "vpc-subnets-security-groups", "web-vulnerabilities"]
+  },
+  "roadmap-solutions-architect": {
+    "steps": ["constraints", "alternatives", "present"],
+    "lab": ["incident-response", "managed-recovery", "private-network", "role-review", "service-boundaries",
+      "terraform"],
+    "lesson": ["api-auth", "api-testing", "architecture-decisions", "async-programming", "authn-vs-authz",
+      "cloud-cost-optimisation", "cloud-storage-types", "control-flow-functions", "docker-image-vs-container",
+      "ha-disaster-recovery", "http-methods-status-codes", "infrastructure-drift", "ip-subnets",
+      "kubernetes-node-failure", "linux-filesystem-paths", "linux-processes-signals", "linux-services-logs",
+      "linux-users-permissions", "load-balancing", "load-balancing", "message-queues", "open-a-website",
+      "pods-deployments", "probes-requests-limits", "regions-availability-zones", "replication-consistency",
+      "requirements-acceptance-criteria", "retries-circuit-breakers", "rolling-updates",
+      "sql-replication-sharding", "sql-tables-joins", "sql-transactions-acid", "terraform-plan-apply",
+      "terraform-state-locking", "test-design-techniques", "variables-types-memory", "vpc-subnets-security-groups"]
+  },
+  "roadmap-sre": {
+    "steps": ["signals", "objective", "incident"],
+    "lab": ["blameless-review", "incident-response", "incident-response", "managed-recovery", "request-dashboard"],
+    "lesson": ["api-testing", "control-flow-functions", "docker-image-vs-container", "ha-disaster-recovery",
+      "http-methods-status-codes", "kubernetes-node-failure", "linux-filesystem-paths", "linux-processes-signals",
+      "linux-services-logs", "linux-users-permissions", "load-balancing", "open-a-website",
+      "performance-load-testing", "pods-deployments", "probes-requests-limits", "regions-availability-zones",
+      "replication-consistency", "requirements-acceptance-criteria", "rolling-updates", "rolling-updates",
+      "sql-indexes-query-plans", "sql-replication-sharding", "sql-tables-joins", "sql-transactions-acid",
+      "test-design-techniques", "variables-types-memory"],
+    "project": ["observability-stack"]
+  }
+}

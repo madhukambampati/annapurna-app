@@ -106,7 +106,7 @@ export function GuidedRoadmap({ study, roadmap }: { study: NonNullable<ReturnTyp
                         <small>Optional practice · Course time and progress are separate. Use the back link in the course to return here.</small>
                       </div>
                     )}
-                    <SessionList key={pathId + step.id} step={step} original={roadmap.steps[index]!.resources}
+                    <SessionList key={pathId + step.id} pathId={pathId} step={step} original={roadmap.steps[index]!.resources}
                       next={current === step ? first?.key : undefined} begin={begin}/>
                   </div>
                   <div className="milestone-practice">

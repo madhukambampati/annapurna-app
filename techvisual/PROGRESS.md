@@ -4,6 +4,16 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Part B · Roadmap order and study sessions · 2026-12-22 · preview only
+
+- Checked all 30 paths against the 2c95d5d journey. All 110 milestone IDs, checklist keys, 739 activity placements including repeats, and each path's guided time match. All 703 declared lesson and lab prerequisite occurrences come before their use. Additional tests cover practical dependencies such as networks before containers, test design before the test pyramid, and access checks before the orders lab.
+- Changed order on 18 paths. Seven more use the new topic groups without reordering activities. Only QA Automation, AI Engineer, Platform, Data Engineer and Database Engineer move activities between steps. A partly finished step can show a different fraction. The stored work, manually checked steps and scoring rules are unchanged.
+- 36 steps with more than eight items now show 147 groups of two to five activities. Up next follows saved work. Later suggests a second pass and still counts. A heading-level issue found in the expanded view was corrected and the ten new desktop and phone checks passed.
+- Local checks passed for 204 focused tests, lint, types and the preview build (475 pages, 471 sitemap entries). Focused Playwright run on the built site, 196 passed. A separate Chromium walk at 375 and 1440 px checked every path, expanded every long step and compared each group with the expected links. No page overflow, console errors, cookies or external requests in those walks.
+- Generated a synthetic backup with the original 2c95d5d model. Import, reload and re-export in both layouts retained all progress records and 705 XP. The saved QA Automation follow and AI Engineer study choices remain separate. No change to the backup format. Real phones and unaided learner comprehension remain untested.
+- Part A [preview](https://a98943a1.techvisual.pages.dev/help) at f31cf6f passed 28 hosted browser checks and 1,021 route and asset checks. [GitHub CI](https://github.com/madhukambampati/annapurna-app/actions/runs/51085459461) passed all seven jobs with 4,490 unit and component tests and 3,447 browser checks passed, 169 browser checks skipped.
+- Next verification after this commit is the [branch CI run](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps) and hosted preview checks. Production requires separate approval.
+
 ### Part A · Beginner Help and editor · 2026-12-22 · preview only
 
 Reproduced all six reported misses and the incorrect equals-sign hint on the 2c95d5d preview. Help now distinguishes questions about errors, a program that will not run, adding an item, comparing collections and defining a class. A named course takes precedence over Python defaults. The Java string note opens the Java equality workshop. An uncertain match gives a single relevant link or a labelled starting point. Telugu and Tenglish wording was revisited across all 16 earlier Python notes.

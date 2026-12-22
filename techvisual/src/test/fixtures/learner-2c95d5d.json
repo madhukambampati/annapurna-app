@@ -1,0 +1,152 @@
+{
+  "format": "techvisual-progress",
+  "exportedAt": "2026-12-22T12:00:00.000Z",
+  "progress": {
+    "version": 2,
+    "lessons": {
+      "variables-types-memory": {
+        "sections": [
+          "analogy",
+          "explanation",
+          "diagram",
+          "experiment",
+          "breakIt",
+          "interview",
+          "quiz"
+        ]
+      },
+      "control-flow-functions": {
+        "sections": [
+          "quiz"
+        ],
+        "workshopPassed": true
+      },
+      "ml-training-overfitting": {
+        "sections": [
+          "analogy",
+          "explanation",
+          "diagram",
+          "experiment",
+          "breakIt",
+          "interview",
+          "quiz"
+        ],
+        "lastVisited": "2026-12-22T12:00:00.000Z"
+      },
+      "rag": {
+        "sections": [
+          "analogy"
+        ]
+      }
+    },
+    "quizzes": {
+      "lesson-variables-types-memory": {
+        "best": 5,
+        "total": 5,
+        "attempts": 1,
+        "last": "2026-12-22T12:00:00.000Z"
+      },
+      "lesson-control-flow-functions": {
+        "best": 4,
+        "total": 5,
+        "attempts": 1,
+        "last": "2026-12-22T12:00:00.000Z"
+      },
+      "lesson-ml-training-overfitting": {
+        "best": 4,
+        "total": 5,
+        "attempts": 1,
+        "last": "2026-12-22T12:00:00.000Z"
+      }
+    },
+    "labs": {
+      "git": {
+        "tasks": [
+          "explore",
+          "branch",
+          "merge",
+          "revert"
+        ],
+        "completedAt": "2026-12-22T12:00:00.000Z",
+        "practice": [
+          "guided"
+        ]
+      },
+      "ml-training": {
+        "tasks": [
+          "explore",
+          "clean"
+        ]
+      }
+    },
+    "scenarios": {
+      "dns-nxdomain": {
+        "solvedAt": "2026-12-22T12:00:00.000Z",
+        "hintsUsed": 1,
+        "wrongAttempts": 0
+      }
+    },
+    "checklists": {
+      "roadmap-ai-engineer": [
+        "python"
+      ],
+      "roadmap-qa-engineer": [
+        "requirements",
+        "defects",
+        "release"
+      ],
+      "project-rag-assistant": [
+        "data",
+        "ingest"
+      ],
+      "workplace-test-plan-discount-codes": [
+        "scope"
+      ],
+      "interview-ai-engineer": [
+        "how-llm-works"
+      ],
+      "course-python": [
+        "predict-first-greeting",
+        "trace-first-greeting",
+        "repair-first-greeting"
+      ],
+      "programming-python": [
+        "module-1-predict",
+        "module-1-trace"
+      ]
+    },
+    "assessments": [
+      {
+        "id": "ai-engineering",
+        "at": "2026-12-22T12:00:00.000Z",
+        "score": 12,
+        "total": 15,
+        "byTopic": {
+          "ai": {
+            "correct": 12,
+            "total": 15
+          }
+        }
+      }
+    ],
+    "bookmarks": [
+      "lesson:rag",
+      "path:qa-automation"
+    ],
+    "recent": [
+      {
+        "key": "lab:ml-training",
+        "at": "2026-12-22T12:00:00.000Z"
+      },
+      {
+        "key": "lesson:ml-training-overfitting",
+        "at": "2026-12-22T12:00:00.000Z"
+      }
+    ],
+    "activityDays": [
+      "2026-12-22"
+    ],
+    "careerPath": "qa-automation",
+    "studyPath": "ai-engineer"
+  }
+}

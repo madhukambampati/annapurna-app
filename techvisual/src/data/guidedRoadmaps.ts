@@ -63,9 +63,9 @@ const aiGuide: GuidedRoadmap = {
     {
       id: 'llm-api', title: 'Call a language model from Python',
       learn: 'A language model writes text in small pieces called tokens. An API lets Python request an answer. HTTP defines how requests and replies travel. Send instructions, check replies in a structured text format called JSON and handle missing fields or a reply that takes too long.',
-      practice: 'Check a sample model reply in the prompt lab. Then practise sending requests in the API lab. Try classifying a ticket with Python and a local Ollama model, or use a saved JSON reply to practise handling errors.',
+      practice: 'Check a sample model reply in the prompt lab. Use the test pyramid lab to decide what to check separately and what to check together. Then practise sending requests in the API lab. Try classifying a ticket with Python and a local Ollama model, or use a saved JSON reply to practise handling errors.',
       doneWhen: 'Your script validates the response fields and handles an unavailable service or invalid response without crashing.',
-      resources: ['lesson:how-llms-work', 'lesson:structured-output', 'lab:prompt-contract', 'lesson:http-methods-status-codes', 'lab:api-testing'],
+      resources: ['lesson:how-llms-work', 'lesson:structured-output', 'lab:prompt-contract', 'lesson:http-methods-status-codes', 'lab:test-pyramid', 'lab:api-testing'],
       references: [httpReference, { label: 'Ollama API introduction', href: 'https://docs.ollama.com/api/introduction' }],
     },
     {
