@@ -33,6 +33,28 @@ export function parseBuild(raw: unknown, validTime: (s: unknown) => s is string)
   return Object.keys(result).length ? result : undefined;
 }
 
+// Two copies of one learner's record. An attempt only ever moves towards its
+// first pass, so that pass stands and a retry after lost data cannot replace it.
+function mergeAttempt(a: Attempt | undefined, b: Attempt | undefined): Attempt | undefined {
+  if (!a || !b) return a ?? b;
+  if (a.passedAt && b.passedAt) return Date.parse(b.passedAt) < Date.parse(a.passedAt) ? b : a;
+  if (a.passedAt || b.passedAt) return a.passedAt ? a : b;
+  return { checks: Math.max(a.checks, b.checks), helped: a.helped || b.helped };
+}
+
+export function mergeBuild(a: PythonBuild | undefined, b: PythonBuild | undefined): PythonBuild | undefined {
+  if (!a || !b) return a ?? b;
+  const result: PythonBuild = {};
+  for (const id of taskIds) {
+    const base = mergeAttempt(a[id], b[id]);
+    if (!base) continue;
+    const { checks, helped, passedAt } = base;
+    const review = mergeAttempt(a[id]?.review, b[id]?.review);
+    result[id] = { checks, helped, ...(passedAt ? { passedAt, ...(review ? { review } : {}) } : {}) };
+  }
+  return result;
+}
+
 export function due(practice: Practice | undefined, now: number) {
   return !!practice?.passedAt && now >= Date.parse(practice.passedAt) + delay;
 }

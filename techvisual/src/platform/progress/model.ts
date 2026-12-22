@@ -6,14 +6,14 @@
  * this data (see gamification.ts), never stored.
  */
 
-import { parseBuild, type PythonBuild } from './pythonBuild';
-import labIds from '../../studio/ids.json' with { type:'json' };
+import { mergeBuild, parseBuild, type PythonBuild } from './pythonBuild';
+import { isObj, SECTION_IDS, studioKeys, type Obj, type SectionId } from './ids';
+import { MAIN_FIELDS, putBack, setAside, type LaterEntry } from './later';
 import { assessmentSpec, checklistIds, hintCount, labTasks, lessonSpec, publishedKey } from './catalogue';
 import { hasCommandPractice, type CommandLab, type ManualMode } from '../../data/commandLabs';
 import { parseItemKey, type ItemKey } from '../../data/types';
 
-export const SECTION_IDS = ['analogy', 'explanation', 'diagram', 'experiment', 'breakIt', 'interview', 'quiz'] as const;
-export type SectionId = (typeof SECTION_IDS)[number];
+export { SECTION_IDS, type SectionId };
 
 export interface LessonRecord {
   workshopPassed?: true;
@@ -79,13 +79,14 @@ export interface Progress {
   /** Additive, optional so pre-studio exports round-trip unchanged. */
   studio?: string[];
   pythonBuild?: PythonBuild;
+  /** Entries from a later release, carried along untouched (later.ts). */
+  later?: LaterEntry[];
 }
 
 export const MAX_RECENT = 12;
 export const MAX_ACTIVITY_DAYS = 400;
 export const MAX_ASSESSMENTS = 100;
 const MAX_ID = 80;
-const studioKeys = new Set(labIds);
 
 export const emptyProgress = (): Progress => ({
   version: 2,
@@ -102,8 +103,6 @@ export const emptyProgress = (): Progress => ({
 
 /* ---------- defensive parsing ---------- */
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= MAX_ID && /^[a-z0-9][a-z0-9-]*$/.test(v);
 const isDay = (v: unknown): v is string => {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
@@ -270,8 +269,13 @@ export function readStoredProgress(v2: string | null, v1: string | null, now?: D
 } {
   if (v2 === null) return { progress: migrateV1(parseStored(v1), now), recovery: null };
   const raw = parseStored(v2);
+  // An older tab must not mistake a later release's entries for damage.
+  if (isObj(raw) && raw.version === 2) {
+    const { known, later } = setAside(raw);
+    const current = parseProgress(known, now);
+    if (sameRecords(known, current)) return { progress: { ...current, ...(later.length ? { later } : {}) }, recovery: null };
+  }
   const progress = parseProgress(raw, now);
-  if (sameRecords(raw, progress)) return { progress, recovery: null };
 
   // Fall back to valid legacy lessons when the v2 lesson section is damaged.
   // A sound v2 section (including an empty one) remains authoritative.
@@ -288,6 +292,56 @@ export function readStoredProgress(v2: string | null, v1: string | null, now?: D
   }
   const recovery = sameRecords(progress, emptyProgress()) ? 'reset' : 'repaired';
   return { progress, recovery };
+}
+
+/* ---------- the second record ---------- */
+
+// Builds up to 169a9a9 delete v2 fields they do not know. Anything added after
+// them is saved under its own key, which those builds never read or write.
+export interface MoreRecord { pythonBuild?: PythonBuild; later: LaterEntry[]; checked?: string; damaged: boolean }
+
+export function readMore(text: string | null, now?: Date): MoreRecord {
+  if (text === null) return { later: [], damaged: false };
+  const raw = parseStored(text);
+  if (!isObj(raw) || raw.version !== 1) return { later: [], damaged: true };
+  const { checked, ...rest } = raw;
+  const { known, later } = setAside(rest);
+  const pythonBuild = parseBuild(known.pythonBuild, (s): s is string => isIso(s, now));
+  return {
+    ...(pythonBuild ? { pythonBuild } : {}), later,
+    ...(typeof checked === 'string' ? { checked } : {}),
+    damaged: !(sameRecords(known.pythonBuild, pythonBuild) || (!pythonBuild && sameRecords(known.pythonBuild, {}))),
+  };
+}
+
+/** Add the second record, plus practice an older build moved to the damaged copy. */
+export function joinProgress(p: Progress, more: MoreRecord, copy: string | null, now?: Date): Progress {
+  const lost = copy === null ? null : parseStored(copy);
+  const rescued = isObj(lost) ? parseBuild(lost.pythonBuild, (s): s is string => isIso(s, now)) : undefined;
+  const pythonBuild = mergeBuild(mergeBuild(more.pythonBuild, p.pythonBuild), rescued);
+  const at = (e: LaterEntry) => JSON.stringify(e.path);
+  const paths = new Set(more.later.map(at));
+  const later = [...more.later, ...(p.later ?? []).filter(e => !paths.has(at(e)))];
+  const next = { ...p };
+  delete next.pythonBuild;
+  delete next.later;
+  return { ...next, ...(pythonBuild ? { pythonBuild } : {}), ...(later.length ? { later } : {}) };
+}
+
+function document(p: Progress): Obj {
+  const { later = [], ...known } = p;
+  const all = putBack(known as unknown as Obj, later);
+  if (!later.length) return all;
+  // Keep the same bounds a later release will check when it reads this back.
+  const recent = (all.recent as RecentItem[]).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, MAX_RECENT);
+  return { ...all, recent, ...history(all.assessments as AssessmentAttempt[], (all.assessmentBests ?? []) as AssessmentAttempt[]) };
+}
+
+/** Split what is saved: `main` for every build, `more` for this one and later. */
+export function savedRecords(p: Progress): { main: Obj; more: Obj; all: Obj } {
+  const all = document(p);
+  const part = (main: boolean) => Object.fromEntries(Object.entries(all).filter(([key]) => MAIN_FIELDS.has(key) === main));
+  return { main: part(true), more: part(false), all };
 }
 
 /** Read the raw stored strings (v2 first, then v1). */
@@ -435,7 +489,7 @@ export const EXPORT_FORMAT = 'techvisual-progress';
 export const MAX_IMPORT_BYTES = 512 * 1024;
 
 export function exportProgress(p: Progress, now: Date): string {
-  return JSON.stringify({ format: EXPORT_FORMAT, exportedAt: now.toISOString(), progress: p }, null, 2);
+  return JSON.stringify({ format: EXPORT_FORMAT, exportedAt: now.toISOString(), progress: document(p) }, null, 2);
 }
 
 export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: 'tooLarge' | 'notJson' | 'wrongFormat' | 'incomplete' | 'invalidRecords' };
@@ -446,7 +500,7 @@ const LIST_SECTIONS = ['assessments', 'bookmarks', 'recent', 'activityDays'] as 
 
 // Compare against the bounded, known schema. The input can have arbitrary
 // key order and nesting, so only descend along the validated side.
-function sameRecords(raw: unknown, parsed: unknown): boolean {
+export function sameRecords(raw: unknown, parsed: unknown): boolean {
   if (raw === parsed) return true;
   if (Array.isArray(parsed)) {
     return Array.isArray(raw) && raw.length === parsed.length && parsed.every((v, i) => sameRecords(raw[i], v));

@@ -496,3 +496,13 @@ a different problem a day later so copying a remembered answer is less useful.
 Preserve earlier course credit and keep the draft out of backups. The separate
 downloadable project can exercise SQLite persistence using real Python without
 hosting a code execution service or processing anyone’s files on a server.
+
+## D-050 Save new progress outside the v2 record
+
+An open 9d5a511 tab removed Python checkout practice saved by 169a9a9, because
+each build treated unknown v2 fields as damage. Released builds cannot be
+changed. **Decision:** keep v2 for what they understand and save newer fields
+under `techvisual.progress.more.v1`. From this release on, a build carries
+unknown entries along instead of repairing them. An import still has to match
+the current version in full, because it replaces existing work. Consequence: a
+newer backup can be rejected by an older open tab until that tab is reloaded.

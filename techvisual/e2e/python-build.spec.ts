@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 
 const build = '/programming/python?unit=build';
-const progress = 'techvisual.progress.v2';
+const progress = 'techvisual.progress.more.v1';
 
 test('a sample cannot earn a pass, saved code stays separate, and a different problem opens a day later', async ({ page }) => {
   await page.goto('/programming/python');
@@ -36,7 +36,8 @@ test('a sample cannot earn a pass, saved code stays separate, and a different pr
   await expect(page.getByRole('heading', { name: 'Update a shelf' })).toBeVisible();
   await page.goto(build + '&task=print&review=1');
   await expect(editor).toHaveValue('print(qty)');
-  const raw = await page.evaluate(key => localStorage.getItem(key), progress);
+  const raw = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('techvisual.progress')).join());
+  expect(raw).toContain('pythonBuild');
   expect(raw).not.toContain('print(qty)');
   expect(raw).not.toContain('different number of packs');
   await page.evaluate(key => {

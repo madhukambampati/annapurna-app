@@ -207,8 +207,9 @@ requires every case to finish without error with the right output and line
 count. The custom receipt is a separate experiment. A manual explanation
 and a downloadable Python/SQLite assignment remain ungraded.
 
-Optional `pythonBuild` data in progress v2 preserves first-pass evidence
-for each base and review task. The progress parser admits only known IDs,
+Optional `pythonBuild` data preserves first-pass evidence for each base
+and review task. It is saved in `techvisual.progress.more.v1` (see
+[Adding progress fields](#adding-progress-fields)). The progress parser admits only known IDs,
 a bounded count, a help flag and valid times. Import rejects a malformed
 backup. The existing course and roadmap completion formulas are unchanged.
 Only explicit local saves of shop code enter `techvisual.python-drafts.v1`.
@@ -431,6 +432,29 @@ entries from a corrupt local record. A user-selected replacement must pass
 validation in full. Restore writes and verifies progress before clearing
 all simulated lab workspaces and lesson drafts. Cleanup failure is a separate result. Closing a pending
 restore or starting deletion invalidates outstanding file reads.
+
+### Adding progress fields
+
+An older build can still be running in an open tab, an offline download or
+after a rollback. Releases up to 169a9a9 remove v2 fields and IDs they do not
+know, so the format of `techvisual.progress.v2` is fixed.
+
+1. Save a new kind of progress as a top-level field of the second record,
+   `techvisual.progress.more.v1`. `savedRecords` puts every field outside
+   `MAIN_FIELDS` there. Never add to `MAIN_FIELDS`. Keep its version at 1.
+2. Parse the field in `parseProgress` and list its known parts in `setAside`
+   (`later.ts`). Backups contain both records in one `progress` object.
+3. Two tabs can save at once. Give the field a merge that does not depend on
+   order, as `mergeBuild` does, and use it in `joinProgress` and `update`.
+4. New lessons, labs, checklists and other catalogue IDs stay in v2. Builds
+   after 169a9a9 carry unknown IDs and fields along without credit or a repair.
+   Keep IDs and question totals stable. A changed total still reads as damage.
+5. Extend `e2e/old-tabs.spec.ts`. It runs the released stores of 9d5a511 and
+   169a9a9 beside the current site.
+
+A second record without a v2 record means that an older build deleted the
+learner's progress, so the second record is deleted too. Practice removed by
+9d5a511 is read back once from the damaged-progress copy.
 
 The storage adapter checks write and removal results. A failed ordinary
 edit stays available in memory for export. At startup, an unreadable v2 save

@@ -1,5 +1,10 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Safer progress and f-strings · preview candidate
+
+- Python checkout practice stays saved when an older copy of TechVisual is open in another tab, or is opened later from an offline download. Practice that an older tab removed comes back if the browser still holds the recovery copy.
+- From this version on, an open tab keeps progress that a newer version adds. Existing backups still import.
+
 ## 2026-12-22 · Python checkout practice · preview candidate
 
 - Start **Build a checkout** from Python. Write code for eight shop problems, test different orders, step through a failed run and compare your explanation with a worked answer. Try another version after 24 hours.

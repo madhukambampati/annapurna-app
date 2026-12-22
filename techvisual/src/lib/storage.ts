@@ -78,6 +78,8 @@ export const STORAGE_KEYS = {
   language: 'techvisual.lang',
   /** All learning progress (src/platform/progress/model.ts). */
   progress: 'techvisual.progress.v2',
+  /** Progress added after v2 was fixed. Older open tabs never touch this key. */
+  moreProgress: 'techvisual.progress.more.v1',
   /** Most recent damaged progress, saved verbatim before repair. Never imported as progress. */
   damagedProgress: 'techvisual.progress.damaged.v2',
   lessonDrafts: 'techvisual.lesson-drafts.v1',

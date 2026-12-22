@@ -63,6 +63,7 @@ All 15 full terminal labs resume in the same browser. Older versions did not sto
 - Path completion reflects saved learning activities and self-reported project or workplace checks. The site cannot verify a publication, a job qualification or independent work on another device.
 
 - Scores already removed from an older 100-attempt history require an earlier backup. Only future displacements can be archived automatically.
+- Tabs opened before a release that added activities can remove credit for those new activities while they stay open. This affects builds up to 169a9a9, for example a tab older than 236253a and the Python steps added there. The removed record stays in the damaged-progress download. Python checkout practice is saved separately and is not affected. Later builds keep entries they do not know.
 - A device that denies local storage cannot save across reloads. Export the current copy before closing the tab. Backups exclude lesson drafts, preferences, offline downloads, optional AI files and all simulated lab workspaces and their terminal histories.
 - Git saves up to 32 branches, 64 additional commits, 8,192 characters per file, 100 recent commands and 400 output lines within a 65,536-character transcript budget. Workspaces lost before this change cannot be reconstructed from task credit.
 - A solved incident shows its original result and published evidence. Reloading a retry returns to review. Unfinished attempts and private terminal input are not saved for incidents.
