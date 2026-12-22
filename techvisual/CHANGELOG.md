@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Python Help and editor follow-ups
+
+- Ask how to remove an item, compare a list with a dictionary or understand SyntaxError and NameError. General error guidance now starts with the learner’s own code. Common typing mistakes and more conversational Tenglish questions work in Help.
+- The editor points out a different capital letter in an existing name, suggests print for prnt and runs the list examples, including removal of the first matching item.
+- Passed lint, type checking, preview build, 428 focused tests and 62 desktop and mobile browser checks.
+
 ## 2026-12-22 · Part B · Roadmaps in smaller topics
 
 - Learn web requests and IP addresses before container networking in DevOps. In AI Engineer the test pyramid now follows test design in Step 3. Step 4 keeps retrieval and its project together.

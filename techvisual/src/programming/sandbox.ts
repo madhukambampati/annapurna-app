@@ -64,7 +64,7 @@ const braces = 'Put { at the end of a block header, } else { between branches an
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
 const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${shared} Use : then indent with spaces. Try values = [2, 4], values.append(5) and print(values[0]). For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. ${helpers}`,
+  python: `${shared} Use : then indent with spaces. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. ${helpers}`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -76,7 +76,7 @@ type Memory = Map<string, Binding>;
 type Expression = (memory: Memory) => Value;
 type Simple = { line: number; read: Expression } & (
   | { kind: 'print' }
-  | { kind: 'write'; name: string; declare: boolean; mutable: boolean; type?: DeclaredType; key?: Expression; update?: string; append?: boolean }
+  | { kind: 'write'; name: string; declare: boolean; mutable: boolean; type?: DeclaredType; key?: Expression; update?: string; mutation?: 'append' | 'remove' }
 );
 interface Branch {
   line: number;
@@ -128,6 +128,45 @@ function checkName(lang: LanguageId, name: string) {
     stop(`“${name}” is reserved in this practice area. Choose a different variable name like total or stock.`);
   }
   if (!NAME.test(name) || name.length > 32) stop('Choose a short variable name like total or stock.');
+}
+
+// Only names in scope when this line runs can explain a case mismatch.
+// An exact match always wins, even if two names differ only in case.
+function readVariable(lang: LanguageId, name: string, barePrint = false): Expression {
+  return memory => {
+    const binding = memory.get(name);
+    if (binding) return binding.value;
+    if (lang === 'python') {
+      const matches = [...memory.keys()].filter(key => key.toLowerCase() === name.toLowerCase());
+      const defined = matches[0];
+      if (defined) {
+        const intro = 'NameError: Python is case-sensitive. ';
+        if (matches.length > 1) stop(intro + `${name} has no value. Choose the exact name you meant from ${matches.join(', ')}.`);
+        const index = [...defined].findIndex((letter, i) => letter !== name[i]);
+        const describe = (letter: string) => (letter === letter.toUpperCase() ? 'capital ' : 'lowercase ') + letter;
+        const difference = `You defined ${defined} with a ${describe(defined[index]!)}, but ${name} uses a ${describe(name[index]!)}.`;
+        stop(intro + difference + (barePrint ? ` Try print(${defined}).` : ` Use ${defined} here.`));
+      }
+    }
+    if (barePrint) {
+      const example = firstLine[lang].replace('Hello', name);
+      const kind = lang === 'python' ? 'NameError: ' : '';
+      stop(`${kind}Without quotes, ${name} is a variable name. It has no value yet. To print the word itself, put it in quotes. Try ${example}`);
+    }
+    stop(`“${name}” has no value yet. Assign it a value above this line.`);
+  };
+}
+
+// Flat lists can hold numbers and text. Keep quotes around text in a list
+// so the learner can distinguish 2 from '2' in the printed result.
+function pythonListText(items: Scalar[]) {
+  return '[' + items.map(item => {
+    if (typeof item === 'number') return item;
+    const quoted = JSON.stringify(item);
+    if (item.includes("'") && !item.includes('"')) return quoted;
+    const body = quoted.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'");
+    return "'" + body + "'";
+  }).join(', ') + ']';
 }
 
 function combine(lang: LanguageId, op: string, a: Scalar, b: Scalar): Scalar {
@@ -285,7 +324,7 @@ class Instruction {
       if (args.length !== helper.params.length) stop(`Give ${token} exactly ${helper.params.length} input(s).`);
       return memory => invoke(helper, args.map(arg => scalar(arg(memory))));
     }
-    return memory => memory.get(token)?.value ?? stop(`“${token}” has no value yet. Assign it a value above this line.`);
+    return readVariable(this.lang, token);
   }
   private expression(min = 1): Expression {
     let read = this.atom();
@@ -343,15 +382,7 @@ class Instruction {
         stop(`Missing closing parenthesis. Add ) after the ${quoted ? 'closing quote' : 'last value'}. Try ${example}`);
       }
       this.expect(')');
-      // Resolve variable names at run time. An earlier assignment or loop
-      // may have defined the name, and an untaken branch need not read it.
-      if (bareName) return { line, kind: 'print', read: memory => {
-        if (memory.has(argument)) return read(memory);
-        const example = firstLine[this.lang].replace('Hello', argument);
-        const kind = this.lang === 'python' ? 'NameError: ' : '';
-        stop(`${kind}Without quotes, ${argument} is a variable name. It has no value yet. To print the word itself, put it in quotes. Try ${example}`);
-      } };
-      return { line, kind: 'print', read };
+      return { line, kind: 'print', read: bareName ? readVariable(this.lang, argument, true) : read };
     }
     let declare = false;
     let mutable = true;
@@ -378,11 +409,12 @@ class Instruction {
     }
     if (this.definitions.has(name)) stop('Choose a different name from your helper.');
     if (!declare && (this.web || this.lang === 'python') && this.eat('.')) {
-      this.expect(this.web ? 'push' : 'append');
+      const remove = this.lang === 'python' && this.eat('remove');
+      if (!remove) this.expect(this.web ? 'push' : 'append');
       this.expect('(');
       const read = this.expression();
       this.expect(')');
-      return { line, kind: 'write', name, declare, mutable, append: true, read };
+      return { line, kind: 'write', name, declare, mutable, mutation: remove ? 'remove' : 'append', read };
     }
     const key = !declare && this.eat('[') ? this.expression() : undefined;
     if (key) this.expect(']');
@@ -522,18 +554,32 @@ class Instruction {
   }
 }
 
+// Limit suggestions to a missing, swapped or repeated letter. Arbitrary
+// substitutions and insertions would catch names such as point or sprint.
+// Leave the Python standard library's pprint alone too.
+const printTypos = new Set([
+  'rint', 'pint', 'prnt', 'prit', 'prin',
+  'rpint', 'pirnt', 'prnit', 'pritn',
+  'prrint', 'priint', 'prinnt', 'printt',
+]);
+
 // Check only instruction positions. Capitalized words can be legal Python
 // names. Tokenization has already separated quoted text and removed comments.
 function checkPythonSpelling(tokens: string[], definitions: ReadonlyMap<string, Helper>) {
   for (const [i, word] of tokens.entries()) {
-    if (!NAME.test(word)) continue;
+    if (!NAME.test(word) || definitions.has(word)) continue;
     const lower = word.toLowerCase();
     const next = tokens[i + 1];
+    if (i === 0 && next === '(' && printTypos.has(lower)) {
+      const argument = tokens[2] ?? '';
+      const simple = tokens.length === 4 && tokens[3] === ')' && (NAME.test(argument) || /^["'\d]/.test(argument));
+      stop(`Did you mean print? Check the spelling of ${word}. Try print(${simple ? argument : '"Hi"'}).`);
+    }
     const header = i === 0 && ['if', 'for', 'while', 'def'].includes(lower)
       && !['=', '+=', '-=', '.', '['].includes(next ?? '');
     const call = (lower === 'print' || lower === 'input') && (next === '(' || tokens.length === 1)
       && tokens[i - 1] !== '.' && tokens[i - 1] !== 'def';
-    if ((!header && !call) || definitions.has(word)) continue;
+    if (!header && !call) continue;
     const correction = word === lower ? '' : `Python is case-sensitive. Use lowercase ${lower} instead of ${word}. `;
     if (lower === 'input') {
       stop(correction + 'In Python, input() waits for you to type. This practice editor has no input prompt. Try a sample value such as name = "Sam".');
@@ -668,15 +714,26 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
     at(op.line);
     let value = op.read(memory);
     if (op.kind === 'print') {
-      const next = (printCount ? output + '\n' : '') + scalar(value);
+      const printed = language === 'python' && Array.isArray(value) ? pythonListText(value) : scalar(value);
+      const next = (printCount ? output + '\n' : '') + printed;
       if (next.length > 2048) stop('Output is full. Print fewer or shorter lines.');
       output = next;
       printCount++;
-      record(`Print ${JSON.stringify(value)} on a new line.`);
+      record(`Print ${JSON.stringify(printed)} on a new line.`);
       return;
     }
     const previous = memory.get(op.name);
-    if (op.append) {
+    if (op.mutation === 'remove') {
+      const items = previous?.value;
+      if (!Array.isArray(items)) stop('Use remove on a list. For example, cart = ["tea", "milk"].');
+      const item = scalar(value);
+      const index = items.indexOf(item);
+      if (index === -1) stop(`ValueError: ${JSON.stringify(item)} is not in ${op.name}. Check print(${op.name}) before removing an item.`);
+      items.splice(index, 1);
+      record(`Remove the first ${JSON.stringify(item)} from ${op.name} at position ${index}.`);
+      return;
+    }
+    if (op.mutation === 'append') {
       const items = previous?.value;
       if (!Array.isArray(items)) stop('Create a list or array before adding an item.');
       const item = scalar(value);

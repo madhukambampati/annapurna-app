@@ -47,6 +47,61 @@ it('distinguishes the text of a greeting from a variable already assigned a valu
 });
 
 it.each([
+  ['Total', 'total', 'capital T', 'lowercase t'],
+  ['total', 'Total', 'lowercase t', 'capital T'],
+  ['itemCount', 'itemcount', 'capital C', 'lowercase c'],
+])('Python shows how to print the existing name %s when the case differs', (defined, typed, expected, actual) => {
+  const trace = execute('python', `${defined} = 5\nprint(${typed})`);
+  const last = trace.frames.at(-1)!;
+  expect(last.line).toBe(2);
+  expect(last.error).toContain('NameError');
+  expect(last.error).toContain('Python is case-sensitive');
+  expect(last.error).toContain(`${defined} with a ${expected}`);
+  expect(last.error).toContain(`${typed} uses a ${actual}`);
+  expect(last.error).toContain(`print(${defined})`);
+  expect(last.error).not.toMatch(/quotes|["']/);
+  expect(trace.printCount).toBe(0);
+  expect(execute('python', `${defined} = 5\nprint(${defined})`).frames.at(-1)?.output).toBe('5');
+});
+
+it('matches only names in the current Python scope and avoids guessing between two matches', () => {
+  const error = (code: string) => execute('python', code).frames.at(-1)?.error;
+  expect(error('Total = 5\nprint(total + 1)')).toContain('capital T');
+  expect(error('for Total in [5]:\n    print(total)')).toContain('print(Total)');
+  expect(error('if 1 == 2:\n    Total = 5\nprint(total)')).toContain('quotes');
+  expect(error('print(total)\nTotal = 5')).toContain('quotes');
+  const ambiguous = error('Total = 5\nTOTAL = 6\nprint(total)');
+  expect(ambiguous).toContain('Total');
+  expect(ambiguous).toContain('TOTAL');
+  expect(ambiguous).not.toMatch(/quotes|print\(/);
+});
+
+it.each(['prnt', 'pirnt', 'pritn', 'prin', 'priint', 'PRNT'])('Python suggests print for a misspelled %s call', word => {
+  const trace = execute('python', `if 1 == 1:\n    ${word} ("Hi") # greeting`);
+  const last = trace.frames.at(-1)!;
+  expect(last.line).toBe(2);
+  expect(last.error).toContain('Did you mean print?');
+  expect(last.error).toContain('print("Hi")');
+  expect(last.error).not.toContain('Expected “=”');
+  expect(trace.printCount).toBe(0);
+});
+
+it('keeps the argument in the corrected print call', () => {
+  for (const argument of ['"Hello"', '5', 'total']) {
+    const trace = execute('python', `total = 5\nprnt(${argument})`);
+    expect(trace.frames.at(-1)?.error).toContain(`print(${argument})`);
+  }
+});
+
+it('does not suggest print for unrelated functions or other languages', () => {
+  for (const word of ['paint', 'point', 'sprint', 'pprint', 'report']) {
+    expect(execute('python', `${word}("Hi")`).frames.at(-1)?.error).not.toContain('Did you mean print');
+  }
+  expect(execute('javascript', 'prnt("Hi");').frames.at(-1)?.error).not.toContain('Did you mean print');
+  expect(execute('javascript', 'let Total = 5;\nconsole.log(total);').frames.at(-1)?.error).toContain('quotes');
+});
+
+it.each([
   ['Print("Hi")', 'print', 1],
   ['PRINT ("Hi")', 'print', 1],
   ['Input("Your name")', 'input', 1],
@@ -70,6 +125,10 @@ it.each([
 
 it.each([
   ['print("Print(Input())") # While For Def', 'Print(Input())'],
+  ['print("prnt()") # prnt("Hi")', 'prnt()'],
+  ['prnt = 3\nprint(prnt)', '3'],
+  ['def prnt(x):\n    return x + 1\nprint(prnt(2))', '3'],
+  ['Total = 5\ntotal = 6\nprint(total)\nprint(Total)', '6\n5'],
   ['Print = "Hi"\nprint(Print)', 'Hi'],
   ['If = 4\nIf += 1\nprint(If)', '5'],
   ['For = [2]\nFor.append(3)\nprint(For[1])', '3'],

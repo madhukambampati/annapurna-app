@@ -66,6 +66,7 @@ for (const [lang, prompts] of [
     'लिस्ट और टपल में क्या फर्क है?', 'क्लास क्या होती है?', 'जावा में स्ट्रिंग क्या है?']],
 ] as const) {
   test('beginner Help answers everyday coding questions without unrelated results · ' + lang, async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/help');
     await page.getByLabel('Answer language').selectOption(lang);
     const latest = page.getByRole('log').locator('section').last();
@@ -90,6 +91,21 @@ for (const [lang, prompts] of [
         await expect(answer).toContainText('.equals(label)');
         await expect(latest.locator('a')).toHaveAttribute('href', '/programming/java?unit=string-equality');
       }
+    }
+    const followUps = {
+      en: ['my program is not working', 'remove an item from a list', 'list vs dictionary', 'what is SyntaxError', 'what is NameError'],
+      'te-Latn': ['naa code pani cheyatledu', 'list lo item ela remove cheyali', 'dictionary ki list ki teda enti?', 'SyntaxError ante enti', 'NameError vasthe em cheyali'],
+      te: ['నా కోడ్ పని చేయట్లేదు', 'లిస్ట్ నుంచి ఒక ఐటమ్ ఎలా తీసేయాలి?', 'లిస్ట్‌కి డిక్షనరీకి తేడా ఏంటి?', 'సింటాక్స్ ఎర్రర్ అంటే ఏంటి?', 'నేమ్ ఎర్రర్ అంటే ఏంటి?'],
+      hi: ['मेरा कोड काम नहीं कर रहा', 'लिस्ट से कोई चीज़ कैसे हटाएँ?', 'लिस्ट और डिक्शनरी में क्या फर्क है?', 'सिंटैक्स एरर क्या है?', 'नेम एरर क्या है?'],
+    };
+    const expected = ['errors', 'list-remove', 'list-dictionary', 'syntax-error', 'name-error', 'dictionary', 'list'];
+    for (const [index, question] of [...followUps[lang], 'dictonary', 'pyhton list'].entries()) {
+      await ask(question);
+      const note = pythonBasics.find(n => n.id === expected[index])!;
+      await expect(latest.getByTestId('closest-matches')).toHaveCount(0);
+      await expect(latest.locator('.tutor__answer')).toHaveText(note.answers[lang]);
+      await expect(latest.locator('.tutor__answer')).not.toContainText(/stock|received/i);
+      await expect(latest.locator('a')).toHaveAttribute('href', '/programming/python?unit=' + note.unit);
     }
     await ask('what is a string in Rust?');
     await expect(latest.getByTestId('closest-matches').locator('a')).toHaveAttribute('href', '/programming/rust');

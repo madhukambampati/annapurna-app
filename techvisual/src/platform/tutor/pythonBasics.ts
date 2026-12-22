@@ -27,6 +27,26 @@ export const pythonBasics: PythonNote[] = [
     },
   },
   {
+    id: 'list-remove', unit: 'list-copy',
+    terms: ['list remove', 'remove from a list', 'remove from list', 'list lo remove', 'లిస్ట్ నుంచి తీసేయడం', 'लिस्ट से हटाना'],
+    answers: {
+      en: 'Use remove to take an item out of a list by its value. Start with cart = ["tea", "milk", "tea"]. Run cart.remove("tea") and then print(cart). You get [\'milk\', \'tea\'] because remove takes out only the first match. If the item is missing, Python raises ValueError, so check the list first with print(cart) if you are unsure.',
+      te: 'లిస్ట్‌లో ఒక వస్తువుని దాని పేరుతో తీసేయాలంటే remove వాడండి. cart లో ["tea", "milk", "tea"] ఉన్నాయనుకోండి. cart.remove("tea") రాసి తర్వాతి లైన్‌లో print(cart) రాయండి. ముందు ఉన్న "tea" ఒక్కటే పోతుంది కాబట్టి ["milk", "tea"] మిగులుతాయి. "tea" లేకపోతే ValueError వస్తుంది కాబట్టి అనుమానం ఉంటే ముందు print(cart) తో చెక్ చేయండి.',
+      hi: 'लिस्ट से किसी चीज़ को उसके नाम से हटाने के लिए remove इस्तेमाल करें। मान लें कि cart = ["tea", "milk", "tea"] है। cart.remove("tea") के बाद अगली लाइन में print(cart) लिखें। सिर्फ़ पहली "tea" हटती है, इसलिए ["milk", "tea"] बचता है। अगर "tea" नहीं है तो ValueError आएगा, इसलिए शक हो तो पहले print(cart) से जाँच लें।',
+      'te-Latn': 'List lo oka item ni daani perutho teeyalante remove vadandi. cart lo ["tea", "milk", "tea"] unnayi anukondi. cart.remove("tea") rasi next line lo print(cart) rayandi. Mundu unna "tea" okkate pothundi kabatti ["milk", "tea"] miguluthayi. "tea" lekapothe ValueError vasthundi kabatti doubt unte mundu print(cart) tho check cheyandi.',
+    },
+  },
+  {
+    id: 'list-dictionary', unit: 'start-5',
+    terms: ['list vs dictionary', 'dictionary vs list', 'list vs dict', 'list dictionary difference', 'లిస్ట్ డిక్షనరీ తేడా', 'लिस्ट और डिक्शनरी में अंतर'],
+    answers: {
+      en: 'In a list, you find an item by its position, starting at 0. In a dictionary, you look up a value by a label called a key. With cart = ["tea", "milk"], cart[0] gives "tea". With prices = {"tea": 20, "milk": 30}, prices["tea"] gives 20. Use a list for the order of items and a dictionary for the price of each item.',
+      te: 'లిస్ట్‌లో ఏ వస్తువు కావాలో దాని స్థానంతో చెప్తాం, లెక్క 0 నుంచి మొదలవుతుంది. డిక్షనరీలో ఒక పేరుతో విలువ వెతుకుతాం, ఆ పేరుని కీ అంటాం. cart = ["tea", "milk"] అయితే cart[0] అంటే "tea". prices = {"tea": 20, "milk": 30} అయితే prices["tea"] అంటే 20. ఏది ముందు తీసుకున్నామో చూడటానికి లిస్ట్, దాని ధర తెలుసుకోవడానికి డిక్షనరీ పనికొస్తుంది.',
+      hi: 'लिस्ट में किसी चीज़ को उसकी जगह से ढूँढते हैं और गिनती 0 से शुरू होती है। डिक्शनरी में एक नाम से मान ढूँढते हैं और उस नाम को कुंजी कहते हैं। अगर cart = ["tea", "milk"] है तो cart[0] से "tea" मिलता है। अगर prices = {"tea": 20, "milk": 30} है तो prices["tea"] से 20 मिलता है। चीज़ों का क्रम रखने के लिए लिस्ट और हर चीज़ का दाम खोजने के लिए डिक्शनरी काम आती है।',
+      'te-Latn': 'List lo item ekkada undo daani position tho cheptham, lekka 0 nunchi start avuthundi. Dictionary lo oka peru tho value vethukutham, aa peruni key antam. cart lo ["tea", "milk"] unte cart[0] ante "tea". prices lo {"tea": 20, "milk": 30} unte prices["tea"] ante 20. Edi mundu teesukunnamo chudataniki list, daani price kosam dictionary vadachu.',
+    },
+  },
+  {
     id: 'dictionary', unit: 'start-5',
     terms: ['dictionary', 'dictionaries', 'dict', 'key value pairs', 'dictionary ante', 'డిక్షనరీ', 'డిక్షనరి', 'నిఘంటువు', 'डिक्शनरी', 'शब्दकोश'],
     answers: {
@@ -50,12 +70,32 @@ export const pythonBasics: PythonNote[] = [
     id: 'errors', unit: 'error-messages',
     terms: ['read a traceback', 'read a python error', 'error vaste ela', 'ఎర్రర్ వస్తే ఏం చేయాలి', 'एरर आए तो क्या करें', 'error vasthe em cheyali', 'error vaste em cheyali', 'error vasthe emi cheyyali', 'error vaste em cheyyali',
       'error vasthe em cheyyali', 'what should i do if i get an error', 'what do i do if i get an error',
-      'what to do if i get an error', 'what to do when i get an error', 'fix an error', 'read errors', 'error', 'errors', 'error message', 'error messages', 'read error messages', 'traceback', 'nameerror', 'name error', 'not defined', 'debugging', 'error ela', 'ఎర్రర్', 'లోపం', 'ట్రేస్‌బ్యాక్', 'एरर', 'त्रुटि', 'गड़बड़ी'],
+      'what to do if i get an error', 'what to do when i get an error', 'fix an error', 'read errors', 'error', 'errors', 'error message', 'error messages', 'read error messages', 'traceback', 'debugging', 'error ela', 'ఎర్రర్', 'లోపం', 'ట్రేస్‌బ్యాక్', 'एरर', 'त्रुटि', 'गड़बड़ी'],
     answers: {
-      en: 'Read the last line of the error message first. “NameError: name \'stock\' is not defined” means Python cannot find a value called stock. Look just above it for the line number. In the packing exercise, line 1 names the parcel count received, so replace stock on line 3 with received. Run both deliveries again and check that adding one spare gives 5 for 4 parcels and 8 for 7.',
-      te: 'ఎర్రర్ వస్తే ముందు చివరి లైన్ చదవండి. “NameError: name \'stock\' is not defined” అంటే పైథాన్‌కి stock అనే పేరు దొరకలేదు. మెసేజ్ పైన లైన్ నంబర్ చూసి ఆ లైన్‌కి వెళ్లండి. ఇక్కడ మొదటి లైన్‌లో పార్సిళ్ల సంఖ్యకి received అని పేరు పెట్టాం కాబట్టి మూడో లైన్‌లో stock బదులు received అని రాయండి. మళ్లీ రన్ చేసి చూడండి, ఒకటి అదనంగా కలిపితే 4కి 5, 7కి 8 రావాలి.',
-      hi: 'एरर आए तो पहले आखिरी पंक्ति पढ़ें। “NameError: name \'stock\' is not defined” का मतलब है कि Python को stock नाम नहीं मिला। उसके ठीक ऊपर पंक्ति संख्या देखें। इस अभ्यास में पहली पंक्ति में पार्सल की गिनती का नाम received है, इसलिए तीसरी पंक्ति में stock की जगह received लिखें। दोनों बार फिर चलाकर देखें कि एक अतिरिक्त पार्सल जोड़ने पर 4 से 5 और 7 से 8 मिलते हैं।',
-      'te-Latn': 'Error vasthe mundu last line chadavandi. “NameError: name \'stock\' is not defined” ante Python ki stock ane peru dorakaledu. Message paina line number chusi aa line ki vellandi. Ikkada first line lo parcels count ki received ani peru pettam kabatti line 3 lo stock badulu received ani rayandi. Malli run chesi chudandi, oka extra parcel kalipithe 4 ki 5, 7 ki 8 ravali.',
+      en: 'If you see an error, read the last line first to find out what went wrong. Find the line number above it and check that line of your code and the one before it. Change one thing and run it again. If nothing appears, try print("Hi") on its own. If you see Hi, check whether your original code ever reaches a print statement.',
+      te: 'ఎర్రర్ కనిపిస్తే ముందు చివరి లైన్ చదవండి. దాని పైన లైన్ నంబర్ చూసి మీ కోడ్‌లో ఆ లైన్, దానికంటే ముందు లైన్ చెక్ చేయండి. ఒక్కోసారి ఒక్కటే మార్చి మళ్లీ రన్ చేయండి. ఏమీ కనిపించకపోతే print("Hi") ఒక్కటే రన్ చేసి చూడండి. Hi వస్తే, మీ కోడ్‌లో print ఉన్న లైన్ దాకా ప్రోగ్రామ్ వెళ్తోందో లేదో చూడండి.',
+      hi: 'एरर दिखे तो पहले आखिरी लाइन पढ़ें। उसके ऊपर लाइन नंबर देखें और अपने कोड में उस लाइन और उससे पहले की लाइन को जाँचें। एक बार में एक चीज़ बदलकर फिर चलाएँ। अगर कुछ भी नहीं दिख रहा तो सिर्फ़ print("Hi") चलाकर देखें। अगर Hi दिखे तो देखें कि आपका प्रोग्राम print वाली लाइन तक पहुँच रहा है या नहीं।',
+      'te-Latn': 'Error kanipisthe mundu last line chadavandi. Daani paina line number chusi mee code lo aa line, daani mundu line check cheyandi. Okkosari okkate marchi malli run cheyandi. Emi kanipinchakapothe print("Hi") okkate run chesi chudandi. Hi vasthe, mee code lo print unna line daaka program velthondo ledo chudandi.',
+    },
+  },
+  {
+    id: 'syntax-error', unit: 'error-messages',
+    terms: ['syntaxerror', 'syntax error', 'syntax errors', 'సింటాక్స్ ఎర్రర్', 'सिंटैक्स एरर'],
+    answers: {
+      en: 'SyntaxError means Python cannot read the way a line is written. For example, print("Paid" is missing the closing bracket. Write print("Paid") to display Paid. Check the marked spot and the previous line for a missing bracket, quote or colon, then run again.',
+      te: 'SyntaxError అంటే మనం రాసిన కోడ్‌ని పైథాన్ చదవలేకపోయింది. ఉదాహరణకి print("Paid" అని రాస్తే చివర్లో బ్రాకెట్ మిస్సయింది. print("Paid") అని రాస్తే Paid కనిపిస్తుంది. ఎర్రర్ చూపించిన చోట, దాని ముందు లైన్‌లో బ్రాకెట్, కోట్ లేదా కోలన్ మిస్సయిందేమో చూసి మళ్లీ రన్ చేయండి.',
+      hi: 'SyntaxError का मतलब है कि Python को कोड लिखने का तरीका समझ नहीं आया। जैसे print("Paid" में आखिर का ब्रैकेट छूट गया है। print("Paid") लिखने पर Paid दिखेगा। जहाँ निशान है और उससे एक लाइन पहले भी देखें कि कोई ब्रैकेट, कोट या कोलन तो नहीं छूटा, फिर दोबारा चलाएँ।',
+      'te-Latn': 'SyntaxError ante manam rasina code ni Python chadavalekapoyindi. Example ki print("Paid" ani rasthe last lo bracket miss ayyindi. print("Paid") ani rasthe Paid kanipisthundi. Error chupinchina chota, daani mundu line lo bracket, quote leda colon miss ayyindemo chusi malli run cheyandi.',
+    },
+  },
+  {
+    id: 'name-error', unit: 'error-messages',
+    terms: ['nameerror', 'name error', 'not defined', 'నేమ్ ఎర్రర్', 'नेम एरर'],
+    answers: {
+      en: 'NameError means Python cannot find a name where you used it. Suppose you wrote Total = 5 for a bill and then print(total). Python treats Total and total as different names. Use print(Total) to see 5. If the spelling already matches, check that the line giving the name a value ran first.',
+      te: 'NameError అంటే మీరు వాడిన పేరు ఆ చోట పైథాన్‌కి దొరకలేదు. బిల్లు కోసం Total = 5 అని రాసి print(total) వాడారనుకోండి. పైథాన్‌కి Total, total వేర్వేరు పేర్లు. print(Total) అని రాస్తే 5 వస్తుంది. పేరు సరిగ్గానే ఉంటే దానికి విలువ ఇచ్చిన లైన్ ముందే రన్ అయిందో లేదో చూడండి.',
+      hi: 'NameError का मतलब है कि आपने जहाँ नाम लिखा, वहाँ Python को वह नाम नहीं मिला। मान लें कि बिल के लिए आपने Total = 5 लिखा और फिर print(total) लिखा। Python के लिए Total और total अलग नाम हैं। print(Total) लिखने पर 5 दिखेगा। अगर नाम सही है तो देखें कि उसे मान देने वाली लाइन पहले चली थी या नहीं।',
+      'te-Latn': 'NameError ante meeru vadina peru aa chota Python ki dorakaledu. Bill amount 5 ni Total ane perutho petti print(total) vadaru anukondi. Python ki Total, total veru veru perlu. print(Total) ani rasthe 5 vasthundi. Peru correct ga unte daaniki value ichina line mundu run ayyindo ledo chudandi.',
     },
   },
   {

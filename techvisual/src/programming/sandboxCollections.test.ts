@@ -90,6 +90,25 @@ describe('beginner programming in the practice interpreter', () => {
     expect(last('rust', 'let ids = [4, 7];\nfor n in 0..ids.len() {\n println!("{}", ids[n]);\n}').output).toBe('4\n7');
   });
 
+  it('runs the Help examples for appending and removing items in the editor', () => {
+    const orders = last('python', 'orders = ["A", "B"]\norders.append("R1")\nprint(orders)');
+    expect(orders.output).toBe("['A', 'B', 'R1']");
+    const trace = execute('python', 'cart = ["tea", "milk", "tea"]\ncopy = cart\ncart.remove("tea")\nprint(copy)');
+    expect(trace.frames.at(-1)?.output).toBe("['milk', 'tea']");
+    expect(trace.frames[0]!.vars.cart).toBe('["tea","milk","tea"]');
+    expect(trace.frames.some(frame => frame.note.includes('position 0'))).toBe(true);
+    expect(last('python', 'cart = [2, "2", 2]\ncart.remove(2)\nprint(cart)').output).toBe("['2', 2]");
+    expect(last('python', 'a = ["hi"]\na.remove("hi")\nprint(a)').output).toBe('[]');
+  });
+
+  it('reports missing values and restricts removal to Python lists', () => {
+    const missing = last('python', 'cart = ["coffee"]\ncart.remove("tea")');
+    expect(missing.error).toContain('ValueError');
+    expect(missing.vars.cart).toBe('["coffee"]');
+    expect(last('python', 'cart = "tea"\ncart.remove("tea")').error).toMatch(/list/);
+    expect(last('javascript', 'let cart = [1];\ncart.remove(1);').error).toBeTruthy();
+  });
+
   it('keeps dictionary entries as data and cannot leak state into another run', () => {
     const code = 'd = {"__proto__": 2, "constructor": 1}\nd["__proto__"] += 2\nprint(d["__proto__"])';
     expect(last('python', code).output).toBe('4');

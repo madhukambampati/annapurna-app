@@ -92,3 +92,28 @@ test('Python guides first-time users from a capitalized instruction to a working
   await expect(feedback).toHaveText('Output Hi');
   await expect(page.getByText('Practice interpreter · 0 of 4 tasks passed')).toBeVisible();
 });
+
+test('Python uses the name already in memory and suggests a spelling repair for prnt', async ({ page }) => {
+  await page.goto('/programming/python?unit=editor&from=first-greeting');
+  const code = page.getByRole('textbox', { name: 'Your code', exact: true });
+  const run = page.getByRole('button', { name: 'Run code', exact: true });
+  const feedback = page.locator('pre.coding-feedback');
+  for (const [line, hint, fixed, output] of [
+    ['Total = 5\nprint(total)', 'capital T', 'Total = 5\nprint(Total)', '5'],
+    ['prnt("Hi")', 'Did you mean print?', 'print("Hi")', 'Hi'],
+  ] as const) {
+    await code.fill(line);
+    await run.click();
+    await expect(feedback).toContainText(hint);
+    await expect(feedback).toContainText(fixed.split('\n').at(-1)!);
+    await expect(feedback).not.toContainText(/quotes|Expected “=”/);
+    await expectNoHorizontalOverflow(page);
+    await code.fill(fixed);
+    await run.click();
+    await expect(feedback).toHaveText('Output ' + output);
+  }
+  await code.fill('cart = ["tea", "milk", "tea"]\ncart.remove("tea")\nprint(cart)');
+  await run.click();
+  await expect(feedback).toHaveText("Output ['milk', 'tea']");
+  await expectNoHorizontalOverflow(page);
+});

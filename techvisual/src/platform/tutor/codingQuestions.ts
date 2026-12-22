@@ -29,18 +29,21 @@ export function namedLanguage(question: string) {
 const wordsByMeaning = {
   code: 'code program script కోడ్ కోడు ప్రోగ్రామ్ कोड प्रोग्राम',
   error: 'error errors exception traceback ఎర్రర్ ఎరర్ లోపం తప్పు एरर त्रुटि गलती',
-  run: 'run running work working runs execute start రన్ నడవడం అవ్వడం పని चल चलता चलती रन',
-  negative: 'not won doesn didn isn cant cannot wont doesnt broken failed failing fails avvatledu avvatledhu avvadamledu avvadamledhu avatledu avatledhu avvatle kavatledu kaavatledu ledu ledhu le లేదు అవ్వట్లేదు అవట్లేదు కావట్లేదు नहीं नही',
-  list: 'list lists లిస్ట్ లిస్టు లిస్ట్‌లో లిస్టులో లిస్టుకి లిస్ట్‌కి జాబితా జాబితాలో लिस्ट सूची',
+  run: 'run running work working runs execute start pani రన్ నడవడం అవ్వడం పని काम चल चलता चलती रन',
+  negative: 'not won doesn didn isn cant cannot wont doesnt broken failed failing fails avvatledu avvatledhu avvadamledu avvadamledhu avatledu avatledhu avvatle kavatledu kaavatledu cheyatledu cheyatledhu cheyaledu cheyadamledu cheyadamledhu cheydamledu cheyyadamledu cheyatle cheyattledu cheyyatledu ledu ledhu le లేదు అవ్వట్లేదు అవట్లేదు కావట్లేదు नहीं नही',
+  list: 'list lists లిస్ట్ లిస్టు లిస్ట్‌లో లిస్టులో లిస్టుకి లిస్ట్‌కి లిస్ట్‌లోంచి లిస్టులోంచి జాబితా జాబితాలో लिस्ट सूची',
+  dictionary: 'dictionary dictionaries dict డిక్షనరీ డిక్షనరి డిక్షనరీకి डिक्शनरी शब्दकोश',
+  remove: 'remove removing delete deleting teeyali teeseyali tiseyali theeyali తీయాలి తీసేయాలి తొలగించాలి हटाना हटाएँ हटाएं हटाऊं निकालें निकालना',
   tuple: 'tuple tuples టుపుల్ ట్యూపిల్ టపుల్ ట్యూపుల్ टपल टुपल ट्यूपल',
   add: 'add adds adding append appending include జోడించాలి చేర్చాలి చేర్చడం పెట్టాలి కలపాలి యాడ్ जोड़ें जोड़ना जोड़ते डालें डालना जोड़ूं ऐड',
   class: 'class classes క్లాస్ తరగతి क्लास कक्षा',
+  syntax: 'syntaxerror',
   string: 'string strings స్ట్రింగ్ స్ట్రింగ్స్ स्ट्रिंग स्ट्रिंग्स',
   compare: 'difference differences compare vs different between diff theda teda తేడా अंतर फर्क फ़र्क़',
 };
 const concepts = new Map(Object.entries(wordsByMeaning).flatMap(([key, words]) =>
   words.split(' ').map(word => [normalized(word), key] as const)));
-const typoTerms = ['list', 'tuple', 'class', 'string', 'append', 'error', 'program', 'difference'];
+const typoTerms = ['dictionary', 'syntaxerror', 'list', 'tuple', 'class', 'string', 'append', 'error', 'program', 'difference'];
 function concept(word: string) {
   const exact = concepts.get(word);
   if (exact) return exact;
@@ -56,20 +59,30 @@ export function codingIntent(text: string) {
   const words = text.replace(/\b(java|type) script\b/g, '$1script').split(' ');
   if (words.some(word => /^(linked|linkedlist|adjacency|graph|queue|arraylist|storage|css|school|classroom|deployment|quantum|git|docker|terraform|http|api|dns|rag|sql|लिंक्ड|లింక్డ్)$/.test(word))) return;
   const keys = new Set(words.map(concept));
+  // A named error is more specific than "my code shows an error".
+  if (keys.has('syntax') || /\bsyntax errors?\b|సింటాక్స్ ఎర్రర్|सिंटैक्स एरर/u.test(text)) return 'syntax-error';
+  if (/\bname ?error\b|నేమ్ ఎర్రర్|नेम एरर/u.test(text)) return 'name-error';
   const failure = keys.has('negative') || /\bcan t\b|ట్లేదు|టలేదు|vatle/u.test(text);
   if ((keys.has('code') && keys.has('error')) || (keys.has('run') && failure && (keys.has('code') || namedLanguage(text) === 'python'))) return 'errors';
   if (keys.has('error') && /\b(getting|throws|shows|fix|stuck|reading|read|vasthe|vastundi|vasthundi|vachindi|ostundi)\b|వచ్చి|వస్తే|వస్తో|వస్తుంది|आए|आ रहा|दिख/u.test(text)) return 'errors';
-  if (keys.has('list') && keys.has('tuple')) {
+  if (keys.has('list') && (keys.has('tuple') || keys.has('dictionary'))) {
     const pair = words.some(w => ['and', 'or', 'aur', 'ki', 'మరియు', 'और'].includes(w)) || words.length === 2;
-    if (keys.has('compare') || pair) return 'list-tuple';
+    if (keys.has('compare') || pair) return keys.has('dictionary') ? 'list-dictionary' : 'list-tuple';
   }
+  // remove(value) only removes the first match. Position, deduplication
+  // and clearing a list need different operations.
+  if (keys.has('list') && keys.has('remove') && !keys.has('add') &&
+      !/\b(index|position|duplicates?|all|every|last|empty|clear|pop|slice|dictionary|tuple)\b/.test(text)) return 'list-remove';
   if (keys.has('list') && keys.has('add') && !/\b(delete|remove|sort|prepend|front|index|position|beginning|first|insert)\b/.test(text)) return 'list';
   // A class definition is different from specific questions about class
   // attributes, inheritance, etc. Require a definition-shaped question.
-  const subject = words.filter(word => !languages.has(word) && !intro.has(word));
+  // Ignore a misspelt Python qualifier only inside a recognised definition.
+  // A lone "pythn" still goes to the existing spelling suggestions.
+  const subject = words.filter(word => !languages.has(word) && !intro.has(word)
+    && !(/^[a-z]{5,7}$/.test(word) && spellingDistance(word, 'python', 1) === 1));
   if (subject.length === 1) {
     const name = concept(subject[0]!);
-    if (name === 'class' || name === 'string' || name === 'list' || name === 'tuple') return name;
+    if (name === 'class' || name === 'string' || name === 'list' || name === 'tuple' || name === 'dictionary') return name;
   }
 }
 

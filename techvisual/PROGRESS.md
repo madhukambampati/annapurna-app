@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Help follow-ups and Python editor feedback · 2026-12-22 · preview only
+
+- Reproduced six Help misses, the exercise-specific error answer and both misleading editor messages on the beeb637 preview. The four reply languages now cover removing a list item, comparing a list and dictionary, SyntaxError and NameError. A program that will not run gets general checks. Help understands common spellings such as “dictonary”, “pyhton list” and “naa code pani cheyatledu”.
+- In the Python editor, compare an unknown name against currently defined names before recommending quotes. Suggest print for common misspellings in the call position only. Flat lists support remove by value and printing, so the shopping list examples run locally. No new routes, progress changes, cloud requests or dependencies.
+- Two early test failures caught a missing Hindi phrasing and a Tenglish formatting issue. All 428 focused tests passed after fixes. During editing, four mobile checks compared a revised response with an older test snapshot. The final preview build passed all 62 focused Playwright checks on desktop and 375 px Chromium. Lint, types and build passed with 475 pages and 471 sitemap entries. Verified six outputs and four errors separately with Python 3.12.14.
+- The preceding [beeb637 CI run](https://github.com/madhukambampati/annapurna-app/actions/runs/51090121444) passed all seven jobs, 4,541 unit and component tests and 3,457 browser checks, with 169 skipped. The prior preview passed 32 hosted checks and 1,021 HTTP checks.
+- Next verification for this change is the push-triggered [CI run](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps) and preview smoke test. Production requires separate approval. Local Help cannot inspect arbitrary programs and the editor supports a limited Python subset.
+
 ### Part B · Roadmap order and study sessions · 2026-12-22 · preview only
 
 - Checked all 30 paths against the 2c95d5d journey. All 110 milestone IDs, checklist keys, 739 activity placements including repeats, and each path's guided time match. All 703 declared lesson and lab prerequisite occurrences come before their use. Additional tests cover practical dependencies such as networks before containers, test design before the test pyramid, and access checks before the orders lab.
