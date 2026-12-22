@@ -84,6 +84,16 @@ export const pythonBasics: CourseNote[] = [
     },
   },
   {
+    id: 'type-error', unit: 'type-conversion',
+    terms: ['typeerror', 'type error', 'type errors', 'టైప్ ఎర్రర్', 'टाइप एरर'],
+    answers: {
+      en: 'Python raises TypeError when an operation needs a different kind of value. Suppose a form gives you "5" tickets as text and you want two more. "5" + 2 fails because Python cannot add a number to text. Use int("5") to turn the text into a number. Now print(int("5") + 2) shows 7.',
+      te: 'ఆ పనికి కావాల్సిన డేటా టైపు వేరైతే పైథాన్ TypeError అని చూపిస్తుంది. ఫారమ్ నుంచి టికెట్ల సంఖ్య "5" అని టెక్స్ట్‌గా వచ్చిందనుకోండి. ఇంకా రెండు టికెట్లు కావాలి కానీ టెక్స్ట్‌కి సంఖ్యని నేరుగా కలపలేం కాబట్టి "5" + 2 దగ్గర ఎర్రర్ వస్తుంది. ముందు int("5") తో ఆ టెక్స్ట్‌ని సంఖ్యగా మార్చండి. ఇప్పుడు print(int("5") + 2) అని రాస్తే 7 వస్తుంది.',
+      hi: 'जब किसी काम के लिए दूसरी तरह की वैल्यू चाहिए होती है, तो Python TypeError दिखाता है। मान लीजिए फ़ॉर्म से टिकटों की गिनती "5" टेक्स्ट में मिली और आपको दो टिकट और चाहिए। "5" + 2 पर एरर आता है क्योंकि टेक्स्ट में सीधे संख्या नहीं जोड़ सकते। पहले int("5") से टेक्स्ट को संख्या में बदलें। अब print(int("5") + 2) लिखेंगे तो 7 दिखेगा।',
+      'te-Latn': 'Aa pani ki kavalsina data type veraithe Python TypeError ani chupistundi. Form nunchi tickets count "5" ani text ga vachindi, inko rendu tickets kavali anukondi. Text ki number ni direct ga kalapalem kabatti "5" + 2 daggara error vastundi. Mundu int("5") tho text ni number ga marchandi. Ippudu print(int("5") + 2) rasthe 7 vastundi.',
+    },
+  },
+  {
     id: 'name-error', unit: 'error-messages',
     terms: ['nameerror', 'name error', 'not defined', 'నేమ్ ఎర్రర్', 'नेम एरर'],
     answers: {

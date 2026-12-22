@@ -1,8 +1,12 @@
 import type { LanguageId } from '../../programming/types';
 import { spellingDistance } from '../search/spelling';
 
+// Keep the learner's original wording on screen. Expand only the complete
+// word for matching notes, lesson questions and excerpts.
+export const expandWhats = (text: string) => text.replace(/\bwhat['’]?s\b/gi, 'what is');
+
 export const normalized = (s: string) =>
-  s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
+  expandWhats(s).normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
 
 // Keep course selection separate from the language of the reply. Match whole
 // words, so JavaScript never sends a learner to Java.
@@ -62,6 +66,9 @@ const wordsByMeaning = {
 const concepts = new Map(Object.entries(wordsByMeaning).flatMap(([key, words]) =>
   words.split(' ').map(word => [normalized(word), key] as const)));
 const typoTerms = ['dictionary', 'syntaxerror', 'list', 'tuple', 'class', 'string', 'append', 'error', 'program', 'difference'];
+// For a short subject, inserting or dropping a letter can make another
+// word (sting, classy, staring). Restrict those edits to known typos.
+const shortDefinitionTypos = new Set(['clas', 'classs', 'listt', 'tupl', 'tuplle', 'sring', 'strin', 'strng', 'stringg']);
 function concept(word: string) {
   const exact = concepts.get(word);
   if (exact) return exact;
@@ -88,6 +95,7 @@ export function codingIntent(text: string, course?: LanguageId) {
     if (words.includes('push')) keys.add('add');
   }
   // A named error is more specific than "my code shows an error".
+  if (!scoped && /\btype ?errors?\b|టైప్ ఎర్రర్|टाइप एरर/u.test(text)) return 'type-error';
   if (keys.has('syntax') || /\bsyntax errors?\b|సింటాక్స్ ఎర్రర్|सिंटैक्स एरर/u.test(text)) return 'syntax-error';
   if (scoped && /\b(reference ?error|cannot find (?:symbol|value)|not defined|undefined variable|case sensitive)\b/.test(text)) return 'name-error';
   if (/\bname ?error\b|నేమ్ ఎర్రర్|नेम एरर/u.test(text)) return 'name-error';
@@ -110,8 +118,13 @@ export function codingIntent(text: string, course?: LanguageId) {
   const subject = words.filter(word => !languages.has(word) && !intro.has(word)
     && !(/^[a-z]{5,7}$/.test(word) && spellingDistance(word, 'python', 1) === 1));
   if (subject.length === 1) {
-    const name = concept(subject[0]!);
-    if (name === 'class' || name === 'string' || name === 'list' || name === 'tuple' || name === 'dictionary') return name;
+    const word = subject[0]!;
+    const name = concept(word);
+    if (name === 'dictionary') return name;
+    if (name === 'class' || name === 'string' || name === 'list' || name === 'tuple') {
+      // Same-length corrections have already passed the transposition check.
+      if (scoped || concepts.has(word) || word.length === name.length || shortDefinitionTypos.has(word)) return name;
+    }
   }
 }
 

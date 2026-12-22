@@ -27,6 +27,9 @@ export function closestMaterials(docs: readonly SearchDoc[], question: string, l
   const words = normalized(text).split(' ').filter(word => word.length >= 3 && !ignored.has(word));
   for (const word of words.slice(0, 6)) {
     const alias = closestWord(word, subjects);
+    // Known function misspellings have already received a direct answer.
+    // Do not suggest this lesson for a different word like fiction or junction.
+    if ((alias === 'function' || alias === 'functions') && alias !== word) continue;
     // Retain the established typo links without completing a list with
     // unrelated lessons just to fill space.
     const key = alias && aliases.get(alias);

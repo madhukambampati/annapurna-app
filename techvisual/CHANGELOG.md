@@ -1,6 +1,14 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Python practice and Help · preview only
+
+- Run conditions with True, False and None, stop a loop with break and see why an endless loop stops after 160 steps. Python accepts lowercase names that you defined yourself. For an unknown name, the editor now checks capitalization and nearby names before suggesting quotes.
+- Ask “whats a dictonary”, “what is a fuction” or “what is a typeerror”. Help opens the matching exercise. The new TypeError answer explains how to add two tickets to a count received as text in English, Telugu, Hindi and Tenglish.
+- All 370 terminating programs in the comparison matched Python 3.12.14. In the four other languages, 530 editor traces matched ad57db5. Progress records, URLs, lesson IDs and the backup format are unchanged.
+
 ## 2026-12-22 · Programming Help across five courses
+
+Released [ad57db5](https://github.com/madhukambampati/annapurna-app/commit/ad57db59f240cd2b21adc06e09db2bf27887abe2) to [TechVisual](https://techvisual.pages.dev/programming) in Cloudflare production deployment 07410509. All 26 live browser checks passed.
 
 - Kept “Explain this lesson” linked to its original material. Both desktop and phone regression tests passed across five lesson contexts after this correction.
 

@@ -6,6 +6,11 @@ describe('definition questions in Learning Help', () => {
   it('points every lesson question back to its own definition', () => {
     for (const [id, question] of Object.entries(questions)) {
       expect(definitionSource(question.toUpperCase().replace('?', ''))).toBe('lesson:' + id);
+      if (/^what is /i.test(question)) {
+        for (const form of ['whats', "what's", 'What’s']) {
+          expect(definitionSource(question.replace(/^what is/i, form))).toBe('lesson:' + id);
+        }
+      }
     }
   });
 

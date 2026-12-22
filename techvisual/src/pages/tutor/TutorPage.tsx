@@ -7,7 +7,7 @@ import type { LessonContent } from '../../content/schema';
 import { CATALOG, findDoc } from '../../data/catalog';
 import { findLesson, LESSONS } from '../../lessons/registry';
 import { useI18n } from '../../i18n/useI18n';
-import { namedLanguage } from '../../platform/tutor/codingQuestions';
+import { expandWhats, namedLanguage } from '../../platform/tutor/codingQuestions';
 import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
@@ -77,7 +77,7 @@ const questionWords = new Set(
   'the this that what when which have should would could does about please help with from explain lesson understand works work and for meaning mean know you how why your ante enti tell example simple words give'.split(' '),
 );
 function subjectWords(question: string) {
-  const tokens = question.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  const tokens = expandWhats(question).toLowerCase().match(/[a-z]{3,}/g) ?? [];
   return [...new Set(tokens.filter(word => !questionWords.has(word)))];
 }
 

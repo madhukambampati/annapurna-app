@@ -1,7 +1,8 @@
 import type { LanguageId, Trace } from './types';
-import { checkStatementSpelling, checkVariableCase, printTokens } from './sandboxHints';
+import { compare, equal, integer, literals, numeric, pythonOutput, truth } from './pythonValues';
+import { checkPythonName, checkStatementSpelling, checkVariableCase, printTokens } from './sandboxHints';
 import {
-  bounded, checkType, dictionary, display, list, range, readItem, scalar, stop, writeItem,
+  bounded, checkType, describeValue, dictionary, display, list, range, readItem, scalar, stop, writeItem,
   type DeclaredType, type Scalar, type ScalarType, type Value,
 } from './sandboxValues';
 
@@ -60,12 +61,13 @@ while waiting > 0 {
 println!("Minutes: {}", minutes);`,
 };
 
-const shared = 'Use one statement per line and one level of if, else, for or while. Work with whole numbers, quoted text, =, +, -, *, %, +=, -=, parentheses and number comparisons. Store up to 32 individual numbers or strings in a collection. Print one item at a time. Positions start at 0. Keep to 2,400 characters, 60 lines and 160 steps.';
+const limits = 'Work with whole numbers, quoted text, =, +, -, *, %, +=, -=, parentheses and number comparisons. Store up to 32 individual numbers or strings in a collection. Print one item at a time. Positions start at 0. Keep to 2,400 characters, 60 lines and 160 steps.';
+const shared = 'Use one statement per line and one level of if, else, for or while. ' + limits;
 const braces = 'Put { at the end of a block header, } else { between branches and } on its own line at the end. Declare variables outside loops and conditions. Names and types are checked on executed paths only.';
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
 const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${shared} Use : then indent with spaces. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. ${helpers}`,
+  python: `${limits} Use : then indent with spaces. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -79,19 +81,20 @@ type Simple = { line: number; read: Expression } & (
   | { kind: 'print' }
   | { kind: 'write'; name: string; declare: boolean; mutable: boolean; type?: DeclaredType; key?: Expression; update?: string; mutation?: 'append' | 'remove' }
 );
+type BodyItem = Simple | Branch | { kind: 'break'; line: number } | { kind: 'pass'; line: number };
 interface Branch {
   line: number;
   kind: 'if' | 'while';
   test: (memory: Memory) => boolean;
-  yes: Simple[];
-  no: Simple[];
+  yes: BodyItem[];
+  no: BodyItem[];
 }
 interface Each {
   kind: 'for';
   line: number;
   name: string;
   values: (memory: Memory) => Scalar[];
-  yes: Simple[];
+  yes: BodyItem[];
   mutable: boolean;
   type?: ScalarType;
 }
@@ -125,6 +128,9 @@ const reserved: Record<LanguageId, Set<string>> = {
 };
 
 function checkName(lang: LanguageId, name: string) {
+  if (lang === 'python' && literals.has(name)) {
+    stop(`SyntaxError: ${name} is a Python value. Choose a different name, for example ready = ${name}.`);
+  }
   if (reserved[lang].has(name) || ['constructor', '__proto__', 'prototype'].includes(name)) {
     stop(`“${name}” is reserved in this practice area. Choose a different variable name like total or stock.`);
   }
@@ -136,6 +142,7 @@ function readVariable(lang: LanguageId, name: string, barePrint = false): Expres
     const binding = memory.get(name);
     if (binding) return binding.value;
     checkVariableCase(lang, memory.keys(), name, barePrint);
+    if (lang === 'python') checkPythonName(memory.keys(), name);
     if (barePrint) {
       const example = firstLine[lang].replace('Hello', name);
       const kind = lang === 'python' ? 'NameError: ' : '';
@@ -145,23 +152,19 @@ function readVariable(lang: LanguageId, name: string, barePrint = false): Expres
   };
 }
 
-// Flat lists can hold numbers and text. Keep quotes around text in a list
-// so the learner can distinguish 2 from '2' in the printed result.
-function pythonListText(items: Scalar[]) {
-  return '[' + items.map(item => {
-    if (typeof item === 'number') return item;
-    const quoted = JSON.stringify(item);
-    if (item.includes("'") && !item.includes('"')) return quoted;
-    const body = quoted.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'");
-    return "'" + body + "'";
-  }).join(', ') + ']';
-}
-
 function combine(lang: LanguageId, op: string, a: Scalar, b: Scalar): Scalar {
+  if (lang === 'python') {
+    a = numeric(a);
+    b = numeric(b);
+    if (op === '+' && ((typeof a === 'string' && typeof b === 'number') || (typeof b === 'string' && typeof a === 'number'))) {
+      stop('TypeError: You cannot add text and a number. If the text contains a whole number, convert it first. Try int("5") + 2.');
+    }
+  }
   if (typeof a === 'string' || typeof b === 'string') {
     if (op === '+' && lang !== 'rust' && (lang !== 'python' || typeof a === typeof b)) return bounded(String(a) + b);
     stop('Use numbers for arithmetic. Print text separately or join two strings with + in supported languages.');
   }
+  if (typeof a !== 'number' || typeof b !== 'number') stop('TypeError: None means no value. Check for None before doing arithmetic.');
   switch (op) {
     case '+': return bounded(a + b);
     case '-': return bounded(a - b);
@@ -242,7 +245,8 @@ class Instruction {
     if (this.eat('-')) {
       const read = this.atom();
       return memory => {
-        const value = read(memory);
+        const operand = read(memory);
+        const value = typeof operand === 'boolean' ? Number(operand) : operand;
         return typeof value === 'number' ? -value : stop('A minus sign needs a number.');
       };
     }
@@ -310,6 +314,18 @@ class Instruction {
       const value = bounded(text(token, this.lang));
       return () => value;
     }
+    if (this.lang === 'python') {
+      const literal = literals.get(token);
+      if (literal !== undefined) return () => literal;
+      if (token === 'int' && !this.definitions.has(token) && this.eat('(')) {
+        const read = this.expression();
+        this.expect(')');
+        return memory => {
+          if (memory.has(token)) stop('You assigned a value to int. Choose another name to use int() for conversion.');
+          return integer(read(memory));
+        };
+      }
+    }
     if (!NAME.test(token)) stop('Expected a number, quoted text or a variable name.');
     checkName(this.lang, token);
     if (this.eat('(')) {
@@ -322,7 +338,48 @@ class Instruction {
     }
     return readVariable(this.lang, token);
   }
-  private expression(min = 1): Expression {
+  // Python precedence, lowest first. Parse both sides but only evaluate the
+  // required operands. Like Python, and/or return an operand, not a coercion.
+  private expression(): Expression {
+    return this.lang === 'python' ? this.logic('or') : this.arithmetic();
+  }
+  private logic(op: 'or' | 'and'): Expression {
+    const operand = () => op === 'or' ? this.logic('and') : this.negation();
+    let read = operand();
+    while (this.eat(op)) {
+      const left = read;
+      const right = operand();
+      read = memory => {
+        const value = left(memory);
+        return truth(value) === (op === 'or') ? value : right(memory);
+      };
+    }
+    return read;
+  }
+  private negation(): Expression {
+    if (this.eat('not')) {
+      const read = this.negation();
+      return memory => !truth(read(memory));
+    }
+    const first = this.arithmetic();
+    const tests: { op: string; read: Expression }[] = [];
+    while (['==', '!=', '<', '>', '<=', '>=', 'is'].includes(this.peek())) {
+      let op = this.tokens[this.index++]!;
+      if (op === 'is' && this.eat('not')) op = 'is not';
+      tests.push({ op, read: this.arithmetic() });
+    }
+    if (!tests.length) return first;
+    return memory => {
+      let left = first(memory);
+      for (const test of tests) {
+        const right = test.read(memory);
+        if (!compare(test.op, left, right)) return false;
+        left = right;
+      }
+      return true;
+    };
+  }
+  private arithmetic(min = 1): Expression {
     let read = this.atom();
     for (;;) {
       const op = this.peek();
@@ -331,7 +388,7 @@ class Instruction {
       if (op === '/' && this.lang === 'python') stop('Use // for whole-number division in this Python practice area.');
       this.index++;
       const left = read;
-      const right = this.expression(priority + 1);
+      const right = this.arithmetic(priority + 1);
       read = memory => combine(this.lang, op, scalar(left(memory)), scalar(right(memory)));
     }
   }
@@ -370,7 +427,8 @@ class Instruction {
       this.expect('(');
       const start = this.index;
       const argument = this.peek();
-      const bareName = NAME.test(argument) && this.tokens[start + 1] === ')';
+      const bareName = NAME.test(argument) && this.tokens[start + 1] === ')'
+        && !(this.lang === 'python' && literals.has(argument));
       if (bareName && this.lang === 'rust') {
         checkName(this.lang, argument);
         stop(`println! needs a format string in quotes. To print the word itself, try println!("${argument}"); To print the value of a variable, use println!("{${argument}}");`);
@@ -453,16 +511,18 @@ class Instruction {
     const name = this.identifier();
     this.expect('(');
     const params: string[] = [];
-    do {
-      if (this.lang === 'java') this.expect('int');
-      const parameter = this.identifier();
-      if (params.includes(parameter) || name === parameter) stop('Give each input a different name from the other inputs and the helper.');
-      params.push(parameter);
-      if (this.lang === 'rust' || this.lang === 'typescript') {
-        this.expect(':');
-        this.expect(this.lang === 'rust' ? 'i32' : 'number');
-      }
-    } while (this.eat(','));
+    if (this.lang !== 'python' || this.peek() !== ')') {
+      do {
+        if (this.lang === 'java') this.expect('int');
+        const parameter = this.identifier();
+        if (params.includes(parameter) || name === parameter) stop('Give each input a different name from the other inputs and the helper.');
+        params.push(parameter);
+        if (this.lang === 'rust' || this.lang === 'typescript') {
+          this.expect(':');
+          this.expect(this.lang === 'rust' ? 'i32' : 'number');
+        }
+      } while (this.eat(','));
+    }
     if (params.length > 2) stop('Use at most two helper inputs.');
     this.expect(')');
     if (this.lang === 'typescript') {
@@ -523,13 +583,19 @@ class Instruction {
     return { line: this.line, kind: 'for', name, values, mutable, type, yes: [] };
   }
   condition(): Branch {
-    const kind = this.peek() === 'if' ? 'if' : 'while';
+    const kind = this.peek() === 'while' ? 'while' : 'if';
     this.index++;
     const wrapped = this.web || this.lang === 'java';
     if (wrapped) this.expect('(');
     const left = this.expression();
     const op = this.peek();
-    if (op === '=' && this.lang !== 'python') {
+    if (this.lang === 'python') {
+      if (op === '=') stop('A single = assigns a value. Use == to compare values in a condition.');
+      this.expect(':');
+      this.end();
+      return { line: this.line, kind, yes: [], no: [], test: memory => truth(left(memory)) };
+    }
+    if (op === '=') {
       stop(`A single = assigns a value. Compare numbers here with ${this.web ? '===' : '=='} instead.`);
     }
     if (!['<', '>', '<=', '>=', '==', '!='].includes(op) && !(this.web && ['===', '!=='].includes(op))) {
@@ -538,7 +604,7 @@ class Instruction {
     this.index++;
     const right = this.expression();
     if (wrapped) this.expect(')');
-    this.expect(this.lang === 'python' ? ':' : '{');
+    this.expect('{');
     this.end();
     return {
       line: this.line, kind, yes: [], no: [],
@@ -596,6 +662,33 @@ function checkPythonSpelling(tokens: string[], definitions: ReadonlyMap<string, 
   }
 }
 
+// A one-line suite such as "while True: break" has two instructions on
+// one source line. Keep both trace locations and ignore dictionary colons.
+function* instructions(lines: string[], lang: LanguageId, location: (line: number) => void) {
+  for (const [i, source] of lines.entries()) {
+    const line = i + 1;
+    location(line);
+    const tokens = tokenize(source, lang);
+    if (!tokens.length) continue;
+    const indent = lang === 'python' ? source.length - source.trimStart().length : 0;
+    if (indent && /[^ ]/.test(source.slice(0, indent))) stop('Use spaces for indentation.');
+    if (lang === 'python' && ['if', 'elif', 'else', 'while', 'for', 'def'].includes(tokens[0]!)) {
+      let depth = 0;
+      const colon = tokens.findIndex(token => {
+        if (['[', '(', '{'].includes(token)) depth++;
+        if ([']', ')', '}'].includes(token)) depth--;
+        return token === ':' && depth === 0;
+      });
+      if (colon >= 0 && colon < tokens.length - 1) {
+        yield { line, indent, tokens: tokens.slice(0, colon + 1) };
+        yield { line, indent: indent + 1, tokens: tokens.slice(colon + 1), inline: true };
+        continue;
+      }
+    }
+    yield { line, indent, tokens };
+  }
+}
+
 function parse(lines: string[], lang: LanguageId, location: (line: number) => void, invoke: Invoke) {
   const result: (Simple | Block)[] = [];
   const python = lang === 'python';
@@ -619,6 +712,8 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     for (const i of [...nonempty.slice(0, depth), ...nonempty.slice(-depth)]) lines[i] = '';
   }
   let branch: Block | undefined;
+  // Within a loop, allow a conditional guard such as "if done: break".
+  let outer: { loop: Branch | Each; width: number } | undefined;
   let otherwise = false;
   let width = 0;
   function close() {
@@ -632,19 +727,26 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     otherwise = false;
     width = 0;
   }
-  for (const [i, source] of lines.entries()) {
-    const line = i + 1;
-    location(line);
-    const tokens = tokenize(source, lang);
-    if (!tokens.length) continue;
-    const indent = python ? source.length - source.trimStart().length : 0;
-    if (indent && /[^ ]/.test(source.slice(0, indent))) {
-      stop('Use spaces for indentation.');
-    }
+  for (const { tokens, line, indent, inline } of instructions(lines, lang, location)) {
     const structure = tokens.join(' ');
-    if (indent === 0 && structure === (python ? 'else :' : '} else {')) {
-      if (branch?.kind !== 'if' || otherwise || !branch.yes.length) stop('Place else after a non-empty if block.');
-      otherwise = true;
+    const elif = python && tokens[0] === 'elif';
+    const fallback = structure === (python ? 'else :' : '} else {');
+    if (outer && (indent < outer.width || (indent === outer.width && !elif && !fallback))) {
+      close();
+      branch = outer.loop;
+      width = outer.width;
+      outer = undefined;
+    }
+    if (elif || fallback) {
+      if (indent !== (outer?.width ?? 0) || branch?.kind !== 'if' || otherwise || !branch.yes.length) {
+        stop(`Place ${elif ? 'elif' : 'else'} after a non-empty if block.`);
+      }
+      if (elif) {
+        checkPythonSpelling(tokens, definitions);
+        const next = new Instruction(tokens, lang, line, definitions, invoke).condition();
+        branch.no.push(next);
+        branch = next;
+      } else otherwise = true;
       width = 0;
       continue;
     }
@@ -657,7 +759,8 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     if (python) checkPythonSpelling(tokens, definitions);
     else checkStatementSpelling(lang, tokens, branch?.kind === 'helper');
     if (indent && (!branch || (width && indent !== width))) stop('Indent lines evenly inside a block.');
-    width = indent;
+    if (outer && indent <= outer.width) stop('Indent the instructions inside the condition.');
+    width = inline ? -1 : indent;
     // Parsing the entire source first rules out hidden operations, even in a
     // skipped branch. Helpers cannot call other helpers or call themselves.
     const instruction = new Instruction(tokens, lang, line, definitions, branch?.kind === 'helper' ? undefined : invoke);
@@ -665,9 +768,27 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
     const helper = first === keyword || (lang === 'java' && first === 'int' && tokens[2] === '(');
     if (helper && wrappedJava) stop('Methods belong outside main. Use separate snippets for this helper and the code calling it.');
     if (helper || ['while', 'if', 'for'].includes(first)) {
-      if (branch) stop('Only one level of blocks is supported. Move this block outside the first one.');
+      if (python && first === 'if' && !inline && (branch?.kind === 'while' || branch?.kind === 'for')) {
+        outer = { loop: branch, width };
+        const guard = instruction.condition();
+        branch.yes.push(guard);
+        branch = guard;
+        width = 0;
+        continue;
+      }
+      if (branch) stop(python ? 'Use one loop at a time. You can put an if inside a loop.'
+        : 'Only one level of blocks is supported. Move this block outside the first one.');
       branch = helper ? instruction.helper() : first === 'for' ? instruction.each() : instruction.condition();
       result.push(branch);
+      continue;
+    }
+    if (python && (first === 'break' || first === 'pass')) {
+      if (tokens.length !== 1) stop(`Put ${first} on its own line.`);
+      if (first === 'break' && !outer && branch?.kind !== 'while' && branch?.kind !== 'for') {
+        stop('Use break inside a while or for loop.');
+      }
+      if (!branch || branch.kind === 'helper') stop('Use pass as an empty loop or condition body in this editor.');
+      (otherwise && branch.kind === 'if' ? branch.no : branch.yes).push({ line, kind: first });
       continue;
     }
     if (branch?.kind === 'helper') {
@@ -711,7 +832,11 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
   };
   const at = (n: number) => {
     line = n;
-    if (frames.length >= STEP_LIMIT - 1) stop('Step limit reached. Make sure the loop changes the value in its condition.');
+    if (frames.length >= STEP_LIMIT - 1) {
+      stop(language === 'python'
+        ? 'Step limit reached (160 steps). Check that the loop can stop. A while True loop needs a break it can reach.'
+        : 'Step limit reached. Make sure the loop changes the value in its condition.');
+    }
   };
   function checkSize(name: string) {
     if (!memory.has(name) && memory.size >= 20) stop('Use at most 20 variable names in one program.');
@@ -720,24 +845,28 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
     at(op.line);
     let value = op.read(memory);
     if (op.kind === 'print') {
-      const printed = language === 'python' && Array.isArray(value) ? pythonListText(value) : scalar(value);
+      const printed = language === 'python' ? pythonOutput(value) : scalar(value);
       const next = (printCount ? output + '\n' : '') + printed;
       if (next.length > 2048) stop('Output is full. Print fewer or shorter lines.');
       output = next;
       printCount++;
-      record(`Print ${JSON.stringify(printed)} on a new line.`);
+      const shown = typeof value === 'boolean' || value === null ? printed : JSON.stringify(printed);
+      record(`Print ${shown} on a new line.`);
       return;
     }
     const previous = memory.get(op.name);
-    if (!previous && !op.declare && language !== 'python') checkVariableCase(language, memory.keys(), op.name);
+    if (!previous && !op.declare && (language !== 'python' || op.update || op.key || op.mutation)) {
+      checkVariableCase(language, memory.keys(), op.name);
+      if (language === 'python') checkPythonName(memory.keys(), op.name);
+    }
     if (op.mutation === 'remove') {
       const items = previous?.value;
       if (!Array.isArray(items)) stop('Use remove on a list. For example, cart = ["tea", "milk"].');
       const item = scalar(value);
-      const index = items.indexOf(item);
-      if (index === -1) stop(`ValueError: ${JSON.stringify(item)} is not in ${op.name}. Check print(${op.name}) before removing an item.`);
+      const index = items.findIndex(candidate => equal(candidate, item));
+      if (index === -1) stop(`ValueError: ${describeValue(item)} is not in ${op.name}. Check print(${op.name}) before removing an item.`);
       items.splice(index, 1);
-      record(`Remove the first ${JSON.stringify(item)} from ${op.name} at position ${index}.`);
+      record(`Remove the first ${describeValue(item)} from ${op.name} at position ${index}.`);
       return;
     }
     if (op.mutation === 'append') {
@@ -747,7 +876,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
       const updated = list([...items, item], language);
       if (previous?.type) checkType(updated, previous.type, op.name);
       items.push(item);
-      record(`Add ${JSON.stringify(item)} at position ${items.length - 1} of ${op.name}.`);
+      record(`Add ${describeValue(item)} at position ${items.length - 1} of ${op.name}.`);
       return;
     }
     const key = op.key ? scalar(op.key(memory)) : undefined;
@@ -760,7 +889,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
       if (!previous) stop(`Create the collection “${op.name}” before updating it.`);
       if (language === 'rust' && !previous.mutable) stop('Use let mut to allow changes.');
       writeItem(previous.value, key, scalar(value), language, previous.type);
-      record(`${op.name}[${JSON.stringify(key)}] is now ${JSON.stringify(value)}.`);
+      record(`${op.name}[${describeValue(key)}] is now ${describeValue(scalar(value))}.`);
       return;
     }
     // Rust lets each new 'let' bind a fresh value, possibly of a new type.
@@ -790,9 +919,13 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
     }
     checkSize(op.name);
     memory.set(op.name, { mutable: previous && !shadows ? previous.mutable : op.mutable, value, type });
-    const shown = typeof value === 'object' ? display(value) : JSON.stringify(value);
+    const shown = Array.isArray(value) || value instanceof Map ? display(value) : describeValue(value);
     if (shadows) record(`A new binding for ${op.name} now holds ${shown} and hides the old one.`);
-    else record(previous ? `${op.name} changes from ${JSON.stringify(display(previous.value))} to ${shown}.` : `${op.name} now refers to ${shown}.`);
+    else if (previous) {
+      const old = previous.value;
+      const before = typeof old === 'boolean' || old === null ? display(old) : JSON.stringify(display(old));
+      record(`${op.name} changes from ${before} to ${shown}.`);
+    } else record(`${op.name} now refers to ${shown}.`);
   }
   function invoke(helper: Helper, args: Scalar[]): Scalar {
     // Arguments have already been evaluated in the calling scope. The new
@@ -803,18 +936,43 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
     memory = new Map();
     helper.params.forEach((name, index) => {
       const value = args[index]!;
-      checkType(value, 'number', name);
-      memory.set(name, { value, mutable: language !== 'rust', type: 'number' });
+      if (language !== 'python') checkType(value, 'number', name);
+      memory.set(name, { value, mutable: language !== 'rust', type: language === 'python' ? undefined : 'number' });
     });
     record(`Call ${helper.name}. The inputs have local names until the helper returns.`);
     for (const op of helper.yes) run(op);
     at(helper.result!.line);
     const value = scalar(helper.result!.read(memory));
-    checkType(value, 'number', helper.name);
-    record(`Return ${value} to line ${resume} and leave the helper.`);
+    if (language !== 'python') checkType(value, 'number', helper.name);
+    record(`Return ${display(value)} to line ${resume} and leave the helper.`);
     at(resume);
     memory = caller;
     return value;
+  }
+  // Propagate break through an if/elif chain to the surrounding loop.
+  function runBody(body: BodyItem[]): boolean {
+    for (const op of body) {
+      if ('read' in op) run(op);
+      else if (op.kind === 'break' || op.kind === 'pass') {
+        at(op.line);
+        record(op.kind === 'break' ? 'Leave the loop now.' : 'pass does nothing. Continue to the next instruction.');
+        if (op.kind === 'break') return true;
+      } else if (runBranch(op)) return true;
+    }
+    return false;
+  }
+  function runBranch(branch: Branch): boolean {
+    for (;;) {
+      at(branch.line);
+      const match = branch.test(memory);
+      if (branch.kind === 'while' && match) loopIterations++;
+      record(match ? 'The condition is true. Enter the block.' : branch.no.length
+        ? branch.no[0]?.kind === 'if' ? 'The condition is false. Check the next condition.' : 'The condition is false. Use the else branch.'
+        : 'The condition is false. Skip the block.');
+      const stopped = runBody(match ? branch.yes : branch.no);
+      if (branch.kind === 'if') return stopped;
+      if (stopped || !match) return false;
+    }
   }
   function each(loop: Each) {
     at(loop.line);
@@ -829,8 +987,8 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
         ? typeof value === 'number' ? 'number' : 'string' : undefined);
       memory.set(loop.name, { value, mutable: loop.mutable, type });
       loopIterations++;
-      record(`Use ${JSON.stringify(value)} as ${loop.name} for this turn.`);
-      for (const op of loop.yes) run(op);
+      record(`Use ${describeValue(value)} as ${loop.name} for this turn.`);
+      if (runBody(loop.yes)) return;
     }
     at(loop.line);
     if (language !== 'python') memory.delete(loop.name);
@@ -845,17 +1003,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
         at(statement.line);
         if (memory.has(statement.name)) stop('Give the helper its own unused name.');
         record(`Define ${statement.name}. Its body runs only when called.`);
-      } else {
-        for (;;) {
-          at(statement.line);
-          const match = statement.test(memory);
-          if (statement.kind === 'while' && match) loopIterations++;
-          record(match ? 'The condition is true. Enter the block.' : statement.no.length
-            ? 'The condition is false. Use the else branch.' : 'The condition is false. Skip the block.');
-          for (const instruction of match ? statement.yes : statement.no) run(instruction);
-          if (!match || statement.kind === 'if') break;
-        }
-      }
+      } else runBranch(statement);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Check your code and try again.';

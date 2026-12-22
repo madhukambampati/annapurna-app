@@ -1,6 +1,7 @@
 import type { LanguageId } from './types';
 
-export type Scalar = string | number;
+// Python literals stay distinct from the strings "True", "False" and "None".
+export type Scalar = string | number | boolean | null;
 // Keep collections flat and small. Keys come from data and never address a
 // JavaScript property. Only Map.get/set and checked integer indexes are used.
 export type Collection = Scalar[] | Map<string, Scalar>;
@@ -11,24 +12,32 @@ export type DeclaredType = ScalarType | 'string[]' | 'number[]';
 export function stop(message: string): never { throw new Error(message); }
 
 export function scalar(value: Value): Scalar {
-  if (typeof value === 'object') stop('Use one item, such as values[0]. This instruction needs a number or text.');
+  if (value !== null && typeof value === 'object') stop('Use one item, such as values[0]. This instruction needs a number or text.');
   return value;
 }
 
 export function bounded(value: Scalar): Scalar {
   if (typeof value === 'string') {
     if (value.length > 256) stop('Keep each piece of text at most 256 characters long.');
-  } else if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+  } else if (typeof value === 'number' && (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000)) {
     stop('Use whole numbers between -1,000,000 and 1,000,000, including intermediate results.');
   }
   return value;
 }
 
-export function display(value: Value): Scalar {
-  if (typeof value !== 'object') return value;
-  return value instanceof Map
-    ? '{' + [...value].map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(', ') + '}'
-    : JSON.stringify(value);
+export function describeValue(value: Scalar): string {
+  if (value === null) return 'None';
+  if (typeof value === 'boolean') return value ? 'True' : 'False';
+  return JSON.stringify(value);
+}
+
+export function display(value: Value): string | number {
+  if (typeof value === 'number' || typeof value === 'string') return value;
+  if (value instanceof Map) {
+    return '{' + [...value].map(([k, v]) => JSON.stringify(k) + ': ' + describeValue(v)).join(', ') + '}';
+  }
+  if (Array.isArray(value)) return '[' + value.map(describeValue).join(',') + ']';
+  return describeValue(value);
 }
 
 function validateSize(items: Collection) {
@@ -61,6 +70,7 @@ export function checkType(value: Value, declared: DeclaredType, name: string) {
 }
 
 function position(lang: LanguageId, length: number, key: Scalar) {
+  if (lang === 'python' && typeof key === 'boolean') key = Number(key);
   if (typeof key !== 'number') stop('Use a whole number to choose a position. The first item is at position 0.');
   const at = lang === 'python' && key < 0 ? length + key : key;
   if (at < 0 || at >= length) {
@@ -76,7 +86,11 @@ function keyOf(key: Scalar): string {
 }
 
 export function readItem(value: Value, key: Scalar, lang: LanguageId): Scalar {
-  if (value instanceof Map) return value.get(keyOf(key)) ?? stop(`No entry for ${JSON.stringify(key)}. Check the dictionary keys.`);
+  if (value instanceof Map) {
+    const item = value.get(keyOf(key));
+    if (item === undefined) stop(`No entry for ${JSON.stringify(key)}. Check the dictionary keys.`);
+    return item;
+  }
   if (Array.isArray(value)) return value[position(lang, value.length, key)]!;
   if (typeof value === 'string' && lang !== 'rust' && lang !== 'java') {
     const letters = lang === 'python' ? [...value] : value;
@@ -102,7 +116,8 @@ export function writeItem(items: Value, key: Scalar, value: Scalar, lang: Langua
 // Validate bounds before allocating any array. A large input cannot create an
 // enormous sequence, including when the loop body would have failed anyway.
 export function range(values: Scalar[]): number[] {
-  const nums = values.map(value => typeof value === 'number' ? value : stop('Each range limit must be a whole number.'));
+  const nums = values.map(value => typeof value === 'number' || typeof value === 'boolean'
+    ? Number(value) : stop('Each range limit must be a whole number.'));
   const start = nums.length > 1 ? nums[0]! : 0;
   const end = nums.length > 1 ? nums[1]! : nums[0]!;
   const step = nums[2] ?? 1;

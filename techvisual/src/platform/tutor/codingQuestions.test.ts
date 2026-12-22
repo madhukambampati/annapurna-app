@@ -23,6 +23,10 @@ const cases = {
   'name-error': [
     'what is NameError?', 'NameError vasthe em cheyali?', 'నేమ్ ఎర్రర్ అంటే ఏంటి?', 'नेम एरर क्या है?',
   ],
+  'type-error': [
+    'what is a typeerror', "what's a TypeError?", 'whats a type error in Python', 'my code shows a type error',
+    'TypeError ante enti?', 'టైప్ ఎర్రర్ అంటే ఏంటి?', 'टाइप एरर क्या है?',
+  ],
   'list-remove': [
     'remove an item from a list', 'how do I delete a value from my list in Python?',
     'list lo item ela remove cheyali', 'item ni list nunchi ela teeyali',
@@ -32,7 +36,8 @@ const cases = {
     'list vs dictionary', 'how are dictionaries and lists different?', 'difference between a list and a dict',
     'dictionary ki list ki teda enti?', 'list vs dictonary', 'లిస్ట్‌కి డిక్షనరీకి తేడా ఏంటి?', 'लिस्ट और डिक्शनरी में क्या फर्क है?',
   ],
-  dictionary: ['dictonary', 'what is a dictonary?', 'dictionray ante enti?', 'pyhton dictonary'],
+  dictionary: ['dictonary', 'what is a dictonary?', 'dictionray ante enti?', 'pyhton dictonary',
+    'whats a dictonary', "what's a dictonary?", 'What’s a dictionary?'],
   list: [
     'pyhton list', 'What is a list in Pyhton?', 'pyhton lo list ante enti?',
     'how to add an item to a list', 'can I append to this list?', 'How do I add an order to a lsit?',
@@ -86,9 +91,41 @@ for (const [id, questions] of Object.entries(cases)) {
       }
       if (id === 'syntax-error') expect(answer).toContain('print("Paid")');
       if (id === 'name-error') expect(answer).toContain('print(Total)');
+      if (id === 'type-error') {
+        expect(exercise?.unit).toBe('type-conversion');
+        expect(answer).toContain('"5" + 2');
+        expect(answer).toContain('print(int("5") + 2)');
+        expect(answer).toContain('7');
+      }
     }
   });
 }
+
+it.each(['what is a fuction', "what's a fuction", 'whats a function?', 'Python lo fuction ante enti?'])(
+  'answers %s with the original function explanation and exercise', question => {
+    const note = findStudyNote(question);
+    expect(note).toBe(findStudyNote('what is a function'));
+    expect(studyExercise(note, question)).toMatchObject({ course: { id: 'python' }, unit: 'start-4' });
+  },
+);
+
+it.each(['fiction', 'auction', 'fraction', 'section', 'junction', 'unction', 'glass', 'last', 'sting', 'classy'])(
+  'does not turn the word %s into a programming definition', word => {
+    const question = 'whats a ' + word;
+    expect(findStudyNote(question)).toBeUndefined();
+    expect(closestMaterials(CATALOG, question).reason).toBe('starter');
+  },
+);
+
+it.each(['java', 'javascript', 'typescript', 'rust'] as const)(
+  'keeps the existing %s answers and never returns Python TypeError for that course', course => {
+    for (const subject of ['a dictionary', 'a function', 'a string', 'a variable']) {
+      expect(findStudyNote('whats ' + subject, undefined, course)).toBe(findStudyNote('what is ' + subject, undefined, course));
+    }
+    expect(findStudyNote('what is a TypeError', undefined, course)?.exercise?.python).toBeUndefined();
+    expect(findStudyNote("what's a type error in " + course)?.exercise?.python).toBeUndefined();
+  },
+);
 
 it.each([
   ['Java thread pool timeout policy', 'java'], ['Rust macro parsing internals', 'rust'],

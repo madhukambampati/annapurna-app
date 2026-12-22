@@ -3,6 +3,14 @@ import { findDoc } from '../../data/catalog';
 import { echoesQuestion, findStudyNote, LANGUAGES, STUDY_NOTES, studyExercise, usesAnswerScript } from './studyNotes';
 
 describe('local TechVisual study notes', () => {
+  it.each(['a linked list', 'an adjacency list', 'DNS', 'RAG', 'Git', 'a Git commit', 'a hash', 'a Python list', 'Python'])(
+    'keeps the original answer for %s across short forms of what is', topic => {
+      const expected = findStudyNote('what is ' + topic);
+      for (const form of ['whats', "what's", 'What’s']) {
+        expect(findStudyNote(form + ' ' + topic)).toBe(expected);
+      }
+    },
+  );
   it.each(['What is DNS?', 'డీఎన్‌ఎస్ ఏంటి?', 'डीएनएस क्या है?', 'DNS em chestundi?'])('recognizes %s', (question) => {
     expect(findStudyNote(question)?.source).toBe('lesson:open-a-website');
   });

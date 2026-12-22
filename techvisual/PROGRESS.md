@@ -4,6 +4,23 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Python literals, variable hints and Help · preview only · 2026-12-22
+
+- Started from ad57db5. Python now distinguishes a missing name from a stored None. Conditions, short-circuit expressions, helper calls, returns, collections and loop exits accept Python values. Assignments to True, False and None are syntax errors. A spelling hint requires one unambiguous, already available name. The editor still limits a run to 160 steps.
+- Help recognizes contractions and specific misspellings without treating unrelated words as programming questions. The TypeError example and its conversion exercise work in the editor. No progress, backup, catalogue, analytics, hosting configuration or visitor counter changes.
+- Focused tests passed 771/771 across 13 files. A final Python rerun passed 74/74. Chromium passed all six new desktop and phone-size checks. A previous test expected a valid loop guard to fail parsing. It now checks the execution limit instead. The browser test targets the practice link when a second lesson link is present.
+- All 39 committed fixtures and the wider set of 370 terminating examples including those fixtures matched CPython 3.12.14. Against ad57db5, 530 non-Python editor traces and 8,920 localized Help results including control questions matched. These are repeatable examples, not a claim of compatibility with all Python programs.
+- Local lint, typecheck and the preview build passed. Prerender produced 475 pages with 471 sitemap entries. The 515 offline files total 8,366,703 bytes under the 8 MiB limit.
+- This remains a bounded editor. Nested loops and unrestricted Python execution are outside its scope. Next, review the [branch checks](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps) and preview with a learner on a physical phone. Production awaits owner approval.
+
+### Programming Help production release · 2026-12-22
+
+- With owner approval, rebuilt [ad57db5](https://github.com/madhukambampati/annapurna-app/commit/ad57db59f240cd2b21adc06e09db2bf27887abe2) from preview 91c38f56 for production. Cloudflare confirmed [07410509](https://07410509.techvisual.pages.dev) as active on [TechVisual](https://techvisual.pages.dev/help). The visitor database binding stayed unchanged. The previous deployment was e94854f3.
+- The local rerun passed all 68 focused checks. [CI](https://github.com/madhukambampati/annapurna-app/actions/runs/51117140417) passed seven jobs, 4,837 unit and component tests and 3,475 browser tests. 169 browser tests were skipped. Catalogue regeneration produced no changes.
+- Live checks passed for 471 public routes, four private routes, 517 assets, 27 redirects and the 404 page. Twelve routes needed retries. All twelve and ten controls passed a second check on the first attempt. The visitor endpoint passed read-only checks.
+- All 26 live browser tests passed. The 436 Help responses and their exercise links matched at both 360 and 1440 px. Five course repairs and project checklists survived reload. Import, reload and export preserved 705 XP and all progress records from the 2c95d5d fixture at 375 and 1440 px.
+- Next validation is an unaided learner walkthrough on physical phones. Mobile browser tests used emulation.
+
 ### Preserve the original lesson in Help recaps · 2026-12-22
 
 - The ef50c7c preview built with 475 pages and 471 sitemap entries. All 109 course answers matched the four reply languages and their links at 360 and 1440 pixels. Those browser walks observed no overflow, external requests, cookies or console errors.

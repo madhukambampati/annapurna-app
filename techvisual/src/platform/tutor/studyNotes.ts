@@ -510,6 +510,9 @@ export function findStudyNote(question: string, lesson?: string, selected?: Lang
       (intent && pythonById.get(intent));
     if (basic) return basic;
     if (/^variables?$/.test(subject)) return generalNotes.find(n => n.terms.includes('python variable'));
+    // A one-letter difference can be a real word such as "unction".
+    // Only repair known spellings when the whole subject is a function.
+    if (/^(?:fuction|funtion|funciton|fucntion)s?$/.test(subject)) return generalNotes.find(n => n.terms.includes('function'));
   }
   const alias = pythonVariableAlias(phrase);
   return generalNotes

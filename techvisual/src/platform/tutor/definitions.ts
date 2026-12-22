@@ -1,7 +1,8 @@
 import questions from '../../data/lessonQuestions.json';
 import type { ItemKey } from '../../data/types';
+import { expandWhats } from './codingQuestions';
 
-const normalize = (text: string) => text.toLowerCase().replace(/[?!.]+$/u, '').trim().replace(/\s+/g, ' ');
+const normalize = (text: string) => expandWhats(text).toLowerCase().replace(/[?!.]+$/u, '').trim().replace(/\s+/g, ' ');
 const headlines = new Map(Object.entries(questions).map(([id, question]) => [normalize(question), id]));
 
 // Keep these narrow. A question about a Terraform variable or an agent loop

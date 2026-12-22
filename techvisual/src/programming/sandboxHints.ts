@@ -35,6 +35,18 @@ export function checkVariableCase(lang: LanguageId, names: Iterable<string>, nam
   stop(intro + difference + ' ' + fix);
 }
 
+// Only an unambiguous, one-edit neighbour can displace the quoted-text hint.
+// Check after exact matches so a learner may still bind true, false or none.
+export function checkPythonName(names: Iterable<string>, name: string) {
+  const literal = ['True', 'False', 'None'].find(word => word.toLowerCase() === name.toLowerCase());
+  if (literal) {
+    stop(`NameError: Python writes ${literal} with a capital ${literal[0]}. Try ${literal} instead of ${name}.`);
+  }
+  if (name.length < 3) return;
+  const close = [...names].filter(key => key.length >= 3 && spellingDistance(name, key, 1) === 1);
+  if (close.length === 1) stop(`NameError: ${name} has no value yet. Did you mean ${close[0]}?`);
+}
+
 type BracedLanguage = Exclude<LanguageId, 'python'>;
 const keywords: Record<BracedLanguage, string[]> = {
   java: ['int', 'String'],
