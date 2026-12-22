@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { expectNoA11yViolations, expectNoHorizontalOverflow } from './helpers';
 import { modules } from '../src/studio/catalog';
 import { applied } from '../src/studio/titles';
+import examples from '../src/studio/agents/decisions.json' with {type:'json'};
 import { projects } from '../src/studio/projects';
 import { incidents } from '../src/studio/cases';
 
@@ -17,6 +18,13 @@ for (const {id,title} of modules) {
     const panel=page.locator('#lab');
     const button=(name:string)=>panel.getByRole('button',{name,exact:true});
     await expect(panel).toBeVisible();
+    await page.getByRole('button',{name:'Walk me through it'}).click();
+    await expect(panel.locator('.eng-inputs')).toHaveCount(0);
+    await button('Run to end').click();
+    await expect(panel).toContainText('What did we learn?');
+    await expect(panel).not.toContainText('✓ Lab validated');
+    await button('Try it myself').click();
+    await expect(panel.locator('.eng-inputs')).toBeVisible();
     const first=await panel.locator('.eng-event h3').first().textContent();
     await button('Next step').click();
     await expect(panel.locator('button[aria-current=step]')).toHaveAttribute('data-event','2');
@@ -101,3 +109,25 @@ for(const a of applied){
     if(a.id==='ai-quality')await expectNoA11yViolations(page);
   });
 }
+
+test('try a decision, compare consequences and revisit a changed condition',async({page})=>{
+  const concept='Artificial Intelligence';
+  const module=modules.find(m=>Object.hasOwn(m.study,concept))!;
+  await page.goto('/engineering/'+module.id);
+  await page.locator('summary').filter({hasText:'Learn the terms'}).click();
+  const drill=page.locator('.eng-drill').filter({hasText:examples[concept].situation});
+  await drill.locator(':scope > summary').click();
+  const example=examples[concept];
+  const options=drill.getByRole('radio');
+  const transfer=drill.locator('summary').filter({hasText:'What if the conditions change?'});
+  for(const n of [(example.best+1)%3,example.best]){
+    await options.nth(n).focus();
+    await page.keyboard.press('Space');
+    await expect(drill.getByRole('status')).toContainText(example.options[n]![1]!);
+    await expect(transfer).toHaveCount(n===example.best?1:0);
+  }
+  await transfer.click();
+  await expect(drill).toContainText(example.transfer);
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+});

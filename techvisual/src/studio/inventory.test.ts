@@ -2,13 +2,14 @@ import { it, expect, describe } from 'vitest';
 import { search } from '../platform/search/search';
 import { SEARCH_CATALOG } from '../data/searchCatalog';
 import { emptyProgress, exportProgress, importProgress, parseProgress } from '../platform/progress/model';
-import { catalog, coverage, audit, conceptNotes, experiments, lessonBridges, progressIds } from './inventory';
+import { catalog, coverage, decisions, audit, conceptNotes, experiments, lessonBridges, progressIds } from './inventory';
 import { modules, requires } from './catalog';
 import { tracks } from './paths';
 import { studioDocs } from './discovery';
 import { applied } from './titles';
 import { projects, starter } from './projects';
 import { incidents } from './cases';
+import { firstRun } from './firstRun';
 import { requested } from './types';
 import ids from './ids.json' with {type:'json'};
 import bridges from './bridges.json' with {type:'json'};
@@ -27,6 +28,35 @@ describe('studio manifest',()=>{
       expect(notes?.length,row.concept).toBe(2);
       for(const line of notes)expect(line.length,row.concept).toBeGreaterThan(30);
       expect(modules.find(m=>m.id===row.module)?.study[row.concept],row.concept).toBeTruthy();
+    }
+  });
+  it('gives every previously introductory topic a decision, consequences and a transfer exercise',()=>{
+    const cases=coverage().filter(row=>row.afterDepth<5);
+    expect(cases.length).toBe(124);
+    expect(Object.keys(decisions).sort()).toEqual(cases.map(c=>c.concept).sort());
+    for(const row of cases){
+      const d=decisions[row.concept]!;
+      expect(d.situation.length,row.concept).toBeGreaterThan(45);
+      expect(d.transfer.length,row.concept).toBeGreaterThan(45);
+      expect(d.options).toHaveLength(3);
+      expect(new Set(d.options.map(o=>o[0])).size).toBe(3);
+      expect(new Set(d.options.map(o=>o[1])).size).toBe(3);
+      expect(d.options[d.best]).toBeDefined();
+      for(const [action,outcome] of d.options){
+        expect(action.trim()).toBeTruthy();
+        expect(outcome.trim().length,row.concept).toBeGreaterThan(20);
+      }
+    }
+  });
+  it('provides boundary checks in each local starter and preserves the three graded predictions',()=>{
+    expect(Object.values(projects).flatMap(p=>p.edgeCases)).toHaveLength(24);
+    for(const project of Object.values(projects)){
+      const code=starter(project);
+      expect(project.tests).toHaveLength(3);
+      expect(project.edgeCases.length).toBeGreaterThan(0);
+      const cases=JSON.parse(code.split('const tests = ')[1]!.split('\nfor (const')[0]!);
+      expect(cases).toEqual([...project.tests,...project.edgeCases].map(([input,result])=>
+        result==='RangeError'?{input,throws:result}:{input,expected:result}));
     }
   });
   it('indexes modules, projects and investigations without loading them from the home route',()=>{
@@ -53,6 +83,9 @@ describe('studio manifest',()=>{
       expect(run.frames.length).toBeGreaterThan(0);
       expect(Object.keys(inputs).sort()).toEqual(m.controls.map(c=>c.key).sort());
     }
+    const [question,reflection]=firstRun[m.id]!;
+    expect(question).toMatch(/\?$/);
+    expect(reflection.length).toBeGreaterThan(45);
     const initial=m.run(m.initial);
     expect(initial.frames.length).toBeGreaterThan(1);
     for(const control of m.controls){

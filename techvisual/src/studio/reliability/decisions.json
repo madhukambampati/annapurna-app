@@ -1,0 +1,629 @@
+{
+  "Best, average and worst cases": {
+    "situation": "A desk checks four account folders from left to right. It stops on a match. In ten lookups, seven asked for the first folder and one each asked for the second, third and fourth. Which figures describe checks per lookup in this log?",
+    "options": [
+      [
+        "Best 1, average 2.5, worst 4",
+        "An average of 2.5 gives each folder equal weight. Here seven of the ten searches stop immediately, so that would overestimate the work."
+      ],
+      [
+        "Best 1, average 1, worst 4",
+        "One check is the most common outcome. The other three lookups still consumed nine checks, so the mean must exceed one."
+      ],
+      [
+        "Best 1, average 1.6, worst 4",
+        "The seven quick searches cost seven checks. The others cost 2 + 3 + 4. Sixteen checks across ten requests give 1.6, with extremes of one and four."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Now add two requests for missing folders. Both require scanning all four. The average becomes (16 + 8) / 12 = 2 checks, with the same best and worst costs."
+  },
+  "Accuracy": {
+    "situation": "In 200 transfers, eight are duplicates. Rule A lets everything through. Rule B flags six duplicates and mistakenly stops four valid transfers. The bank requires at least 95% accuracy and at most two missed duplicates. Which rule qualifies?",
+    "options": [
+      [
+        "Use B after checking both kinds of error",
+        "B gets 6 correct flags and 188 correct passes. Its accuracy is 194 / 200 = 97%. Four false alarms and two misses account for all six errors. Both requirements hold."
+      ],
+      [
+        "Reject B because only six of ten flags are correct",
+        "Six useful flags out of ten gives 60% precision. The accuracy calculation also needs the 188 correctly allowed transfers."
+      ],
+      [
+        "Use A because it correctly passes 192 transfers",
+        "A gets 192 / 200 = 96% accuracy but misses all eight duplicates. The many valid transfers hide the safety failure."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The bank now permits only three false alarms. B has four and A still misses eight duplicates. Neither meets the revised requirements. Recheck a different threshold on the same labelled transfers."
+  },
+  "Conditional probability": {
+    "situation": "A support agent tried 50 jobs. Forty succeeded immediately. Of the ten that failed, only two worked on a second attempt. You need to estimate recovery after a first failure. Which rate belongs in the retry policy?",
+    "options": [
+      [
+        "Use 40 out of 50, or 80%",
+        "That rate describes the initial attempts. It combines easy jobs with the harder cases that actually need a retry."
+      ],
+      [
+        "Use 2 out of 10, or 20%",
+        "The retry is offered only after failure. Ten jobs reached that point and two recovered. This is a small sample, so keep the counts beside the estimate."
+      ],
+      [
+        "Use 42 out of 50, or 84%",
+        "That is the final completion rate after both opportunities. It counts 40 jobs that never needed another attempt."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Now only four of those ten failures are retried and two recover. The observed rate among retried jobs is 2 / 4 = 50%. The six untried cases have unknown retry outcomes, so avoid extending 50% to every failure."
+  },
+  "Failure rate": {
+    "situation": "Two independently sampled test runs check disjoint sets of orders. The pilot finds one failure in four orders. The larger run finds ten in 100. What failure rate describes all 104 checked orders together?",
+    "options": [
+      [
+        "Combine the counts to get about 10.58%",
+        "There are 11 failed orders and 104 observed orders. Dividing 11 by 104 weights each order once. Preserve the batch results too so a change in risk remains visible."
+      ],
+      [
+        "Average the two percentages to get 17.5%",
+        "This gives a batch of four the same influence as a batch of 100. It answers a question about typical batches, not individual reviewed orders."
+      ],
+      [
+        "Use the larger run alone to get 10%",
+        "That omits one known failure and three successful orders from the population you were asked to describe."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Suppose the 100 records are repeated evaluations of the same four pilot orders. You may report attempt-level errors, but you still have only four distinct orders. Keep the repeated trials grouped when describing uncertainty."
+  },
+  "Independent events": {
+    "situation": "A writing tool generates two independent drafts. Each has a 60% chance of passing a reliable check. A reviewer only needs one acceptable draft. What chance should the team plan for?",
+    "options": [
+      [
+        "36%",
+        "Multiplying 0.6 by 0.6 gives the chance that both drafts pass. It excludes cases where just one draft is acceptable."
+      ],
+      [
+        "84%",
+        "The only losing case is two misses. Independent misses have chance 0.4 × 0.4 = 0.16. All other cases together have chance 1 − 0.16 = 0.84."
+      ],
+      [
+        "60%",
+        "That is the chance for one draft. There is a second independent opportunity to recover if the first draft fails."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Now both drafts succeed or fail together because the same missing document determines the answer. Only 60% of groups succeed. The two-miss calculation no longer applies because the second result is already known from the first."
+  },
+  "Probability fundamentals": {
+    "situation": "A reviewer has 20 equally likely test cards. Six describe an unsupported claim, three a wrong price, and two of those cards have both errors. What is the chance a randomly drawn card contains at least one error?",
+    "options": [
+      [
+        "2 out of 20, or 10%",
+        "That counts only the cards with both problems. A card with just one error also fails review."
+      ],
+      [
+        "9 out of 20, or 45%",
+        "Adding the counts double-counts both cards with overlapping errors. There are nine error labels but fewer affected cards."
+      ],
+      [
+        "7 out of 20, or 35%",
+        "Count the six unsupported claims and the three wrong prices, then remove the two repeated cards. Seven distinct cards have an error. Thirteen have neither."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A new rule rejects a card only when both errors occur together. Now two of 20 fail, or 10%. Make the decision rule explicit before using a probability to estimate review work."
+  },
+  "Risk-based evaluation": {
+    "situation": "A transfer review queue has six available slots. A threshold of 80 flags four records but misses one high-value duplicate. A threshold of 60 flags eight and misses none. Policy requires every high-value duplicate to be reviewed before payment. Flagged payments can be safely held while waiting for a reviewer. What should the release team do?",
+    "options": [
+      [
+        "Use 80 because two review slots remain free",
+        "The queue fits, but the known high-value duplicate passes straight through. Spare capacity cannot excuse a missed mandatory review."
+      ],
+      [
+        "Use 60 and silently drop the last two alerts",
+        "Two flagged records would be released without review. Arrival order gives no evidence that those two are safe."
+      ],
+      [
+        "Hold flagged payments until reviewed and arrange capacity for the two extra alerts",
+        "At 60 all known critical cases are flagged. Six can be reviewed now and two remain pending. Verify that none settle until reviewed and retest before enabling automatic release."
+      ]
+    ],
+    "best": 2,
+    "transfer": "If the queue grows to eight slots and that is enough for every expected alert, the 60 rule fits this sample. Confirm the same critical-case coverage and peak load on a fresh batch before approving it."
+  },
+  "Severity-weighted metrics": {
+    "situation": "Reviewers assign 20 harm points to a missed urgent case, four to a missed routine case and one to an unnecessary warning. Rule A misses one urgent case with no other mistakes. Rule B misses two routine cases and raises five unnecessary warnings. Which has lower total harm?",
+    "options": [
+      [
+        "B, with 13 harm points",
+        "Two routine misses cost 2 × 4 = 8 points and the five warnings add five. The total of 13 is below A’s 20. Preserve separate counts so reviewers can inspect the trade-off."
+      ],
+      [
+        "A, because it makes just one error",
+        "Counting all errors equally hides the urgent case. That single miss carries 20 points."
+      ],
+      [
+        "B, with eight harm points",
+        "Eight covers the missed routine cases. It omits five warnings that each consume review effort and add one point."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Suppose a rule can raise at most four unnecessary warnings and cannot miss urgent cases. B exceeds the warning limit while A misses the urgent case. Neither qualifies despite B’s lower weighted cost."
+  },
+  "SLI, SLO and SLA": {
+    "situation": "A shop measures the share of successful checkouts as its service level indicator (SLI). Its internal objective (SLO) is 99.9%. The customer agreement (SLA) promises 99.5% over the same 10,000 attempts. Thirty failed. What should the release manager report?",
+    "options": [
+      [
+        "The SLI is 99.7%. The internal objective failed while the agreement held.",
+        "The shop delivered 9,970 successes. The internal allowance was ten failures and the customer allowance was 50. Investigate the 20 failures beyond the internal budget before adding rollout risk."
+      ],
+      [
+        "Both targets held because only 0.3% failed.",
+        "The internal goal permits just 0.1% failures. A small-looking error percentage can still be three times the allowance."
+      ],
+      [
+        "The agreement failed because the internal budget ran out.",
+        "The agreement allows 50 failures on this window. Notify the team about the internal miss without claiming a contract breach."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Now the contract is measured only during staffed hours. If 30 failures all occurred among 4,000 staffed-hour attempts, that SLA indicator is 99.25%. It falls below 99.5% even though the original all-day result exceeded it."
+  },
+  "Statistical significance": {
+    "situation": "An evaluation team fixed a 90% reference rate before collecting independent outcomes. It uses a two-sided 5% score test, meaning differences in either direction count. The matching 95% interval for the new success rate is 86% to 89%. What decision follows?",
+    "options": [
+      [
+        "Treat the change as inconclusive because the interval is only one point from 90%.",
+        "Every value in the interval lies below 90%. Being close is different from containing the reference under this test."
+      ],
+      [
+        "Investigate a statistically significant decline before release.",
+        "The entire interval lies below 90%. That rejects the fixed reference under the stated two-sided rule. Check the size and practical consequences of the decline separately."
+      ],
+      [
+        "Ship because a statistically significant result means improvement.",
+        "The reference falls outside the interval, but on the high side. The evidence points to worse performance."
+      ]
+    ],
+    "best": 1,
+    "transfer": "With an interval of 89% to 94%, the fixed 90% reference lies inside. This comparison is inconclusive. It establishes neither improvement nor equivalence, so avoid declaring a win."
+  },
+  "Success rate": {
+    "situation": "An agent processes 12 independent support requests. It reports ten successes. The final ticket records confirm eight of those ten and show that the remaining four requests were unresolved. What success rate belongs on a dashboard labelled “Correctly resolved requests”?",
+    "options": [
+      [
+        "10 / 12, about 83.3%",
+        "This counts the agent’s claims. Two are unsupported by the final records, so the dashboard overstates delivered outcomes."
+      ],
+      [
+        "8 / 12, about 66.7%",
+        "The agreed outcome is a correctly resolved request. Eight have that evidence among the 12 eligible requests. Report unsupported claims as a separate warning."
+      ],
+      [
+        "8 / 10, or 80%",
+        "This uses only claimed successes in the denominator. It does not describe resolution across all 12 requests."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A larger independent sample resolves 800 of 1,200 requests. The point estimate stays about 66.7%, but the larger representative sample gives a narrower uncertainty interval. Duplicating the original records would not have that benefit."
+  },
+  "Variance": {
+    "situation": "The complete response-time window for service A is 2, 4 and 6 seconds. Service B has 4, 4 and 4 seconds. Both average four seconds. What population variance should the dashboard display for A?",
+    "options": [
+      [
+        "Four square seconds",
+        "Dividing by two uses the usual sample correction for estimating a larger population. The question describes this entire three-response window, so divide by three."
+      ],
+      [
+        "About 2.67 square seconds",
+        "Subtract four from each value, square the differences and add them. The total is 4 + 0 + 4 = 8. Dividing by all three recorded responses gives 8/3 square seconds. B has zero spread."
+      ],
+      [
+        "Zero square seconds",
+        "The signed differences cancel, but their squares do not. Zero would imply all observed durations equal the mean, as they do for B."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Replace the six-second response with ten seconds. The mean becomes 16/3 seconds and the population variance becomes 104/9, about 11.56 square seconds. One longer delay increases spread sharply. Inspect the slow trace as well as the mean."
+  },
+  "Canary checks": {
+    "situation": "A canary check sends a harmless test order each minute through the normal checkout path. By 10:04 the checks due at 10:01, 10:02 and 10:03 should all have returned. The records show IDs 01, 01 and 03. The dashboard counts three receipts. What do you do?",
+    "options": [
+      [
+        "Mark all three complete because the totals match",
+        "A duplicate receipt can hide a missing one. The second receipt for 01 provides no evidence that 02 completed."
+      ],
+      [
+        "Record two failed purchases and reverse them",
+        "These are fictional test jobs with no real payment. The duplicate and the gap show measurement or processing trouble, not two confirmed customer failures."
+      ],
+      [
+        "Flag 02 as missing and investigate the repeated 01",
+        "The expected set is 01, 02, 03. Only two unique expected jobs have evidence. Check the sender, worker and receipt collector for 02 before assuming which component failed."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Now a team sends a new version to 5% of users. That is a canary release, a limited rollout. Keep the scheduled canary checks and label which version handled each so the new route receives direct evidence."
+  },
+  "Chaos engineering fundamentals": {
+    "situation": "A team predicts that a spare simulated worker can clear all outstanding read-only probes within two minutes of a primary stall. Before the experiment, a known stalled worker and a healthy worker both trigger the alarm. What is the safest next step?",
+    "options": [
+      [
+        "Fix the detector, verify both known cases, then stall just one worker with a stop time",
+        "The healthy case must stay quiet and the stalled case must alert. Then compare expected receipts, recovery time and any duplicate jobs against the original prediction, stopping at the agreed limit."
+      ],
+      [
+        "Extend the fault to both workers for a clearer signal",
+        "The experiment would remove the spare needed by the prediction. It would test a different system with a larger disruption and an unreliable detector."
+      ],
+      [
+        "Run the stall anyway and use the alert as proof",
+        "The healthy worker also triggered it. Seeing another alarm would not show that the detector recognized the injected stall."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The spare restores throughput in 90 seconds, but one expected job is still missing at two minutes. The prediction fails. Investigate the missing receipt before rerunning the bounded drill."
+  },
+  "Exponential backoff": {
+    "situation": "A read request has an overall deadline of 1,000 ms. Every attempt takes 150 ms. After each failure the pause doubles from 100 ms to 200 ms to 400 ms. How many full attempts, including the original, fit if all fail?",
+    "options": [
+      [
+        "Three attempts",
+        "The first three finish at 150, 400 and 750 ms. The next pause alone would extend the timeline to 1,150 ms. Stop before scheduling a fourth attempt."
+      ],
+      [
+        "Four attempts",
+        "Four attempts cost 600 ms and three pauses cost 700 ms. Together they take 1,300 ms, beyond the deadline."
+      ],
+      [
+        "Two attempts",
+        "The second finishes at 400 ms. A 200 ms pause and another 150 ms call still fit. Stopping after two leaves one viable attempt unused."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Cap each pause at 150 ms. The fourth attempt would now finish at exactly 1,000 ms. It fits only if completion at the boundary is accepted and there is no extra overhead. Reserve time for returning the result."
+  },
+  "Fallback strategies": {
+    "situation": "A retailer sends a refund to provider A. The reply times out and provider A’s status service is temporarily unavailable. Provider B can also issue refunds, but neither provider can see the other’s records. Which fallback protects the customer?",
+    "options": [
+      [
+        "Send the refund to B with A’s original request key",
+        "A key prevents repeats only within the scope that enforces it. B can create another refund while A’s original refund is still settling."
+      ],
+      [
+        "Close the refund as failed so a later operator can start over",
+        "The unresolved operation disappears from pending work even though A may still complete it. A later fresh request can duplicate the payment."
+      ],
+      [
+        "Keep one pending refund, retain its reference and verify A’s outcome before further action",
+        "The operator can follow one record without creating a second financial effect. If the status remains unavailable beyond the review deadline, escalate for reconciliation with provider records."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A later authoritative report confirms that A rejected the refund before any effect and cannot settle it later. A switch to B can now be considered under the approved policy, linking both provider references to one customer intent."
+  },
+  "Graceful degradation": {
+    "situation": "A train booking request timed out after payment authorization. The ticket system cannot yet confirm a seat. Customers can still view their itinerary. What should the service display while the outcome is uncertain?",
+    "options": [
+      [
+        "Preserve the itinerary, show a pending reference and provide a status check",
+        "The useful read-only journey remains available while the uncertain action stays protected. Suppress duplicate submissions and update the status when the booking record and payment agree."
+      ],
+      [
+        "Clear the form and enable a fresh booking immediately",
+        "The original request may still settle. A fresh booking can reserve a second seat or place another payment hold, and the customer loses the entered details."
+      ],
+      [
+        "Show a confirmed ticket because payment was authorized",
+        "Payment authorization does not establish a seat reservation. Customers could travel to the station without a valid ticket."
+      ]
+    ],
+    "best": 0,
+    "transfer": "If the booking later fails but the payment hold remains, show the failed reservation and track release of the hold separately. Confirm the hold actually cleared before describing the money as available."
+  },
+  "Heartbeats": {
+    "situation": "A worker exposes a health page and sends a progress heartbeat every 20 seconds. The last heartbeat arrived at 12:00:20. The watchdog alerts when its age reaches 60 seconds. The health page keeps answering. When should the first alert fire if the clock checks every second?",
+    "options": [
+      [
+        "Wait for the health page to fail",
+        "A stuck job loop can coexist with a working web endpoint. This would leave the missing-progress condition unreported indefinitely."
+      ],
+      [
+        "12:01:00",
+        "Only 40 seconds have passed since the last heartbeat. Starting the timer at the top of the minute would trigger too early."
+      ],
+      [
+        "12:01:20",
+        "At 12:01:20 the heartbeat is exactly 60 seconds old. A responsive health page only proves that one endpoint answers. Inspect job receipts and the reporting channel."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A delayed heartbeat arrives at 12:01:18 but describes work completed at 12:00:20. A timer using arrival time would restart. Compare event timestamps and increasing sequence numbers so a stale report cannot masquerade as fresh progress."
+  },
+  "Intermittent failures": {
+    "situation": "One checkout in five displays two confirmations after a slow response. The team cannot yet tell whether two charges occurred. Which experiment best separates an unreliable screen check from a real product defect?",
+    "options": [
+      [
+        "Rerun only the fast cases until the suite is green",
+        "Fast confirmations avoid the suspected timing window. A clean run would say nothing about the one delayed case or the actual charge count."
+      ],
+      [
+        "Report a permanent 20% payment failure rate immediately",
+        "One in five describes a small sample of display symptoms. It does not establish a stable probability or prove that any payment was duplicated."
+      ],
+      [
+        "Replay the same fictional order timing around the deadline and compare ledger identities",
+        "Inspect the number of committed charges for each original intent before and after retry. Two ledger entries prove financial duplication. One entry with two confirmations directs attention to presentation or test logic."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The delayed run now shows two committed charges for one intent even though all later tests pass. Treat the verified duplicate as material customer harm. Contain the retry path, reconcile historical cases and require a delayed-response regression test."
+  },
+  "Jitter": {
+    "situation": "Four clients fail together and may retry once before a strict deadline of 200 ms. The recovering service can accept one retry in each nonoverlapping 50 ms window, starting at zero. Which schedule demonstrates why varied waits help?",
+    "options": [
+      [
+        "Use 100, 100, 100 and 100 ms",
+        "Every client returns in the same window. A fixed delay shifts the burst to a later time without spreading it."
+      ],
+      [
+        "Use 20, 70, 120 and 170 ms",
+        "The four retries land in four different windows, one per window. This illustrates the effect of spreading retries. Random jitter can reduce synchronization but cannot guarantee this exact spacing."
+      ],
+      [
+        "Use 10, 15, 20 and 25 ms",
+        "These waits differ, but all four still land in the first 50 ms window. Distinct timestamps alone do not protect capacity."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If the provider requires a minimum 100 ms wait, only two 50 ms windows remain before 200 ms. Four retries no longer fit the stated capacity. Defer work or reduce concurrency instead of violating the minimum wait."
+  },
+  "MTTR and MTBF": {
+    "situation": "A repairable service is observed for 600 minutes. Two complete outages last 10 and 30 minutes. What are the mean time to restore (MTTR) and the estimated mean operating time between failures (MTBF) when repair time is excluded from operating time?",
+    "options": [
+      [
+        "MTTR 40 minutes, MTBF 560 minutes",
+        "Those are totals for restoration and operation. Both must be divided by the two observed failures to estimate the requested means."
+      ],
+      [
+        "MTTR 20 minutes, MTBF 300 minutes",
+        "This divides the entire observation window by two and includes the 40 minutes spent restoring the service. It overstates operating time per failure."
+      ],
+      [
+        "MTTR 20 minutes, MTBF 280 minutes",
+        "Restoration totals 40 minutes across two incidents. Operating time is 600 − 40 = 560 minutes. Dividing each total by two gives 20 and 280 respectively."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The next 600-minute window has zero failures. For that window report 600 observed operating minutes and no observed restoration durations. The two means have no failure count to divide by. Do not infer perfect reliability."
+  },
+  "Positive and negative controls": {
+    "situation": "An evaluation is supposed to reject answers that cite an unrelated source. A known unrelated citation is accepted, and a known correct citation is also accepted. The remaining 50 answers show zero rejections. How should you interpret the result?",
+    "options": [
+      [
+        "Reject the evaluation as evidence and repair the missed known fault",
+        "The unrelated citation is a positive control for detecting an error. The detector missed it. Check the rule and its inputs, rerun both controls and then repeat the 50 cases."
+      ],
+      [
+        "Approve all 50 because the known good answer passed",
+        "The detector accepted a case it was required to reject. A passing good case cannot establish that it detects unsupported claims."
+      ],
+      [
+        "Count one confirmed error among 52 and accept the rest",
+        "The control is deliberately inserted to test the detector. Combining it with real evaluation examples conceals that the other 50 verdicts are unreliable."
+      ]
+    ],
+    "best": 0,
+    "transfer": "After repair both known examples are rejected. Now the healthy negative control fails, suggesting the detector is too broad. Require the known fault to be caught and the healthy example to pass before trusting the next evaluation."
+  },
+  "Synthetic monitoring": {
+    "situation": "A scheduled artificial checkout should run at 01:00, 01:05 and 01:10. At 01:15 the dashboard reports two successful runs. The independent schedule shows the 01:05 job never started. What evidence should the morning report include?",
+    "options": [
+      [
+        "100% availability during the entire interval",
+        "The two completed journeys succeeded. The missing middle observation means the recorded runs cannot establish what happened throughout the interval."
+      ],
+      [
+        "Two observed passes and one missing run, with an investigation of the scheduler",
+        "Execution coverage is 2 / 3. The observed pass rate is 2 / 2. Recording both exposes the monitoring gap without inventing the unobserved service outcome."
+      ],
+      [
+        "One confirmed checkout failure and two passes",
+        "The missing job supplied no checkout result. Treating it as an observed failure incorrectly attributes a scheduling problem to the purchase service."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The missing job was actually started, and its test receipt exists in the service but never reached the collector. Trace that receipt through the reporting path. Separate measured checkout success from the broken monitoring delivery."
+  },
+  "Watchdog mechanisms": {
+    "situation": "A background worker and its alarm timer run in the same event loop, meaning they take turns on one processing thread. A slow job blocks that thread for five minutes. The health page on another thread still responds. How can the team detect the stall within two minutes?",
+    "options": [
+      [
+        "Reduce the same in-worker alarm interval to ten seconds",
+        "The blocked thread cannot run the alarm callback at any interval. A shorter setting still produces silence during the five-minute stall."
+      ],
+      [
+        "Use an independent timer that checks the age of completed work",
+        "A separate process keeps time even when the worker cannot run its own alarm. Compare the last meaningful progress signal with the two-minute limit and confirm the alert reaches an operator."
+      ],
+      [
+        "Poll the responsive health page every ten seconds",
+        "The health endpoint would keep returning success. It measures availability of that endpoint, not progress by the blocked job loop."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The independent timer now loses its own network connection. Have a second observer expect regular check-ins from the timer and alert on a missing check-in. Test the notification route separately so loss of the monitor also becomes visible."
+  },
+  "Alert fatigue": {
+    "situation": "A sale generates 30 repeated CPU warnings per minute. During each of three consecutive minutes, 92 of 100 checkout requests take 100 ms and eight take 2,100 ms. The response target requires the 95th fastest request out of 100 to finish within 500 ms. Which alert best directs the on-call engineer?",
+    "options": [
+      [
+        "Group the CPU warnings and send one urgent alert for sustained slow checkout",
+        "The 95th request takes 2,100 ms in each minute. One alert can identify the affected route, link the relevant CPU evidence and give the responder a clear action."
+      ],
+      [
+        "Interrupt the engineer only when the average exceeds 500 ms",
+        "The average is 260 ms. No alert fires even though the required 95th request missed the target three times."
+      ],
+      [
+        "Send an urgent alert for every slow request as well as every CPU warning",
+        "Each minute now produces 38 interruptions for one affected route. Repetition makes it harder to notice a change in the incident."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Suppose the checkout feed stops during the sale. Raise a separate missing-data alert from an independent request counter. Group repeated notifications, but keep the loss of evidence visible until measurements resume."
+  },
+  "Business outcome monitoring": {
+    "situation": "Ten approved cancellations all receive successful API responses. An independent booking export shows nine of those ten were cancelled, one remains active and a booking outside the approved list was cancelled too. What should the launch report show?",
+    "options": [
+      [
+        "Report ten successful cancellations because ten rows changed",
+        "The count matches by coincidence. A wrong cancellation replaced a missing intended change, leaving two customers affected."
+      ],
+      [
+        "Report nine intended cancellations, one missed action and one unauthorised change",
+        "Matching the approved IDs against before-and-after records exposes both failures. Pause rollout and investigate the incorrect confirmation and the extra change separately."
+      ],
+      [
+        "Report 90% success and continue because most actions worked",
+        "The intended-action rate is accurate, but it hides the extra cancellation. A high rate cannot justify changes outside the approved scope."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The service now promises completion within ten minutes and the export is only two minutes old. Mark unfinished approved bookings as pending until the deadline. Treat any confirmed out-of-scope cancellation as an immediate incident regardless of the deadline."
+  },
+  "Correlation IDs": {
+    "situation": "Order O5 has a purchase, a later refund and a delivery update. The refund timed out and was retried. Each attempt started its own trace, a record of work for that one request. Support needs to find only the attempts for this one refund. What should logs carry?",
+    "options": [
+      [
+        "Use O5 as the only identifier",
+        "The search includes purchase and delivery work as well as refund attempts. A second legitimate refund on O5 would also be indistinguishable."
+      ],
+      [
+        "Use only the newest trace ID",
+        "The retry is easy to inspect, but the original timeout belongs to a separate trace and disappears from the search."
+      ],
+      [
+        "Link both traces with one refund operation ID and keep distinct attempt IDs",
+        "Filtering by refund ID retrieves both attempts in order. Their separate trace and attempt IDs preserve where each one stopped. The order ID still links related support work."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Now the customer asks for a second legitimate refund on O5. Give it a fresh operation ID. Reuse the first ID only for repeats of the first refund. Linking records aids investigation, while preventing duplicate payments also requires a write safeguard."
+  },
+  "Evaluation execution tracking": {
+    "situation": "A release requires four named checks for each change. Their IDs are target, permission, side-effects and message. The run reports four passes under target, permission, target and message. The duplicate target came from a retry. Which decision fits the evidence?",
+    "options": [
+      [
+        "Hold release and request the missing side-effects result",
+        "Only three of the four required IDs have results, so execution coverage is 75%. The extra target pass cannot prove that unrelated records stayed unchanged."
+      ],
+      [
+        "Approve because the number of passes equals the planned count",
+        "The total includes a duplicate. A defect affecting another record could reach users without ever being checked."
+      ],
+      [
+        "Record side-effects as a failed assertion",
+        "No such assertion ran. Reporting a product failure sends investigators looking for a mismatch that was never observed. The immediate defect is incomplete verification."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A side-effects pass arrives from the previous build. Keep the current release blocked. Match results by build, evaluation version, case and check ID before accepting evidence. An earlier pass describes different code."
+  },
+  "Missing telemetry": {
+    "situation": "During one minute the gateway recorded 80 distinct request IDs. The dashboard received 75 records, including five extra copies of IDs already counted. All observed responses succeeded. How much of the gateway traffic has usable evidence?",
+    "options": [
+      [
+        "75 of 80 because every delivery counts",
+        "The five repeated deliveries describe requests already observed. Counting them inflates measurement coverage and hides part of the gap."
+      ],
+      [
+        "70 of 80, with ten outcomes unknown",
+        "Removing the five extra copies leaves 70 distinct requests, or 87.5% coverage. Compare the ten missing IDs against the collector’s delivery records before claiming recovery."
+      ],
+      [
+        "70 successes and ten confirmed application errors",
+        "The unobserved requests could have succeeded or failed. Treating missing evidence as a measured error rate overstates what the dashboard knows."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Ten late records arrive, but only six belong to this minute and all six supply previously missing IDs. Coverage rises to 76 out of 80, or 95%. Attribute the other four to their own time windows and keep four outcomes unknown."
+  },
+  "OpenTelemetry fundamentals": {
+    "situation": "OpenTelemetry records individual operations as spans. A trace links related spans. Checkout has trace T1 and outgoing span S3, while shipping starts trace T2 with no parent. Both services export their records. What change should reconnect this direct HTTP call?",
+    "options": [
+      [
+        "Give the shipping span the same name as the checkout span",
+        "The labels match, but each record still has a different trace ID. A tracing tool cannot reconstruct the parent from matching names."
+      ],
+      [
+        "Send both services to the same telemetry collector",
+        "The collector receives both records in one place. It still lacks the relationship that should have travelled with the request."
+      ],
+      [
+        "Send the caller’s trace context in request headers and read it before starting the shipping span",
+        "Shipping can now create its own span under S3 in trace T1. Check that its span ID is unique and its parent ID points to S3. This verifies that the context crossed the service boundary."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Shipping now handles a batch from several independent traces. Capture the incoming contexts and use span links to associate the batch operation with its sources. A single parent would hide the other contributing requests."
+  },
+  "Silent monitoring failures": {
+    "situation": "A checkout monitor sends a heartbeat, a small proof that it ran, every minute. Its last heartbeat was at 10:00. It is now 10:05, and the gateway still reports purchases. The dashboard shows zero failures. Which safeguard would reveal a stopped monitor even if its own alert code stopped too?",
+    "options": [
+      [
+        "Have a separate watcher alert when two scheduled heartbeats are missed",
+        "An independent watcher sees the gap by 10:02 and flags the period as unassessed. It can still notify the responder when the original monitor is unable to send anything."
+      ],
+      [
+        "Ask the stopped monitor to alert whenever its failure count rises",
+        "No new checks means no new counted failures. The same stopped process is responsible for raising the warning, so the dashboard can stay green."
+      ],
+      [
+        "Display the last successful result until a new one arrives",
+        "The old result looks current while the evidence grows stale. A customer problem starting at 10:01 would leave no visible change."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Heartbeats continue but the checkout check itself stops running. Have the watcher verify a recent completed check ID or the receipt of a known test event as well. A live process can still skip the work it was meant to perform."
+  },
+  "Structured logging": {
+    "situation": "Two services log the same kind of delay. One writes duration as 0.8 seconds, the other writes duration as 800 milliseconds. Support needs a reliable filter for calls slower than 500 milliseconds without recording private customer data. Which format works?",
+    "options": [
+      [
+        "Store both original numbers under duration and filter above 500",
+        "One service reports 0.8 and is missed while the other reports 800 and is included. Identical delays appear different because the field has no shared unit."
+      ],
+      [
+        "Write numeric duration_ms, service, outcome and an opaque operation ID using a common format",
+        "Both services record 800 in duration_ms. The same comparison finds both slow calls, and the operation ID supports investigation without logging the customer’s message."
+      ],
+      [
+        "Put the timing, full customer request and response into one text field",
+        "The record may expose sensitive content. Finding slow calls also depends on parsing wording and units each service can change."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A third service sometimes has no duration measurement. Mark the field as missing and count those records separately. Recording zero would make unknown delays look instantaneous and lower the reported average."
+  },
+  "Tool call traces": {
+    "situation": "A support agent is authorised to change delivery D4 to Friday. Its trace shows the right tool and arguments, an accepted job J8, then a message saying the change is complete. The worker later records a permission denial for J8. Which evidence identifies the failure?",
+    "options": [
+      [
+        "Treat the accepted job as a completed change and close the ticket",
+        "The job reached the queue, but the worker could not apply it. The customer still sees the old delivery date."
+      ],
+      [
+        "Replace the tool because it returned the wrong delivery ID",
+        "The recorded argument is D4, exactly as approved. Changing tool selection leaves the worker permission failure and premature confirmation unresolved."
+      ],
+      [
+        "Link J8 to its worker result, verify D4 independently and correct the premature confirmation",
+        "The trace locates the denial after acceptance. The saved date confirms the missing change. Report the failure accurately and route it for authorised review before another attempt."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Suppose the worker reports success and D4 shows Friday, but D5 also changed. Inspect the worker’s affected-record IDs against the approved scope. Treat the extra change as a separate incident even though the intended update succeeded."
+  }
+}

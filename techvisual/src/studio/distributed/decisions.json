@@ -1,0 +1,97 @@
+{
+  "Compensation": {
+    "situation": "The warehouse reserved three units for order 72 before the supplier issued a final rejection. An automated release then timed out. Stock now reads nine, but another order arrived during the delay. Which action safely corrects the first reservation?",
+    "options": [
+      [
+        "Add three units to the current stock",
+        "Stock becomes twelve. If the original release already completed, the shop has just offered three units it cannot supply."
+      ],
+      [
+        "Check reservation 72 and release it once only if still held",
+        "A recorded release means no change is needed. Otherwise a single recorded change moves three units from held to available. The release is linked to the original reservation so a retry cannot release it twice."
+      ],
+      [
+        "Restore the stock snapshot taken before order 72",
+        "That snapshot also predates the other order. Restoring it erases a valid reservation and hides which release actually succeeded."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose two units have already shipped. Release only the one still held. Start an authorised return process for the shipped units. Their physical location changed, so an inventory entry alone cannot restore them."
+  },
+  "Distributed transactions": {
+    "situation": "A bank transfer spans two databases using two-phase commit. In the first phase both databases record a promise to follow a shared decision. The coordinator then saves a final commit decision. The credit database confirms completion, but the debit database disconnects before replying. What should recovery do?",
+    "options": [
+      [
+        "Cancel the debit after a timeout",
+        "The credit has already committed. Cancelling its partner would leave the recipient credited without a matching debit."
+      ],
+      [
+        "Submit the complete transfer again under a new number",
+        "The second request is a separate transfer. It can credit the recipient again even if the original debit was already saved."
+      ],
+      [
+        "Recover the saved decision and finish the original transfer by its ID",
+        "The coordinator sees that commit was decided. It checks the debit participant and repeats that decision for the same prepared transfer if necessary. Both records can finish consistently without creating a second transfer."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Now the debit database explicitly refuses during the first phase, before any commit decision. Record an abort and tell the prepared credit database to discard its pending change. The required agreement was never reached."
+  },
+  "Optimistic locking": {
+    "situation": "Two agents read a $90 travel allowance at version 6. One spends $30 and saves $60 at version 7. The other tries to spend $70 using a condition that the version must still be 6. The database reports zero rows changed. What should the second agent do?",
+    "options": [
+      [
+        "Read the latest allowance and reassess the $70 request",
+        "The refreshed balance is $60. Decline or seek further approval. The version check prevented the second agent from spending against an old balance."
+      ],
+      [
+        "Change the expected version to 7 and save the old calculation of $20",
+        "The write can now pass even though the arithmetic ignored the first $30. The saved balance no longer matches the spending history."
+      ],
+      [
+        "Retry the same version 6 update until it succeeds",
+        "The saved version has already advanced. Repeating the obsolete condition still changes zero rows and wastes attempts."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Change the second amount to $40. After rereading $60 at version 7, conditionally save $20 at version 8. Check that exactly one row changed before confirming. A further competing update requires another bounded reassessment."
+  },
+  "Pessimistic locking": {
+    "situation": "Two refund requests need to check the same remaining $80 credit before reserving $60 each. The database supports a locking read, SELECT FOR UPDATE, that makes a competing writer wait until the transaction ends. The payment provider may take a minute. Which plan protects the credit and limits waiting?",
+    "options": [
+      [
+        "Read $80 without a lock, then lock only while saving the earlier decision",
+        "Both callers can approve $60 from the same old balance. Taking turns to save those decisions still promises $120 against $80."
+      ],
+      [
+        "Lock, check and record the reservation in one short transaction, then contact the provider",
+        "The first transaction leaves $20 available. The next locking read sees that balance and declines $60. The external wait happens after the row lock is released."
+      ],
+      [
+        "Hold the lock while asking the customer to confirm and waiting for the provider",
+        "The credit is protected but other requests wait through an unpredictable delay. A payment timeout can still leave the external result uncertain."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose a refund needs credit from two rows. Have every worker lock the smaller row ID first, then the larger, and recheck both balances before saving. This avoids two workers each holding a row required by the other."
+  },
+  "Saga pattern": {
+    "situation": "A holiday booking combines a hotel hold, a train reservation and a final confirmation. Each service saves its own changes. The hotel and train steps succeeded, but the confirmation worker stopped. The hotel hold expires in 20 minutes. The saved booking record contains both reservation numbers. What should the replacement worker do first?",
+    "options": [
+      [
+        "Run both reservation steps again from the beginning",
+        "A second train booking may be created while the original ticket remains valid. The saved reservation numbers already identify work that can be checked."
+      ],
+      [
+        "Send confirmation immediately from the saved success messages",
+        "A hold could have expired during recovery. The customer could receive confirmation for a room that is no longer reserved."
+      ],
+      [
+        "Verify both reservations, then resume the first unfinished step",
+        "The worker checks the current hold and ticket by their saved numbers. If both are valid it confirms once and records completion. Each finished step stays linked to the booking."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The hotel hold has expired and no replacement is available. Follow the cancellation policy for the train reservation, record the result and escalate any non-refundable amount. Each service committed independently, so recovery must account for every completed step."
+  }
+}

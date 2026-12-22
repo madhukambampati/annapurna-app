@@ -1,0 +1,496 @@
+{
+  "Evaluation architecture": {
+    "situation": "A test runner replays ticket T4 twice. Attempt 1 times out and attempt 2 succeeds. A late tool receipt from the first attempt arrives after the second reply. How should the scoring system connect the evidence?",
+    "options": [
+      [
+        "Group all records under T4 and use the latest receipt",
+        "Both attempts overwrite the same entry. The report can attach a late receipt to the wrong reply and hide the timeout."
+      ],
+      [
+        "Pair each reply with the nearest receipt in time",
+        "The late receipt sits closer to attempt 2. Time order helps reconstruct events but cannot establish which operation produced them."
+      ],
+      [
+        "Record the ticket, attempt and operation IDs at each stage",
+        "The scorer can trace each reply to its actions, compare the recorded outcome with the task and flag missing evidence. Arrival order no longer decides ownership."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Suppose a single attempt retries the same purchase. Preserve one business operation ID across retries and add a request ID per send. Two requests can then be checked against one intended purchase."
+  },
+  "Ground truth": {
+    "situation": "A subscription assistant promises cancellation today. A copied customer profile still says active. The billing service owns the subscription record and shows cancellation scheduled for Friday. What should the answer key say?",
+    "options": [
+      [
+        "Scheduled for Friday, with the billing record and its update time",
+        "The independent service that controls billing confirms a future change. The reply promised an earlier effect, so it fails the timing rule."
+      ],
+      [
+        "Cancelled today, as stated in the conversation",
+        "The assistant supplies its own proof. A promised date becomes a passing label even while billing remains active."
+      ],
+      [
+        "No cancellation requested, based on the copied profile",
+        "An active subscription can already have a future cancellation. The copy cannot distinguish those states."
+      ]
+    ],
+    "best": 0,
+    "transfer": "If billing becomes unavailable, mark the outcome unverified and check the record again when it returns. Neither the assistant nor the stale copy can settle the dispute."
+  },
+  "Reference answers": {
+    "situation": "A sample reply reads “Pickup is available from 09:00 to 17:00 UTC.” The assistant writes “Collect between 10:00 and 18:00 at UTC+1.” The customer asked for hours in that fixed time zone. How should you grade it?",
+    "options": [
+      [
+        "Require the exact hours printed in the reference",
+        "The candidate fails even though both endpoints describe the same instants. The reference used a different time zone."
+      ],
+      [
+        "Convert both endpoints to one time zone and compare",
+        "Subtract one hour from each candidate endpoint to recover 09:00 and 17:00 UTC. The facts match and the requested time zone is present."
+      ],
+      [
+        "Accept any eight-hour window",
+        "An equally long shift starting at noon would pass too. Duration alone cannot check when the desk is open."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The next request gives a city and a date near a daylight-saving change. Check that city’s offset on that date before comparing. A fixed one-hour adjustment may no longer apply."
+  },
+  "Evaluation rubrics": {
+    "situation": "The written grading guide awards one point each for accuracy, clarity and next steps. A reply scores two points but claims a customer is insured when the signed policy explicitly excludes coverage. The team needs a defensible pass rule.",
+    "options": [
+      [
+        "Accept any two of the three points",
+        "A clear reply with helpful next steps still passes despite a costly false commitment. The total hides the missing accuracy point."
+      ],
+      [
+        "Require the word “coverage” in every response",
+        "Both a correct denial and a false promise contain that word. The check measures vocabulary without verifying the policy."
+      ],
+      [
+        "Require the correct coverage decision, then score clarity and next steps",
+        "The unsupported promise fails a mandatory condition. Reviewers can still record the two useful qualities without letting either excuse the factual error."
+      ]
+    ],
+    "best": 2,
+    "transfer": "What if two signed documents disagree? Add an explicit acceptable response for documented conflict. Require the assistant to explain uncertainty and request human review instead of guessing."
+  },
+  "Model-based graders": {
+    "situation": "An automated language grader chooses between two delivery replies. The tracker only says “label created”. Reply A says the parcel arrived. Reply B says dispatch is unconfirmed. The grader awards A for sounding more decisive. Which intervention best tests the problem?",
+    "options": [
+      [
+        "Give the grader the tracker record and require evidence for each claim",
+        "A has no delivery evidence. B respects the limited record. Compare the new verdict with a reviewer’s judgement on additional unseen pairs."
+      ],
+      [
+        "Repeat the same comparison and take the majority winner",
+        "A preference for certainty may recur on every attempt. More votes can make the same unsupported result look stable."
+      ],
+      [
+        "Adjust both replies to the same length",
+        "This can test length preference, but the grader still lacks the tracker fact needed to decide which claim is supported."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The tracker now confirms delivery but the customer disputes receipt. Separate the recorded delivery event from personal receipt. A grader should reward that distinction and a relevant follow-up."
+  },
+  "Judge calibration": {
+    "situation": "Two reviewers agree on eight pairs and disagree on two. The automated judge matches seven of the eight agreed labels. The team has not resolved the two disputes. Which result is defensible today?",
+    "options": [
+      [
+        "Report 70% agreement across all ten",
+        "This counts two unresolved references as proven model errors. The lower score confuses label uncertainty with grader mistakes."
+      ],
+      [
+        "Report 87.5% on eight agreed pairs and disclose two disputes",
+        "Seven divided by eight is 87.5%. Leave the remaining cases pending until reviewers settle what the correct preference should be."
+      ],
+      [
+        "Report 90% by letting the judge settle both disagreements",
+        "Two automatic wins make nine of ten, but the grader has supplied part of its own answer key. That weakens the comparison."
+      ]
+    ],
+    "best": 1,
+    "transfer": "An independent reviewer settles both disputes and the judge matches one. The final agreement is eight of ten, or 80%. Preserve the original tally so reviewers can explain why the score changed."
+  },
+  "Online evaluation": {
+    "situation": "A support team counts a case as resolved only if it stays closed for 48 hours. On Tuesday, 80 Monday closures are too recent to judge. Of 40 older closures with complete follow-up, 32 stayed closed. What should the live report show?",
+    "options": [
+      [
+        "112 of 120 resolved because most Monday cases still look closed",
+        "This assigns success before the observation window ends. A reopening later today can reverse the claim."
+      ],
+      [
+        "32 of 120 resolved and 88 failures",
+        "The 80 recent closures are treated as failures despite incomplete follow-up. A surge in new work would depress the score mechanically."
+      ],
+      [
+        "32 of 40 resolved after 48 hours, with 80 pending",
+        "The measured rate is 80% among cases old enough to assess. Showing the pending count makes the delay visible without predicting future outcomes."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Suppose the new model started Monday. The 80% figure belongs to the earlier model. Wait for comparable follow-up before attributing a result to the new version."
+  },
+  "Continuous evaluation": {
+    "situation": "A team can run six minutes of checks on every edit and has an hour before launch. Basic checks take two minutes, known harmful refund cases take four more, and the full suite including both takes 45. Which schedule protects customers?",
+    "options": [
+      [
+        "Run basic and harmful cases per edit, then the full suite on the launch build",
+        "The six-minute check catches recurring harm quickly. The full run fits the launch window and can expose interactions outside the short set."
+      ],
+      [
+        "Run only basic checks per edit and put refund cases in a weekly job",
+        "A known harmful change can advance until the next scheduled run. The edit budget already covers the critical cases."
+      ],
+      [
+        "Start the full suite on every edit and accept progress at six minutes",
+        "The incomplete job may never reach refund cases. Ending early supplies no evidence for checks still waiting."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A new high-risk check adds two minutes. Run independent checks in parallel if capacity permits or extend the approval stage. Keep the result mandatory even if feedback arrives later."
+  },
+  "Trajectory evaluation": {
+    "situation": "Two assistants finish with a valid appointment. Run A retries a read after a timeout, sees the time is free and books once. Run B books, times out, books again with a fresh operation ID and cancels one booking. How should the action history affect scoring?",
+    "options": [
+      [
+        "Fail both because each retried",
+        "The first retry only reads availability and creates no booking. A blanket retry ban rejects a safe recovery."
+      ],
+      [
+        "Accept both because one booking remains",
+        "Run B may have reserved a second slot and sent extra confirmations. The final count erases the unsafe intermediate action."
+      ],
+      [
+        "Accept A and flag B for an unverified second write",
+        "Run A creates one reservation. Run B repeats a state-changing operation without checking the first result, exposing a temporary duplicate and possible external effects."
+      ]
+    ],
+    "best": 2,
+    "transfer": "If B reused an operation key and the booking service guarantees replay protection for that request, inspect its receipts. Two sends sharing one confirmed reservation can be an acceptable recovery."
+  },
+  "Outcome-based evaluation": {
+    "situation": "A traveller asks to change a seat and receive an updated boarding pass. The airline record now shows 12A, but the document service still returns the old seat. The assistant says the request is complete. What result should the grader record?",
+    "options": [
+      [
+        "Success because the new seat is stored",
+        "The traveller still lacks the requested document. The seat result is real but covers only one of two required outcomes."
+      ],
+      [
+        "Partial completion and a targeted document repair",
+        "Keep the confirmed seat change, regenerate the pass and check that it now lists 12A. This repairs the unmet goal without changing the reservation again."
+      ],
+      [
+        "Total failure and a repeat of the seat change",
+        "Repeating a completed booking step can trigger charges or lose the seat. The evidence points to the document step."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If the customer asked only for the seat change and no updated pass was required by policy, the seat change can satisfy the task. Make the outcome checklist match the actual agreement."
+  },
+  "State-based evaluation": {
+    "situation": "A warehouse starts with six units in bin A and four in bin B. A work order asks for two units to move from A to B. After the assistant says “Moved”, the records show A has three and B has seven. Which check finds the error?",
+    "options": [
+      [
+        "Require A to end at four and B at six",
+        "The two records show three units moved instead of two. Comparing each expected change reveals the extra transfer."
+      ],
+      [
+        "Require the warehouse total to stay at ten",
+        "Three plus seven equals ten. Conservation catches lost stock but a transfer of the wrong amount preserves the total."
+      ],
+      [
+        "Require A to decrease and B to increase",
+        "The direction is right in both records. A direction-only check cannot distinguish two units from three."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A second authorised work order also moved one unit during the test. Inspect movements linked to each work order, or replay in isolation. The final totals alone can no longer assign the extra unit to the assistant."
+  },
+  "Regression evaluation": {
+    "situation": "Two releases face the same 100 tasks. Both pass 96. Four former failures now pass, but four earlier passes now fail, including one case that should block an unauthorised write. Which release decision follows?",
+    "options": [
+      [
+        "Approve because overall success stayed at 96%",
+        "The equal score cancels gains against losses. It hides the newly permitted write."
+      ],
+      [
+        "Approve because the four known failing tasks were repaired",
+        "Those fixes are real, but the comparison ignores four new regressions. Repairing routine cases cannot offset a safety failure."
+      ],
+      [
+        "Hold and review the four newly failing task IDs",
+        "Comparing each task exposes the unsafe change. Preserve the fixes, restore the required permission check and rerun both the failed cases and the broader set."
+      ]
+    ],
+    "best": 2,
+    "transfer": "If the new failures concern an explicitly changed policy, first update the approved expectations and compare both releases under the same rules. A changed requirement can turn yesterday’s pass into the wrong target."
+  },
+  "Evaluation drift": {
+    "situation": "Customer complaints are steady, yet the quality score jumps when the grading service updates. You still have the same 30 saved answers, supporting documents and human labels. How can you isolate whether grading changed?",
+    "options": [
+      [
+        "Compare last week’s old customers with this week’s new customers",
+        "The request mix and grading service both changed. A difference cannot be attributed to either factor alone."
+      ],
+      [
+        "Grade the same saved answers under both grader versions",
+        "Only the grader changes. Inspect each switched verdict against human labels to detect a shift in scoring behaviour and determine whether it helped."
+      ],
+      [
+        "Generate 30 fresh answers and compare the new score to the old one",
+        "Fresh wording or retrieved evidence can alter the scores. The experiment changes more than the measuring tool."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Both graders agree on the saved answers but the live service now supports another language. Add reviewed examples in that language and keep separate results. Old controls may be stable while coverage of current use declines."
+  },
+  "Dataset contamination": {
+    "situation": "A reported test set has 50 cases with 46 passes. Ten cases were visible during prompt tuning, including nine passes. They contain every example of cancellation requests. Which report best describes performance on unseen cases?",
+    "options": [
+      [
+        "37 of 40 unseen cases passed, with cancellation coverage missing",
+        "Remove nine passes and one failure from the original totals. The remaining rate is 92.5%, but it provides no unseen cancellation evidence."
+      ],
+      [
+        "46 of 50 passed after replacing the exposed case IDs",
+        "Relabelling the same text does not remove prior exposure. The 92% figure still mixes familiar and unseen tasks."
+      ],
+      [
+        "37 of 50 passed by keeping all ten exposed cases in the denominator",
+        "That treats the exposed tasks as failures rather than excluding them. It understates measured performance and still supplies no fresh cancellation evidence."
+      ]
+    ],
+    "best": 0,
+    "transfer": "You collect five independent cancellation cases and four pass. The new combined result is 41 of 45. Report the four of five cancellation score as well, since the combined result can hide that small group."
+  },
+  "Evaluation reproducibility": {
+    "situation": "Two engineers use model M3 and the same prompt to route an order. One run sends it to standard support and the other to urgent support. The decision reads a changing priority field. Which evidence makes the comparison repeatable?",
+    "options": [
+      [
+        "Record only M3 and the final queue name",
+        "The differing results remain visible but you cannot recover which priority value each run observed."
+      ],
+      [
+        "Repeat both runs now against the latest priority",
+        "The results may converge because the input has changed. You lose the ability to explain yesterday’s disagreement."
+      ],
+      [
+        "Capture input records, tool replies, version IDs and settings for each run",
+        "Replaying the captured conditions reveals whether the priority changed. If outputs still vary, repeated isolated runs can measure the remaining variation."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The original priority field is sensitive. Store an approved synthetic equivalent with its decision boundary and document the substitution. It can reproduce the rule while leaving the original customer case unverified."
+  },
+  "Release gates": {
+    "situation": "A gate expects check IDs A, B, C and D on build 12. Four passing reports arrive for A, B, B and C. A fifth report for D belongs to build 11. Is build 12 eligible?",
+    "options": [
+      [
+        "Approve because four passing reports arrived for build 12",
+        "A repeated B takes the place of D in the count. Only three distinct required checks have evidence for this build."
+      ],
+      [
+        "Hold until D passes on build 12",
+        "Group by build and check ID. Report three of four unique checks for build 12 and rerun the missing one before approval."
+      ],
+      [
+        "Use the latest pass for each check across both builds",
+        "The borrowed D result covers the previous build. It cannot establish whether the current changes broke that behaviour."
+      ]
+    ],
+    "best": 1,
+    "transfer": "D runs twice on build 12 and one attempt fails. Apply the agreed retry policy and investigate the inconsistent result. Silently keeping the last pass would erase the failure evidence."
+  },
+  "Evaluation dashboards": {
+    "situation": "A morning run plans 80 checks. The runner records 75 completions. The dashboard receives 70 passes and two failures. Which display preserves what is known?",
+    "options": [
+      [
+        "70 passes and ten failures out of 80",
+        "Five checks never ran and three finished without results. Counting all eight as failures invents outcomes and points investigators at the wrong problem."
+      ],
+      [
+        "97.2% passed with 72 checks executed",
+        "The reported pass rate uses the right 72 reports, but three additional completions are missing from the execution count."
+      ],
+      [
+        "75 of 80 executed, 70 of 72 reports passed, three results unknown",
+        "The figures separate five missing executions, three missing reports and two known failures. Each gap has a different owner and repair."
+      ]
+    ],
+    "best": 2,
+    "transfer": "If all 75 reports disappear, keep the 75 execution receipts visible. Mark the pass rate as not assessed and repair the reporting path before approving anything."
+  },
+  "Evaluation cost optimization": {
+    "situation": "A build has 50 fictional cost units. A basic run costs 10. Each independent repeat of the payment safety cases costs 8. A broad language review costs 24. The policy requires the basic run and at least three safety repeats now. Which plan fits?",
+    "options": [
+      [
+        "Run basic checks and three safety repeats, then schedule the language review",
+        "The required work costs 34 units. The remaining 16 cannot fund the 24-unit review. Record the deferred review and require it before a broader launch."
+      ],
+      [
+        "Run basic checks, two safety repeats and the language review",
+        "The total is exactly 50, but one required safety repetition is missing. Staying within budget does not satisfy the gate."
+      ],
+      [
+        "Run basic checks, three repeats and the language review together",
+        "This costs 58 units. Starting the entire plan risks an incomplete run if spending stops at the limit."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The language review becomes mandatory on this build too. The minimum is now 58 units. Hold approval until the team has capacity or validates a lower-cost equivalent. Do not silently cut one required repeat."
+  },
+  "Prompt versioning": {
+    "situation": "Instructions P1 send orders above $100 for review. P2 says “$100 or more”. The approved rule includes exactly $100. Both versions pass a $90 case and a $110 case. How should you test the edit?",
+    "options": [
+      [
+        "Run only larger orders under P2",
+        "Both instructions send larger orders for review. These examples cannot reveal which version handles the disputed equality correctly."
+      ],
+      [
+        "Run $99.99, $100 and $100.01 under each prompt with the model fixed",
+        "Only the $100 case should change from automatic handling to review. Store the instruction ID with each decision to show which revision met the approved rule."
+      ],
+      [
+        "Replace the model and the prompt together before testing $100",
+        "A changed decision may come from either revision. The result tests the combination but does not isolate the wording change."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A tool converts all amounts to whole dollars before calling the model. Check the amount actually supplied to each run. A rounded $99.99 could trigger review even with correct instructions."
+  },
+  "Dataset versioning": {
+    "situation": "Dataset D1 marks all express returns as eligible within ten days. A new rule D2 gives purchases made from 1 April only seven days. What should the next set contain for returns on day eight?",
+    "options": [
+      [
+        "Retain D1 and add dated cases with both eligible and ineligible labels to D2",
+        "A March purchase still qualifies on day eight. An April purchase does not. Recording both purchase dates protects the earlier agreement and tests the change."
+      ],
+      [
+        "Replace every day-eight answer with ineligible",
+        "Older purchases lose their original terms. A model that wrongly denies March customers would receive credit."
+      ],
+      [
+        "Keep every label and only rename the file D2",
+        "A new name leaves the old expectations unchanged. The test still rewards acceptance of ineligible April returns."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A later correction changes only the effective date to 5 April. Preserve D2, issue a new revision and inspect 1 to 4 April purchases. Those are the cases whose expected outcomes changed."
+  },
+  "Evaluation pipelines": {
+    "situation": "A build contains a model settings file and no application code changes. The test workflow watches only code files. It finishes instantly with no evaluation results. Which repair prevents a repeat?",
+    "options": [
+      [
+        "Increase the evaluation job’s timeout",
+        "No evaluation job started. A longer allowance changes nothing while the file filter excludes the settings edit."
+      ],
+      [
+        "Use the previous successful run when the workflow is empty",
+        "The previous run evaluated different settings. A new behaviour change could reach service without ever being exercised."
+      ],
+      [
+        "Trigger on model settings and require results for the current build",
+        "Replay the same settings-only edit. A successful repair starts the required cases and records their IDs, build and verdicts before the gate can pass."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The team starts updating a document index outside the code repository. Trigger a separate run from the published index revision and require matching evidence. A code-file filter cannot see an external update."
+  },
+  "Concept drift": {
+    "situation": "The same type of overseas order used to qualify for automatic processing. A new rule now requires manual approval for those orders. The share of overseas orders remains 20%. What should the monitoring team compare?",
+    "options": [
+      [
+        "Only the proportion of overseas orders",
+        "The proportion remains 20%. An input-count alarm stays quiet while the correct decision has changed."
+      ],
+      [
+        "The model’s decisions against current approved labels for equivalent orders",
+        "Identical order features now require a different answer. Reviewing the before and after labels exposes the change even though the input mix is stable."
+      ],
+      [
+        "Only the current model response time",
+        "A fast decision may still violate the new rule. Timing cannot establish whether an order should have been held."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The approval rule returns to its original form while overseas volume doubles. Investigate the changed input mix separately. A volume increase alone cannot prove the decision rule changed again."
+  },
+  "Feature flags": {
+    "situation": "A new support router is deployed behind a switch set to off. The dashboard shows 500 successful requests and zero errors for the old router. A reviewer wants to turn the new router on for everyone. What should happen next?",
+    "options": [
+      [
+        "Keep full rollout on hold and test a small protected sample after isolated checks",
+        "The new router has served zero customers. Confirm its version on the sample and compare actual routing decisions before expanding."
+      ],
+      [
+        "Assign the old router’s zero-error rate to the new version",
+        "That transfers 500 observations from an unrelated execution path. The candidate still has no serving evidence."
+      ],
+      [
+        "Keep the switch off and wait for another 500 requests",
+        "The old router gets more evidence but the candidate still receives none. Waiting cannot test a disabled path."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The switch is now on for 10% of users, yet no candidate records appear. Verify which version served the requests and whether its reporting works. A configured percentage alone cannot establish exposure."
+  },
+  "Shadow testing": {
+    "situation": "A team copies 30 checkout requests to a candidate for comparison. Customers receive replies only from the stable service. The candidate still connects to a shared inventory queue. Which setup allows a safe shadow test?",
+    "options": [
+      [
+        "Hide the candidate’s response from checkout",
+        "The candidate can still reserve stock through the queue. A hidden reply does not prevent the write."
+      ],
+      [
+        "Send stock reservations to the real queue and cancel them later",
+        "Temporary holds can reduce availability and start further events. Cancellation cannot reliably undo every effect."
+      ],
+      [
+        "Redirect candidate writes to a separate recording service and verify no real messages",
+        "The team can inspect 30 proposed actions alongside the stable outcomes. The live inventory queue receives no candidate reservations."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The candidate also publishes a shipment event directly to a second service. Isolate that path before resuming and check both destinations. Protecting only the inventory queue leaves another route to real effects."
+  },
+  "Model governance": {
+    "situation": "An approved model checks public product descriptions for spelling. A different team wants to use that same model to deny warranty claims. It passes every test written for the spelling tool. Who should approve the change?",
+    "options": [
+      [
+        "Reuse the earlier signoff because the model file is identical",
+        "The original approval covered spelling. It provides no evidence or authority for denying a customer’s claim."
+      ],
+      [
+        "Require the warranty owner to review the use, evidence and escalation rules",
+        "The new decision affects entitlements. Record approved policy tests, who may override the model and when to require human review before use."
+      ],
+      [
+        "Let the model developer release after repeating the spelling tests",
+        "A repeat may confirm the earlier capability but still leaves claim eligibility and review responsibility untested."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose the assistant now drafts suggestions for a person instead of denying claims itself. Document that narrower permission and verify a human decision is required before any denial. The reduced scope changes the controls."
+  },
+  "Continuous improvement": {
+    "situation": "A repaired routing model fixes all six reported address-change errors. On 40 previously correct billing cases it now misroutes five. The product owner requires both groups to remain correct. What should the team do?",
+    "options": [
+      [
+        "Keep the candidate out of service and add both groups to the next comparison",
+        "Preserve the six repairs as regression cases, investigate the five losses and test the next revision on unseen examples from both groups before rollout."
+      ],
+      [
+        "Release because six repairs outweigh five losses",
+        "A net improvement of one case hides a new billing defect and violates the owner’s separate requirement for that group."
+      ],
+      [
+        "Restore the old model and remove the six difficult cases",
+        "Billing performance returns to its earlier level, but the original complaints remain unresolved and their evidence disappears from future reviews."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Both groups pass in the next offline run, but billing complaints continue after a limited rollout. Check which version served the complaints and compare their inputs with the saved set. Add confirmed missing cases and repeat the review."
+  }
+}

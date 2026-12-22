@@ -103,7 +103,7 @@ function Build({item,data:p}:{item:Activity;data:Project}){
   const validated=p.modules.every(id=>done.includes('lab:'+id));
   const passes=p.tests.every(([,want],i)=>outputs[i]?.trim().toUpperCase()===want.toUpperCase());
   const template=['# '+item.title,'## Problem',item.summary,'## Contract',p.rule,'## Constraints',p.limit,
-    '## Components',p.system.join(' → '),'## Test evidence',...p.tests.map(([input,want])=>JSON.stringify(input)+' → '+want),
+    '## Components',p.system.join(' → '),'## Expected outputs to verify',...[...p.tests,...p.edgeCases].map(([input,want])=>JSON.stringify(input)+' → '+want),
     '## Failure, repair and remaining risks',notes,'## Interview discussion',p.question].join('\n\n');
   const filename=item.id+'.mjs';
   return <>
@@ -118,6 +118,7 @@ function Build({item,data:p}:{item:Activity;data:Project}){
       <h2>2. Build a decision function</h2>
       <p>Work through the rules on this page without installing anything. To build an independent JavaScript version, download the starter. It deliberately fails until you implement the decision.</p>
       <ol>{p.build.map(s=><li key={s}>{s}</li>)}</ol>
+      <p>The download tests your function against three worked examples and {p.edgeCases.length} extra {p.edgeCases.length===1?'case':'cases'}. Add one failure of your own.</p>
       <button className="btn" onClick={()=>download(filename,starter(p))}>Download JavaScript starter and tests</button>
       <details><summary>Run locally or inspect the code</summary>
         <p>With Node.js 22 or newer installed, open the downloaded file in a text editor. Replace the throw statement with your rules. In a terminal in that folder run <code>node {filename}</code>. Add a new case before presenting it. The website never executes your code.</p>
@@ -138,6 +139,15 @@ function Build({item,data:p}:{item:Activity;data:Project}){
       <p role="status">{checked && (passes?'All three predictions match.':'Revise the mismatches and try again.')}</p>
       <details><summary>Worked outputs and reasoning</summary>
         <ol>{p.tests.map(([,want,why],i)=><li key={i}><strong>{want}</strong> · {why}</li>)}</ol>
+      </details>
+      <details className="eng-extra"><summary>Try the extra cases in the download</summary>
+        <p>A solution can pass three examples while missing a business rule. Predict what should happen when one detail changes.</p>
+        {p.edgeCases.map(([input,want,reason],i)=><div key={i}>
+          <pre>{JSON.stringify(input,null,2)}</pre>
+          <details><summary>Check extra case {i+1}</summary>
+            <p><strong>{want==='RangeError'?'Throw a RangeError':want}.</strong> {reason}</p>
+          </details>
+        </div>)}
       </details>
     </section>
     <section className="eng-panel">

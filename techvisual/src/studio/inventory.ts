@@ -1,5 +1,5 @@
 // Build and test only. UI routes load individual packs.
-import type { Coverage, Experiment } from './types';
+import type { Coverage, Decision, Experiment } from './types';
 import type { Module } from './catalog';
 import { groups } from './catalog';
 import { CAREER_PATHS } from '../data/careers';
@@ -12,6 +12,8 @@ import { tracks } from './paths';
 
 const packs = import.meta.glob<{experiments:Experiment[]}>('./{product,reliability,agents,evals,distributed}/index.ts',{eager:true});
 const notes = import.meta.glob<Record<string,[string,string]>>('./*/notes.ts',{eager:true,import:'notes'});
+const practiceByPack = import.meta.glob<Record<string,Decision>>('./*/decisions.json',{eager:true,import:'default'});
+export const decisions:Record<string,Decision> = Object.assign({},...Object.values(practiceByPack));
 const files = import.meta.glob<Coverage[]>('./*/coverage.json',{eager:true,import:'default'});
 export const audit=Object.values(files).flat();
 export function conceptNotes(row:Coverage) {
@@ -60,12 +62,14 @@ export function coverage(){
     const a=assessment?findAssessment(assessment):null;
     const model=experiments.find(e=>e.id===module);
     if((lesson&&!l)||(lab&&!b)||(assessment&&!a)||!model)throw Error('Invalid references in '+[domain,concept,lesson,lab,assessment,module].join(' / '));
+    const choice=decisions[concept];
     const pathsBefore=paths.filter(p=>p.keys.has('lesson:'+lesson)||p.keys.has('lab:'+lab)||a?.pathId===p.id);
     return {domain,concept,existingCareerPath:pathsBefore.map(p=>'/career-paths/'+p.id),
       existingLessonUrl:l?lessonPath(l):null,existingLabUrl:b?.url??null,existingAssessment:a?'/assessments/'+a.id:null,
       currentLearningDepth:depth,evidence,missingKnowledge:gap,missingPracticalExperience:practice,requiredImprovement:improvement,
-      implementationStatus:conceptNotes(row)?'Concept drill and linked experiment':'Integrated in shared experiment',
-      afterDepth:Math.max(depth,demonstrated.has(concept)?6:3),
+      implementationStatus:choice?'Drill, branching decision and linked experiment':'Concept drill and linked experiment',
+      afterDepth:Math.max(depth,demonstrated.has(concept)?6:choice?4:3),
+      decisionEvidence:choice?.situation,transferEvidence:choice?.transfer,
       afterEvidence:conceptNotes(row)?.[1],sources:model.sources.map(s=>s[1]),url:'/engineering/'+module,practiceEvidence:model.task,
       specializations:tracks.filter(t=>t.modules.includes(module)).map(t=>'/specializations/'+t.id),
       validationStatus:'Validated mapping, worked drill and deterministic failure/repair contract. Browser coverage in TEST_RESULTS.md. No independent review.'};

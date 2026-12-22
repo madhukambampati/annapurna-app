@@ -21,3 +21,10 @@ export interface Coverage {
 }
 // Required ids by sim number 1..40. For additional experiments use 0 and tell paths and root.
 export const requested = 'agent-execution tool-calling state-verification orchestration loop-recovery approval-gates duplicate-payment idempotency refund-reconciliation retry-timeout circuit-breaker race-condition transactions eventual-consistency kafka-duplicates silent-failures fault-injection execution-coverage golden-dataset evaluation-pipeline judge-calibration rag-diagnosis hallucinations pass-at-k consecutive-success confusion-matrix precision-recall observability-dashboard distributed-trace agent-trace token-cost model-drift release-gate canary requirements-versioning security-scan onboarding conversion-funnel local-processing incident-investigation'.split(' ')
+
+export interface Decision {
+  situation: string;
+  options: [string,string][];
+  best: number;
+  transfer: string;
+}

@@ -1,0 +1,420 @@
+{
+  "Artificial Intelligence": {
+    "situation": "A returns desk has two jobs. It must apply an exact 30-day deadline from the policy, and recognise different ways customers ask for a return. The team has labelled messages such as “This does not fit” and “Can I send it back?” Which design lets the team check each decision separately?",
+    "options": [
+      [
+        "Use the word “return” to open cases, then compare the dates",
+        "Both sample messages are missed. An exact date comparison can only help the cases that reach it."
+      ],
+      [
+        "Learn the request category from labelled messages, then apply the date rule in code",
+        "The desk can count missed requests separately from incorrect date calculations. Unclear messages can go to staff. A policy edit changes one rule."
+      ],
+      [
+        "Learn approval from past replies and ask the same model to justify it",
+        "Old approvals can carry exceptions and previous deadlines. A convincing explanation can repeat a wrong decision without showing which date rule ran."
+      ]
+    ],
+    "best": 1,
+    "transfer": "What if customers must select a request category on a form? Use that selection plus the date rule first. Measure misrouted cases before deciding whether analysing the accompanying text would help."
+  },
+  "Attention": {
+    "situation": "One part of a transformer blends three signals. Their values are 2, 8 and 20. Their initial weights are 0.2, 0.3 and 0.5. The third signal belongs to a future word, which the model must hide. Preserve the first two signals’ relative weights. What should the result be?",
+    "options": [
+      [
+        "2.8, by dropping the last term",
+        "The remaining weights sum to 0.5. The calculation halves the scale because it discards the hidden word without redistributing its weight."
+      ],
+      [
+        "12.8, by keeping the full weighted sum",
+        "The result includes 10 from the future word. Training would let the model use information it cannot see at prediction time."
+      ],
+      [
+        "5.6, by dividing the remaining weights by 0.5",
+        "The permitted weights become 0.4 and 0.6. Multiplying them by 2 and 8 gives 0.8 + 4.8. The future signal contributes zero."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Suppose only the first signal is visible. Its weight becomes 1 and the output becomes 2. That weight tells you which input was available, not whether the input describes a true fact."
+  },
+  "Generative AI": {
+    "situation": "A help desk needs a destination of Billing, Delivery or Other for each message. Every customer must also receive one of three legally approved acknowledgements, word for word. What should the application produce?",
+    "options": [
+      [
+        "Predict a category and look up its approved message",
+        "The destination comes from a small allowed list. The application inserts the reviewed wording unchanged. Check the predicted route against examples and the message against its approved version."
+      ],
+      [
+        "Generate the whole reply and infer the destination from its wording",
+        "The writer can vary the acknowledgement or mix topics. The routing decision then depends on the generated wording and may disagree with the original request."
+      ],
+      [
+        "Choose a category and ask a writer to paraphrase its approved message",
+        "The route can be right while the paraphrase changes a required commitment. Comparing the delivered text against the approved version exposes this failure."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Suppose staff now need a short internal summary of each long message. Generate that draft separately and show the original next to it for review. Keep the customer acknowledgement unchanged."
+  },
+  "Model selection": {
+    "situation": "In a fictional trial on the same 50 tickets, a release must miss zero urgent tickets, raise at most two unnecessary alarms and cost at most six credits per batch. Among qualifying options, choose the fastest. Which trial run qualifies?",
+    "options": [
+      [
+        "Swift · one urgent miss, no false alarms, two credits, 80 ms",
+        "Swift leads on time and price but sends an urgent case to the ordinary queue. The urgent-case rule excludes it even with fewer total errors."
+      ],
+      [
+        "Focus · no urgent misses, two false alarms, six credits, 120 ms",
+        "Focus meets both boundaries exactly. Confirm its performance on untouched examples before relying on the trial for a launch decision."
+      ],
+      [
+        "Wide · no urgent misses, no false alarms, nine credits, 110 ms",
+        "Wide removes two false alarms and is faster than Focus. Its measured cost still exceeds the hard spending limit by three credits."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If the batch budget rises to nine credits, Wide qualifies and beats Focus by 10 ms. Repeat timing under comparable load and check whether this small difference persists."
+  },
+  "Chunking strategies": {
+    "situation": "A policy paragraph has three sentences. The first says all orders are returnable for 30 days. The second excludes opened software. The third explains postage. Each search excerpt can contain two sentences. How can a customer asking about opened software see the rule and its exception together?",
+    "options": [
+      [
+        "Store sentences 1–2 and 2–3, each with its section name",
+        "The first excerpt contains the rule and exception together. The overlap also helps searches for the exception and postage. Count the repeated sentence once when measuring distinct evidence."
+      ],
+      [
+        "Store sentence 1 separately, then sentences 2–3",
+        "A search matching the general return period can return sentence 1 alone. That excerpt gives an incomplete promise and requires another lookup for the exception."
+      ],
+      [
+        "Store only the first two sentences from every paragraph",
+        "The immediate return question works, but postage disappears from the searchable collection. A later customer can no longer recover that evidence."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The exception now spans four sentences. Keep small searchable excerpts linked to the complete clause. After a match, supply the governing rule and full exception together, or ask for review if they cannot fit."
+  },
+  "Citations": {
+    "situation": "An answer says “The station opens at 06:00 [S]. The first train departs at 06:15 [D].” Source S gives only the departure time. Source D gives only the opening time. Both are current. What is the smallest valid repair?",
+    "options": [
+      [
+        "Keep both references because the page contains both facts",
+        "A reader following the opening-hours reference finds only the departure. Whole-page accuracy hides two broken claim-to-source links."
+      ],
+      [
+        "Swap the two reference labels and verify each sentence",
+        "D supports the opening time and S supports the train departure. The answer stays factually unchanged while both references become useful."
+      ],
+      [
+        "Swap the times while keeping the references",
+        "The revised answer would open the station at 06:15 and depart at 06:00. The source would still concern the wrong event and both claims would be false."
+      ]
+    ],
+    "best": 1,
+    "transfer": "What if D now specifies Saturdays only? The opening claim needs that qualification. For a weekday question, obtain a weekday source before promising the time."
+  },
+  "Context construction": {
+    "situation": "A model can use 120 tokens in total. Instructions take 25, the question takes 15, and a reply needs 30. Search found a current rule of 35 tokens, its exception of 15 and an old example of 20. Both the rule and exception are required. Which input fits?",
+    "options": [
+      [
+        "Use the current rule and old example",
+        "The excerpts take 55 tokens against a 50-token allowance. The required exception is also missing, so trimming just five tokens cannot fix the evidence gap."
+      ],
+      [
+        "Use all three passages and reserve only ten reply tokens",
+        "The request fits numerically, but the output allowance is twenty tokens short. An incomplete reply could omit the exception even if the model saw it."
+      ],
+      [
+        "Use the current rule and exception, leaving out the old example",
+        "The evidence budget is 120 − 25 − 15 − 30 = 50 tokens. The two needed passages fill those 50 exactly. Verify the final assembled input includes both."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The question grows by ten tokens. Only 40 remain for evidence. Shorten nonessential instructions safely, use an approved shorter clause, or hold the answer. Dropping the exception would change the rule."
+  },
+  "Document ingestion": {
+    "situation": "A supplier handbook has two pages. Both contain a row called “Warranty”. The product names North and South appear only in the page headers. A file import keeps the rows but drops every header. Searches now show 12 months and 24 months with no product names. What should the importer do?",
+    "options": [
+      [
+        "Store both rows and prefer the longer warranty",
+        "Both products now appear to carry 24 months. This changes a business commitment without recovering the lost product identity."
+      ],
+      [
+        "Generate new search vectors from the same rows",
+        "The numerical representation changes, but neither original row contains a product name. There is still no evidence linking a duration to North or South."
+      ],
+      [
+        "Reimport each row with its product, page, source revision and access rules",
+        "An inspection now reveals which product owns each value. Query both products and check the returned rows against the source pages before switching the searchable copy."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A new page omits the header and continues a prior table. Carry the product forward only when the source structure confirms the continuation. Flag uncertain rows for review so a guessed association cannot enter search."
+  },
+  "Embedding generation": {
+    "situation": "A tiny search encoder represents a passage by averaging its word vectors. In this teaching model “rail” maps to [2, 0] and “pass” maps to [0, 4]. A second encoder places the same words on different axes. Which stored result lets you reproduce the first encoder’s output for “rail pass”?",
+    "options": [
+      [
+        "Store [1, 2] with the text, the first encoder’s version and its averaging rule",
+        "Each coordinate is the mean of the two inputs. The original text and version let you reproduce the numbers and choose a compatible query encoder."
+      ],
+      [
+        "Store [2, 4] with the first encoder’s version",
+        "Those numbers are sums. They point in the same direction as the mean, so a direction-only comparison may hide the mistake. The stored values still fail the encoder’s output contract."
+      ],
+      [
+        "Store [2, 1] and mark it compatible because the length is two",
+        "The coordinates have swapped meanings. A query near the first axis can now prefer a different passage even though the dimensions still match."
+      ]
+    ],
+    "best": 0,
+    "transfer": "If the encoder changes, rebuild a sample index and test known questions with its matching query encoder. Real encoders can learn context-dependent representations, so these two hand-assigned word vectors cannot predict their outputs."
+  },
+  "Human review": {
+    "situation": "The support library contains two approved notices for the same plan and effective date. Finance promises a seven-day refund window. Operations promises fourteen days. The assistant must answer a customer on day ten. Who should decide?",
+    "options": [
+      [
+        "Use whichever notice search ranks first",
+        "A slight wording change may reverse the ranking. The customer could receive opposite decisions for the same purchase without any change in authority."
+      ],
+      [
+        "Pause the promise and give the named policy owner both notices, dates and the customer’s decision point",
+        "The owner can establish which rule applies, publish a resolution and identify affected responses. The customer receives a pending-review message instead of an unverified commitment."
+      ],
+      [
+        "Apply seven days because the shorter window costs less",
+        "The system denies this claim even if the fourteen-day rule governs. Choosing by cost would silently replace the approval process."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose the policy owner confirms fourteen days for purchases after 1 May only. Check the original purchase date, record the applicable revision and add tests on both sides of the change."
+  },
+  "Reranking": {
+    "situation": "A search for “Cancel a student rail pass” returns a general timetable first, an adult cancellation page second and the student cancellation rule third. A second check can read only the first two candidates and must select one final passage. How can the correct passage win?",
+    "options": [
+      [
+        "Give the second check more time on the same two candidates",
+        "More reading time cannot reveal the excluded student rule. The best available cancellation page still applies to adults."
+      ],
+      [
+        "Select the first passage containing the word cancel",
+        "The adult rule qualifies by wording alone. The required student condition remains unchecked."
+      ],
+      [
+        "Admit three candidates and compare each against both the plan and the requested action",
+        "The student rule now reaches the second check. It matches both requirements and can move ahead of the earlier distractors while the writer still receives only one passage."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The first search now omits the student page entirely. Inspect whether the approved page was indexed and whether the user may read it. Reordering an incomplete candidate set cannot restore a missing source."
+  },
+  "Agent handoffs": {
+    "situation": "A travel planner hands a train booking to a fare checker. Job J8 originally requested Friday travel. The customer changes to Saturday, creating revision 2. A delayed fare for J8 revision 1 arrives while revision 2 is open. What should the receiving worker do?",
+    "options": [
+      [
+        "Accept the result because the job number matches",
+        "The Friday fare can be attached to Saturday travel. A shared job number identifies the request, but the revision separates its changed terms."
+      ],
+      [
+        "Keep the old result for the audit and wait for a fare matching J8, revision 2 and the requested role",
+        "The active fare remains pending. The Saturday check can finish without losing the explanation for rejecting the Friday result."
+      ],
+      [
+        "Replace the revision label on the old result before passing it on",
+        "The record would claim a Saturday check occurred when the checker priced Friday. Later reviewers could no longer reconstruct the mistake from the label."
+      ]
+    ],
+    "best": 1,
+    "transfer": "What if a new worker takes over before the fare arrives? Give it the active job, requested date, revision, pending role and deadline. It can match a delayed reply without placing a second order."
+  },
+  "Agent memory": {
+    "situation": "A support assistant remembers a shipping address from a case closed last year. In the current case the customer asks “Where will order O9 go?” The current order record is available. Which source should guide the reply?",
+    "options": [
+      [
+        "Use the saved address from the last conversation",
+        "The old case may refer to another recipient. The response could disclose an obsolete address or misdirect the customer."
+      ],
+      [
+        "Replace the account’s default address with the address on O9",
+        "A one-off delivery could now change future orders. The customer asked for information and authorised no account change."
+      ],
+      [
+        "Verify access to O9 and read its current delivery record",
+        "The reply describes this order, and the source and lookup time can be recorded. No profile update is needed to answer the question."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The order service becomes unavailable. A dated memory can explain what was seen previously, but it cannot confirm current delivery instructions. Report that the order still needs verification."
+  },
+  "Agents vs deterministic workflows": {
+    "situation": "Every valid expense below $50 goes to a manager. All others go to Finance. Auditors require identical routing for identical validated amounts. Which design best meets that requirement?",
+    "options": [
+      [
+        "Implement the two routing branches in code and test $49.99, $50 and $50.01",
+        "The results are Manager, Finance and Finance. An auditor can reproduce each decision and see exactly which side owns the boundary."
+      ],
+      [
+        "Ask a planning model to choose a destination based on the receipt narrative",
+        "Two equal amounts can be routed differently because of the wording. The organisation supplied a complete numeric rule, so the extra discretion introduces an avoidable decision point."
+      ],
+      [
+        "Request both reviewers for every expense and keep the first response",
+        "Which reviewer acts now depends on response time. A quick manager could approve a $50 expense reserved for Finance."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Suppose receipts arrive in many layouts and totals are sometimes unclear. A bounded assistant can locate possible amounts or ask for clarification. After validation, keep the same numeric branches for routing."
+  },
+  "Delegation": {
+    "situation": "A trip coordinator must compare accessible venues. One specialist can investigate wheelchair access across several approved sources. Only the coordinator may send a recommendation, and nobody may reserve a venue. What work should the specialist receive?",
+    "options": [
+      [
+        "A single instruction to open the first venue’s webpage",
+        "One page fetch returns raw text. No one has been assigned to compare the entrances, check conflicting descriptions or identify missing evidence."
+      ],
+      [
+        "Permission to choose and reserve whichever accessible venue looks best",
+        "The specialist can now make a commitment outside the task. A search that finds a good candidate could cause an unauthorised booking."
+      ],
+      [
+        "A read-only comparison task with venue IDs, access criteria, evidence requirements and a deadline",
+        "The specialist can perform several lookups, flag uncertainty and return evidence. The coordinator retains the sole publishing decision and no worker needs booking access."
+      ]
+    ],
+    "best": 2,
+    "transfer": "One specialist cannot verify a side entrance before the deadline. Return that venue as unverified with the sources checked. The coordinator can request clarification or choose a verified alternative without inventing accessibility."
+  },
+  "Long-running asynchronous agents": {
+    "situation": "At 09:00 an assistant sends two document checks that can finish later. At 09:04 it saves the first result to durable storage. Its worker stops at 09:05. A replacement starts at 09:07 and receives the second result at 09:08. The deadline is 09:10. What should the replacement do?",
+    "options": [
+      [
+        "Restore the saved job and first result, verify the second result belongs to it, then record completion once",
+        "The evidence is complete at 09:08. The replacement can finish before the deadline and avoid resending work that was already accepted."
+      ],
+      [
+        "Start a new job and resend both checks after every restart",
+        "Replies for the old job can now mix with new work. Extra calls waste time, and the new job might miss the original deadline."
+      ],
+      [
+        "Finish using only the result that arrived after restart",
+        "The replacement ignores the saved evidence requirement. A single result could produce a recommendation without the other required approval."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The second result now arrives at 09:12. Keep the original run closed or on hold under its deadline policy, record the late reply and obtain a fresh decision before taking any expired action."
+  },
+  "Multi-agent systems": {
+    "situation": "An event desk needs proof that a venue holds 70 attendees and that its step-free entrance is open on Sunday. The floor-plan service knows capacity. The facilities desk knows Sunday access. How should two agents collaborate?",
+    "options": [
+      [
+        "Ask both agents to estimate capacity from the same plan and accept agreement",
+        "Both may agree on 70 seats while neither checks the entrance. Two matching answers can leave one entire requirement uncovered."
+      ],
+      [
+        "Give each agent its own evidence source and require the coordinator to validate both for the same venue and date",
+        "One worker returns capacity and one returns access. The coordinator can reject missing or mismatched evidence and issue a single recommendation."
+      ],
+      [
+        "Let each agent send its own recommendation when its check passes",
+        "The customer could receive an early approval from the capacity worker before facilities reports that the entrance is closed."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A verified service now returns both facts together. Try one worker with one read and compare accuracy and delay. Separate agents add little if their responsibilities and sources are no longer distinct."
+  },
+  "Orchestration": {
+    "situation": "A planner needs two independent checks, inventory in four minutes and delivery in six. A final review takes two minutes and cannot begin until both checks finish. With no other delays, which schedule can finish within nine minutes?",
+    "options": [
+      [
+        "Run inventory, then delivery, then review",
+        "The operations take 4 + 6 + 2 = 12 minutes. The deadline passes three minutes before the review can finish."
+      ],
+      [
+        "Begin review as soon as inventory returns at minute four",
+        "Review starts without the delivery decision. Its apparent finish at minute six relies on evidence that was unavailable when the review began."
+      ],
+      [
+        "Launch both checks together and start review at minute six",
+        "The slower check sets the wait to six minutes. Review adds two minutes, giving a valid result at minute eight with one minute to spare."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Delivery now requires a warehouse code returned by inventory. The checks must run in sequence, taking twelve minutes including review. Renegotiate the deadline or speed up a stage without skipping evidence."
+  },
+  "Planning": {
+    "situation": "A planner must find a train arriving before 18:00 with step-free access. The traveller prefers a quiet coach. Train A arrives at 17:45 with step-free access and no quiet coach. B arrives at 18:05 with both features. C arrives at 17:30 with a quiet coach and unknown access. Which result can be recommended now?",
+    "options": [
+      [
+        "Train A, with the missing preference disclosed",
+        "Both required conditions have evidence. The traveller can decide whether to accept the lack of a quiet coach."
+      ],
+      [
+        "Train B, because it has both coach features",
+        "It misses the hard arrival deadline by five minutes. A preferred feature cannot override a required arrival time."
+      ],
+      [
+        "Train C, assuming unknown access is acceptable",
+        "The plan treats an unverified accessibility requirement as satisfied. Confirm access before offering C as an eligible option."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The traveller now says the quiet coach is essential. No current option is fully verified. Check access for C or ask whether a requirement can change before offering a substitute."
+  },
+  "Short-term and long-term memory": {
+    "situation": "A traveller’s saved profile says “prefer morning departures”. For one conference they ask “leave after 16:00 on Friday”. The assistant may need to resume this search tomorrow. Where should the two instructions live?",
+    "options": [
+      [
+        "Replace the profile with a permanent afternoon preference",
+        "A temporary conference constraint will influence later trips. Tomorrow’s search may work, but future recommendations inherit a preference the traveller never requested."
+      ],
+      [
+        "Keep the profile and save the Friday constraint with this trip’s recoverable task record",
+        "The resumed search filters for departures after 16:00. The ordinary morning preference remains available for future trips and this temporary instruction can expire when the trip closes."
+      ],
+      [
+        "Save only the standing morning preference across the restart",
+        "The worker loses the current exception. Its first recommendation tomorrow may be an unusable morning departure."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The traveller later asks to prefer afternoons on all future trips. Confirm that scope, update the permitted profile entry and retain this trip’s exact deadline separately until the job ends."
+  },
+  "State management": {
+    "situation": "A service must close case C5 and send one confirmation. Case C6 must remain open. The database now shows C5 closed and C6 open. The message provider timed out before returning a receipt. What should the saved operation record say?",
+    "options": [
+      [
+        "Case closed, confirmation unverified, provider lookup required",
+        "The next worker can investigate by operation ID without closing the case again. The record preserves the verified business change and the unresolved external effect."
+      ],
+      [
+        "Complete because the target case is closed",
+        "The dashboard hides a possible missing confirmation. A later worker sees no outstanding work even if the provider never sent the message."
+      ],
+      [
+        "Failed, repeat both steps with a new operation ID",
+        "The new request can send a second confirmation if the first delivery succeeded. It also disconnects the retry from the original investigation."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The provider finds exactly one receipt for C5, but a later audit shows this operation also closed C6. Keep the delivery result, flag the unintended change and seek an authorised correction for C6."
+  },
+  "Workflow coordination": {
+    "situation": "A release needs one passing test report and one passing security review for build 42. A message queue delivers the test report twice, then a security approval for build 41. Should the release proceed?",
+    "options": [
+      [
+        "Proceed after the two test messages because two positive results arrived",
+        "The same completed check has been counted twice. Build 42 still lacks a security decision."
+      ],
+      [
+        "Pair the latest security approval with the test report even though their builds differ",
+        "A change introduced in build 42 was never covered by that approval. Combining nearby versions creates a misleading green result."
+      ],
+      [
+        "Record one result per required role and build, then wait for security on 42",
+        "The duplicate leaves one test entry. The older approval remains attached to 41. The release stays on hold until both distinct roles cover 42."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Two copies of the correct security approval now arrive together. Save the transition from waiting to released once, with a unique release ID. Repeated delivery should show the same decision without a second deployment."
+  }
+}

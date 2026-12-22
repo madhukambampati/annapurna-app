@@ -8,19 +8,25 @@ See CAREER_PATH_AUDIT.md for original sequences and CURRICULUM_COVERAGE.json for
 
 ## Before and after
 
-The matrix has 324 named rows for A–L and 13 additional programming and data rows from benchmark 11. Database transactions appear in G. Cross-domain names intentionally recur. A and C share one function-calling drill. Agent recovery and service recovery use different evidence. The 337 rows map to 336 short exercises, 50 experiments and ten specializations. For each row, currentLearningDepth is the original rating. afterDepth is a conservative editorial floor. Preserve stronger existing coverage, credit a definition and a worked prediction as basic, and count a new hands-on activity only for the explicitly manipulated quantities listed in src/studio/inventory.ts. Do not infer that every term in a workbench has a separate production scenario.
+The matrix has 324 named rows for A–L and 13 additional programming and data rows from benchmark 11. Database transactions appear in G. Cross-domain names intentionally recur. A and C share one function-calling drill. Agent recovery and service recovery use different evidence. The 337 rows map to 336 short exercises, 50 experiments and ten specializations. For each row, currentLearningDepth is the original rating. afterDepth is a conservative editorial floor. Preserve stronger existing coverage. A definition with a worked prediction earns basic coverage. A three-way scenario with specific consequences and a changed condition earns partial coverage. Only the explicitly manipulated quantities listed in src/studio/inventory.ts receive new hands-on credit. Do not infer that every term in a workbench has a separate production scenario.
 
 | Depth | Original entries | After entries |
 | --- | ---: | ---: |
 | 1 Missing | 32 | 0 |
 | 2 Mentioned | 23 | 0 |
-| 3 Basic | 48 | 77 |
-| 4 Partial | 57 | 47 |
+| 3 Basic | 48 | 0 |
+| 4 Partial | 57 | 124 |
 | 5 Strong conceptual | 40 | 38 |
 | 6 Strong practical | 118 | 156 |
 | 7 Production scenario | 19 | 19 |
 
-An existing career reference means the roadmap assigns the cited lesson, lab or assessment. A missing URL means no directly mapped resource of that kind was credited. Named assessments are related pools and may sample questions. Evidence is checked against e8e7554. URL and implementation status refer to the new branch. Direct coverage of some topics remains basic. Examples and rubric explanations cannot establish independent ability to build a system.
+An existing career reference means the roadmap assigns the cited lesson, lab or assessment. A missing URL means no directly mapped resource of that kind was credited. Named assessments are related pools and may sample questions. Evidence is checked against e8e7554. URL and implementation status refer to the new branch. For 124 topics the guided decision is still only partial coverage. Independent application in different settings needs more evidence. Examples and rubric explanations cannot establish independent ability to build a system.
+
+## First encounter and transfer
+
+For a learner without previous IT experience, start at the definition, use **Walk me through it** and follow one change with **Next step**. The walkthrough uses the saved example inputs, hides configuration and explains the observed result without awarding credit. Choose **Try it myself** to start the independent experiment. Complete the trace, validate a repair and check your reasoning. A learner who already knows the basics can go straight to the controls.
+
+The 124 branching decisions are under **Learn the terms**. Each has three different consequences and a changed situation. They are optional rehearsal. The 30 project predictions check the original data. The ten downloadable starters also test 24 additional cases such as permission denial, collateral changes and incomplete traces. These exercises provide practice with conditions that a happy-path example misses.
 
 ## Where to reproduce the engineering benchmarks
 

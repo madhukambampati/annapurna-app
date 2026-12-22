@@ -1,0 +1,724 @@
+{
+  "Product discovery": {
+    "situation": "A team wants to add folder uploads to a project checker. In two observed sessions, one visitor had twenty files ready and another only wanted to see what a report looked like. What would help you decide what to build first?",
+    "options": [
+      [
+        "Ask both visitors to pick a preferred folder icon.",
+        "You learn which icon they recognise. You still cannot tell how often people arrive with no project to upload."
+      ],
+      [
+        "Watch new visitors attempt their own review task and record what they bring and where they pause.",
+        "You can separate people with many files from those exploring without files. Count who gets stuck for each reason before choosing a feature."
+      ],
+      [
+        "Count how often the existing file picker opens.",
+        "A picker can open during either task. The total includes accidental opens by visitors who expected a demonstration."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose every visitor brings a folder but company policy forbids uploads. Test an on-device review using an approved fictional folder. A faster transfer would leave the policy barrier in place."
+  },
+  "Problem validation": {
+    "situation": "Several visitors abandon a project review after seeing “Choose a file”. The team suspects slow uploads. Your test page waits for a second confirmation before sending anything. Which observation would most directly challenge the team’s explanation?",
+    "options": [
+      [
+        "People leave before confirming and describe a fear of sharing private work.",
+        "No transfer had started. Ask visitors what they expected to leave the device and test whether clear disclosure resolves the hesitation."
+      ],
+      [
+        "The largest allowed file takes longer to send than a small one.",
+        "This confirms a performance difference for completed transfers. It cannot explain why a particular visitor stopped before sending."
+      ],
+      [
+        "Most people who reach the final report finish reading it.",
+        "This tells you about visitors who passed the troublesome step. Their experience leaves the reason for earlier exits unresolved."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Now small and large files start equally often, but large transfers time out. Reproduce with two fictional sizes on the same connection. A timeout at the same size gives the team a measurable performance hypothesis."
+  },
+  "User research": {
+    "situation": "Two volunteers will try the same project checker using only a keyboard. You want to find out whether they can independently review an example without sending a file. Which session plan yields comparable evidence?",
+    "options": [
+      [
+        "Demonstrate the keyboard sequence and ask both people to repeat it.",
+        "Successful repetition shows that they followed the demonstration. The hints hide whether someone could discover the route alone."
+      ],
+      [
+        "Show a screenshot and ask which action seems more welcoming.",
+        "This records an impression. A screenshot cannot reveal whether keyboard focus reaches the action."
+      ],
+      [
+        "Give both the same goal, observe silently, and record their first choice, stopping point and any help needed.",
+        "The task stays constant. You can compare independent completion and identify the exact place where a keyboard action failed."
+      ]
+    ],
+    "best": 2,
+    "transfer": "One volunteer asks for help mid-task. Record the barrier, offer the smallest useful hint, then mark the rest as assisted. That preserves evidence of both discovery and recovery."
+  },
+  "User journeys": {
+    "situation": "A visitor reads a sample report, chooses “Review my project” and selects a file the checker cannot read. The old sample report stays visible. What should the next screen do?",
+    "options": [
+      [
+        "Keep the sample finding under the new project name until processing succeeds.",
+        "The heading now links a real project to a finding that came from the sample. The visitor may fix something the checker never examined."
+      ],
+      [
+        "Keep the sample clearly labelled, explain the failed selection and offer a choice to retry or return to the sample.",
+        "The visitor can identify which report belongs to which task. A retry keeps the intended route without presenting sample results as personal findings."
+      ],
+      [
+        "Return to the home page and clear all choices.",
+        "This removes the misleading report but also loses the visitor’s place. They must rediscover the upload route and the reason it failed."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If the visitor cancels the file picker instead, return focus to the control that opened it and keep the sample label. Cancellation supplies no new input and requires no error recovery."
+  },
+  "MVP development": {
+    "situation": "A team has one afternoon to test whether beginners can use a report to correct a configuration error. Which first version of the checker can answer that question?",
+    "options": [
+      [
+        "Offer a fictional configuration, one explained finding, an editable choice and a repeat check.",
+        "The learner can choose a repair and see the check change. Observe whether they can explain why their correction worked without hints."
+      ],
+      [
+        "Publish a gallery of finished reports with a button for requesting more examples.",
+        "Requests indicate interest. Nobody can attempt a correction, so the central assumption remains untested."
+      ],
+      [
+        "Build support for six file formats and list each detected issue by code.",
+        "You can measure file compatibility. Unexplained codes and no repeat check obscure whether the report helps a beginner fix anything."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The next question is whether a visitor can apply the rule independently. Change the setting name and provide a fresh fixture without the worked hint. A correct repair and explanation show transfer beyond repeating the first choice."
+  },
+  "Product onboarding": {
+    "situation": "A new visitor has no project. They open a checker and see eight configuration switches, an empty report and an inactive “Run” button. Which first step gets them to useful evidence with the least setup?",
+    "options": [
+      [
+        "Show a tour explaining every switch before the report can open.",
+        "Visitors learn where controls sit but still lack an input. Finishing the tour leaves Run inactive."
+      ],
+      [
+        "Open a completed report immediately and hide its source in advanced details.",
+        "A finding appears quickly, but a visitor cannot tell what was checked. Someone may mistake the result for a review of their own work."
+      ],
+      [
+        "Offer a labelled sample beside the personal project option, preselect safe settings and show one action after the sample runs.",
+        "The visitor can run a real check on the example, see its source and act on a finding. Optional settings remain available when needed."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A returning reviewer already has a project ready. Keep “Review my project” directly available. Requiring a tour or sample on every visit now delays the intended task."
+  },
+  "UX writing": {
+    "situation": "An upload reaches the review service, then the reply times out. The service may still be processing the file. A “Check status” action can look up the original request. Which message helps the visitor recover safely?",
+    "options": [
+      [
+        "“Review failed. Upload again.”",
+        "The service has not confirmed failure. Sending a second copy could start duplicate work while the original is still processing."
+      ],
+      [
+        "“We lost the reply. Your review may still be running. Check status before sending another copy.”",
+        "The message states what is known, what remains uncertain and how to verify the first request without resending the file."
+      ],
+      [
+        "“Upload complete. Your report will appear soon.”",
+        "The upload arrived, but the service might have rejected the file during analysis. The promised report has no confirming evidence."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If the browser rejected the file before sending anything, say “This file is too large. Nothing was sent. Choose a smaller file.” Looking up a request would be pointless because none exists."
+  },
+  "CTA optimization": {
+    "situation": "Two button designs each reach 100 first-time visitors asked to inspect a sample. A gets 80 clicks and 30 correct sample reviews. B gets 60 clicks and 45 correct sample reviews. The goal is correct completion per visitor. Which decision fits this trial?",
+    "options": [
+      [
+        "Keep B for further testing because 45 of 100 visitors completed the intended review.",
+        "B reached 45% correct completion versus 30% for A, a gain of 15 percentage points in this trial. Check uncertainty and unintended uploads before a wider rollout."
+      ],
+      [
+        "Choose A because 20 more people clicked.",
+        "A attracts more clicks but leaves fewer visitors with a completed sample review. The measure rewards activity before the required outcome."
+      ],
+      [
+        "Report B’s overall completion as 75% because 45 of 60 finished.",
+        "That rate applies only to people who clicked. It excludes the forty visitors who never acted and overstates overall completion."
+      ]
+    ],
+    "best": 0,
+    "transfer": "If any unintended upload is a release blocker and B causes one, hold B despite the increase. Review what people thought the action would do, change the label and retest."
+  },
+  "Product-led growth": {
+    "situation": "A fictional checker offers a useful example before sign-up. The team wants to know whether visitors recommend it because the example helped them. Which evidence would best support that explanation?",
+    "options": [
+      [
+        "Count every appearance of the share button.",
+        "This measures how often sharing was offered. The count can rise even if nobody chooses to recommend the tool."
+      ],
+      [
+        "Require an invitation before visitors can see their results and count invitations.",
+        "An invitation now unlocks the report. The count cannot distinguish a genuine recommendation from compliance with a requirement."
+      ],
+      [
+        "After a successful repair, offer an optional sample link and ask volunteers what they wanted another person to learn from it.",
+        "A voluntary recommendation after a useful result and the reason given are evidence for the hypothesis. Check whether recipients can also complete the task before drawing broader conclusions."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A team now works under a no-sharing policy. Test whether reviewers voluntarily return with another permitted task. Repeat use supports ongoing value, while referrals remain unmeasured."
+  },
+  "Retention": {
+    "situation": "Day-seven retention here means finishing another review exactly seven days after the first. Of 50 people who finished once, 30 have had a full seven days to return. Nine of those 30 returned on day seven. What can you report today?",
+    "options": [
+      [
+        "18%, using all 50 first reviewers.",
+        "This counts 20 people as absent before their day seven arrives. It biases the early report downward."
+      ],
+      [
+        "30% among the 30 eligible reviewers, with 20 still waiting for follow-up.",
+        "Nine divided by 30 is 30%. Everyone in that group had the full opportunity to return. Update the report when the remaining 20 become eligible."
+      ],
+      [
+        "45%, using the 20 recent reviewers.",
+        "The nine observed returns belong to the earlier group. Dividing by a different group mixes people who had different opportunities."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Suppose the rule changes to any return within seven days. Four additional eligible people returned only on day three. Count each person once, so the new figure is 13 of 30, about 43.3%. Label the changed definition."
+  },
+  "User engagement": {
+    "situation": "A report offers a suggested repair. Of 40 reviewers, 18 clicked “Apply”, 12 saved a change and 10 passed the same check after saving. The team defines meaningful use as a verified repair. Which measure fits?",
+    "options": [
+      [
+        "10 of 40, or 25%.",
+        "Only ten reviewers have evidence that the change resolved the issue. Compare the twelve saved changes with the ten successful reruns to investigate where repair stopped."
+      ],
+      [
+        "18 of 40, or 45%.",
+        "Clicks show intent. Six people did not save and another two lack a successful rerun, so the click rate overstates verified repair."
+      ],
+      [
+        "10 of 12, or about 83%.",
+        "That describes the success rate among people who saved. It excludes everyone who never reached that step, including people confused by the suggestion."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Reviewers can now resolve a finding by supplying proof that it does not apply. Track verified repairs and accepted explanations separately. For total resolution, count each resolved finding once even if both actions occurred."
+  },
+  "Feedback analysis": {
+    "situation": "Support receives six messages saying “It froze”. Four come from one person who cannot dismiss the file dialog with a keyboard. Two other people waited for a slow report. What should the team record?",
+    "options": [
+      [
+        "Six independent reports that the analysis engine is slow.",
+        "This counts repeat messages as separate people and assigns a speed problem to someone who never reached analysis."
+      ],
+      [
+        "One general complaint about performance, represented by the most frequent words.",
+        "The shared phrase hides two failure points. Improving analysis speed would leave the trapped keyboard user unable to proceed."
+      ],
+      [
+        "Two issues with distinct reproduction steps, retaining the six-message count and three affected participants.",
+        "Reproduce the keyboard barrier and slow response separately. Count the people and contacts independently and prioritise the full task blockage even if fewer people reported it."
+      ]
+    ],
+    "best": 2,
+    "transfer": "If the messages are anonymous and cannot be linked, report contacts only. Group by observed step, mark the number of affected people unknown and recruit volunteers to test each explanation."
+  },
+  "Product analytics": {
+    "situation": "A pilot assigned 80 people to a report flow. Its activity log shows 32 completion entries. Four entries repeat an earlier completion ID, and three other entries belong to staff outside the pilot. Each remaining ID represents one assigned person. What is verified completion?",
+    "options": [
+      [
+        "40%, from 32 entries divided by 80 people.",
+        "Repeat entries and staff activity still inflate the numerator. The log contains more events than eligible people finishing."
+      ],
+      [
+        "31.25%, from 25 eligible completions divided by 80 assigned people.",
+        "Remove four repeated entries and three staff entries. All 80 assigned people stay in the denominator because none of the exclusions changed assignment."
+      ],
+      [
+        "About 34.25%, from 25 completions divided by 73 people.",
+        "Subtracting seven entries from the original group removes people who were never extra assignments. It changes the denominator without evidence."
+      ]
+    ],
+    "best": 1,
+    "transfer": "If five assigned people lost their completion records and none is among the 25 verified, show a possible range of 25 to 30 completions out of 80. Recover the missing evidence before comparing versions."
+  },
+  "Privacy-first product development": {
+    "situation": "A browser-based checker is used on shared classroom laptops. Reviewers want to keep a report after closing the tab. Files must stay on the device, and a later user must not see earlier work by default. Which design best meets both goals?",
+    "options": [
+      [
+        "Keep the report in memory and offer a deliberate, clearly labelled export to a private location chosen by the reviewer.",
+        "A fresh session starts empty. The reviewer controls whether a file remains and where it is saved. Explain that a download placed in a shared folder can still be read by others."
+      ],
+      [
+        "Store the latest report in the browser and restore it for everyone who reopens the site.",
+        "The report stays on the device, but the next person using that profile could see the previous person’s work. Local storage can persist across sessions."
+      ],
+      [
+        "Send a copy to a private support mailbox and provide a download link.",
+        "Even restricted access involves transferring the file off the device. That violates the stated boundary before the reviewer downloads anything."
+      ]
+    ],
+    "best": 0,
+    "transfer": "If the classroom also forbids downloads, remove export and clearly state that closing the session discards the report. Explain the conflict with the request to retain work and seek an approved private destination before offering persistence."
+  },
+  "Trust signals": {
+    "situation": "A checker displays “Project details never leave this browser”. A test with a fictional file shows that the error service receives its folder name whenever parsing fails. What should the team do before repeating the promise?",
+    "options": [
+      [
+        "Keep the promise because the full project contents stayed on the device.",
+        "A folder name can reveal a client or internal initiative. The observed error request already contradicts the broader promise."
+      ],
+      [
+        "Add a secure-connection icon next to the promise.",
+        "An encrypted connection can protect the folder name during transfer. It still transfers that name to the error service."
+      ],
+      [
+        "Remove project details from errors, retest ordinary and failure paths with distinctive sample markers, and describe the verified boundary.",
+        "Inspect both request contents and retained logs. A specific claim about tested data paths gives users evidence they can evaluate. Document any remaining transfer before file selection."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The checker gains an optional external review. Label the local and external routes separately, identify the recipient and contents, and require a deliberate choice before sending. One blanket local-only claim would now be misleading."
+  },
+  "Communicating product limitations": {
+    "situation": "A dependency report found no listed warnings in a project’s main package list. It could not inspect packages included inside other packages. A manager needs a release recommendation. Which summary is justified?",
+    "options": [
+      [
+        "“No dependency risks found. Release approved.”",
+        "The broad statement hides unexamined components. A risk in an included package could still affect the release."
+      ],
+      [
+        "“No matches in the main list. Included packages remain unchecked. Review the built package inventory before approval.”",
+        "This names the evidence, identifies the missing scope and gives the reviewer a specific way to close the gap. Hold approval until the required inventory is available."
+      ],
+      [
+        "“Every included package is unsafe until we inspect it.”",
+        "Missing evidence leaves their status unknown. Treating all of them as confirmed defects misdirects repair work and overstates what the tool established."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A later scan covers all packages but uses yesterday’s warning list. State the list date and run again with today’s list if the release rule requires current advisories. Complete inventory and current evidence are separate checks."
+  },
+  "Designing understandable scores and reports": {
+    "situation": "A release review expected 20 checks. Twelve passed, three failed and five were skipped, including the required permission check. A lead wants one summary showing success, coverage and whether to proceed. Which report is accurate?",
+    "options": [
+      [
+        "“12 of 15 run passed (80%). Coverage was 15 of 20 (75%). Hold for failures and the missing permission check.”",
+        "The pass rate describes executed checks. Coverage compares executed with expected checks. The decision names both observed failures and a required check with no result."
+      ],
+      [
+        "“80% ready. Approve because most checks passed.”",
+        "The 80% describes successful checks among those run. It supplies no evidence for the five skipped checks and cannot override a required check."
+      ],
+      [
+        "“12 passed, 8 failed. Every check has a result.”",
+        "Only three failures were observed. The other five need execution or an explanation for omission. Combining them would send the team looking for five unconfirmed defects."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Now a configuration error skips all 20 checks. Show 0 of 20 executed, pass rate “Not assessed” and a hold decision. With no executed checks there is no denominator for a pass rate."
+  },
+  "AI-generated code validation": {
+    "situation": "A shop charges $4 delivery for orders below $30. An AI assistant wrote the checkout and its tests. Its test expects $34 for a $30 order and passes. What evidence should decide whether the patch ships?",
+    "options": [
+      [
+        "Approve the delivery calculation after reviewing the passing test report",
+        "The code and its test agree on the same mistake. A customer at exactly $30 would still pay $4 too much."
+      ],
+      [
+        "Calculate totals at $29, $30 and $31 from the agreed delivery rule",
+        "The expected totals are $33, $30 and $31. Comparing the program with this independent calculation exposes the error at $30 and gives a repeatable test for the repair."
+      ],
+      [
+        "Ask the assistant to explain the $34 total in a code comment",
+        "A plausible explanation may repeat the assumption in the generated code. It leaves the disagreement with the delivery rule unresolved."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A new rule uses the amount after discounts. A $32 basket with a $5 coupon now costs $31 including delivery. Add that case alongside the original three so a patch using the pre-discount total cannot pass unnoticed."
+  },
+  "Decision tables": {
+    "situation": "A delivery rule has two conditions. Guests pay $6 below $40 and $3 from $40. Members pay $3 below $40 and nothing from $40. A candidate gives every member free delivery. Which table of expected fees tests all four combinations in the order guest $39, guest $40, member $39, member $40?",
+    "options": [
+      [
+        "$6, $3, $0, $0",
+        "This table accepts the candidate’s behavior. It would miss the $3 fee due from a member at $39."
+      ],
+      [
+        "$6, $6, $3, $3",
+        "These amounts treat $40 as below the threshold. The test would reject correct prices for both types of customer at exactly $40."
+      ],
+      [
+        "$6, $3, $3, $0",
+        "Each row crosses a customer type with a side of the spending rule. The third row exposes the missing $3 fee while the last protects the genuine free-delivery case."
+      ]
+    ],
+    "best": 2,
+    "transfer": "Pickup becomes free for everyone. Add pickup as a third condition. A full table has eight rows. The four pickup rows can share one rule because membership and basket value no longer affect them."
+  },
+  "Exploratory testing": {
+    "situation": "In a fictional box office, one click on Reserve shows two seats held. Reopening the page shows one. You have ten minutes to investigate. Which next experiment gives you the clearest lead?",
+    "options": [
+      [
+        "Start with a fresh show and compare one click with its request log and saved holds",
+        "If one request and one saved hold accompany two on-screen entries, investigate the display first. Preserve the steps and timing, then vary one factor such as reopening before the reply."
+      ],
+      [
+        "Double-click on the original show and compare the new seat count with the first run",
+        "You changed the number of clicks and reused a previous reservation. A larger count could come from either change, so the original one-click discrepancy remains unexplained."
+      ],
+      [
+        "Refresh again, close the issue if the count stays at one and move on",
+        "The refresh hid the symptom. Without checking the stored holds you cannot tell whether another customer lost access to a seat."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The next run shows one request but two stored holds. Follow that request through the booking service, save the two hold IDs and repeat with a clean starting state. The evidence now points beyond a display-only issue."
+  },
+  "Integration testing": {
+    "situation": "A checkout service writes receipt R18 to a local practice database that stores whole cents. The service displays $12. A separate reporting screen reads $1,200 after restart. Which test best locates the mismatch?",
+    "options": [
+      [
+        "Send each screen a prepared $12 receipt and compare the two displayed totals",
+        "Both screens may display the desired amount. The prepared reply bypasses the write and read operations that disagree."
+      ],
+      [
+        "Save a fresh $12 sale and compare stored cents with the reloaded report for R18",
+        "The database contract uses cents, so expect 1,200 stored and $12 displayed. Checking both boundaries after a fresh connection separates a wrong write from a reader that interprets cents as dollars."
+      ],
+      [
+        "Insert 1,200 directly in the database and confirm that the saved value is 1,200",
+        "A successful insert establishes that the column can hold the number. The unit conversion between the connected components remains untested."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Reports now update from a delayed copy. Wait for the copy to show the sale’s version before comparing amounts, with a fixed deadline. A missed deadline is a freshness failure. A wrong amount at the correct version still indicates a data problem."
+  },
+  "Metamorphic testing": {
+    "situation": "A print shop prices a job using total pages and paper type. The full price formula is hard to reproduce. A quote for 120 pages arrives as two files of 90 and 30 pages. Which change should leave the quote unchanged?",
+    "options": [
+      [
+        "Place separate orders for 90 and 30 pages, then add the quotes",
+        "Two orders can fall into different volume bands. A different total could be legitimate, so this comparison cannot establish a fault."
+      ],
+      [
+        "Double the number of pages in this job and expect exactly twice the price",
+        "A volume discount can change the price per page. The relationship assumes a pricing rule the shop never promised."
+      ],
+      [
+        "Merge both files into one 120-page file with the same paper type",
+        "The inputs that determine price are unchanged. A difference exposes a file-handling error even without knowing the correct dollar amount. Reversing the two files provides another check."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The shop adds $2 for each file after the first. A two-file quote should now exceed the combined quote by $2. Reordering the files should still preserve the price because their count stays the same."
+  },
+  "Mocking": {
+    "situation": "One consented customer should receive one pickup message for parcel P8. A mock, a substitute that checks calls, records two sends for P8. The local shipment table contains one row. What conclusion is justified?",
+    "options": [
+      [
+        "Fail the one-send rule and inspect both calls for parcel P8",
+        "Two calls break the agreed interaction even though there is one shipment. The mock received both calls, so no real message was delivered during this test."
+      ],
+      [
+        "Pass because the table contains a single shipment",
+        "The shipment count answers a storage question. Two send attempts could still create duplicate alerts in a connected system."
+      ],
+      [
+        "Report two deliveries to the parcel owner based on the mock record",
+        "The mock records attempts. It cannot confirm delivery, and a real messaging service might suppress repeated requests."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The contract now permits one retry after a timeout. Arrange a timeout followed by success. Check that both calls carry the same parcel, recipient and operation ID, then separately verify one delivered message with a controlled local receiver."
+  },
+  "Property-based testing": {
+    "situation": "A fictional shop gives exactly $5 off every basket costing at least $25. A generated test tries every whole-dollar price from $1 through $100. It checks only that savings are either $0 or $5. A broken implementation never grants a discount. How should you strengthen the test?",
+    "options": [
+      [
+        "Repeat the same savings check with prices up to $1,000",
+        "Every example still saves zero, which the weak rule allows. More inputs cannot repair a missing expectation."
+      ],
+      [
+        "Require zero savings below $25 and exactly $5 from $25 onward",
+        "The broken program now fails on all 76 eligible prices. Keep $25 as the smallest failing example in this range so a developer can reproduce it quickly."
+      ],
+      [
+        "Require the final price to stay below the original price for every basket",
+        "The test now rejects correct behavior for the 24 small baskets that do not qualify. A stricter rule can be wrong if it ignores eligibility."
+      ]
+    ],
+    "best": 1,
+    "transfer": "Prices may now include cents. Generate integer cents to avoid decimal rounding, then include 2,499, 2,500 and 2,501. A program that rounds a $24.99 basket up before checking eligibility will fail the first case."
+  },
+  "Risk-based testing": {
+    "situation": "A shop must choose one last check before releasing a pricing change. Support found a $20 overcharge on a split shipment. The current suite checks only single shipments. A spelling mistake also appears on every invoice. Which check should run first?",
+    "options": [
+      [
+        "Compare invoice spelling across all shipping methods",
+        "This can confirm a widespread defect, but leaves the known financial failure unmeasured in the affected shipment type."
+      ],
+      [
+        "Repeat the fastest single-shipment check with fresh data",
+        "The test may stay green because it never divides the shipment. Repetition alone does not cover the reported risk."
+      ],
+      [
+        "Split a $60 order and compare both charges with the agreed total",
+        "If two $40 charges appear, the customer loses $20. Keep the release on hold for that route and retest the repair against both single and split shipments."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The spelling issue turns out to change a mandatory warning from “do not use” to “do use”. Reassess severity immediately. A misleading safety warning can outweigh the billing loss, so block the affected output and validate both fixes."
+  },
+  "State transition testing": {
+    "situation": "An invoice starts unpaid. Pay should move it to paid and issue one receipt. A later cancellation request must send a paid invoice to refund review, where Pay is unavailable. Which sequence checks the new rule and protects against a second charge?",
+    "options": [
+      [
+        "Pay, cancel, try Pay again and inspect state and receipt count after each step",
+        "The expected states are paid, refund review and refund review. The receipt count stays at one. A new receipt or a return to paid exposes an invalid transition."
+      ],
+      [
+        "Cancel an unpaid invoice and confirm its cancellation and zero receipts",
+        "This covers cancellation from a different starting state. The behavior of a paid invoice in refund review remains unknown."
+      ],
+      [
+        "Pay, cancel and compare only receipt counts before and after cancellation",
+        "The receipt count could stay at one even if cancellation incorrectly closes the invoice. The pending review and the effect of another Pay attempt remain unchecked."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A reviewer may now decline the refund. Start in refund review and decline it. The invoice should return to paid using its original receipt. Repeat Pay to confirm that restoring the state did not create a second payment opportunity."
+  },
+  "Stubbing": {
+    "situation": "A local timetable screen uses a stub, a substitute that always returns a chosen reply. The stub returns a valid response with zero departures. The screen shows “Connection failed”. What is the best next step?",
+    "options": [
+      [
+        "Record a service outage when the timetable contains no departures",
+        "The chosen reply was successful. Empty results are valid for this test, so an outage report would point to the wrong component."
+      ],
+      [
+        "Test an empty schedule and a timeout separately",
+        "These controlled replies distinguish an empty schedule from a communication failure. The first should show an empty state and the second a recovery option."
+      ],
+      [
+        "Supply a single departure and close the issue if the row appears",
+        "A successful listing confirms the nonempty display path. It leaves the misleading error message for an empty day in place."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The screen now promises to show the last saved schedule during an outage. Seed yesterday’s timetable and supply a timeout. Check the date and a visible stale-data warning. Use a connected local service separately to verify how the cache gets filled."
+  },
+  "Test coverage": {
+    "situation": "All pricing statements ran during the tests. The team introduced four separate deliberate mistakes that each change a valid bill. The tests caught a double fee and a wrong tax rate. They missed a skipped final item and an incorrect zero-quantity charge. What does this establish?",
+    "options": [
+      [
+        "Report complete protection because each statement ran in the tests",
+        "Execution shows which code was reached. The two wrong bills that escaped show that the checks did not verify every relevant outcome."
+      ],
+      [
+        "Estimate that half of future customer invoices will have incorrect totals",
+        "The four mistakes were selected by the team. They provide no estimate of how frequently real customer orders will encounter defects."
+      ],
+      [
+        "Report 2 of 4 deliberate faults caught and target the gaps with new orders",
+        "Detection for this set is 50%. A multi-item order and a zero-quantity case with explicit expected totals target the two remaining gaps. Rerun the original and each altered version."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A fifth code change merely renames a local variable and produces identical bills for every valid input. Exclude that equivalent change from the detection denominator and document why. It gives a correct test no observable difference to detect."
+  },
+  "Test doubles": {
+    "situation": "A library app reserves a book and sends a notice. The team has a stub that supplies replies, a mock that verifies calls and a local database. Which plan can show that the screen handles a full queue, a reservation requests one notice and the hold survives reopening?",
+    "options": [
+      [
+        "Stub a full queue, mock the sender and reopen a stored hold",
+        "The stub controls the rare reply. The mock checks who should receive the notice and how often. The database test independently shows whether the reservation survives a new session."
+      ],
+      [
+        "Use a successful stub for all three checks and read its reply after restarting",
+        "The stub can repeat the same book ID forever. It neither exercises the full-queue screen nor demonstrates that a hold was written."
+      ],
+      [
+        "Verify one message request and use the book ID in the call as proof of a saved hold",
+        "A mock can accept a call even if saving the hold later fails. The queue-error behavior and persistence would remain untested."
+      ]
+    ],
+    "best": 0,
+    "transfer": "The library adds a rule that a failed save must never send a notice. Supply a failed save, expect zero sender calls and verify the book remains available in a separate connected test. Each observation answers a different part of the rule."
+  },
+  "CVE and CVSS fundamentals": {
+    "situation": "A fictional issue record gives a document viewer flaw a severity score of 9.1. A Common Vulnerabilities and Exposures (CVE) ID identifies a disclosed issue. The Common Vulnerability Scoring System (CVSS) describes technical severity. The affected viewer is installed on a training laptop. Which statement belongs in the review?",
+    "options": [
+      [
+        "Translate the score into a 91% chance of an incident on this particular device",
+        "The score does not measure incident probability. Converting it to a percentage would give the team a false forecast."
+      ],
+      [
+        "Treat the matching CVE ID as evidence of a compromise and report an incident",
+        "An identifier lets teams discuss the same issue. It contains no evidence of what happened on one laptop."
+      ],
+      [
+        "Record ID and severity, then check feature use, version and impact",
+        "The installed version makes this worth investigating promptly. Checking where the viewer runs and whether the affected feature is enabled gives the team evidence for its local response."
+      ]
+    ],
+    "best": 2,
+    "transfer": "A second scanner reports the same CVE for the same installation using a different CVSS version. Keep one issue for that installation, retain both score versions and compare their assumptions. Two scoring methods do not create two independent vulnerabilities."
+  },
+  "Data privacy": {
+    "situation": "A browser demonstration promises to forget a selected project when the tab closes. It reads the contents in memory, saves a list of filenames in persistent browser storage and would include the project name in a support report. The network log is empty. What must change?",
+    "options": [
+      [
+        "Clear the saved index and preview a support report with all names removed",
+        "Closing the tab now drops the working data without leaving the application’s saved index behind. A second session can verify that old names are gone. The preview shows what a support recipient would receive."
+      ],
+      [
+        "Keep the local index because the network log shows no transfers",
+        "An empty log shows no transfer during this run. A later visitor using the same browser profile could still see the stored names after the tab closes."
+      ],
+      [
+        "Remove file contents from the report but retain the project name and saved list",
+        "A name such as “staff-reductions” can reveal the subject on its own. The persistent list also continues to contradict the deletion promise."
+      ]
+    ],
+    "best": 0,
+    "transfer": "Users ask for a resume option. Make saving an explicit choice, describe exactly what stays on the device and offer deletion. Verify both paths by reopening the page after an unsaved session and after a saved one."
+  },
+  "OWASP fundamentals": {
+    "situation": "A fictional clinic uses the OWASP Top 10, a list of common web application risks, to review access control. Nurses may view appointments only on assigned wards. Which local test turns that risk into a checkable rule?",
+    "options": [
+      [
+        "Verify that a signed-in account is required to access the appointments page",
+        "The login check establishes identity. A signed-in nurse could still receive appointments from a ward outside the assignment."
+      ],
+      [
+        "Compare returned visits for assigned and unassigned wards on one nurse’s account",
+        "The assigned ward should display its scheduled visits. The other ward should return no appointment details. This catches both excessive access and a blanket denial that prevents legitimate work."
+      ],
+      [
+        "Confirm that the interface lists only the nurse’s assigned wards",
+        "The menu can look correct while a service includes extra visits in the data sent to the screen. The returned records still need a scope check."
+      ]
+    ],
+    "best": 1,
+    "transfer": "A nurse temporarily covers two wards until noon. Include a controlled clock in the fixture. Verify access to the second ward before noon and its removal at noon, while the original assignment continues to work."
+  },
+  "SBOM": {
+    "situation": "A software bill of materials (SBOM) lists components inside a build. A local release inventory lists the PhotoDesk app and its print library. The packaged print library also includes InkReader 2.4. The inventory has no InkReader entry. What should the release team do?",
+    "options": [
+      [
+        "Record the bundled version and its parent library for this release",
+        "The corrected inventory shows how InkReader arrived. A reviewer can now compare its exact version with advisories and distinguish this release from a future rebuild."
+      ],
+      [
+        "Keep only the named dependencies the app directly requests",
+        "People reviewing only the list would miss a component actually shipped inside another library. Direct dependencies do not cover all bundled code."
+      ],
+      [
+        "Use the latest version in the supplier catalogue to fill the missing inventory entry",
+        "The inventory would describe a potential upgrade. A reviewer could mistakenly clear a warning that still applies to the packaged 2.4 copy."
+      ]
+    ],
+    "best": 0,
+    "transfer": "A later build loads the print feature only when selected. If the component still ships in the package, retain its entry and document when it runs. Presence and runtime use answer separate review questions."
+  },
+  "Security advisory interpretation": {
+    "situation": "A fictional supplier notice covers DeskChart versions from 3.2 up to, but excluding, 3.5. The issue requires PDF export. The desktop release uses 3.5 with export on. A background report worker uses 3.4 with export on. Which conclusion follows?",
+    "options": [
+      [
+        "Flag both copies because both currently support PDF export",
+        "The desktop version is at the excluded upper boundary. Including it inflates the affected inventory for this notice."
+      ],
+      [
+        "Close the notice because the desktop release is current",
+        "The worker has its own installed copy. Its version and enabled feature both match the notice, so an affected deployment would remain."
+      ],
+      [
+        "Flag the worker and verify a corrected build after updating",
+        "Version 3.4 lies inside the stated range and the feature is enabled. Recheck the worker’s installed version and ordinary export behavior after rebuilding. Record the desktop decision separately."
+      ]
+    ],
+    "best": 2,
+    "transfer": "The worker’s export feature is switched off while the patch is prepared. Verify the setting on every running copy and record this temporary mitigation. The affected code remains present, so keep the update scheduled."
+  },
+  "Security headers": {
+    "situation": "A browser receives a fictional report over HTTPS. Its Content Security Policy, a response header that limits browser resource use, allows scripts only from the report site. The browser blocks a chart script from another origin. The report service separately denies a viewer’s request to edit. What should the team change?",
+    "options": [
+      [
+        "Grant viewers extra edit rights and retest the chart display",
+        "The browser would still reject the script under its policy. Viewers would gain write access unrelated to the display problem."
+      ],
+      [
+        "Keep permissions intact and serve the chart from the report site",
+        "The approved chart can load under the existing policy. Recheck the chart and confirm the service still refuses viewer edits. HTTPS continues to protect data in transit."
+      ],
+      [
+        "Replace the script policy with a longer HTTPS enforcement period",
+        "A transport policy can tell browsers to keep using HTTPS. It cannot define which script sources should be trusted. Removing the existing restriction would expand the scope of permitted scripts."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The report must also stay out of embedded frames. Set the browser’s Content Security Policy directive frame-ancestors to the quoted value 'none'. Verify the result in a local browser fixture. Script restrictions and encrypted transport alone do not enforce this requirement."
+  },
+  "Security scanning limitations": {
+    "situation": "A fictional release report says “zero critical findings”. The scanner checked six of ten modules. It also flagged a training string confirmed to be an inert example. An independent permission test found that a cancelled account could still approve a request in a scanned module. How should the findings be reported?",
+    "options": [
+      [
+        "Report the release as 60% safe based on the scanned fraction",
+        "Six of ten describes the scope checked. It says nothing about the safety of those six, and a tested approval rule already failed."
+      ],
+      [
+        "Resolve the training warning and dismiss the approval failure",
+        "The warning and the permission defect concern different controls. Explaining the harmless example leaves the observed unauthorized approval unresolved."
+      ],
+      [
+        "List six checked, four unknown, one false alarm and one missed defect",
+        "The report separates missing evidence from an actual failure. Hold the affected release, repair the approval rule, rerun the permission test and complete the missing checks."
+      ]
+    ],
+    "best": 2,
+    "transfer": "All ten modules now scan clean, but the approval check still fails. Coverage of the scan increased to ten of ten. The independent evidence still blocks release because the scanner cannot establish this business rule."
+  },
+  "Software composition analysis": {
+    "situation": "Software composition analysis compares software components with known issue lists. A fictional scanner reports two matches for the same affected widget version. One copy ships inside a mobile app. A second lives only in an isolated documentation build. Which remediation record is most useful?",
+    "options": [
+      [
+        "Record two affected mobile installations and prioritize app updates for both",
+        "There is evidence for one copy in the mobile release. The second match belongs to another environment. Combining them would misstate the customer impact."
+      ],
+      [
+        "Separate the two environments, update both copies and verify the rebuilt outputs",
+        "Each owner can verify the version in the artifact they ship or use. Rechecking the rebuilt app catches an old bundled copy that a change to the package list alone could leave behind."
+      ],
+      [
+        "Change the app’s declared version and close the two findings immediately",
+        "The document build can still carry its old copy. The app may also contain the previous bundled version until it is rebuilt and checked."
+      ]
+    ],
+    "best": 1,
+    "transfer": "The mobile scanner now lists a different supplier’s package with the same short name. Match supplier, package ecosystem and version against the advisory before assigning the issue. Record why a name-only match could mislead the next reviewer."
+  },
+  "Static application security testing": {
+    "situation": "Static application security testing reads source code without running it. A source check for embedded secrets reports no findings in an AI-generated invoice service. A local test shows that the same person can create and approve an invoice, although the written rule requires two people. What is the appropriate release decision?",
+    "options": [
+      [
+        "Block release and test the identity of creator and approver",
+        "The source check supplied evidence about embedded secrets. It never checked separation of duties. Enforce the rule in the service, then verify the original author is denied and a permitted second reviewer can approve."
+      ],
+      [
+        "Accept the result because the rule covered every source file",
+        "Examining every file with the same rule still leaves the approval policy untested. The observed failure can survive a completely clean scan."
+      ],
+      [
+        "Hide the approval button for creators and repeat the secret scan",
+        "The interface may hide the action, but the service rule has not been corrected. A clean secret check gives no evidence that the service now refuses self-approval."
+      ]
+    ],
+    "best": 0,
+    "transfer": "An operations lead may now approve invoices up to $500, still subject to the two-person rule. Try a different authorized lead at $500 and $501, plus the creator at $500. Only the first request should change the stored approval state."
+  }
+}

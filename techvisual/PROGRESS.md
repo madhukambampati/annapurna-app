@@ -4,6 +4,10 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Engineering curriculum · 2026-12-22 · preview only
+
+The live catalogue was verified before edits. Thirty career paths and legacy completion requirements remain intact. Thirty-two lesson files received corrections. An additional engineering studio connects ten specializations, 50 experiments, 12 investigations and ten portfolio projects. See IMPLEMENTATION_PROGRESS.md, CURRICULUM_AUDIT.md, CURRICULUM_COVERAGE.json, CONTENT_VALIDATION.md and TEST_RESULTS.md for status and evidence. The original preview passed 4,157 local tests and 1,014 Cloudflare checks. The follow-up adds 50 guided examples, 124 optional decisions and 24 starter cases. Eight focused browser tests passed. The next task is verifying the updated preview and collecting first-time learner feedback. Production needs owner approval.
+
 [Production](https://techvisual.pages.dev/) launched on 2026-12-16 at 05:56 UTC.
 
 ## Visitor counter · 2026-12-20 · production

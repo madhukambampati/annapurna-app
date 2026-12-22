@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { firstRun } from './firstRun';
+import type { Decision } from './types';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { PageHeader, Minutes } from '../components/ui';
 import { RangeEndpoints } from '../components/RangeEndpoints';
@@ -31,6 +33,13 @@ export default function Workbench(){
 }
 
 function Load({item}:{item:Module}){
+  const [guided,guide]=useState(false);
+  useEffect(()=>{
+    if(guided){
+      document.getElementById('lab')?.focus();
+      document.getElementById('lab')?.scrollIntoView();
+    }
+  },[guided]);
   const head = studioHead(item);
   useDocumentHead(head);
   const [loaded, setLoaded] = useState<Experiment|null>();
@@ -55,7 +64,17 @@ function Load({item}:{item:Module}){
       <p role="alert">Couldn’t open this experiment. Check the connection and <a href={head.path}>reload</a>.</p> :
     <>
       <div className="eng-start">
-        <div><h2>Why this matters</h2><p>{loaded.purpose}</p><p>{loaded.analogy}</p></div>
+        <div><h2>Why this matters</h2><p>{loaded.purpose}</p><p>{loaded.analogy}</p>
+          <h3>One question to start</h3>
+          <p>{firstRun[item.id]![0]}</p>
+          <div className="eng-row">
+            <button className="btn btn--primary" onClick={()=>{
+              if(!guided)guide(true);
+              else document.getElementById('lab')?.scrollIntoView();
+            }}>Walk me through it</button>
+            <a href="#lab" onClick={()=>guide(false)}>Try the controls</a>
+          </div>
+        </div>
         <aside><h3>Before you begin</h3>
           {prereqs.length ? <ul>{prereqs.map(m=><li key={m.id}><Link to={'/engineering/'+m.id}>{m.title}</Link></li>)}</ul> :
           <p>Start here. Use Next step to inspect one event at a time.</p>}
@@ -68,7 +87,7 @@ function Load({item}:{item:Module}){
       <details className="eng-panel"><summary>How it works · {loaded.mechanics.length} steps</summary><ol>{loaded.mechanics.map(line=><li key={line}>{line}</li>)}</ol></details>
       <Drills item={item}/>
       <p><strong>At work. </strong>{loaded.example}</p>
-      <Playground model={loaded}/>
+      <Playground model={loaded} guided={guided} exit={()=>guide(false)} key={guided?"guided":"independent"}/>
       <section className="eng-start">
         <div><h2>Common mistake</h2><p>{loaded.mistake}</p></div>
         <div><h2>Limits of this model</h2><p>{loaded.tradeoff}</p></div>
@@ -87,21 +106,52 @@ function Load({item}:{item:Module}){
   </article>;
 }
 
+function FieldDecision({data}: {data:Decision}){
+  const group=useId();
+  const [pick,choose]=useState<number>();
+  const best=pick===data.best;
+  return <div className="eng-decision">
+    <fieldset>
+      <legend>Make the call</legend>
+      <p id={group+'-context'}>{data.situation}</p>
+      {data.options.map(([text],i)=><label key={i}>
+        <input type="radio" name={group} aria-describedby={group+'-context'}
+          checked={pick===i} onChange={()=>choose(i)}/>{text}
+      </label>)}
+      <div role="status" aria-atomic="true">{pick!==undefined &&
+        <p><strong>{best?'Supported by the evidence. ':'Check the consequence. '}</strong>
+          {data.options[pick]![1]}</p>}
+      </div>
+    </fieldset>
+    {best && <details><summary>What if the conditions change?</summary><p>{data.transfer}</p></details>}
+  </div>;
+}
+
 type DrillsByName = Record<string,[string,string]>;
 const lessons=import.meta.glob<DrillsByName>('./*/notes.ts',{import:'notes'});
+const choices=import.meta.glob<Record<string,Decision>>('./*/decisions.json',{import:'default'});
 function Drills({item}:{item:Module}){
   const [packs,receive]=useState<Record<string,DrillsByName>>({});
+  const [decisions,apply]=useState<Record<string,Decision>>({});
   const [failed,fail]=useState(false);
   const subjects=Object.keys(item.study);
   useEffect(()=>{
     let active=true;
-    const imports=Array.from(new Set(Object.values(item.study))).map(async key=>
-      [key,await lessons['./'+key+'/notes.ts']!()] as const);
-    void Promise.all(imports).then(data=>{if(active)receive(Object.fromEntries(data));}).catch(()=>{if(active)fail(true);});
+    const imports=Array.from(new Set(Object.values(item.study))).map(async key=>{
+      const [notes,practice]=await Promise.all([lessons['./'+key+'/notes.ts']!(),choices['./'+key+'/decisions.json']!()]);
+      return {key,notes,practice};
+    });
+    void Promise.all(imports).then(data=>{
+      if(!active)return;
+      receive(Object.fromEntries(data.map(({key,notes})=>[key,notes])));
+      apply(Object.assign({},...data.map(({practice})=>practice)));
+    }).catch(()=>{if(active)fail(true);});
     return ()=>{active=false;};
   },[item]);
   if(!subjects.length)return null;
-  return <details className="eng-panel"><summary>Learn the terms · {subjects.length} short exercises</summary>
+  const count=subjects.filter(label=>decisions[label]).length;
+  return <details className="eng-panel"><summary>Learn the terms · {subjects.length} short {subjects.length===1?'exercise':'exercises'}{count>0?' · '+count+(count===1?' decision':' decisions'):''}</summary>
+    {count>0&&<p>Try a decision before running the lab. Compare the consequences of each choice. These optional exercises reset when you leave.</p>}
     {failed && <p role="alert">Could not load explanations. Reload when you are connected.</p>}
     {subjects.map(label=>{
       const lines=packs[item.study[label]!]?.[label];
@@ -110,8 +160,9 @@ function Drills({item}:{item:Module}){
       const prompt=split<0?lines[0]:lines[0]+' '+lines[1].slice(0,split+1);
       const answer=lines[1].slice(split+1);
       return <details className="eng-drill" key={label}>
-        <summary>{label}</summary><p>{prompt}</p>
+        <summary>{label}{decisions[label] && <small className="eng-practice-label">Practise</small>}</summary><p>{prompt}</p>
         <details><summary>Check your reasoning</summary><p>{answer}</p></details>
+        {decisions[label] && <FieldDecision data={decisions[label]}/>}
       </details>;
     })}
   </details>;
@@ -153,7 +204,8 @@ function Outcome({run}:{run:Run}){
   </section>;
 }
 
-function Playground({model:m}:{model:Experiment}){
+function Playground({model:m,guided,exit}:{model:Experiment;guided:boolean;exit:()=>void}){
+  const [question,reflection]=firstRun[m.id]!;
   const {done,complete}=useStudioProgress();
   const Instrument=instruments[modules.find(item=>item.id===m.id)!.group];
   const [input,set]=useState(m.initial);
@@ -173,10 +225,23 @@ function Playground({model:m}:{model:Experiment}){
   }
   const visited=frames.slice(0,i+1);
   const key='lab:'+m.id;
-  return <section className="eng-sim" id="lab">
+  function practise(){
+    exit();
+    requestAnimationFrame(()=>{
+      document.getElementById('lab')?.focus();
+      document.getElementById('lab')?.scrollIntoView();
+    });
+  }
+  return <section className="eng-sim" id="lab" tabIndex={-1} aria-labelledby="eng-task-title">
+    {guided ? <div className="eng-task">
+      <p className="eyebrow">Guided example · no setup</p>
+      <h2 id="eng-task-title">{question}</h2>
+      <p>Use <strong>Next step</strong> to follow one change at a time. Read the line under the event title for the reason. You can go back with <strong>Previous</strong>.</p>
+      <button className="btn" onClick={practise}>Leave walkthrough</button>
+    </div> : <>
     <div className="eng-task">
       <p className="eyebrow">Your experiment</p>
-      <h2>Predict the outcome</h2>
+      <h2 id="eng-task-title">Predict the outcome</h2>
       <p>{m.task}</p>
       <p>Run the failure first. Watch what changes, adjust the inputs and validate the last step. Restart restores the original inputs.</p>
     </div>
@@ -186,6 +251,7 @@ function Playground({model:m}:{model:Experiment}){
       {done.includes(key) && <strong>✓ Lab validated</strong>}
     </div>
     <div className="eng-inputs">{m.controls.map(c=><Knob key={c.key} control={c} value={input[c.key]!} onChange={n=>change({...input,[c.key]:n})}/>)}</div>
+    </>}
     <div className="eng-row eng-player">
       <button className="btn" disabled={!i} onClick={()=>dispatch({type:'prev'})}>Previous</button>
       <button className="btn btn--primary" onClick={()=>{
@@ -221,7 +287,13 @@ function Playground({model:m}:{model:Experiment}){
     <details><summary>Event log · {visited.length} recorded</summary>
       <ol>{visited.map((f,j)=><li key={j}><strong>{f.actor}</strong> · {f.action}</li>)}</ol>
     </details>
+    {guided && end && <div className="eng-reflection" role="status">
+      <h3>What did we learn?</h3><p>{reflection}</p>
+      <p>Now try changing one setting. Only your own practice run can earn lab credit.</p>
+      <button className="btn btn--primary" onClick={practise}>Try it myself</button>
+    </div>}
     {end && <Outcome run={run}/>}
+    {!guided && <>
     <div className="eng-row">
       <button className="btn btn--primary" onClick={()=>{
         if(!end)notice('Finish the trace first. Use Next step or Run to end.');
@@ -235,6 +307,7 @@ function Playground({model:m}:{model:Experiment}){
       <p>{m.repair}</p><button className="btn" onClick={()=>change(m.fixed)}>Load worked repair</button>
       <Comparison model={m}/>
     </details>
+    </>}
   </section>;
 }
 
