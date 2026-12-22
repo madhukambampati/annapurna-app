@@ -12,6 +12,8 @@ test('Python treats True, False and None as values and stops runaway loops', asy
     ['def echo(flag):\n    return flag\nif False:\n    print(0)\nelif not None and echo(True):\n    print(False)', 'False'],
     ['true = 5\nprint(true)', '5'],
     ['print(int("5") + 2)', '7'],
+    ['name = "Ravi"\nprint(f"Hi {name}")', 'Hi Ravi'],
+    ['price = 45\nprint(f"Bill {price * 3:>5}")', 'Bill   135'],
   ] as const) {
     await box.fill(code);
     await page.getByRole('button', { name: 'Run code', exact: true }).click();

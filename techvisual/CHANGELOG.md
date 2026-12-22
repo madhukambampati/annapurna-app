@@ -3,6 +3,7 @@
 ## 2026-12-22 · Safer progress and f-strings · preview candidate
 
 - Python checkout practice stays saved when an older copy of TechVisual is open in another tab, or is opened later from an offline download. Practice that an older tab removed comes back if the browser still holds the recovery copy.
+- Use f-strings in the Python practice editor. `print(f"Hi {name}")` works, with simple calculations and formats such as `:03d`, `:>5`, `:,` and `:.2f`. If a form is not supported yet, the editor says so.
 - From this version on, an open tab keeps progress that a newer version adds. Existing backups still import.
 
 ## 2026-12-22 · Python checkout practice · preview candidate

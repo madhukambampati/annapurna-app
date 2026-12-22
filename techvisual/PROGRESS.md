@@ -4,6 +4,15 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Safer progress and f-strings · preview candidate · 2026-12-22
+
+- Reproduced lost progress with real 9d5a511 and 169a9a9 builds on one origin. An idle old tab removed Python checkout practice saved in a new tab, and a second pass overwrote the recovery copy. With the fix, practice stayed at 1 of 8 when the old tab was idle, clicked, or the last build opened, without a repair notice.
+- Python checkout practice now has its own storage key and merges across tabs. Builds from this release on keep entries they do not know. Backups remain one file and earlier backups import. See [the rule for new fields](ARCHITECTURE.md#adding-progress-fields) and D-050.
+- `e2e/old-tabs.spec.ts` runs the released stores of 9d5a511 and 169a9a9 in a second tab: idle, used twice, opened last, and deleting progress.
+- Added f-strings to the Python practice editor. Of 134,818 generated programs, 36,034 matched CPython output, 95,904 failed in both, and 2,880 valid formats were reported as not supported. None gave different output. Java, JavaScript, TypeScript and Rust traces matched 169a9a9 for 44 sample programs each.
+- Local lint and typecheck passed, with 5,188 unit and component tests in 438 files. The preview build wrote 471 sitemap entries. 169 related browser tests passed and the redundant mobile offline run was skipped by design. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps).
+- Not checked: physical phones, Safari and a real learner's device. Tabs opened before 236253a can still remove credit for steps added there. Production needs separate approval. Next step is to observe two or three beginners.
+
 ### Independent Python practice · preview candidate · 2026-12-22
 
 - Compared the [30 existing paths and five language courses](INDEPENDENT_LEARNING_REVIEW.md) with independent practice goals. Added an observer sheet for future sessions with beginners. No learner study has taken place.

@@ -1,4 +1,5 @@
 import type { LanguageId, Trace } from './types';
+import { formatValue, splitFormat } from './pythonFormat';
 import { compare, equal, integer, literals, numeric, pythonOutput, truth } from './pythonValues';
 import { checkPythonName, checkStatementSpelling, checkVariableCase, printTokens } from './sandboxHints';
 import {
@@ -67,7 +68,7 @@ const braces = 'Put { at the end of a block header, } else { between branches an
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
 const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${limits} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
+  python: `${limits} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -192,11 +193,14 @@ function countItems(lang: LanguageId, read: Expression, javaMethod = false): Exp
   };
 }
 
+const commonTokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*|\d+|\.\.=?|->|===|!==|[+\-=!<>]=|\/\/|--|\+\+|\S/gu;
+// In Python an f directly before the quote starts an f-string.
+const pythonTokens = /[fF]?"(?:[^"\\]|\\.)*"|[fF]?'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*|\d+|\.\.=?|->|===|!==|[+\-=!<>]=|\/\/|--|\+\+|\S/gu;
 function tokenize(line: string, lang: LanguageId): string[] {
   const tokens: string[] = [];
   // A quoted token consumes its own comment markers. Everything outside the
   // grammar survives as a token and must be rejected, never silently stripped.
-  const pattern = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*|\d+|\.\.=?|->|===|!==|[+\-=!<>]=|\/\/|--|\+\+|\S/gu;
+  const pattern = lang === 'python' ? pythonTokens : commonTokens;
   for (const [token] of line.matchAll(pattern)) {
     if (token === (lang === 'python' ? '#' : '//')) break;
     if (token === '"' || token === "'") stop('Close both ends of the text with matching quotes.');
@@ -315,6 +319,7 @@ class Instruction {
       return () => value;
     }
     if (this.lang === 'python') {
+      if (/^[fF]["']/.test(token)) return this.formatted(token);
       const literal = literals.get(token);
       if (literal !== undefined) return () => literal;
       if (token === 'int' && !this.definitions.has(token) && this.eat('(')) {
@@ -391,6 +396,27 @@ class Instruction {
       const right = this.arithmetic(priority + 1);
       read = memory => combine(this.lang, op, scalar(left(memory)), scalar(right(memory)));
     }
+  }
+  // Each pair of braces holds one expression. It follows the same rules and
+  // limits as any other line, and can never reach the host language.
+  private formatted(token: string): Expression {
+    const quote = token[1]!;
+    const reads = splitFormat(token.slice(2, -1)).map((part): Expression => {
+      if ('text' in part) {
+        const value = text(quote + part.text + quote, this.lang);
+        return () => value;
+      }
+      const read = new Instruction(tokenize(part.source, this.lang), this.lang, this.line, this.definitions, this.invoke).embedded();
+      return memory => formatValue(read(memory), part.spec);
+    });
+    return memory => bounded(reads.map(read => read(memory)).join(''));
+  }
+  embedded(): Expression {
+    const read = this.expression();
+    if (this.peek()) {
+      stop(`This practice editor does not support “${this.peek()}” here inside f-string braces yet. Work out the value on the line above, then put its name in the braces.`);
+    }
+    return read;
   }
   private message(): Expression {
     if (this.lang !== 'rust') return this.expression();
