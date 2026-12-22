@@ -33,6 +33,17 @@ export const originalPythonTopics = new Set([
   'decorators', 'json', 'timestamps', 'async-await', 'workers', 'boundary-tests',
 ]);
 
+const originalJavaTopics = new Set([
+  'division', 'boolean-logic', 'switch', 'for-loop', 'string-equality',
+  'string-methods', 'substring', 'string-builder', 'arrays', 'matrices',
+  'constructors', 'static-fields', 'encapsulation', 'method-overloading', 'inheritance',
+  'method-overriding', 'abstraction', 'interfaces', 'exceptions', 'generics',
+  'array-list', 'sets', 'maps', 'record-enum', 'lambdas',
+  'streams', 'files', 'atomic-counter', 'boundary-tests', 'jdbc',
+  'dependency-injection', 'future-composition',
+]);
+const originalTopics: Partial<Record<LanguageId, ReadonlySet<string>>> = { python: originalPythonTopics, java: originalJavaTopics };
+
 // The entire lesson text stays out of the home page, progress validator and dashboard.
 export function languageStatus(id: LanguageId, p: Progress) {
   const basics = p.checklists[listFor(id)] ?? [];
@@ -45,10 +56,11 @@ export function languageStatus(id: LanguageId, p: Progress) {
   const passed = !!best && best.score / best.total >= PASS_RATIO;
   const pending = items.filter(key => !key.startsWith('practice-') && !saved.includes(key));
   const pendingTopic = (key: string) => key.slice(key.indexOf('-') + 1);
-  const legacyOnly = id === 'python' && foundations.finished && passed && pending.length > 0 &&
-    pending.every(key => /^(predict|trace|repair)-/.test(key) && !originalPythonTopics.has(pendingTopic(key)));
+  const original = originalTopics[id];
+  const legacyOnly = !!original && foundations.finished && passed && pending.length > 0 &&
+    pending.every(key => /^(predict|trace|repair)-/.test(key) && !original.has(pendingTopic(key)));
   // A pre-existing in-progress workshop keeps its place ahead of untouched additions.
-  const underway = id === 'python' && pending.find(key => /^(trace|repair)-/.test(key) && saved.includes('predict-' + pendingTopic(key)));
+  const underway = original && pending.find(key => /^(trace|repair)-/.test(key) && saved.includes('predict-' + pendingTopic(key)));
   const remaining = underway || pending[0];
   // An existing learner who has already opened the original modules resumes there.
   const firstMissing = pending.find(key => /^(predict|trace|repair)-first-/.test(key));

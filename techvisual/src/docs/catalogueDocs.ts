@@ -47,6 +47,7 @@ function curriculum(): string {
   out.push(`Published lessons: **${LESSONS.length}**. Planned lessons (not built, shown as "Planned" on the site): **${planned}**. Labs: **${LABS.length}** published, **${PLANNED_LABS.length}** planned.\n`);
   out.push('## Programming courses\n');
   out.push('Each language has five foundation modules. Python begins with four guided workshops before those modules. Topic workshops, four coding tasks, the portfolio project, optional practice projects and an eight-question assessment are separate from the lesson and lab counts above.\n');
+  out.push('Java starts with six guided workshops before the five original modules. Its four optional practice projects follow the invoice project.\n');
   for (const c of LANGUAGE_COURSES) {
     const track = tracks[c.id];
     const path = '/programming/' + c.id;

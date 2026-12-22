@@ -32,6 +32,10 @@ for (const course of [python, javascript, typescript, java, rust]) {
     const choose = async (group: string, answer: number) =>
       activity.getByRole('group', { name: group }).getByRole('button').nth(answer).click();
     await page.goto(path);
+    if (course.id === 'java') {
+      await expect(page.locator('#program-heading')).toHaveText('Tell a ticket desk what to display');
+      await page.goto(path + '?unit=start-1');
+    }
     if (course.id === 'python') {
       await expect(page.locator('#program-heading')).toHaveText('Run a welcome message at the counter');
       await page.goto(path + '?unit=start-1');

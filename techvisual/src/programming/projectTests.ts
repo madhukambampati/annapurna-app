@@ -251,6 +251,13 @@ export function projectTests(language: LanguageId, project: Project): ProjectTes
       instructions: 'Save ' + filename + ' beside ' + project.filename + '. On Windows use py -3 -m unittest ' + filename + '. Finish the missing code and rerun until you see OK.',
     };
   }
+  if (language === 'java' && 'tests' in project && typeof project.tests === 'string') {
+    return {
+      filename: 'ProjectChecks.java', code: project.tests,
+      instructions: 'Save ProjectChecks.java beside Main.java in a separate folder for this project. Use JDK 21. Compile both files, then run the checks. Look for “All 5 checks passed”.',
+      command: 'javac Main.java ProjectChecks.java\njava ProjectChecks',
+    };
+  }
   const entry = checks[language];
   const save = language === 'rust'
     ? 'Keep your solution in dispatch_check/src/' + project.filename + '. Create a tests folder next to src and save manifest.rs in tests.'

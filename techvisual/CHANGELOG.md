@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Java course preview
+
+- Start with instructions, a first local program, Java tools, compilation, comments and Scanner input.
+- Work through 21 more workshops in the four established level groups, including recursion, thread coordination, memory and performance.
+- Practise with four local projects for student records, ATM payouts, banking transfers and library returns. Each has a starter, independent test file and optional checklist.
+
 ## 2026-12-22 · Python course preview
 
 - Begin with a greeting, execution order, comments and input before the original foundation exercises.

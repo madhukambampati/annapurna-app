@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Java course expansion · 2026-12-22 · preview only
+
+The Java track uses the existing workshop, project and assessment shapes. Six first steps come before the five original modules. Five Beginner, two Intermediate, eleven Advanced and three Professional workshops follow the original examples at their respective levels. Four optional practice projects follow the invoice project. Within 71 activities, all 40 original activities keep their order and identifiers. Legacy completion, in-progress steps and backups use the existing local v2 format. Java projects use separate folders so each can run as Main.java with its own ProjectChecks.java.
+
+The pre-change programming suite passed 425 checks. The updated focused suite passed 490. Lint, type checking, the static preview build, all 27 new documentation links and the three Java desktop browser flows passed. OpenJDK 21.0.13 matched all 314 working and deliberately faulty examples, including the 108 new cases. All four local project solutions passed their 20 checks. Each deliberate defect was detected. The browser uses supplied text input and simulated traces. The deadlock exercise compares lock plans without blocking a thread. Garbage collection and performance examples demonstrate reachability and work counts without claiming measured timings.
+
+Before moving to another language, finish the browser and Cloudflare preview checks and deliver the Java report. Production stays on hold.
+
 ### Python course expansion · 2026-12-22 · preview only
 
 The owner approved limited compatibility changes to insert introductory workshops and support multiple practice projects. The first four Python workshops now lead into the original stock module. The course adds 22 workshops and five optional projects. The five foundation files across languages, original Python lessons, refund project, old unit URLs and CSS are unchanged. The course still uses local v2 progress. An earlier course completion remains recognisable without marking any new exercise done.

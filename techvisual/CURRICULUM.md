@@ -8,6 +8,8 @@ Published lessons: **137**. Planned lessons (not built, shown as "Planned" on th
 
 Each language has five foundation modules. Python begins with four guided workshops before those modules. Topic workshops, four coding tasks, the portfolio project, optional practice projects and an eight-question assessment are separate from the lesson and lab counts above.
 
+Java starts with six guided workshops before the five original modules. Its four optional practice projects follow the invoice project.
+
 ### [Python](/programming/python)
 
 - Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
@@ -138,6 +140,12 @@ Each language has five foundation modules. Python begins with four guided worksh
 
 ### [Java](/programming/java)
 
+- Beginner · [Tell a ticket desk what to display](/programming/java?unit=first-instructions) — programming, instructions, intro, variables, output, print · [Reference](https://dev.java/learn/getting-started/)
+- Beginner · [Run a welcome message on a new laptop](/programming/java?unit=first-hello) — get started, install Java, setup, Hello World, program structure, main method, class · [Reference](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)
+- Beginner · [Choose a tool to build a shop program](/programming/java?unit=first-tools) — JDK, JRE, JVM, compiler, javac, runtime · [Reference](https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html)
+- Beginner · [Find why a checkout still shows yesterday’s price](/programming/java?unit=first-execution) — how code executes, execution order, source code, bytecode, JVM, output · [Reference](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-5.html#jvms-5.2)
+- Beginner · [Keep a warehouse note off a parcel label](/programming/java?unit=first-comments) — syntax, comments, quotes, semicolons, text · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.7)
+- Beginner · [Read the full pickup name for a receipt](/programming/java?unit=first-input) — input, printing output, Scanner, nextLine, next, keyboard · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html)
 - Beginner · [Numbers, operators and decimal division](/programming/java?unit=division) — int, double, division, numeric promotion · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2)
 - Beginner · [Combine conditions with boolean logic](/programming/java?unit=boolean-logic) — boolean, comparison, &&, ||, short-circuiting · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.23)
 - Beginner · [Route a status with a switch expression](/programming/java?unit=switch) — switch, case, default, expression · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.28)
@@ -148,6 +156,11 @@ Each language has five foundation modules. Python begins with four guided worksh
 - Beginner · [Build a message from several parts](/programming/java?unit=string-builder) — StringBuilder, append, toString, snapshot · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html)
 - Beginner · [Read and update an array slot](/programming/java?unit=arrays) — int[], indices, length, assignment · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4)
 - Beginner · [Work with rows and columns](/programming/java?unit=matrices) — two-dimensional arrays, jagged rows, enhanced for · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.6)
+- Beginner · [Keep the packing limit fixed for every van](/programming/java?unit=constants) — constants, static final, fixed values, int · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.4)
+- Beginner · [Charge one delivery fee per order](/programming/java?unit=operator-precedence) — operators, operator precedence, multiplication, parentheses, addition · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.7.3)
+- Beginner · [Keep an original stock count for comparison](/programming/java?unit=primitive-reference) — data types, primitive vs reference types, array references, copying values · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3.1)
+- Beginner · [Count complete hours on a time sheet](/programming/java?unit=type-casting) — type casting, numbers, int, double, narrowing conversion, decimals · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.3)
+- Beginner · [Read a boxed delivery count safely](/programming/java?unit=wrapper-classes) — wrapper classes, Integer, boxing, unboxing, null · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7)
 - Intermediate · [Give each object its starting state](/programming/java?unit=constructors) — class, instance field, constructor, this · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8)
 - Intermediate · [Separate shared and per-object data](/programming/java?unit=static-fields) — static, class field, instance field, initialization · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1.1)
 - Intermediate · [Protect a balance with encapsulation](/programming/java?unit=encapsulation) — private, public methods, invariants, validation · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6)
@@ -161,16 +174,40 @@ Each language has five foundation modules. Python begins with four guided worksh
 - Intermediate · [Manage a changing list of jobs](/programming/java?unit=array-list) — List, ArrayList, add, get, size · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html)
 - Intermediate · [Remove duplicate registrations with a set](/programming/java?unit=sets) — Set, HashSet, uniqueness, equals, hashCode · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html)
 - Intermediate · [Update a count by its key](/programming/java?unit=maps) — Map, HashMap, put, getOrDefault · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html)
+- Intermediate · [Count cartons across a stack of shelves](/programming/java?unit=recursion) — recursion, recursive calls, base case, call stack · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.5)
+- Intermediate · [Choose which ticket details a customer can see](/programming/java?unit=access-modifiers) — access modifiers, public, private, protected, package access, visibility · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6)
 - Advanced · [Represent a ticket with a record and an enum](/programming/java?unit=record-enum) — enum, record, accessor, value equality · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10)
 - Advanced · [Pass a calculation as a lambda](/programming/java?unit=lambdas) — lambda, functional interface, IntUnaryOperator, capture · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27)
 - Advanced · [Filter and add values with a stream](/programming/java?unit=streams) — stream, filter, mapToInt, sum, lazy evaluation · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html)
 - Advanced · [Write and read a temporary text file](/programming/java?unit=files) — Path, Files, UTF-8, append, finally · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html)
 - Advanced · [Coordinate threads with an atomic counter](/programming/java?unit=atomic-counter) — Thread, start, join, AtomicInteger, race conditions · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+- Advanced · [Freeze the opening rate for a shift](/programming/java?unit=jvm-architecture) — JVM architecture, bytecode, loading, linking, class initialization, static fields · [Reference](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-5.html#jvms-5.5)
+- Advanced · [Follow a stock count through a method call](/programming/java?unit=stack-heap) — JVM stack, stack frames, heap, references, pass by value · [Reference](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5)
+- Advanced · [Release a pair of linked delivery labels](/programming/java?unit=garbage-collection) — garbage collection, reachability, strong references, cycles, GC roots · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ref/package-summary.html)
+- Advanced · [Find the right shipping plug-in](/programming/java?unit=class-loaders) — class loaders, platform class loader, application classes, Class.forName, class identity · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ClassLoader.html)
+- Advanced · [Read the requested field from a quote](/programming/java?unit=reflection) — reflection, Class, getMethod, Method.invoke, record accessors · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Method.html)
+- Advanced · [Print readable headings on an invoice](/programming/java?unit=annotations) — annotations, metadata, @Retention, RetentionPolicy.RUNTIME, getAnnotation · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/annotation/Retention.html)
+- Advanced · [Check the lock used at a ticket desk](/programming/java?unit=synchronized) — synchronized, monitor, shared lock, Thread.holdsLock, mutual exclusion · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.19)
+- Advanced · [Plan a safe lock order for stock transfers](/programming/java?unit=deadlocks) — deadlock, circular wait, lock ordering, nested locks · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.1)
+- Advanced · [Collect both print jobs for a shipment](/programming/java?unit=executor-framework) — Executor framework, ExecutorService, fixed thread pool, submit, Future.get, shutdown · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+- Advanced · [Run a parcel lookup on a virtual thread](/programming/java?unit=virtual-threads) — Java 21, virtual threads, platform threads, Thread.ofVirtual, isVirtual, join · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+- Advanced · [Limit delivery quotes to approved options](/programming/java?unit=sealed-classes) — sealed classes, permits, final subclasses, exhaustive switch, pattern matching · [Reference](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2)
 - Professional · [Write a regression test for a threshold](/programming/java?unit=boundary-tests) — test cases, boundary values, assertions, JUnit · [Reference](https://docs.junit.org/current/writing-tests/assertions.html)
 - Professional · [Read a JDBC result without a database](/programming/java?unit=jdbc) — JDBC, ResultSet, cursor, column index, try-with-resources · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html)
 - Professional · [Test a service with constructor injection](/programming/java?unit=dependency-injection) — dependency injection, service interfaces, test doubles, Spring · [Reference](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html)
 - Professional · [Combine two service results safely](/programming/java?unit=future-composition) — CompletableFuture, thenCombine, join, asynchronous composition · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html)
+- Professional · [Avoid rebuilding a rule for every parcel](/programming/java?unit=jvm-performance) — JVM performance, profiling, warmup, just-in-time compilation, reusing Pattern · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)
+- Professional · [Connect an older depot clock to a booking app](/programming/java?unit=design-patterns) — design patterns, Adapter pattern, interfaces, unit conversion, method reference · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStreamReader.html)
+- Professional · [Remove a notification listener after checkout](/programming/java?unit=memory-leaks) — memory leaks, retained objects, listener lifecycle, reference equality, heap analysis · [Reference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html)
 - [Project · Build an invoice reconciliation tool](/programming/java?unit=project)
+
+- [Practice · Build a student management system for a training centre](/programming/java?unit=project-student-management)
+
+- [Practice · Build an ATM simulator that tracks cash and account balance](/programming/java?unit=project-atm-simulator)
+
+- [Practice · Build a banking app for transfers between two accounts](/programming/java?unit=project-banking)
+
+- [Practice · Build a library management system for book returns](/programming/java?unit=project-library-management)
 
 ### [Rust](/programming/rust)
 
