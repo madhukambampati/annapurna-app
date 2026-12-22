@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Part A · Beginner Help and editor · 2026-12-22 · preview only
+
+Reproduced all six reported misses and the incorrect equals-sign hint on the 2c95d5d preview. Help now distinguishes questions about errors, a program that will not run, adding an item, comparing collections and defining a class. A named course takes precedence over Python defaults. The Java string note opens the Java equality workshop. An uncertain match gives a single relevant link or a labelled starting point. Telugu and Tenglish wording was revisited across all 16 earlier Python notes.
+
+- 363 focused unit checks passed. One early failure on a Telugu suffix led to a correction and a repeat of the affected tests. Lint, type checking and the preview build passed (475 pages, 471 sitemap entries).
+- 50 Playwright checks passed on desktop and a 375px phone viewport. Coverage includes the six questions in four languages, missing matches, linked lists, existing Help answers, keyboard accessibility checks and capitalization hints. The editor still uses sample values for input.
+- Full CI is triggered by this push. No route, activity or storage changes. Next, audit the 30 career paths against the 2c95d5d activity lists and group long steps in the existing topic controls.
+
 ### Python Help and first-run checks · 2026-12-22 · preview only
 
 Help now has 16 Python answers in English, Telugu, Hindi and Tenglish, with links to existing exercises. A general search hit cannot stand in for a full subject match. The five course outlines distinguish required activities from optional projects. Wrong predictions show where the selected output would come from, the code on screen and a hint. The editor distinguishes an unknown name from an unfinished print call.

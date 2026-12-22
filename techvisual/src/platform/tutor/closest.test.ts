@@ -8,11 +8,11 @@ it.each([
   ['quantm circuits', 'lesson:quantum-gates'],
   ['డాకర అంటే ఏంటి?', 'lesson:docker-image-vs-container'],
   ['डॉकरर क्या है?', 'lesson:docker-image-vs-container'],
-])('finds three distinct public resources for %s', (question, first) => {
+])('suggests only the relevant resource for %s', (question, first) => {
   const { links, reason } = closestMaterials(CATALOG, question);
   expect(reason).toBe('question');
   expect(links[0]?.key).toBe(first);
-  expect(new Set(links.map(d => d.url)).size).toBe(3);
+  expect(new Set(links.map(d => d.url)).size).toBe(1);
   for (const link of links) expect(CATALOG).toContain(link);
 });
 
@@ -21,17 +21,17 @@ it.each(['zzzyyyyxxxx', 'What does zzzyyyyxxxx mean?', 'zzzyyyyxxxx అంటే
     const suggestions = closestMaterials(CATALOG, question, 'not-a-lesson');
     expect(suggestions.reason).toBe('starter');
     expect(suggestions.links.map(link => link.key)).toEqual([
-      'lesson:variables-types-memory', 'lesson:open-a-website', 'lesson:test-design-techniques',
+      'programming:python',
     ]);
   },
 );
 
-it('uses three links from the current lesson’s subject on an unknown term without claiming a match', () => {
+it('links only to the current lesson on an unknown term without claiming a match', () => {
   for (const lesson of CATALOG.filter(doc => doc.kind === 'lesson')) {
     const suggestions = closestMaterials(CATALOG, 'zzzyyyyxxxx', lesson.key.slice('lesson:'.length));
     expect(suggestions.reason).toBe('lesson');
     expect(suggestions.links[0]).toBe(lesson);
-    expect(new Set(suggestions.links.map(link => link.url)).size).toBe(3);
+    expect(new Set(suggestions.links.map(link => link.url)).size).toBe(1);
     expect(suggestions.links.every(link => link.topic === lesson.topic), lesson.title).toBe(true);
   }
 });

@@ -32,7 +32,7 @@ test('a typo suggests the beginner lesson and keeps the filter when accepted', a
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Variables, types and memory');
 });
 
-test('Help suggests three local destinations on a miss and keeps questions private', async ({ page }) => {
+test('Help suggests one relevant local destination on a miss and keeps questions private', async ({ page }) => {
   const marker = 'privatequestionxyz';
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
@@ -51,7 +51,7 @@ test('Help suggests three local destinations on a miss and keeps questions priva
     await expect(result.locator('.tutor__answer')).toHaveAttribute('lang', lang);
     await expect(result.getByRole('heading', { name: 'Closest matches' })).toBeVisible();
     const links = result.getByRole('link');
-    await expect(links).toHaveCount(3);
+    await expect(links).toHaveCount(1);
     await expect(links.first()).toHaveAttribute('href', lang === 'te' || lang === 'hi' ? /^\/learn\/docker\// : /^\/learn\/programming\//);
     await expectNoHorizontalOverflow(page);
   }
@@ -73,18 +73,19 @@ test('unrecognised questions distinguish beginner suggestions from lesson contex
     await page.getByRole('button', { name: 'Ask', exact: true }).click();
     const result = page.getByRole('log').locator('section').last();
     await expect(result.getByRole('heading', { level: 3 })).toHaveText(question);
-    await expect(result.getByRole('link')).toHaveCount(3);
+    await expect(result.getByRole('link')).toHaveCount(1);
     return result;
   };
 
   await page.goto('/help');
   for (const [language, example] of [
-    ['en', 'What is DNS?'], ['te', 'DNS అంటే ఏమిటి?'], ['hi', 'DNS क्या है?'], ['te-Latn', 'DNS ante enti?'],
+    ['en', 'exact answer'], ['te', 'జవాబు దొరకలేదు'], ['hi', 'सटीक जवाब नहीं मिला'], ['te-Latn', 'Exact answer dorakaledu'],
   ] as const) {
     await page.getByLabel('Answer language').selectOption(language);
     const result = await ask(marker + language.replace('-', ''));
     await expect(result.locator('.tutor__answer')).toHaveAttribute('lang', language);
     await expect(result.locator('.tutor__answer')).toContainText(example);
+    await expect(result.getByRole('link')).toHaveAttribute('href', '/programming/python');
     await expect(result.getByRole('heading', { level: 4 })).toHaveText('Suggested starting points');
     await expectNoHorizontalOverflow(page);
   }

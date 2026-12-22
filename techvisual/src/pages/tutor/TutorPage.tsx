@@ -7,6 +7,7 @@ import type { LessonContent } from '../../content/schema';
 import { CATALOG, findDoc } from '../../data/catalog';
 import { findLesson, LESSONS } from '../../lessons/registry';
 import { useI18n } from '../../i18n/useI18n';
+import { namedLanguage } from '../../platform/tutor/codingQuestions';
 import { closestMaterials } from '../../platform/tutor/closest';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { search } from '../../platform/search/search';
@@ -17,24 +18,24 @@ import { MODEL_NAME, MAX_CONTEXT, type TutorRequest, type TutorResponse } from '
 import type { ItemKey } from '../../data/types';
 
 const NO_ANSWER: Record<TutorLanguage, string> = {
-  en: 'I couldn’t find an exact answer in the study notes. These topics may help.',
-  te: 'మీ ప్రశ్నకు సరైన సమాధానం దొరకలేదు. ఈ అంశాల్లో మీకు కావాల్సిన సమాచారం ఉండవచ్చు.',
-  hi: 'इस सवाल का सटीक जवाब नहीं मिला। इन विषयों में आपको मदद मिल सकती है।',
-  'te-Latn': 'Mee question ki exact answer dorakaledu. Ee topics meeku help avvachu.',
+  en: 'I couldn’t find an exact answer. This topic may help.',
+  te: 'మీ ప్రశ్నకి సరైన జవాబు దొరకలేదు. ఈ పాఠం చూడండి.',
+  hi: 'इस सवाल का सटीक जवाब नहीं मिला। यह पाठ काम आ सकता है।',
+  'te-Latn': 'Mee question ki exact answer dorakaledu. Ee topic okasari chudandi.',
 };
 
 const RELATED: Record<TutorLanguage, string> = {
-  en: 'I couldn’t match your question. These links come from the lesson you opened. Try asking again with the name of a tool or concept.',
-  te: 'మీ ప్రశ్నకు సరిపోయే అంశం దొరకలేదు. ఈ లింకులు మీరు తెరిచిన పాఠానికి సంబంధించినవి. టూల్ లేదా అంశం పేరు జోడించి మళ్లీ అడగండి.',
-  hi: 'आपके सवाल से मेल खाता विषय नहीं मिला। ये लिंक आपके खुले हुए पाठ से जुड़े हैं। किसी टूल या विषय का नाम लिखकर फिर से पूछें।',
-  'te-Latn': 'Mee question ki match dorakaledu. Ee links meeru open chesina lesson ki sambandhinchinavi. Tool leda topic peru tho malli adagandi.',
+  en: 'I couldn’t match your question. Return to your lesson or ask about a specific term.',
+  te: 'మీ ప్రశ్నకి సరైన జవాబు దొరకలేదు. పాఠానికి తిరిగి వెళ్లండి లేదా అందులోని పదం గురించి అడగండి.',
+  hi: 'सटीक जवाब नहीं मिला। पाठ पर लौटें या किसी खास शब्द के बारे में पूछें।',
+  'te-Latn': 'Mee question ki exact answer dorakaledu. Lesson ki tirigi vellandi leda andulo oka word gurinchi adagandi.',
 };
 
 const STARTERS: Record<TutorLanguage, string> = {
-  en: 'I couldn’t find a related topic. Try a short question like “What is DNS?” or start with one of these three lessons.',
-  te: 'మీ ప్రశ్నకు సరిపోయే అంశం దొరకలేదు. “DNS అంటే ఏమిటి?” అని చిన్న ప్రశ్న అడగండి లేదా ఈ మూడు పాఠాల్లో ఒకటి ఎంచుకోండి.',
-  hi: 'कोई मिलता-जुलता विषय नहीं मिला। “DNS क्या है?” जैसा छोटा सवाल पूछें या इन तीन पाठों में से किसी एक से शुरुआत करें।',
-  'te-Latn': 'Mee question ki match ayye topic dorakaledu. “DNS ante enti?” laanti chinna question adagandi leda ee moodu lessons lo okati enchukondi.',
+  en: 'I couldn’t find an exact answer. Try naming the topic and the language, or start here.',
+  te: 'సరైన జవాబు దొరకలేదు. టాపిక్, ప్రోగ్రామింగ్ భాష పేరు చెప్పి అడగండి. లేదా ఇక్కడ మొదలుపెట్టండి.',
+  hi: 'सटीक जवाब नहीं मिला। विषय और प्रोग्रामिंग भाषा का नाम बताकर पूछें या यहाँ से शुरू करें।',
+  'te-Latn': 'Exact answer dorakaledu. Topic, programming language peru cheppi adagandi. Leda ikkada start cheyandi.',
 };
 
 const practiceLabels: Record<TutorLanguage, (course: string) => string> = {
@@ -261,7 +262,7 @@ export default function TutorPage() {
     const definition = language === 'en' ? definitionSource(text) : undefined;
     const useIntro = !!definition || (language === 'en' && !!lesson && simpleLesson.test(text));
     const note = useIntro ? undefined : findStudyNote(text, lesson?.id);
-    const matched = definition ?? note?.source ?? (lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
+    const matched = definition ?? note?.source ?? (namedLanguage(text) ? undefined : lesson ? `lesson:${lesson.id}` as const : getLessonForQuestion(text));
     const source = matched ?? (asksForRecap(text) ? messages.at(-1)?.source : undefined);
     const practice = definition ? findStudyNote(text) : note;
     const exercise = practice?.source === source ? studyExercise(practice, text) : undefined;

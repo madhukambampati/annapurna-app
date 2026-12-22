@@ -1,5 +1,12 @@
 # TechVisual — Changelog
 
+## 2026-12-22 · Part A · Help when code gets stuck
+
+- Ask how to read an error, append to a list, compare a list with a tuple, create a Python object or check the text of a Java String. Help accounts for word order, common spelling mistakes and the language named in a question.
+- Revised everyday Telugu and Tenglish answers. Help now avoids filling empty space with unrelated recommendations.
+- The Python practice editor explains capital letters in calls and block headers, with the correct lowercase spelling. Existing names and text inside quotes still work.
+- Local checks passed for 363 focused tests, 50 desktop and phone browser tests, lint, types and the preview build.
+
 ## 2026-12-22 · Python Help and programming feedback
 
 - Ask about Python basics in Help and practise the answer in the matching course step. The four answer languages cover 16 topics, including lists, dictionaries, error messages and the difference between `break` and `continue`.

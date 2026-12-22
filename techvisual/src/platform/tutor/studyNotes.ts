@@ -1,6 +1,7 @@
 import type { ItemKey } from '../../data/types';
 import { LANGUAGE_COURSES } from '../../programming/catalogue';
 import type { LanguageId } from '../../programming/types';
+import { codingIntent, namedLanguage, normalized } from './codingQuestions';
 import { pythonBasics } from './pythonBasics';
 import { spellingDistance } from '../search/spelling';
 
@@ -392,15 +393,25 @@ const generalNotes: readonly StudyNote[] = [
 const pythonNotes: StudyNote[] = pythonBasics.map(({ unit, terms, answers }) => ({
   source: 'topic:programming', exercise: { python: unit }, terms, answers,
 }));
-export const STUDY_NOTES: readonly StudyNote[] = [...generalNotes, ...pythonNotes];
+const javaString: StudyNote = {
+  source: 'topic:programming', exercise: { java: 'string-equality' },
+  terms: ['java string', 'string in java'],
+  answers: {
+    en: 'In Java, a String holds text. A ticket desk can save the word "OPEN" in a String called label. To check the text, use "OPEN".equals(label). Two labels can contain the same word even if they are separate objects.',
+    te: 'జావాలో టెక్స్ట్‌ని దాచుకోవడానికి String వాడతాం. టికెట్ ఇంకా తెరిచే ఉంటే label అనే పేరుతో "OPEN" అని పెట్టామనుకోండి. అందులో "OPEN" ఉందో లేదో చూడటానికి "OPEN".equals(label) అని రాయండి. వేర్వేరు టికెట్లపై ఒకే మాట ఉండొచ్చు కదా!',
+    hi: 'Java में String में हम टेक्स्ट रखते हैं। मान लीजिए टिकट का हाल बताने के लिए label में "OPEN" लिखा है। यह जाँचने के लिए कि उसमें "OPEN" है या नहीं, "OPEN".equals(label) लिखें। दो अलग लेबल पर एक ही शब्द लिखा हो सकता है।',
+    'te-Latn': 'Java lo text ni String lo pettukuntam. Ticket inka open ga unte label lo "OPEN" ani pettam anukondi. Aa maata unda leda ani chudataniki "OPEN".equals(label) rayandi. Rendu veru veru tickets meeda oke maata undochu kada!',
+  },
+};
+export const STUDY_NOTES: readonly StudyNote[] = [...generalNotes, ...pythonNotes, javaString];
 export const MAX_QUESTION = 360;
 
-const normalized = (s: string) => s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
 export const echoesQuestion = (answer: string, question: string): boolean => normalized(answer) === normalized(question);
 
 // Short names like "set", "input" and "list" are also ordinary words.
 // Match the whole subject after removing question framing. A linked list,
 // a test input or "set up Docker" must not become a Python definition.
+const pythonById = new Map(pythonBasics.map(({ id }, index) => [id, pythonNotes[index]!]));
 const pythonByTerm = new Map(pythonNotes.flatMap(note =>
   note.terms.map(term => [normalized(term), note] as const)));
 
@@ -443,20 +454,29 @@ const priority = { topic: 0, concept: 1, language: 2, career: 3 };
 
 export function studyExercise(note: StudyNote | undefined, question: string) {
   if (!note?.exercise) return;
-  const words = normalized(question.slice(0, MAX_QUESTION)).split(' ');
-  const course = LANGUAGE_COURSES.find(({ id }) => words.includes(id)) ?? LANGUAGE_COURSES.find(c => c.id === 'python')!;
+  const language = namedLanguage(question.slice(0, MAX_QUESTION)) ?? 'python';
+  const course = LANGUAGE_COURSES.find(({ id }) => id === language);
+  if (!course) return;
   const unit = note.exercise[course.id];
   return unit ? { course, unit } : undefined;
 }
 
 export function findStudyNote(question: string, lesson?: string): StudyNote | undefined {
   const phrase = ` ${normalized(question.slice(0, MAX_QUESTION))} `;
+  const lang = namedLanguage(question.slice(0, MAX_QUESTION));
+  const intent = codingIntent(phrase.trim());
+  const python = !lang || lang === 'python';
+  if (lang === 'java' && intent === 'string') return javaString;
   const subject = questionSubject(phrase.trim());
-  const basic = pythonByTerm.get(phrase.trim()) ?? pythonByTerm.get(subject);
-  if (basic) return basic;
-  if (/^variables?$/.test(subject)) return generalNotes.find(n => n.terms.includes('python variable'));
+  if (python) {
+    const basic = pythonByTerm.get(phrase.trim()) ?? pythonByTerm.get(subject) ??
+      (intent && pythonById.get(intent));
+    if (basic) return basic;
+    if (/^variables?$/.test(subject)) return generalNotes.find(n => n.terms.includes('python variable'));
+  }
   const alias = pythonVariableAlias(phrase);
   return generalNotes
+    .filter(note => python || (note.scope !== 'language' && note.source !== 'lesson:variables-types-memory'))
     // A language name by itself doesn't answer an unknown Python question.
     .filter(note => note.scope !== 'language' || !subject || /^(?:what is|what s|explain|ante enti|అంటే ఏమిటి|क्या है)$/.test(subject) ||
       /\b(start|learn|begin|install|valuable|course|roadmap|nerchukovali|nerchukovaali)\b|ప్రారంభ|शुरू/u.test(subject))

@@ -1,0 +1,80 @@
+import type { LanguageId } from '../../programming/types';
+import { spellingDistance } from '../search/spelling';
+
+export const normalized = (s: string) =>
+  s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? '';
+
+// Keep course selection separate from the language of the reply. Match whole
+// words, so JavaScript never sends a learner to Java.
+const languageNames: Record<LanguageId, string[]> = {
+  java: ['java', 'जावा', 'జావా', 'జావాలో', 'jvaa', 'jva', 'javaa'],
+  javascript: ['javascript', 'js', 'javscript', 'जावास्क्रिप्ट', 'జావాస్క్రిప్ట్'],
+  typescript: ['typescript', 'ts', 'टाइपस्क्रिप्ट', 'టైప్‌స్క్రిప్ట్'],
+  python: ['python', 'py', 'పైథాన్', 'పైథాన్‌లో', 'पायथन'],
+  rust: ['rust', 'రస్ట్', 'रस्ट'],
+};
+const languages = new Map(Object.entries(languageNames).flatMap(([id, aliases]) =>
+  aliases.map(alias => [normalized(alias), id as LanguageId] as const)));
+
+export function namedLanguage(question: string) {
+  const words = normalized(question).replace(/\b(java|type) script\b/g, '$1script').split(' ');
+  const mentioned = new Set(words.map(word => languages.get(word)).filter(id => id !== undefined));
+  if (mentioned.size > 1 || /\b(?:kotlin|ruby|php|swift|golang|scala|perl|csharp|cpp|c|in go|go lang|in r|lua|dart|haskell|matlab)\b/.test(words.join(' '))
+    || /\bc(?:\+\+|#)/i.test(question)) return 'other';
+  return [...mentioned][0];
+}
+
+// Recognise an action + its object, whichever comes first. Only correct a
+// short, bounded vocabulary, never guess a meaning for arbitrary identifiers.
+const wordsByMeaning = {
+  code: 'code program script కోడ్ కోడు ప్రోగ్రామ్ कोड प्रोग्राम',
+  error: 'error errors exception traceback ఎర్రర్ ఎరర్ లోపం తప్పు एरर त्रुटि गलती',
+  run: 'run running work working runs execute start రన్ నడవడం అవ్వడం పని चल चलता चलती रन',
+  negative: 'not won doesn didn isn cant cannot wont doesnt broken failed failing fails avvatledu avvatledhu avvadamledu avvadamledhu avatledu avatledhu avvatle kavatledu kaavatledu ledu ledhu le లేదు అవ్వట్లేదు అవట్లేదు కావట్లేదు नहीं नही',
+  list: 'list lists లిస్ట్ లిస్టు లిస్ట్‌లో లిస్టులో లిస్టుకి లిస్ట్‌కి జాబితా జాబితాలో लिस्ट सूची',
+  tuple: 'tuple tuples టుపుల్ ట్యూపిల్ టపుల్ ట్యూపుల్ टपल टुपल ट्यूपल',
+  add: 'add adds adding append appending include జోడించాలి చేర్చాలి చేర్చడం పెట్టాలి కలపాలి యాడ్ जोड़ें जोड़ना जोड़ते डालें डालना जोड़ूं ऐड',
+  class: 'class classes క్లాస్ తరగతి क्लास कक्षा',
+  string: 'string strings స్ట్రింగ్ స్ట్రింగ్స్ स्ट्रिंग स्ट्रिंग्स',
+  compare: 'difference differences compare vs different between diff theda teda తేడా अंतर फर्क फ़र्क़',
+};
+const concepts = new Map(Object.entries(wordsByMeaning).flatMap(([key, words]) =>
+  words.split(' ').map(word => [normalized(word), key] as const)));
+const typoTerms = ['list', 'tuple', 'class', 'string', 'append', 'error', 'program', 'difference'];
+function concept(word: string) {
+  const exact = concepts.get(word);
+  if (exact) return exact;
+  // Only accept an extra, missing or transposed letter. Substitutions
+  // would turn ordinary words like "glass" and "last" into code topics.
+  if (!/^[a-z]{4,11}$/.test(word)) return;
+  const corrected = typoTerms.find(key => spellingDistance(word, key, 1) === 1 &&
+    (key.length !== word.length || [...key].sort().join('') === [...word].sort().join('')));
+  return corrected && concepts.get(corrected);
+}
+
+export function codingIntent(text: string) {
+  const words = text.replace(/\b(java|type) script\b/g, '$1script').split(' ');
+  if (words.some(word => /^(linked|linkedlist|adjacency|graph|queue|arraylist|storage|css|school|classroom|deployment|quantum|git|docker|terraform|http|api|dns|rag|sql|लिंक्ड|లింక్డ్)$/.test(word))) return;
+  const keys = new Set(words.map(concept));
+  const failure = keys.has('negative') || /\bcan t\b|ట్లేదు|టలేదు|vatle/u.test(text);
+  if ((keys.has('code') && keys.has('error')) || (keys.has('run') && failure && (keys.has('code') || namedLanguage(text) === 'python'))) return 'errors';
+  if (keys.has('error') && /\b(getting|throws|shows|fix|stuck|reading|read|vasthe|vastundi|vasthundi|vachindi|ostundi)\b|వచ్చి|వస్తే|వస్తో|వస్తుంది|आए|आ रहा|दिख/u.test(text)) return 'errors';
+  if (keys.has('list') && keys.has('tuple')) {
+    const pair = words.some(w => ['and', 'or', 'aur', 'ki', 'మరియు', 'और'].includes(w)) || words.length === 2;
+    if (keys.has('compare') || pair) return 'list-tuple';
+  }
+  if (keys.has('list') && keys.has('add') && !/\b(delete|remove|sort|prepend|front|index|position|beginning|first|insert)\b/.test(text)) return 'list';
+  // A class definition is different from specific questions about class
+  // attributes, inheritance, etc. Require a definition-shaped question.
+  const subject = words.filter(word => !languages.has(word) && !intro.has(word));
+  if (subject.length === 1) {
+    const name = concept(subject[0]!);
+    if (name === 'class' || name === 'string' || name === 'list' || name === 'tuple') return name;
+  }
+}
+
+const intro = new Set(normalized(
+  'what s is are a an in does mean the explain tell me about define meaning of with example please simple words ' +
+  'lo enti ante emiti yenti enthi gurinchi cheppu cheppandi matlab kya hai mein ' +
+  'లో అంటే ఏంటి ఏమిటి గురించి చెప్పండి చెప్పు क्या है हैं होता होती में मतलब समझाओ बताइए का की',
+).split(' '));

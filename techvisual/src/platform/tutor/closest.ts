@@ -1,49 +1,51 @@
+import { PROGRAMMING_DOCS } from '../../data/programmingDocs';
 import { closestWord } from '../search/spelling';
 import { searchWithSuggestion, type SearchDoc } from '../search/search';
+import { namedLanguage, normalized } from './codingQuestions';
 import { MAX_QUESTION, STUDY_NOTES } from './studyNotes';
 
 const ignored = new Set(
   'the how what which difference you can explain does about please help know give compare tell simple with why from work works example this lesson again when and for would should could meaning mean words that below your any have ante enti cheppandi ela gurinchi cheppu मतलब क्या कैसे समझाइए बताओ ఏంటి అంటే ఎలా గురించి చెప్పండి'.split(' '),
 );
-const aliases = STUDY_NOTES.flatMap(note => note.terms.map(term => term.normalize('NFC').toLowerCase()));
 
-/** A question may contain several unknown words. Rank links, never present guesses as answers. */
+// Only recommend a specific lesson for a recognisable subject. Catalogue
+// tags and single words such as "error" or "code" are too weak on their own.
+const aliases = new Map(STUDY_NOTES.flatMap(note =>
+  note.terms.map(term => [normalized(term), note.source] as const)));
+for (const term of ['python', 'variable', 'variables']) aliases.set(term, 'lesson:variables-types-memory');
+const subjects = [...aliases.keys()].filter(word => !word.includes(' '));
+
 export function closestMaterials(docs: readonly SearchDoc[], question: string, lessonId?: string) {
-  const words = question.slice(0, MAX_QUESTION).normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-  const terms = [...new Set(words.filter(word => word.length >= 3 && !ignored.has(word)))].slice(0, 6);
-  const scores = new Map<SearchDoc, number>();
-  for (const term of terms) {
-    if (/[a-z]/.test(term)) {
-      const { hits, suggestion } = searchWithSuggestion(docs, term, { kinds: ['lesson', 'topic'] }, 10);
-      for (const { doc, score } of hits) {
-        // Prefer distinctive terms over generic words that occur everywhere.
-        scores.set(doc, (scores.get(doc) ?? 0) + (suggestion ? 0.75 : 1) * score / Math.sqrt(hits.length));
-      }
-    } else {
-      // The English catalogue does not index Telugu or Devanagari spellings.
-      const alias = closestWord(term, aliases);
-      const key = alias && STUDY_NOTES.find(note => note.terms.includes(alias))?.source;
-      const doc = key && docs.find(d => d.key === key);
-      if (doc) scores.set(doc, (scores.get(doc) ?? 0) + 12);
+  const text = question.slice(0, MAX_QUESTION);
+  const language = namedLanguage(text);
+  const course = PROGRAMMING_DOCS.find(doc =>
+    doc.key === 'programming:' + (language === 'other' ? 'index' : language ?? 'python'))!;
+  const starter = { links: [course], reason: 'starter' } as const;
+  if (language) return starter;
+
+  const words = normalized(text).split(' ').filter(word => word.length >= 3 && !ignored.has(word));
+  for (const word of words.slice(0, 6)) {
+    const alias = closestWord(word, subjects);
+    // Retain the established typo links without completing a list with
+    // unrelated lessons just to fill space.
+    const key = alias && aliases.get(alias);
+    if (key === 'topic:programming') return starter;
+    if (key?.startsWith('lesson:')) {
+      const match = docs.find(doc => doc.key === key);
+      if (match) return { links: [match], reason: 'question' } as const;
     }
   }
-  const ranked = [...scores.keys()].sort((a, b) => scores.get(b)! - scores.get(a)!);
-  // Opening Help from a lesson is useful context, but never evidence of a match.
-  const context = docs.find(doc => doc.key === 'lesson:' + lessonId);
-  const reason = ranked.length ? 'question' : context ? 'lesson' : 'starter';
-  if (!ranked.length && context) ranked.push(context);
-  const topic = ranked[0]?.topic;
-  if (topic) {
-    // Fill a short list from the same subject, even if it has few beginner lessons.
-    ranked.push(...docs.filter(d => d.key === 'topic:' + topic));
-    const related = docs.filter(d => d.kind === 'lesson' && d.topic === topic);
-    ranked.push(...related.filter(d => d.level === 'beginner'), ...related);
+  const title = words.join(' ');
+  const match = title && docs.find(doc => doc.kind === 'lesson' && normalized(doc.title) === title);
+  if (match) return { links: [match], reason: 'question' } as const;
+  if (words.length >= 2 && words.length <= 4) {
+    const { hits } = searchWithSuggestion(docs, title, { kinds: ['lesson'] }, 5);
+    const close = hits.find(({ doc }) => {
+      const terms = normalized(doc.title + ' ' + doc.topic + ' ' + doc.tags.join(' ')).split(' ');
+      return words.every(word => terms.includes(word) || closestWord(word, terms));
+    });
+    if (close) return { links: [close.doc], reason: 'question' } as const;
   }
-
-  // When no term is recognisable, label these explicitly as starting points.
-  for (const id of ['variables-types-memory', 'open-a-website', 'test-design-techniques']) {
-    const start = docs.find(doc => doc.key === 'lesson:' + id);
-    if (start) ranked.push(start);
-  }
-  return { links: [...new Set(ranked)].slice(0, 3), reason } as const;
+  const context = lessonId && docs.find(doc => doc.key === 'lesson:' + lessonId);
+  return context ? { links: [context], reason: 'lesson' } as const : starter;
 }

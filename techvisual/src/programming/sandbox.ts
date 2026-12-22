@@ -522,6 +522,29 @@ class Instruction {
   }
 }
 
+// Check only instruction positions. Capitalized words can be legal Python
+// names. Tokenization has already separated quoted text and removed comments.
+function checkPythonSpelling(tokens: string[], definitions: ReadonlyMap<string, Helper>) {
+  for (const [i, word] of tokens.entries()) {
+    if (!NAME.test(word)) continue;
+    const lower = word.toLowerCase();
+    const next = tokens[i + 1];
+    const header = i === 0 && ['if', 'for', 'while', 'def'].includes(lower)
+      && !['=', '+=', '-=', '.', '['].includes(next ?? '');
+    const call = (lower === 'print' || lower === 'input') && (next === '(' || tokens.length === 1)
+      && tokens[i - 1] !== '.' && tokens[i - 1] !== 'def';
+    if ((!header && !call) || definitions.has(word)) continue;
+    const correction = word === lower ? '' : `Python is case-sensitive. Use lowercase ${lower} instead of ${word}. `;
+    if (lower === 'input') {
+      stop(correction + 'In Python, input() waits for you to type. This practice editor has no input prompt. Try a sample value such as name = "Sam".');
+    }
+    if (correction) {
+      const example = lower === 'print' ? 'Try print("Hi") to display Hi.' : 'Keep the colon at the end of the line.';
+      stop(correction + example);
+    }
+  }
+}
+
 function parse(lines: string[], lang: LanguageId, location: (line: number) => void, invoke: Invoke) {
   const result: (Simple | Block)[] = [];
   const python = lang === 'python';
@@ -580,6 +603,7 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
       continue;
     }
     if (python && !indent) close();
+    if (python) checkPythonSpelling(tokens, definitions);
     if (indent && (!branch || (width && indent !== width))) stop('Indent lines evenly inside a block.');
     width = indent;
     // Parsing the entire source first rules out hidden operations, even in a

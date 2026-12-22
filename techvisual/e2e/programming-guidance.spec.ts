@@ -69,3 +69,26 @@ test('Python first line explains a name error and a missing parenthesis, then ru
   await expect(page.locator('pre.try-again')).toHaveCount(0);
   await expect(page.getByText('Practice interpreter · 0 of 4 tasks passed')).toBeVisible();
 });
+
+test('Python guides first-time users from a capitalized instruction to a working program', async ({ page }) => {
+  await page.goto('/programming/python?unit=editor&from=first-greeting');
+  const code = page.getByRole('textbox', { name: 'Your code', exact: true });
+  const run = page.getByRole('button', { name: 'Run code', exact: true });
+  const feedback = page.locator('pre.coding-feedback');
+  for (const [line, spelling] of [
+    ['Print("Hi")', 'print'], ['PRINT("Hi")', 'print'], ['name = Input("Name")', 'input'],
+    ['If n > 0:', 'if'], ['For n in range(3):', 'for'], ['While n > 0:', 'while'], ['Def twice(n):', 'def'],
+  ] as const) {
+    await code.fill(line);
+    await run.click();
+    await expect(feedback).toContainText('Line 1: Python is case-sensitive');
+    await expect(feedback).toContainText('lowercase ' + spelling);
+    await expect(feedback).not.toContainText('Expected “=”');
+    if (spelling === 'input') await expect(feedback).toContainText('no input prompt');
+  }
+  await expectNoHorizontalOverflow(page);
+  await code.fill('print("Hi")');
+  await run.click();
+  await expect(feedback).toHaveText('Output Hi');
+  await expect(page.getByText('Practice interpreter · 0 of 4 tasks passed')).toBeVisible();
+});
