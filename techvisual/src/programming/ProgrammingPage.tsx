@@ -254,7 +254,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   return <article className="coding course-page" data-language={id}>
     <PageHeader title={info.name + (foundation ? ' foundations' : ' programming')} eyebrow={goal} crumbs={head.breadcrumbs}
       intro={<p>{foundation ? start : info.summary} {id === 'typescript'
-        ? <>Start with <Link to="/programming/javascript">JavaScript foundations</Link>.</>
+        ? <>New to coding? <Link to="/programming/javascript">Take JavaScript first</Link>. It has separate steps for if/else and loops.</>
         : 'No prior coding experience required.'}</p>} />
     {roadmap && practice && <p className="small">
       <Link to={roadmap.url + '#milestone-' + practice.step}>← Back to {roadmap.title}</Link>

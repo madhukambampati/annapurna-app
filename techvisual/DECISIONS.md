@@ -520,3 +520,15 @@ Skill-map lessons and labs outside the milestones are listed as extras and
 never change step progress. Old `#milestone-<id>` links open the matching
 topic. Consequence: a new activity or skill needs a place in `pathTopics.ts`,
 and its test fails until it has one. The per-step topic dropdown is removed.
+
+## D-052 Number technology courses from their lesson order
+
+The 21 `/learn/<topic>` pages showed a grid of lesson cards, a foundation link
+and a first lesson link, so a beginner could not tell what came first.
+**Decision:** `courseSteps()` in `src/data/journey.ts` numbers a topic's own
+lessons in `LESSON_SEQUENCE` order and attaches the lessons from other courses
+each step relies on. Those background lessons do not count toward the course's
+steps. Levels may not drop within a course, or within a named part where a
+course covers separate subjects (`parts` in `src/data/topicStart.ts`); a unit
+test enforces this. Nothing new is saved: completion comes from existing lesson
+progress. Consequence: "next lesson" suggestions follow the new order.

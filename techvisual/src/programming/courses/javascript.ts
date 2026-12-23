@@ -713,6 +713,34 @@ const topics: Topic[] = [
     interview: ['Why inspect the first incorrect value?', 'A later line may calculate correctly using a bad input. Fixing the earliest difference also repairs the results that depend on it.'],
     source: js + 'Reference/Statements/debugger',
   }),
+  lesson<number>({
+    id: 'dom-events', title: 'Update a control when the user clicks', level: 'Intermediate',
+    concepts: ['Document Object Model', 'Event listeners', 'Callbacks', 'textContent'],
+    explain: 'An event tells your program that something happened, such as someone pressing a button. An event listener connects that action to the code you want to run.',
+    guide: [
+      'The browser represents a page as linked objects called the Document Object Model (DOM). document.createElement("button") makes a button in memory. It stays off the page until you add it.',
+      'With saved equal to 3, set the button’s textContent to String(saved). Its label now reads "3".',
+      'The first input to addEventListener is the event name. The second is a callback, a function that runs when that event arrives. Here () => { ... } defines that function.',
+      'Calling button.click() simulates a click. In the matching listener, ++saved increases 3 to 4 before String converts it. Reading textContent now gives "4".',
+    ],
+    alternatives: ["'click'", '`click`'],
+    task: 'In a browser console, create a detached button and simulate one click. The label must display one more saved item. No change is made to the visible page.',
+    cases: [['New workspace', 0], ['Returning user', 5]],
+    code: 'let saved = @input;\nconst button = document.createElement("button");\nbutton.textContent = String(saved);\nbutton.addEventListener(@edit, () => {\n  button.textContent = String(++saved);\n});\nbutton.click();\nconsole.log(button.textContent);',
+    repair: ['"change"', '"click"', 'The click method sends a click event. A change listener expects a different event and leaves the count unchanged.'],
+    hint: 'The method on line 7 triggers an event with the same name. Write that name as a quoted string.',
+    walk(saved, bad) {
+      return [
+        [3, 'label = ' + saved, 'The initial count is converted to button text.'],
+        [4, 'listening for ' + (bad ? 'change' : 'click'), 'Register the function without running it.'],
+        [7, 'event = click', 'The browser dispatches the click synchronously.'],
+        ...(bad ? [] : [[5, 'saved = ' + (saved + 1), 'The listener increments the count and updates the text.'] as Moment]),
+        [8, String(saved + (bad ? 0 : 1)), 'Read the label after dispatch finishes.'],
+      ];
+    },
+    interview: ['Why pass a function instead of calling it immediately?', 'The browser needs a callback to run on each event. Calling it during registration performs the work too early.'],
+    source: web + 'API/EventTarget/addEventListener',
+  }),
   lesson<string>({
     id: 'event-bubbling', title: 'Handle a click from a new order button', level: 'Intermediate',
     concepts: ['Event bubbling', 'Event delegation', 'Click', 'target', 'currentTarget'],
@@ -972,34 +1000,6 @@ const topics: Topic[] = [
     interview: ['What if the first handler throws?', 'Its returned promise rejects. The next success handler is skipped and a later catch can handle the rejection.'],
     source: js + 'Guide/Using_promises',
   }),
-  lesson<string>({
-    id: 'event-loop', title: 'Predict the order of queued work', level: 'Advanced',
-    concepts: ['Event loop', 'Call stack', 'Microtasks', 'Timers'],
-    explain: 'The event loop coordinates when a browser runs waiting jobs. A timer can ask for a job to run later, even while other instructions are running.',
-    guide: [
-      'Suppose a script schedules a timer to record "send" with setTimeout(..., 0). Zero means no extra delay was requested. The timer still has to wait.',
-      'Calling queueMicrotask(...) schedules a small job, called a microtask, to record "check". The script then records "save" immediately.',
-      'The call stack tracks the functions still running or waiting for a call to return. After the script finishes and the stack empties, the browser runs the waiting microtasks before the next timer task.',
-      'The recorded order is save, check, send. To read the example below, events.push adds one entry and join combines the entries into text.',
-    ],
-    task: 'Record the click first, refresh the count after the current script and then print the timer report. The model shows order, not elapsed time.',
-    cases: [['Stock action', 'reserve'], ['Support action', 'reply']],
-    code: 'const events = [];\nsetTimeout(() => console.log(events.join(" / ")), 0);\n@edit(() => events.push("refresh"));\nevents.push(@input);',
-    repair: ['setTimeout', 'queueMicrotask', 'A second zero-delay timer queues the refresh behind the first timer here. A microtask runs before that timer can print.'],
-    hint: 'Use the built-in function that queues a microtask.',
-    walk(action, bad) {
-      const parts = bad ? [action] : [action, 'refresh'];
-      return [
-        [2, 'timer = report', 'Schedule an output callback. It cannot run yet.'],
-        [3, (bad ? 'timer' : 'microtask') + ' = refresh', 'The choice of queue determines the ordering.'],
-        [4, 'events = ' + action, 'The synchronous push happens before either callback.'],
-        ...(bad ? [] : [[3, 'events = ' + parts.join(', '), 'Process the microtask before the next timer.'] as Moment]),
-        [2, parts.join(' / '), 'The report reflects only entries already pushed when the first timer runs.'],
-      ];
-    },
-    interview: ['Why can a timer be late?', 'The current script and pending microtasks may still be running. A delay is not an exact start time.'],
-    source: web + 'API/HTML_DOM_API/Microtask_guide',
-  }),
   lesson<number>({
     id: 'execution-context', title: 'Count every jar on a packing slip', level: 'Advanced',
     concepts: ['Execution context', 'Function calls', 'Parameters', 'Local variables', 'Nested calls'],
@@ -1065,6 +1065,34 @@ const topics: Topic[] = [
     },
     interview: ['A debugger pauses inside check. Which contract function resumes next, and why?', 'The frame directly below check belongs to approve. It receives the checked contract when check returns. The file call has to wait until approve also returns.'],
     source: js + 'Reference/Execution_model#agent_execution_model',
+  }),
+  lesson<string>({
+    id: 'event-loop', title: 'Predict the order of queued work', level: 'Advanced',
+    concepts: ['Event loop', 'Call stack', 'Microtasks', 'Timers'],
+    explain: 'The event loop coordinates when a browser runs waiting jobs. A timer can ask for a job to run later, even while other instructions are running.',
+    guide: [
+      'Suppose a script schedules a timer to record "send" with setTimeout(..., 0). Zero means no extra delay was requested. The timer still has to wait.',
+      'Calling queueMicrotask(...) schedules a small job, called a microtask, to record "check". The script then records "save" immediately.',
+      'The call stack tracks the functions still running or waiting for a call to return. After the script finishes and the stack empties, the browser runs the waiting microtasks before the next timer task.',
+      'The recorded order is save, check, send. To read the example below, events.push adds one entry and join combines the entries into text.',
+    ],
+    task: 'Record the click first, refresh the count after the current script and then print the timer report. The model shows order, not elapsed time.',
+    cases: [['Stock action', 'reserve'], ['Support action', 'reply']],
+    code: 'const events = [];\nsetTimeout(() => console.log(events.join(" / ")), 0);\n@edit(() => events.push("refresh"));\nevents.push(@input);',
+    repair: ['setTimeout', 'queueMicrotask', 'A second zero-delay timer queues the refresh behind the first timer here. A microtask runs before that timer can print.'],
+    hint: 'Use the built-in function that queues a microtask.',
+    walk(action, bad) {
+      const parts = bad ? [action] : [action, 'refresh'];
+      return [
+        [2, 'timer = report', 'Schedule an output callback. It cannot run yet.'],
+        [3, (bad ? 'timer' : 'microtask') + ' = refresh', 'The choice of queue determines the ordering.'],
+        [4, 'events = ' + action, 'The synchronous push happens before either callback.'],
+        ...(bad ? [] : [[3, 'events = ' + parts.join(', '), 'Process the microtask before the next timer.'] as Moment]),
+        [2, parts.join(' / '), 'The report reflects only entries already pushed when the first timer runs.'],
+      ];
+    },
+    interview: ['Why can a timer be late?', 'The current script and pending microtasks may still be running. A delay is not an exact start time.'],
+    source: web + 'API/HTML_DOM_API/Microtask_guide',
   }),
   lesson<string>({
     id: 'heap-gc', title: 'Release a closed document preview', level: 'Advanced',
@@ -1396,34 +1424,6 @@ const topics: Topic[] = [
     },
     interview: ['What else could go wrong with a real request?', 'The network could fail, decoding could throw or a field could be missing. Handle rejected promises and validate the decoded data before displaying it.'],
     source: web + 'API/Fetch_API/Using_Fetch',
-  }),
-  lesson<number>({
-    id: 'dom-events', title: 'Update a control when the user clicks', level: 'Professional',
-    concepts: ['Document Object Model', 'Event listeners', 'Callbacks', 'textContent'],
-    explain: 'An event tells your program that something happened, such as someone pressing a button. An event listener connects that action to the code you want to run.',
-    guide: [
-      'The browser represents a page as linked objects called the Document Object Model (DOM). document.createElement("button") makes a button in memory. It stays off the page until you add it.',
-      'With saved equal to 3, set the button’s textContent to String(saved). Its label now reads "3".',
-      'The first input to addEventListener is the event name. The second is a callback, a function that runs when that event arrives. Here () => { ... } defines that function.',
-      'Calling button.click() simulates a click. In the matching listener, ++saved increases 3 to 4 before String converts it. Reading textContent now gives "4".',
-    ],
-    alternatives: ["'click'", '`click`'],
-    task: 'In a browser console, create a detached button and simulate one click. The label must display one more saved item. No change is made to the visible page.',
-    cases: [['New workspace', 0], ['Returning user', 5]],
-    code: 'let saved = @input;\nconst button = document.createElement("button");\nbutton.textContent = String(saved);\nbutton.addEventListener(@edit, () => {\n  button.textContent = String(++saved);\n});\nbutton.click();\nconsole.log(button.textContent);',
-    repair: ['"change"', '"click"', 'The click method sends a click event. A change listener expects a different event and leaves the count unchanged.'],
-    hint: 'The method on line 7 triggers an event with the same name. Write that name as a quoted string.',
-    walk(saved, bad) {
-      return [
-        [3, 'label = ' + saved, 'The initial count is converted to button text.'],
-        [4, 'listening for ' + (bad ? 'change' : 'click'), 'Register the function without running it.'],
-        [7, 'event = click', 'The browser dispatches the click synchronously.'],
-        ...(bad ? [] : [[5, 'saved = ' + (saved + 1), 'The listener increments the count and updates the text.'] as Moment]),
-        [8, String(saved + (bad ? 0 : 1)), 'Read the label after dispatch finishes.'],
-      ];
-    },
-    interview: ['Why pass a function instead of calling it immediately?', 'The browser needs a callback to run on each event. Calling it during registration performs the work too early.'],
-    source: web + 'API/EventTarget/addEventListener',
   }),
   lesson<string>({
     id: 'form-values', title: 'Read a named field from a form', level: 'Professional',

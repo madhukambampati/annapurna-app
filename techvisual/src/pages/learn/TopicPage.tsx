@@ -1,20 +1,19 @@
 import { Link, useParams } from 'react-router-dom';
-import { LessonCard } from '../../components/LessonCard';
-import { LevelBadge, PageHeader, PlannedBadge } from '../../components/ui';
+import { LevelBadge, PageHeader, PlannedBadge, ProgressBar } from '../../components/ui';
 import { RelatedPractice } from '../../components/RelatedPractice';
 import { useEffect } from 'react';
 import { topicQuestions } from '../../data/firstSteps';
-import { studySequence } from '../../data/journey';
+import { courseSteps, duration } from '../../data/journey';
 import { finishedStudy } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { findTopic } from '../../data/topics';
 import { useI18n } from '../../i18n/useI18n';
-import { orderedTopicLessons } from '../../data/sequence';
 import { TOPIC_START } from '../../data/topicStart';
-import { findLesson, lessonPath } from '../../lessons/registry';
+import { lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+import { CourseSteps } from './CourseSteps';
 
 export default function TopicPage() {
   const { topicId } = useParams();
@@ -26,13 +25,19 @@ export default function TopicPage() {
 function TopicView({ id }: { id: string }) {
   const { t } = useI18n();
   const topic = findTopic(id)!;
-  const lessons = orderedTopicLessons(id);
+  const steps = courseSteps(id);
   const start = TOPIC_START[id];
-  const first = lessons[0];
   const progress = useProgress();
   const update = useProgressUpdate();
-  const path = studySequence(id);
-  const target = path.find(l => !finishedStudy(progress, l.id));
+  const isDone = (lesson: { id: string }) => finishedStudy(progress, lesson.id);
+  const finished = steps.filter(step => isDone(step.lesson)).length;
+  // Resume at the first gap, including background a later step relies on.
+  const current = steps.findIndex(step => [...step.prep, step.lesson].some(l => !isDone(l)));
+  const step = steps[current];
+  const target = step && [...step.prep, step.lesson].find(l => !isDone(l));
+  const begun = finished > 0 || steps.some(s => s.prep.some(isDone));
+  const minutes = (lessons: { minutes: number }[]) => lessons.reduce((sum, l) => sum + l.minutes, 0);
+  const background = steps.flatMap(s => s.prep);
   const begin = () => update(p => ({ ...p, studyTopic: id }));
   useEffect(() => {
     if (window.location.hash === '#practice') document.getElementById('practice')?.scrollIntoView();
@@ -48,47 +53,36 @@ function TopicView({ id }: { id: string }) {
     path: `/learn/${id}`,
     breadcrumbs: crumbs,
     // A topic with no published lesson yet is a roadmap page only: do not index it.
-    noindex: lessons.length === 0,
+    noindex: steps.length === 0,
   });
   return (
     <>
       <PageHeader title={topic.name} intro={<p>{topic.summary}</p>} crumbs={crumbs} />
       {id === 'programming' && <p><Link className="study-link" to="/programming">Choose a language and practise line by line</Link> · Python, JavaScript, TypeScript, Java and Rust</p>}
-      {start && first && (
+      {start && steps.length > 0 && (
         <section aria-labelledby="topic-start-heading" className="next-step" data-testid="topic-start">
-          <h2 id="topic-start-heading">{target ? 'Start here' : 'Topic lessons complete'}</h2>
+          <h2 id="topic-start-heading">{!target ? 'All steps complete' : begun ? 'Continue here' : 'Start here'}</h2>
           <p>{topicQuestions[id]}</p>
           <p>{start.instruction}</p>
-          {target && target !== first && <p>
-            <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>{!lessons.includes(target) ? 'Learn the foundation' : 'Continue'} · {target.title} →</Link>
-          </p>}
-          <Link className={target === first ? 'btn btn--primary' : 'study-link'} onClick={begin} to={lessonPath(first)}>First lesson: {first.title}</Link>
+          <p className="course-size"><strong>{steps.length} steps · about {duration(minutes(steps.map(s => s.lesson)))}</strong>
+            {background.length > 0 && <> · plus {background.length} background {background.length === 1 ? 'lesson' : 'lessons'}, {duration(minutes(background))}</>}</p>
+          <ProgressBar value={finished / steps.length} label={`${topic.name} steps`} text={`${finished} of ${steps.length} steps complete`} />
+          {target ? <>
+            <Link className="btn btn--primary" to={lessonPath(target)} onClick={begin}>
+              {begun ? 'Continue' : 'Start'} {target === step.lesson ? `Step ${current + 1} · ${target.title}` : `with ${target.title}`} →
+            </Link>
+            {target !== step.lesson && <p className="small">This background lesson prepares you for Step {current + 1}. Already know it? <Link to={lessonPath(step.lesson)} onClick={begin}>Go to Step {current + 1}</Link>.</p>}
+          </> : <a className="btn btn--primary" href="#practice">Practise what you learned</a>}
           {topic.domain === 'computer-science' && (
             <p><Link className="study-link" to={`/career-paths/${id}`}>Follow the {topic.name} roadmap →</Link></p>
           )}
-          {start.before.length > 0 && (
-            <>
-              <h3>Background lessons</h3>
-              <ul className="link-list">{start.before.map((id) => {
-                const lesson = findLesson(id)!;
-                return <li key={id}><Link onClick={begin} to={lessonPath(lesson)}>{lesson.title}</Link></li>;
-              })}</ul>
-            </>
-          )}
-
         </section>
       )}
       <section aria-labelledby="available-heading">
-        <h2 id="available-heading">Lessons in learning order</h2>
-        {lessons.length ? (
-          <ul className="card-grid">
-            {lessons.map((l) => (
-              <LessonCard key={l.id} lesson={l} onOpen={begin} />
-            ))}
-          </ul>
-        ) : (
-          <p data-testid="no-lessons">No lessons are published for this technology yet. The planned lessons below show what is coming.</p>
-        )}
+        <h2 id="available-heading">{steps.length ? `All ${steps.length} steps, in order` : 'Lessons'}</h2>
+        {steps.length
+          ? <CourseSteps steps={steps} parts={start?.parts} next={target && current} begin={begin} />
+          : <p data-testid="no-lessons">No lessons are published for this technology yet. The planned lessons below show what is coming.</p>}
       </section>
       <div id="practice"><RelatedPractice topic={id} /><Link className="study-link" to="/learn">Choose another technology →</Link></div>
       {topic.planned.length > 0 && <section aria-labelledby="planned-heading">

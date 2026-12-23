@@ -64,6 +64,6 @@ export const topicQuestions: Readonly<Record<string, string>> = {
   kafka: 'How can one order update the warehouse and the delivery team independently?',
   'data-science': 'How do you know whether a faster checkout really helped customers buy?',
   'data-engineering': 'How do thousands of separate receipts become a daily sales report?',
-  ai: 'How does a program learn to recognise a new example?',
+  ai: 'How does a chatbot decide which word to write next?',
   security: 'How can a website protect a password while checking that it is yours?',
 };

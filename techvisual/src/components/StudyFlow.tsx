@@ -3,7 +3,7 @@ import { STUDY_LINKS } from '../data/studyLinks';
 import { currentPath } from '../data/nextStudy';
 import { afterLesson, type StudyTarget } from '../data/lessonTarget';
 import { NextPreview } from './NextPreview';
-import { studySequence } from '../data/journey';
+import { courseSteps, studySequence } from '../data/journey';
 import { findLabEntry } from '../data/labIndex';
 import { findTopic } from '../data/topics';
 import { findLesson } from '../lessons/registry';
@@ -17,10 +17,11 @@ export function StudyBanner() {
   if (!doc || doc.kind === 'topic' || doc.kind === 'path') return null;
   const topic = findTopic(p.studyTopic ?? '');
   if (topic && doc.kind === 'lesson') {
-    const sequence = studySequence(topic.id);
-    const index = sequence.findIndex(l => doc.key === `lesson:${l.id}`);
+    const steps = courseSteps(topic.id);
+    const index = steps.findIndex(({ lesson, prep }) => [lesson, ...prep].some(l => doc.key === `lesson:${l.id}`));
     if (index >= 0) return <aside className="study-banner">
-      <strong>{topic.name}</strong> · Lesson {index + 1} of {sequence.length}
+      <div><strong>{topic.name}</strong> · {doc.key === `lesson:${steps[index]!.lesson.id}`
+        ? `Step ${index + 1} of ${steps.length}` : `Background for step ${index + 1}`}</div>
       <Link to={`/learn/${topic.id}`}>View topic</Link>
     </aside>;
   }

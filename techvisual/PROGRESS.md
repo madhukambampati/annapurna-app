@@ -4,14 +4,22 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-### Several values in Python print · preview candidate · 2026-12-23
+### Numbered steps on all 21 technology courses · preview candidate · 2026-12-23
+
+- Every `/learn/<topic>` page is now one numbered list with total time, "0 of N steps complete" and a single Start or Continue button. Lessons from other courses appear just before the step that needs them.
+- Lessons run from easier to harder in AI, Git, Testing, System design, Kubernetes, Cloud and CI/CD. AI starts with "How an LLM writes a reply". AI, Testing and Programming foundations have named parts.
+- JavaScript teaches DOM events before event bubbling, and the call stack before the event loop. The TypeScript page sends newcomers to JavaScript first.
+- Lesson text, URLs, ids and saved progress are unchanged.
+- Local lint, typecheck, unit tests and build passed. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps). Production needs separate approval.
+
+### Several values in Python print · in production (`33cf8d3`) · 2026-12-23
 
 - The Python practice editor called `print("Total", total)` a mistake. It now accepts any number of values, a trailing comma and an empty `print()`.
 - Compared 30,000 generated programs with Python 3.13. Output matched for 22,711 and both stopped with an error for 7,289. None differed.
 - `sep=`, `end=`, joined text and method calls inside `print` are valid Python that the editor cannot run. It now says so. A missing comma gets its own hint.
 - Local lint, typecheck and unit tests passed. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps). Production needs separate approval.
 
-### Numbered topic steps on all 30 paths · preview candidate · 2026-12-22
+### Numbered topic steps on all 30 paths · in production (`324c9e0`) · 2026-12-22
 
 - Compared path clarity with a public roadmap site at the owner's request. Used the idea of one topic per step only. No text, design or code was copied.
 - All 30 career paths now show 4 to 12 numbered topic steps (239 in total) with a one-line summary, activity count and time. Before this, 21 paths showed three broad steps. Saved step ids, activity order, percentages and total time are unchanged. See D-051.

@@ -1,12 +1,18 @@
 interface TopicStart {
   instruction: string;
   before: readonly string[];
+  /** Names for long courses that cover separate subjects. Each part starts at its lesson. */
+  parts?: readonly { from: string; title: string }[];
 }
 
 export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
   programming: {
-    instruction: 'Start with values, variables, and types. Use that foundation for decisions, functions, and data structures.',
+    instruction: 'Start with values, variables, and types. Use that foundation for decisions, functions, and data structures. Web and mobile apps come last.',
     before: [],
+    parts: [
+      { from: 'variables-types-memory', title: 'Programming basics' },
+      { from: 'how-browsers-render', title: 'Web and mobile apps' },
+    ],
   },
   'data-structures': {
     instruction: 'Begin with a row of numbered slots. Then change how items are linked, ordered or grouped and compare the results.',
@@ -35,6 +41,11 @@ export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
   testing: {
     instruction: 'Start with requirements and manual test cases. Practise running checks and reporting defects before writing API or browser automation.',
     before: [],
+    parts: [
+      { from: 'requirements-acceptance-criteria', title: 'Test by hand' },
+      { from: 'api-testing', title: 'Automate the checks' },
+      { from: 'web-accessibility-testing', title: 'Check access, speed and AI answers' },
+    ],
   },
   apis: {
     instruction: 'Start by reading an HTTP request, its status, and its JSON response. Then study authentication and how services handle failures.',
@@ -81,8 +92,12 @@ export const TOPIC_START: Readonly<Record<string, TopicStart>> = {
     before: [],
   },
   ai: {
-    instruction: 'Start with model training and evaluation, then learn language models, retrieval, and tool use. The AI Engineer roadmap starts with Python.',
-    before: ['control-flow-functions'],
+    instruction: 'Start with how a language model writes a reply. No coding is needed for Step 1. Then learn prompts, document search and agents before studying how models are trained.',
+    before: [],
+    parts: [
+      { from: 'how-llms-work', title: 'Build with language models' },
+      { from: 'attention-transformers', title: 'How models learn and run' },
+    ],
   },
   security: {
     instruction: 'First trace a web request and understand what TLS protects. Then learn how hashing, encryption, and access controls protect data.',

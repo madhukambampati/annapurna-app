@@ -1,6 +1,12 @@
 # TechVisual — Changelog
 
-## 2026-12-23 · Print several values in Python · preview candidate
+## 2026-12-23 · Numbered steps on every technology course · preview candidate
+
+- All 21 technology courses show Step 1, Step 2 and so on, with total time, steps completed and one Start button.
+- Lessons go from easier to harder. AI begins with a beginner lesson. Background from other courses appears before the step that needs it.
+- JavaScript teaches DOM events before event bubbling, and the call stack before the event loop.
+
+## 2026-12-23 · Print several values in Python · in production
 
 - The Python practice editor runs `print("Total", total)` with any number of values, and `print()` for a blank line. If you forget a comma, it tells you where.
 

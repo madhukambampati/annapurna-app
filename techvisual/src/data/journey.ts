@@ -14,6 +14,20 @@ export function studySequence(topic: string): LessonEntry[] {
   return withPrerequisites(ids.map<ItemKey>(id => `lesson:${id}`)).map(key => findLesson(key.slice(7))!);
 }
 
+/** A course's own lessons, numbered in order, each with the lessons from other courses it relies on. */
+export function courseSteps(topic: string) {
+  const own = new Set(orderedTopicLessons(topic));
+  const steps: { lesson: LessonEntry; prep: LessonEntry[] }[] = [];
+  let prep: LessonEntry[] = [];
+  for (const lesson of studySequence(topic)) {
+    if (own.has(lesson)) {
+      steps.push({ lesson, prep });
+      prep = [];
+    } else prep.push(lesson);
+  }
+  return steps;
+}
+
 export function duration(minutes: number) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;

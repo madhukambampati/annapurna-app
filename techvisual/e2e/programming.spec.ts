@@ -15,7 +15,7 @@ test('programming is discoverable on Home and offers a JavaScript prerequisite',
   await expectNoHorizontalOverflow(page);
   await expectNoA11yViolations(page);
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
-  await page.getByRole('link', { name: 'JavaScript foundations' }).click();
+  await page.getByRole('link', { name: 'Take JavaScript first' }).click();
   await expect(page.locator('#program-heading')).toHaveText('Step 1 · What is programming? Tell a checkout screen what to show');
   const toggle = page.getByRole('button', { name: /Browse course outline/ });
   if (await toggle.isVisible()) await toggle.click();

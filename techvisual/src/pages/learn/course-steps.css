@@ -1,0 +1,38 @@
+.course-size { margin-bottom: .35rem; }
+.next-step .course-size + .progress { max-width: 27rem; margin-bottom: 1rem; }
+.course-part { margin: 1.75rem 0 .75rem; font-size: 1.15rem; }
+.course-part span { color: var(--text-muted); font-weight: 500; font-size: .9rem; margin-inline-start: .35rem; }
+.course-steps { list-style: none; margin: 0; padding: 0; }
+.course-step {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem;
+  padding: 1rem; margin-bottom: .8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+}
+.course-step[data-state=next] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.course-step:hover { border-color: var(--accent); }
+.course-step :is(h3, h4) { margin: .2rem 0 .35rem; font-size: 1.1rem; line-height: 1.35; }
+.course-step :is(h3, h4) a { color: var(--text); text-decoration: none; }
+/* The whole row opens the lesson. */
+.course-step :is(h3, h4) a::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; }
+.course-step :is(h3, h4) a:hover { text-decoration: underline; }
+.course-step p { margin: 0 0 .6rem; color: var(--text-muted); max-width: 68ch; }
+.course-step .progress { max-width: 22rem; }
+.course-step__number {
+  display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  font-weight: 700; font-variant-numeric: tabular-nums; background: var(--accent-soft); color: var(--accent-strong);
+}
+.course-step[data-state=done] .course-step__number { background: var(--ok-soft); color: var(--ok-strong); }
+.course-step__art { display: none; }
+.course-background {
+  margin: 0 0 .8rem; padding: .35rem 1rem; border: 1px dashed var(--border); border-radius: 1rem; background: var(--surface-2);
+}
+.course-background summary { min-height: 44px; cursor: pointer; padding-block: .6rem; }
+.course-background summary span { color: var(--text-muted); font-size: .9rem; margin-inline-start: .5rem; }
+.course-background p { margin: 0 0 .35rem; color: var(--text-muted); }
+.course-background ul { list-style: none; margin: 0; padding: 0 0 .5rem; }
+.course-background li { display: flex; flex-wrap: wrap; align-items: center; column-gap: .65rem; }
+.course-background li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.course-background small { color: var(--text-muted); }
+@media (min-width: 768px) {
+  .course-step { grid-template-columns: auto minmax(0, 1fr) 12rem; padding: 1.1rem 1.25rem; }
+  .course-step__art { display: block; align-self: center; overflow: hidden; border-radius: .75rem; }
+}

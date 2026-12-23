@@ -153,7 +153,7 @@ function topicPages(): SitePage[] {
         h.h1(t.name) + h.p(t.summary) +
           (start ? h.h2('Start here') + h.p(start.instruction) : '') +
           (prep.length ? h.h2('Learn these first') + h.links(prep) : '') +
-          (lessons.length ? h.h2('Lessons in learning order') + h.links(lessons.map((l) => ({ href: lessonPath(l), text: l.title, note: l.summary }))) : '') +
+          (lessons.length ? h.h2(`All ${lessons.length} steps, in order`) + h.links(lessons.map((l, i) => ({ href: lessonPath(l), text: `Step ${i + 1} · ${l.title}`, note: l.summary }))) : '') +
           (t.planned.length ? h.h2('Planned lessons') + h.ul(t.planned.map((p) => p.title)) : ''),
       ),
     };

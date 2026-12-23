@@ -23,9 +23,12 @@ describe('JavaScript workshops', () => {
     const ids = javascript.topics.map(t => t.id);
     expect(ids.slice(0, first.length)).toEqual(first);
     for (const [level, extra] of Object.entries(extensions)) {
-      const atLevel = javascript.topics.filter(t => t.level === level).map(t => t.id);
+      // Two original topics sit among the additions so each builds on the one before it.
+      const atLevel = javascript.topics.filter(t => t.level === level && !['dom-events', 'event-loop'].includes(t.id)).map(t => t.id);
       expect(atLevel.slice(-extra.length)).toEqual(extra);
     }
+    expect(ids[ids.indexOf('dom-events') + 1]).toBe('event-bubbling');
+    expect(ids[ids.indexOf('call-stack') + 1]).toBe('event-loop');
     expect(ids.filter(id => !additions.has(id))).toHaveLength(29);
     for (const t of javascript.topics.filter(t => additions.has(t.id))) {
       expect(['developer.mozilla.org', 'nodejs.org', 'v8.dev']).toContain(new URL(t.source).hostname);
