@@ -53,6 +53,30 @@ describe('Python values and control flow', () => {
   });
 });
 
+describe('printing several values', () => {
+  it.each([
+    ['print("Total" total)', 'Put a comma between the values'],
+    ['print("Total", total', 'Missing closing parenthesis'],
+    ['print("Total", missing)', '“missing” has no value yet'],
+    ['Total = 5\nprint("Total", total)', 'capital T'],
+    ['print(total = 5)', 'Assign total on the line above'],
+  ])('explains the actual mistake in %s', (code, message) => {
+    expect(last(code).error).toContain(message);
+  });
+
+  it.each(['print("a", end="")', 'print("a", "b", sep="-")', 'print("a" "b")', 'print("a", 1 if True else 2)', 'name = "a"\nprint(name, name.upper())'],
+  )('calls valid Python unsupported instead of wrong: %s', code => {
+    expect(last(code).error).toMatch(/practice editor does not (support|join)/);
+  });
+
+  it('counts one printed line and describes an empty one', () => {
+    const trace = execute('python', 'print("a", 1)\nprint()');
+    expect(trace.printCount).toBe(2);
+    expect(trace.frames.map(f => f.note)).toEqual(['Print "a 1" on a new line.', 'Print a blank line.']);
+    expect(execute('javascript', 'console.log("a", 1);').frames.at(-1)!.error).toBeTruthy();
+  });
+});
+
 describe('Python name diagnostics', () => {
   it.each(['totl', 'ttoal', 'totall', 'tetal'])('suggests one nearby assigned name such as %s', name => {
     for (const line of ['print(total)', 'print(total + 1)', 'value = total', 'if total:\n    pass', 'total += 1']) {

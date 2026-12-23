@@ -37,5 +37,17 @@
   ["print(True + True)\nprint(4 * False)\nprint([5, 6][True])\nprint(-False)", "2\n0\n6\n0"],
   ["if False: print(0)\nelif True: print(1)\nelse: print(2)", "1"],
   ["if True and not False:\n    print(\"open\")", "open"],
-  ["def missing(x):\n    return None\nprint(missing(5) == None)", "True"]
+  ["def missing(x):\n    return None\nprint(missing(5) == None)", "True"],
+  ["total = 5\nprint(\"Total\", total)", "Total 5"],
+  ["name = \"Ravi\"\nage = 20\nprint(name, \"is\", age)", "Ravi is 20"],
+  ["print()", ""],
+  ["print(\"a\")\nprint()\nprint(\"b\")", "a\n\nb"],
+  ["print(1, 2, 3,)", "1 2 3"],
+  ["print(\"\", \"x\", \"\")", " x "],
+  ["print(True, None, [1, \"a\"], {\"Kim\": 20})", "True None [1, 'a'] {'Kim': 20}"],
+  ["def twice(x):\n    return x * 2\nprint(\"Double\", twice(4), 3 * -2)", "Double 8 -6"],
+  ["for n in [1, 2]:\n    print(\"Turn\", n)", "Turn 1\nTurn 2"],
+  ["n = 3\nprint(f\"{n} items\", n > 2)", "3 items True"],
+  ["print(\"Total: \", 5)", "Total:  5"],
+  ["print(\"a, b\", \"(\")", "a, b ("]
 ]

@@ -13,6 +13,7 @@ test('Python treats True, False and None as values and stops runaway loops', asy
     ['true = 5\nprint(true)', '5'],
     ['print(int("5") + 2)', '7'],
     ['name = "Ravi"\nprint(f"Hi {name}")', 'Hi Ravi'],
+    ['total = 5\nprint("Total", total)', 'Total 5'],
     ['price = 45\nprint(f"Bill {price * 3:>5}")', 'Bill   135'],
   ] as const) {
     await box.fill(code);

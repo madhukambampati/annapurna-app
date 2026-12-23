@@ -68,7 +68,7 @@ const braces = 'Put { at the end of a block header, } else { between branches an
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
 const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${limits} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
+  python: `${limits.replace('Print one item at a time.', 'Print several values with commas, as in print("Total", total).')} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -445,6 +445,35 @@ class Instruction {
     const value = this.expression();
     return memory => bounded(start! + scalar(value(memory)) + end);
   }
+  // Python joins any number of printed values with one space.
+  private printed(): Expression {
+    const reads: Expression[] = [];
+    while (this.peek() !== ')') {
+      const start = this.index;
+      const option = this.peek();
+      if (NAME.test(option) && this.tokens[start + 1] === '=') {
+        if (['sep', 'end', 'file', 'flush'].includes(option)) {
+          stop(`This practice editor does not support ${option}= in print yet. Separate values with commas, for example print("Total", 5).`);
+        }
+        stop(`print shows values and cannot assign one to ${option}. Assign ${option} on the line above, then use print(${option}).`);
+      }
+      reads.push(this.expression());
+      if (this.eat(',')) continue;
+      const next = this.peek();
+      if (!next || next === ')') break;
+      const quoted = (token: string) => /^[fF]?["']/.test(token);
+      if (quoted(next) && this.index === start + 1 && quoted(option)) {
+        stop('This practice editor does not join neighbouring pieces of text yet. Put a comma or + between them.');
+      }
+      if (['.', '[', 'if', 'in', 'not', 'for', '&', '|', '^', '@'].includes(next)) {
+        stop(`This practice editor does not support “${next}” here yet. Work out the value on the line above, then print its name.`);
+      }
+      if (quoted(next) || /^\w/.test(next)) stop(`Put a comma between the values in print, before ${next}. For example, print("Total", 5).`);
+      break;
+    }
+    if (reads.length === 1) return reads[0]!;
+    return memory => reads.map(read => pythonOutput(read(memory))).join(' ');
+  }
   private operation(): Simple {
     const line = this.line;
     const print = printTokens[this.lang];
@@ -459,7 +488,7 @@ class Instruction {
         checkName(this.lang, argument);
         stop(`println! needs a format string in quotes. To print the word itself, try println!("${argument}"); To print the value of a variable, use println!("{${argument}}");`);
       }
-      const read = this.message();
+      const read = this.lang === 'python' ? this.printed() : this.message();
       if (!this.peek() || this.peek() === ';') {
         const quoted = this.index === start + 1 && /^["']/.test(argument);
         const example = quoted ? print.join('') + '(' + argument + ')' + (this.lang === 'python' ? '' : ';') : firstLine[this.lang];
@@ -882,7 +911,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
       output = next;
       printCount++;
       const shown = typeof value === 'boolean' || value === null ? printed : JSON.stringify(printed);
-      record(`Print ${shown} on a new line.`);
+      record(language === 'python' && printed === '' ? 'Print a blank line.' : `Print ${shown} on a new line.`);
       return;
     }
     const previous = memory.get(op.name);

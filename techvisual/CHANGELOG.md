@@ -1,5 +1,9 @@
 # TechVisual — Changelog
 
+## 2026-12-23 · Print several values in Python · preview candidate
+
+- The Python practice editor runs `print("Total", total)` with any number of values, and `print()` for a blank line. If you forget a comma, it tells you where.
+
 ## 2026-12-22 · Clear steps on every career path · preview candidate
 
 - Every career path lists its topics as numbered steps, such as Linux, Git, Docker and Kubernetes for DevOps. Each step shows what you will do, how many activities it has and how long they take.

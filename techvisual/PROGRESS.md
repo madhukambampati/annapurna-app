@@ -4,6 +4,13 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Several values in Python print · preview candidate · 2026-12-23
+
+- The Python practice editor called `print("Total", total)` a mistake. It now accepts any number of values, a trailing comma and an empty `print()`.
+- Compared 30,000 generated programs with Python 3.13. Output matched for 22,711 and both stopped with an error for 7,289. None differed.
+- `sep=`, `end=`, joined text and method calls inside `print` are valid Python that the editor cannot run. It now says so. A missing comma gets its own hint.
+- Local lint, typecheck and unit tests passed. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps). Production needs separate approval.
+
 ### Numbered topic steps on all 30 paths · preview candidate · 2026-12-22
 
 - Compared path clarity with a public roadmap site at the owner's request. Used the idea of one topic per step only. No text, design or code was copied.
