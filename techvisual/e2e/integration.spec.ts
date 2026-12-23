@@ -184,6 +184,29 @@ test.describe('Offline download', () => {
     const saved = (p: { checklists?: Record<string, string[]> }) => p.checklists?.['project-checkout-api-contract'] ?? [];
     expect(saved(await progress(page))).toEqual(['local']);
 
+    // Files are kept compressed. Each must come back exactly as the site serves
+    // it: a query string skips the saved copy and reads the original.
+    const pack = await page.evaluate(async () => {
+      const name = (await caches.keys()).find(k => k.startsWith('techvisual-offline-'))!;
+      const cache = await caches.open(name);
+      const waiting = [...await cache.keys()].map(request => new URL(request.url).pathname);
+      const result = { files: waiting.length, bytes: 0, different: [] as string[] };
+      await Promise.all(Array.from({ length: 8 }, async () => {
+        for (let path; (path = waiting.shift());) {
+          result.bytes += (await (await cache.match(path))!.blob()).size;
+          const [copy, original] = await Promise.all([fetch(path), fetch(path + '?original')]);
+          const [a, b] = (await Promise.all([copy.arrayBuffer(), original.arrayBuffer()])).map(x => new Uint8Array(x));
+          const same = a!.length === b!.length && a!.every((byte, i) => byte === b![i])
+            && copy.headers.get('content-type') === original.headers.get('content-type');
+          if (!same) result.different.push(path);
+        }
+      }));
+      return result;
+    });
+    expect(pack.files).toBeGreaterThan(500);
+    expect(pack.different).toEqual([]);
+    expect(pack.bytes).toBeLessThan(5 * 1024 * 1024);
+
     await context.setOffline(true);
     await page.goto('/programming/python?unit=build');
     await page.getByLabel(/Your Python from line/).fill('print(qty)');

@@ -78,7 +78,7 @@ export function OfflinePanel() {
       {supported ? (
         <>
           <p>
-            Download the site&apos;s public learning files (about 7 MB) so lessons, labs, scenarios and this dashboard open without a connection. Nothing is downloaded until you
+            Download the site&apos;s public learning files (about 3 MB, or 8 MB in older browsers) so lessons, labs, scenarios and this dashboard open without a connection. Nothing is downloaded until you
             choose to. Your progress already stays in this browser. Removing the download keeps that progress. The browser may clear downloaded files if it runs low on storage.
           </p>
           <p>

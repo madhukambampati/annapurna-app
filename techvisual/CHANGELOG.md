@@ -1,6 +1,10 @@
 # TechVisual — Changelog
 
-## 2026-12-23 · Numbered steps on every technology course · preview candidate
+## 2026-12-23 · Smaller offline download · preview candidate
+
+- The offline download now takes about 3 MB of storage instead of 8 MB, with every lesson still included. An existing download is replaced automatically.
+
+## 2026-12-23 · Numbered steps on every technology course · in production
 
 - All 21 technology courses show Step 1, Step 2 and so on, with total time, steps completed and one Start button.
 - Lessons go from easier to harder. AI begins with a beginner lesson. Background from other courses appears before the step that needs it.

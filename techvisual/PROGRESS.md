@@ -4,7 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
-### Numbered steps on all 21 technology courses · preview candidate · 2026-12-23
+### Smaller offline download · preview candidate · 2026-12-23
+
+- The opt-in offline download takes about 3 MiB of browser storage instead of 8 MiB. All 518 files are still included.
+- Each file is stored compressed and unpacked when a page needs it. Browsers without compression support keep the originals.
+- The build limit is now 5 MiB compressed and 12 MiB unpacked, so there is room for new lessons.
+- A browser test compares every saved file with the file the site serves. Local lint, typecheck, unit tests and build passed. Full regression results are in [TechVisual CI](https://github.com/madhukambampati/annapurna-app/actions/workflows/techvisual-ci.yml?query=branch%3Atechvisual%2Ffresher-roadmaps). Production needs separate approval.
+
+### Numbered steps on all 21 technology courses · in production (`e72fc5a`) · 2026-12-23
 
 - Every `/learn/<topic>` page is now one numbered list with total time, "0 of N steps complete" and a single Start or Continue button. Lessons from other courses appear just before the step that needs them.
 - Lessons run from easier to harder in AI, Git, Testing, System design, Kubernetes, Cloud and CI/CD. AI starts with "How an LLM writes a reply". AI, Testing and Programming foundations have named parts.

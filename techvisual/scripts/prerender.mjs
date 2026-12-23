@@ -67,4 +67,4 @@ await writeFile(join(dist, 'robots.txt'), seo.robotsTxt(origin));
 await writeFile(join(dist, '_headers'), seo.headersFile());
 console.log(`[prerender] wrote ${pages.length} pages (${pages.filter((p) => !p.noindex).length} sitemap entries), 404.html, sitemap.xml, robots.txt and _headers for ${origin} (${allowIndexing ? 'public pages indexable' : 'noindex'})`);
 const offline = await writeOffline(root, dist, art);
-console.log(`[prerender] offline download: ${offline.files} files, ${(offline.bytes / 1024 / 1024).toFixed(1)} MiB`);
+console.log(`[prerender] offline download: ${offline.files} files, ${(offline.bytes / 1024 / 1024).toFixed(1)} MiB (${(offline.unpacked / 1024 / 1024).toFixed(1)} MiB unpacked)`);

@@ -223,8 +223,11 @@ content-hashed cache name and the list of files to cache: the app shell
 (`/`), learning assets, `favicon.svg`, `theme-init.js` and `starters/`.
 The two home illustration sizes share one offline copy. The worker falls
 back to the compact image if it cannot reach the full-resolution URL.
-The opt-in AI runtime and model are handled separately. The build fails if
-the offline snapshot exceeds 8 MiB. Nothing is registered
+The opt-in AI runtime and model are handled separately. The worker stores each
+file gzip-compressed and unpacks it when a page asks for it (D-053). A saved
+file that cannot be unpacked is fetched again. The build fails if the
+compressed files exceed 5 MiB, or the originals exceed 12 MiB, which is what
+browsers without compression streams store. Nothing is registered
 until the learner presses "Download offline lessons" on My Learning
 (`src/platform/offline/OfflinePanel.tsx`). Online, navigations still go to the
 network; offline, any page falls back to the cached shell, which renders the

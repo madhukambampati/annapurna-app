@@ -532,3 +532,14 @@ steps. Levels may not drop within a course, or within a named part where a
 course covers separate subjects (`parts` in `src/data/topicStart.ts`); a unit
 test enforces this. Nothing new is saved: completion comes from existing lesson
 progress. Consequence: "next lesson" suggestions follow the new order.
+
+## D-053 Keep the offline download compressed
+
+The offline files reached 7.95 MiB of an 8 MiB limit, so the next lessons would
+have failed the build. Almost all of it is lesson text and code. **Decision:**
+the service worker compresses each file with the browser's own gzip stream when
+it is saved and unpacks it on use, which takes about 3 MiB. No lesson is left
+out and no dependency is added. Browsers without compression streams store the
+originals as before. The build now limits the compressed files to 5 MiB and the
+originals to 12 MiB. Consequence: saved entries are not directly readable, so
+every read must go through `saved()` in `scripts/offline-worker.js`.
