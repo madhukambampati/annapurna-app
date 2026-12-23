@@ -28,6 +28,7 @@ test('interview practice: reveal, rubric score and mark as practised', async ({ 
 
 test('every career path links to its own interview set', async ({ page }) => {
   await page.goto('/career-paths/sre');
+  await page.getByTestId('path-more').locator('summary').first().click();
   await expect(page.getByRole('link', { name: 'Interview questions for Site Reliability Engineer' })).toHaveAttribute('href', '/interviews/sre');
   await expect(page.getByRole('link', { name: 'Site reliability engineering assessment' })).toHaveAttribute('href', '/assessments/sre');
   await page.getByRole('link', { name: 'Interview questions for Site Reliability Engineer' }).click();
@@ -42,6 +43,9 @@ for (const p of CAREER_PATHS) {
     const landmarks = await new AxeBuilder({ page }).withRules(['landmark-complementary-is-top-level']).analyze();
     expect(landmarks.violations, p.id).toEqual([]);
     await expectNoA11yViolations(page);
+    await page.getByTestId('path-more').locator('summary').first().click();
+    await expectNoA11yViolations(page);
+    await expectNoHorizontalOverflow(page);
     await page.getByRole('link', { name: `Interview questions for ${p.title}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${p.title} interview questions`);
     await expectNoA11yViolations(page);
