@@ -65,6 +65,5 @@
 
 @media (max-width:43.99rem) {
   .lab-page--guided .breadcrumbs li:last-child { display:none; }
-  .lab-page--guided .breadcrumbs li:nth-last-child(2)::after { content:none; }
   .lab-page--guided .page-header .eyebrow { margin-top:.45rem; }
 }

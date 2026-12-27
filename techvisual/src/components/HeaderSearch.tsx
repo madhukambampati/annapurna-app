@@ -122,6 +122,9 @@ export function HeaderSearch({ onFocus }: { onFocus: () => void }) {
         </svg>
       </button>
       <kbd aria-hidden="true">{navigator.platform?.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
+      {focused && index && q.trim().length >= 2 && !options.length && (
+        <p role="status" className="header-results header-empty">{t('search.noQuickMatch')}</p>
+      )}
       <div className="header-results" role="listbox" id={listId} aria-label={t('search.suggestions')} hidden={!options.length}>
         {options.map(({ key, kind, url, title }, i) => (
           <button

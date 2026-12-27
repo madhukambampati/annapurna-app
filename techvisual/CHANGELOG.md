@@ -1,5 +1,15 @@
 # TechVisual — Changelog
 
+## 2026-12-27 · First-time learner fixes · local only
+
+- Python practice now distinguishes true division, floor division, division by zero and missing indentation. JavaScript and TypeScript display fractional results, Infinity and NaN.
+- The five programming courses link to the next numbered lesson at the bottom. Phone users see the current step on the closed outline and can jump straight to the editor. Python Step 2 keeps compiler details optional.
+- Try INNER and LEFT JOIN with customer data or stage and commit an edit inside the matching lesson. Branching and indexing remain available separately. The database terminal explains what is missing from `SELECT FROM;`.
+- Choose a career path by a task you want to try. Frontend Step 1 has a short HTML and CSS writing exercise with a safe preview. The QA guide explains development, testing and sample data terms before practice.
+- The 12 investigation cases include difficulty, terminology, clues and separate explanations of the cause and response. LLM Evaluation has optional preparation. Filter interviews by difficulty and practise behavioural answers using lab experience.
+- The header explains empty search results. Keyboard and mobile navigation avoid the logo and trailing separators. Each lesson has one unavailable-voice hint. Shortcuts open the specialization and case directories, and the missing-page screen offers more ways back.
+- The install manifest and icons are included in the optional offline download. Existing progress keys, public lesson URLs and indexing rules are unchanged.
+
 ## 2026-12-23 · Smaller offline download · preview candidate
 
 - The offline download now takes about 3 MB of storage instead of 8 MB, with every lesson still included. An existing download is replaced automatically.

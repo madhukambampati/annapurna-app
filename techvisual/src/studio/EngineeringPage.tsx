@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { PageHeader } from '../components/ui';
+import { LevelBadge, PageHeader } from '../components/ui';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import { groups, intro, modules, studio, studioHead } from './catalog';
 import { tracks } from './paths';
@@ -75,7 +75,7 @@ export default function Engineering(){
     {(['case','project'] as const).map(kind=><section id={kind==='case'?'cases':'projects'} key={kind}>
       <h2>{kind==='case'?'Investigate a workplace incident':'Build a portfolio project'}</h2>
       <div className="eng-grid">{applied.filter(a=>a.kind===kind).map(a=><Link className="eng-card" key={a.path} to={a.path}>
-        <strong>{a.title}</strong><span>{a.summary}</span><small>{a.minutes} min {done.includes(kind+':'+a.id)?'· ✓ Complete':''}</small>
+        {a.level && <span><LevelBadge level={a.level}/></span>}<strong>{a.title}</strong><span>{a.summary}</span><small>{a.minutes} min {done.includes(kind+':'+a.id)?'· ✓ Complete':''}</small>
       </Link>)}</div>
     </section>)}
   </article>;

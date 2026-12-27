@@ -13,7 +13,21 @@ The independent exercises are currently in Python only. See
 [the evaluation protocol](INDEPENDENT_LEARNING_REVIEW.md) before extending
 the approach to other subjects. No study with first-time learners has run.
 
+## First-page and command exercises
+
+Frontend Step 1 accepts a heading, a plain-text paragraph and one font-weight rule.
+It previews the allowed values as text. It never injects the submitted HTML or CSS.
+The joins exercise supplies SELECT and FROM, and checks a join between two fixed tables.
+The Git exercise uses the simulated repository with one pre-edited file. Resetting these
+short exercises does not reset a full lab. HTML practice and extra LLM evaluation
+preparation are optional and do not change the number of required activities.
+
 ## First-time programming study
+
+Python practice accepts division results such as `7 / 2` and displays `4 / 2` as
+`2.0`. It still starts from whole-number literals, limits intermediate magnitudes,
+and supports Python `//` and `%` with whole-number operands only. JavaScript and
+TypeScript model division on ordinary numbers. These are bounded teaching interpreters.
 
 Learning Help provides curated examples in English, Telugu, Hindi and
 Tenglish. The practice editor gives diagnostics in English and supports a

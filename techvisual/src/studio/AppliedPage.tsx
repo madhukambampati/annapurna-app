@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { PageHeader } from '../components/ui';
+import { LevelBadge, PageHeader } from '../components/ui';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import NotFoundPage from '../pages/NotFoundPage';
 import { incidents, type Incident } from './cases';
@@ -27,7 +27,13 @@ function ActivityPage({item:a}:{item:Activity}){
   const system=workplace?incident.system:p.system;
   return <article className="eng">
     <PageHeader title={a.title} crumbs={head.breadcrumbs} eyebrow={(workplace?'Simulated workplace':'Portfolio project')+' · '+a.minutes+' min'}
-      intro={<p>{a.summary}</p>}/>
+      intro={<>{a.level && <LevelBadge level={a.level}/>}<p>{a.summary}</p></>}/>
+    {workplace && <details className="eng-panel">
+      <summary>Case glossary · {incident.terms.length} terms</summary>
+      <dl>{incident.terms.map(([term,meaning])=>
+        <div key={term}><dt><strong>{term}</strong></dt><dd>{meaning}</dd></div>
+      )}</dl>
+    </details>}
     <section>
       <h2>System map</h2>
       <ol className="eng-map">{system.map(s=><li key={s}>{s}</li>)}</ol>
@@ -48,18 +54,29 @@ function Investigate({id,data:d}:{id:string;data:Incident}){
   const [cause,pick]=useState(-1);
   const [action,choose]=useState(-1);
   const [judged,judge]=useState(false);
+  const [hints,setHints]=useState(0);
   const [review,show]=useState(done.includes(key));
   const evidence=[['Service log',d.log],['Metrics',d.metrics],['Record inspection',d.record]];
-  const correct=cause===d.cause && action===d.safe;
+  const causeCorrect=cause===d.cause;
+  const responseCorrect=action===d.safe;
+  const correct=causeCorrect && responseCorrect;
   return <>
     <section className="eng-panel">
-      <p className="eyebrow">On call · team handoff</p><h2>What happened?</h2><p>{d.ticket}</p>
+      <h2>What happened?</h2>
+      <p>You are on call. Your team needs you to investigate a problem and recommend a safe first action.</p>
+      <p>{d.ticket}</p>
       <p>Inspect the three evidence sources before choosing a response. Look for a contradiction between the report and the records.</p>
       {evidence.map(([label,value])=><details key={label} onToggle={e=>{
         if(e.currentTarget.open)inspect(prev=>prev.includes(label!)?prev:[...prev,label!]);
       }}><summary>{label}{seen.includes(label!)?' · reviewed':''}</summary><pre>{value}</pre></details>)}
       <p role="status">{seen.length} of 3 sources inspected</p>
       {!review && <>
+        <div aria-live="polite">
+          {d.hints.slice(0,hints).map((hint,i)=><p key={hint}><strong>Hint {i+1}</strong> · {hint}</p>)}
+        </div>
+        {hints<d.hints.length && <button className="btn" type="button" onClick={()=>setHints(hints+1)}>
+          {hints ? 'Show next hint' : 'Show a hint'}
+        </button>}
         {[d.suspects,d.responses].map((list,n)=><fieldset disabled={seen.length!==3} key={n}>
           <legend>{n?'What is your first safe response?':'What best explains the evidence?'}</legend>
           {list.map(([text],i)=><label key={text}><input type="radio" name={'decision'+n} checked={(n?action:cause)===i}
@@ -70,7 +87,11 @@ function Investigate({id,data:d}:{id:string;data:Incident}){
           if(correct){complete(key);show(true);}
         }}>Submit incident decision</button>
       </>}
-      {judged&&!correct && <p role="status">Review the evidence. {d.suspects[cause]?.[1]} {d.responses[action]?.[1]}</p>}
+      {judged&&!correct && <div role="status" aria-atomic="true">
+        <p><strong>Cause · {causeCorrect?'Correct':'Incorrect'}</strong> — {d.suspects[cause]![1]}</p>
+        <p><strong>Response · {responseCorrect?'Correct':'Incorrect'}</strong> — {d.responses[action]![1]}</p>
+        <p>{causeCorrect?'Keep the cause and reconsider the response.':responseCorrect?'Keep the response and reconsider the cause.':'Review the evidence and try both choices again.'}</p>
+      </div>}
     </section>
     {review && <section className="eng-panel" aria-label="Incident review">
       <p role="status">✓ Solved · review debrief</p><h2>Post-incident review</h2>
@@ -81,7 +102,7 @@ function Investigate({id,data:d}:{id:string;data:Incident}){
         <textarea rows={4} maxLength={1800} placeholder="Private practice. Cleared when you leave."/></label>
       <div className="eng-row">
         <Link to={'/engineering/'+d.module}>Rehearse the repair</Link>
-        <button className="btn" onClick={()=>{show(false);judge(false);pick(-1);choose(-1);}}>Try again</button>
+        <button className="btn" onClick={()=>{show(false);judge(false);pick(-1);choose(-1);setHints(0);}}>Try again</button>
       </div>
     </section>}
   </>;

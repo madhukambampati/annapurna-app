@@ -33,13 +33,13 @@ export const otherGuides: Record<string, GuidedRoadmap> = {
     start: 'Start your manual testing foundation here. Use one checkout throughout: read its requirements, test it by hand, report a defect, and make a release recommendation.',
     steps: [
       step('requirements', 'Read requirements and design manual test cases',
-        'Acceptance criteria are the rules a feature must meet. Turn each rule into a manual test with steps and an expected result. Include valid and invalid inputs, especially values just inside and outside each limit.',
-        'Use the checkout’s 150-cent unit price to plan cases for one, two, and five items, the cart reset, and changing candidates. Use the discount-code ticket to practise documenting boundary cases outside the fixture.',
+        'Acceptance criteria are the rules a feature must meet. Turn each rule into a manual test with steps and an expected result. Try numbers just inside and outside each limit. A test fixture is the prepared setup you start with, like a cart with one ticket.',
+        'Use the checkout’s 150-cent unit price to plan cases for one, two, and five items, the cart reset, and changing candidates. Use the discount-code ticket to practise documenting boundary cases that the sample checkout does not support.',
         'A teammate can run your tests by hand and tell whether the result passes.',
         'lesson:requirements-acceptance-criteria', 'lesson:test-design-techniques', 'workplace:test-plan-discount-codes'),
       step('defects', 'Run manual checks and report a defect',
         'A defect is a difference between what a feature should do and what it actually does. Record your steps, expected result, actual result and impact so a teammate can reproduce the problem and check the fix.',
-        'Open the synthetic checkout fixture in the linked project. Start with one item at 150 cents and use Add one item to compare the seeded subtotal with the expected 300 cents. Record the defect, switch to the corrected candidate, and retest by hand.',
+        'Open the sample checkout in the linked project. Start with one item at 150 cents and use Add one item to compare the seeded subtotal with the expected 300 cents. Record the defect, switch to the corrected candidate, and retest by hand.',
         'Your report includes steps, expected and actual totals, impact, and the result of the retest.',
         'project:checkout-browser-automation', 'lesson:defect-lifecycle'),
       step('release', 'Summarize manual smoke and regression results',
@@ -122,7 +122,7 @@ export const otherGuides: Record<string, GuidedRoadmap> = {
   frontend: {
     start: 'Build one accessible page, then add a component that reads data and handles failure.',
     steps: [
-      step('page', 'Build a responsive page with HTML and CSS', 'First, follow a request for a timetable from the browser to the server and back. Which one sends the page, and which one displays it? HTML describes the parts of the page. CSS controls their appearance and layout.', 'In the checkout lab, label the quantity field, switch to the phone preview and submit three tickets with the keyboard. Switch on the supplied JavaScript to see the total. Step 2 explains how that code works.', 'You can reach the controls on a narrow screen and explain why three $4 tickets should show $12.', 'lesson:how-browsers-render', 'lesson:web-accessibility-testing'),
+      step('page', 'Build a responsive page with HTML and CSS', 'First, follow a request for a timetable from the browser to the server and back. Which one sends the page, and which one displays it? Next, try writing HTML to describe the parts of a page and CSS to change their appearance. Then see how the browser draws the page.', 'In the checkout lab, label the quantity field, switch to the phone preview and submit three tickets with the keyboard. Switch on the supplied JavaScript to see the total. Step 2 explains how that code works.', 'You can reach the controls on a narrow screen and explain why three $4 tickets should show $12.', 'lesson:how-browsers-render', 'lesson:web-accessibility-testing'),
       step('states', 'Learn JavaScript and show real UI states', 'JavaScript is a language that lets a page respond to events such as clicks. State is what the page remembers. When it requests information using the web rules called HTTP, it can show a loading message, a result or a retry button.', 'Build a component that renders sample API data and a useful retry state.', 'All three states are easy to reproduce.', 'lesson:control-flow-functions', 'lesson:components-and-state', 'lesson:http-methods-status-codes'),
       step('portfolio', 'Test and publish the interaction', 'A browser test repeats a task on a page to check that it works. Stable labels help the test find controls after a redesign. Testing keyboard access and measuring response times can reveal problems a screenshot hides.', 'Publish the page with a browser test, keyboard check, and screenshots.', 'A reviewer can run one test and reproduce the important interaction.', 'lab:ui-automation', 'lesson:performance-load-testing'),
     ],

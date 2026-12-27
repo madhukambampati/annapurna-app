@@ -4,6 +4,18 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Beginner QA follow-up · local worktree on ce76b37 · 2026-12-27
+
+- Branch `techvisual/fresher-qa` starts at the reviewed release. No push, hosted deployment, settings change, new account or storage migration. See [CHANGELOG.md](CHANGELOG.md) for the learner-facing changes and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for practice boundaries.
+- The six medium findings now have a local fix. These cover Python division, JavaScript and TypeScript number results, a clear next step on programming lessons, SQL joins, Git staging and an HTML/CSS writing exercise before browser rendering. Python Step 2 keeps its deeper explanation available on demand.
+- Other fixes include SQL and indentation hints, a task chooser, QA vocabulary, light preparation for LLM Evaluation, case guidance, behavioural practice, difficulty filters, the mobile editor shortcut, keyboard focus, empty search feedback, mobile breadcrumbs, missing-page links, directory shortcuts and a web app manifest. Lesson introductions and setup panels use different React keys. The no-voice explanation appears once.
+- The sitemap intentionally excludes personal progress, search and Help. Local builds stay noindex. The 471 sitemap URLs and those three additional pages returned HTTP 200 with 474 distinct page titles. The prerendered links had 468 distinct local target paths, all accounted for.
+- Local checks passed for `npm run build` (including TypeScript), 475 prerendered pages and the 528-file download (3.1 MiB compressed, 8.0 MiB unpacked). Full lint had one Fast Refresh warning. Moving the notice parser to its own module resolved it. A strict lint rerun on the affected files passed.
+- Vitest passed 5,392 tests in 443 files with a single shared thread. The initial three worker failures involved jsdom's missing Blob stream, so the worker harness now uses the native Node Blob. A separate isolated run passed all 15 tests for the worker, HTML/CSS, command exercises and case guidance. All eight Python division examples matched Python 3 and five JavaScript expressions matched Node.
+- Local Playwright regression on the final build passed 68 checks with 0 failures and 2 intentional skips. The desktop-only header and browser-level download were tested on desktop only. Tests covered programming guidance, the first tasks in four paths, interviews, SQL, Git, navigation, the HTML/CSS exercise, case coaching, read-aloud and offline recovery. The earlier browser run caught a duplicate introduction and a selector that also matched the source textarea. Both were fixed. All 528 saved files matched the originals, and progress survived offline access and cache removal.
+- A separate Chromium check on 19 pages at 320, 360, 390, 430, 768, 1024, 1440 and 1920 pixels found no horizontal overflow, page or console errors, cookies or off-site requests. The check included the SQL missing-column hint, the three QA terms and jumping to the editor in all five languages.
+- Next implementation task is to validate installation and real speech output on physical phones and review the learning flow with first-time learners. No hosted CI, production checks or live updates in this local round.
+
 ### Smaller offline download · preview candidate · 2026-12-23
 
 - The opt-in offline download takes about 3 MiB of browser storage instead of 8 MiB. All 518 files are still included.

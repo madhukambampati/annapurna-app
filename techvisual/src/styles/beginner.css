@@ -49,6 +49,7 @@
 @media (max-width: 38rem) {
   /* Keep the parent topic link and make space for the first explanation. */
   .lesson .breadcrumbs li:nth-last-child(n+3) { display: none; }
+  .lesson .breadcrumbs li:nth-last-child(2)::before { content: none; }
 }
 @media (min-width: 44rem) {
   .lesson-intro__reveal { grid-column: 2; grid-row: 1 / 3; align-self: center; }

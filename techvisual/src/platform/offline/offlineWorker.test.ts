@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { Blob as WorkerBlob } from 'node:buffer';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const source = readFileSync('scripts/offline-worker.js', 'utf8');
 const origin = 'https://example.test';
@@ -58,6 +59,13 @@ function start({ compression = true, missing = '' } = {}) {
 }
 
 describe('offline worker', () => {
+  // A worker has web streams. Node 24's Response.blob() otherwise picks up
+  // jsdom's DOM-only Blob, which lacks stream() even when gzip is available.
+  beforeEach(() => {
+    vi.stubGlobal('Blob', WorkerBlob);
+    return () => { vi.unstubAllGlobals(); };
+  });
+
   it('saves files compressed and returns them unchanged offline', async () => {
     const worker = start();
     await worker.wait('install');

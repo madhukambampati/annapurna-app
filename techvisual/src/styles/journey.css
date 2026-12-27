@@ -200,7 +200,6 @@ summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
 .journey-head .eyebrow { margin-bottom: .4rem; }
 @media (max-width: 759px) {
   .lesson .breadcrumbs li:last-child, .lesson .page-header > .eyebrow { display: none; }
-  .lesson .breadcrumbs li:nth-last-child(2)::after { content: none; }
   .lesson .page-header { padding-top: 0; }
 }
 

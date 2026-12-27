@@ -181,3 +181,9 @@
 }
 .finder-specialties a { display: flex; align-items: center; min-height: 44px; font-weight: 700; }
 .finder-specialties li p { color: var(--text-muted); margin: .5rem 0; }
+
+.finder-start { margin-bottom: 1rem; border: 1px solid var(--border); border-radius: .85rem; padding-inline: 1rem; background: var(--surface); }
+.finder-start summary { cursor: pointer; color: var(--accent-strong); padding-block: .85rem; font-weight: 700; }
+.finder-start label { display: block; font-weight: 600; }
+.finder-start select { display: block; max-width: 100%; min-height: 44px; margin-top: .4rem; padding: .55rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--text-muted); border-radius: .5rem; font: inherit; }
+.finder-start p { max-width: 66ch; }

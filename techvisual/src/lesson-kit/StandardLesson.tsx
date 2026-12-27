@@ -47,6 +47,11 @@ const workshops = Object.fromEntries(PILOT_LESSONS.map(id => [id, lazy(async () 
   return { default: (props: Omit<Parameters<typeof Workshop>[0], 'guide'>) => <Workshop {...props} guide={guide} /> };
 })] as const));
 
+const commandExercises = {
+  commit: lazy(() => import('./CommitPractice')),
+  join: lazy(() => import('./JoinPractice')),
+};
+
 const GuidedLesson = lazy(() => import('./beginner/GuidedLesson'));
 
 const AssignmentBench = lazy(() => import('./AssignmentBench').then(m => ({ default: m.AssignmentBench })));
@@ -130,7 +135,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
     const section = document.getElementById(id);
     const disclosure = section instanceof HTMLDetailsElement ? section : section?.querySelector<HTMLDetailsElement>(':scope > details');
     if (disclosure) disclosure.open = true;
-    if (id === 'solo-pull-request') section?.focus({ preventScroll: true });
+    if (id === 'solo-pull-request' || id === 'command-practice') section?.focus({ preventScroll: true });
     if (id === 'setup' || id === 'assignment' || id === 'lesson-checklist') {
       disclosure?.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
     }
@@ -162,6 +167,7 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
   const complete = finishedStudy(progress, lessonId);
   const [alreadyComplete] = useState(complete);
   const commands = commandPracticeFor(lessonId);
+  const Exercise = commands?.inline && commandExercises[commands.inline];
   const prerequisites = entry.prerequisites.map((id) => findLesson(id)!).filter(Boolean);
   const languageNote = getHomeLanguage() === 'te' ? ' (English)' : '';
 
@@ -180,17 +186,18 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
           { name: entry.title, path: lessonPath(entry) },
         ]}
       >
-        <LessonIntro key={lessonId} intro={content.introduction} lessonId={lessonId} />
+        {lessonId === 'how-browsers-render' && <p className="notice">New to web pages? <Link to="/career-paths/frontend#html-css">Write your first HTML and CSS</Link> before you follow the browser.</p>}
+        <LessonIntro key={'intro-' + lessonId} intro={content.introduction} lessonId={lessonId} />
         {!guided && <div className="lesson-start">
           <Link className="btn btn--primary" to={pilot ? '#visual-practice' : '#guided-practice'}>Start guided workshop</Link>
           <span>8 short steps. Watch what happens, change one thing and fix a mistake.</span>
         </div>}
         <LessonTerms words={content.vocabulary} />
-        <SetupPanel key={lessonId} kind="lesson" id={lessonId} content={content} />
+        <SetupPanel key={'setup-' + lessonId} kind="lesson" id={lessonId} content={content} />
         <div className="lesson__meta">
           <LevelBadge level={entry.level} />
           <Link to={`/help?lesson=${lessonId}`}>Ask about this lesson</Link>
-          {commands && <Link to={'/labs/' + commands.id + '#guided'}>Type commands · {commands.action}</Link>}
+          {commands && <Link to={Exercise ? '#command-practice' : '/labs/' + commands.id + '#guided'}>Type commands · {commands.action}</Link>}
           <Minutes minutes={entry.minutes} />
           <LastReviewed date={content._meta.lastReviewed} />
           <BookmarkButton itemKey={itemKey('lesson', lessonId)} label={entry.title} />
@@ -199,6 +206,17 @@ function LessonBody({ onRestart, lessonId, content, diagram, beginner, Experimen
         <PracticeDraft lessonId={lessonId} onRestart={onRestart} />
         <LessonChecklist record={record} complete={complete} quizGoal={quizGoal} />
       </PageHeader>
+      {Exercise && commands && hash === '#command-practice' && (
+        <section className="panel" id="command-practice" aria-labelledby="command-heading" tabIndex={-1}>
+          <h2 id="command-heading">{commands.action}</h2>
+          <p className="muted">Browser simulation · This exercise leaves your full lab untouched.</p>
+          <Suspense fallback={<p role="status">Loading practice…</p>}>
+            <Exercise onComplete={() => mark('experiment')} />
+          </Suspense>
+          <p><Link to={pilot ? '#visual-practice' : '#guided-practice'}>Continue with the workshop</Link></p>
+          <Link to={'/labs/' + commands.id + '#guided'}>Later · {commands.id === 'git' ? 'Practise branching' : 'Practise indexing'}</Link>
+        </section>
+      )}
       {complete && alreadyComplete && !guided && hash !== '#quiz' && <Suspense fallback={null}>
         <NextStudy item={itemKey('lesson', lessonId)} recap={content.summary[0]!} />
       </Suspense>}

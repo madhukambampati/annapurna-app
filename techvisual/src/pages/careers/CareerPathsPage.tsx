@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
 import { Icon } from '../../components/Icons';
+import { PathPicker } from './PathPicker';
 import { PathCard } from '../../components/PathCard';
 import { CAREER_PATHS, pathTags } from '../../data/careers';
 import { useI18n } from '../../i18n/useI18n';
@@ -119,6 +120,7 @@ export default function CareerPathsPage() {
         </div>
         <PathMeter count={matches.length}/>
       </PageHeader>
+      <PathPicker />
       <div role="group" aria-label="Choose an interest" className="interests">
         <button type="button" className="btn" aria-pressed={!group} onClick={() => select(undefined)}><Icon name="grid"/> All paths</button>
         {interests.map(interest => <button type="button" className="btn" key={interest.title} aria-pressed={group === interest} onClick={() => select(interest)}>

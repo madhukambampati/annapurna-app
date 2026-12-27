@@ -9,6 +9,7 @@ import { totalXp } from '../../platform/progress/gamification';
 import { emptyProgress, exportProgress, importProgress, readStoredProgress } from '../../platform/progress/model';
 import { progressStore } from '../../platform/progress/store';
 import InterviewSetPage from './InterviewSetPage';
+import InterviewsPage from './InterviewsPage';
 
 afterEach(() => { progressStore.clearAll(); });
 
@@ -81,4 +82,38 @@ describe('interview rubric self-checks', () => {
     expect(card().getAllByRole('checkbox')[1]).toBeChecked();
     expect(card().getByTestId('practised-case-0')).toHaveAttribute('aria-pressed', 'false');
   });
+});
+
+it('combines difficulty and kind without changing overall practice progress', () => {
+  open('sre');
+  const level = screen.getByRole('combobox', { name: 'Difficulty' });
+  fireEvent.change(level, { target: { value: 'beginner' } });
+  const set = INTERVIEW_SETS.find(s => s.pathId === 'sre')!;
+  expect(screen.getAllByTestId(/^question-/)).toHaveLength(set.questions.filter(q => q.level === 'beginner').length);
+  fireEvent.change(screen.getByTestId('kind-filter'), { target: { value: 'behavioural' } });
+  expect(screen.getByText(/No questions match/)).toBeVisible();
+  fireEvent.change(level, { target: { value: 'intermediate' } });
+  fireEvent.click(screen.getByTestId('reveal-behavioural-postmortem'));
+  expect(screen.getByText('Example from practice')).toBeVisible();
+  expect(screen.getByText(/simulat.*four in ten purchases/)).toBeVisible();
+  expect(screen.getByTestId('interview-set')).toHaveTextContent('0 of ' + set.questions.length + ' practised');
+});
+
+it('carries the selected difficulty from the interview index to the chosen role', () => {
+  render(<MemoryRouter initialEntries={['/interviews']}>
+    <I18nProvider lang="en">
+      <Routes>
+        <Route path="/interviews" element={<InterviewsPage />} />
+        <Route path="/interviews/:pathId" element={<InterviewSetPage />} />
+      </Routes>
+    </I18nProvider>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText('Difficulty'), { target: { value: 'beginner' } });
+  const beginnerSets = INTERVIEW_SETS.filter(set => set.questions.some(q => q.level === 'beginner'));
+  expect(screen.getAllByTestId(/^interview-card-/)).toHaveLength(beginnerSets.length);
+  fireEvent.click(within(screen.getByTestId('interview-card-sre')).getByRole('link'));
+  expect(screen.getByLabelText('Difficulty')).toHaveValue('beginner');
+  for (const question of screen.getAllByTestId(/^question-/)) {
+    expect(within(question).getByText('Beginner')).toBeVisible();
+  }
 });

@@ -65,7 +65,7 @@ test('a visible explanation replaces the toggle when the device has no voice', a
   await expect(page.getByTestId('step-description')).toBeVisible();
   await expect(page.getByTestId('ctrl-read-aloud')).toHaveCount(0);
   await expect(page.locator('#lesson-intro')).toContainText('Read aloud is unavailable');
-  await expect(page.locator('.view-controls').getByText(/Read aloud is unavailable/)).toBeVisible();
+  await expect(page.getByText(/Read aloud is unavailable/)).toHaveCount(1);
   expect((await speech(page)).spoken).toEqual([]);
 });
 

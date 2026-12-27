@@ -21,6 +21,9 @@ export function StepActivities({ topic, inherited, next, required, begin }: {
   const progress = useProgress();
   const { t } = useI18n();
   return <>
+    {topic.resources.includes('lab:test-pyramid') && (
+      <p className="small"><strong>Before the test pyramid lab</strong> The software development life cycle (SDLC) covers planning, building and releasing a feature. The software testing life cycle (STLC) covers deciding what to check, running those checks and reviewing results. They overlap. For example, testers can check the ticket price rule before anyone builds the checkout.</p>
+    )}
     <ol className="study-order">
       {topic.resources.map((key, i) => {
         const resource = findStudyLink(key)!;

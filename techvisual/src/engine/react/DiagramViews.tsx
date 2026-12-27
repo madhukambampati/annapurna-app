@@ -47,7 +47,7 @@ export function DiagramViews({
       {beginner && <p className="view-note" data-testid="view-note">{t(view === 'beginner' ? 'view.beginnerNote' : 'view.technicalNote')}</p>}
       {intro && <p className="view-intro" data-testid="view-intro">{intro}</p>}
       <DraftGroup key={view} name={view}>
-        <AnimatedDiagram config={config} strings={strings} title={title} onFinished={onFinished} />
+        <AnimatedDiagram hasVoiceHint config={config} strings={strings} title={title} onFinished={onFinished} />
       </DraftGroup>
     </div>
   );

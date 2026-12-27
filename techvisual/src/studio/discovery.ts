@@ -13,7 +13,7 @@ export const studioDocs: SearchDoc<'studio'>[] = [
     key:`studio:track-${t.id}`, kind:'studio', title:t.title+' specialization', summary:t.summary, url:'/specializations/'+t.id,tags:['career','specialization'],
   })),
   ...applied.map((a):SearchDoc<'studio'>=>({
-    key:`studio:${a.kind}-${a.id}`, kind:'studio', title:a.title, summary:a.summary, url:a.path,
+    key:`studio:${a.kind}-${a.id}`, kind:'studio', title:a.title, summary:a.summary, url:a.path, level:a.level,
     tags:a.kind==='case'?['scenario','incident','workplace']:['portfolio','project','capstone'],
   })),
 ];

@@ -1,5 +1,5 @@
 import { pythonOutput } from './pythonValues';
-import { stop, type Value } from './sandboxValues';
+import { PythonFloat, stop, type Value } from './sandboxValues';
 
 /** One part of an f-string: plain source text, or an expression and its format. */
 export type Part = { text: string } | { source: string; spec: string };
@@ -69,6 +69,7 @@ const pattern = /^(?:(.)?([<>=^]))?([+\- ])?(0)?(\d+)?([,_])?(?:\.(\d+))?([A-Za-
 /** Python's format(value, spec) for the whole numbers and text used here. */
 export function formatValue(value: Value, spec: string): string {
   if (!spec) return String(pythonOutput(value));
+  if (value instanceof PythonFloat) stop('This editor cannot format a decimal result with a colon yet. Remove the format after the name to show the value.');
   if (value === null || typeof value === 'object') {
     stop(`TypeError: A format like :${spec} works on one number or one piece of text. Check the value in the braces.`);
   }

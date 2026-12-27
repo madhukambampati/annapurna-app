@@ -17,6 +17,12 @@ export default function NotFoundPage() {
       <p>
         <Link to="/">{t('notFound.back')}</Link> · <Link to="/search">{t('nav.search')}</Link>
       </p>
+      <ul className="link-list">
+        <li><Link to="/career-paths">{t('nav.careerPaths')}</Link></li>
+        <li><Link to="/learn">{t('nav.learn')}</Link></li>
+        <li><Link to="/programming">{t('nav.programming')}</Link></li>
+        <li><Link to="/my-learning">{t('nav.myLearning')}</Link></li>
+      </ul>
     </section>
   );
 }

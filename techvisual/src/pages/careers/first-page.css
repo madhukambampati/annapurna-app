@@ -1,0 +1,23 @@
+.first-page {
+  margin-block: .8rem;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 6rem;
+}
+.first-page summary { font-weight: 700; cursor: pointer; padding-block: .65rem; color: var(--accent-strong); }
+.first-page h3 { font-size: 1.05rem; margin: 1.25rem 0 .35rem; }
+.first-page label { display: block; font-weight: 650; }
+.first-page textarea {
+  margin-top: .4rem; width: 100%; padding: .65rem; resize: vertical;
+  border: 1px solid var(--text-muted); border-radius: .45rem;
+  font: 1rem/1.5 monospace; color: var(--text); background: var(--surface-2);
+}
+.first-page__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .55rem; }
+.first-page__preview { margin-top: 1rem; border-left: 4px solid var(--accent); padding: 1rem; background: var(--surface-2); }
+.first-page__preview [role="heading"] { font-size: 1.4rem; }
+.first-page__preview p { margin: .45rem 0 0; }
+.first-page__preview[data-bold="h1"] [role="heading"], .first-page__preview[data-bold="p"] p { font-weight: 700; }
+.first-page code { white-space: normal; }

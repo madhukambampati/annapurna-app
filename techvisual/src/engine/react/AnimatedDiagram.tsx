@@ -26,13 +26,15 @@ export interface AnimatedDiagramProps {
   strings: Record<string, string>;
   title: string;
   onFinished?: () => void;
+  /** Lesson introductions already display the device voice hint. */
+  hasVoiceHint?: boolean;
 }
 
 /**
  * The complete step-by-step diagram: SVG, playback controls and a live text
  * description of the current step (the accessible alternative to the animation).
  */
-export function AnimatedDiagram({ config, strings, title, onFinished }: AnimatedDiagramProps) {
+export function AnimatedDiagram({ config, strings, title, onFinished, hasVoiceHint }: AnimatedDiagramProps) {
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   // A lesson column can be much narrower than the screen. Recalculate when
@@ -233,7 +235,7 @@ export function AnimatedDiagram({ config, strings, title, onFinished }: Animated
           panHint: t('controls.panHint'),
         }}
       >
-        <ReadAloudToggle control={readAloud} label={t('controls.readAloud')} hint={t('controls.readAloudHint')} />
+        {(readAloud.available || !hasVoiceHint) && <ReadAloudToggle control={readAloud} label={t('controls.readAloud')} hint={t('controls.readAloudHint')} />}
       </ViewControls>
       <figcaption className="animated-diagram__caption">
         <span className="visually-hidden">{t('diagram.stepsHeading')}</span>

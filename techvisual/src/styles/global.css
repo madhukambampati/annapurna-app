@@ -92,11 +92,11 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 }
 
 .skip-link {
-  position: absolute; left: 0.5rem; top: -3rem; z-index: 10;
+  position: fixed; left: 0.5rem; top: 0; transform: translateY(-120%); z-index: 10;
   background: var(--accent); color: var(--accent-text);
   padding: 0.5rem 1rem; border-radius: 6px;
 }
-.skip-link:focus { top: 0.5rem; }
+.skip-link:focus { top: 5.25rem; transform: none; }
 
 /* Header */
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }

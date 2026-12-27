@@ -16,6 +16,10 @@ describe('sql engine', () => {
     expect(n42).toBeLessThan(80);
   });
 
+  it.each(['SELECT FROM;', 'select from orders;', 'SELECT'])('explains a missing column list for %s', query => {
+    expect(text([query])).toContain('Choose columns after SELECT and before FROM');
+  });
+
   it('selects, filters, orders and limits', () => {
     const out = text(["SELECT id, status FROM orders WHERE customer_id = 42 AND status = 'pending' ORDER BY id DESC LIMIT 3;"]);
     expect(out).toMatch(/\(3 rows\)|\([0-3] rows?\)/);

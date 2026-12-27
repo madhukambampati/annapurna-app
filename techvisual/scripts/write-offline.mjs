@@ -19,7 +19,10 @@ export async function writeOffline(root, dist, art) {
   // compact version in the opt-in pack, even on a high-density display.
   const offlineAssets = assets.filter(file => '/' + file !== art.large);
   if (!offlineAssets.includes(art.small.slice(1))) throw new Error('Missing offline diagram');
-  const files = ['index.html', 'favicon.svg', 'theme-init.js', ...offlineAssets, ...(await list('starters'))];
+  const files = [
+    'index.html', 'favicon.svg', 'theme-init.js', 'manifest.webmanifest',
+    ...(await list('icons')), ...offlineAssets, ...(await list('starters')),
+  ];
   const paths = files.map((f) => (f === 'index.html' ? '/' : `/${f}`));
   const hash = createHash('sha256').update(JSON.stringify(art)).update(worker).update(JSON.stringify(paths));
   let bytes = 0;

@@ -89,7 +89,6 @@ console.log(b);`, 'https://site.test/3'],
     ['javascript', 'let x = 4; alert(x);', 1],
     ['typescript', 'let x = 4;\nx = "four";', 2],
     ['typescript', 'let name: string = 1;', 1],
-    ['typescript', 'console.log(3 / 0);', 1],
     ['python', 'print("not closed)', 1],
     ['python', 'if 1 == 1:\nprint("no indent")', 2],
     ['python', 'if 1 == 2:\n  print("yes")\n   print(2)', 3],
@@ -163,5 +162,55 @@ console.log(b);`, 'https://site.test/3'],
       expect(frame.error).toBeTruthy();
       expect(frame.output!.length).toBeLessThanOrEqual(2048);
     }
+  });
+});
+
+describe('division in the practice interpreter', () => {
+  it.each([
+    ['print(7 / 2)', '3.5'],
+    ['print(4 / 2)', '2.0'],
+    ['print(-7 // 2, -7 / 2)', '-4 -3.5'],
+    ['half = 7 / 2\nprint(half + half, int(half))', '7.0 3'],
+    ['print(f"Each: {7 / 2}")', 'Each: 3.5'],
+    ['print([6 / 2, 5 / 2])', '[3.0, 2.5]'],
+    ['if 0 / 2:\n    print("wrong")\nprint(2 / 2 == 1)', 'True'],
+    ['if False:\n    print(1 / 0)\nprint(4)', '4'],
+  ])('Python runs %s', (code, expected) => {
+    expect(last('python', code).output).toBe(expected);
+  });
+
+  it('diagnoses the evaluated divisor and indentation on the relevant line', () => {
+    expect(last('python', 'print(1/0)').error).toContain('Line 1: ZeroDivisionError: division by zero');
+    expect(last('python', 'qty = 0\nprint(7 / qty)').error).toContain('Line 2: ZeroDivisionError');
+    expect(last('python', 'print(5 // 0)').error).toMatch(/division by zero/);
+    expect(last('python', 'if True:\nprint("Hi")').error).toMatch(/Line 2: IndentationError: .*four more spaces/);
+    expect(last('python', 'items = [1, 2]\nprint(items[2 / 2])').error).toContain('whole number');
+    expect(last('python', 'for n in range(4/2):\n    print(n)').error).toContain('whole number');
+    expect(last('python', 'print(1000000 / (1/2))').error).toContain('1,000,000');
+  });
+
+  for (const lang of ['javascript', 'typescript'] as const) {
+    it(lang + ' uses JS numeric results in output, assignments and traces', () => {
+      for (const [expression, expected] of [
+        ['1/0', 'Infinity'], ['-1 / 0', '-Infinity'], ['0/0', 'NaN'], ['3 % 0', 'NaN'],
+        ['7/2', '3.5'], ['1/0 + 1', 'Infinity'], ['1/0 * 0', 'NaN'],
+      ]) {
+        const result = last(lang, 'const x = ' + expression + ';\nconsole.log(x);');
+        expect(result.output).toBe(expected);
+        expect(String(result.vars.x)).toBe(expected);
+        expect(result.note).toContain(expected);
+      }
+      expect(last(lang, 'console.log(3 / 0);').output).toBe('Infinity');
+      expect(last(lang, 'let a = [1, 2];\nconsole.log(a[1/2]);').error).toContain('whole number');
+      expect(last(lang, 'let a = [1, 2];\nconsole.log(a[0/0]);').error).toContain('whole number');
+      expect(last(lang, 'console.log(1000001);').error).toContain('1,000,000');
+    });
+  }
+
+  it('keeps integer division in Java and Rust', () => {
+    expect(last('java', 'System.out.println(-7/2);').output).toBe('-3');
+    expect(last('rust', 'println!("{}", -7 / 2);').output).toBe('-3');
+    expect(last('java', 'System.out.println(1/0);').error).toContain('Division by zero');
+    expect(last('rust', 'println!("{}", 1 / 0);').error).toContain('Division by zero');
   });
 });

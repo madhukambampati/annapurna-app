@@ -14,13 +14,17 @@ export function practiceMode(hash: string): PracticeMode | undefined {
 
 const COMMAND_LESSONS: Record<CommandLab, { action: string; lessons: string[] }> = {
   'linux-server': { action: 'Restore a Linux service', lessons: ['linux-services-logs', 'linux-resource-troubleshooting'] },
-  git: { action: 'Stage and commit a Git change', lessons: ['git-commits-history', 'git-branches-merging'] },
+  git: { action: 'Create a branch and commit a change', lessons: ['git-branches-merging'] },
   docker: { action: 'Publish a Docker port', lessons: ['docker-image-vs-container', 'docker-volumes-networking'] },
   'kubernetes-cluster': { action: 'Scale a Kubernetes deployment', lessons: ['pods-deployments', 'kubernetes-node-failure'] },
-  database: { action: 'Index an SQL lookup', lessons: ['sql-tables-joins', 'sql-indexes-query-plans'] },
+  database: { action: 'Index an SQL lookup', lessons: ['sql-indexes-query-plans'] },
 };
 
-export function commandPracticeFor(lesson: string) {
+// First-time learners can practise the lesson without starting a different lab
+// or modifying that lab's saved workspace.
+export function commandPracticeFor(lesson: string): { id: CommandLab; action: string; inline?: 'commit' | 'join' } | undefined {
+  if (lesson === 'git-commits-history') return { id: 'git', action: 'Stage and commit a Git change', inline: 'commit' };
+  if (lesson === 'sql-tables-joins') return { id: 'database', action: 'Match customers to orders', inline: 'join' };
   const id = COMMAND_LABS.find(lab => COMMAND_LESSONS[lab].lessons.includes(lesson));
   return id ? { id, action: COMMAND_LESSONS[id].action } : undefined;
 }

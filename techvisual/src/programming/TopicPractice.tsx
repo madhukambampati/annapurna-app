@@ -64,6 +64,11 @@ export function TopicPractice({ label, topic, language, next }: { label: string;
       {stage === 1 && <Compare topic={topic} done={done(1)} complete={() => earn(1)} advance={() => changeStage(2)} />}
       {stage === 2 && <Repair topic={topic} language={language} done={done(2)} complete={() => earn(2)} next={unitLink(language, next)} />}
     </div>
+    {language === 'python' && topic.id === 'first-execution' && <details className="course-detail">
+      <summary>Optional · What happens inside Python?</summary>
+      <p>CPython is the most common version of the program that runs Python code. When you run a file, a part called the compiler checks the structure and translates your instructions into smaller instructions called bytecode. A missing closing quote can stop the file before the first line runs.</p>
+      <p>The interpreter follows that bytecode. The tools available while your program runs, such as those that keep track of names and display output, are part of the runtime.</p>
+    </details>}
     <details className="course-detail">
       <summary>Interview practice · explain it in your own words</summary>
       <p>{topic.interview[0]}</p>

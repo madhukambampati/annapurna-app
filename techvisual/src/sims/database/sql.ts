@@ -204,6 +204,9 @@ function integerLiteral(value: string): number {
 
 function parseSelect(p: P): Select {
   p.expectKw('SELECT');
+  if (p.done() || p.kw('FROM')) {
+    throw new SqlError('Choose columns after SELECT and before FROM. Try SELECT id FROM orders LIMIT 5; or use * for all columns.');
+  }
   let cols: Select['cols'];
   if (p.punct('*')) cols = '*';
   else if (p.kw('COUNT')) {

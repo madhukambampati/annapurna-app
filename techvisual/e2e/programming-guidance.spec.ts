@@ -15,7 +15,10 @@ for (const { id, name } of LANGUAGE_COURSES) {
     await expect(overview).toContainText('0 of ' + optional + ' optional projects complete');
     const toggle = page.locator('.outline-toggle');
     const counts = required + ' required activities + ' + optional + ' optional projects';
-    await expect(toggle).toContainText(counts);
+    await expect(toggle).toHaveText('Browse course outline · Step 1');
+    const next = page.locator('.coding-next').getByRole('link', { name: /^Next: Step 2/ });
+    await expect(next).toBeVisible();
+    await expect(next).toHaveAttribute('href', '/programming/' + id + '?unit=' + track.topics[1]!.id);
     if (await toggle.isVisible()) {
       await toggle.click();
       await expect(toggle).toHaveText('Close course outline · ' + counts);
@@ -117,3 +120,44 @@ test('Python uses the name already in memory and suggests a spelling repair for 
   await expect(feedback).toHaveText("Output ['milk', 'tea']");
   await expectNoHorizontalOverflow(page);
 });
+
+test('numbered lessons lead to the next step without awarding credit for navigation', async ({ page }) => {
+  await page.goto('/programming/python?unit=first-greeting');
+  const footer = page.locator('.coding-next');
+  await footer.getByRole('link', { name: /^Next: Step 2/ }).click();
+  await expect(page).toHaveURL(/unit=first-execution$/);
+  await expect(page.getByTestId('worked-example')).toContainText('clerk');
+  await expect(page.getByTestId('worked-example')).not.toContainText('bytecode');
+  await expect(page.getByText(/CPython is the most common/)).not.toBeVisible();
+  await page.getByText('Optional · What happens inside Python?').click();
+  await expect(page.getByText(/CPython is the most common/)).toBeVisible();
+  await expect(page.locator('.course-overview')).toContainText('0 of ');
+  await page.goto('/programming/python?unit=first-input');
+  await expect(footer.getByRole('link', { name: /^Next: Step 5/ })).toHaveAttribute('href', '/programming/python?unit=start-1');
+  await page.goto('/programming/python?unit=start-5');
+  await expect(footer.getByRole('link', { name: /^Next: Step 10/ })).toHaveAttribute('href', '/programming/python?unit=type-conversion');
+});
+
+for (const id of ['python', 'javascript', 'typescript']) {
+  test(id + ' jumps to the editor and explains division in the selected language', async ({ page }) => {
+    await page.goto('/programming/' + id + '?unit=editor');
+    await page.getByRole('button', { name: 'Jump to editor' }).click();
+    const box = page.getByRole('textbox', { name: 'Your code', exact: true });
+    await expect(box).toBeFocused();
+    await expect(box).toBeInViewport();
+    const feedback = page.locator('pre.coding-feedback');
+    const run = page.getByRole('button', { name: 'Run code', exact: true });
+    await box.fill(id === 'python' ? 'print(7 / 2)' : 'console.log(7 / 2);');
+    await run.click();
+    await expect(feedback).toHaveText('Output 3.5');
+    await box.fill(id === 'python' ? 'print(1/0)' : 'console.log(1/0);');
+    await run.click();
+    if (id === 'python') {
+      await expect(feedback).toContainText('ZeroDivisionError');
+      await box.fill('if True:\nprint("Open")');
+      await run.click();
+      await expect(feedback).toContainText('IndentationError');
+    } else await expect(feedback).toHaveText('Output Infinity');
+    await expectNoHorizontalOverflow(page);
+  });
+}

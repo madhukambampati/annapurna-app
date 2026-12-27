@@ -44,3 +44,5 @@
 @media (max-width: 759px) {
   .header-results { display: none; }
 }
+
+.header-empty { margin: 0; padding: .85rem 1rem; color: var(--text); }

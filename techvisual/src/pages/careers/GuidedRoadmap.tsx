@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { findStudyLink } from '../../data/studyLinks';
@@ -14,6 +14,8 @@ import { RoadmapTrack } from './RoadmapTrack';
 import type { ItemKey } from '../../data/types';
 import { startRoadmap, toggleChecklistItem } from '../../platform/progress/model';
 import { useProgressUpdate } from '../../platform/progress/store';
+
+const FirstPage = lazy(() => import('./FirstPage'));
 
 /** "Step 3", or "Steps 4–9" when several steps share one practice task. */
 const stepRange = (from: number, to: number) => from === to ? `Step ${to}` : `Steps ${from}–${to}`;
@@ -99,6 +101,9 @@ export function GuidedRoadmap({ study, roadmap, required }: {
                   <div className="guided-roadmap__content">
                     <div className="milestone-material">
                       {topic.first && <p><strong>{group.length > 1 ? step.title : 'Learn'}</strong> {step.learn}</p>}
+                      {pathId === 'frontend' && index === 0 && <Suspense fallback={<p role="status">Loading the HTML and CSS exercise…</p>}>
+                        <FirstPage />
+                      </Suspense>}
                       {coding && codingId === topic.id && (
                         <div className="path-coding" data-testid="path-coding">
                           <strong>{pathId === 'devops' ? 'Optional Python practice after Linux and Git' : 'New to coding? Try this first'}</strong>

@@ -11,6 +11,7 @@ import { toggleChecklistItem, visit } from '../../platform/progress/model';
 import { useProgress, useProgressUpdate } from '../../platform/progress/store';
 import { pageTitle } from '../../seo/meta';
 import NotFoundPage from '../NotFoundPage';
+import { useInterviewDifficulty } from './InterviewDifficulty';
 
 export default function InterviewSetPage() {
   const { pathId } = useParams();
@@ -38,7 +39,8 @@ function SetView({ set }: { set: InterviewSet }) {
   useEffect(() => update((p) => visit(p, itemKey('interview', set.pathId), new Date())), [set.pathId, update]);
   const practised = progress.checklists[interviewListId(set.pathId)] ?? [];
   const availableKinds = KINDS.filter((k) => set.questions.some((q) => q.kind === k));
-  const shown = set.questions.filter((q) => !kind || q.kind === kind);
+  const { level, filter } = useInterviewDifficulty();
+  const shown = set.questions.filter((q) => (!kind || q.kind === kind) && (!level || q.level === level));
 
   return (
     <article data-testid="interview-set" data-path={set.pathId}>
@@ -48,12 +50,18 @@ function SetView({ set }: { set: InterviewSet }) {
       <p className="notice" role="note">
         Answer first, then reveal the model answer and tick the points you covered. This browser saves your rubric ticks and practice marks when local storage is available. Only “Mark as practised” counts toward the total. Your typed answers are not saved or sent anywhere.
       </p>
-      <p>
-        <label htmlFor={filterId}>Question type </label>
-        <select id={filterId} value={kind} onChange={(e) => setKind(e.target.value as QuestionKind | '')} data-testid="kind-filter">
-          <option value="">All types</option>
-          {availableKinds.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-        </select>
+      <div className="button-row">
+        {filter}
+        <div className="field">
+          <label htmlFor={filterId}>Question type</label>
+          <select id={filterId} value={kind} onChange={(e) => setKind(e.target.value as QuestionKind | '')} data-testid="kind-filter">
+            <option value="">All types</option>
+            {availableKinds.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+          </select>
+        </div>
+      </div>
+      <p role="status" className="small">
+        {shown.length ? `Showing ${shown.length} of ${set.questions.length} questions.` : 'No questions match these filters. Try All levels or All types.'}
       </p>
       <ol className="question-list">
         {shown.map((q) => {
@@ -109,7 +117,14 @@ function QuestionCard({ q, ticked, onTick, practised, onPractised }: {
       ) : (
         <div className="question__reveal" data-testid={`answer-${q.id}`}>
           <h3>Model answer</h3>
+          {q.kind === 'behavioural' && (
+            <p className="notice">New to this role? Say which exercise you tried, what you did and what changed. Use your own results and make it clear this was practice.</p>
+          )}
           {q.answer.map((p) => <p key={p}>{p}</p>)}
+          {q.practiceExample && <>
+            <h3>Example from practice</h3>
+            <p>{q.practiceExample}</p>
+          </>}
           <fieldset className="rubric">
             <legend>Rubric: tick what your answer covered</legend>
             {q.rubric.map((r, i) => (

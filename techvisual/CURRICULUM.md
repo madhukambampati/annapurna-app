@@ -17,7 +17,7 @@ Rust starts with six workshops on writing, compiling and running a program. Five
 ### [Python](/programming/python)
 
 - Beginner · [Run a welcome message at the counter](/programming/python?unit=first-greeting) — programming, install Python, Hello World, first program, print, terminal · [Reference](https://docs.python.org/3.12/using/index.html)
-- Beginner · [Follow a ticket from code to screen](/programming/python?unit=first-execution) — source code, interpreter, compiler, runtime, execution order, output · [Reference](https://docs.python.org/3.12/tutorial/interpreter.html)
+- Beginner · [Follow a ticket from code to screen](/programming/python?unit=first-execution) — source code, execution order, output, interpreter, compiler, runtime, bytecode · [Reference](https://docs.python.org/3.12/tutorial/interpreter.html)
 - Beginner · [Keep a staff note off a delivery label](/programming/python?unit=first-comments) — syntax, comments, #, quotes, strings · [Reference](https://docs.python.org/3.12/reference/lexical_analysis.html#comments)
 - Beginner · [Read a pickup name and print a receipt](/programming/python?unit=first-input) — input(), standard input, print(), output, keyboard · [Reference](https://docs.python.org/3.12/library/functions.html#input)
 - Beginner · [Convert text to a number](/programming/python?unit=type-conversion) — str, int, multiplication, text repetition · [Reference](https://docs.python.org/3.12/library/functions.html#int)

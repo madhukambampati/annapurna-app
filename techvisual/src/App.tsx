@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useDocumentHead } from './lib/useDocumentHead';
 import { learningHead, learningIntro, learningStatus } from './seo/myLearning';
 import RootLayout from './pages/RootLayout';
@@ -60,6 +60,8 @@ export default function App() {
         <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
           <Route path="engineering" element={<Engineering />} />
+          <Route path="specializations" element={<Navigate to="/engineering#specializations" replace />} />
+          <Route path="engineering/cases" element={<Navigate to="/engineering#cases" replace />} />
           <Route path="engineering/:id" element={<Workbench />} />
           <Route path="engineering/cases/:id" element={<Applied kind="case" />} />
           <Route path="engineering/projects/:id" element={<Applied kind="project" />} />

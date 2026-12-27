@@ -80,3 +80,15 @@ describe('specialization progress', () => {
     expect(screen.queryByText('Follow-up question')).toBeNull();
   });
 });
+
+it('offers a worked evaluation primer without turning optional lessons into required tasks', () => {
+  const view = openTrack('llm-evaluation');
+  const track = tracks.find(t => t.id === 'llm-evaluation')!;
+  const before = trackPlan(track, emptyProgress());
+  fireEvent.click(screen.getByText('Optional practice before the first lab'));
+  fireEvent.click(screen.getByText('Check your reasoning'));
+  expect(screen.getByText(/One of three/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Evaluating LLM applications' })).toHaveAttribute('href', '/learn/ai/evaluating-llm-applications');
+  expect(view.container.querySelector('.specialty-next')).toHaveTextContent('0 of ' + before.total + ' tasks');
+  expect(view.container.querySelector('.specialty-next a')).toHaveAttribute('href', before.next!.href);
+});

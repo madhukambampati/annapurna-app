@@ -1,4 +1,4 @@
-import { bounded, describeValue, stop, type Scalar, type Value } from './sandboxValues';
+import { PythonFloat, bounded, describeValue, stop, type Scalar, type Value } from './sandboxValues';
 
 export const literals = new Map<string, boolean | null>([
   ['True', true], ['False', false], ['None', null],
@@ -7,15 +7,17 @@ export const literals = new Map<string, boolean | null>([
 export function truth(value: Value): boolean {
   if (value instanceof Map) return value.size !== 0;
   if (Array.isArray(value)) return value.length !== 0;
-  return Boolean(value);
+  return Boolean(value instanceof PythonFloat ? value.value : value);
 }
 
 // In Python a bool is a kind of integer. None is never a number.
 export function numeric(value: Scalar) {
+  if (value instanceof PythonFloat) return value.value;
   return typeof value === 'boolean' ? Number(value) : value;
 }
 
 export function integer(value: Value) {
+  if (value instanceof PythonFloat) return Math.trunc(value.value);
   if (typeof value === 'boolean' || typeof value === 'number') return Number(value);
   if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) {
     stop('For int(), use a whole number or text containing one, such as int("5").');
@@ -44,8 +46,8 @@ export function compare(op: string, left: Value, right: Value) {
     }
     return (left === right) === (op === 'is');
   }
-  const a = typeof left === 'boolean' ? Number(left) : left;
-  const b = typeof right === 'boolean' ? Number(right) : right;
+  const a = left instanceof PythonFloat ? left.value : typeof left === 'boolean' ? Number(left) : left;
+  const b = right instanceof PythonFloat ? right.value : typeof right === 'boolean' ? Number(right) : right;
   if (typeof a !== 'number' || typeof b !== 'number') {
     stop('This editor orders numbers only. Use == or != to compare other values.');
   }
@@ -66,6 +68,6 @@ function repr(item: Scalar) {
 export function pythonOutput(value: Value) {
   if (value instanceof Map) return '{' + [...value].map(([k, v]) => repr(k) + ': ' + repr(v)).join(', ') + '}';
   if (Array.isArray(value)) return '[' + value.map(repr).join(', ') + ']';
-  if (value === null || typeof value === 'boolean') return describeValue(value);
+  if (value instanceof PythonFloat || value === null || typeof value === 'boolean') return describeValue(value);
   return value;
 }

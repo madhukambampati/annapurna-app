@@ -181,7 +181,7 @@
 .read-code h3, .writing-invite h3 { margin: 0 0 .5rem; }
 .read-code > :last-child { margin-bottom: 0; }
 .example-title, .example-nav { display: flex; gap: .5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.read-code .btn, .writing-invite .btn { white-space: normal; max-width: 100%; font-size: .92rem; min-height: 44px; }
+.read-code .btn, .writing-invite .btn, .coding-next .btn { white-space: normal; max-width: 100%; font-size: .92rem; min-height: 44px; }
 .writing-invite { border-inline-start: 4px solid var(--teal); }
 .writing-invite .btn { margin-top: .4rem; }
 .coding .course-content .coding-choices button:disabled { opacity: 1; cursor: default; }

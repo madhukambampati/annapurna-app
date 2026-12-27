@@ -174,6 +174,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const [params, setParams] = useSearchParams();
   const [initial] = useState(report.next);
   const [show, setShow] = useState(false);
+  const [editor, setEditor] = useState<HTMLTextAreaElement | null>(null);
   // Keep the five positional start-N ids and module-N checkpoints intact.
   const first = track.topics.filter(t => t.id.startsWith('first-'));
   const workshops = track.topics.filter(t => !t.id.startsWith('first-'));
@@ -214,7 +215,8 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   ];
   const all = groups.flatMap(group => group.units);
   const unit = all.find(u => u.id === params.get('unit'))?.id ?? initial;
-  const label = all.find(u => u.id === unit)?.label;
+  const current = all.findIndex(u => u.id === unit);
+  const label = all[current]?.label;
   const suggested = all.find(u => u.id === report.next);
   const index = steps.findIndex((_, i) => unit === 'start-' + (i + 1));
   const topic = track.topics.find(t => t.id === unit);
@@ -230,8 +232,15 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
   const returnTo = all.find(u => u.id !== 'editor' && u.id === params.get('from'));
   const sourceModule = steps.find((_, i) => returnTo?.id === 'start-' + (i + 1) && editableModules[id].includes(i + 1));
   const editLink = unitLink(id, 'editor') + '&from=' + unit;
-  const nextTopic = first.at(-1)?.id === unit ? 'start-1'
-    : track.topics[track.topics.findIndex(t => t.id === unit) + 1]?.id;
+  // Follow the displayed lesson numbers, skipping the editor shortcut and
+  // optional projects. Browsing ahead never awards progress for a skipped task.
+  const nextStep = all.slice(current + 1).find(u => u.label);
+  const afterLessons = report.exercises === codingTasks.length ? 'project' : 'editor';
+  const nextTopic = nextStep?.id ?? afterLessons;
+  const afterEditor = returnTo ?? all.find(u => u.label && !u.done) ?? all.find(u => u.id === 'project');
+  const nextActivity = label ? all.find(u => u.id === nextTopic)
+    : unit === 'editor' ? afterEditor
+    : unit === 'assessment' ? undefined : all.find(u => u.id === 'assessment');
   const practiceIndex = projects.findIndex(p => unit === 'project-' + p.id);
   const project = unit === 'project' ? track.project : projects[practiceIndex];
   const required = all.filter(u => !u.id.startsWith('project-'));
@@ -266,7 +275,12 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         {projects.length > 0 && <span className="small">{optionalDone} of {optionalLabel} complete</span>}
       </div>
       <div className="course-shortcuts">
-        <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>
+        {unit === 'editor'
+          ? <button type="button" className="btn" disabled={!editor} onClick={() => {
+            editor?.focus({ preventScroll: true });
+            editor?.scrollIntoView({ block: 'center' });
+          }}>Jump to editor</button>
+          : <Link to={unit.startsWith('first-') ? editLink : unitLink(id, 'editor')}>Write code</Link>}
         {id === 'python' && <Link to={unitLink(id, 'build')}>{progress.pythonBuild ? 'Resume checkout' : 'Build a checkout'}</Link>}
         <Link to={unitLink(id, 'project')}>Project</Link>
         <Link to={unitLink(id, 'assessment')}>Assessment</Link>
@@ -287,7 +301,10 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
     <div className="course-shell" id="course-work">
       <div className="course-nav" data-show={show}>
         <button type="button" className="btn outline-toggle" aria-expanded={show} aria-controls="units"
-          onClick={() => setShow(!show)}>{show ? 'Close' : 'Browse'} course outline · {requiredLabel}{projects.length > 0 && ' + ' + optionalLabel}</button>
+          onClick={() => setShow(!show)}>
+          {show ? <>Close course outline · {requiredLabel}{projects.length > 0 && ' + ' + optionalLabel}</>
+            : <>Browse course outline{label && ' · ' + label.split(' · ')[0]}</>}
+        </button>
         <div id="units" onClickCapture={e => {
           if (e.target instanceof Element && e.target.closest('a')) setShow(false);
         }}>
@@ -301,7 +318,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         {foundation && <Studio key={unit} label={label!} course={course} index={index} onOpen={i => setParams({ unit: 'start-' + (i + 1) })} />}
         {foundation && report.foundations.finished && <Link className="study-link" to={unitLink(id, workshops[0]!.id)}>Explore the topic workshops →</Link>}
         {topic && <TopicPractice key={unit} label={label!} topic={topic} language={id}
-          next={nextTopic ?? (report.exercises === codingTasks.length ? 'project' : 'editor')} />}
+          next={nextTopic} />}
         {unit === first[0]?.id && <aside className="writing-invite" aria-label="First writing practice">
           <h3>Try your first line · optional</h3>
           <p>Change a greeting and run it here. You can come back to this step without losing completed activities.</p>
@@ -319,7 +336,7 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
             ? 'Edit this example and run it →' : 'Explore the practice editor →'}</Link>}
         </aside>}
         {unit === 'editor' && <Suspense fallback={<p role="status">Loading practice editor…</p>}>
-          <CodePractice key={initialTask ?? returnTo?.id ?? 'free'} language={id} initialTask={initialTask} returnTo={returnTo}
+          <CodePractice editorRef={setEditor} key={initialTask ?? returnTo?.id ?? 'free'} language={id} initialTask={initialTask} returnTo={returnTo}
             example={sourceModule?.run(sourceModule.input.initial, false).lines.join('\n')} />
         </Suspense>}
         {project && <Portfolio key={unit} project={project} language={id} next={projects[practiceIndex + 1]} />}
@@ -357,6 +374,9 @@ function Course({ course, track }: { course: LanguageCourse; track: Track }) {
         </details>
         <section className="coding-next">
           <h2>Where to go next</h2>
+          {nextActivity && <Link className="btn btn--primary" to={unitLink(id, nextActivity.id)}>
+            {unit === 'editor' && returnTo ? 'Back to' : 'Next:'} {nextActivity.label ?? nextActivity.title} →
+          </Link>}
           {id === 'javascript' && <p><Link to="/programming/typescript">Continue to TypeScript foundations</Link></p>}
           <p><Link to={'/career-paths/' + path}>Explore the {role} roadmap</Link> · <Link to="/programming">All languages</Link> · <Link to="/my-learning">My Learning</Link></p>
         </section>

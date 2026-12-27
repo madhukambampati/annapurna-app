@@ -1,4 +1,6 @@
 export interface Incident {
+  terms: [term: string, meaning: string][];
+  hints: [first: string, second: string];
   module: string;
   system: string[];
   ticket: string;
@@ -15,6 +17,15 @@ export interface Incident {
 }
 export const incidents:Record<string,Incident>={
   'agent-reliability': {
+    terms:[
+      ['Ledger','The record of money that actually moved.'],
+      ['Settlement','The payment provider finishes moving the money.'],
+      ['Operation key','A label such as R7 that identifies one intended refund across attempts.'],
+      ['Terminal','The job has ended and will no longer change on its own.'],
+      ['Reconcile','Compare the order, provider record and ledger to see whether they agree.'],
+    ],
+    hints:['Read the times in order. Which event came after the message to the customer?',
+      'Find job 18 in the log and key R7 in the ledger. What evidence would you need before promising a refund?'],
     module:'state-verification',system:['Support bot','Refund API','Payments ledger'],
     ticket:'Finance needs a status for order 72 before the customer calls again. The assistant promised $40. Repeating a settled credit would cost another $40.',
     log:'09:01 tool=refund order=72 key=R7 status=202 job=18\n09:02 assistant="Refund paid"\n09:04 worker job=18 rejected reason=approval_missing',
@@ -26,6 +37,15 @@ export const incidents:Record<string,Incident>={
     verify:'Replay a rejected and an approved job. Require zero transfers for the first and exactly one $40 credit and one receipt for the second.',
   },
   'llm-evaluation': {
+    terms:[
+      ['Denominator','The total you divide by. To audit it, check which tickets were included in each score.'],
+      ['Manifest','The list of ticket IDs the team planned to check.'],
+      ['Deferral','An answer put on hold, for example while a person approves a refund.'],
+      ['Baseline','The earlier result used for comparison.'],
+      ['Cohort','The group of tickets selected for a comparison.'],
+    ],
+    hints:['Write each score as a fraction. Are both totals the same?',
+      'Compare 78 out of 80 with the 100 IDs in the manifest. Which unanswered requests were supposed to wait?'],
     module:'evaluation-pipeline',system:['Support requests','Case selector','Evaluation report'],
     ticket:'An operations lead sees complaints rise from 4 to 8 per 100 tickets after the new agent launched. The release report promises a better result.',
     log:'baseline sample=all selected=100 pass=91\ncandidate sample=answered selected=80 pass=78\nexcluded=20 reason=no_final_answer',
@@ -37,6 +57,15 @@ export const incidents:Record<string,Incident>={
     verify:'Inject one missing reply. The denominator must stay at 100 and the missing-reply alert must fire. Compare the same prompt and grader versions.',
   },
   'ai-quality': {
+    terms:[
+      ['Test suite','A group of checks run together.'],
+      ['Trigger','A rule that starts checks when something changes.'],
+      ['Manifest','A list of the checks expected in a run.'],
+      ['Assertion','A test step that compares what happened with what should happen.'],
+      ['Release gate','A rule that permits or stops an update from reaching users.'],
+    ],
+    hints:['List how many checks were expected, selected and completed.',
+      'If you reran only failures, which of the critical checks would still lack evidence?'],
     module:'execution-coverage',system:['Change trigger','Suite runner','Release gate'],
     ticket:'A refund policy change is waiting for approval. The team needs proof that all duplicate-credit checks ran before the rollout.',
     log:'manifest expected=100 critical=12\nrunner filter=smoke executed=60 failures=0\ngate failed_count=0 verdict=green',
@@ -48,6 +77,15 @@ export const incidents:Record<string,Incident>={
     verify:'Disable a critical case in a dry run. Expect a blocked gate. Restore it and require all 100 final results.',
   },
   llmops: {
+    terms:[
+      ['Canary','A small group of requests sent to a new version first.'],
+      ['Control','The comparison group still using the existing version.'],
+      ['Schema','The rules for a booking request, such as a whole number of seats.'],
+      ['Argument','A value sent to a tool, such as the requested seat count.'],
+      ['Regression','A behaviour that used to work and now fails.'],
+    ],
+    hints:['Compare the two requests field by field. Which inputs stayed the same?',
+      'Read the seat values as a program would. Did the failed request get as far as saving a booking?'],
     module:'canary',system:['Booking API','Model router','Tool validator'],
     ticket:'Some customers cannot reserve a seat. The 10% rollout was intended to improve response time without changing bookings.',
     log:'control model=A prompt=9 args={seats:2} accepted\ncanary model=B prompt=9 args={seats:"two"} rejected type=integer',
@@ -59,6 +97,15 @@ export const incidents:Record<string,Incident>={
     verify:'Compare A and repaired B on identical examples. Require valid quantities and one reservation per confirmed request before a small monitored rollout.',
   },
   sre: {
+    terms:[
+      ['Probe','A small request to check whether a service works.'],
+      ['Scheduler','The part that starts checks at set times.'],
+      ['Synthetic client','A program that tries a customer action using test data.'],
+      ['503','A reply saying the service cannot handle the request right now.'],
+      ['Dependency','Another service or resource that login needs to work.'],
+    ],
+    hints:['Compare the time of the last automatic check with the manual one.',
+      'What would the dashboard show if it received no samples? What separate evidence tells you whether a customer can sign in?'],
     module:'incident-investigation',system:['Synthetic client','Login service','Monitor'],
     ticket:'The support queue is filling with sign-in failures. The dashboard has stayed green since the morning maintenance window.',
     log:'08:59 login probe ok\n09:00 scheduler paused for maintenance\n09:26 manual probe 503 dependency unavailable',
@@ -70,6 +117,15 @@ export const incidents:Record<string,Incident>={
     verify:'Pause the test scheduler and expect a missing-data alarm. Resume with a known failure and verify red before restoring the service and observing green.',
   },
   'distributed-systems': {
+    terms:[
+      ['Ledger','A record of transfers. A settled credit means money has moved.'],
+      ['Timeout','The caller stopped waiting for a reply. The payment may still have succeeded.'],
+      ['Key','An identifier for one intended operation across attempts.'],
+      ['Deduplication','Recognising a repeated operation so that it is carried out only once.'],
+      ['Reconcile','Match each transfer to its original return and compare the amounts.'],
+    ],
+    hints:['Count returns, requests and settled transfers separately.',
+      'Compare the keys and the times of both requests. Which fields does this provider use to recognise a retry?'],
     module:'refund-reconciliation',system:['Returns desk','Payments provider','Settlement ledger'],
     ticket:'Order 64 has a $90 credit limit. Finance found $180 in settled credits. Determine whether a second customer request occurred.',
     log:'t=0 submit order=64 key=A\nt=1 provider settled tx=12 response lost\nt=3 retry order=64 key=B settled tx=13',
@@ -81,6 +137,15 @@ export const incidents:Record<string,Incident>={
     verify:'Lose a reply after settlement. The retry must refer to the same operation and yield one credit, including after a worker restart.',
   },
   observability: {
+    terms:[
+      ['Worker','A program assigned to handle a task.'],
+      ['Trace','The record of events for one request from start to finish.'],
+      ['Span','One timed operation within a trace, such as a single lookup.'],
+      ['404','Here the address directory could not find the requested entry.'],
+      ['Step budget','The maximum number of actions an agent may take on one task.'],
+    ],
+    hints:['Check whether the calls belong to many tickets or just one.',
+      'Compare the lookup input and the result across spans. What new information would another attempt have?'],
     module:'agent-trace',system:['Agent planner','Address tool','Worker pool'],
     ticket:'The oldest unanswered ticket is 12 minutes old. A support worker has spent the entire period trying to confirm one address.',
     log:'trace T7 span 1 lookup("D4") 404\ntrace T7 span 2 lookup("D4") 404\ntrace T7 span 3 lookup("D4") 404',
@@ -92,6 +157,15 @@ export const incidents:Record<string,Incident>={
     verify:'Replay D4. Expect one permanent miss followed by clarification. A transient outage may retry only within budget.',
   },
   'ai-engineer': {
+    terms:[
+      ['Ingestion','Importing documents into a system that can search them.'],
+      ['Index','The searchable collection built from the source documents.'],
+      ['Checkpoint','The last update the import process recorded.'],
+      ['Metadata','Details about a document, such as its version or effective date.'],
+      ['Rank','The position of a result in a search. Rank 1 comes first.'],
+    ],
+    hints:['Compare the effective date in the library with the date of the last successful import.',
+      'Is the current rule available for search? Which version supports the number in the answer?'],
     module:'rag-diagnosis',system:['Policy library','Search index','Answer generator'],
     ticket:'A customer returned goods after 25 days because the assistant quoted 30 days. The current policy permits 14.',
     log:'library revision=8 valid_from=01-Dec\nindex checkpoint=7 last_sync=30-Nov\nretrieved policy-v7 rank=1 answer="30 days"',
@@ -103,6 +177,14 @@ export const incidents:Record<string,Incident>={
     verify:'Use two dated orders on opposite sides of the change. Require the applicable source and answer for each. Remove v8 and check for abstention.',
   },
   'product-engineer': {
+    terms:[
+      ['Rule','One requirement the tool can check.'],
+      ['Eligible','A check has the inputs and tools it needs to run.'],
+      ['Test runner','The program that executes tests and reports their results.'],
+      ['Unassessed','There is no result yet to support either a pass or a failure.'],
+    ],
+    hints:['Read the score aloud as “this many passed out of this many”. Which total did you use?',
+      'Compare the six results with all twenty rules. What would you want the screen to say before you approved a launch?'],
     module:'onboarding',system:['Project import','Local scanner','Readiness card'],
     ticket:'A team relied on “100% launch ready” and skipped a test run. The imported demo project had no tests. The team needs a truthful report.',
     log:'rules supplied=20 eligible=6 passed=6\ntest runner unavailable\nsummary percent=100 label=launch_ready',
@@ -114,6 +196,15 @@ export const incidents:Record<string,Incident>={
     verify:'Ask new participants what remains unknown. Check 0/0, partial and full evidence at mobile widths without relying on colour.',
   },
   devsecops: {
+    terms:[
+      ['Lockfile','A file that records the exact package versions selected for a project.'],
+      ['Runtime artifact','The built files that run when customers use the app.'],
+      ['Attribution','Connecting a warning to the particular component or build it concerns.'],
+      ['Advisory','A notice describing a security problem and the versions it affects.'],
+      ['Digest','A value calculated from file contents to check whether two copies match.'],
+    ],
+    hints:['Find the package version used for documentation and the one shipped in release 78.',
+      'Apply the affected version range separately to each environment. Which one still needs investigation?'],
     module:'security-scan',system:['Source lockfile','Build package list','Advisory reviewer'],
     ticket:'A fictional parser warning has a high severity rating. The launch team must decide whether to block the current runtime artifact.',
     log:'scanner match name=paper-parser version=1.2 workspace=docs\nbuild runtime id=release-78\npackage report paper-parser=2.4',
@@ -125,6 +216,14 @@ export const incidents:Record<string,Incident>={
     verify:'Rebuild and compare the inventory to the actual artifact. A known affected local fixture must still raise the warning.',
   },
   checkout: {
+    terms:[
+      ['Draft','An unfinished order kept so the buyer can resume.'],
+      ['Timeout','The browser stopped waiting without getting a final answer.'],
+      ['Confirmation','Evidence that the order was accepted.'],
+      ['Reconcile','Check the same order number against the order service before deciding what to do next.'],
+    ],
+    hints:['What happened to the form between submitting the order and waiting for a reply?',
+      'Compare the screen with the later order record. Would sending a fresh order be safe?'],
     module:'test-doubles',system:['Cart form','Order service','Draft store'],
     ticket:'After a slow checkout, a buyer sees an empty order and starts again. Support needs a safe way to restore the draft.',
     log:'submit order=34\ndraft.clear()\nresponse timeout\nrestore draft=empty',
@@ -136,6 +235,15 @@ export const incidents:Record<string,Incident>={
     verify:'Simulate a timeout before and after acceptance. Preserve the cart when unsent and never submit a second accepted order.',
   },
   delivery: {
+    terms:[
+      ['Topic','A named stream of events, such as orders.'],
+      ['Offset','The position of an event within one part of a stream.'],
+      ['Offset commit','Saving where the worker should resume after a restart.'],
+      ['Dispatch','The warehouse action that sends out a parcel.'],
+      ['Replay','Processing a previously delivered event again.'],
+    ],
+    hints:['Count unique event IDs and dispatch numbers separately.',
+      'Place the crash between the warehouse action and the saved position. Which identifier should stay the same after restart?'],
     module:'kafka-duplicates',system:['Orders topic','Fulfilment worker','Warehouse'],
     ticket:'One paid order has two dispatch numbers after a restart. The warehouse wants to prevent a repeat without losing valid orders.',
     log:'offset=81 event=E2 dispatch=D1\nworker terminated before offset commit\noffset=81 event=E2 dispatch=D2',

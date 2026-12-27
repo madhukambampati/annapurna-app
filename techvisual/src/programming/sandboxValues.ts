@@ -1,7 +1,24 @@
 import type { LanguageId } from './types';
 
 // Python literals stay distinct from the strings "True", "False" and "None".
-export type Scalar = string | number | boolean | null;
+// A Python quotient is a float even when it divides evenly. Keep the type
+// through assignments so 4 / 2 prints 2.0 and cannot silently index a list.
+export class PythonFloat {
+  readonly value: number;
+  constructor(value: number) {
+    if (!Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+      stop('This editor supports results between -1,000,000 and 1,000,000. Try smaller values.');
+    }
+    this.value = value;
+  }
+  toString() {
+    if (Object.is(this.value, -0)) return '-0.0';
+    if (Number.isInteger(this.value)) return this.value + '.0';
+    if (Math.abs(this.value) < 0.0001) return this.value.toExponential().replace(/e-(\d)$/, 'e-0$1');
+    return String(this.value);
+  }
+}
+export type Scalar = string | number | boolean | null | PythonFloat;
 // Keep collections flat and small. Keys come from data and never address a
 // JavaScript property. Only Map.get/set and checked integer indexes are used.
 export type Collection = Scalar[] | Map<string, Scalar>;
@@ -12,7 +29,7 @@ export type DeclaredType = ScalarType | 'string[]' | 'number[]';
 export function stop(message: string): never { throw new Error(message); }
 
 export function scalar(value: Value): Scalar {
-  if (value !== null && typeof value === 'object') stop('Use one item, such as values[0]. This instruction needs a number or text.');
+  if (Array.isArray(value) || value instanceof Map) stop('Use one item, such as values[0]. This instruction needs a number or text.');
   return value;
 }
 
@@ -26,12 +43,14 @@ export function bounded(value: Scalar): Scalar {
 }
 
 export function describeValue(value: Scalar): string {
+  if (value instanceof PythonFloat || typeof value === 'number') return String(value);
   if (value === null) return 'None';
   if (typeof value === 'boolean') return value ? 'True' : 'False';
   return JSON.stringify(value);
 }
 
 export function display(value: Value): string | number {
+  if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
   if (typeof value === 'number' || typeof value === 'string') return value;
   if (value instanceof Map) {
     return '{' + [...value].map(([k, v]) => JSON.stringify(k) + ': ' + describeValue(v)).join(', ') + '}';
@@ -71,7 +90,7 @@ export function checkType(value: Value, declared: DeclaredType, name: string) {
 
 function position(lang: LanguageId, length: number, key: Scalar) {
   if (lang === 'python' && typeof key === 'boolean') key = Number(key);
-  if (typeof key !== 'number') stop('Use a whole number to choose a position. The first item is at position 0.');
+  if (typeof key !== 'number' || !Number.isSafeInteger(key)) stop('Use a whole number to choose a position. The first item is at position 0.');
   const at = lang === 'python' && key < 0 ? length + key : key;
   if (at < 0 || at >= length) {
     const detail = lang === 'javascript' || lang === 'typescript' ? ' Reading here would give undefined.' : '';

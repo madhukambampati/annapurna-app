@@ -10,7 +10,8 @@ import type { LanguageId, Trace } from './types';
 
 type Mode = 'free' | WritingTask;
 
-export default function CodePractice({ language, initialTask, returnTo, example: source }: {
+export default function CodePractice({ language, initialTask, returnTo, example: source, editorRef }: {
+  editorRef: (node: HTMLTextAreaElement | null) => void;
   language: LanguageId; initialTask?: WritingTask; returnTo?: { id: string; title: string }; example?: string;
 }) {
   const introductory = returnTo?.id.startsWith('first-');
@@ -80,7 +81,7 @@ export default function CodePractice({ language, initialTask, returnTo, example:
       Run it again. The output should now say <strong>Open</strong>.
     </p>}
     <label className="coding-label">{task ? 'Your code from line 2' : 'Your code'}
-      <textarea rows={task ? 6 : 10} maxLength={task ? 2350 : 2400} spellCheck={false} autoCapitalize="off"
+      <textarea ref={editorRef} rows={task ? 6 : 10} maxLength={task ? 2350 : 2400} spellCheck={false} autoCapitalize="off"
         autoComplete="off" autoCorrect="off" value={drafts[mode]} onChange={event => edit(event.target.value)} />
     </label>
     <div className="coding-controls">

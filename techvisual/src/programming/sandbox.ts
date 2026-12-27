@@ -3,7 +3,7 @@ import { formatValue, splitFormat } from './pythonFormat';
 import { compare, equal, integer, literals, numeric, pythonOutput, truth } from './pythonValues';
 import { checkPythonName, checkStatementSpelling, checkVariableCase, printTokens } from './sandboxHints';
 import {
-  bounded, checkType, describeValue, dictionary, display, list, range, readItem, scalar, stop, writeItem,
+  PythonFloat, bounded, checkType, describeValue, dictionary, display, list, range, readItem, scalar, stop, writeItem,
   type DeclaredType, type Scalar, type ScalarType, type Value,
 } from './sandboxValues';
 
@@ -66,9 +66,9 @@ const limits = 'Work with whole numbers, quoted text, =, +, -, *, %, +=, -=, par
 const shared = 'Use one statement per line and one level of if, else, for or while. ' + limits;
 const braces = 'Put { at the end of a block header, } else { between branches and } on its own line at the end. Declare variables outside loops and conditions. Names and types are checked on executed paths only.';
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
-const webArrays = 'Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
+const webArrays = 'Try / to divide. Dividing by zero can give Infinity, -Infinity or NaN (not a number). Check your divisor first. Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
-  python: `${limits.replace('Print one item at a time.', 'Print several values with commas, as in print("Total", total).')} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Use len for text or collections, // for floor division and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
+  python: `${limits.replace('Print one item at a time.', 'Print several values with commas, as in print("Total", total).')} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Start with whole numbers. Try / for division (7 / 2 gives 3.5), // to round the quotient down (7 // 2 gives 3) and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
   javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
   typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
@@ -154,6 +154,7 @@ function readVariable(lang: LanguageId, name: string, barePrint = false): Expres
 }
 
 function combine(lang: LanguageId, op: string, a: Scalar, b: Scalar): Scalar {
+  const floating = a instanceof PythonFloat || b instanceof PythonFloat;
   if (lang === 'python') {
     a = numeric(a);
     b = numeric(b);
@@ -166,15 +167,31 @@ function combine(lang: LanguageId, op: string, a: Scalar, b: Scalar): Scalar {
     stop('Use numbers for arithmetic. Print text separately or join two strings with + in supported languages.');
   }
   if (typeof a !== 'number' || typeof b !== 'number') stop('TypeError: None means no value. Check for None before doing arithmetic.');
-  switch (op) {
-    case '+': return bounded(a + b);
-    case '-': return bounded(a - b);
-    case '*': return bounded(a * b);
+  const web = lang === 'javascript' || lang === 'typescript';
+  function result(n: number) {
+    if (floating) return new PythonFloat(n);
+    // JS and TS use the same number type for fractions, Infinity and NaN.
+    if (web && (!Number.isFinite(n) || Math.abs(n) <= 1_000_000)) return n;
+    return bounded(n);
   }
-  if (b === 0) stop('Division by zero is undefined here. Check the value after the operator.');
+  switch (op) {
+    case '+': return result(a + b);
+    case '-': return result(a - b);
+    case '*': return result(a * b);
+  }
+  if (web) return result(op === '%' ? a % b : a / b);
+  if (b === 0) {
+    if (lang === 'python') {
+      const problem = op === '%' ? 'modulo by zero' : 'division by zero';
+      stop('ZeroDivisionError: ' + problem + '. The value after ' + op + ' is 0. Use a nonzero value or check it before calculating.');
+    }
+    stop('Division by zero is undefined here. Check the value after the operator.');
+  }
+  if (op === '/' && lang === 'python') return new PythonFloat(a / b);
+  if (floating) stop('This editor supports // and % with whole numbers only. Use / to divide a decimal result.');
   if (op === '%') return lang === 'python' ? a - Math.floor(a / b) * b : a % b;
   if (op === '//') return Math.floor(a / b);
-  return bounded(lang === 'java' || lang === 'rust' ? Math.trunc(a / b) : a / b);
+  return bounded(Math.trunc(a / b));
 }
 
 function countItems(lang: LanguageId, read: Expression, javaMethod = false): Expression {
@@ -250,6 +267,7 @@ class Instruction {
       const read = this.atom();
       return memory => {
         const operand = read(memory);
+        if (operand instanceof PythonFloat) return new PythonFloat(-operand.value);
         const value = typeof operand === 'boolean' ? Number(operand) : operand;
         return typeof value === 'number' ? -value : stop('A minus sign needs a number.');
       };
@@ -390,7 +408,6 @@ class Instruction {
       const op = this.peek();
       const priority = op === '+' || op === '-' ? 1 : ['*', '/', '//', '%'].includes(op) ? 2 : 0;
       if (priority < min) return read;
-      if (op === '/' && this.lang === 'python') stop('Use // for whole-number division in this Python practice area.');
       this.index++;
       const left = read;
       const right = this.arithmetic(priority + 1);
@@ -777,6 +794,7 @@ function parse(lines: string[], lang: LanguageId, location: (line: number) => vo
       if (!branch.result) stop('End the helper with one return line.');
       definitions.set(branch.name, branch);
     } else if (branch && !(otherwise && branch.kind === 'if' ? branch.no : branch.yes).length) {
+      if (python) stop('IndentationError: Python needs an indented instruction after the colon. Start the next line with four more spaces than the line ending in :');
       stop('Add at least one instruction inside the block.');
     }
     branch = undefined;
@@ -910,7 +928,7 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
       if (next.length > 2048) stop('Output is full. Print fewer or shorter lines.');
       output = next;
       printCount++;
-      const shown = typeof value === 'boolean' || value === null ? printed : JSON.stringify(printed);
+      const shown = typeof value === 'boolean' || value === null || typeof printed === 'number' ? printed : JSON.stringify(printed);
       record(language === 'python' && printed === '' ? 'Print a blank line.' : `Print ${shown} on a new line.`);
       return;
     }

@@ -22,3 +22,13 @@ describe('interview sets', () => {
     }
   });
 });
+
+it('gives behavioural questions a practice example and a way to rehearse', () => {
+  const questions = INTERVIEW_SETS.flatMap(s => s.questions).filter(q => q.kind === 'behavioural');
+  for (const q of questions) {
+    expect(q.practice.length, q.id).toBeGreaterThan(0);
+    const sample = q.practiceExample ?? q.answer[0]!;
+    expect(sample, q.id).not.toMatch(/^Use the STAR/);
+    expect(sample.length, q.id).toBeGreaterThan(70);
+  }
+});

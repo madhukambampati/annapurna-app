@@ -161,6 +161,7 @@
   "search.label": "Search lessons, labs and career paths",
   "search.placeholder": "Search lessons…",
   "search.keyboardHint": "Use Up and Down to choose a suggestion, Enter to open it or Escape to close search.",
+  "search.noQuickMatch": "No matches here. Press Enter to search the full catalogue.",
   "search.suggestions": "Suggested learning resources",
   "search.headerLabel": "Search lessons and resources across TechVisual",
   "search.headerHint": "Opens the catalogue with your search results.",

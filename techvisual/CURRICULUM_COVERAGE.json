@@ -202,8 +202,11 @@
       "/career-paths/ai-quality",
       "/career-paths/sre",
       "/career-paths/ml-engineer",
+      "/career-paths/frontend",
       "/career-paths/backend",
-      "/career-paths/data-scientist"
+      "/career-paths/fullstack",
+      "/career-paths/data-scientist",
+      "/career-paths/mobile"
     ],
     "existingLessonUrl": "/learn/programming/control-flow-and-functions",
     "existingLabUrl": null,
@@ -267,8 +270,11 @@
       "/career-paths/ai-quality",
       "/career-paths/sre",
       "/career-paths/ml-engineer",
+      "/career-paths/frontend",
       "/career-paths/backend",
-      "/career-paths/data-scientist"
+      "/career-paths/fullstack",
+      "/career-paths/data-scientist",
+      "/career-paths/mobile"
     ],
     "existingLessonUrl": "/learn/programming/control-flow-and-functions",
     "existingLabUrl": null,
@@ -304,8 +310,11 @@
       "/career-paths/ai-quality",
       "/career-paths/sre",
       "/career-paths/ml-engineer",
+      "/career-paths/frontend",
       "/career-paths/backend",
-      "/career-paths/data-scientist"
+      "/career-paths/fullstack",
+      "/career-paths/data-scientist",
+      "/career-paths/mobile"
     ],
     "existingLessonUrl": "/learn/programming/control-flow-and-functions",
     "existingLabUrl": null,
@@ -6513,9 +6522,11 @@
     "domain": "G",
     "concept": "HTTP and REST",
     "existingCareerPath": [
+      "/career-paths/devops",
       "/career-paths/ai-engineer",
       "/career-paths/inference-engineering",
       "/career-paths/agentic-ai",
+      "/career-paths/platform",
       "/career-paths/frontend",
       "/career-paths/backend",
       "/career-paths/fullstack",
@@ -8957,9 +8968,11 @@
     "concept": "CORS",
     "existingCareerPath": [
       "/career-paths/qa-engineer",
+      "/career-paths/devops",
       "/career-paths/ai-engineer",
       "/career-paths/inference-engineering",
       "/career-paths/agentic-ai",
+      "/career-paths/platform",
       "/career-paths/frontend",
       "/career-paths/backend",
       "/career-paths/fullstack",
@@ -9726,6 +9739,7 @@
     "domain": "K",
     "concept": "Concept drift",
     "existingCareerPath": [
+      "/career-paths/ai-engineer",
       "/career-paths/ml-engineer"
     ],
     "existingLessonUrl": "/learn/ai/mlops-model-drift",
@@ -9849,6 +9863,7 @@
     "domain": "K",
     "concept": "Dataset versioning",
     "existingCareerPath": [
+      "/career-paths/ai-engineer",
       "/career-paths/ml-engineer"
     ],
     "existingLessonUrl": "/learn/ai/mlops-model-drift",
@@ -10032,6 +10047,7 @@
     "domain": "K",
     "concept": "Model governance",
     "existingCareerPath": [
+      "/career-paths/ai-engineer",
       "/career-paths/ml-engineer"
     ],
     "existingLessonUrl": "/learn/ai/mlops-model-drift",
@@ -10226,6 +10242,7 @@
     "domain": "K",
     "concept": "Shadow testing",
     "existingCareerPath": [
+      "/career-paths/ai-engineer",
       "/career-paths/ml-engineer"
     ],
     "existingLessonUrl": "/learn/ai/mlops-model-drift",
