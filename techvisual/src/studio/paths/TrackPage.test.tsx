@@ -40,7 +40,7 @@ describe('specialization progress', () => {
     const initial = trackPlan(track, p);
     expect(page.container.querySelector('.specialty-next a')).toHaveAttribute('href', initial.next!.href);
     expect(initial.earned).toBe(0);
-    const foundation = foundationLessons(track);
+    const foundation = foundationLessons(track).filter(l => !track.reviewOnly?.includes(l.id));
     expect(initial.minutes).toBe(foundation.reduce((sum, l) => sum + l.minutes, 0)
       + modules.filter(m => track.modules.includes(m.id)).reduce((sum, m) => sum + m.minutes, 0)
       + applied.filter(a => a.id === track.id).reduce((sum, a) => sum + a.minutes, 0));
@@ -81,11 +81,28 @@ describe('specialization progress', () => {
   });
 });
 
-it('offers a worked evaluation primer without turning optional lessons into required tasks', () => {
+it('puts all five evaluation lessons before the labs and keeps prerequisite reviews optional', () => {
   const view = openTrack('llm-evaluation');
   const track = tracks.find(t => t.id === 'llm-evaluation')!;
-  const before = trackPlan(track, emptyProgress());
-  fireEvent.click(screen.getByText('Optional practice before the first lab'));
+  const progress = emptyProgress();
+  const before = trackPlan(track, progress);
+  const lessons = before.groups[0]!;
+  expect(lessons.map(l => l.title)).toEqual([
+    'How an LLM writes a reply', 'Prompt engineering and structured output',
+    'Test case design techniques', 'Evaluating LLM applications', 'The AI agent loop',
+  ]);
+  expect(lessons[2]!.review?.map(l => l.href)).toEqual(['/learn/testing/requirements-acceptance-criteria']);
+  expect(lessons[3]!.review?.map(l => l.href)).toEqual(['/learn/ai/rag']);
+  expect(before.total).toBe(35);
+  expect(track.modules).toHaveLength(14);
+  expect(view.container.querySelector('.specialty-next')).toHaveTextContent('5 foundation lessons · 14 labs');
+  for (const lesson of lessons) expect(screen.getByRole('link', { name: lesson.title })).toBeVisible();
+  for (const [index, id] of track.foundation.entries()) {
+    expect(trackPlan(track, progress).next?.href).toBe(lessons[index]!.href);
+    progress.lessons[id] = { sections: [...SECTION_IDS] };
+  }
+  expect(trackPlan(track, progress).next?.href).toBe('/engineering/' + track.modules[0]);
+  fireEvent.click(screen.getByText('Optional practice · Score three return requests'));
   fireEvent.click(screen.getByText('Check your reasoning'));
   expect(screen.getByText(/One of three/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Evaluating LLM applications' })).toHaveAttribute('href', '/learn/ai/evaluating-llm-applications');

@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { startingTracks } from '../data/startingTracks';
 import { useI18n } from '../i18n/useI18n';
 import { useDocumentHead } from '../lib/useDocumentHead';
 import { pageTitle } from '../seo/meta';
@@ -14,9 +15,21 @@ export default function NotFoundPage() {
     <section className="not-found" data-testid="not-found">
       <h1>{t('notFound.title')}</h1>
       <p>{t('notFound.body')}</p>
-      <p>
-        <Link to="/">{t('notFound.back')}</Link> · <Link to="/search">{t('nav.search')}</Link>
+      <p className="not-found__actions">
+        <Link className="btn btn--primary" to="/">{t('notFound.back')}</Link>
+        <Link className="btn" to="/search">{t('nav.search')}</Link>
       </p>
+      <h2>{t('notFound.start')}</h2>
+      <ul className="not-found__tracks">
+        {startingTracks.map(({ path, name, goal }) => (
+          <li key={path}>
+            <Link to={path}>
+              <strong lang="en">{name}</strong>
+              <span>{t(goal)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <ul className="link-list">
         <li><Link to="/career-paths">{t('nav.careerPaths')}</Link></li>
         <li><Link to="/learn">{t('nav.learn')}</Link></li>

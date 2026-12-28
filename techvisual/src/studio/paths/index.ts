@@ -8,8 +8,9 @@ interface Definition {
   summary: string;
   /** Existing career map with the most relevant foundation. */
   base: string;
-  /** Exact lessons to complete, including their prerequisite chains at render time. */
+  /** Complete these lessons and their prerequisites, except those offered as review. */
   foundation: string[];
+  reviewOnly?: string[];
   stages: [Milestone, Milestone];
   next: string;
 }
@@ -49,7 +50,8 @@ const definitions: Definition[] = [
   {
     id: 'llm-evaluation', title: 'LLM Evaluation Engineer', base: 'ai-quality', next: 'data-scientist',
     summary: 'Decide what counts as a good language model answer. Build reference cases, check graders against people and explain the uncertainty in a score.',
-    foundation: ['how-llms-work', 'structured-output'],
+    foundation: ['how-llms-work', 'structured-output', 'test-design-techniques', 'llm-evaluation', 'ai-agent-loop'],
+    reviewOnly: ['requirements-acceptance-criteria', 'rag'],
     stages: [
       stage('Write examples with expected outcomes. Separate an unsupported answer from a wrong action and check the grader against human decisions.',
         'requirements-versioning', 'judge-calibration', 'evaluation-pipeline'),

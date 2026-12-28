@@ -4,6 +4,14 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### Discovery and LLM Evaluation · based on 966eba7 · 2026-12-27
+
+- The live site already returned one noindex directive on each of /help, /search and /my-learning. All three are absent from the 471 public sitemap URLs. Preserved that policy and added tests. The interactive and static 404 pages now offer three starting paths. Five required LLM Evaluation lessons precede the 14 labs. The two extra prerequisites are available for review. Saved work still counts.
+- Local checks passed for lint, type checking, catalogue regeneration with no generated changes, the static build (475 pages and 471 sitemap entries), and 5,392 unit tests across 443 files in one shared thread.
+- The selected browser suites covered discovery, engineering tracks, the site shell and SEO. All 189 desktop checks passed. The mobile worker stalled before starting when macOS offloaded project files. A separate run on the same build passed 37 mobile checks and reported 152 configured skips, including desktop-only HTTP checks.
+- Visual inspection caught cramped mobile card labels. After stacking them and adding a layout assertion, the final build, TypeScript, targeted lint and all 10 affected desktop and mobile browser checks passed. Four separate Chrome and WebKit combinations covered desktop and 375 px layouts, the three robots directives, five foundation rows, 404 links with and without JavaScript, and horizontal fit. The wider unit and browser totals above precede this CSS refinement.
+- Next implementation task is owner review before deployment. No production or preview release was made. Physical phones and native review of the Telugu additions remain outstanding.
+
 ### Beginner QA follow-up · local worktree on ce76b37 · 2026-12-27
 
 - Branch `techvisual/fresher-qa` starts at the reviewed release. No push, hosted deployment, settings change, new account or storage migration. See [CHANGELOG.md](CHANGELOG.md) for the learner-facing changes and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for practice boundaries.

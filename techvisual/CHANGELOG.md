@@ -1,5 +1,11 @@
 # TechVisual — Changelog
 
+## 2026-12-27 · Finding a starting point · local only
+
+- A missing page now offers beginner roadmaps for software QA, frontend development and data analysis. The three paths also work as links before the app starts.
+- LLM Evaluation now includes test case design, evaluating LLM applications and the AI agent loop in the first five lessons. The 14 labs remain unchanged. The five lessons, 14 labs, 14 checks, case and project count as 35 tasks. Existing work is retained. A previously complete track may reopen until the three newly required lessons are complete.
+- My Learning, Help and Search keep their existing noindex policy. A regression test now explicitly checks all three sitemap exclusions.
+
 ## 2026-12-27 · First-time learner fixes · local only
 
 - Python practice now distinguishes true division, floor division, division by zero and missing indentation. JavaScript and TypeScript display fractional results, Infinity and NaN.

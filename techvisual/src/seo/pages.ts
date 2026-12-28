@@ -1,4 +1,5 @@
 import { ANALYTICS } from '../data/site';
+import { startingTracks } from '../data/startingTracks';
 import { UI_MESSAGES } from '../i18n/messages';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import { LANGUAGE_COURSES } from '../programming/catalogue';
@@ -131,6 +132,9 @@ export function renderPage(template: string, page: PrerenderPage, art?: HeroArt)
 
 /** 404.html: served by Cloudflare Pages (with status 404) for unknown paths; the app shows "not found". */
 export function renderNotFound(template: string): string {
+  const tracks = startingTracks.map(({ path, name, goal }) =>
+    `<li><a href="${path}"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(UI_MESSAGES.en[goal])}</span></a></li>`
+  ).join('');
   return template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(UI_MESSAGES.en['notFound.title'])} – TechVisual</title>`)
     .replace('</head>', '  <meta data-managed name="robots" content="noindex" />\n  </head>')
@@ -140,7 +144,9 @@ export function renderNotFound(template: string): string {
     .replace('<div id="root">', `<main id="first-read" class="container site-main not-found">
       <h1>${escapeHtml(UI_MESSAGES.en['notFound.title'])}</h1>
       <p>${escapeHtml(UI_MESSAGES.en['notFound.body'])}</p>
-      <p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a></p></main><div id="root">`);
+      <p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a> · <a href="/search">${escapeHtml(UI_MESSAGES.en['nav.search'])}</a></p>
+      <h2>${escapeHtml(UI_MESSAGES.en['notFound.start'])}</h2>
+      <ul class="not-found__tracks">${tracks}</ul></main><div id="root">`);
 }
 
 /** Text for each social preview image (scripts/og-images.mjs). */

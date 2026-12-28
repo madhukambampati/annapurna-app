@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { PageHeader, ProgressBar } from '../../components/ui';
 import { findPath } from '../../data/careers';
 import { duration } from '../../data/journey';
-import { findLesson, lessonPath } from '../../lessons/registry';
 import { useDocumentHead } from '../../lib/useDocumentHead';
 import NotFoundPage from '../../pages/NotFoundPage';
 import { useProgress } from '../../platform/progress/store';
@@ -16,6 +15,9 @@ function ActivityRow({ activity: a, current }: {activity: Activity; current?: st
   return (
     <li className="specialty-task">
       <div>
+        {a.review?.map(item => <div key={item.href} className="small muted">
+          Optional review · <Link to={item.href}>{item.title}</Link>
+        </div>)}
         <div className="small muted">{a.type} · {duration(a.minutes)} · {a.done ? '✓ Complete' : 'To do'}</div>
         <Link aria-current={current === a.href ? 'step' : undefined} to={a.href}>{a.title}</Link>
       </div>
@@ -54,24 +56,14 @@ function Discussion({ id }: {id: string}) {
 }
 
 function EvaluationPrimer() {
-  const reading = [
-    ['test-design-techniques', 'Choose examples that should pass and examples that should fail.'],
-    ['llm-evaluation', 'Learn how to score a reply even when several wordings are acceptable.'],
-    ['ai-agent-loop', 'Follow a tool call to check whether the requested action really happened.'],
-  ] as const;
   return <details className="specialty-discussion">
-    <summary>Optional practice before the first lab</summary>
+    <summary>Optional practice · Score three return requests</summary>
     <p>An evaluation checks how well a system meets a goal. A test case pairs a request with the result you expect. A grader decides whether the result meets that rule.</p>
     <p>A shop accepts returns for up to 14 days, including day 14. The assistant approves day 13, rejects day 14 and gives no answer for day 15. How many of the three requests got the right answer?</p>
     <details>
       <summary>Check your reasoning</summary>
       <p>One of three. Day 13 is correct. Day 14 should also qualify. Day 15 needs a refusal, so silence misses the goal too. The denominator is the number of requests you planned to check, including the unanswered one.</p>
     </details>
-    <p>Explore these lessons if any step felt unfamiliar. They do not change your required task count.</p>
-    <ul>{reading.map(([id,goal])=>{
-      const lesson = findLesson(id)!;
-      return <li key={id}><Link to={lessonPath(lesson)}>{lesson.title}</Link> · {goal}</li>;
-    })}</ul>
   </details>;
 }
 

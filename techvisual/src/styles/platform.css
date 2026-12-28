@@ -217,6 +217,30 @@
 .search-results p { margin: 0.2rem 0 0; }
 
 .not-found { padding: 2rem 0; }
+.not-found__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.not-found__tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+}
+.not-found__tracks a {
+  display: block;
+  /* The shared touch-target rule makes list links flex containers on phones. */
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-block-start: .25rem solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+.not-found__tracks a:is(:focus-visible, :hover) strong { text-decoration: underline; }
+.not-found__tracks :is(strong, span) { align-self: stretch; }
+.not-found__tracks span { display: block; margin-block-start: .5rem; color: var(--text); }
 
 /* Status badges */
 .badge--bad { background: var(--bad-soft); color: var(--bad-strong); }

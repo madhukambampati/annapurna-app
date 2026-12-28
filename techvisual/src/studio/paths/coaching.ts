@@ -16,7 +16,7 @@ export const coaching: Record<string, Coaching> = {
     evidence: 'Show the initial ledger, tool arguments, provider confirmation and final ledger. Include a second attempt where a person has to decide.',
   },
   'llm-evaluation': {
-    first: 'An evaluation compares an answer or action to an agreed expectation. Practise distinguishing an input, a reference answer and a guiding rule for the grader.',
+    first: 'An evaluation checks whether a reply or action meets a goal. Learn how a model produces an answer, choose examples that should pass or fail, then score the replies and check whether the requested action actually happened.',
     question: 'Two versions score 80% and 86% on the same 50 examples. Has the model improved?',
     answer: 'That is a net increase of three successes on this set. Count cases each model alone got right, and inspect the costs of regressions. A gain on easy cases can conceal a newly unsafe action. Compare paired results because both models faced the same prompts. For small samples, an exact paired comparison of the discordant cases can be more useful than a large-sample approximation. Check fresh, representative examples before extrapolating.',
     followUp: 'Which conclusions change if both versions were tuned on those 50 examples?',

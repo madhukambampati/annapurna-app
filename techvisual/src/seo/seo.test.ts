@@ -141,6 +141,10 @@ describe('prerendered pages', () => {
 
   it('keeps a readable 404 with a working home link while the router loads', () => {
     const html = renderNotFound(TEMPLATE);
+    for (const id of ['qa-engineer', 'frontend', 'data-analyst']) {
+      expect(html).toContain(`href="/career-paths/${id}"`);
+      expect(prerenderPages(ORIGIN).some(page => page.path === '/career-paths/' + id)).toBe(true);
+    }
     expect(html).toContain('name="robots" content="noindex"');
     expect(html).toContain('<html lang="en" data-opening>');
     expect(html).toMatch(/<main id="first-read"[^>]*>[^]*<h1>Page not found<\/h1>[^]*<a href="\/">[^]*<\/main><div id="root">/);
@@ -175,7 +179,9 @@ describe('sitemap and robots', () => {
     expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
     expect(xml.match(/<url>/g)).toHaveLength(388 + 1 + 50 + 10 + 12 + 10);
     expect(xml).toContain(`<loc>${ORIGIN}/learn/testing/api-testing</loc>`);
-    expect(xml).not.toContain(`${ORIGIN}/search<`);
+    for (const path of ['/search', '/my-learning', '/help']) {
+      expect(xml).not.toContain(`<loc>${ORIGIN}${path}</loc>`);
+    }
     expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
   });
 });
