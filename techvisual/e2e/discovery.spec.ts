@@ -13,6 +13,20 @@ test('the three personal pages remain outside the sitemap and retain noindex', a
   }
 });
 
+test('a missing page can search from its body using Enter or the search button', async ({ page }) => {
+  for (const term of ['DNS', 'Docker']) {
+    await page.goto('/nonexistent-page-123');
+    const main = page.getByRole('main');
+    const input = main.getByRole('searchbox', { name: 'Search lessons, labs and career paths' });
+    await input.fill(term);
+    if (term === 'DNS') await input.press('Enter');
+    else await main.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page).toHaveURL(/\/search$/);
+    await expect(page.getByTestId('search-input')).toHaveValue(term);
+    await expect(page.getByTestId('search-results')).toContainText(term);
+  }
+});
+
 test('unknown pages offer three beginner roadmaps and keep the recovery links', async ({ page }) => {
   await page.goto('/nonexistent-page-123');
   const section = page.getByTestId('not-found');

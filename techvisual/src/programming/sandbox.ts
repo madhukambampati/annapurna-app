@@ -66,11 +66,12 @@ const limits = 'Work with whole numbers, quoted text, =, +, -, *, %, +=, -=, par
 const shared = 'Use one statement per line and one level of if, else, for or while. ' + limits;
 const braces = 'Put { at the end of a block header, } else { between branches and } on its own line at the end. Declare variables outside loops and conditions. Names and types are checked on executed paths only.';
 const helpers = 'Define helpers before calling them. Use one or two number parameters, optional local assignments and a final return line. A helper cannot use globals, blocks or other helpers.';
+const webLimits = shared.replace('Print one item at a time.', 'Use commas to show several values on one line. For example, console.log("Total", 2 + 3); prints Total 5.');
 const webArrays = 'Try / to divide. Dividing by zero can give Infinity, -Infinity or NaN (not a number). Check your divisor first. Read values[0], add an item with values.push(5) and count items or text units with .length. Loop with for (const n of values) followed by {. Use let for a changing value and === for equality.';
 export const syntax: Record<LanguageId, string> = {
   python: `${limits.replace('Print one item at a time.', 'Print several values with commas, as in print("Total", total).')} Use : then indent with spaces. You can put an if inside another if. Keep loops at the left margin. Test True, False or None with if, elif and else. Use “not” to reverse a test, “and” for both conditions or “or” for either one. Inside a for or while loop, use break to stop, optionally inside an if. Use int("5") for a whole number. Put a value into text with f"Total {total}". Try values = [2, 4], values.append(5), values.remove(2) and print(values) on separate lines. For a dictionary, try ages = {"Kim": 20} and print(ages["Kim"]). Use for n in values: or for n in range(1, 4):. The stop is excluded. Start with whole numbers. Try / for division (7 / 2 gives 3.5), // to round the quotient down (7 // 2 gives 3) and == for equality. Try def twice(x): with an indented return x * 2. Define helpers before calling them. Use up to two inputs (numbers, text, True, False or None) and end with return. Helpers have their own names and cannot use blocks, global names or other helpers.`,
-  javascript: `${shared} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
-  typescript: `${shared} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
+  javascript: `${webLimits} Try const values = [2, 4] and console.log(values[0]). ${webArrays} Start a helper with function twice(x) and return x * 2 inside its block. ${braces} ${helpers}`,
+  typescript: `${webLimits} Try const values: number[] = [2, 4] and console.log(values[0]). Use number or string for each type. ${webArrays} Try function twice(x: number): number with a block that returns x * 2. ${braces} ${helpers}`,
   java: `${shared} Use Java snippets like those in JShell or the Main and main wrappers from the first three modules. Try int[] values = {2, 4}; then System.out.println(values[0]); on another line. Use int or String, == for numbers, .length for arrays and .length() for text. Try for (int n : values) or int twice(int x) followed by a block. In a Java source file, define methods outside main. ${braces} ${helpers}`,
   rust: `${shared} Write the body of main with or without the fn main() wrapper. Try let values = [2, 4]; then println!("{}", values[0]); on another line. Try println!("{total}"); to print a variable named total. Use let mut for changes, == for numbers, double quotes for text and .len() for bytes in text or items in arrays. Try for n in values or for n in 1..=3 followed by a block. Try fn twice(x: i32) -> i32 with an explicit return x * 2; inside. ${braces} ${helpers}`,
 };
@@ -462,13 +463,15 @@ class Instruction {
     const value = this.expression();
     return memory => bounded(start! + scalar(value(memory)) + end);
   }
-  // Python joins any number of printed values with one space.
+  // Each argument is a complete expression. A comma inside a string, array
+  // or helper call belongs to that expression, not to the print call.
   private printed(): Expression {
     const reads: Expression[] = [];
     while (this.peek() !== ')') {
       const start = this.index;
       const option = this.peek();
-      if (NAME.test(option) && this.tokens[start + 1] === '=') {
+      if (this.web && option === ',') stop('A comma needs a value on each side. Try console.log("Total", 5).');
+      if (!this.web && NAME.test(option) && this.tokens[start + 1] === '=') {
         if (['sep', 'end', 'file', 'flush'].includes(option)) {
           stop(`This practice editor does not support ${option}= in print yet. Separate values with commas, for example print("Total", 5).`);
         }
@@ -478,6 +481,10 @@ class Instruction {
       if (this.eat(',')) continue;
       const next = this.peek();
       if (!next || next === ')') break;
+      if (this.web) {
+        if (/^["'\w]/.test(next)) stop('Separate values in console.log with a comma. Try console.log("Total", 5).');
+        break;
+      }
       const quoted = (token: string) => /^[fF]?["']/.test(token);
       if (quoted(next) && this.index === start + 1 && quoted(option)) {
         stop('This practice editor does not join neighbouring pieces of text yet. Put a comma or + between them.');
@@ -489,7 +496,8 @@ class Instruction {
       break;
     }
     if (reads.length === 1) return reads[0]!;
-    return memory => reads.map(read => pythonOutput(read(memory))).join(' ');
+    const show = this.web ? display : pythonOutput;
+    return memory => reads.map(read => show(read(memory))).join(' ');
   }
   private operation(): Simple {
     const line = this.line;
@@ -505,7 +513,7 @@ class Instruction {
         checkName(this.lang, argument);
         stop(`println! needs a format string in quotes. To print the word itself, try println!("${argument}"); To print the value of a variable, use println!("{${argument}}");`);
       }
-      const read = this.lang === 'python' ? this.printed() : this.message();
+      const read = this.lang === 'python' || this.web ? this.printed() : this.message();
       if (!this.peek() || this.peek() === ';') {
         const quoted = this.index === start + 1 && /^["']/.test(argument);
         const example = quoted ? print.join('') + '(' + argument + ')' + (this.lang === 'python' ? '' : ';') : firstLine[this.lang];
@@ -923,13 +931,14 @@ export function execute(language: LanguageId, code: string): PracticeTrace {
     at(op.line);
     let value = op.read(memory);
     if (op.kind === 'print') {
-      const printed = language === 'python' ? pythonOutput(value) : scalar(value);
+      const printed = language === 'python' ? pythonOutput(value)
+        : language === 'javascript' || language === 'typescript' ? display(value) : scalar(value);
       const next = (printCount ? output + '\n' : '') + printed;
       if (next.length > 2048) stop('Output is full. Print fewer or shorter lines.');
       output = next;
       printCount++;
       const shown = typeof value === 'boolean' || value === null || typeof printed === 'number' ? printed : JSON.stringify(printed);
-      record(language === 'python' && printed === '' ? 'Print a blank line.' : `Print ${shown} on a new line.`);
+      record(printed === '' ? 'Print a blank line.' : `Print ${shown} on a new line.`);
       return;
     }
     const previous = memory.get(op.name);

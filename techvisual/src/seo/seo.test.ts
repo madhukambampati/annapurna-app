@@ -147,6 +147,8 @@ describe('prerendered pages', () => {
     }
     expect(html).toContain('name="robots" content="noindex"');
     expect(html).toContain('<html lang="en" data-opening>');
+    expect(html).toContain('<noscript><p>Search needs JavaScript. You can <a href="/learn">browse lessons</a>');
+    expect(html).not.toContain('<form');
     expect(html).toMatch(/<main id="first-read"[^>]*>[^]*<h1>Page not found<\/h1>[^]*<a href="\/">[^]*<\/main><div id="root">/);
   });
 

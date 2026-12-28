@@ -161,3 +161,19 @@ for (const id of ['python', 'javascript', 'typescript']) {
     await expectNoHorizontalOverflow(page);
   });
 }
+
+for (const id of ['javascript', 'typescript']) {
+  test(id + ' prints multiple arguments on one line per console.log call', async ({ page }) => {
+    await page.goto('/programming/' + id + '?unit=editor');
+    const box = page.getByRole('textbox', { name: 'Your code', exact: true });
+    const run = page.getByRole('button', { name: 'Run code', exact: true });
+    const feedback = page.locator('pre.coding-feedback');
+    await box.fill('console.log("hi" 2+3);');
+    await run.click();
+    await expect(feedback).toContainText('comma');
+    await box.fill('console.log("hi", 2+3);\nconsole.log(1, 2, 3);');
+    await run.click();
+    await expect(feedback).toHaveText(/^Output\nhi 5\n1 2 3$/);
+    await expectNoHorizontalOverflow(page);
+  });
+}

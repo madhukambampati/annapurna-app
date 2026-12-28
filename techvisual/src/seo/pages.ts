@@ -145,6 +145,7 @@ export function renderNotFound(template: string): string {
       <h1>${escapeHtml(UI_MESSAGES.en['notFound.title'])}</h1>
       <p>${escapeHtml(UI_MESSAGES.en['notFound.body'])}</p>
       <p><a href="/">${escapeHtml(UI_MESSAGES.en['notFound.back'])}</a> · <a href="/search">${escapeHtml(UI_MESSAGES.en['nav.search'])}</a></p>
+      <noscript><p>Search needs JavaScript. You can <a href="/learn">browse lessons</a> instead.</p></noscript>
       <h2>${escapeHtml(UI_MESSAGES.en['notFound.start'])}</h2>
       <ul class="not-found__tracks">${tracks}</ul></main><div id="root">`);
 }

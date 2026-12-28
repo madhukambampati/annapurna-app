@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AppShell } from '../components/AppShell';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { clearSearchSession } from '../lib/searchSession';
 import { STORAGE_KEYS } from '../lib/storage';
+import NotFoundPage from './NotFoundPage';
 import SearchPage from './SearchPage';
 
 afterEach(() => {
@@ -21,6 +22,7 @@ function open(path: string) {
       <I18nProvider lang="en">
         <AppShell>
           <Routes>
+            <Route path="*" element={<NotFoundPage />} />
             <Route path="/" element={<h1>Home</h1>} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/programming/python" element={<h1>Python</h1>} />
@@ -30,6 +32,19 @@ function open(path: string) {
     </BrowserRouter>,
   );
 }
+
+it('opens catalogue results from the missing page without putting the term in the URL or history', async () => {
+  open('/nonexistent-page-123');
+  const main = within(screen.getByRole('main'));
+  const field = main.getByRole('searchbox', { name: 'Search lessons, labs and career paths' });
+  const marker = 'C++ & Git #1';
+  fireEvent.change(field, { target: { value: '  ' + marker + '  ' } });
+  expect(screen.getByTestId('header-search')).toHaveValue('');
+  fireEvent.submit(main.getByRole('search'));
+  expect(await screen.findByTestId('search-input')).toHaveValue(marker);
+  expect(location.pathname + location.search + location.hash).toBe('/search');
+  expect(JSON.stringify([history.state, localStorage])).not.toContain(marker);
+});
 
 it('names both searches and distinguishes header submissions from live catalogue results', async () => {
   open('/search');

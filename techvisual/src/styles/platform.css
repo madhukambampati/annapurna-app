@@ -217,6 +217,9 @@
 .search-results p { margin: 0.2rem 0 0; }
 
 .not-found { padding: 2rem 0; }
+.not-found__search { max-width: 42rem; grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
+.not-found__search label { grid-column: 1 / -1; }
+.not-found__search input { min-width: 0; }
 .not-found__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .not-found__tracks {
   display: grid;

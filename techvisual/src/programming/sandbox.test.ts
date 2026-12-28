@@ -214,3 +214,36 @@ describe('division in the practice interpreter', () => {
     expect(last('rust', 'println!("{}", 1 / 0);').error).toContain('Division by zero');
   });
 });
+
+describe.each(['javascript', 'typescript'] as const)('%s console.log arguments', lang => {
+  it('prints one space between values and one line per call', () => {
+    const run = execute(lang, 'console.log("hi", 2+3);\nconsole.log(1, 2, 3);');
+    expect(run.printCount).toBe(2);
+    expect(run.frames.map(frame => frame.output)).toEqual(['hi 5', 'hi 5\n1 2 3']);
+    expect(syntax[lang]).toContain('console.log("Total", 2 + 3)');
+    expect(syntax[lang]).not.toContain('Print one item at a time');
+  });
+
+  it('respects nested commas, variables, empty calls and trailing commas', () => {
+    const head = lang === 'javascript' ? 'function add(a, b)' : 'function add(a: number, b: number): number';
+    const run = execute(lang, head + ' {\n  return a + b;\n}\nconst tax = 2;\nconsole.log();\nconsole.log("Pay, now", add(3, tax), [1, 2][0],);');
+    expect(run.frames.at(-1)?.output).toBe('\nPay, now 5 1');
+    expect(run.printCount).toBe(2);
+  });
+
+  it('catches bad separators and preserves the closing parenthesis hint when needed', () => {
+    for (const args of ['1,,2', '"tea" 3', ', 2']) {
+      expect(last(lang, 'console.log(' + args + ');').error).toMatch(/comma/i);
+    }
+    expect(last(lang, 'console.log("hi", 3;').error).toMatch(/missing closing parenthesis/i);
+  });
+
+  it('does not print partial lines or bypass sandbox limits', () => {
+    const run = execute(lang, 'console.log("OK");\nconsole.log(1, missing);');
+    expect(run.frames.at(-1)).toMatchObject({ output: 'OK', error: expect.stringContaining('missing') });
+    expect(run.printCount).toBe(1);
+    expect(last(lang, 'console.log("ok", window.location);').error).toBeTruthy();
+    const tooMuch = 'const s = "' + 'a'.repeat(256) + '";\nconsole.log(s,s,s,s,s,s,s,s);';
+    expect(last(lang, tooMuch).error).toContain('Output is full');
+  });
+});

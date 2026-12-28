@@ -115,6 +115,7 @@
   "notFound.title": "Page not found",
   "notFound.body": "We could not find that page.",
   "notFound.back": "Go to the home page",
+  "notFound.browse": "Browse all resources",
   "notFound.start": "Try a beginner roadmap",
   "notFound.qa": "Check how a feature behaves and report a bug.",
   "notFound.frontend": "Build your first page with HTML and CSS.",

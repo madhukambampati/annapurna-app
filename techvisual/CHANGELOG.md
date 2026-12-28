@@ -1,5 +1,10 @@
 # TechVisual — Changelog
 
+## 2026-12-28 · Console output and 404 search
+
+- The JavaScript and TypeScript editors print several comma-separated values on one line. A missing comma now gets its own hint.
+- Visitors can search from the missing-page screen with Enter or the Search button. The search term stays out of the URL.
+
 ## 2026-12-27 · Interrupted downloads in WebKit
 
 - Opening another page while a workshop or course list is loading no longer flashes a download error on the page being left. If you return to that page, TechVisual retries the interrupted component once. A real download failure still offers Try again.
