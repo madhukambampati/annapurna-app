@@ -73,7 +73,11 @@ describe('printing several values', () => {
     const trace = execute('python', 'print("a", 1)\nprint()');
     expect(trace.printCount).toBe(2);
     expect(trace.frames.map(f => f.note)).toEqual(['Print "a 1" on a new line.', 'Print a blank line.']);
-    expect(execute('javascript', 'console.log("a", 1);').frames.at(-1)!.error).toBeTruthy();
+    for (const lang of ['javascript', 'typescript'] as const) {
+      const web = execute(lang, 'console.log("a", 1);\nconsole.log();');
+      expect(web.printCount).toBe(2);
+      expect(web.frames.map(f => f.output)).toEqual(['a 1', 'a 1\n']);
+    }
   });
 });
 

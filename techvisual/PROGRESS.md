@@ -8,7 +8,8 @@ Updated at the end of every task. Test results here are real outputs only.
 
 - The local JavaScript and TypeScript interpreters evaluate each console argument in order and keep one output line per call. The 404 page uses the existing private search handoff and keeps all three roadmap cards.
 - Passed 181 focused editor tests, 35 search and SEO tests, lint on the changed TypeScript files, and 8 Chromium checks on the development server across desktop and a 375px phone viewport. Both editors printed `hi 5` and `1 2 3`. Search worked with Enter and the button. The 404 accessibility and width checks passed.
-- Next, check the full TechVisual CI run for this commit, verify the production build and repeat both flows on Cloudflare. These local results do not include a physical phone.
+- The production build of 0cdba14 passed the 471-URL static check and 16 focused browser checks. Its first CI run caught an old Python regression test that expected JavaScript to reject multiple arguments. Updated it to check both web editors for one line of text followed by a blank line. All 985 programming tests in 25 files then passed locally.
+- Next, verify full CI and the release build for the follow-up commit and repeat both flows on Cloudflare. These local checks do not include a physical phone.
 
 ### WebKit navigation during a pending import · based on 13c925f · 2026-12-27
 
