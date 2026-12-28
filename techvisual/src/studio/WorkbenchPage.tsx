@@ -1,6 +1,7 @@
 import { firstRun } from './firstRun';
 import type { Decision } from './types';
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { PageHeader, Minutes } from '../components/ui';
 import { RangeEndpoints } from '../components/RangeEndpoints';

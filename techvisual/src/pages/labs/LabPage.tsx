@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy } from '../../lib/lazy';
+import { Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { BookmarkButton, LevelBadge, Minutes, PageHeader } from '../../components/ui';
 import { ASSESSMENTS, assessmentPath } from '../../data/assessments';

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_GROUPS, NAV_ITEMS } from '../data/nav';
 import {

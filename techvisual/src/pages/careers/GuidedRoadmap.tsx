@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy } from '../../lib/lazy';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { findStudyLink } from '../../data/studyLinks';

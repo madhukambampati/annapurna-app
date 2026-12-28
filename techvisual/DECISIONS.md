@@ -543,3 +543,14 @@ out and no dependency is added. Browsers without compression streams store the
 originals as before. The build now limits the compressed files to 5 MiB and the
 originals to 12 MiB. Consequence: saved entries are not directly readable, so
 every read must go through `saved()` in `scripts/offline-worker.js`.
+
+## D-054 Recover lazy components interrupted by full navigation
+
+WebKit can cancel a module after beforeunload and before the current document
+receives pagehide. React would treat this as a failed component and paint an
+error on the departing page. Use the shared lazy component loader during each
+pending import. Only WebKit's module-download TypeError during that transition
+qualifies for recovery. The original page gets a single retry if restored or
+used again, with a bounded wait if the navigation never commits. Active-page
+errors and failed retries still reach the existing error boundary. No global
+error filtering, automatic reload or new stored state is needed.

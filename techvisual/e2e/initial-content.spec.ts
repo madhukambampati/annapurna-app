@@ -36,7 +36,13 @@ test('shared metadata, footer and lazy artwork on the home page', async ({ page 
   await expect(preload).toHaveAttribute('imagesrcset', (await diagram.getAttribute('srcset'))!);
   await expect(preload).toHaveAttribute('imagesizes', (await diagram.getAttribute('sizes'))!);
   await expect.poll(() => diagram.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.includes('/web-stack-')).length)).toBe(1);
+  // WebKit lists both the preload and the zero-byte cache hit by the img.
+  // Require one responsive URL and exactly one network transfer.
+  const artwork = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(r => r.name.includes('/web-stack-'))
+    .map(r => ({ url: r.name, bytes: (r as PerformanceResourceTiming).transferSize })));
+  expect(new Set(artwork.map(r => r.url)).size).toBe(1);
+  expect(artwork.filter(r => r.bytes > 0)).toHaveLength(1);
   await expect(page.locator('.path-art img').first()).toHaveAttribute('loading', 'lazy');
 });
 
@@ -62,4 +68,16 @@ test('My Learning opens immediately while its module is in flight, without place
   await expect(page.getByTestId('my-learning')).toBeVisible();
   await expect(page.getByText(/Loading your saved activities/)).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});
+
+test('an interrupted home catalogue download still offers Try again on the active page', async ({ page }) => {
+  const chunk = '**/assets/HomeCatalogue-*.js';
+  await page.route(chunk, route => route.abort('failed'));
+  await page.goto('/');
+  await expect(page.getByTestId('load-error')).toBeVisible();
+
+  await page.unroute(chunk);
+  await page.getByTestId('load-retry').click();
+  await expect(page.locator('#begin-heading')).toBeVisible();
+  await expect(page.getByTestId('load-error')).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui';
 import { LessonCard } from '../components/LessonCard';

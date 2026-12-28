@@ -1,6 +1,10 @@
 # TechVisual — Changelog
 
-## 2026-12-27 · Finding a starting point · local only
+## 2026-12-27 · Interrupted downloads in WebKit
+
+- Opening another page while a workshop or course list is loading no longer flashes a download error on the page being left. If you return to that page, TechVisual retries the interrupted component once. A real download failure still offers Try again.
+
+## 2026-12-27 · Finding a starting point · released in 13c925f
 
 - A missing page now offers beginner roadmaps for software QA, frontend development and data analysis. The three paths also work as links before the app starts.
 - LLM Evaluation now includes test case design, evaluating LLM applications and the AI agent loop in the first five lessons. The 14 labs remain unchanged. The five lessons, 14 labs, 14 checks, case and project count as 35 tasks. Existing work is retained. A previously complete track may reopen until the three newly required lessons are complete.

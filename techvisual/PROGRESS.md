@@ -4,6 +4,12 @@ Updated at the end of every task. Test results here are real outputs only.
 
 ## Current phase
 
+### WebKit navigation during a pending import · based on 13c925f · 2026-12-27
+
+- Held the catalogue or workshop module while starting a full navigation. WebKit showed an import error on the outgoing page in all three baseline attempts. On the candidate, none of the three showed an error. Active-page failures still offered Try again. A cancelled navigation can retry once (D-054).
+- Lint, type checking, preview build, and 5,397 unit tests in 444 files passed. The local project driver ran five Chrome checks but could not start the installed WebKit version. Using its matching Playwright driver, the first cross-browser run exposed a separate WebKit resource timing entry for a zero-byte artwork cache hit. The artwork check now requires one URL and one transfer. The final focused run passed all 10 initial-content and offline checks across Chrome and 375px WebKit.
+- Next, verify the full CI browser suite and the deployed assets. These checks do not cover physical Safari devices.
+
 ### Discovery and LLM Evaluation · based on 966eba7 · 2026-12-27
 
 - The live site already returned one noindex directive on each of /help, /search and /my-learning. All three are absent from the 471 public sitemap URLs. Preserved that policy and added tests. The interactive and static 404 pages now offer three starting paths. Five required LLM Evaluation lessons precede the 14 labs. The two extra prerequisites are available for review. Saved work still counts.

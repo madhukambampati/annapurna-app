@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy } from '../../lib/lazy';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Quiz } from '../../components/Quiz';
 import type { Assessment } from '../../data/assessments';

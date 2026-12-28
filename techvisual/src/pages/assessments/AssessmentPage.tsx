@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy } from '../../lib/lazy';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge, PageHeader } from '../../components/ui';
 import { findPath } from '../../data/careers';

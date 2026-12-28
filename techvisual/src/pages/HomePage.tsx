@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense } from 'react';
 import { LANGUAGE_NAMES, type Lang } from '../i18n/languages';
 import { UI_MESSAGES } from '../i18n/messages';
 import { Link, useOutletContext } from 'react-router-dom';

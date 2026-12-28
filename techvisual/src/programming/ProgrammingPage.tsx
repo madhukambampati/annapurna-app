@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader, ProgressBar } from '../components/ui';
 import { codingPractice } from '../data/pathProgramming';

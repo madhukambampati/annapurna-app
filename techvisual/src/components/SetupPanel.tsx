@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy } from '../lib/lazy';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { LessonContent } from '../content/schema';
 import { browserProjects } from '../data/setup/browserProjects';

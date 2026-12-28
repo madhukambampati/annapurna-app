@@ -1,7 +1,8 @@
 import { commandPracticeFor } from '../data/commandLabs';
 import { LessonDraftScope } from '../lib/DraftGroup';
 import { PracticeDraft } from './PracticeDraft';
-import { lazy, useState, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
+import { lazy } from '../lib/lazy';
+import { useState, Suspense, useCallback, useEffect, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { DiagramConfig } from '../engine';
 import { DiagramViews } from '../engine/react/DiagramViews';

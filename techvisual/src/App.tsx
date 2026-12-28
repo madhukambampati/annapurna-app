@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from './lib/lazy';
+import { Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useDocumentHead } from './lib/useDocumentHead';
 import { learningHead, learningIntro, learningStatus } from './seo/myLearning';
